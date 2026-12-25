@@ -4990,10 +4990,10 @@ with the full inbox text and the bell icon on channel `actionable`
 `pgboss.job` has a completed `notifications.push-dispatch.v1` job, and
 `system.notification_deliveries` has a `submitted` row with a ticket.
 
-**C. A silent push.** A silent type (`payment_confirmed`,
-`subscription_expiring`, `evaluation_booked`, `evaluation_cancelled`)
+**C. A silent push.** A silent type (`subscription_expiring`,
+`evaluation_booked`, `evaluation_cancelled`)
 arrives on channel `updates`, with no bell, in the shade's quiet section.
-For example, confirm one of Lucía's transfer Payments as Paola (Test 10).
+`payment_confirmed` has a sound since ADR-0118 (Test 299 D).
 Private types show generic lock-screen copy, never names, amounts, or
 reasons («Comprobante rechazado» / «Revisa tu pago en la app.»).
 
@@ -15297,9 +15297,9 @@ F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
    On the client tablet it is the app's centred 540 pt tablet sheet (design
    principles §2, as decided on 2026-12-17; board 02Tf is to be aligned).
 G. **Notifications after it (staff).** On the staff app's first landing with
-   the Face ID offer, after it is answered the notifications offer does **not**
-   open; close the app completely (swipe it away, not just to the background)
-   and open it again: «Entérate al momento» opens then. A Client's
+   the Face ID offer, «Entérate al momento» opens in the same launch, as soon
+   as the Face ID sheet has left the screen (owner, 2026-12-25; Test 299 C). In
+   the Client app the home's offer still waits for the next launch. A Client's
    «Avísame» still asks for notifications at once after the Face ID offer.
 H. **After a password reset.** Open a reset link, create a new password: she
    lands on Inicio signed in and, with biometrics enrolled and the offer never
@@ -16327,3 +16327,12 @@ C. **Before it starts, with a class booked.** «Del … al …», her next class
 ## Test 298: «Tu pago está en revisión» (2026-12-24)
 
 Boards C11, C11n, C11d, C11d2 and 11T (follow-up 361). Send a receipt: the title and «Suele tomar unos minutos en horario de atención.» centred over the friend on her whole mat, then the Plan, the amount and **Listo**, which goes to Inicio. On a phone that was never asked, the sheet «Te avisamos cuando aprobemos tu pago» adds «Te avisamos antes de cada clase y de novedades de tu plan.».
+
+## Test 299: after the iPhone test of 1.7.0 (2026-12-25)
+
+A. **Lines and text.** In both apps and in the admin web a soft line stands only between the rows of one list, and starts where the text starts. There is none under a heading, around a single message or in a list of labels with their value. One line stands above a total. Titles and the main figure of a block are in Oranienbaum and everything else in Fira Sans. Look at Inicio, Mi plan, Perfil, Pagos pendientes and Informes on a phone, on a tablet and in the web.
+B. **Face ID and «Save Password?».** Needs a real iPhone with Face ID and a password saver on. Sign in with the password: the two questions are never one over the other. If the system asks late, «¿Entrar con Face ID?» gives way and comes back once it is answered. Tap **Usar Face ID** twice quickly: the button shows its spinner and one key is asked for. With the API stopped so that it does not answer, the sheet closes by itself after 15 seconds and the app goes on. On «Hola de nuevo», **Entrar con Face ID** does the same and says that it could not connect.
+C. **Notifications in the Staff app.** On a phone that was never asked, sign in with the password. Answer «¿Entrar con Face ID?»: «Entérate al momento» opens in the same launch, after the first sheet has left, and every tap works afterwards. In the Client app it still waits for the next launch.
+D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`.
+E. **One registration.** Grant the notifications and then leave and open the app several times. The API logs one `PUT /notifications/devices/current` until the token or the permission changes, or a day passes.
+F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: neither «No pudimos verificar tu enlace» nor the line under it crosses the drawing of the branch. The other answers of a link follow the same rule.
