@@ -100,6 +100,13 @@ describe("FilterChips (FIX-091)", () => {
     rerender(chips([{ value: "new", label: "Nuevos", count: 12 }]));
 
     expect(row.scrollLeft).toBe(38);
+
+    // Slid away by hand, a count that changes leaves the row there.
+    chipRight = -40;
+    fireEvent.scroll(row);
+    rerender(chips([{ value: "new", label: "Nuevos", count: 13 }]));
+
+    expect(row.scrollLeft).toBe(38);
     place.mockRestore();
   });
 });

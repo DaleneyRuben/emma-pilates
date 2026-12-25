@@ -47,6 +47,15 @@ const showChosen = (row: HTMLElement | null) => {
   }
 };
 
+/** Whether the row shows the chosen chip from end to end. */
+const showsChosen = (row: HTMLElement) => {
+  const chip = row.querySelector<HTMLElement>("[aria-pressed=true]");
+  if (chip === null) return true;
+  const seen = row.getBoundingClientRect();
+  const place = chip.getBoundingClientRect();
+  return place.left >= seen.left - 1 && place.right <= seen.right + 1;
+};
+
 const fades = {
   after:
     "[mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)]",
@@ -85,8 +94,13 @@ export function FilterChips<Value extends string>({
     // Choosing changes the address, and the router then puts every row that
     // slides back where it was.
     return router?.subscribe("onRendered", () => showChosen(ref.current));
-    // A count that arrives later widens the chips before the chosen one.
-  }, [ref, value, router, content]);
+  }, [ref, value, router]);
+  // A count that arrives later widens the chips before the chosen one. A row
+  // slid away from it by hand stays where it is.
+  const chosenInView = useRef(true);
+  useLayoutEffect(() => {
+    if (chosenInView.current) showChosen(ref.current);
+  }, [ref, content]);
   const side =
     hidden.before && hidden.after
       ? "both"
@@ -100,7 +114,10 @@ export function FilterChips<Value extends string>({
       ref={ref}
       role="group"
       aria-label={label}
-      onScroll={measure}
+      onScroll={(event) => {
+        chosenInView.current = showsChosen(event.currentTarget);
+        measure();
+      }}
       className={cn(
         // On the phone the filters are one row that slides past the edge, and
         // fades on the side that has more.
