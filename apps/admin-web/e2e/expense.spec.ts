@@ -65,6 +65,10 @@ test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
   if (await adder.isVisible()) await adder.click();
   await create.getByLabel("Nombre de la categoría").fill("Luz");
   await create.getByLabel("Nombre de la categoría").press("Enter");
+  // Without its category the form does not send: it waits for the new one.
+  await expect(create.getByRole("combobox", { name: "Categoría" })).toHaveValue(
+    /[0-9a-f-]{36}/,
+  );
   await create.getByLabel("Monto").fill("350");
   await create.getByLabel("Fecha").fill("2026-09-03");
   await create.getByRole("button", { name: "Guardar" }).click();
