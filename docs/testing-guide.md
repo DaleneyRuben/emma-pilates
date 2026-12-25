@@ -16297,7 +16297,7 @@ B. **It remembers.** Save the QR, close the app and come back to the same purcha
 C. **The QR.** The round button on its corner opens it whole. Refuse the photos: «No pudimos guardar el QR. …» in red under the step's title, and the button stays **Guardar QR**. Without the QR: «No pudimos cargar el QR del estudio.» and **Reintentar**.
 D. **Failures.** A photo that does not upload, of another type or unreadable, and a sending that fails, say so in red over the button. The button spins while it sends.
 E. **Regulariza tu pago.** From Mi plan, for a Plan whose payment did not arrive: the title, «El mismo monto de tu compra», the same two steps, no «Factura» and no «Elegir otro plan». A rejected receipt says why under the amount; one in review shows «Te avisamos apenas el estudio lo confirme. Hasta entonces no puedes reservar.» in place of the steps.
-F. **Tablet.** Upright, a centred column. On its side, the amount on the left and the layers on the right.
+F. **Tablet.** Upright, a centred column. On its side, the amount on the left and the layers on the right. Open the QR big and turn the tablet: it stays open. On «Elige tu plan», choose **Bimestral** and turn it: **Bimestral** stays chosen.
 
 ## Test 295: «Revisa tu correo» (2026-12-24)
 
