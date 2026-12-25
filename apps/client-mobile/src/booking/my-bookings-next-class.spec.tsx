@@ -134,9 +134,13 @@ describe("Client Mis reservas, palette B", () => {
     const figure = screen.getByTestId("bookings-next-class-figure", {
       includeHiddenElements: true,
     });
-    expect(figure).toHaveProp("source", illustrations.sideWhite);
     // 344n: the drawing is cacao on the rose card.
-    expect(figure).toHaveStyle({ tintColor: "#6A4643", top: 14 });
+    expect(figure).toHaveStyle({ height: 88, right: -1, top: 15, width: 127 });
+    const image = screen.getByTestId("bookings-next-class-figure-image", {
+      includeHiddenElements: true,
+    });
+    expect(image).toHaveProp("source", illustrations.sideWhite);
+    expect(image).toHaveStyle({ tintColor: "#6A4643" });
     expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
   });
 
@@ -169,6 +173,6 @@ describe("Client Mis reservas, palette B", () => {
     // C05m: the drawing starts lower, so it never crosses the label.
     expect(
       screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({ top: 46 });
+    ).toHaveStyle({ top: 47 });
   });
 });

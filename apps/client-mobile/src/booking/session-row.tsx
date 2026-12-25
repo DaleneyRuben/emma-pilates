@@ -93,7 +93,7 @@ export function SessionRow({
       <Chevron
         flush={!selected}
         size={16}
-        strokeWidth={1.7}
+
         tone={selected ? "onDark" : undefined}
       />
     </Pressable>

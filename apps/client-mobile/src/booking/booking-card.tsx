@@ -143,7 +143,7 @@ export function BookingRow({
         <Text variant="secundario">{detail}</Text>
         {waitlist ? <StatePill style={styles.rowPill}>En lista de espera</StatePill> : null}
       </View>
-      {waitlist ? null : <Chevron flush size={16} strokeWidth={1.7} />}
+      {waitlist ? null : <Chevron flush size={16} />}
     </>
   );
   const testID = `booking-row-${item.bookingId ?? item.waitlistEntryId}`;
