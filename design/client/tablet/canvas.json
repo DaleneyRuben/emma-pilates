@@ -624,7 +624,7 @@
    "y": 13344,
    "w": 834,
    "h": 1194,
-   "title": "04Tk6 · Detalle · el pase de invitada ya se usó"
+   "title": "04Tk6 · Detalle · la clase de invitada ya se usó"
   },
   "04Tk7-detalle-ya-tienes-reserva-en-esta-clase.dc.html": {
    "x": 4670,
@@ -659,14 +659,14 @@
    "y": 10356,
    "w": 834,
    "h": 1194,
-   "title": "28Tb · Perfil › Cómo funciona el estudio · invitada con su pase"
+   "title": "28Tb · Perfil › Cómo funciona el estudio · invitada con su clase"
   },
   "27Tb-bienvenida-invitada.dc.html": {
    "x": 10274,
    "y": 10356,
    "w": 834,
    "h": 1194,
-   "title": "27Tb · Bienvenida · invitada con su pase"
+   "title": "27Tb · Bienvenida · invitada con su clase"
   },
   "04Tk-detalle-error-al-reservar.dc.html": {
    "x": 6538,
@@ -1730,14 +1730,14 @@
    "y": 41780,
    "w": 1194,
    "h": 834,
-   "title": "27Tb · Bienvenida · invitada con su pase, horizontal"
+   "title": "27Tb · Bienvenida · invitada con su clase, horizontal"
   },
   "27Tb-bienvenida-invitada-android.dc.html": {
    "x": 2154,
    "y": 41780,
    "w": 800,
    "h": 1280,
-   "title": "27Tb · Bienvenida · invitada con su pase, tableta Android"
+   "title": "27Tb · Bienvenida · invitada con su clase, tableta Android"
   },
   "12Tb-mi-plan-vencido.dc.html": {
    "x": 3034,
