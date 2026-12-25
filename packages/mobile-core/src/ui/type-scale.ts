@@ -56,7 +56,7 @@ export const textVariants = {
   "titulo-pagina": face(typeFaces.display, 34, 1.1),
   /** The main amount or figure, one per block. */
   "cifra-grande": face(typeFaces.display, 38, 1.1),
-  // Follow-up 372, waiting for the owner: the hour of one class, Mi plan's
+  // Follow-up 372, each one on its own so it is easy to change: the hour of one class, Mi plan's
   // count on a phone and on a tablet, and an invitation code by its length.
   "hora-grande": face(typeFaces.display, 38, 1.1),
   anillo: face(typeFaces.display, 80, 1),

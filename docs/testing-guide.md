@@ -16336,3 +16336,11 @@ C. **Notifications in the Staff app.** On a phone that was never asked, sign in 
 D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`.
 E. **One registration.** Grant the notifications and then leave and open the app several times. The API logs one `PUT /notifications/devices/current` until the token or the permission changes, or a day passes.
 F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: neither «No pudimos verificar tu enlace» nor the line under it crosses the drawing of the branch. The other answers of a link follow the same rule.
+
+## Test 300: the woman of the logo and the class drawings (2026-12-25)
+
+A. **Nine screens.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. Each shows the woman of the logo with soft colour. No text covers her, no edge of the drawing shows, and only the empty lists still have the branch in the corner. Repeat on a small phone, with large type and on a tablet, upright and on its side.
+B. **Elige tu plan.** The plans stand on a light sheet over the drawing. A plan with a badge is pink and a second one is sand; every word is dark grey and the badge is white on deep pink.
+C. **Class drawings.** Mat, Reformer (the machine alone), Barre, Prenatal and 60+ have their own drawing in a light disc with no border, in both apps and in the web. Any other type takes one of five general drawings, the same one in the apps and in the web.
+D. **Unchanged.** The pink cards and the header of Perfil keep their drawings.
+E. **Web.** An empty list, a search with no result and a page that does not exist show the new drawing.

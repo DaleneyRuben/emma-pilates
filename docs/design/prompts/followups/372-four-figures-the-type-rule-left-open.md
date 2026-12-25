@@ -1,6 +1,6 @@
 # Follow-up 372: four figures the type rule left open
 
-Proposed on 2026-12-25, waiting for the owner. [371](./371-two-fonts-eight-sizes.md) does not say how these four are drawn. The boards carry the proposal; the other option is one run of `lineas-y-textos.cjs --casos` away.
+Settled on 2026-12-25 with the proposal on all four. The owner left the choice to the team and will look at them on an iPhone, so each stays easy to change: a named style of its own in `type-scale.ts` for the apps, and one run of `lineas-y-textos.cjs --casos` for the boards. [371](./371-two-fonts-eight-sizes.md) does not say how these four are drawn.
 
 | Case | Boards | Proposal, drawn | Other option |
 |---|---|---|---|
