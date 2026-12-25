@@ -241,5 +241,6 @@ export function StaffPayScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  // The column takes its 560 whole, as the title over it (10A, tester 5-25).
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });
