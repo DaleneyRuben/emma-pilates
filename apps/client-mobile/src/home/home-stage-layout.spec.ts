@@ -81,14 +81,14 @@ describe("homeStageLayout", () => {
     expect(at(744, 1133, { guest: true }).arch!.width).toBeLessThan(400);
   });
 
-  // «Bienvenida»: the arch's width, alone and over a promotion. A title that
-  // takes a second line takes it from the arch (follow-up 370).
+  // «Bienvenida»: the arch's width, alone and over a promotion, the
+  // same when the title takes a second line (C02f8 to C02f11).
   it.each([
     [390, 844, 1, 240, 180, "titulo-pagina"],
-    [360, 800, 1, 192, 142, "titulo-pagina"],
-    [375, 667, 1, 162, 76, "titulo-pagina"],
-    [320, 568, 1, 92, 92, "titulo-pagina"],
-    [390, 844, 1.3, 142, 142, "titulo-pagina"],
+    [360, 800, 1, 220, 170, "titulo-pagina"],
+    [375, 667, 1, 190, 104, "titulo-pagina"],
+    [320, 568, 1, 120, 120, "titulo-pagina"],
+    [390, 844, 1.3, 170, 170, "titulo-pagina"],
     [834, 1194, 1, 420, 330, "titulo-pagina"],
     [800, 1280, 1, 440, 400, "titulo-pagina"],
     [1194, 834, 1, 370, 370, "titulo-pagina"],

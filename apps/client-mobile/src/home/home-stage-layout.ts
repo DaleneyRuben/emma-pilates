@@ -1,9 +1,4 @@
-import {
-  illustrationAspect,
-  maxTextScale,
-  textMeasures,
-  type TextVariant,
-} from "@pilates/mobile-core";
+import { illustrationAspect, type TextVariant } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; width: number };
 
@@ -24,9 +19,6 @@ type Box = { height: number; left: number; top: number; width: number };
 const figureShare = 350 / 346;
 /** The arch's height over its width, the guest's drawing's own. */
 const archRatio = 1.325;
-/** «Tu clase gratis de invitada» in one line, and what a second line adds. */
-const guestTitleWidth = 354;
-const guestTitleLine = textMeasures("titulo-pagina").lineHeight;
 /** The type size from which the figure shrinks. */
 const largeTypeScale = 1.2;
 /** The sheets' lying tablet, and the foot of its greeting. */
@@ -65,10 +57,7 @@ function phoneLayout({ fontScale, height, width }: Window, content: StageContent
     [326, 306, 280],
     [346, 320, 290],
   ])[words]!;
-  const drawnArch = promotion ? pick([120, 104, 170, 170, 180]) : pick([120, 190, 170, 220, 240]);
-  // The title's second line comes out of the arch, so the button stays where it was.
-  const wraps = guestTitleWidth * Math.min(fontScale, maxTextScale) > width - 32;
-  const archWidth = wraps ? drawnArch - guestTitleLine / archRatio : drawnArch;
+  const archWidth = promotion ? pick([120, 104, 170, 170, 180]) : pick([120, 190, 170, 220, 240]);
   return {
     actionsGap: guest ? (short ? 12 : 22) : 14,
     big: false,
