@@ -1,6 +1,5 @@
 import {
   FootScrollView,
-  type GroundBranch,
   Screen,
   ScreenTopBar,
   spacing,
@@ -59,7 +58,6 @@ const underHeader = 16;
  * of an upright tablet; on its side, `main` and `more` stand in two columns.
  */
 export function MiPlanPage({
-  branch,
   main,
   more,
   notice,
@@ -67,8 +65,6 @@ export function MiPlanPage({
   refreshControl,
   top,
 }: {
-  /** The ground's branch, where the page draws one. */
-  branch?: GroundBranch;
   main: ReactNode;
   more?: ReactNode;
   /** What stands over the screen: a brief notice. */
@@ -91,7 +87,7 @@ export function MiPlanPage({
           marginTop: top - underHeader,
         };
   return (
-    <Screen branch={branch} decoration={branch ? "rama" : undefined} style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenTopBar backLabel={backLabel} onBack={onBack} />
       <FootScrollView
         testID="mi-plan-scroll"

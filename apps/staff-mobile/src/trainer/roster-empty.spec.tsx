@@ -69,7 +69,7 @@ describe("Trainer roster empty state (UX-009)", () => {
     });
     // Redesign E-I09a: the title alone, no loose sentence under it.
     expect(screen.queryByText("No hay reservas para esta clase.")).toBeNull();
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     // 1.7.0: the empty block is flat on Marfil, without lines.
     expect(screen.getByText("Sin reservas").parent?.parent).toHaveStyle({
       backgroundColor: "transparent",

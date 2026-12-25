@@ -45,17 +45,16 @@ describe("PaymentStatusView", () => {
     expect(screen.getByText("12 clases")).toBeOnTheScreen();
   });
 
-  // Follow-up 361 (C11, 11T): she stretches on her whole mat, no hourglass.
-  it("draws a payment in review with the friend over its layer", async () => {
+  // Follow-ups 361 and 373 (C11, 11T): the woman of the logo, no hourglass nor branch.
+  it("draws a payment in review with the woman of the logo behind its layer", async () => {
     const onHome = jest.fn();
     const screen = await render(
       <PaymentStatusView onHome={onHome} payment={payment} state="pending" />,
     );
 
     expect(screen.getByRole("header", { name: "Tu pago está en revisión" })).toBeOnTheScreen();
-    expect(screen.getByTestId("review-figure", hidden)).toHaveStyle({
-      transform: [{ scaleX: -1 }],
-    });
+    expect(screen.getByTestId("review-figure", hidden)).toBeOnTheScreen();
+    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
     expect(screen.queryByTestId("review-figure")).toBeNull();
     expect(screen.queryByTestId("payment-status-disc")).toBeNull();
     expect(screen.getByTestId("payment-status-facts")).toHaveStyle({ backgroundColor: "#EFE1DD" });

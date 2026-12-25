@@ -285,7 +285,7 @@ describe("Pagar un sueldo", () => {
     expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
     // E-D32m: the board keeps its second line.
     expect(screen.getByText("Ya está pagado o todavía no se puede pagar.")).toBeOnTheScreen();
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(
       screen.queryByTestId("empty-state-icon-check", { includeHiddenElements: true }),
     ).toBeNull();

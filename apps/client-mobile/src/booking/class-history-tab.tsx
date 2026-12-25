@@ -50,7 +50,7 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
     // Audit (C05h): the board's cobra drawing, not a small icon.
     return (
       <EmptyState
-        illustration={illustrations.cobra}
+        illustration={illustrations.emptyHistory}
         title="Todavía no tomaste clases"
         variant="plain"
       />

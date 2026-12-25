@@ -125,7 +125,7 @@ describe("Staff Perfil", () => {
       screen.queryByText("Te avisaremos aquí cuando haya algo que necesite tu atención."),
     ).toBeNull();
     // Boards E-F08/E-F08a: the side drawing in the 148 pt white disc.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     // E-F08: the title alone; the back arrow and the tab bar lead away.
     expect(screen.queryByRole("button", { name: "Volver a mi agenda" })).toBeNull();
   });

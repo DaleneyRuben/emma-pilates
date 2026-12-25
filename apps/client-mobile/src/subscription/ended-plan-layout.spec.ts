@@ -1,7 +1,7 @@
 import { endedPlanLayout } from "./ended-plan-layout";
 
 const at = (width: number, height: number, fontScale = 1) =>
-  endedPlanLayout({ fontScale, height, insetTop: 46, width });
+  endedPlanLayout({ fontScale, height, width });
 
 // The approved sheets «vencido-final» (2026-12-24).
 describe("Mi plan's arch once the plan ended", () => {

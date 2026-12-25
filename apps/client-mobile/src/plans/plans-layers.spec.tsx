@@ -95,7 +95,7 @@ describe("«Elige tu plan» in layers", () => {
       "plan-card-plan-12",
       "plan-card-plan-1",
     ]);
-    ["#EFE1DD", "#93615D", "#E4D9CE"].forEach((backgroundColor, place) =>
+    ["#FFFDFA", "#DABDB8", "#FFFDFA"].forEach((backgroundColor, place) =>
       expect(layers[place]).toHaveStyle({
         backgroundColor,
         borderTopLeftRadius: 32,
@@ -109,9 +109,15 @@ describe("«Elige tu plan» in layers", () => {
     expect(screen.queryByTestId("plans-end")).toBeNull();
     expect(screen.getByRole("header", { name: "Elige tu plan" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Volver a Mi plan")).toBeOnTheScreen();
-    expect(screen.getByTestId("plans-friend", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("plans-figure", hidden)).toBeOnTheScreen();
     expect(screen.getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
-    expect(screen.getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
+    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
+    // The offer stands on the sheet that comes over the drawing.
+    expect(screen.getByTestId("plans-head")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderTopLeftRadius: 32,
+    });
+    expect(within(layers[1]!).getByTestId("layer-gradient", hidden)).toBeOnTheScreen();
 
     await fireEvent.press(layers[3]!);
     expect(mockNavigate).toHaveBeenCalledWith("PlanDetail", { planId: "plan-1" });
@@ -156,17 +162,19 @@ describe("«Elige tu plan» in layers", () => {
     expect(within(end).getByTestId("layer-ground-fade", hidden)).toBeOnTheScreen();
   });
 
-  it("writes in white on the deep layer, and in cacao the badge of a light one", async () => {
+  it("writes in Plomo on every layer, and each badge in white on a pill", async () => {
     const screen = await open(() =>
       jsonResponse([plan(4, { badge: "Primera" }), plan(8, { badge: "Segunda" })]),
     );
 
-    const deep = within(await screen.findByTestId("plan-card-plan-4"));
-    expect(deep.getByText("4 clases")).toHaveStyle({ color: "#FFFFFF" });
-    expect(deep.getByText("Primera")).toHaveStyle({ color: "#FFFFFF" });
-    const light = within(screen.getByTestId("plan-card-plan-8"));
-    expect(light.getByText("8 clases")).toHaveStyle({ color: "#4A4A4A" });
-    expect(light.getByText("Segunda")).toHaveStyle({ color: "#6A4643" });
+    const rose = within(await screen.findByTestId("plan-card-plan-4"));
+    expect(rose.getByText("4 clases")).toHaveStyle({ color: "#4A4A4A" });
+    expect(rose.getByText("Primera")).toHaveStyle({ color: "#FFFFFF" });
+    expect(rose.getByText("Primera").parent).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("plan-card-plan-8")).toHaveStyle({ backgroundColor: "#DCCEC1" });
+    const sand = within(screen.getByTestId("plan-card-plan-8"));
+    expect(sand.getByText("8 clases")).toHaveStyle({ color: "#4A4A4A" });
+    expect(sand.getByText("Segunda")).toHaveStyle({ color: "#FFFFFF" });
   });
 
   it("puts the arrow on the price's line only under 375 points", async () => {
@@ -213,23 +221,27 @@ describe("«Elige tu plan» in layers", () => {
     expect(within(panel).queryByTestId("plans-title")).toBeNull();
   });
 
-  it("draws the title and three light layers while it loads", async () => {
+  it("draws the title and three layers while it loads", async () => {
     const screen = await open(() => new Promise<Response>(() => undefined));
 
     expect(screen.getByRole("progressbar", { name: "Cargando planes" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Elige tu plan" })).toBeOnTheScreen();
     const rows = screen.getAllByTestId("plans-loading-row");
     expect(rows).toHaveLength(3);
-    ["#EFE1DD", "#DABDB8", "#E4D9CE"].forEach((backgroundColor, place) =>
+    ["#FFFDFA", "#DABDB8", "#FFFDFA"].forEach((backgroundColor, place) =>
       expect(rows[place]).toHaveStyle({ backgroundColor }),
     );
   });
 
-  it("keeps the friend and the title when the Plans fail to load", async () => {
+  it("keeps the drawing, the title and the sheet when the Plans fail to load", async () => {
     const screen = await open(() => jsonResponse({}, 500));
 
     expect(await screen.findByText("No pudimos cargar los planes.")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Elige tu plan" })).toBeOnTheScreen();
-    expect(screen.getByTestId("plans-friend", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("plans-figure", hidden)).toBeOnTheScreen();
+    const sheet = StyleSheet.flatten(screen.getByTestId("plans-sheet").props.style) as {
+      minHeight: number;
+    };
+    expect(sheet.minHeight).toBeCloseTo(844 - 318, -1);
   });
 });

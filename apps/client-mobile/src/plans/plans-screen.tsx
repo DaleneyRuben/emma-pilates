@@ -12,7 +12,7 @@ import { PresaleWelcome } from "../presale/presale-request";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
-import { LastLayer, LayerHead } from "./layer";
+import { LastLayer, LayerHead, WholeSheet } from "./layer";
 import { layerTones } from "./layer-tones";
 import { PlanDurationTabs, PlanLayer, SingleClassLayer } from "./plan-cards";
 import { currentPlan, type DurationKey, initialDurationTab, planCatalog } from "./plan-catalog";
@@ -121,7 +121,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
     return (
       <PlanFrame {...frame}>
         {/* Without her payment a Plan would be offered to who already sent a receipt. */}
-        <View style={[styles.failure, { paddingHorizontal: layout.margin }]}>
+        <WholeSheet layout={layout}>
           <View style={styles.failureColumn}>
             <QueryFailure
               label="No pudimos cargar los planes."
@@ -131,7 +131,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
               }}
             />
           </View>
-        </View>
+        </WholeSheet>
       </PlanFrame>
     );
   }
@@ -202,8 +202,6 @@ function PlanList({
 }
 
 const styles = StyleSheet.create({
-  // Over the drawing's last points, like the offer's block.
-  failure: { paddingTop: 12 },
   failureColumn: { alignSelf: "center", maxWidth: 460, width: "100%" },
   offer: { marginBottom: 14, textAlign: "center" },
   offerTablet: { marginBottom: 16 },

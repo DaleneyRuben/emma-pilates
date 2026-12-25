@@ -1,23 +1,21 @@
 import { tabletMinimumWidth } from "@pilates/mobile-core";
 
-type Window = { fontScale: number; height: number; insetTop: number; width: number };
+type Window = { fontScale: number; height: number; width: number };
 
-/** What `Screen` leaves between the status bar and a screen's back control. */
-const topPadding = 16;
+/** The page's side margin. */
+const margin = 16;
 /** The type size from which the price goes under the arch. */
 const largeTypeScale = 1.2;
 /** What «próximo» and the space beside it need at 44 pt. */
 const titleRoom = 150;
 
 /**
- * Mi plan once the plan ended (follow-up 361): the arch, the title beside it,
- * how far both stand under the back control (`top`) and the ground's branch.
+ * Mi plan once the plan ended (follow-up 361): the arch, the title beside it
+ * and how far both stand under the back control (`top`).
  */
-export function endedPlanLayout({ fontScale, height, insetTop, width }: Window) {
-  const backTop = insetTop + topPadding;
+export function endedPlanLayout({ fontScale, height, width }: Window) {
   if (width >= tabletMinimumWidth) {
     const shared = {
-      branch: { right: -26, top: backTop + 5, width: 145.6 },
       gaps: { arch: 20, button: 26, price: 18, title: 10 },
       priceBelow: false,
       tablet: true,
@@ -40,9 +38,6 @@ export function endedPlanLayout({ fontScale, height, insetTop, width }: Window) 
   const largeType = fontScale > largeTypeScale;
   const priceBelow = narrow || largeType;
   const shared = {
-    branch: narrow
-      ? { right: -8, top: backTop - 8, width: 47 }
-      : { right: -12, top: backTop - 28, width: 69.4 },
     gaps: { arch: 6, button: priceBelow ? 12 : 18, price: 12, title: 6 },
     priceBelow,
     tablet: false,
@@ -56,7 +51,7 @@ export function endedPlanLayout({ fontScale, height, insetTop, width }: Window) 
     } as const;
   }
   const [archWidth, archHeight] = largeType ? [190, 272] : [204, 292];
-  const drawn = Math.min(archWidth, width - 2 * topPadding - titleRoom);
+  const drawn = Math.min(archWidth, width - 2 * margin - titleRoom);
   return {
     ...shared,
     arch: { height: Math.round((archHeight * drawn) / archWidth), width: drawn },

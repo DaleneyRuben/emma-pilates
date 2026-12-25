@@ -316,7 +316,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(screen.queryByText(/^Cuando actives a/)).toBeNull();
     // Board E-D23a: the side drawing in its 148 pt disc, the block at the top
     // of the space under the aviso.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     const block = screen.getByText("Nadie a quien ver todavía").parent;
     expect(StyleSheet.flatten(block?.parent?.props.style)).not.toHaveProperty("justifyContent");
   });

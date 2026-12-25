@@ -69,7 +69,10 @@ describe("Client Subscription detail", () => {
 
     expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
     // Boards C12a/12Ta: the side drawing in its 148 pt disc, straight on the ground.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
   });
 
   it("shows the active Plan with allowance and dates", async () => {

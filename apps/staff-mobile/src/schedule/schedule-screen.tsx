@@ -228,7 +228,7 @@ export function ScheduleScreen() {
             // E-H05a: under the selector and rows the drawing's disc is 104 pt.
             figureSize={selling ? 148 : 104}
             icon="calendar"
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="inList"
             title="Este día no hay clases"
           />

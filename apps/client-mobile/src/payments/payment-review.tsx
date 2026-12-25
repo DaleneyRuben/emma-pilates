@@ -2,7 +2,6 @@ import {
   BandScrollView,
   brand,
   illustrations,
-  PinkCircle,
   PrimaryButton,
   Screen,
   spacing,
@@ -15,9 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { reviewLayout, titleCap } from "./review-layout";
 
 /**
- * «Tu pago está en revisión» (follow-up 361, C11, 11T): the friend stretches
- * on her mat before the circle, whole and centred, over the layer with what
- * she paid and «Listo».
+ * «Tu pago está en revisión» (follow-ups 361 and 373, C11, 11T): the woman of
+ * the logo behind the layer with what the client paid and «Listo».
  */
 export function PaymentReviewScreen({
   amount,
@@ -36,9 +34,8 @@ export function PaymentReviewScreen({
     wide,
   );
   const between = layout.oneRow ? " " : "\n";
-  const [above, below] = layout.gaps;
   return (
-    <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
+    <Screen decoration="none" edges={[]} style={styles.screen}>
       <BandScrollView contentContainerStyle={styles.content} testID="payment-status">
         <View style={{ paddingTop: layout.titleTop }}>
           <Text
@@ -54,21 +51,19 @@ export function PaymentReviewScreen({
             {`Suele tomar unos minutos${between}en horario de atención.`}
           </Text>
         </View>
-        <View style={{ flexGrow: above, minHeight: layout.least[0] }} />
+        <View style={{ flexGrow: 1, minHeight: layout.gap }} />
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
-          style={{ height: layout.circle.size }}
+          style={{ height: layout.figureRoom }}
         >
-          <PinkCircle {...layout.circle} testID="review-circle" top={0} />
           <Image
-            source={illustrations.friendWhole}
+            source={layout.whole ? illustrations.paymentReviewWide : illustrations.paymentReview}
             style={[styles.figure, layout.figure]}
             testID="review-figure"
           />
         </View>
-        <View style={{ flexGrow: below, minHeight: layout.least[1] }} />
         <View
           style={[
             styles.layer,
@@ -113,7 +108,7 @@ const styles = StyleSheet.create({
   centred: { textAlign: "center" },
   column: { alignSelf: "center", maxWidth: 460, width: "100%" },
   content: { flexGrow: 1 },
-  figure: { position: "absolute", transform: [{ scaleX: -1 }] },
+  figure: { position: "absolute" },
   layer: { backgroundColor: brand.tint, paddingHorizontal: spacing.lg },
   row: {
     alignItems: "center",

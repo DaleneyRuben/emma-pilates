@@ -364,7 +364,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     await fireEvent.press(screen.getByTestId("coordinator-home-invoices"));
     expect(await screen.findByText("No hay facturas por subir")).toBeOnTheScreen();
     // Boards E-D17a/E-D18: the side drawing in its 148 pt disc, not a receipt.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     // Round 2: the empty states are their title only.
     expect(screen.queryByText(/Cuando una clienta/)).toBeNull();
     await fireEvent.press(screen.getByRole("tab", { name: "Subidas" }));

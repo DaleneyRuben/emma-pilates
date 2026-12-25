@@ -19,14 +19,14 @@ export const brand = {
   plomo: "#4A4A4A",
   rosaEmpolvado: "#DABDB8",
   arena: "#D8C9BB",
-  /** The third light layer of «Elige tu plan» (follow-up 357): Plomo on it is 6.38:1. */
-  arenaClara: "#E4D9CE",
   marfil: "#FAF7F2",
   rosaProfundo: rosa[600],
   /** Text, icons and links on Rosa empolvado (344l): 4.65:1. */
   cacao: "#6A4643",
   /** Icon discs, initials, read notifications, the plan ring's track. */
   tint: "#EFE1DD",
+  /** A class's disc and every other light layer of «Elige tu plan» (follow-up 373). */
+  nata: "#F8F0EB",
   /** Outlined chips, small buttons and tags. */
   outline: "#C8A09D",
   // Legacy names kept for the few callers that still read them.

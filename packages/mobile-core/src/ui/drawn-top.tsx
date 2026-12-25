@@ -6,7 +6,7 @@ import { ScreenFrameContext } from "./screen";
 import { ScreenHeader } from "./screen-header";
 import { brand } from "./tokens";
 
-/** The pink circle behind the friends («Invita a una amiga», «Elige tu plan»). */
+/** The pink circle behind the drawing of «Revisa tu correo». */
 export function PinkCircle({
   left,
   size,
@@ -39,15 +39,19 @@ export function PinkCircle({
   );
 }
 
+/** Each arch's gradient (follow-up 373): the guest's is sand, Mi plan's is rose. */
+const archColors = { rose: ["#EFE1DD", "#F6EDE7"], sand: ["#E9DFD4", "#F4EDE6"] } as const;
+
 /**
- * The guest's arch (follow-up 360): round on top, straight at the foot, with
- * the circle's gradient. It cuts what stands inside it.
+ * The arch of a guest's class and of Mi plan once it ended: round on top,
+ * straight at the foot. It cuts what stands inside it.
  */
-export function PinkArch({
+export function DrawnArch({
   children,
   height,
   left,
   testID,
+  tone,
   top,
   width,
 }: {
@@ -55,6 +59,7 @@ export function PinkArch({
   height: number;
   left: number;
   testID: string;
+  tone: keyof typeof archColors;
   top: number;
   width: number;
 }) {
@@ -86,9 +91,8 @@ export function PinkArch({
             y1={height / 2 - y * reach}
             y2={height / 2 + y * reach}
           >
-            <Stop offset="0" stopColor={brand.outline} />
-            <Stop offset="0.6" stopColor={brand.rosaEmpolvado} />
-            <Stop offset="1" stopColor={brand.tint} />
+            <Stop offset="0" stopColor={archColors[tone][0]} />
+            <Stop offset="1" stopColor={archColors[tone][1]} />
           </LinearGradient>
         </Defs>
         <Rect fill="url(#arch)" height={height} width={width} />

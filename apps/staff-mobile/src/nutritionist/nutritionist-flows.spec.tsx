@@ -78,7 +78,10 @@ describe("Nutritionist agenda and availability", () => {
       expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen();
     });
     // Board E-N04: the empty block stands around its button, with no lines (344u).
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     const empty = screen.getByText("No tienes evaluaciones").parent?.parent;
     expect(empty).toHaveStyle({ backgroundColor: "transparent", paddingTop: 6 });
     expect(empty).not.toHaveStyle({ borderTopWidth: 1 });

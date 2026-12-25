@@ -82,12 +82,12 @@ describe("Inicio's big drawing", () => {
   });
 
   it.each([[phone], [standing], [lying]])(
-    "draws her stretch and one solid button at %j",
+    "draws the woman of the logo and one solid button at %j",
     async (window) => {
       const screen = await openHome(window);
 
       const card = within(await screen.findByTestId("home-purchase-card"));
-      expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.stretch);
+      expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.home);
       // Decorative: a screen reader goes from the greeting to the words.
       expect(card.queryByTestId("home-figure")).toBeNull();
       expect(screen.getByText("Hola, Gilian")).toHaveStyle({ fontSize: 34 });
@@ -135,8 +135,12 @@ describe("Inicio's big drawing", () => {
       });
       const card = within(await screen.findByTestId("home-guest-pass-card"));
       const arch = within(card.getByTestId("home-arch", hidden));
-      expect(arch.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.welcome);
-      expect(card.queryByTestId("home-circle", hidden)).toBeNull();
+      expect(arch.getByTestId("home-figure", hidden)).toHaveProp(
+        "source",
+        illustrations.guestClass,
+      );
+      // Follow-up 373: the drawing has its own leaves.
+      expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
       expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
       // C02f: the guest has no shortcuts.
       expect(screen.queryByText("Accesos rápidos")).toBeNull();

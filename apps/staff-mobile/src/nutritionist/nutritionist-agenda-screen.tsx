@@ -238,7 +238,7 @@ export function NutritionistAgendaScreen() {
             <View style={tablet && styles.tablet} testID="agenda-empty-column">
               <StateScreen
                 icon="calendar"
-                illustration={illustrations.side}
+                illustration={illustrations.emptyGeneral}
                 layout="card"
                 primaryAction={{
                   label: "Ver mi disponibilidad",

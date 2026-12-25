@@ -123,7 +123,7 @@ export function StaffNotificationsScreen() {
           <DeniedNotice />
           <EmptyState
             icon="bell"
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             title="No tienes notificaciones."
             variant="plain"
           />

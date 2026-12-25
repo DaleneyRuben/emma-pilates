@@ -1,12 +1,10 @@
-import { illustrations, Text, PinkCircle } from "@pilates/mobile-core";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { illustrations, Text } from "@pilates/mobile-core";
+import { Image, StyleSheet, View } from "react-native";
 
 import type { InviteLayout } from "./invite-layout";
 
-/** The pink circle and the two friends, behind the back control. */
+/** The two friends, behind the back control. */
 export function InviteDrawing({ layout }: { layout: InviteLayout }) {
-  const { width } = useWindowDimensions();
-  const { circle, friends } = layout;
   return (
     <View
       accessibilityElementsHidden
@@ -14,23 +12,9 @@ export function InviteDrawing({ layout }: { layout: InviteLayout }) {
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
     >
-      <PinkCircle
-        left={(width - circle.size) / 2}
-        size={circle.size}
-        testID="invite-circle"
-        top={circle.top}
-      />
       <Image
-        source={illustrations.friends}
-        style={[
-          styles.piece,
-          {
-            height: friends.height,
-            left: (width - friends.width) / 2,
-            top: friends.top,
-            width: friends.width,
-          },
-        ]}
+        source={illustrations.inviteFriend}
+        style={[styles.piece, layout.friends]}
         testID="invite-friends"
       />
     </View>

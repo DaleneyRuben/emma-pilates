@@ -156,7 +156,7 @@ export function EquipmentFaultsScreen({
       {items.length === 0 ? (
         <EmptyState
           icon="check"
-          illustration={illustrations.side}
+          illustration={illustrations.emptyGeneral}
           title={status === "open" ? "No hay fallas abiertas" : "Sin fallas resueltas"}
           variant="card"
         />

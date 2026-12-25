@@ -156,7 +156,10 @@ describe("Client reschedule option card", () => {
     const screen = await openRescheduleScreen([]);
 
     expect(await screen.findByText(/^No hay otras clases/)).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     expect(
       screen.queryByTestId("state-screen-icon-calendar", { includeHiddenElements: true }),
     ).toBeNull();

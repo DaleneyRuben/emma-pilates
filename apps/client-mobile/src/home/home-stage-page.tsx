@@ -10,7 +10,6 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import type { ReactElement, ReactNode } from "react";
 import { type RefreshControlProps, StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bookingList } from "../booking/booking-list";
 import { useResendReceipt } from "../payments/use-resend-receipt";
@@ -213,19 +212,17 @@ export function HomeStagePage({
 }) {
   const navigation = useNavigation<HomeNavigation>();
   const { fontScale, height, width } = useWindowDimensions();
-  const { top } = useSafeAreaInsets();
   const wide = useWideScreen();
   const layout = homeStageLayout(
-    { fontScale, height, insetTop: top, width },
+    { fontScale, height, width },
     wide,
     stageContent(stage, {
       invite: inviteHost !== undefined,
-      offline: offline !== null,
       promotion: promotions !== null,
     }),
   );
   return (
-    <Screen branch={layout.branch} style={styles.screen}>
+    <Screen decoration="none" style={styles.screen}>
       <BandScrollView
         contentContainerStyle={styles.content}
         refreshControl={refreshControl}

@@ -242,7 +242,7 @@ export function TrainerRosterScreen({
             // Redesign E-I09: the title alone.
             <StateScreen
               icon="calendar"
-              illustration={illustrations.side}
+              illustration={illustrations.emptyGeneral}
               layout="card"
               testIDPrefix="empty-state"
               title="Sin reservas"

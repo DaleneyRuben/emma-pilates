@@ -196,37 +196,25 @@ describe("StateScreen", () => {
     expect(screen.getByText("Elige una clase")).toHaveStyle(textVariants["titulo-fila"]);
   });
 
-  it("draws the drawing in a smaller disc when a board asks for it", async () => {
+  // Follow-up 373: the drawing brings its own circle and leaves.
+  it.each([
+    [148, 168, 240],
+    [112, 127.14, 181.62],
+    [104, 118.05, 168.65],
+  ] as const)("draws an empty state's drawing with no disc at %i", async (size, height, width) => {
     const screen = await render(
-      <StateScreen figureSize={104} illustration={1} title="Sin pedidos" />,
+      <StateScreen figureSize={size} icon="calendar" illustration={1} title="Sin pedidos" />,
     );
 
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
-      borderRadius: 52,
-      height: 104,
-      width: 104,
+    const drawing = screen.getByTestId("state-screen-illustration");
+    expect(drawing).toHaveStyle({
+      height: expect.closeTo(height, 1),
+      width: expect.closeTo(width, 1),
     });
-  });
-
-  it("draws an empty state's drawing in a 148 pt white disc in place of the glyph", async () => {
-    const screen = await render(
-      <StateScreen icon="calendar" illustration={1} title="Aún no tienes reservas" />,
-    );
-
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderRadius: 74,
-      height: 148,
-      width: 148,
+    expect(drawing).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(screen.getByTestId("state-screen-figure")).toHaveStyle({
+      width: expect.closeTo(width, 1),
     });
     expect(screen.queryByTestId("state-screen-disc", hidden)).toBeNull();
-  });
-
-  // Item 5b: side.png is the whole drawing, padded so that drawn 150 wide in
-  // the 148 pt disc it shows whole; its box follows the file's own aspect.
-  it("sizes the drawing by the framed side stretch's aspect", async () => {
-    const screen = await render(<StateScreen illustration={1} title="Aún no tienes reservas" />);
-
-    expect(screen.getByTestId("state-screen-figure")).toHaveStyle({ height: 129, width: 150 });
   });
 });

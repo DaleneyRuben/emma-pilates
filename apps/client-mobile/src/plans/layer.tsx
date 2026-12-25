@@ -1,5 +1,7 @@
+import { brand } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { LayerFade } from "../ui/layer-fade";
 import { layerColors, type LayerTone } from "./layer-tones";
@@ -10,13 +12,20 @@ export const layerOverlap = (layout: Pick<PlanLayout, "tablet">) => (layout.tabl
 
 const layerRadius = (layout: Pick<PlanLayout, "tablet">) => (layout.tablet ? 40 : 32);
 
+/** A gradient's first colour stands under it, in the same rounded shape. */
+function solidColor(tone: LayerTone) {
+  const color = layerColors[tone];
+  if (tone === "ground") return undefined;
+  return typeof color === "string" ? color : color[0];
+}
+
 /** The layer's own look; `style` holds its paddings where they are not a Plan's. */
 export function layerStyle(layout: PlanLayout, tone: LayerTone): ViewStyle {
   const { margin, tablet } = layout;
   const radius = layerRadius(layout);
   return {
-    // The last one has `GroundFade` in its place.
-    backgroundColor: tone === "ground" ? undefined : layerColors[tone],
+    // The last one has `GroundFade` in its place, a gradient its `LayerGround`.
+    backgroundColor: solidColor(tone),
     borderTopLeftRadius: radius,
     borderTopRightRadius: radius,
     marginTop: -layerOverlap(layout),
@@ -60,7 +69,7 @@ export function TappableLayer({
     >
       {({ pressed }) => (
         <>
-          {tone === "ground" ? <GroundFade layout={layout} /> : null}
+          <LayerGround layout={layout} tone={tone} />
           {children(pressed)}
         </>
       )}
@@ -68,22 +77,78 @@ export function TappableLayer({
   );
 }
 
+/** What a layer draws behind its words: a gradient, the ground's fade or nothing. */
+export function LayerGround({ layout, tone }: { layout: PlanLayout; tone: LayerTone }) {
+  const color = layerColors[tone];
+  if (tone === "ground") return <GroundFade layout={layout} />;
+  if (typeof color === "string") return null;
+  const radius = layerRadius(layout);
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.ground, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]}
+      testID="layer-gradient"
+    >
+      {/* CSS's 100° over the sheet's 390 × 117 layer, stretched to this one. */}
+      <Svg height="100%" preserveAspectRatio="none" viewBox="0 0 390 117" width="100%">
+        <Defs>
+          <LinearGradient
+            gradientUnits="userSpaceOnUse"
+            id="layer"
+            x1={-4}
+            x2={394}
+            y1={23}
+            y2={94}
+          >
+            <Stop offset="0" stopColor={color[0]} />
+            <Stop offset="1" stopColor={color[1]} />
+          </LinearGradient>
+        </Defs>
+        <Rect fill="url(#layer)" height={117} width={390} />
+      </Svg>
+    </View>
+  );
+}
+
 function GroundFade({ layout }: { layout: PlanLayout }) {
   return <LayerFade radius={layerRadius(layout)} testID="layer-ground-fade" />;
 }
 
-/** The block right under the drawing, over its last points, before the first layer. */
+/** The sheet that comes over the drawing, up to the first layer. */
 export function LayerHead({ children, layout }: { children: ReactNode; layout: PlanLayout }) {
   return (
     <View
       style={[
         styles.head,
         {
-          paddingBottom: layerOverlap(layout) + (layout.tablet ? 18 : 14),
+          borderTopLeftRadius: layerRadius(layout),
+          borderTopRightRadius: layerRadius(layout),
+          paddingBottom: layerOverlap(layout) + (layout.tablet ? 22 : 18),
           paddingHorizontal: layout.margin,
         },
       ]}
       testID="plans-head"
+    >
+      {children}
+    </View>
+  );
+}
+
+/** The sheet alone down to the screen's foot, where there is no layer: a failure. */
+export function WholeSheet({ children, layout }: { children: ReactNode; layout: PlanLayout }) {
+  const radius = layerRadius(layout);
+  return (
+    <View
+      style={[
+        styles.whole,
+        {
+          borderTopLeftRadius: radius,
+          borderTopRightRadius: radius,
+          minHeight: layout.sheetHeight,
+          paddingHorizontal: layout.margin,
+        },
+      ]}
+      testID="plans-sheet"
     >
       {children}
     </View>
@@ -112,19 +177,22 @@ export function LastLayer({
   );
 }
 
-/** The arrow's place in a layer: the middle of what the next one leaves in sight. */
-export function arrowPlace(layout: PlanLayout): ViewStyle {
+/** The arrow's place in a layer: the middle of what the next one leaves in sight, lower under a badge. */
+export function arrowPlace(layout: PlanLayout, badged = false): ViewStyle {
   return {
     bottom: layerOverlap(layout),
     justifyContent: "center",
     position: "absolute",
     right: layout.tablet ? 28 : layout.narrow ? 12 : 20,
-    top: 0,
+    top: badged ? 18 : 0,
   };
 }
 
 const styles = StyleSheet.create({
   last: { minHeight: 84, paddingBottom: 12, paddingTop: 20 },
   lastTablet: { minHeight: 100, paddingBottom: 12, paddingTop: 28 },
-  head: { paddingTop: 12 },
+  ground: { ...StyleSheet.absoluteFill, overflow: "hidden" },
+  // The first layer covers 6 pt more of it than of another layer.
+  head: { backgroundColor: brand.white, marginBottom: -6, paddingTop: 22 },
+  whole: { backgroundColor: brand.white, paddingTop: 12 },
 });

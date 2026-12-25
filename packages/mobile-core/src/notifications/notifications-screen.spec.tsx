@@ -318,7 +318,7 @@ describe("NotificationsScreen", () => {
       fontSize: 20,
     });
     // Boards C19b/19Tb: the side drawing in the 148 pt white disc, not a bell.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148, width: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(
       screen.queryByTestId("empty-state-icon-bell", { includeHiddenElements: true }),
     ).toBeNull();

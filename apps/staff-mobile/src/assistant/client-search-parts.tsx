@@ -254,7 +254,7 @@ export function ClientSearchResults({
     return (
       <StateScreen
         icon="person"
-        illustration={illustrations.side}
+        illustration={illustrations.emptyGeneral}
         layout="inList"
         primaryAction={{
           label: "Nueva clienta",

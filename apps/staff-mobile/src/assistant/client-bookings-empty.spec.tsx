@@ -31,7 +31,7 @@ describe("Assistant Client Bookings empty state", () => {
       textVariants["titulo-seccion"],
     );
     // Board E-R09: the side drawing in its 148 pt disc, in place of the glyph.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(screen.queryByTestId("empty-state-icon-calendar", hidden)).toBeNull();
     // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(

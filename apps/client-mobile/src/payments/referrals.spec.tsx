@@ -93,12 +93,11 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(title).toHaveStyle({ fontFamily: "Oranienbaum_400Regular", fontSize: 44 });
     expect(screen.getByText("Cuando compre su primer plan.")).toBeOnTheScreen();
     expect(screen.getByTestId("invite-friends", hidden)).toBeOnTheScreen();
-    expect(screen.getByTestId("invite-circle", hidden)).toBeOnTheScreen();
-    // Over the app's own ground, its blob and its branch (follow-up 358).
+    // Over the app's own ground, its blob but no branch (follow-up 373).
     let page = screen.getByTestId("invite-friends", hidden).parent;
     while (page !== null && page.type !== "RNSScreenContentWrapper") page = page.parent;
     expect(within(page!).getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
-    expect(within(page!).getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
+    expect(within(page!).queryByTestId("ground-decoration-rama", hidden)).toBeNull();
     // The header stands where the layout puts it, and does not stretch to the edges itself.
     const header = within(screen.getByTestId("invite-header")).getByTestId("screen-header");
     expect(within(header).getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
@@ -251,8 +250,8 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     // Device round 5-16: a bundled drawing keeps its own height over an
     // aspectRatio, so the frame has the shape and the drawing fills it.
     expect(screen.getByTestId("referrals-empty-frame")).toHaveStyle({
-      aspectRatio: 2960 / 910,
-      maxWidth: 342,
+      aspectRatio: 634 / 429,
+      maxWidth: 300,
       width: "100%",
     });
     expect(

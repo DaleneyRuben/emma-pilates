@@ -97,7 +97,7 @@ export function FirstClassList({
       {items.length === 0 ? (
         <StateScreen
           icon="person"
-          illustration={illustrations.side}
+          illustration={illustrations.emptyGeneral}
           layout="card"
           textAction={{ label: "Buscar una clienta", onPress: onSearch }}
           title="Nadie para contactar"

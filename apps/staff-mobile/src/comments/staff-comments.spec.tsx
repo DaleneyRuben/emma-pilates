@@ -135,7 +135,7 @@ describe("Comentarios in the Staff app", () => {
     await fireEvent.press(screen.getByRole("tab", { name: /^Resueltos/ }));
     expect(await screen.findByText("No hay comentarios aquí.")).toBeOnTheScreen();
     // Board E-F18a: the side drawing in the 148 pt white disc, not a glyph.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     // E-F18a: the title alone.
     expect(screen.queryByText("Cuando llegue un comentario, lo verás aquí.")).toBeNull();
   });

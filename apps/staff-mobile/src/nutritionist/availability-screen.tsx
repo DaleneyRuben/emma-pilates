@@ -158,7 +158,7 @@ export function AvailabilityScreen() {
         <View style={surfaces.controls} testID="availability-empty">
           <StateScreen
             flush
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="ground"
             title="Aún no publicaste horarios"
           >

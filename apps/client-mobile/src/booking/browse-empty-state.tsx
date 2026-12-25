@@ -120,7 +120,7 @@ export function BrowseEmptyState({
     return (
       <StateScreen
         // Boards C03b, C03c, 03Tc (audit row 20): the side drawing, not a disc.
-        illustration={illustrations.side}
+        illustration={illustrations.emptyGeneral}
         primaryAction={{ label: "Ver todas las clases", onPress: onShowAll }}
         testID="browse-empty"
         textAction={
@@ -144,7 +144,7 @@ export function BrowseEmptyState({
     if (beside) return <OutlinedButton label={seeWhatsComing} onPress={seePlans} />;
     return (
       <StateScreen
-        illustration={illustrations.side}
+        illustration={illustrations.emptyGeneral}
         testID="browse-empty"
         outlinedAction={{ label: seeWhatsComing, onPress: seePlans }}
         title={scheduleComingSoon}
@@ -155,7 +155,7 @@ export function BrowseEmptyState({
   const next = dates[dates.indexOf(selectedDate) + 1];
   return (
     <StateScreen
-      illustration={illustrations.side}
+      illustration={illustrations.emptyGeneral}
       primaryAction={
         next === undefined
           ? undefined

@@ -24,7 +24,10 @@ describe("StatementGate", () => {
     expect(screen.getByText("Este pago ya no está")).toBeOnTheScreen();
     expect(screen.queryByText(/^Puede que administración/)).toBeNull();
     expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     expect(
       screen.queryByTestId("state-screen-icon-card", { includeHiddenElements: true }),
     ).toBeNull();

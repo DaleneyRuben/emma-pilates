@@ -126,7 +126,7 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
         <View style={[styles.emptyGap, column]}>
           {/* Redesign E-I10b (E32 follows the board): between lines, with the side drawing. */}
           <StateScreen
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="card"
             note="Avísale a coordinación para que los cargue."
             title="Sin equipos registrados"

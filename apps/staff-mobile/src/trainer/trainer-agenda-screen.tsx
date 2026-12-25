@@ -208,7 +208,7 @@ export function TrainerAgendaScreen({
           <View style={isToday ? styles.emptyToday : surfaces.controls} testID="agenda-empty">
             <StateScreen
               flush
-              illustration={illustrations.side}
+              illustration={illustrations.emptyGeneral}
               layout="ground"
               title={
                 isToday

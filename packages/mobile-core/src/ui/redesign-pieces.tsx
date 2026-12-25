@@ -6,7 +6,7 @@ import { Chevron } from "./chevron";
 import { StatePill, type StatePillTone } from "./exception-pill";
 import { classThumbnail } from "./illustrations";
 import { Text } from "./text";
-import { colors, spacing, surfaces } from "./tokens";
+import { brand, colors, spacing, surfaces } from "./tokens";
 
 const ringSize = 72;
 const ringStroke = 7;
@@ -230,22 +230,11 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 1, minWidth: 0 },
   thumbMuted: { filter: [{ grayscale: 0.6 }], opacity: 0.45 },
   thumb: {
-    backgroundColor: colors.secondaryTint,
-    borderColor: colors.borderSoft,
+    backgroundColor: brand.nata,
     borderRadius: 24,
-    borderWidth: 1,
     height: 48,
     overflow: "hidden",
     width: 48,
   },
-  // From the middle, so it fills the disc under its border too.
-  thumbFigure: {
-    height: 48,
-    left: "50%",
-    marginLeft: -24,
-    marginTop: -24,
-    position: "absolute",
-    top: "50%",
-    width: 48,
-  },
+  thumbFigure: { height: 48, width: 48 },
 });

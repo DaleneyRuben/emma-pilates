@@ -141,7 +141,9 @@ describe("Mis pagos for every paid Role", () => {
 
     await waitFor(() => expect(screen.getByText("Todavía no tienes pagos")).toBeOnTheScreen());
     // Boards E-M04/E-M04a: the side drawing in a 112 pt disc, inside the white card.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 112 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      width: (240 * 112) / 148,
+    });
     // E-M04a: the title alone, with no sentence under it.
     expect(screen.queryByText(/^Aquí verás/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Ver mi agenda" })).toBeNull();

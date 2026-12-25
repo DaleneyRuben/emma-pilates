@@ -8,6 +8,7 @@ describe("Brand Book 1.7.0 tokens", () => {
       cacao: "#6A4643",
       destructivo: "#A04640",
       marfil: "#FAF7F2",
+      nata: "#F8F0EB",
       outline: "#C8A09D",
       plomo: "#4A4A4A",
       rosaEmpolvado: "#DABDB8",

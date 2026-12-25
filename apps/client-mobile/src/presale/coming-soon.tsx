@@ -2,8 +2,8 @@ import { colors, Glyph, PrimaryButton, Text, useStudioRules } from "@pilates/mob
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { LastLayer, LayerHead, layerStyle } from "../plans/layer";
-import { lightTone } from "../plans/layer-tones";
+import { LastLayer, LayerGround, LayerHead, layerStyle } from "../plans/layer";
+import { threeTones } from "../plans/layer-tones";
 import type { PlanLayout } from "../plans/plan-layout";
 import type { Rule } from "../studio/rule-row";
 
@@ -35,7 +35,7 @@ const offer: readonly Rule[] = [
 ];
 
 /**
- * Elige tu plan while no Plan is visible (C08m, 08Tm), under the friend and
+ * Elige tu plan while no Plan is visible (C08m, 08Tm), under the woman and
  * its own title: one layer for each thing the studio offers and, in the last
  * one, «Avísame» or, once she asked, the neutral line in its place (C08m2).
  */
@@ -66,10 +66,11 @@ export function ComingSoonWelcome({
           accessibilityLabel={`${title}. ${detail}`}
           accessible
           key={title}
-          style={[layerStyle(layout, lightTone(place)), styles.row, !tablet && styles.rowPhone]}
+          style={[layerStyle(layout, threeTones[place]!), styles.row, !tablet && styles.rowPhone]}
           testID="coming-soon-layer"
         >
-          <View style={styles.disc}>
+          <LayerGround layout={layout} tone={threeTones[place]!} />
+          <View style={[styles.disc, threeTones[place] === "rose" && styles.discOnRose]}>
             <Glyph color={colors.text} name={icon} size={tablet ? 24 : 20} strokeWidth={1.7} />
           </View>
           <View style={styles.words}>
@@ -119,12 +120,13 @@ const styles = StyleSheet.create({
   column: { alignSelf: "center", maxWidth: 460, width: "100%" },
   disc: {
     alignItems: "center",
-    backgroundColor: colors.card,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
     width: 40,
   },
+  discOnRose: { backgroundColor: colors.card },
   intro: { marginBottom: 4, textAlign: "center" },
   row: { alignItems: "center", flexDirection: "row", gap: 12 },
   rowPhone: { minHeight: 0 },

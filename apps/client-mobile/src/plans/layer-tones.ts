@@ -1,30 +1,30 @@
 import { brand } from "@pilates/mobile-core";
 
-export type LayerTone = "deep" | "light1" | "light2" | "light3" | "ground";
+export type LayerTone = "cream" | "ground" | "light" | "rose" | "sand";
 
-const lights = ["light1", "light2", "light3"] as const;
-
-/** Each layer's colour; Plomo reads on every light one, white on the deep one. */
-export const layerColors: Record<LayerTone, string> = {
-  deep: brand.rosaProfundo,
+/** Each layer's colour (follow-up 373), Plomo on all of them; a pair is a gradient. */
+export const layerColors: Record<LayerTone, string | readonly [string, string]> = {
+  cream: brand.nata,
   ground: brand.marfil,
-  light1: brand.tint,
-  light2: brand.rosaEmpolvado,
-  light3: brand.arenaClara,
+  light: brand.white,
+  rose: [brand.rosaEmpolvado, "#EAD5D0"],
+  sand: ["#DCCEC1", "#EDE5DB"],
 };
 
-/** The light colour of a place in the pile, over and over. */
-export const lightTone = (place: number): LayerTone => lights[place % lights.length]!;
-
 /**
- * Follow-up 357: a Plan with a badge is deep, unless the one over it already
- * is; every other takes the light of its place, counting the deep ones, so two
- * layers that touch never share a colour.
+ * A Plan with a badge is rose, or sand right under a rose one; the others are
+ * white, and cream right under a white one, so two layers that touch never
+ * share a colour.
  */
 export function layerTones(badged: readonly boolean[]): LayerTone[] {
   const tones: LayerTone[] = [];
   badged.forEach((badge, place) => {
-    tones.push(badge && tones[place - 1] !== "deep" ? "deep" : lightTone(place));
+    const over = tones[place - 1];
+    if (badge) tones.push(over === "rose" ? "sand" : "rose");
+    else tones.push(over === "light" ? "cream" : "light");
   });
   return tones;
 }
+
+/** The three layers of «Muy pronto abrimos» and of the loading screen. */
+export const threeTones = layerTones([false, true, false]);

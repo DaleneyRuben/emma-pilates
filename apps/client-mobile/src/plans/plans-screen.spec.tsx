@@ -288,7 +288,7 @@ describe("Client Plans", () => {
       ).toBeOnTheScreen();
     });
     // Follow-up 357: the same friend as with Plans, one layer for each thing to find.
-    expect(screen.getByTestId("plans-friend", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId("plans-figure", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getAllByTestId("coming-soon-layer")).toHaveLength(3);
   });
 });

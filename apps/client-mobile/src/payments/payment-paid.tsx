@@ -7,16 +7,15 @@ import {
   Text,
   TextButton,
   useWideScreen,
-  PinkCircle,
 } from "@pilates/mobile-core";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatCivilDate } from "../home/home-format";
 import { LayerFade } from "../ui/layer-fade";
-import { paidDots, paidLayout, type PaidLayout } from "./paid-layout";
+import { paidLayout, type PaidLayout } from "./paid-layout";
 
-/** The circle, the dots and the figure with her leg up. */
+/** The woman of the logo with her circle, leaves and confetti. */
 function PaidDrawing({ layout }: { layout: PaidLayout }) {
   return (
     <View
@@ -25,26 +24,8 @@ function PaidDrawing({ layout }: { layout: PaidLayout }) {
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
     >
-      <PinkCircle {...layout.circle} testID="paid-circle" />
-      {paidDots(layout).map(({ fill, left, size, top }) => (
-        <View
-          key={`${left} ${top}`}
-          style={[
-            styles.placed,
-            {
-              backgroundColor: fill,
-              borderRadius: size / 2,
-              height: size,
-              left,
-              top,
-              width: size,
-            },
-          ]}
-          testID="paid-dot"
-        />
-      ))}
       <Image
-        source={illustrations.leg}
+        source={illustrations.paymentConfirmed}
         style={[styles.placed, layout.figure]}
         testID="paid-figure"
       />
@@ -81,7 +62,7 @@ export function PaymentPaidScreen({
   const padding = { paddingHorizontal: layout.margin };
   const round = { borderTopLeftRadius: radius, borderTopRightRadius: radius };
   return (
-    <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
+    <Screen decoration="none" edges={[]} style={styles.screen}>
       <BandScrollView contentContainerStyle={styles.content} testID="payment-status">
         <PaidDrawing layout={layout} />
         <View style={[styles.page, side !== undefined && { marginLeft: side }]} testID="paid-page">
@@ -89,10 +70,7 @@ export function PaymentPaidScreen({
             style={[
               styles.words,
               side === undefined
-                ? [
-                    padding,
-                    { paddingTop: layout.figure.top + layout.figure.height + layout.titleGap },
-                  ]
+                ? [padding, { paddingTop: layout.foot + layout.titleGap }]
                 : styles.sideWords,
             ]}
           >
