@@ -71,7 +71,7 @@ function ClassRow({
     >
       <ClassDrawing classTypeName={session.classTypeName} />
       <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="tipo-hora tabular">
+        <span className="tipo-titulo-seccion tabular">
           {boliviaParts(session.startsAt).time}
         </span>
         <span className="tipo-compacto-500">{session.classTypeName}</span>
@@ -155,7 +155,7 @@ export function DayList({
               )}
             >
               <span className="tipo-pastilla">{tab.weekday}</span>
-              <span className="tipo-titulo-bloque tabular">{tab.day}</span>
+              <span className="tipo-boton tabular">{tab.day}</span>
               <span className="tipo-pastilla tabular">
                 {count === 0 ? "—" : count}
               </span>
@@ -169,7 +169,7 @@ export function DayList({
       ) : (
         <div role="tabpanel" className="flex flex-col gap-3 text-texto">
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <h2 className="tipo-titulo-bloque">
+            <h2 className="tipo-titulo-seccion">
               {`${name.charAt(0).toLocaleUpperCase("es")}${name.slice(1)} ${Number(day.slice(8))}`}
               {day === today ? " · Hoy" : null}
             </h2>
@@ -188,7 +188,7 @@ export function DayList({
               Sin clases este día.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-borde border-y border-borde">
+            <ul className="flex flex-col lineas-suaves [--linea-desde:58px]">
               {ofDay.map((session) => (
                 <li key={session.id}>
                   {cancellationOf(session) === null ? (

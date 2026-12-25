@@ -9,7 +9,7 @@ import { countedName, type Rail } from "./use-rail";
 const rowClass =
   "flex items-center gap-3 rounded-control px-3 text-texto hover:bg-superficie-hundida focus-visible:shadow-foco";
 const currentClass =
-  "bg-primario tipo-compacto-500 text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido";
+  "bg-primario tipo-titulo-fila text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido";
 
 // Follow-up 345 (P7): a destination of the side menu. The open one lists its
 // pages under it, the current page solid Rosa profundo; its count then sits
@@ -37,8 +37,8 @@ export function NavRow({
         aria-label={countedName(destination.label, count)}
         className={cn(
           rowClass,
-          "min-h-11 tipo-compacto",
-          open && "tipo-compacto-500",
+          "min-h-11 tipo-cuerpo",
+          open && "tipo-titulo-fila",
           here && !open && currentClass,
         )}
       >
@@ -66,7 +66,7 @@ export function NavRow({
                 aria-label={countedName(tab.label, waiting)}
                 className={cn(
                   rowClass,
-                  "min-h-10 pl-11 tipo-compacto",
+                  "min-h-10 pl-11 tipo-cuerpo",
                   current && currentClass,
                 )}
               >

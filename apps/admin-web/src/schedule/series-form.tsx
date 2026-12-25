@@ -162,7 +162,7 @@ export function SeriesForm({
     <Form {...form}>
       <form onSubmit={submit} noValidate className={panelFormClass}>
         <FormErrorSummary />
-        <h3 className="mt-1.5 tipo-titulo-bloque text-texto">
+        <h3 className="mt-1.5 tipo-titulo-seccion text-texto">
           Serie semanal de {schedule.classTypeName}
         </h3>
         <p className="tipo-secundario text-texto">

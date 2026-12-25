@@ -34,7 +34,7 @@ function RuleCard({
   return (
     <section aria-labelledby={titleId} className={cardClass}>
       <div className="flex flex-col gap-1">
-        <h2 id={titleId} className="tipo-cifra text-texto">
+        <h2 id={titleId} className="tipo-titulo-seccion text-texto">
           {title}
         </h2>
         <p className="tipo-secundario text-texto">{note}</p>
@@ -85,7 +85,7 @@ export function StudioRulesPage() {
           {edits ? (
             <section aria-labelledby={formTitleId} className={cardClass}>
               <div className="flex flex-col gap-1">
-                <h2 id={formTitleId} className="tipo-cifra text-texto">
+                <h2 id={formTitleId} className="tipo-titulo-seccion text-texto">
                   Puedes cambiar
                 </h2>
                 <p className="tipo-secundario text-texto">

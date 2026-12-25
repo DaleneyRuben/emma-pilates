@@ -67,7 +67,7 @@ export function LoadingRows({ rows }: { rows: number }) {
 /** The rows in a list's frame: closed on the laptop, flat on the phone. */
 export function LoadingList({ rows }: { rows: number }) {
   return (
-    <div className="divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+    <div className="lineas-suaves [--linea-desde:58px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
       <LoadingRows rows={rows} />
     </div>
   );

@@ -118,7 +118,7 @@ export function MoneyCard({
           <p className="mt-1 tipo-cifra-grande">
             {formatMoney(income.data.totalCentavos)}
           </p>
-          <dl className="flex flex-col divide-y divide-borde">
+          <dl className="flex flex-col">
             <Method label="Efectivo" centavos={income.data.byMethod.cash} />
             <Method label="QR" centavos={income.data.byMethod.transfer} />
           </dl>
@@ -145,7 +145,7 @@ export function MoneyCard({
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="tipo-cifra">{value}</span>
+      <span className="tipo-titulo-seccion">{value}</span>
       <span className="tipo-secundario">{label}</span>
     </div>
   );

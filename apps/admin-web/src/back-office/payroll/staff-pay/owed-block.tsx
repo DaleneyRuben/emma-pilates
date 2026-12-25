@@ -49,7 +49,7 @@ export function OwedBlock({ row }: { row: StaffPayRowDto }) {
       {shown.length === 0 ? null : (
         <ul
           id={listId}
-          className="flex max-h-[360px] flex-col divide-y divide-borde overflow-y-auto border-y border-borde md:rounded-tarjeta md:border md:px-4"
+          className="flex max-h-[360px] flex-col lineas-suaves [--linea-desde:50px] overflow-y-auto md:rounded-tarjeta md:border md:border-borde md:px-4"
         >
           {shown.map((line, index) => {
             const Glyph = glyphOf(line.kind);

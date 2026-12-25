@@ -127,7 +127,7 @@ export function SessionPanel({
       ? {
           title: beside ? when : "Clase cancelada",
           head: { eyebrow: "Clase cancelada" },
-          description: <span className="tipo-titulo-bloque">{when}</span>,
+          description: <span className="tipo-titulo-seccion">{when}</span>,
           tag: null,
           content: (
             <CancelledSessionView

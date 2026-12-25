@@ -75,14 +75,14 @@ export function TodayHero({
           </p>
         ) : first === undefined || last === undefined ? (
           <>
-            <p className="py-0.5 tipo-cifra">Sin clases hoy.</p>
+            <p className="py-0.5 tipo-titulo-seccion">Sin clases hoy.</p>
             <Line icon={<MapPin size={16} aria-hidden="true" />}>
               Sucursal {branchName}
             </Line>
           </>
         ) : (
           <>
-            <p className="py-0.5 tipo-cifra">
+            <p className="py-0.5 tipo-titulo-seccion">
               {counted(day.bookings, "reserva", "reservas")}
             </p>
             <Line icon={<Users size={16} aria-hidden="true" />}>

@@ -53,7 +53,7 @@ function Card({
   return (
     <li className="grid min-h-[98px] grid-cols-[112px_minmax(0,1fr)] items-center gap-[18px] rounded-tarjeta border border-borde bg-superficie px-[18px] py-4 text-texto min-[700px]:block min-[700px]:p-5 md:px-6 md:py-[22px]">
       <div className="flex items-center min-[700px]:h-[82px]">{sign}</div>
-      <p className="tipo-frase min-[700px]:mt-[18px]">
+      <p className="tipo-titulo-fila min-[700px]:mt-[18px]">
         {lines[0]} <span className="min-[700px]:block">{lines[1]}</span>
       </p>
     </li>
@@ -87,7 +87,7 @@ export function MonthCards({
         lines={places.lines}
       />
       <Card
-        sign={<span className="tipo-conteo">{kpis.activeClients}</span>}
+        sign={<span className="tipo-cifra-grande">{kpis.activeClients}</span>}
         lines={clientsWords(kpis, words)}
       />
       <Card
@@ -102,7 +102,9 @@ export function MonthCards({
             <span
               className={cn(
                 "whitespace-nowrap",
-                renewals.ended === 0 ? "tipo-conteo" : "tipo-proporcion",
+                renewals.ended === 0
+                  ? "tipo-cifra-grande"
+                  : "tipo-cifra-grande",
               )}
             >
               {renewals.figure}
@@ -129,13 +131,15 @@ export function MonthMoney({
     <div className="flex flex-col gap-4 rounded-hero bg-destacado p-5 text-sobre-destacado min-[700px]:flex-row min-[700px]:items-center min-[700px]:gap-10 md:px-7 md:py-[26px]">
       <div>
         <p className="tipo-titulo-fila">{`Entró ${when}`}</p>
-        <p className="tipo-dinero whitespace-nowrap">
+        <p className="tipo-cifra-grande whitespace-nowrap">
           {formatBolivianos(cashCentavos)}
         </p>
       </div>
       {deferredCentavos === 0 ? null : (
         <div className="border-t border-borde-fuerte pt-3.5 min-[700px]:border-t-0 min-[700px]:border-l min-[700px]:py-1 min-[700px]:pl-10">
-          <p className="tipo-cifra">{formatBolivianos(deferredCentavos)}</p>
+          <p className="tipo-titulo-seccion">
+            {formatBolivianos(deferredCentavos)}
+          </p>
           <p className="max-w-[320px] tipo-titulo-fila">
             {current
               ? "ya te pagaron por días de plan que todavía faltan"

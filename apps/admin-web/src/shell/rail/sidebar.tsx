@@ -30,9 +30,7 @@ export function Sidebar() {
         aria-label="Secciones"
         className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-0.5"
       >
-        <span className="px-3 pb-[18px] tipo-titulo-bloque">
-          Emma Pilates Studio
-        </span>
+        <span className="px-3 pb-[18px] tipo-marca">Emma Pilates Studio</span>
         {destinations.map((destination) => (
           <NavRow
             key={destination.label}

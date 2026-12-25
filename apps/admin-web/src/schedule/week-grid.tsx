@@ -64,7 +64,7 @@ function DayHeader({
       <span className="tipo-columna">{tab.weekday}</span>
       <span
         className={cn(
-          "flex h-[34px] min-w-[34px] items-center justify-center rounded-full tipo-titulo-bloque tabular",
+          "flex h-[34px] min-w-[34px] items-center justify-center rounded-full tipo-boton tabular",
           today && "bg-primario text-sobre-primario",
         )}
       >

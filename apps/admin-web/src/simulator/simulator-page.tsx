@@ -132,10 +132,10 @@ function Result({ input }: { input: SimulatorInput }) {
         aria-labelledby={breakEvenId}
         className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-suave p-3.5"
       >
-        <h3 id={breakEvenId} className="tipo-etiqueta-cifra">
+        <h3 id={breakEvenId} className="tipo-etiqueta">
           Necesitas
         </h3>
-        <p className="tipo-cifra whitespace-nowrap">
+        <p className="tipo-titulo-seccion whitespace-nowrap">
           {formatBolivianos(month.breakEvenCentavos)}
         </p>
         <p className="tipo-secundario">

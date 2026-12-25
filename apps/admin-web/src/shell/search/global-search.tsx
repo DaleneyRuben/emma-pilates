@@ -125,7 +125,7 @@ export function GlobalSearch({
         }}
         className={cn(
           "min-w-0 flex-1 bg-transparent outline-none focus-visible:shadow-none",
-          boxed ? "tipo-cuerpo" : "tipo-compacto",
+          boxed ? "tipo-campo" : "tipo-compacto",
         )}
       />
       {query !== "" ? (

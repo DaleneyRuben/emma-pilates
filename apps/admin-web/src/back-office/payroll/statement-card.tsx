@@ -85,7 +85,7 @@ export function StatementCard({
             {role === undefined ? periodText : `${role} · ${periodText}`}
           </p>
         </div>
-        <p className="tipo-cifra whitespace-nowrap tabular">{total}</p>
+        <p className="tipo-titulo-seccion whitespace-nowrap tabular">{total}</p>
       </div>
       <div className="flex flex-col md:gap-2.5">
         <ConceptRows

@@ -16,7 +16,7 @@ function Part({
 }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3 text-texto">
-      <div className="flex items-baseline justify-between gap-2 tipo-titulo-bloque">
+      <div className="flex items-baseline justify-between gap-2 tipo-titulo-seccion">
         <h3>{title}</h3>
         <span className="whitespace-nowrap">{formatBolivianos(centavos)}</span>
       </div>

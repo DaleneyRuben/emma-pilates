@@ -39,7 +39,7 @@ export function HomeLoading() {
             </div>
           ))}
         </div>
-        <div className="divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+        <div className="lineas-suaves [--linea-desde:58px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
           <LoadingRows rows={4} />
         </div>
       </div>

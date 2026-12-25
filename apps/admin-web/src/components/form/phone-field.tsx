@@ -48,7 +48,7 @@ function PhoneInput({
           <button
             type="button"
             aria-label={`País: ${country.name}, +${country.dial}`}
-            className="flex shrink-0 items-center gap-1.5 rounded-l-control pr-2.5 pl-3.5 tipo-cuerpo text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+            className="flex shrink-0 items-center gap-1.5 rounded-l-control pr-2.5 pl-3.5 tipo-campo text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
           >
             <span aria-hidden="true">{country.flag}</span>
             <span className="tabular">+{country.dial}</span>
@@ -87,7 +87,7 @@ function PhoneInput({
             onChange({ ...value, digits: event.target.value })
           }
           onBlur={onBlur}
-          className="min-w-0 flex-1 bg-transparent px-3 tipo-cuerpo text-texto tabular outline-none focus-visible:shadow-none"
+          className="min-w-0 flex-1 bg-transparent px-3 tipo-campo text-texto tabular outline-none focus-visible:shadow-none"
         />
       </FormControl>
     </div>

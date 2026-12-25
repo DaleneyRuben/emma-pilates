@@ -46,7 +46,7 @@ export function PaymentSheet({
         <SheetDescription className="tipo-cuerpo">
           {`${payment.planName} · ${formatBolivianos(payment.amountDueCentavos)}`}
         </SheetDescription>
-        <ul className="flex flex-col divide-y divide-borde rounded-tarjeta border border-borde px-4">
+        <ul className="flex flex-col lineas-suaves [--linea-desde:50px] rounded-tarjeta border border-borde px-4">
           {paymentActions(payment).map(
             ({ kind, label, icon: Glyph, danger }) => (
               <li key={kind}>

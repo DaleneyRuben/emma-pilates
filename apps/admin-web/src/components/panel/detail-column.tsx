@@ -71,7 +71,7 @@ export function DetailColumn({
       aria-describedby={head.eyebrow === undefined ? undefined : eyebrowId}
       tabIndex={-1}
       className={cn(
-        head.compact ? "tipo-titulo-bloque" : "tipo-titulo-seccion",
+        head.compact ? "tipo-titulo-seccion" : "tipo-titulo-seccion",
         "break-words outline-none focus-visible:shadow-none",
       )}
     >

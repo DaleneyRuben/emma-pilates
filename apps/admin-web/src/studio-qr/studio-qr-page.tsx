@@ -82,7 +82,7 @@ export function StudioQrPage() {
         >
           <QrImage />
           <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2.5 md:items-start">
-            <h2 id={titleId} className="tipo-cifra text-texto">
+            <h2 id={titleId} className="tipo-titulo-seccion text-texto">
               QR de transferencia
             </h2>
             <p className="tipo-cuerpo text-texto">

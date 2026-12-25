@@ -27,10 +27,9 @@ describe("the type audit (follow-up 345)", () => {
     const scale: Partial<MeasuredText>[] = [
       { family: "Oranienbaum", size: 34 },
       { family: "Oranienbaum", size: 38 },
-      { family: "Crimson Pro", size: 26, weight: 600 },
-      { family: "Crimson Pro", size: 20, weight: 600 },
-      { size: 16, weight: 500 },
-      { size: 16, weight: 700 },
+      { size: 20, weight: 600 },
+      { size: 16, weight: 600 },
+      { size: 15, weight: 500 },
       { size: 15 },
       { size: 14, weight: 500 },
       { size: 14, weight: 600, upper: true },
@@ -39,10 +38,10 @@ describe("the type audit (follow-up 345)", () => {
     expect(findTypeProblems(scale.map(text), false)).toEqual([]);
   });
 
-  it("uses the phone's button sizes at 420 px", () => {
-    expect(problems({ size: 19, weight: 700 }, true)).toEqual([]);
-    expect(problems({ size: 19, weight: 700 })).toEqual([
-      "off the scale (Fira Sans 19 700)",
+  it("takes a 16 px field on the phone only", () => {
+    expect(problems({ size: 16 }, true)).toEqual([]);
+    expect(problems({ size: 16 })).toEqual([
+      "off the scale (Fira Sans 16 400)",
     ]);
   });
 
@@ -53,8 +52,8 @@ describe("the type audit (follow-up 345)", () => {
     expect(problems({ upper: true })).toEqual([
       "off the scale (Fira Sans 15 400 upper)",
     ]);
-    expect(problems({ family: "Lora", size: 15 })).toEqual([
-      "off the scale (Lora 15 400)",
+    expect(problems({ family: "Crimson Pro", size: 20, weight: 600 })).toEqual([
+      "off the scale (Crimson Pro 20 600)",
     ]);
   });
 

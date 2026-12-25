@@ -23,7 +23,7 @@ function ClassBars({ points }: { points: readonly Point[] }) {
     >
       {known.map(({ month, sessionsHeld }) => (
         <li key={month} className="flex flex-col items-center gap-1.5">
-          <span className="tipo-titulo-bloque">{sessionsHeld}</span>
+          <span className="tipo-titulo-seccion">{sessionsHeld}</span>
           <span
             aria-hidden="true"
             style={{ height: Math.round((sessionsHeld / most) * tallest) }}
@@ -56,7 +56,7 @@ export function MonthClasses({
     <div className="flex flex-col gap-5 rounded-tarjeta border border-borde bg-superficie px-[18px] py-5 text-texto md:flex-row md:items-center md:gap-[34px] md:px-[26px] md:py-[22px] min-[1280px]:gap-14">
       {kpis.sessionsHeld === 0 ? null : <ClassBars points={points} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="tipo-frase">{held}</p>
+        <p className="tipo-titulo-fila">{held}</p>
         {cancelled === null ? null : <p className="tipo-cuerpo">{cancelled}</p>}
         {children}
       </div>

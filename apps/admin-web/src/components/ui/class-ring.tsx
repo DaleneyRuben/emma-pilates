@@ -42,7 +42,7 @@ export function ClassRing({
         )}
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tipo-cifra tabular">{left}</span>
+        <span className="tipo-titulo-seccion tabular">{left}</span>
         <span className="tipo-pastilla tabular">de {total}</span>
       </span>
     </div>

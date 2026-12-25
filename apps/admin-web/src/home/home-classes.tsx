@@ -35,7 +35,7 @@ export function TodayClasses({ classes }: { classes: readonly HomeClass[] }) {
         </span>
       }
     >
-      <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+      <ul className="flex flex-col lineas-suaves [--linea-desde:58px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
         {classes.map((item) => (
           <li key={item.id}>
             <Link
@@ -44,7 +44,7 @@ export function TodayClasses({ classes }: { classes: readonly HomeClass[] }) {
             >
               <ClassDrawing classTypeName={item.classTypeName} />
               <span className="flex min-w-0 flex-1 flex-col gap-px">
-                <span className="tipo-hora tabular">
+                <span className="tipo-titulo-seccion tabular">
                   {boliviaParts(item.startsAt).time}
                 </span>{" "}
                 <span className="tipo-compacto-500">{item.classTypeName}</span>{" "}

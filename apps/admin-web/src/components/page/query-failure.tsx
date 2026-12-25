@@ -29,7 +29,7 @@ export function FailureMessage({
         <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
       </span>
       {title === undefined ? null : (
-        <Heading className="tipo-cifra">{title}</Heading>
+        <Heading className="tipo-titulo-seccion">{title}</Heading>
       )}
       <p className="max-w-[480px] tipo-cuerpo">{children}</p>
       {action === undefined ? null : (

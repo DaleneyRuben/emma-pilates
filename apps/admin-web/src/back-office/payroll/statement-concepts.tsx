@@ -59,10 +59,10 @@ export function StatementLines({
   lines: PayStatementLineDto[];
 }) {
   return (
-    // On the phone both lists are flat: this one starts on the other's end.
+    // A long account of money: no line between its amounts (follow-up 370).
     <ul
       id={id}
-      className="flex max-h-[420px] flex-col divide-y divide-borde overflow-y-auto border-y border-borde max-md:-mt-px md:rounded-tarjeta md:border md:px-4"
+      className="flex max-h-[420px] flex-col overflow-y-auto md:rounded-tarjeta md:border md:border-borde md:px-4"
     >
       {conceptsOf(lines).flatMap((concept) =>
         concept.lines.map((line, index) => (

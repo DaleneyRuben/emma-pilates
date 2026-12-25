@@ -11,7 +11,7 @@ type PlainRow = {
   total?: boolean;
 };
 
-const rowClass = "border-b border-borde last:border-b-0";
+const rowClass = "border-b border-borde last:border-b-0 max-md:border-linea";
 
 /** «Noviembre Bs 630 · Octubre Bs 490», leaving out what there is not. */
 function JoinedFigures({

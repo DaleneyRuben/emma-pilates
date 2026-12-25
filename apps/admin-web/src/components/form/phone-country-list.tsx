@@ -8,7 +8,7 @@ import {
   type PhoneCountry,
 } from "../../lib/phone-number";
 
-const sectionClass = "px-3 pt-2.5 pb-0.5 tipo-etiqueta text-texto";
+const sectionClass = "px-3 pt-2.5 pb-0.5 tipo-titulo-seccion text-texto";
 
 // The arrow keys move from the search into the options and between them
 // (Home/End jump); Enter or Space choose, as in the Branch selector.
@@ -52,7 +52,7 @@ function CountryOption({
           "bg-primario text-sobre-primario hover:bg-primario focus-visible:bg-primario",
       )}
     >
-      <span aria-hidden="true" className="tipo-titulo-bloque">
+      <span aria-hidden="true" className="tipo-titulo-seccion">
         {country.flag}
       </span>
       <span className="flex-1 truncate">{country.name}</span>
@@ -108,7 +108,7 @@ export function PhoneCountryList({
           placeholder="Buscar país o código"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent tipo-cuerpo text-texto outline-none focus-visible:shadow-none"
+          className="min-w-0 flex-1 bg-transparent tipo-campo text-texto outline-none focus-visible:shadow-none"
         />
       </label>
       <div

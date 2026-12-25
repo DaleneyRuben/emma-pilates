@@ -14,7 +14,7 @@ export function Table({
 }: ComponentProps<"table"> & {
   lead?: ReactNode;
   footer?: ReactNode;
-  /** The phone's list of rows: no card, between two lines. */
+  /** The phone's list of rows, with no card. */
   flat?: boolean;
 }) {
   return (
@@ -22,7 +22,7 @@ export function Table({
       data-slot="table-container"
       className={
         flat
-          ? "border-y border-borde md:overflow-hidden md:rounded-tarjeta md:border md:bg-superficie"
+          ? "md:overflow-hidden md:rounded-tarjeta md:border md:border-borde md:bg-superficie"
           : "w-full overflow-hidden rounded-tarjeta border border-borde bg-superficie"
       }
     >
@@ -34,7 +34,7 @@ export function Table({
       <table
         data-slot="table"
         className={cn(
-          "w-full caption-bottom border-collapse tipo-compacto text-texto max-md:block",
+          "w-full caption-bottom border-collapse tipo-cuerpo text-texto max-md:block",
           className,
         )}
         {...props}

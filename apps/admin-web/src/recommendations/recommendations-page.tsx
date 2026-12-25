@@ -36,7 +36,7 @@ function Row({
         <RowIcon size={20} aria-hidden="true" />
       </IconDisc>
       <div className="min-w-0 flex-[1_1_200px] wrap-break-word">
-        <p className="tipo-frase">{title}</p>
+        <p className="tipo-titulo-fila">{title}</p>
         <p className="tipo-cuerpo">{note}</p>
       </div>
       {children === undefined ? null : (
@@ -49,7 +49,7 @@ function Row({
 }
 
 const listClass =
-  "divide-y divide-borde rounded-tarjeta border border-borde bg-superficie";
+  "lineas-suaves [--linea-desde:68px] min-[700px]:[--linea-desde:78px] rounded-tarjeta border border-borde bg-superficie";
 
 function OpenRow({
   group,

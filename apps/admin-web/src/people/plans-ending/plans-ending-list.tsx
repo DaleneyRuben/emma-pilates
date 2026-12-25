@@ -70,7 +70,7 @@ export function PlansEndingList({
         if (people.length === 0) return null;
         return (
           <section key={group} className="flex flex-col gap-3.5">
-            <h2 className="mt-1.5 tipo-titulo-bloque">{title}</h2>
+            <h2 className="mt-1.5 tipo-titulo-seccion">{title}</h2>
             <ContactRows
               people={people}
               lines={lines}

@@ -66,7 +66,7 @@ function PeriodStepper({
       <p
         aria-live="polite"
         className={cn(
-          "text-center tipo-titulo-bloque text-texto",
+          "text-center tipo-titulo-seccion text-texto",
           shortLabel !== undefined && "max-md:flex-1",
         )}
       >

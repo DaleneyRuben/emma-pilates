@@ -155,7 +155,7 @@ export function EquipmentIssuesCard({
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
       <div className="flex items-center gap-2.5">
-        <h2 id={titleId} className="flex-1 tipo-titulo-bloque text-texto">
+        <h2 id={titleId} className="flex-1 tipo-titulo-seccion text-texto">
           Fallas{" "}
           <span className="whitespace-nowrap">
             {status === "resolved"
@@ -211,7 +211,7 @@ export function EquipmentIssuesCard({
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+        <ul className="flex flex-col lineas-suaves md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
           {issues.data.map((issue) => (
             <ClosedIssue key={issue.id} issue={issue} />
           ))}

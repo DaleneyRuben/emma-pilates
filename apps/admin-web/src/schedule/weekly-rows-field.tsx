@@ -29,8 +29,8 @@ export function WeeklyRowsField() {
 
   return (
     <div className="mt-1.5 flex flex-col gap-3 text-texto md:gap-3.5">
-      <h3 className="tipo-titulo-bloque">Días y horas</h3>
-      <div className="flex flex-col divide-y divide-borde rounded-tarjeta border border-borde bg-superficie">
+      <h3 className="tipo-titulo-seccion">Días y horas</h3>
+      <div className="flex flex-col lineas-suaves rounded-tarjeta border border-borde bg-superficie">
         {fields.map((item, index) => (
           <FormField
             key={item.id}
