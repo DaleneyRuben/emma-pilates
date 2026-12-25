@@ -11,11 +11,11 @@ import {
   Text,
   useRevealFocusedField,
 } from "@pilates/mobile-core";
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { answersFor, explanationMaxLength, otherReason } from "./cash-close-explanation";
-import { useExplainDifference } from "./use-explain-difference";
+import { useExplainDifference, type SentAnswers } from "./use-explain-difference";
 
 const question = "¿Qué pasó?";
 
@@ -24,9 +24,11 @@ type DifferenceQuestionProps = {
   fetcher: typeof globalThis.fetch;
   onAnsweredByOther: () => Promise<void>;
   onClose: () => void;
-  /** Reads this close again; undefined when it could not, null when Caja no longer asks about it. */
+  /** Reads this close again; undefined when it could not, null when it has left Caja. */
   onReread: (closeId: string) => Promise<CashCloseDto | null | undefined>;
   onSaved: (explanation: CashCloseExplanationDto) => void;
+  /** Outlives the sheet: an answer whose reply was lost is known when it opens again. */
+  sentAnswers: RefObject<SentAnswers>;
   /** «Faltan Bs 10», «Ayer faltaron Bs 10». */
   title: string;
 };
@@ -43,6 +45,7 @@ export function DifferenceQuestionSheet({
   onClose,
   onReread,
   onSaved,
+  sentAnswers,
   title,
 }: DifferenceQuestionProps) {
   const current = close.explanation ?? null;
@@ -54,6 +57,7 @@ export function DifferenceQuestionSheet({
     onAnsweredByOther,
     onReread,
     onSaved,
+    sentAnswers,
   });
   const dismiss = () => {
     leave();

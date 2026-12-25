@@ -8122,11 +8122,12 @@ forgets the change. Paola is the Administrator. Log in as Test 24 describes.
 
 1. **The opening month.** The five fields read 33, 4, 65, 21175, and 16.
    **Resultado** reads Bs 761,20, with the line "143 clases · ingreso
-   Bs 37.180,00". **Punto de equilibrio** reads Bs 36.273,81. Under the
+   Bs 37.180,00". **Necesitas** (until 1.7.0, «Punto de
+   equilibrio») reads Bs 36.273,81. Under the
    figures the derivation reads `(21175 + 9295) / 0.84 = 36273.81`. Open the
    Branch selector: it says "Esta página no se filtra por sucursal — el
    simulador no lee una sede."
-2. **A change.** Set **Impuestos (%)** to 20. **Punto de equilibrio** rises
+2. **A change.** Set **Impuestos (%)** to 20. **Necesitas** rises
    to Bs 38.087,50 and the derivation becomes
    `(21175 + 9295) / 0.8 = 38087.50`. **Resultado** becomes a loss,
    −Bs 726,00. Set **Clases por semana** to 20 and both figures move again.
@@ -16120,8 +16121,8 @@ E. **A lower number in the middle of the month.** With 2, two friends verify; th
 F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
 G. **At once.** With 2, three friends verify together: two have their class, and one has none.
 
-N. **A code from the desk.** The host's Plan starts later and the number is 1. A friend registers without a code, another registers with the host's, and then the desk adds the host's code to the first: on the first day only the second has her class. With nobody else, the first has it.
-O. **An evaluation.** A friend whose class waits pays an evaluation: she still has her class on the first day.
+Q. **A code from the desk.** The host's Plan starts later and the number is 1. A friend registers without a code, another registers with the host's, and then the desk adds the host's code to the first: on the first day only the second has her class. With nobody else, the first has it.
+R. **An evaluation.** A friend whose class waits pays an evaluation: she still has her class on the first day.
 
 H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
 
@@ -16187,7 +16188,7 @@ Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.int
 
 ## Test 287: the design improvements of 1.7.0, Staff app (owner, 2026-12-24)
 
-No server, contract or native change. Walk each part on a phone, one of 320, with large letters, on an Android tablet and on an iPad on its side.
+No native change, and only part D needs the server of 1.7.0. Walk each part on a phone, one of 320, with large letters, on an Android tablet and on an iPad on its side.
 
 A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them eight boxes that never change place: Sueldos, Caja de hoy, Fallas, Pausas, Asistencia, Días libres, Clientas, Facturas. Two in a row on a phone; on a tablet the payments go across and the boxes stand four in a row.
    - What waits carries its figure and a soft shadow: «Bs 4.200 · Sueldos · 2 por pagar», «Bs 850 · Caja de hoy · Esperado · sin cerrar», «6 · Clientas · Para contactar», «4 · Facturas · Por subir». What does not is low, with a fine line and «Al día» («Cuadra» for the cash once every Branch closed).

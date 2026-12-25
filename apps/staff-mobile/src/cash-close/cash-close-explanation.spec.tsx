@@ -283,6 +283,48 @@ describe("«¿Qué pasó?» in Caja", () => {
     expect(screen.getByText("No sé qué pasó")).toBeOnTheScreen();
   });
 
+  // Review of batch 2: an earlier day has left Caja by then, so its card
+  // cannot say what was saved.
+  it("corrects her own answer about an earlier day when its reply was lost", async () => {
+    const { screen, sent } = await openCash(
+      [{ toExplain: { ...closed, businessDate: "2026-11-26" } }, { toExplain: null }],
+      [
+        () => Promise.reject(new TypeError("Network request failed")),
+        () => jsonResponse(said("wrong_change"), 201),
+        () => jsonResponse(said("unknown", null, "said-2"), 201),
+      ],
+    );
+    await fireEvent.press(await screen.findByTestId("earlier-difference"));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+    await screen.findByTestId("difference-question-failed");
+    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
+
+    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
+    expect(sent).toHaveLength(3);
+    expect(sent[1]).toEqual(sent[0]);
+    expect(sent[2]?.body).toMatchObject({ reason: "unknown", replacesId: "said-1" });
+    expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
+  });
+
+  it("knows her lost answer when she opens the question again", async () => {
+    const { screen, sent } = await openCash(
+      [{ close: closed }, "offline"],
+      [
+        () => Promise.reject(new TypeError("Network request failed")),
+        () => jsonResponse(said("wrong_change"), 201),
+      ],
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+    await screen.findByTestId("difference-question-failed");
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+
+    expect(await screen.findByRole("button", { name: "Corregir" })).toBeOnTheScreen();
+    expect(sent[1]?.key).toBe(sent[0]?.key);
+  });
+
   it("shows the answer that was saved after all when she closes the question", async () => {
     const { screen } = await openCash(
       [{ close: closed }, { close: { ...closed, explanation: said("wrong_change") } }],

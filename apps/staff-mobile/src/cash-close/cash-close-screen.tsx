@@ -10,7 +10,7 @@ import {
 import { LoadingState, NoticeRow, QueryFailure, Screen, spacing } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { CenteredCard } from "../assistant/assistant-layout";
@@ -29,6 +29,7 @@ import { CashCloseNoCash } from "./cash-close-no-cash";
 import { CashCloseSummary } from "./cash-close-summary";
 import { DifferenceQuestionSheet } from "./difference-question-sheet";
 import { EarlierDifferenceCard } from "./earlier-difference-card";
+import type { SentAnswers } from "./use-explain-difference";
 
 // S25: the Assistant's (or the Administrator's) daily Cash Close (BKO-003).
 export function CashCloseScreen() {
@@ -45,7 +46,9 @@ export function CashCloseScreen() {
   );
   const [notice, setNotice] = useState<{ info: boolean; message: string } | null>(null);
   // 17B: the close «¿Qué pasó?» asks about, today's or an earlier day's.
-  const [askedId, setAskedId] = useState<string | null>(null);
+  // Held here: an earlier day leaves Caja as soon as its answer is saved.
+  const [asked, setAsked] = useState<{ close: CashCloseDto; earlier: boolean } | null>(null);
+  const sentAnswers = useRef<SentAnswers>(new Map());
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
   // AFT-018: the keyboard's avoidance measures from the body's top, under the band.
@@ -60,17 +63,16 @@ export function CashCloseScreen() {
         ...today.data,
         data: { ...day, close },
       });
-      if (asksExplanation(close)) setAskedId(close.id);
+      if (asksExplanation(close)) setAsked({ close, earlier: false });
       return;
     }
     await queryClient.invalidateQueries({ queryKey: getGetTodayCashCloseQueryKey({ branchId }) });
   };
 
   const askedClose =
-    askedId === null
+    asked === null
       ? undefined
-      : [day?.close, day?.toExplain].find((close) => close?.id === askedId);
-  const askedToday = askedClose !== undefined && askedClose === day?.close;
+      : ([day?.close, day?.toExplain].find((close) => close?.id === asked.close.id) ?? asked.close);
   // Reads Caja again on the side: a read that fails changes nothing, so the
   // count being typed under the question is never lost to it.
   const reread = async (): Promise<CashTodayDto | null> => {
@@ -85,36 +87,34 @@ export function CashCloseScreen() {
     }
   };
   const answered = (explanation: CashCloseExplanationDto) => {
-    setAskedId(null);
+    setAsked(null);
     setNotice(null);
     if (day === undefined) return;
     queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
       ...today.data,
       data:
-        askedToday && day.close
+        asked?.earlier === false && day.close
           ? { ...day, close: { ...day.close, explanation } }
-          : { ...day, toExplain: null },
+          : { ...day, toExplain: day.toExplain?.id === asked?.close.id ? null : day.toExplain },
     });
     // An earlier day may still wait behind the one just answered.
-    if (!askedToday) void reread();
+    if (asked?.earlier === true) void reread();
   };
   const answeredByOther = async () => {
-    setAskedId(null);
+    setAsked(null);
     await reread();
     setNotice({ info: true, message: "Otra persona ya respondió." });
   };
-  // The answer whose reply was lost may be saved: undefined when Caja could not be read.
+  // The answer whose reply was lost may be saved: undefined when Caja could
+  // not be read, null when it has left Caja, as an earlier day does once answered.
   const savedAnswer = async (id: string) => {
     const read = await reread();
     if (read === null) return undefined;
-    const close = [read.close, read.toExplain].find((one) => one?.id === id);
-    // An earlier day leaves Caja once it is answered: nothing left to ask.
-    if (close === undefined) setAskedId(null);
-    return close ?? null;
+    return [read.close, read.toExplain].find((one) => one?.id === id) ?? null;
   };
   const ask = (close: CashCloseDto) => {
     setNotice(null);
-    setAskedId(close.id);
+    setAsked({ close, earlier: close.id !== day?.close?.id });
   };
 
   // E-S04: the Branch chips lead the body on their own white card.
@@ -123,7 +123,7 @@ export function CashCloseScreen() {
       label="Sucursal"
       onSelect={(id) => {
         setNotice(null);
-        setAskedId(null);
+        setAsked(null);
         setCountAnyway(false);
         branches.select(id);
       }}
@@ -271,13 +271,14 @@ export function CashCloseScreen() {
           fetcher={fetcher}
           key={askedClose.id}
           onAnsweredByOther={answeredByOther}
-          onClose={() => setAskedId(null)}
+          onClose={() => setAsked(null)}
           onReread={savedAnswer}
           onSaved={answered}
+          sentAnswers={sentAnswers}
           title={
-            askedToday
-              ? summaryDifference(askedClose.differenceCentavos)
-              : earlierDifference(askedClose, day.businessDate)
+            asked?.earlier === true
+              ? earlierDifference(askedClose, day.businessDate)
+              : summaryDifference(askedClose.differenceCentavos)
           }
         />
       )}
