@@ -46,7 +46,7 @@ describe("the Inicio tab", () => {
     expect(
       within(tab).getByTestId("contact-list-count", { includeHiddenElements: true }).parent,
     ).toHaveStyle({ alignItems: "flex-start", width: 48 });
-    // Device round 5-17: E-K06 keeps the count in white on pink on the open tab.
+    // Device round 5-17: white over the white bar, the count lost its circle.
     expect(tab).toBeSelected();
     expect(
       within(tab).getByTestId("contact-list-count", { includeHiddenElements: true }),

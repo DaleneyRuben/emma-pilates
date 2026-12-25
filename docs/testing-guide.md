@@ -7269,12 +7269,11 @@ C. **The apps follow the settings without a build.** The Cancellation
    sesión» confirmation says «aunque falten menos de 6 h»; and
    `DELETE /api/v1/bookings/{id}` for that booking answers `409
    booking_cancellation_window`. Append another version with `150` to go
-   back. 02 Inicio's buy card reads «Paquetes desde Bs 560. Puedes pagar en
-   el estudio o desde la app.» on the fixtures (the cheapest package for that
-   client, never the single class); hide that Plan on AW04 and the price follows.
+   back. 02 Inicio's buy card reads «Desde Bs 560» on the fixtures (the
+   cheapest package for that client, never the single class); hide that Plan
+   on AW04 and the price follows.
 D. **When the rules cannot be read** (stop the API while an app is open on
-   a screen that has not loaded them yet), 02 says only «Puedes pagar en el
-   estudio o desde la app.», 09 leaves the cancellation line out, and 05 and
+   a screen that has not loaded them yet), 02 names no price, 09 leaves the cancellation line out, and 05 and
    S21 show no **Cancelar** or **Reprogramar** until the rules load.
 
 The Minimum Bookings and its lead time drive the worker's check since BKM-009
@@ -8458,7 +8457,7 @@ D. **The phone is a Bolivian mobile.** Perfil → **Editar**. Type
    a null phone.
 E. **The version and the price.** Perfil's footer reads «Emma Pilates Studio
    · versión 1.0.1», the version in `apps/client-mobile/app.json`, not a
-   fixed «versión 1.0». Inicio's buy card still prices «Paquetes desde» from
+   fixed «versión 1.0». Inicio's buy card still prices «Desde Bs …» from
    the cheapest package (Test 75 C).
 
 ## Test 116: the Staff app opens without the receipt modules (MOB-072)
