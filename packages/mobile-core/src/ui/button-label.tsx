@@ -33,12 +33,9 @@ export function ButtonLabel({
   /** `onDark` on a 600 fill, `ink` everywhere else. */
   tone?: TextTone;
   /** `boton` for every button, `boton-chico` for a small one. */
-  variant?: Extract<
-    TextVariant,
-    "boton" | "boton-17" | "boton-chico" | "boton-contorno" | "boton-solido-chico"
-  >;
+  variant?: Extract<TextVariant, "boton" | "boton-chico" | "boton-contorno">;
 }) {
-  // E-K02: the phone's own mark is a little larger beside the Bold 19.
+  // E-K02: the phone's own mark is a little larger beside the main label.
   const large = icon === "whatsapp" && variant === "boton";
   const iconSize = icon === undefined ? 0 : largeIcon ? 21 : large ? 20 : 18;
   // Measured from the start, so the words are known before the first tap.

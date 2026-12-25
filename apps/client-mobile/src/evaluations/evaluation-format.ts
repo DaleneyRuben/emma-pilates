@@ -54,3 +54,7 @@ export function evaluationHistoryLabel(evaluation: {
   if (evaluation.state === "no_show") return "No asistió";
   return evaluation.included ? "Incluida" : paidEvaluationLabel(evaluation.paymentState);
 }
+
+export function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

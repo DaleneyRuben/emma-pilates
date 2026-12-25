@@ -58,10 +58,7 @@ export function InviteTitle({ layout }: { layout: InviteLayout }) {
       >
         {title.join(layout.oneLineTitle ? " " : "\n")}
       </Text>
-      <Text
-        style={styles.centered}
-        variant={layout.column === undefined ? "cuerpo-grande" : "cuerpo-18"}
-      >
+      <Text style={styles.centered} variant="cuerpo">
         Cuando compre su primer plan.
       </Text>
     </View>

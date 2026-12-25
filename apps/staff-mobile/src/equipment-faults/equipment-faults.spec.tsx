@@ -193,7 +193,7 @@ describe("Fallas de equipos for the Coordinator", () => {
     });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#4A4A4A", fontSize: 15 });
+    ).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
   });
 
   it("asks about a counted type in its own words", async () => {

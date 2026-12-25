@@ -37,8 +37,6 @@ export function PaymentReviewScreen({
   );
   const between = layout.oneRow ? " " : "\n";
   const [above, below] = layout.gaps;
-  const label = wide ? "capa-18" : "capa-16";
-  const value = wide ? "capa-18-600" : "capa-16-600";
   return (
     <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
       <BandScrollView contentContainerStyle={styles.content} testID="payment-status">
@@ -52,7 +50,7 @@ export function PaymentReviewScreen({
           >
             {`Tu pago está${between}en revisión`}
           </Text>
-          <Text style={[styles.centred, { marginTop: layout.lineTop }]} variant={layout.line}>
+          <Text style={[styles.centred, { marginTop: layout.lineTop }]} variant="cuerpo">
             {`Suele tomar unos minutos${between}en horario de atención.`}
           </Text>
         </View>
@@ -86,14 +84,14 @@ export function PaymentReviewScreen({
           <View style={[styles.column, { gap: layout.buttonGap }]} testID="review-column">
             <View>
               <View style={styles.row}>
-                <Text variant={label}>Plan</Text>
-                <Text style={styles.value} variant={value}>
+                <Text variant="cuerpo">Plan</Text>
+                <Text style={styles.value} variant="valor">
                   {planName}
                 </Text>
               </View>
               <View style={[styles.row, styles.ruled]}>
-                <Text variant={label}>Monto</Text>
-                <Text style={styles.value} variant={value}>
+                <Text variant="cuerpo">Monto</Text>
+                <Text style={styles.value} variant="valor">
                   {amount}
                 </Text>
               </View>

@@ -30,7 +30,7 @@ describe("Staff day strip", () => {
       />,
     );
 
-    expect(screen.getByText("24")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByText("24")).toHaveStyle(textVariants["titulo-seccion"]);
     expect(screen.getByTestId("day-2026-11-24")).toHaveStyle({
       gap: 1,
       minHeight: 58,
@@ -81,7 +81,7 @@ describe("Staff day strip", () => {
     const picked = await render(
       <DayStripAction accessibilityLabel="Otra fecha" label="4" onPress={noop} selected />,
     );
-    expect(picked.getByText("4")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(picked.getByText("4")).toHaveStyle(textVariants["titulo-seccion"]);
 
     const other = await render(
       <DayStripAction accessibilityLabel="Otra fecha" label="Otra" onPress={noop} />,

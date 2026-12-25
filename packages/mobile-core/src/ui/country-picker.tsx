@@ -96,7 +96,7 @@ function CountryList({
       keyboardShouldPersistTaps="handled"
       renderItem={({ item }) =>
         item.kind === "section" ? (
-          <Text style={styles.section} variant="etiqueta">
+          <Text style={styles.section} variant="titulo-seccion">
             {item.title}
           </Text>
         ) : (
@@ -155,7 +155,7 @@ function CountryRow({
       onPress={() => onPick(country)}
       style={[styles.row, selected ? styles.rowSelected : null]}
     >
-      <Text tone={selected ? "onDark" : "ink"} variant="destacado">
+      <Text tone={selected ? "onDark" : "ink"} variant="cifra">
         {country.flag}
       </Text>
       <Text style={styles.name} tone={selected ? "onDark" : "ink"} variant="cuerpo">

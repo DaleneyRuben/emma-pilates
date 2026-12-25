@@ -77,7 +77,7 @@ export function DifferenceQuestionSheet({
       <Text accessibilityRole="header" style={styles.title} tone="onRose" variant="cifra-grande">
         {title}
       </Text>
-      <Text style={styles.question} variant="pregunta-18">
+      <Text style={styles.question} variant="titulo-fila">
         {question}
       </Text>
       {failed ? (

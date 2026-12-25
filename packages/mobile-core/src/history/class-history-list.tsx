@@ -53,7 +53,7 @@ function HistoryRow({
     >
       <ClassThumb classType={entry.classTypeName} muted={absent} />
       <View style={styles.body}>
-        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="titulo-seccion">{when}</Text>
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
       </View>
@@ -64,7 +64,7 @@ function HistoryRow({
 
 /**
  * The attended classes of 07 and S22 (Rosa Emma C05d): the «N clases desde
- * <mes>» summary as the 600 hero, then each month's serif title above its
+ * <mes>» summary as the 600 hero, then each month's title above its
  * white card, the classes divided by hairlines.
  */
 export function ClassHistoryList({
@@ -106,7 +106,7 @@ export function ClassHistoryList({
           return (
             <View key={group.heading} style={styles.wideGroup} testID="class-history-month">
               <View style={styles.wideHeader}>
-                <Text variant="etiqueta">{group.heading}</Text>
+                <Text variant="titulo-seccion">{group.heading}</Text>
                 <Text variant="pastilla">{count}</Text>
               </View>
               <TabletGrid gap={spacing.md} testID="class-history-grid">
@@ -117,7 +117,7 @@ export function ClassHistoryList({
             </View>
           );
         }
-        // Audit CD-03 (C05d, E-R10): the month's serif title on the ground, above its card.
+        // Audit CD-03 (C05d, E-R10): the month's title on the ground, above its card.
         return (
           <View key={group.heading}>
             <SectionTitle right={count}>{group.heading}</SectionTitle>

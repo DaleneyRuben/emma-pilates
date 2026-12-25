@@ -45,14 +45,14 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
           ...drawing(510, backTop + 18),
           gaps: { code: 22, subtitle: 8, title: 24 },
           oneLineTitle: true,
-          title: "titulo-56",
+          title: "momento-tableta",
         } as const)
       : ({
           ...shared,
           ...drawing(592, backTop + 76),
           gaps: { code: 30, subtitle: 8, title: 36 },
           oneLineTitle: false,
-          title: "titulo-68",
+          title: "momento-tableta",
         } as const);
   }
   const narrow = width < 360;
@@ -79,7 +79,7 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
     margin: narrow ? 16 : 24,
     narrow,
     oneLineTitle: false,
-    title: narrow ? "titulo-36" : "titulo-44",
+    title: narrow ? "titulo-pagina" : "momento",
   } as const;
 }
 

@@ -107,29 +107,10 @@ function across(width: number, count: number, over: number) {
   };
 }
 
-type Look = {
-  detail: TextVariant;
-  greeting: TextVariant;
-  /** The road's width. */
-  road: number;
-  step: TextVariant;
-  title: TextVariant;
-};
-
-const phoneLook: Look = {
-  detail: "paso-15",
-  greeting: "titulo-fila",
-  road: 12,
-  step: "titulo-lista",
-  title: "bienvenida-38",
-};
-const tabletLook: Look = {
-  detail: "cuerpo-18",
-  greeting: "saludo-20",
-  road: 18,
-  step: "paso-28",
-  title: "bienvenida-58",
-};
+/** The road's width, on a phone and on a tablet. */
+const road = { phone: 12, tablet: 18 };
+/** «Bienvenida a Emma» at the size of a moment. */
+const titleWidth = 334;
 
 /**
  * The welcome (follow-up 361): the greeting, then a road through one disc for
@@ -139,7 +120,9 @@ const tabletLook: Look = {
 export function welcomeLayout({ fontScale, height, insetTop, width }: Window, steps: number) {
   if (width >= tabletMinimumWidth) {
     const shared = {
-      ...tabletLook,
+      detail: "cuerpo" as TextVariant,
+      road: road.tablet,
+      title: "momento-tableta" as TextVariant,
       branch: { right: -34, top: insetTop + 6, width: 190 },
       footer: { bottom: 28, width: tabletFooter },
       lines: 2,
@@ -169,7 +152,8 @@ export function welcomeLayout({ fontScale, height, insetTop, width }: Window, st
   }
   const narrow = width < 360;
   const shared = {
-    ...phoneLook,
+    detail: (narrow ? "compacto" : "cuerpo") as TextVariant,
+    road: road.phone,
     // Its own place on the ground, but smaller where the title reaches it.
     branch: width < 375 ? { right: -20, top: insetTop + 14, width: 64 } : undefined,
     centred: false,
@@ -187,26 +171,26 @@ export function welcomeLayout({ fontScale, height, insetTop, width }: Window, st
         width,
         steps,
       ),
-      ...(narrow ? ({ title: "titulo-33" } as const) : {}),
       lines: 3,
       margin: narrow ? 20 : 24,
+      title: (narrow ? "titulo-pagina" : "momento") as TextVariant,
     };
   }
   return narrow
     ? {
         ...shared,
         ...downwards({ gap: 16, lead: 22, margin: 20, size: 96, step: 118 }, width, steps),
-        detail: "capa-14" as const,
         lines: 2,
         margin: 20,
-        step: "titulo-18" as const,
-        title: "titulo-33" as const,
+        title: "titulo-pagina" as TextVariant,
       }
     : {
         ...shared,
         ...downwards({ gap: 24, lead: 47, margin: 24, size: 118, step: 140 }, width, steps),
         lines: 2,
         margin: 24,
+        // Its first line stays whole on a phone narrower than the sheet's.
+        title: (titleWidth * fontScale > width - 48 ? "titulo-pagina" : "momento") as TextVariant,
       };
 }
 

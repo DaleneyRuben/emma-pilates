@@ -33,7 +33,7 @@ export function ValueRow({
         {label}
       </Text>
       {typeof value === "string" ? (
-        // Board E-D04 `tabla` (audit E20): a strong row's figure is bold sans, not Lora.
+        // Board E-D04 `tabla` (audit E20): a strong row's figure is `titulo-fila`.
         <Text
           style={[styles.value, long && styles.longValue]}
           variant={small ? "compacto-600" : "titulo-fila"}

@@ -88,7 +88,7 @@ export function PaymentReceiptCard({
     >
       <View style={styles.top}>
         <View style={styles.label}>
-          <CardLabel>Comprobante</CardLabel>
+          <CardLabel title>Comprobante</CardLabel>
         </View>
         {uri === null ? null : (
           <Pressable

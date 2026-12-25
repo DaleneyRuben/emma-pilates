@@ -29,7 +29,7 @@ export function PaymentNote({
         accessibilityRole={danger ? "alert" : undefined}
         style={styles.message}
         tone={danger ? "destructivo" : undefined}
-        variant="paso-15"
+        variant="cuerpo"
       >
         {message}
       </Text>

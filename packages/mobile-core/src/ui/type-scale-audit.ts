@@ -1,10 +1,9 @@
-import { StyleSheet, type TextStyle } from "react-native";
+import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 
 import { brand, rosa } from "./tokens";
 import {
   footerTextVariants,
   largeTextVariants,
-  layerTextVariants,
   maxTextScale,
   textTones,
   textVariants,
@@ -21,19 +20,24 @@ export type RenderedNode = {
 
 type Rendered = RenderedNode | RenderedNode[] | null;
 
-/** Rule 3: only titles, figures and destacado stand on 100, 200 or 500. */
+/** Rule 3: only titles, figures and strong text stand on 100, 200 or 500. */
 const colouredGrounds = new Set<string>([rosa[100], rosa[200], rosa[300], rosa[400], rosa[500]]);
 const tones = new Set<string>(Object.values(textTones));
-// Initials on a fixed disc; the Perfil discs draw them in Lora (audit row 13, SE-04).
+// Initials on a fixed disc; larger on the Perfil discs (audit row 13, SE-04).
 const initialsVariants = new Set<TextVariant>([
   "pastilla",
-  "destacado",
+  "valor",
   // 344j: Fira SemiBold 14 on the 30 to 40 pt discs.
   "boton-chico",
-  "titulo-lista",
+  "titulo-seccion",
   "cifra",
   "cifra-grande",
 ]);
+/** By the style, since several names share one: the audit reads the first of them. */
+const isInitials = (variant: TextVariant) =>
+  [...initialsVariants].some(
+    (name) => JSON.stringify(textVariants[name]) === JSON.stringify(textVariants[variant]),
+  );
 /** White text belongs on 600 and 500; ink never sits on them (contrast). */
 const darkGrounds = new Set<string>([rosa[500], rosa[600]]);
 const lightGrounds = new Set<string>([
@@ -89,7 +93,17 @@ function scaleCap(node: RenderedNode) {
   return node.props.allowFontScaling === false || (typeof cap === "number" && cap <= maxTextScale);
 }
 
-function auditText(node: RenderedNode, ground: string | undefined, opacity: number): string[] {
+/** Where a text stands: its ground, whether that is a layer, and how much it is dimmed. */
+type Place = { ground: string | undefined; layer: boolean; opacity: number };
+
+/**
+ * A layer of «Elige tu plan», of the payment or of «¡Pago confirmado!» (follow-up
+ * 357): round on its upper corners only, over the end of the one before.
+ */
+const isLayer = (style: ViewStyle) =>
+  Number(style.borderTopLeftRadius ?? 0) > 0 && !style.borderBottomLeftRadius;
+
+function auditText(node: RenderedNode, { ground, layer, opacity }: Place): string[] {
   const style = StyleSheet.flatten(node.props.style as TextStyle) ?? {};
   const label = `«${textOf(node)}»`;
   const variant = variantOf(style);
@@ -99,7 +113,7 @@ function auditText(node: RenderedNode, ground: string | undefined, opacity: numb
   if (!tones.has(String(style.color))) problems.push(`${label} has colour ${String(style.color)}`);
   if (!scaleCap(node)) problems.push(`${label} grows past 1.3 times with the phone's text size`);
   // Only initials inside a fixed disc may stay put (rule 9).
-  if (node.props.allowFontScaling === false && !initialsVariants.has(variant)) {
+  if (node.props.allowFontScaling === false && !isInitials(variant)) {
     problems.push(`${label} does not grow with the phone's text size`);
   }
   if (opacity > 0 && opacity < 1) problems.push(`${label} is transparent (${opacity})`);
@@ -111,12 +125,8 @@ function auditText(node: RenderedNode, ground: string | undefined, opacity: numb
       problems.push(`${label} is ink on ${ground}`);
     }
     // 344l: on Rosa empolvado, text is rosa cacao, never Plomo; but in the
-    // approved layers of «Elige tu plan» (follow-up 357), at 5:1.
-    if (
-      style.color === textTones.ink &&
-      ground === brand.rosaEmpolvado &&
-      !layerTextVariants.includes(variant)
-    ) {
+    // approved layers (follow-up 357), at 5:1.
+    if (style.color === textTones.ink && ground === brand.rosaEmpolvado && !layer) {
       problems.push(`${label} is Plomo on Rosa empolvado`);
     }
     // Follow-up 292: Destructivo reads only on white and the light grounds.
@@ -177,27 +187,28 @@ function isDisabledControl(node: RenderedNode, style: TextStyle): boolean {
   );
 }
 
-function walk(node: RenderedNode | string, ground: string | undefined, opacity: number): string[] {
+function walk(node: RenderedNode | string, place: Place): string[] {
   if (typeof node === "string") return [];
   const style = StyleSheet.flatten(node.props.style as TextStyle) ?? {};
   const dims = typeof style.opacity === "number" && !isDisabledControl(node, style);
   const own = dims ? Number(style.opacity) : 1;
-  const nextOpacity = opacity * own;
-  const nextGround = typeof style.backgroundColor === "string" ? style.backgroundColor : ground;
+  const painted = typeof style.backgroundColor === "string";
+  const next: Place = {
+    ground: painted ? String(style.backgroundColor) : place.ground,
+    layer: painted ? isLayer(style) : place.layer,
+    opacity: place.opacity * own,
+  };
   const here =
     node.type === "Text"
-      ? auditText(node, nextGround, nextOpacity)
+      ? auditText(node, next)
       : node.type === "TextInput"
         ? auditField(node)
         : [];
-  return [
-    ...here,
-    ...(node.children ?? []).flatMap((child) => walk(child, nextGround, nextOpacity)),
-  ];
+  return [...here, ...(node.children ?? []).flatMap((child) => walk(child, next))];
 }
 
 /**
- * Every rendered text that leaves the Rosa Emma type scale (follow-up 285):
+ * Every rendered text that leaves the type scale (follow-ups 285 and 371):
  * a face, size, line height or spacing outside the variants, a colour other
  * than ink or white, no 1.3 cap on the phone's text size, transparency, or
  * small text straight on 100, 200 or 500. Pass `screen.toJSON()`.
@@ -205,5 +216,5 @@ function walk(node: RenderedNode | string, ground: string | undefined, opacity: 
 export function offScaleTexts(rendered: Rendered): string[] {
   if (rendered === null) return [];
   const roots = Array.isArray(rendered) ? rendered : [rendered];
-  return roots.flatMap((root) => walk(root, undefined, 1));
+  return roots.flatMap((root) => walk(root, { ground: undefined, layer: false, opacity: 1 }));
 }

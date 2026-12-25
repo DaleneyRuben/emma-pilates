@@ -89,7 +89,7 @@ export function DayStrip({
             <Text tone={isSelected ? "onDark" : "ink"} variant="pastilla">
               {date === today ? "Hoy" : label.weekday}
             </Text>
-            <Text tone={isSelected ? "onDark" : "ink"} variant="titulo-lista">
+            <Text tone={isSelected ? "onDark" : "ink"} variant="numero-dia">
               {label.day}
             </Text>
             {isFrozen ? (
@@ -140,7 +140,7 @@ export function DayStripOther({
       testID="browse-day-other"
     >
       {selected ? (
-        <Text tone="onDark" variant="titulo-lista">
+        <Text tone="onDark" variant="numero-dia">
           {label}
         </Text>
       ) : (
@@ -165,7 +165,7 @@ export function BranchSheet({
 }) {
   return (
     <View style={styles.branchSheet}>
-      <Text accessibilityRole="header" variant="etiqueta">
+      <Text accessibilityRole="header" variant="titulo-seccion">
         Elige una sucursal
       </Text>
       {branches.map((branch, index) => (

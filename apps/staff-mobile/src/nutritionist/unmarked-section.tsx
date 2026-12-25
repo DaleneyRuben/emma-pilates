@@ -22,7 +22,7 @@ export function UnmarkedSection({
   return (
     <View testID="unmarked-section">
       <View style={styles.title}>
-        <Text accessibilityRole="header" variant="titulo-lista">
+        <Text accessibilityRole="header" variant="titulo-seccion">
           Sin marcar
         </Text>
         <View accessibilityLabel={`${entries.length} sin marcar`} accessible style={styles.count}>

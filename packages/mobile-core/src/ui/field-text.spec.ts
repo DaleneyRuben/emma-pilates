@@ -5,7 +5,7 @@ describe("fieldTextProps", () => {
     expect(fieldTextProps("Lucía").style).toEqual({
       color: "#4A4A4A",
       fontFamily: "FiraSans_400Regular",
-      fontSize: 15,
+      fontSize: 16,
     });
     expect(fieldTextProps("").style.fontFamily).toBe("FiraSans_400Regular_Italic");
     expect(fieldTextProps(undefined).placeholderTextColor).toBe("#4A4A4A");

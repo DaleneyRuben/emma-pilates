@@ -184,7 +184,7 @@ function ReviewedRow({
             strike={rejected}
             testID={`reviewed-payment-amount-${payment.id}`}
             tone={selected ? "onDark" : "ink"}
-            variant="titulo-lista"
+            variant="valor"
           >
             {amount}
           </Text>

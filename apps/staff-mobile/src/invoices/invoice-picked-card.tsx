@@ -138,7 +138,7 @@ function PickedPdf({
       <View accessibilityState={{ busy: true }} style={styles.file}>
         {icon}
         <View style={styles.uploading}>
-          <Text numberOfLines={1} variant="titulo-regla">
+          <Text numberOfLines={1} variant="titulo-fila">
             Subiendo factura
           </Text>
           <View style={styles.progress}>
@@ -158,7 +158,7 @@ function PickedPdf({
     );
   }
   const name = (
-    <Text numberOfLines={1} variant="titulo-regla">
+    <Text numberOfLines={1} variant="titulo-fila">
       {fileName}
     </Text>
   );

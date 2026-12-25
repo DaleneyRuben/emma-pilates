@@ -135,7 +135,7 @@ export function FullScreenImage({
         onLayout={({ nativeEvent }) => setNoteHeight(nativeEvent.layout.height)}
         style={[styles.note, centred && styles.noteOver]}
         tone={light ? "ink" : "onDark"}
-        variant={centred ? "cuerpo-grande" : "cuerpo"}
+        variant="cuerpo"
       >
         {note}
       </Text>
@@ -192,7 +192,7 @@ export function FullScreenImage({
                     accessibilityRole="header"
                     style={styles.title}
                     tone={light ? "ink" : "onDark"}
-                    variant={light ? "titulo-pagina" : "titulo-regla"}
+                    variant={light ? "titulo-pagina" : "titulo-fila"}
                   >
                     {title}
                   </Text>

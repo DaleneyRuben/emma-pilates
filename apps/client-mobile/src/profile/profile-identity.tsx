@@ -21,7 +21,7 @@ export function ProfileIdentity({
 }) {
   const facts = (
     <>
-      <Text variant={wide ? "titulo-seccion" : "titulo-bloque"}>{client.name}</Text>
+      <Text variant="titulo-seccion">{client.name}</Text>
       <Text variant={wide ? "compacto" : "secundario"}>{client.email}</Text>
       {client.phone ? (
         <Text variant={wide ? "compacto" : "secundario"}>{phoneWithFlag(client.phone)}</Text>

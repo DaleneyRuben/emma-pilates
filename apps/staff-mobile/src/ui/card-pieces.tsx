@@ -20,11 +20,26 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
  * screen; a fixed footer is a white panel with rounded top corners.
  */
 
-/** The `etiqueta` at the top of a white card («TU CUENTA», «ACCESOS»), a count at its end. */
-export function CardLabel({ children, end }: { children: string; end?: string }) {
+/**
+ * The `etiqueta` at the top of a white card («EMPIEZA», «MOTIVO»), a count at
+ * its end; `title` over a group of rows, which never takes capitals (371).
+ */
+export function CardLabel({
+  children,
+  end,
+  title = false,
+}: {
+  children: string;
+  end?: string;
+  title?: boolean;
+}) {
   return (
     <View style={styles.labelRow}>
-      <Text accessibilityRole="header" style={styles.label} variant="etiqueta">
+      <Text
+        accessibilityRole="header"
+        style={styles.label}
+        variant={title ? "titulo-seccion" : "etiqueta"}
+      >
         {children}
       </Text>
       {end === undefined ? null : <Text variant="pastilla">{end}</Text>}
@@ -34,9 +49,9 @@ export function CardLabel({ children, end }: { children: string; end?: string })
 
 /**
  * One white card of rows split by full hairlines (the kit's `rows`). Its
- * label is the group's Lora title above the card (redesign `sec`), with an
- * optional count at its end; a `heading` is the group's title in small
- * capitals inside the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
+ * label is the group's title above the card (redesign `sec`), with an
+ * optional count at its end; a `heading` is the group's title inside
+ * the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
  * Children are the rows themselves.
  */
 export function RowCard({
@@ -73,7 +88,7 @@ export function RowCard({
           <Text
             accessibilityRole="header"
             style={[styles.heading, { paddingBottom: headingRoom }]}
-            variant="etiqueta"
+            variant="titulo-seccion"
           >
             {heading}
           </Text>

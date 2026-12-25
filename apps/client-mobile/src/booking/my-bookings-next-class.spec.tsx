@@ -100,7 +100,7 @@ describe("Client Mis reservas, palette B", () => {
     const hero = screen.getByTestId("bookings-next-class");
     expect(hero).toHaveStyle({ backgroundColor: "#DABDB8" });
     // Redesign C05 (rule 21): the hour first, large, then the class.
-    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#6A4643", fontSize: 54 });
+    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#6A4643", fontSize: 38 });
     expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#6A4643" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
     // E23 (owner decision 6, C05; M12): until when the class returns to the plan.

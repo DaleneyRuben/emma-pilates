@@ -103,7 +103,7 @@ export function ContactSheetHeader({
       style={styles.header}
     >
       <View style={styles.headerText}>
-        <Text variant="titulo-bloque">{name}</Text>
+        <Text variant="titulo-seccion">{name}</Text>
         <Text variant="cuerpo">{detail}</Text>
       </View>
       <Chevron flush tone="quiet" />

@@ -99,7 +99,7 @@ describe("Trainer damage report for a quantity type", () => {
       expect(screen.getByText("Solo hay 1 que se puede usar.")).toBeOnTheScreen(),
     );
     // E-I11b: the ruled kit aviso, its words in cuerpo ink, and no title over the counter.
-    expect(screen.getByText("Solo hay 1 que se puede usar.")).toHaveStyle({ fontSize: 15 });
+    expect(screen.getByText("Solo hay 1 que se puede usar.")).toHaveStyle({ fontSize: 16 });
     expect(screen.queryByText("Hay 1 que se pueden usar")).toBeNull();
     expect(screen.getByText("¿Cuántos se dañaron?")).toBeOnTheScreen();
     expect(screen.getByTestId("report-fault-count")).toHaveTextContent("1");

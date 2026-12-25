@@ -34,7 +34,7 @@ describe("PaymentPaidScreen", () => {
       <PaymentPaidScreen {...base} endsOn="2027-02-24" lines={["Tu plan ya está activo."]} />,
     );
 
-    expect(screen.getByRole("header", { name: "¡Pago confirmado!" })).toHaveStyle({ fontSize: 50 });
+    expect(screen.getByRole("header", { name: "¡Pago confirmado!" })).toHaveStyle({ fontSize: 44 });
     expect(screen.getByTestId("paid-figure", hidden)).toHaveProp("source", illustrations.leg);
     expect(screen.getByTestId("paid-circle", hidden)).toBeTruthy();
     expect(screen.getAllByTestId("paid-dot", hidden)).toHaveLength(9);
@@ -109,7 +109,7 @@ describe("PaymentPaidScreen", () => {
     });
     expect(StyleSheet.flatten(screen.getByTestId("paid-page").props.style).marginLeft).toBe(beside);
     expect(within(screen.getByTestId("paid-plan")).getByText("Vence: mié 24 feb")).toHaveStyle({
-      fontSize: 18,
+      fontSize: 16,
     });
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeOnTheScreen();
   });

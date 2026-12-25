@@ -113,7 +113,6 @@ export function CheckEmailScreen({
     onCorrect();
   }
 
-  const { look } = layout;
   const words = (
     <View style={[styles.words, !layout.tablet && styles.fill]}>
       <View
@@ -124,14 +123,14 @@ export function CheckEmailScreen({
           accessibilityRole="header"
           maxFontSizeMultiplier={1.15}
           style={[styles.centred, { marginTop: layout.titleTop }]}
-          variant={look.title}
+          variant={layout.title}
         >
           {bounced ? "El correo no llegó" : "Revisa tu correo"}
         </Text>
-        <Text style={[styles.centred, styles.line]} variant={look.line}>
+        <Text style={[styles.centred, styles.line]} variant="cuerpo">
           {bounced ? "No pudimos entregar el correo a" : "Te enviamos este mensaje a"}
         </Text>
-        <Text style={styles.centred} variant={look.email}>
+        <Text style={styles.centred} variant="valor">
           {pending.email}
         </Text>
       </View>
@@ -144,7 +143,7 @@ export function CheckEmailScreen({
             {resent ? (
               <View accessibilityLiveRegion="polite" style={styles.notice} testID="resent-notice">
                 <Glyph color={colors.text} name="check" size={18} strokeWidth={1.9} />
-                <Text style={styles.noticeWords} variant={look.notice}>
+                <Text style={styles.noticeWords} variant="cuerpo">
                   Te enviamos otro correo. Usa el enlace más reciente.
                 </Text>
               </View>
@@ -155,7 +154,7 @@ export function CheckEmailScreen({
                   accessibilityRole="alert"
                   style={styles.noticeWords}
                   tone="destructivo"
-                  variant={look.notice}
+                  variant="cuerpo"
                 >
                   {failure}
                 </Text>

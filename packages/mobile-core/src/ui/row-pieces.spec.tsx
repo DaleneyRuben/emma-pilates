@@ -55,9 +55,9 @@ describe("AvatarCircle", () => {
 });
 
 describe("AvatarCircle at 44 pt and over", () => {
-  it("draws the letter in destacado", async () => {
+  it("draws the letter in valor", async () => {
     const screen = await render(<AvatarCircle name="Lucía" size={56} />);
 
-    expect(screen.getByText("L")).toHaveStyle(textVariants.destacado);
+    expect(screen.getByText("L")).toHaveStyle(textVariants.valor);
   });
 });

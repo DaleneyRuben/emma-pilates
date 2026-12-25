@@ -6,9 +6,8 @@ type Window = { fontScale: number; height: number; insetTop: number; width: numb
 const topPadding = 16;
 /** The type size from which the price goes under the arch. */
 const largeTypeScale = 1.2;
-/** What «próximo» and the space beside it need, at 42 pt and at the 44 of large type. */
-const titleRoom = 144;
-const largeTitleRoom = 150;
+/** What «próximo» and the space beside it need at 44 pt. */
+const titleRoom = 150;
 
 /**
  * Mi plan once the plan ended (follow-up 361): the arch, the title beside it,
@@ -24,8 +23,18 @@ export function endedPlanLayout({ fontScale, height, insetTop, width }: Window) 
       tablet: true,
     } as const;
     return width > height
-      ? ({ ...shared, arch: { height: 386, width: 270 }, title: "proximo-58", top: 68 } as const)
-      : ({ ...shared, arch: { height: 415, width: 290 }, title: "proximo-62", top: 166 } as const);
+      ? ({
+          ...shared,
+          arch: { height: 386, width: 270 },
+          title: "momento-tableta",
+          top: 68,
+        } as const)
+      : ({
+          ...shared,
+          arch: { height: 415, width: 290 },
+          title: "momento-tableta",
+          top: 166,
+        } as const);
   }
   const narrow = width < 360;
   const largeType = fontScale > largeTypeScale;
@@ -42,17 +51,16 @@ export function endedPlanLayout({ fontScale, height, insetTop, width }: Window) 
     return {
       ...shared,
       arch: { height: 214, width: 150 },
-      title: "proximo-34",
+      title: "titulo-pagina",
       top: 16,
     } as const;
   }
   const [archWidth, archHeight] = largeType ? [190, 272] : [204, 292];
-  const room = largeType ? largeTitleRoom : titleRoom;
-  const drawn = Math.min(archWidth, width - 2 * topPadding - room);
+  const drawn = Math.min(archWidth, width - 2 * topPadding - titleRoom);
   return {
     ...shared,
     arch: { height: Math.round((archHeight * drawn) / archWidth), width: drawn },
-    title: largeType ? "proximo-44" : "proximo-42",
+    title: "momento",
     top: 24,
   } as const;
 }

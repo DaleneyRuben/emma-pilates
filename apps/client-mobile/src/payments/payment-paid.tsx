@@ -107,7 +107,7 @@ export function PaymentPaidScreen({
             </Text>
             <View style={[styles.lines, big && styles.bigLines]}>
               {lines.map((line) => (
-                <Text key={line} style={styles.centred} variant={big ? "cuerpo-19" : "cuerpo-17"}>
+                <Text key={line} style={styles.centred} variant="cuerpo">
                   {line}
                 </Text>
               ))}
@@ -126,7 +126,7 @@ export function PaymentPaidScreen({
               {planName}
             </Text>
             {endsOn === undefined ? null : (
-              <Text style={styles.centred} variant={big ? "capa-18" : "capa-16"}>
+              <Text style={styles.centred} variant="cuerpo">
                 {`Vence: ${formatCivilDate(endsOn)}`}
               </Text>
             )}

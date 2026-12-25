@@ -198,7 +198,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       await screen.findByText(
         "No pudimos empezar a ver la app como esa persona. Inténtalo de nuevo.",
       ),
-    ).toHaveStyle({ color: "#A04640", fontSize: 15 });
+    ).toHaveStyle({ color: "#A04640", fontSize: 16 });
   });
 
   it("returns to her home on its own when the 30 minutes run out", async () => {

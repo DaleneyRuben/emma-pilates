@@ -175,7 +175,7 @@ describe("Client email change", () => {
       await screen.findByRole("alert", {
         name: "No pudimos reenviar el correo. Inténtalo de nuevo.",
       }),
-    ).toHaveStyle({ fontSize: 15 });
+    ).toHaveStyle({ fontSize: 16 });
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar cambio" }));
     expect(
       await screen.findByRole("alert", {

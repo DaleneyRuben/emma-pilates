@@ -113,8 +113,8 @@ describe("Administrator rows", () => {
     );
     // Audit SC-11 (E-D02a): the row's amount in Lora 18.
     expect(row.getByText("Bs 560")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 16,
     });
   });
 

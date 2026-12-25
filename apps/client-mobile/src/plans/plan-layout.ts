@@ -41,7 +41,7 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
         margin: 40,
         panelLeft,
         titleLeft: 56,
-        titles: { comingSoon: "titulo-42", plans: "titulo-80" } as Titles,
+        titles: { comingSoon: "momento", plans: "momento-tableta" } as Titles,
         titleTop: backTop + 74,
       };
     }
@@ -55,7 +55,7 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
       margin: 56,
       panelLeft: undefined,
       titleLeft: 56,
-      titles: { comingSoon: "titulo-62", plans: "titulo-92" } as Titles,
+      titles: { comingSoon: "momento-tableta", plans: "momento-tableta" } as Titles,
       titleTop: backTop + 78,
     };
   }
@@ -82,13 +82,10 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
     panelLeft: undefined,
     tablet: false,
     titleLeft: margin,
-    titles: (narrow
-      ? { comingSoon: "titulo-27", plans: "titulo-40" }
-      : short
-        ? { comingSoon: "titulo-29", plans: "titulo-46" }
-        : compact
-          ? { comingSoon: "titulo-32", plans: "titulo-50" }
-          : { comingSoon: "titulo-33", plans: "titulo-52" }) as Titles,
+    titles: {
+      comingSoon: "titulo-pagina",
+      plans: narrow ? "titulo-pagina" : "momento",
+    } as Titles,
     titleTop: backTop + (narrow ? 46 : short ? 48 : 50),
   };
 }

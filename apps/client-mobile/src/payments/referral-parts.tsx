@@ -34,7 +34,7 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
             </View>
             <View style={styles.label}>
               <View style={styles.nameLine}>
-                <Text style={styles.label} variant="titulo-18">
+                <Text style={styles.label} variant="titulo-seccion">
                   {entry.referredName}
                 </Text>
                 <Text variant="secundario">{invitationStatus[entry.invitationStatus]}</Text>

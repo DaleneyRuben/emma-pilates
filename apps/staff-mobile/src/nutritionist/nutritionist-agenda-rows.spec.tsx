@@ -40,8 +40,8 @@ describe("Nutritionist agenda rows", () => {
     // Redesign E-N01: the column holds the hour alone in Crimson 22 (`hora-lista`, 344e)
     // and its length; the quiet line carries the day and the kind.
     expect(screen.getByText("09:00")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 22,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);
     // The board's 60: at 56 an iPhone cut the hour to «09:…».

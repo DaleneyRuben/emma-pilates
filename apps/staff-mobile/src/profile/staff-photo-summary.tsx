@@ -141,10 +141,10 @@ export function StaffPhotoSummary({
           size={avatarSize}
           uploading={state.status === "uploading" || state.status === "removing"}
         >
-          <PersonAvatar name={member.name} photoUri={shownUri} serif size={avatarSize} />
+          <PersonAvatar name={member.name} photoUri={shownUri} large size={avatarSize} />
         </PhotoUploadRing>
         <View style={styles.body}>
-          <Text variant="titulo-bloque">{member.name}</Text>
+          <Text variant="titulo-seccion">{member.name}</Text>
           <Text variant="compacto-600">{roleLine}</Text>
           <Text variant="secundario">{member.email}</Text>
           {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}

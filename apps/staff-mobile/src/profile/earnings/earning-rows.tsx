@@ -34,7 +34,7 @@ export function EarningRows({
               <Text variant="titulo-fila">{line.label}</Text>
               {line.detail === null ? null : <Text variant="secundario">{line.detail}</Text>}
             </View>
-            <Text variant="cifra">{line.amount}</Text>
+            <Text variant="valor">{line.amount}</Text>
           </>
         );
         const { statementId } = line;
@@ -111,7 +111,7 @@ export function EarlierMonths({
                 <Text style={styles.monthTitle} variant="titulo-fila">
                   {title}
                 </Text>
-                <Text variant="titulo-lista">{amount}</Text>
+                <Text variant="valor">{amount}</Text>
               </View>
               <Text variant="secundario">{line}</Text>
             </View>

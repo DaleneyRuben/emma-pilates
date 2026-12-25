@@ -111,7 +111,7 @@ export function LockedShortcutRow({ label, note }: { label: string; note?: strin
     >
       <TileIcon icon="calendar" />
       <View style={styles.rowBody}>
-        <Text variant={stage === "tablet" ? "fila-17" : "titulo-fila"}>{label}</Text>
+        <Text variant="titulo-fila">{label}</Text>
         {note === undefined ? null : (
           <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
         )}
@@ -153,7 +153,7 @@ export function ShortcutRow({
     >
       <TileIcon icon={icon} />
       <View style={styles.rowBody}>
-        <Text variant={stage === "tablet" ? "fila-17" : "titulo-fila"}>{label}</Text>
+        <Text variant="titulo-fila">{label}</Text>
         {note === undefined ? null : (
           <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
         )}

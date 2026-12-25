@@ -67,9 +67,7 @@ export function OutlinedButton({
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.text}
         tone={disabled || tone === "primary" ? "ink" : tone === "error" ? "destructivo" : "link"}
-        variant={
-          tone === "rose" ? "boton-17" : size === "regular" ? "boton-contorno" : "boton-chico"
-        }
+        variant={tone === "rose" ? "boton" : size === "regular" ? "boton-contorno" : "boton-chico"}
       />
     </Pressable>
   );

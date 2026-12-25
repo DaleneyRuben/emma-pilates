@@ -71,7 +71,7 @@ export function PayGroupRows({
                   </Text>
                 )}
               </View>
-              <Text tone={ink} variant="cifra">
+              <Text tone={ink} variant="valor">
                 {formatMoney(group.centavos)}
               </Text>
               {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}

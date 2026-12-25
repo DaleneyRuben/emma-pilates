@@ -103,7 +103,7 @@ export function DateTile({
       <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
         {date === today ? "Hoy" : weekday.toLowerCase()}
       </Text>
-      <Text tone={selected ? "onDark" : "ink"} variant="cifra">
+      <Text tone={selected ? "onDark" : "ink"} variant="numero-dia">
         {day}
       </Text>
     </Pressable>
@@ -122,7 +122,7 @@ export function LastDayField({ onPress, value }: { onPress: () => void; value: s
     >
       <Text variant="secundario">Hasta (opcional)</Text>
       <View style={styles.lastDayValue}>
-        <Text variant="titulo-regla">{shown}</Text>
+        <Text variant="titulo-fila">{shown}</Text>
         <Chevron size={16} strokeWidth={1.5} tone="muted" />
       </View>
     </Pressable>

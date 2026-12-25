@@ -19,6 +19,6 @@ describe("ClientAvatar initials", () => {
   it("keeps the home's 44 pt disc in Work Sans", async () => {
     const screen = await render(<ClientAvatar name="Gilian Tejada" photoUri={null} size={44} />);
 
-    expect(screen.getByText("GT")).toHaveStyle({ fontSize: 19 });
+    expect(screen.getByText("GT")).toHaveStyle({ fontSize: 16 });
   });
 });

@@ -44,8 +44,8 @@ describe("ClassHistoryList", () => {
     expect(screen.getByText("Has asistido a")).toHaveStyle({ color: "#6A4643", fontSize: 14 });
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle({
       color: "#6A4643",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 26,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
       // 1-77: it wraps before the drawing.
       maxWidth: 210,
     });
@@ -115,7 +115,7 @@ describe("ClassHistoryList", () => {
     );
 
     const heading = screen.getByText("Agosto 2026");
-    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 14 });
+    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 20 });
     expect(heading.parent).toHaveStyle({
       backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
@@ -134,7 +134,7 @@ describe("ClassHistoryList", () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
     const heading = screen.getByRole("header", { name: "Agosto 2026" });
-    expect(heading).toHaveStyle({ fontFamily: "CrimsonPro_600SemiBold", fontSize: 20 });
+    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 20 });
     expect(heading.parent).not.toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByText("2 clases")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",
@@ -167,7 +167,7 @@ describe("ClassHistoryList", () => {
 
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);
     expect(screen.getByText("sáb 5 sept · 09:00")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,
     });
     expect(screen.queryByText("05")).toBeNull();

@@ -86,7 +86,7 @@ export function NextClassCard({
       <ClassThumb classType={booking.classTypeName} />
       <View style={styles.body}>
         <Text variant="etiqueta">{narrow ? `${lead}\n${day}` : eyebrow}</Text>
-        <Text variant="titulo-lista">{title}</Text>
+        <Text variant="titulo-seccion">{title}</Text>
         <Text variant="secundario">{place}</Text>
       </View>
       <Chevron flush size={18} strokeWidth={1.7} />

@@ -69,8 +69,8 @@ describe("Sueldos del personal", () => {
       within(screen.getByTestId("salary-row-statement-camila")).getByText("QR con problema"),
     ).toHaveStyle({ fontFamily: "FiraSans_500Medium", fontSize: 14 });
     expect(sofia.getByText("Bs 450")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 16,
     });
     // E-D31: both groups carry their title in small capitals, joined to the list above.
     expect(screen.getByText("Más adelante")).toHaveStyle({ textTransform: "uppercase" });

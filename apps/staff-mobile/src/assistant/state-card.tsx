@@ -17,7 +17,7 @@ import { StyleSheet, View } from "react-native";
  * plan activo»); with `fields` in it, it has no lines (E-C12d), as 344u asks.
  * As the boards draw them (follow-up 285): a row-like card has a `titulo-fila`
  * title over a `secundario` line; `display` («Sin plan activo», the card that
- * stands in for the plan) has a `titulo-bloque` title over a `cuerpo` note.
+ * stands in for the plan) has a `titulo-seccion` title over a `cuerpo` note.
  */
 export function StateCard({
   action,
@@ -60,7 +60,7 @@ export function StateCard({
           <Glyph color={colors.text} name={icon} size={22} strokeWidth={1.6} />
         </View>
         <View style={styles.body}>
-          <Text variant={display ? "titulo-bloque" : "titulo-fila"}>{title}</Text>
+          <Text variant={display ? "titulo-seccion" : "titulo-fila"}>{title}</Text>
           {note === undefined ? null : (
             <Text variant={display ? "cuerpo" : "secundario"}>{note}</Text>
           )}

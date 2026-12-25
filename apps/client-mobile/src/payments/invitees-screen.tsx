@@ -65,7 +65,7 @@ export function InviteesScreen() {
             testID="referrals-empty-friends"
           />
         </View>
-        <Text style={styles.centered} variant="cuerpo-grande">
+        <Text style={styles.centered} variant="cuerpo">
           Aún no invitaste a nadie.
         </Text>
       </View>
@@ -79,7 +79,7 @@ export function InviteesScreen() {
       <BandScrollView refreshControl={refreshControl}>
         <ScreenHeader backLabel={backLabel} onBack={() => navigation.goBack()} />
         <View style={[styles.page, wide && styles.column]} testID="invitees-column">
-          <Text accessibilityRole="header" variant={wide ? "titulo-44" : "titulo-pagina"}>
+          <Text accessibilityRole="header" variant="titulo-pagina">
             Tus invitadas
           </Text>
           {content}

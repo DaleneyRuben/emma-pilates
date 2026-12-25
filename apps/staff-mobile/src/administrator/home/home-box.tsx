@@ -82,12 +82,12 @@ export function HomeBox({
       >
         <Disc icon={icon} size={disc} />
         <View style={styles.calmWords}>
-          <Text variant="titulo-regla">{label}</Text>
+          <Text variant="titulo-fila">{label}</Text>
           <View style={styles.calmState}>
             {state.kind === "calm" ? (
               <Glyph color={colors.text} name="check" size={14} strokeWidth={1.7} />
             ) : null}
-            <Text style={styles.calmText} variant="capa-14">
+            <Text style={styles.calmText} variant="compacto">
               {words}
             </Text>
           </View>
@@ -130,16 +130,16 @@ export function HomeBox({
         onLayout={(event) => setFigureWidth(event.nativeEvent.layout.width)}
         style={styles.figure}
         testID={`${testID}-figure`}
-        variant={tablet ? "hora-tarjeta" : small ? "cifra-23" : "cifra"}
+        variant={tablet ? "hora-tarjeta" : small ? "cifra" : "cifra"}
       >
         {state.figure}
       </Text>
-      <Text style={styles.label} variant="titulo-regla">
+      <Text style={styles.label} variant="titulo-fila">
         {label}
       </Text>
       <Text
         tone={state.urgent ? "destructivo" : undefined}
-        variant={state.urgent ? "capa-14-600" : "capa-14"}
+        variant={state.urgent ? "boton-chico" : "compacto"}
       >
         {state.sub}
       </Text>

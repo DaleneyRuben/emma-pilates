@@ -120,7 +120,7 @@ describe("Staff Perfil photo", () => {
     expect(screen.getByText("DO")).toBeOnTheScreen();
     // Audit SE-04 (E-F01): the 68 pt disc's initials are Lora 18.
     expect(screen.getByText("DO")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,
     });
     // Redesign E-F01: an outline capsule with the camera, 44 pt high.

@@ -53,7 +53,7 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
     const screen = await openApp(fetcher);
 
     const section = within(await screen.findByTestId("unmarked-section"));
-    expect(section.getByText("Sin marcar")).toHaveStyle({ fontFamily: "CrimsonPro_600SemiBold" });
+    expect(section.getByText("Sin marcar")).toHaveStyle({ fontFamily: "FiraSans_600SemiBold" });
     expect(section.getByLabelText("2 sin marcar")).toBeOnTheScreen();
     // 344u: the week's border is the line under the last row.
     expect(section.getByTestId("unmarked-list")).toHaveStyle({ borderBottomWidth: 0 });

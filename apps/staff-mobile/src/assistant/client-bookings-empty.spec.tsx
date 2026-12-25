@@ -28,7 +28,7 @@ describe("Assistant Client Bookings empty state", () => {
       expect(screen.getByText("No tiene reservas próximas")).toBeOnTheScreen();
     });
     expect(screen.getByText("No tiene reservas próximas")).toHaveStyle(
-      textVariants["titulo-bloque"],
+      textVariants["titulo-seccion"],
     );
     // Board E-R09: the side drawing in its 148 pt disc, in place of the glyph.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });

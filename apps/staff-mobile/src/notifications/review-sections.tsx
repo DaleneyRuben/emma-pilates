@@ -110,7 +110,7 @@ export function ReviewSections({
     <>
       {pending.length === 0 ? null : (
         <View style={styles.card} testID="review-pending">
-          <Text style={styles.heading} variant="etiqueta">
+          <Text style={styles.heading} variant="titulo-seccion">
             Por revisar
           </Text>
           {pending.map((item, index) => {
@@ -139,7 +139,7 @@ export function ReviewSections({
       )}
       {decided.length === 0 ? null : (
         <View style={[styles.card, pending.length > 0 && joinedCard()]} testID="review-decided">
-          <Text style={styles.heading} variant="etiqueta">
+          <Text style={styles.heading} variant="titulo-seccion">
             Ya revisados
           </Text>
           {decided.map((item, index) => {

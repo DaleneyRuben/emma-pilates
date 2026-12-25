@@ -63,10 +63,10 @@ describe("NextEvaluationCard appointment", () => {
     expect(block.getByText("GR")).toHaveStyle({ color: "#6A4643" });
     expect(block.getByText("09:45")).toHaveStyle({
       fontFamily: textVariants["hora-grande"].fontFamily,
-      fontSize: 54,
+      fontSize: 38,
     });
     expect(block.getByText(/^[A-ZÁÉ][a-zé]{2} \d+ [a-z]{3}$/)).toHaveStyle({
-      fontFamily: textVariants["titulo-lista"].fontFamily,
+      fontFamily: textVariants["titulo-seccion"].fontFamily,
       fontSize: 20,
     });
     expect(block.getByText("Gabriela Rojas · Centro · 45 min")).toHaveStyle({ fontSize: 14 });

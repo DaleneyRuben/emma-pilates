@@ -66,7 +66,7 @@ export function RingFrame({
 export function MiPlanRingView({ ring }: { ring: MiPlanRing }) {
   const wide = useWideScreen();
   const { day, left, of, words } = ring;
-  const said = wide ? "anillo-18" : "titulo-fila";
+  const said = wide ? "titulo-fila" : "titulo-fila";
   const label =
     day === undefined
       ? of === 1
@@ -81,14 +81,14 @@ export function MiPlanRingView({ ring }: { ring: MiPlanRing }) {
             {day.weekday}
           </Text>
         )}
-        <Text maxFontSizeMultiplier={1} variant={wide ? "anillo-104" : "anillo-80"}>
+        <Text maxFontSizeMultiplier={1} variant={wide ? "anillo-tableta" : "anillo"}>
           {day === undefined ? String(left) : day.number}
         </Text>
         <Text maxFontSizeMultiplier={1.12} variant={said}>
           {day === undefined ? words : day.hour}
         </Text>
         {day !== undefined || words === "clase gratis" ? null : (
-          <Text maxFontSizeMultiplier={1.12} variant={wide ? "cuerpo-grande" : "compacto"}>
+          <Text maxFontSizeMultiplier={1.12} variant={wide ? "cuerpo" : "compacto"}>
             {`de ${of}`}
           </Text>
         )}

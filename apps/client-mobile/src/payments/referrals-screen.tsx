@@ -110,10 +110,10 @@ export function ReferralsScreen() {
           style={({ pressed }) => [styles.invitees, pressed && styles.pressed]}
           testID="invitees-row"
         >
-          <Text style={styles.inviteesLabel} variant="titulo-regla">
+          <Text style={styles.inviteesLabel} variant="titulo-fila">
             Tus invitadas
           </Text>
-          {referred.length === 0 ? null : <Text variant="titulo-regla">{referred.length}</Text>}
+          {referred.length === 0 ? null : <Text variant="titulo-fila">{referred.length}</Text>}
           <Chevron size={18} />
         </Pressable>
       )}

@@ -86,7 +86,7 @@ function WelcomePath({
             style={[styles.step, place]}
             testID="welcome-step"
           >
-            <Text style={{ textAlign: align }} variant={layout.step}>
+            <Text style={{ textAlign: align }} variant="titulo-seccion">
               {balancedText(step.title)}
             </Text>
             <Text style={{ textAlign: align }} variant={layout.detail}>
@@ -131,7 +131,7 @@ export function WelcomeScreen({
       >
         <View style={[styles.greeting, { paddingHorizontal: layout.margin }]}>
           {firstName === null ? null : (
-            <Text style={centred ?? styles.name} variant={layout.greeting}>
+            <Text style={centred ?? styles.name} variant="titulo-fila">
               {`Hola, ${firstName}`}
             </Text>
           )}

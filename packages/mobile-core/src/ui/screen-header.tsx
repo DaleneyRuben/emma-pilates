@@ -57,7 +57,7 @@ function useBandBleed() {
 }
 
 /**
- * Every screen's header in both apps (redesign, option 3, rule 1): the serif
+ * Every screen's header in both apps (redesign, option 3, rule 1): the
  * title top left on the ground, in the same place on every screen. A detail
  * screen adds the back control on its own row above the title: a white disc
  * and the previous screen's name (`backLabel`). A tab's root screen omits

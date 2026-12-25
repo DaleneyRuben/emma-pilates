@@ -76,7 +76,7 @@ export function MistakeReported({
     >
       <Glyph color={colors.text} name="info" size={18} strokeWidth={1.7} />
       <View style={styles.noticeText}>
-        <Text variant="titulo-regla">{title}</Text>
+        <Text variant="titulo-fila">{title}</Text>
         {quote === null ? null : <Text variant="compacto">{quote}</Text>}
       </View>
     </View>

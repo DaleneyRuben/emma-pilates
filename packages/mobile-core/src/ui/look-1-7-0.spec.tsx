@@ -30,7 +30,7 @@ describe("The 1.7.0 look of the shared pieces", () => {
       </>,
     );
 
-    expect(screen.getByText("Reservar")).toHaveStyle({ fontSize: 19 });
+    expect(screen.getByText("Reservar")).toHaveStyle({ fontSize: 17 });
     expect(screen.getByText("Cancelar reserva")).toHaveStyle({
       fontFamily: "FiraSans_600SemiBold",
       fontSize: 16,

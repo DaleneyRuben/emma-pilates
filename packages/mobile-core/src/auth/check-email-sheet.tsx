@@ -93,14 +93,12 @@ export function CheckEmailSheet({
         <>
           <View style={styles.heading}>
             <SheetHeading>¿No te llegó?</SheetHeading>
-            <Text variant="cuerpo-grande">
-              Mira en correo no deseado. El enlace vence en 24 horas.
-            </Text>
+            <Text variant="cuerpo">Mira en correo no deseado. El enlace vence en 24 horas.</Text>
           </View>
           {waiting ? (
             <View style={styles.wait} testID="wait-notice">
               <Glyph color={colors.text} name="clock" size={18} strokeWidth={1.7} />
-              <Text style={styles.optionText} variant="paso-15">
+              <Text style={styles.optionText} variant="cuerpo">
                 El enlace que te enviamos sigue sirviendo.
               </Text>
             </View>

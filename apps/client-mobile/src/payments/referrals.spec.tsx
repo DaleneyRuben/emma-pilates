@@ -129,8 +129,8 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     });
     expect(within(card).getByText("LUCIA")).toHaveStyle({
       color: "#6A4643",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 28,
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 34,
     });
     expect(await within(card).findByRole("button", { name: "Editar código" })).toBeOnTheScreen();
     const copy = within(card).getByRole("button", { name: "Copiar código" });
@@ -149,7 +149,7 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
       routeFetcher(routes([], true, { ...freshMonth, referralCode })),
     );
 
-    expect(await screen.findByText(referralCode)).toHaveStyle({ fontSize: 21 });
+    expect(await screen.findByText(referralCode)).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText(referralCode)).toHaveProp("numberOfLines", 1);
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
   });
@@ -264,7 +264,7 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     mockWindow({ fontScale: 1.5, height: 568, width: 320 });
     const screen = await openInvita(routeFetcher(routes([])));
 
-    expect(await screen.findByText("LUCIA")).toHaveStyle({ fontSize: 24 });
+    expect(await screen.findByText("LUCIA")).toHaveStyle({ fontSize: 34 });
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
     expect(screen.getByTestId("invite-column")).toHaveStyle({ paddingHorizontal: 16 });
     const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });

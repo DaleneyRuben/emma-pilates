@@ -34,7 +34,7 @@ describe("StateScreen", () => {
     expect(glyph).toHaveProp("stroke", "#4A4A4A");
     expect(glyph).toHaveProp("width", 28);
     expect(screen.getByText("Aún no tienes reservas")).toHaveStyle({
-      ...textVariants["titulo-bloque"],
+      ...textVariants["titulo-seccion"],
       color: "#4A4A4A",
       textAlign: "center",
     });
@@ -146,7 +146,7 @@ describe("StateScreen", () => {
     const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
     expect(disc).toMatchObject({ backgroundColor: "#EFE1DD", borderRadius: 28, height: 56 });
     expect(disc).not.toHaveProperty("boxShadow");
-    expect(screen.getByText("Listo")).toHaveStyle(textVariants["titulo-bloque"]);
+    expect(screen.getByText("Listo")).toHaveStyle(textVariants["titulo-seccion"]);
   });
 
   // 344u: a block with a wide button has no lines and no side padding.

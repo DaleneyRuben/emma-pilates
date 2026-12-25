@@ -57,7 +57,7 @@ export function ComingSoonWelcome({
   return (
     <View testID="coming-soon">
       <LayerHead layout={layout}>
-        <Text style={styles.intro} variant={tablet ? "cuerpo-18" : "cuerpo-grande"}>
+        <Text style={styles.intro} variant="cuerpo">
           Esto es lo que vas a encontrar:
         </Text>
       </LayerHead>
@@ -73,8 +73,8 @@ export function ComingSoonWelcome({
             <Glyph color={colors.text} name={icon} size={tablet ? 24 : 20} strokeWidth={1.7} />
           </View>
           <View style={styles.words}>
-            <Text variant={tablet ? "capa-18-600" : "capa-15-600"}>{title}</Text>
-            <Text variant={tablet ? "capa-16" : "capa-14"}>{inLines(detail)}</Text>
+            <Text variant="valor">{title}</Text>
+            <Text variant={tablet ? "cuerpo" : "compacto"}>{inLines(detail)}</Text>
           </View>
         </View>
       ))}

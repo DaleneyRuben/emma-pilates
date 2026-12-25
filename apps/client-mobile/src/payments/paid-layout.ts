@@ -9,6 +9,10 @@ const sheetFigure = 322;
 /** The type size from which the figure shrinks. */
 const largeTypeScale = 1.2;
 
+/** «¡Pago confirmado!» in one line on a phone, and how far it grows. */
+const titleWidth = 315;
+export const titleCap = 1.1;
+
 /** Each dot in that sheet: left, top, size and colour. */
 const sheetDots = [
   [30, 170, 16, brand.outline],
@@ -62,21 +66,16 @@ function phoneLayout({ fontScale, height, insetTop, width }: Window) {
     margin: narrow ? 16 : 24,
     /** How much of the plan's layer the actions cover. */
     overlap: 30,
-    plan: (short ? "clases-28" : "clases-32") as TextVariant,
+    plan: (short ? "titulo-pagina" : "titulo-pagina") as TextVariant,
     planPadding: short ? 14 : 20,
     radius: 32,
     /** Where the words and the layers start, beside the figure. */
     side: undefined as number | undefined,
-    title: (narrow
-      ? "titulo-36"
-      : short
-        ? "titulo-42"
-        : compact
-          ? "titulo-48"
-          : "titulo-50") as TextVariant,
+    title: (narrow ? "titulo-pagina" : "momento") as TextVariant,
     /** From the figure's feet to the title. */
     titleGap: narrow ? 8 : short ? 12 : largeType ? 14 : 22,
-    twoLineTitle: !short,
+    // A short phone keeps it in one line while it fits.
+    twoLineTitle: !short || (!narrow && titleWidth * Math.min(fontScale, titleCap) > width - 48),
   };
 }
 
@@ -86,7 +85,7 @@ function tabletLayout({ height, width }: Window) {
     big: true,
     branch: { right: -26, top: 39, width: 145.6 },
     overlap: 36,
-    plan: "clases-42" as TextVariant,
+    plan: "titulo-pagina" as TextVariant,
     planPadding: 28,
     radius: 40,
     twoLineTitle: false,
@@ -100,7 +99,7 @@ function tabletLayout({ height, width }: Window) {
       ...drawing(figureWidth, side / 2, (height * 163) / 834),
       margin: 48,
       side: side as number | undefined,
-      title: (width < 1120 ? "titulo-56" : "titulo-64") as TextVariant,
+      title: (width < 1120 ? "momento" : "momento-tableta") as TextVariant,
       titleGap: 0,
     };
   }
@@ -109,7 +108,7 @@ function tabletLayout({ height, width }: Window) {
     ...drawing(Math.min(590, height * 0.494), width / 2, height >= 1240 ? 111 : 91),
     margin: 56,
     side: undefined as number | undefined,
-    title: "titulo-84" as TextVariant,
+    title: "momento-tableta" as TextVariant,
     titleGap: 44,
   };
 }

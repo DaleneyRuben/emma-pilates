@@ -106,10 +106,7 @@ export function HomeStage({
     <>
       <View style={{ gap: guest ? 6 : 4, marginTop: layout.wordsGap }}>
         {eyebrow === undefined ? null : (
-          <Text
-            style={styles.centred}
-            variant={big ? "capa-18-600" : guest ? "capa-16-600" : "capa-14-600"}
-          >
+          <Text style={styles.centred} variant={big ? "valor" : guest ? "valor" : "boton-chico"}>
             {eyebrow}
           </Text>
         )}
@@ -123,12 +120,7 @@ export function HomeStage({
           {balancedText(title)}
         </Text>
         {lines.map((line) => (
-          <Text
-            accessibilityLabel={line}
-            key={line}
-            style={styles.centred}
-            variant={big ? "cuerpo-18" : "cuerpo-grande"}
-          >
+          <Text accessibilityLabel={line} key={line} style={styles.centred} variant="cuerpo">
             {balancedText(line)}
           </Text>
         ))}

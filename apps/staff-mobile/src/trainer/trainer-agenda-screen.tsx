@@ -111,7 +111,7 @@ export function TrainerAgendaScreen({
     <View style={styles.week} testID="agenda-week-card">
       <View style={styles.weekTitle}>
         <View style={styles.weekLabel}>
-          <CardLabel>Esta semana · clases por día</CardLabel>
+          <CardLabel title>Esta semana · clases por día</CardLabel>
         </View>
         {/* Audit SF-14 (E-I04): «Hoy» is the kit's small outline button. */}
         <SmallButton label="Hoy" onPress={() => setSelectedDate(today)} testID="agenda-today" />

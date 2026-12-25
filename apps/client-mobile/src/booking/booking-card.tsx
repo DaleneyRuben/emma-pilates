@@ -138,7 +138,7 @@ export function BookingRow({
     <>
       <ClassThumb classType={item.classTypeName} />
       <View style={styles.rowTexts}>
-        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="titulo-seccion">{when}</Text>
         <Text variant="compacto-600">{item.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
         {waitlist ? <StatePill style={styles.rowPill}>En lista de espera</StatePill> : null}

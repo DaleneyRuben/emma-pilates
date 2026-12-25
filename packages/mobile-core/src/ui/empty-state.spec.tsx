@@ -24,7 +24,7 @@ describe("EmptyState", () => {
     const screen = await render(<EmptyState icon="card" title="Sin plan activo" />);
 
     const title = screen.getByText("Sin plan activo");
-    expect(title).toHaveStyle({ ...textVariants["titulo-bloque"], textAlign: "center" });
+    expect(title).toHaveStyle({ ...textVariants["titulo-seccion"], textAlign: "center" });
     const block = title.parent;
     const flat = StyleSheet.flatten(block?.props.style);
     expect(flat).not.toHaveProperty("backgroundColor");
@@ -72,7 +72,7 @@ describe("EmptyState plain variant", () => {
     );
 
     const title = screen.getByText("Aún no tienes clases en tu historial.");
-    expect(title).toHaveStyle(textVariants["titulo-bloque"]);
+    expect(title).toHaveStyle(textVariants["titulo-seccion"]);
     expect(title.parent).toHaveStyle({ alignItems: "center" });
     expect(title.parent?.parent).toHaveStyle({ flex: 1 });
     const icon = screen.getByTestId("empty-state-icon-clock", hidden);
@@ -87,7 +87,7 @@ describe("EmptyState plain variant", () => {
     );
 
     expect(screen.getByText("Esta clienta aún no tiene clases en su historial.")).toHaveStyle(
-      textVariants["titulo-bloque"],
+      textVariants["titulo-seccion"],
     );
     expect(screen.queryByTestId("empty-state-disc")).toBeNull();
   });

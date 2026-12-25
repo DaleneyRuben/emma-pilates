@@ -61,13 +61,15 @@ describe("Assistant Client history (S22)", () => {
     });
     // Audit CD-03 (E-R10): the month's serif title stands above its card.
     expect(screen.getByRole("header", { name: "Septiembre 2026" })).toHaveStyle(
-      textVariants["titulo-lista"],
+      textVariants["titulo-seccion"],
     );
     expect(screen.getAllByTestId("class-history-card")).toHaveLength(2);
     expect(screen.getByText("2 clases")).toBeOnTheScreen();
     expect(screen.getByText("1 clase")).toBeOnTheScreen();
     // Audit CD-02 (E-R10): the row's date line in `titulo-lista`, with the hour.
-    expect(screen.getByText(/^mar 15 sept · \d\d:\d\d$/)).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByText(/^mar 15 sept · \d\d:\d\d$/)).toHaveStyle(
+      textVariants["titulo-seccion"],
+    );
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);
 
     const rows = screen.getAllByTestId("class-history-row");
@@ -88,7 +90,7 @@ describe("Assistant Client history (S22)", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Todavía no tomó clases")).toHaveStyle({
-        ...textVariants["titulo-bloque"],
+        ...textVariants["titulo-seccion"],
         textAlign: "center",
       });
     });

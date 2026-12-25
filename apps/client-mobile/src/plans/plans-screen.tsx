@@ -63,7 +63,7 @@ function LaunchOffer({ layout, placesLeft }: { layout: PlanLayout; placesLeft: n
       accessibilityLabel={line}
       style={[styles.offer, layout.tablet && styles.offerTablet]}
       testID="plans-launch-banner"
-      variant={layout.tablet ? "oferta-17" : "titulo-regla"}
+      variant="titulo-fila"
     >
       {inTwo ? line.replace(" · ", "\n") : line}
     </Text>

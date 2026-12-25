@@ -342,7 +342,7 @@ describe("Client My Bookings", () => {
     const civil = boliviaCivilDate(new Date(insideWindow.startsAt));
     const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
     expect(current.getByText(`${day} · ${formatStartTime(insideWindow.startsAt)}`)).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,
     });
     expect(current.getByText("Mat Pilates")).toHaveStyle({ fontSize: 14 });

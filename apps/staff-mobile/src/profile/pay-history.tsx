@@ -94,7 +94,7 @@ export function PayRows({
                 <Text style={styles.title} tone={ink} variant="titulo-fila">
                   {short}
                 </Text>
-                <Text tone={ink} variant="titulo-lista">
+                <Text tone={ink} variant="valor">
                   {amount}
                 </Text>
               </View>

@@ -173,7 +173,7 @@ export function NextEvaluationCard({
           <Text tone={tone} variant={secondary ? "cifra-grande" : "hora-grande"}>
             {clockTime(evaluation.startsAt)}
           </Text>
-          <Text tone={tone} variant="titulo-lista">
+          <Text tone={tone} variant="titulo-seccion">
             {appointmentDay(evaluation.startsAt)}
           </Text>
         </View>

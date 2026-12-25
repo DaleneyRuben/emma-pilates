@@ -116,7 +116,7 @@ export function AuthenticationScreen({
   const outcomeOnBand = badge !== undefined && !staff && topBar === undefined;
   const outcomeInCard = badge !== undefined && staff;
   const outcomeOnScreen = badge !== undefined && !staff && topBar !== undefined;
-  // Audit SA-02 (E-A05–A10): the staff outcome's title is a 24 pt serif line.
+  // Audit SA-02 (E-A05–A10): the staff outcome's title is a sheet's title.
   const outcomeTitle = (
     <Text style={authStyles.centered} variant="titulo-seccion">
       {title}
@@ -167,9 +167,9 @@ export function AuthenticationScreen({
           {outcomeInCard ? <OutcomeDisc {...badge} surface="result" /> : null}
           {/* Audit (C01c, C20b, kit `resultado`): the client outcome is a
               left-aligned block, the disc first; under a titled bar its title
-              follows in titulo-bloque. */}
+              follows in titulo-seccion. */}
           {outcomeOnBand || outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
-          {outcomeOnScreen ? <Text variant="titulo-bloque">{title}</Text> : null}
+          {outcomeOnScreen ? <Text variant="titulo-seccion">{title}</Text> : null}
           {outcomeInCard ? outcomeTitle : null}
           {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
           {badge === undefined && title !== undefined ? (

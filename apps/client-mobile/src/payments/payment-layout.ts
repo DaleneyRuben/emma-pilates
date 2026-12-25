@@ -1,4 +1,4 @@
-import { tabletMinimumWidth, type TextVariant } from "@pilates/mobile-core";
+import { tabletMinimumWidth, textVariants } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
@@ -8,21 +8,6 @@ const topPadding = 16;
 const largeTypeScale = 1.2;
 /** How much of a layer the next one covers, as round as its corners. */
 export const paymentLayerRadius = 44;
-
-type Look = {
-  amount: TextVariant;
-  deadline: TextVariant;
-  line: TextVariant;
-  /** Each step's title. */
-  step: TextVariant;
-};
-
-const phoneLook: Look = {
-  amount: "titulo-56",
-  deadline: "capa-15-600",
-  line: "cuerpo",
-  step: "capa-titulo-20",
-};
 
 /**
  * The payment in layers (follow-up 361, «Pago» and «Regulariza tu pago»): the
@@ -46,13 +31,6 @@ export function paymentLayout({ fontScale, height, insetTop, width }: Window) {
         ...shared,
         contentTop: backTop + 52,
         layer: { bottom: 60, first: 24, last: 14, margin: 48, row: 88, top: 0 },
-        look: {
-          ...phoneLook,
-          amount: "titulo-92",
-          deadline: "capa-18-600",
-          line: "cuerpo-18",
-          step: "capa-titulo-22",
-        } as Look,
         margin: 64,
         panelLeft,
         qr: 232,
@@ -64,13 +42,6 @@ export function paymentLayout({ fontScale, height, insetTop, width }: Window) {
       ...shared,
       contentTop: backTop + 60,
       layer: { bottom: 84, first: 36, last: 22, margin, row: 110, top: 52 },
-      look: {
-        ...phoneLook,
-        amount: "titulo-76",
-        deadline: "capa-18-600",
-        line: "cuerpo-18",
-        step: "capa-titulo-24",
-      } as Look,
       margin,
       panelLeft: undefined,
       qr: 256,
@@ -84,7 +55,6 @@ export function paymentLayout({ fontScale, height, insetTop, width }: Window) {
     branch: narrow ? { right: -20, top: 10, width: 96 } : undefined,
     contentTop: backTop + 48,
     layer: { bottom: 60, first: 24, last: 14, margin, row: 88, top: 20 },
-    look: narrow ? { ...phoneLook, amount: "titulo-46" as const } : phoneLook,
     margin,
     panelLeft: undefined,
     qr: narrow ? 138 : 146,
@@ -106,15 +76,15 @@ const letterWidth = 0.455;
 export function planLines(
   planName: string | undefined,
   extra: string | null,
-  { look, type, words }: Pick<PaymentLayout, "look" | "type" | "words">,
+  { type, words }: Pick<PaymentLayout, "type" | "words">,
 ): string[] {
   const parts = [planName === undefined ? null : `Plan ${planName}`, extra].filter(
     (part) => part !== null,
   );
   const whole = parts.join(" · ");
-  const size = look.line === "cuerpo-18" ? 18 : 15;
   const capital = (part: string) => part.charAt(0).toUpperCase() + part.slice(1);
-  if (whole.length * letterWidth * size * type > words) return parts.map(capital);
+  if (whole.length * letterWidth * textVariants.cuerpo.fontSize * type > words)
+    return parts.map(capital);
   return whole === "" ? [] : [capital(whole)];
 }
 

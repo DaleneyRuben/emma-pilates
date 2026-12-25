@@ -40,7 +40,7 @@ import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
 import { pickReceipt, type AttachedReceipt } from "../payments/receipt-upload";
 import { TransferQrCard } from "../payments/transfer-qr-card";
 import { idempotency, uploadImage } from "../uploads/image-upload";
-import { clockTime, evaluationDate } from "./evaluation-format";
+import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
 import { useEvaluationWindow } from "./evaluation-window";
 
 type BookNavigation = {
@@ -245,10 +245,6 @@ export function BookEvaluationScreen({
       </FooterPanel>
     </Screen>
   );
-}
-
-function capitalized(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 const styles = StyleSheet.create({

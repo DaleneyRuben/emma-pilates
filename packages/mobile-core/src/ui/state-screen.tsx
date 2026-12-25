@@ -53,7 +53,7 @@ export type StateScreenProps = {
   textAction?: Action;
   /** With `result`, the tighter card E-D15 draws: 22/18 padding, gap 8. */
   tightResult?: boolean;
-  /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
+  /** A short title in `titulo-seccion`; a sentence goes in `note`. */
   title: string;
   /** «Algo salió mal» is red whole (C02z, C02z2). */
   titleTone?: "destructivo" | "ink";
@@ -66,7 +66,7 @@ export type StateScreenProps = {
 /**
  * An empty, pending, success, or error state (redesign, rules 23–25): the
  * glyph on a white disc (or an empty state's drawing), the title in
- * `titulo-bloque` and the note in `cuerpo`, centred on the ground.
+ * `titulo-seccion` and the note in `cuerpo`, centred on the ground.
  */
 export function StateScreen({
   children,
@@ -137,7 +137,7 @@ export function StateScreen({
         accessibilityRole="header"
         style={styles.centredText}
         tone={titleTone}
-        variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
+        variant={layout === "prompt" ? "titulo-fila" : "titulo-seccion"}
       >
         {title}
       </Text>
@@ -192,7 +192,7 @@ function figureImageStyle(size: 104 | 112 | 148) {
 }
 
 // Redesign (kit `states.cjs`): the state stands on the ground, centred, with
-// its glyph on a white disc (or a drawing for an empty state), a serif title,
+// its glyph on a white disc (or a drawing for an empty state), a title,
 // one sentence in `cuerpo` and the next step under it.
 const styles = StyleSheet.create({
   actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.sm },

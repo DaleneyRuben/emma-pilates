@@ -56,9 +56,9 @@ describe("Client icons and initials in palette B", () => {
   it("draws the Client's own initials on a Palo de rosa circle", async () => {
     const screen = await render(<ClientAvatar name="Carla Méndez" photoUri={null} size={44} />);
 
-    // Follow-up 285: initials on a 44 pt disc or larger are `destacado`.
+    // Follow-up 285: initials on a 44 pt disc or larger are `valor`.
     const initials = screen.getByText("CM");
-    expect(initials).toHaveStyle({ color: "#4A4A4A", ...textVariants.destacado });
+    expect(initials).toHaveStyle({ color: "#4A4A4A", ...textVariants.valor });
     expect(ancestorBackgrounds(initials)[0]).toBe("#EFE1DD");
   });
 

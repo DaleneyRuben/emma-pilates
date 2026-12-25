@@ -97,7 +97,7 @@ describe("Client Session detail layout", () => {
     });
     expect(
       screen.getByText("Clase de Pilates con Reformer, ideal para tonificar todo el cuerpo."),
-    ).toHaveStyle({ fontFamily: "FiraSans_400Regular", fontSize: 15 });
+    ).toHaveStyle({ fontFamily: "FiraSans_400Regular", fontSize: 16 });
   });
 
   it.each([

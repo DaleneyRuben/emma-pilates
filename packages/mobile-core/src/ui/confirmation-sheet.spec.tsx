@@ -28,7 +28,7 @@ describe("ConfirmationSheet", () => {
 
     const sheet = within(screen.getByTestId("logout-sheet"));
     expect(sheet.getByRole("header", { name: "¿Cerrar sesión?" })).toHaveStyle(
-      textVariants["titulo-bloque"],
+      textVariants["titulo-seccion"],
     );
     expect(
       sheet.getByText(

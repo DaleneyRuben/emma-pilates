@@ -62,7 +62,7 @@ function DateDisc({ startsAt }: { startsAt: string }) {
       <Text variant="pastilla">
         {today ? "Hoy" : weekday.charAt(0).toUpperCase() + weekday.slice(1)}
       </Text>
-      <Text variant="cifra">{day}</Text>
+      <Text variant="numero-dia">{day}</Text>
     </View>
   );
 }

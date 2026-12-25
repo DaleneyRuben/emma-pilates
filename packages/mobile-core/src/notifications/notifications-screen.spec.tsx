@@ -314,8 +314,8 @@ describe("NotificationsScreen", () => {
     });
     // Redesign (kit `states.cjs`): a state stands on the ground with a serif `titulo-bloque` title.
     expect(screen.getByText("No tienes notificaciones.")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 24,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     // Boards C19b/19Tb: the side drawing in the 148 pt white disc, not a bell.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148, width: 148 });

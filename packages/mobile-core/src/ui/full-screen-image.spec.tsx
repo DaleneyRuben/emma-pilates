@@ -231,7 +231,7 @@ describe("FullScreenImage", () => {
   it("shows a banner between the top row and the image", async () => {
     const screen = await render(
       <FullScreenImage
-        banner={<Text variant="destacado">QR guardado en tus fotos.</Text>}
+        banner={<Text variant="valor">QR guardado en tus fotos.</Text>}
         label="Código QR ampliado"
         onClose={jest.fn()}
         title="QR del estudio"
@@ -256,11 +256,11 @@ describe("FullScreenImage", () => {
         centred
         framed
         label="Código QR ampliado"
-        lead={<Text variant="titulo-46">Bs 1.862</Text>}
+        lead={<Text variant="cifra-grande">Bs 1.862</Text>}
         onClose={onClose}
         title="QR del estudio"
         tone="light"
-        under={<Text variant="paso-15">QR guardado en tus fotos.</Text>}
+        under={<Text variant="cuerpo">QR guardado en tus fotos.</Text>}
         uri="data:image/png;base64,AA=="
         visible
       />,

@@ -73,7 +73,7 @@ describe("homeStageLayout", () => {
     expect(at(width, height, 24)).toMatchObject({
       branch: { right: -26, top: 104, width: 145.6 },
       hello: "titulo-60",
-      title: "bloque-36",
+      title: "titulo-seccion",
     });
   });
 

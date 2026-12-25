@@ -45,8 +45,8 @@ export function SingleClassLayer({
       {(pressed) => (
         <>
           <View style={[styles.room, pressed && pressedWords]}>
-            <Text variant={tablet ? "capa-18-600" : "capa-16-600"}>¿Solo quieres probar?</Text>
-            <Text variant={tablet ? "capa-16" : "capa-14"}>
+            <Text variant="valor">¿Solo quieres probar?</Text>
+            <Text variant={tablet ? "cuerpo" : "compacto"}>
               {`Clase suelta · ${formatBolivianos(plan.priceCentavos)} · ${plan.durationDays} días`}
             </Text>
           </View>
@@ -104,7 +104,7 @@ export function PlanDurationTabs({
               maxFontSizeMultiplier={figureScale}
               numberOfLines={1}
               tone={isSelected ? "button" : "ink"}
-              variant={tablet ? "duracion-17" : "duracion-15"}
+              variant="valor"
             >
               {tab.label}
             </Text>
@@ -136,7 +136,7 @@ export function PlanLayer({
   const terms = planCardTerms(plan);
   const deep = tone === "deep";
   const words = deep ? "button" : "ink";
-  const small = tablet ? "capa-16" : "capa-14";
+  const small = tablet ? "cuerpo" : "compacto";
   // Under 375 pt the arrow ends the price's line; elsewhere it stands beside both.
   const arrowInLine = compact && !largeType;
   const arrow = <Chevron size={tablet ? 20 : 18} tone={deep ? "onDark" : "primary"} />;
@@ -147,7 +147,7 @@ export function PlanLayer({
       numberOfLines={1}
       style={styles.whole}
       tone={words}
-      variant={tablet ? "clases-42" : narrow ? "clases-31" : "clases-34"}
+      variant="titulo-pagina"
     >
       {planCardTitle(plan)}
     </Text>
@@ -159,11 +159,7 @@ export function PlanLayer({
           {formatBolivianos(plan.listPriceCentavos)}
         </Text>
       )}
-      <Text
-        maxFontSizeMultiplier={figureScale}
-        tone={words}
-        variant={tablet ? "precio-29" : "precio-24"}
-      >
+      <Text maxFontSizeMultiplier={figureScale} tone={words} variant="cifra">
         {formatBolivianos(plan.priceCentavos)}
       </Text>
     </View>
@@ -205,7 +201,7 @@ export function PlanLayer({
                   <Text
                     testID={`plan-badge-${plan.id}`}
                     tone={deep ? "button" : "onRose"}
-                    variant={tablet ? "capa-16-600" : "capa-14-600"}
+                    variant={tablet ? "valor" : "boton-chico"}
                   >
                     {badge}
                   </Text>

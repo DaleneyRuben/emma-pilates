@@ -89,7 +89,7 @@ export function ClientContactsCard({
       <View style={styles.cardHeader}>
         {/* Tester BUG6: the title takes what is left, so the link is never cut. */}
         <View style={styles.title} testID="client-contacts-title">
-          <CardLabel>Contactos</CardLabel>
+          <CardLabel title>Contactos</CardLabel>
         </View>
         <TextButton
           label="Anotar contacto"

@@ -142,7 +142,7 @@ export function PromotionsCarousel({
               />
               <View style={styles.copy}>
                 <Text variant="etiqueta">{eyebrow}</Text>
-                <Text numberOfLines={2} variant="titulo-lista">
+                <Text numberOfLines={2} variant="titulo-seccion">
                   {promotion.headline}
                 </Text>
                 <Text numberOfLines={2} variant="secundario">

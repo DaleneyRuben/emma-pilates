@@ -100,7 +100,7 @@ export function EvaluationBookingSection({
     return (
       <View style={styles.card} testID="evaluation-other">
         <View style={styles.header}>
-          <Text accessibilityRole="header" variant="etiqueta">
+          <Text accessibilityRole="header" variant="titulo-seccion">
             ¿Otra evaluación?
           </Text>
           {quick && canBook ? (

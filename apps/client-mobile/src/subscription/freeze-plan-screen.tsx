@@ -253,7 +253,7 @@ export function FreezePlanScreen() {
           </View>
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
-              <Text variant="titulo-bloque">{summary.range}</Text>
+              <Text variant="titulo-seccion">{summary.range}</Text>
               <View style={styles.summaryRows}>
                 <SummaryRow label="Días en pausa" value={summary.days} />
                 <View style={styles.hairline} />

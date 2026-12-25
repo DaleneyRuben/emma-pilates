@@ -48,7 +48,7 @@ export function HomeUpcomingList({
               >
                 <ClassThumb classType={item.classTypeName} />
                 <View style={styles.texts}>
-                  <Text variant="titulo-lista">{when}</Text>
+                  <Text variant="titulo-seccion">{when}</Text>
                   <Text variant="compacto-600">{item.classTypeName}</Text>
                   <Text variant="secundario">{place}</Text>
                 </View>

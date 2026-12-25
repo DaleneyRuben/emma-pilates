@@ -27,7 +27,7 @@ describe("HomeTile", () => {
       borderWidth: 1,
       minHeight: 148,
     });
-    expect(screen.getByTestId("home-tile-figure")).toHaveStyle({ fontSize: 26 });
+    expect(screen.getByTestId("home-tile-figure")).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText("Caja de hoy")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByTestId("cash-close-entry-pill")).toHaveTextContent("Sin cerrar");
     await fireEvent.press(tile);

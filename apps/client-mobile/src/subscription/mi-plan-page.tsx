@@ -38,18 +38,13 @@ export function MiPlanHead({
           accessibilityLabel={title}
           accessibilityRole="header"
           style={styles.centred}
-          variant={wide ? "titulo-46" : "titulo-pagina"}
+          variant="titulo-pagina"
         >
           {balancedText(title)}
         </Text>
       )}
       {lines.map((line) => (
-        <Text
-          accessibilityLabel={line}
-          key={line}
-          style={styles.centred}
-          variant={wide ? "cuerpo-18" : "cuerpo-grande"}
-        >
+        <Text accessibilityLabel={line} key={line} style={styles.centred} variant="cuerpo">
           {balancedText(line)}
         </Text>
       ))}

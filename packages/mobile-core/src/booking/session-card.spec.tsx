@@ -32,8 +32,8 @@ describe("SessionCard", () => {
     // Follow-up 285: the time in cifra, the class in titulo-fila.
     expect(screen.getByText("07:00 – 07:50")).toHaveStyle({
       color: "#4A4A4A",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 26,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     expect(screen.getByText("Reformer Pilates")).toHaveStyle({
       color: "#4A4A4A",

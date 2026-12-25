@@ -53,8 +53,8 @@ describe("the staff link pages' frame", () => {
     expect(sheet).toContainElement(screen.getByText("Crea tu contraseña"));
     // SA-05 (E-A06): the form's title is Lora 24 under its eyebrow.
     expect(screen.getByText("Crea tu contraseña")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 26,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     expect(sheet).toContainElement(screen.getAllByText("Activar cuenta")[0]);
   });
@@ -68,7 +68,7 @@ describe("the staff link pages' frame", () => {
     expect(sheet).toContainElement(screen.getByText("Esta invitación ya no está activa"));
     expect(sheet).toContainElement(screen.getByText("Ir a iniciar sesión"));
     expect(screen.getByText("Esta invitación ya no está activa")).toHaveStyle({
-      fontSize: 26,
+      fontSize: 20,
       textAlign: "center",
     });
   });

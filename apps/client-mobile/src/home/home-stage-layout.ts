@@ -1,4 +1,4 @@
-import type { TextVariant } from "@pilates/mobile-core";
+import { maxTextScale, textVariants, type TextVariant } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
@@ -21,6 +21,9 @@ type Box = { height: number; left: number; top: number; width: number };
 const stretchRatio = 850 / 1220;
 export const welcomeRatio = 1051 / 853;
 const archRatio = 1.325;
+/** «Tu clase gratis de invitada» in one line, and what a second line adds. */
+const guestTitleWidth = 354;
+const guestTitleLine = textVariants["titulo-pagina"].lineHeight;
 /** The type size from which the figure shrinks. */
 const largeTypeScale = 1.2;
 /** The sheets' lying tablet, and the foot of its greeting. */
@@ -62,7 +65,10 @@ function phoneLayout({ fontScale, height, insetTop, width }: Window, content: St
     [326, 306, 280],
     [346, 320, 290],
   ])[words]!;
-  const archWidth = promotion ? pick([120, 104, 170, 170, 180]) : pick([120, 190, 170, 220, 240]);
+  const drawnArch = promotion ? pick([120, 104, 170, 170, 180]) : pick([120, 190, 170, 220, 240]);
+  // The title's second line comes out of the arch, so the button stays where it was.
+  const wraps = guestTitleWidth * Math.min(fontScale, maxTextScale) > width - 32;
+  const archWidth = wraps ? drawnArch - guestTitleLine / archRatio : drawnArch;
   return {
     actionsGap: guest ? (short ? 12 : 22) : 14,
     big: false,
@@ -77,15 +83,11 @@ function phoneLayout({ fontScale, height, insetTop, width }: Window, content: St
     column: undefined as { left: number; width: number } | undefined,
     // The header already leaves 8 pt under the greeting.
     drawingTop: guest ? pick([2, 4, 8, 10, 12]) : 0,
-    hello: (narrow ? "titulo-pagina" : short ? "titulo-36" : "titulo-40") as TextVariant,
+    hello: "titulo-pagina" as TextVariant,
     // The screen's side padding, which the drawing crosses.
     margin: 16,
     side: undefined as { minHeight: number } | undefined,
-    title: (guest
-      ? pick(["titulo-26", "titulo-30", "titulo-32", "titulo-30", "titulo-32"])
-      : narrow
-        ? "hora-lista"
-        : "titulo-bloque") as TextVariant,
+    title: (guest ? "titulo-pagina" : "titulo-seccion") as TextVariant,
     /** From the figure to its words. */
     wordsGap: guest ? (short ? 12 : 18) : short ? 8 : 14,
     ...(guest
@@ -100,9 +102,9 @@ function tabletLayout({ height, insetTop, width }: Window, content: StageContent
     actionsGap: guest ? 26 : 20,
     big: true,
     branch: { right: -26, top: insetTop + 80, width: 145.6 },
-    hello: "titulo-60" as TextVariant,
+    hello: "titulo-pagina" as TextVariant,
     margin: tabletMargin,
-    title: (guest ? (width > height ? "titulo-46" : "titulo-52") : "bloque-36") as TextVariant,
+    title: (guest ? "titulo-pagina" : "titulo-seccion") as TextVariant,
   };
   if (width > height) {
     // The figure on the left, the words in a column on the right.

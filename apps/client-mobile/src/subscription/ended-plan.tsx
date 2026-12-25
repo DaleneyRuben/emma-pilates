@@ -75,7 +75,7 @@ export function EndedPlan({
     packagesFromPriceCentavos == null
       ? null
       : ["Paquetes", `desde ${formatBolivianos(packagesFromPriceCentavos)}.`];
-  const priceVariant = tablet ? "cuerpo-19" : "cuerpo-17";
+  const priceVariant = tablet ? "cuerpo" : "cuerpo";
   const rows: [string, string][] = [
     voidedOn == null
       ? ["Venció", formatCivilDate(subscription.endsOn)]

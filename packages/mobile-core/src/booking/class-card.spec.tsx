@@ -27,8 +27,8 @@ describe("NextClassHero", () => {
     expect(screen.getByTestId("next-class-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByText("08:00 · Mat Pilates")).toHaveStyle({
       color: "#6A4643",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 24,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     // The eyebrow is upper case by its variant, never by `.toUpperCase()`.
     expect(screen.getByText("Próxima · en 40 min")).toHaveStyle({
@@ -118,8 +118,8 @@ describe("ClassRow in a ClassList", () => {
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(2);
     expect(screen.queryByTestId("type-bar")).toBeNull();
     expect(screen.getByText("16:00")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 22,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     expect(screen.getByText("Reformer")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
     expect(screen.getByText("1 de 8")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });

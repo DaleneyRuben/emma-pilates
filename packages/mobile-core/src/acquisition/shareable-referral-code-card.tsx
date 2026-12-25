@@ -7,16 +7,12 @@ import { Text } from "../ui/text";
 import { colors, spacing, surfaces } from "../ui/tokens";
 import { EditReferralCode } from "./own-referral-code";
 
-/** 344p: the code's size by its length (34 up to 16 characters, 30 up to 18, then 28). */
-function referralCodeVariant(code: string) {
-  if (code.length <= 16) return "codigo-34" as const;
-  if (code.length <= 18) return "codigo-30" as const;
-  return "codigo-28" as const;
-}
+/** From here a code no longer fits at the size of a title. */
+export const longestTitleCode = 14;
 
 /**
  * The Staff app's «Tu código de referido» (E-F13), in the 1.7.0 look (344p):
- * the code alone on its row in Crimson Pro, a «Copiar» link bottom left and
+ * the code alone on its row, a «Copiar» link bottom left and
  * «Editar código ›» bottom right on the rose main card, and «Compartir tu
  * código» as the solid button 12 pt under it. A long code shrinks to fit one
  * line and never breaks mid-word (walkthrough n.º 27, E-F21).
@@ -53,7 +49,7 @@ export function ShareableReferralCodeCard({
           numberOfLines={1}
           selectable
           tone="onRose"
-          variant={referralCodeVariant(code)}
+          variant={code.length > longestTitleCode ? "codigo-largo" : "codigo"}
         >
           {code}
         </Text>

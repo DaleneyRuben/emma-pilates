@@ -5,7 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { laterAppointmentMeta, laterAppointmentTime } from "./agenda-copy";
 
 /**
- * A «Después» appointment (E5 B, board N01): the `titulo-lista` hour over its
+ * A «Después» appointment (E5 B, board N01): the `hora-lista` hour over its
  * length, the Client over the day and kind. No cancel (staff usability 2.5).
  * `joined` is one right under another: a single line between the two (344u).
  */

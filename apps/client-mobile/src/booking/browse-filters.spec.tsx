@@ -52,7 +52,7 @@ describe("Client day strip", () => {
       <DayStrip dates={dates} onSelect={jest.fn()} selected="2026-11-02" today="2026-11-02" />,
     );
 
-    expect(screen.getByText("3")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByText("3")).toHaveStyle(textVariants["titulo-seccion"]);
     expect(screen.getByTestId("browse-day-2026-11-03")).toHaveStyle({
       minHeight: 58,
       paddingVertical: 6,
@@ -68,7 +68,7 @@ describe("Client day strip", () => {
       <DayStripOther accessibilityLabel="Otra" label="14" onPress={jest.fn()} selected />,
     );
 
-    expect(screen.getByText("14")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByText("14")).toHaveStyle(textVariants["titulo-seccion"]);
   });
 });
 

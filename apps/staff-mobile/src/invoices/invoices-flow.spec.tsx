@@ -306,7 +306,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     // E-D22 (S2): the ruled kit aviso, its words in cuerpo Destructivo.
     expect(
       screen.getByText("No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#A04640", fontSize: 15 });
+    ).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 

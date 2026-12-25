@@ -1,4 +1,4 @@
-import { illustrationAspect, type TextVariant } from "@pilates/mobile-core";
+import { illustrationAspect, textVariants, type TextVariant } from "@pilates/mobile-core";
 
 type Window = {
   fontScale: number;
@@ -45,8 +45,8 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
       mat: lying ? Math.min(490, width * 0.41) : width * 0.8,
       padding: 24,
       size: "tall",
-      title: lying ? "titulo-62" : "titulo-78",
-      titleHeight: lying ? 68 : 162,
+      title: "momento-tableta",
+      titleHeight: textVariants["momento-tableta"].lineHeight * (lying ? 1 : 2),
       titleTop: lying ? 38 : 96,
     };
   }
@@ -62,8 +62,8 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
     mat: width - 32,
     padding: short ? 10 : 16,
     size: "stage",
-    title: narrow ? "titulo-34" : "titulo-44",
-    titleHeight: narrow ? 70 : 92,
+    title: narrow ? "titulo-pagina" : "momento",
+    titleHeight: textVariants[narrow ? "titulo-pagina" : "momento"].lineHeight * 2,
     titleTop: short ? 14 : largeType ? 29 : 41,
   };
 }
@@ -78,16 +78,15 @@ export function reviewLayout(window: Window, wide = false) {
   const sheet = sheetFor(window, wide);
   const lying = wide && width > height;
   const text = Math.min(fontScale, textCap);
-  const lineSize = wide ? 20 : width < 360 ? 16 : 17;
   const titleTop = insetTop + sheet.titleTop;
   const lineTop = height < 740 && !wide ? 8 : 12;
   const words =
     titleTop +
     sheet.titleHeight * Math.min(fontScale, titleCap) +
     lineTop +
-    lineSize * 1.4 * text * (lying ? 1 : 2);
+    textVariants.cuerpo.lineHeight * text * (lying ? 1 : 2);
   const foot = Math.max(insetBottom + 8, sheet.foot);
-  const row = Math.max(46, (wide ? 18 : 16) * 1.3 * text + 12);
+  const row = Math.max(46, textVariants.valor.lineHeight * text + 12);
   const layer =
     sheet.padding + row * 2 + 1 + sheet.buttonGap + (sheet.size === "tall" ? 60 : 54) + foot;
   const least = sheet.gaps.map((gap) => gap * 0.4) as [number, number];
@@ -109,7 +108,6 @@ export function reviewLayout(window: Window, wide = false) {
     foot,
     gaps: sheet.gaps,
     least,
-    line: (wide ? "cuerpo-20" : width < 360 ? "capa-16" : "cuerpo-17") as TextVariant,
     lineTop,
     /** On a lying tablet the title and the line are one row each. */
     oneRow: lying,

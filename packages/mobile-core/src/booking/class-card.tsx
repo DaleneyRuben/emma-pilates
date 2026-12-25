@@ -129,7 +129,7 @@ export function NextClassHero({
       <Text
         style={figure !== undefined && styles.heroText}
         tone="onRose"
-        variant={figure === undefined ? "titulo-bloque" : "hora-tarjeta"}
+        variant={figure === undefined ? "titulo-seccion" : "hora-tarjeta"}
       >
         {title}
       </Text>
@@ -226,7 +226,7 @@ export function ClassList({
 
 /**
  * Any other class (kit `row` with its type; audit E30, E11): the class's
- * thumbnail, the hour in `titulo-lista`, the class and one quiet line, the
+ * thumbnail, the hour in `hora-lista`, the class and one quiet line, the
  * places «N de M» at the end. `standalone` gives a lone row its own card;
  * `tile` makes it a closed card in a tablet grid (344q);
  * otherwise put rows in a `ClassList`.
