@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
+import { ApiReadError, clearMobileQueryCache, colors } from "@pilates/mobile-core";
+import { focusManager } from "@tanstack/react-query";
 import { Dimensions } from "react-native";
 
-import { assistantRoutes, openClientSearch } from "../assistant/assistant-fixtures";
+import { assistant, assistantRoutes, openClientSearch } from "../assistant/assistant-fixtures";
 import { jsonResponse } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -37,11 +38,32 @@ const said = (reason: string, detail: string | null = null, id = "said-1") => ({
 async function openCash(
   reads: (object | "offline")[],
   answers: (() => Response | Promise<Response>)[] = [],
+  fails: () => boolean = () => false,
+  /** Holds the reads that follow an answer. */
+  wait?: Promise<void>,
 ) {
   const sent: { body: Record<string, unknown>; key: string | null }[] = [];
   const screen = await openClientSearch({
     ...assistantRoutes(),
-    [todayPath]: () => {
+    "/api/v1/staff-members/current": () =>
+      jsonResponse({
+        ...assistant,
+        branches: [...assistant.branches, { id: "branch-urubo", name: "Urubó" }],
+      }),
+    "/api/v1/cash-closes/today?branchId=branch-urubo": () =>
+      jsonResponse({
+        branchId: "branch-urubo",
+        businessDate: "2026-11-27",
+        expectedCentavos: 0,
+        cashPaymentCount: 0,
+        blindCount: true,
+        close: null,
+        toExplain: null,
+      }),
+    [todayPath]: async () => {
+      // As the app's own fetcher reports a server error.
+      if (fails()) throw new ApiReadError(500, "internal_error");
+      if (sent.length > 0) await wait;
       const read = sent.length > 0 ? (reads[1] ?? reads[0]) : reads[0];
       if (read === "offline") throw new TypeError("Network request failed");
       return jsonResponse({
@@ -75,6 +97,7 @@ describe("«¿Qué pasó?» in Caja", () => {
   afterEach(async () => {
     jest.restoreAllMocks();
     await cleanup();
+    focusManager.setFocused(undefined);
     clearMobileQueryCache();
   });
 
@@ -380,5 +403,53 @@ describe("«¿Qué pasó?» in Caja", () => {
     expect(screen.getByTestId("difference-question")).toBeOnTheScreen();
     await act(async () => reply(jsonResponse(said("wrong_change"), 201)));
     await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
+  });
+
+  // Asked on 2026-12-24: over what is saved a server error shows as a failure,
+  // except while she has something typed.
+  it.each([
+    ["keeps the count she is typing", "300"],
+    ["says it could not load with nothing typed", ""],
+  ])("%s when the server fails a refresh", async (_case, typed) => {
+    let fails = false;
+    const { screen } = await openCash([{}], [], () => fails);
+    await screen.findByLabelText(question);
+    if (typed !== "") await fireEvent.changeText(screen.getByLabelText(question), typed);
+    fails = true;
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    });
+
+    if (typed === "") {
+      expect(await screen.findByText("No pudimos cargar la caja de hoy.")).toBeOnTheScreen();
+    } else {
+      expect(screen.getByLabelText(question)).toHaveProp("value", typed);
+    }
+  });
+
+  it("says that someone else answered only at its own Branch", async () => {
+    let reread: () => void = () => undefined;
+    const wait = new Promise<void>((resolve) => (reread = resolve));
+    const { screen } = await openCash(
+      [{ close: closed }, { close: { ...closed, explanation: said("paid_from_drawer") } }],
+      [() => jsonResponse({ code: "cash_close_explanation_changed" }, 409)],
+      () => false,
+      wait,
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
+    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
+    await fireEvent.press(screen.getByRole("button", { name: "Urubó" }));
+    expect(await screen.findByLabelText(question)).toBeOnTheScreen();
+    await act(async () => {
+      reread();
+      await wait;
+      await Promise.resolve();
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
   });
 });

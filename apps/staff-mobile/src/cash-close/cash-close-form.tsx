@@ -100,6 +100,7 @@ export function CashCloseForm({
   lead,
   onClosed,
   onNoCash,
+  onTyping,
   root,
   voidedCashCentavos,
 }: {
@@ -114,6 +115,8 @@ export function CashCloseForm({
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
   /** E34 (owner, 2026-12-02, pick A): back to closing at zero, on a day without cash payments. */
   onNoCash?: () => void;
+  /** Whether she has a count or a note here that is not saved yet. */
+  onTyping: (typing: boolean) => void;
   root: boolean;
   voidedCashCentavos: number;
 }) {
@@ -186,7 +189,10 @@ export function CashCloseForm({
             accessibilityLabel={question}
             keyboardType="decimal-pad"
             onBlur={() => setFocused(false)}
-            onChangeText={setCounted}
+            onChangeText={(text) => {
+              setCounted(text);
+              onTyping(text !== "" || note !== "");
+            }}
             onFocus={() => setFocused(true)}
             placeholder="0"
             style={[fieldTextProps(counted, "cifra-grande").style, styles.input]}
@@ -245,7 +251,10 @@ export function CashCloseForm({
           optional
           maxLength={500}
           onBlur={() => setNoting(false)}
-          onChangeText={setNote}
+          onChangeText={(text) => {
+            setNote(text);
+            onTyping(counted !== "" || text !== "");
+          }}
           onFocus={() => setNoting(true)}
           testID="cash-close-note"
           value={note}

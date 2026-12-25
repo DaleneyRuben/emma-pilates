@@ -44,11 +44,17 @@ export function CashCloseScreen() {
     { branchId },
     { fetcher, query: { enabled: branchId !== "", refetchOnMount: "always" } },
   );
-  const [notice, setNotice] = useState<{ info: boolean; message: string } | null>(null);
+  const [notice, setNotice] = useState<{
+    branchId: string;
+    info: boolean;
+    message: string;
+  } | null>(null);
   // 17B: the close «¿Qué pasó?» asks about, today's or an earlier day's.
   // Held here: an earlier day leaves Caja as soon as its answer is saved.
   const [asked, setAsked] = useState<{ close: CashCloseDto; earlier: boolean } | null>(null);
   const sentAnswers = useRef<SentAnswers>(new Map());
+  // The Branch whose count she is typing: a refresh that fails leaves it be.
+  const [typingAt, setTypingAt] = useState<string | null>(null);
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
   // AFT-018: the keyboard's avoidance measures from the body's top, under the band.
@@ -57,8 +63,9 @@ export function CashCloseScreen() {
   const blind = day?.blindCount === true;
 
   const refresh = async (close: CashCloseDto | null, failure: string | null) => {
-    setNotice(failure === null ? null : { info: false, message: failure });
+    setNotice(failure === null ? null : { branchId, info: false, message: failure });
     if (close !== null && day !== undefined) {
+      setTypingAt(null);
       queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
         ...today.data,
         data: { ...day, close },
@@ -103,7 +110,7 @@ export function CashCloseScreen() {
   const answeredByOther = async () => {
     setAsked(null);
     await reread();
-    setNotice({ info: true, message: "Otra persona ya respondió." });
+    setNotice({ branchId, info: true, message: "Otra persona ya respondió." });
   };
   // The answer whose reply was lost may be saved: undefined when Caja could
   // not be read, null when it has left Caja, as an earlier day does once answered.
@@ -124,6 +131,7 @@ export function CashCloseScreen() {
       onSelect={(id) => {
         setNotice(null);
         setAsked(null);
+        setTypingAt(null);
         setCountAnyway(false);
         branches.select(id);
       }}
@@ -133,7 +141,8 @@ export function CashCloseScreen() {
     />
   );
   const noticeRow =
-    notice === null ? null : (
+    // Said only at the Branch it is about, even when its read ends later.
+    notice?.branchId !== branchId ? null : (
       <View accessibilityLabel={notice.message} accessibilityRole="alert">
         <NoticeRow
           bordered
@@ -160,14 +169,15 @@ export function CashCloseScreen() {
     </CashCloseFrame>
   );
 
+  const typing = day !== undefined && typingAt === branchId;
   let body;
-  if (branches.isError) {
+  if (branches.isError && !typing) {
     body = plain(
       <QueryFailure label="No pudimos cargar la caja de hoy." onRetry={() => branches.refetch()} />,
     );
   } else if (branches.isPending || branches.branch === null || today.isPending) {
     body = plain(<LoadingState label="Cargando la caja de hoy" />);
-  } else if (readFailed(today) || day === undefined) {
+  } else if (day === undefined || (readFailed(today) && !typing)) {
     body = plain(
       <QueryFailure
         label="No pudimos cargar la caja de hoy."
@@ -215,9 +225,13 @@ export function CashCloseScreen() {
         key={branchId}
         lead={openLead}
         onClosed={refresh}
+        onTyping={(typing) => setTypingAt(typing ? branchId : null)}
         onNoCash={
           !blind && day.cashPaymentCount === 0 && countAnyway
-            ? () => setCountAnyway(false)
+            ? () => {
+                setTypingAt(null);
+                setCountAnyway(false);
+              }
             : undefined
         }
         root={root}
