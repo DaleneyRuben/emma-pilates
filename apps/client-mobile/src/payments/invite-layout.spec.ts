@@ -41,6 +41,19 @@ describe("inviteLayout", () => {
     expect(at(1194, 834)).toMatchObject({ column: 460, oneLineTitle: true });
   });
 
+  // Follow-up 374: an Android tablet is lower than the sheet, and «Tus invitadas»
+  // went under the tab bar.
+  it("takes from the drawing what a lying tablet lacks in height", () => {
+    const at = (height: number, insetTop: number) =>
+      inviteLayout({ fontScale: 1, height, insetTop, width: 1280 }).friends;
+
+    close(at(800, 24).height, 329);
+    close(at(834, 24).height, 363);
+    close(at(1024, 24).height, 369);
+    close(at(600, 24).height, 217);
+    close(at(800, 24).left + (at(800, 24).width * 195) / 396, 640);
+  });
+
   it("moves the friends with a taller status bar", () => {
     const taller = inviteLayout({ ...phone, insetTop: 62 });
 

@@ -14,6 +14,9 @@ const largeTypeScale = 1.2;
 /** What `Screen` leaves between the status bar and a screen's back control. */
 const topPadding = 16;
 
+/** The lying tablet's sheet, and the smallest room its friends keep on a lower one. */
+const sideSheet = { friend: 510, height: 834, insetTop: 18, smallest: 300 };
+
 /** The two friends, in a room `friend` points wide for each. */
 function drawing(screen: number, friend: number, top: number) {
   const width = friend * 2 * share;
@@ -25,6 +28,13 @@ function drawing(screen: number, friend: number, top: number) {
       width,
     },
   };
+}
+
+/** On a lower tablet the drawing gives up the missing height, so that «Tus invitadas» stays over the bar. */
+function sideFriend(height: number, insetTop: number) {
+  const missing = Math.max(0, sideSheet.height - height + insetTop - sideSheet.insetTop);
+  const perPoint = (2 * share) / illustrationAspect.inviteFriend;
+  return Math.max(sideSheet.smallest, sideSheet.friend - missing / perPoint);
 }
 
 /**
@@ -47,7 +57,7 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
     return onItsSide
       ? ({
           ...shared,
-          ...drawing(width, 510, backTop + 18),
+          ...drawing(width, sideFriend(height, insetTop), backTop + 18),
           gaps: { code: 22, subtitle: 8, title: 24 },
           oneLineTitle: true,
           title: "momento-tableta",
