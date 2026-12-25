@@ -18,7 +18,7 @@ The owner's answers in [339a](./339a-pay-periods-owner-answers.md) made it an ac
 
 ## In the apps, with no board to change
 
-- **Invita a una amiga on a lying tablet lower than 834 points.** The drawing gives up the missing height, down to 217 points, so that «Tus invitadas» stands whole over the tab bar. At 1194 × 834 it is as `16Tv`.
+- **Invita a una amiga on a lying tablet lower than 834 points.** The drawing gives up the missing height, down to 217 points, so that «Tus invitadas» stands whole over the tab bar with a code of up to seven letters and the usual type size. With a longer code, larger type or the line about waiting to change the code, the row can still need a scroll. At 1194 × 834 it is as `16Tv`, within 6 points.
 - **No scroll bar on tablets.** Android drew it as a thick grey line at the edge of the left column. Phones keep it.
 
 ## Left open

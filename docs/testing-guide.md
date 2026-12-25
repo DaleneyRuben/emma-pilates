@@ -13232,8 +13232,8 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
       row («8 hechas · 1 no vino» for a Nutritionist, «N dictadas · M por
       mínimo» for a Trainer, «Clientas nuevas · N» for the Coordinator; it
       opens the list), «QR de cobro · Ver» and «Comprobante · Adjuntar».
-      **Marcar como pagado** stays off with «Adjunta el comprobante para
-      marcarlo como pagado.» until the photo is up («✓ Adjunto», «Le
+      The active button is **Adjuntar comprobante**, and it becomes
+      **Marcar como pagado** once the photo is up («✓ Adjunto», «Le
       avisamos a Sofía y lo ve en Mis pagos.»). Paid, the list shows the
       toast «Pagaste Bs 450 a Sofía» / «Le avisamos y ya lo ve en Mis
       pagos» and her row under Pagado («Pagado hoy»).
@@ -16132,7 +16132,7 @@ I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a 
    - A code of nine letters or more, or large type, takes its own row, with **Copiar** and **Editar** under it. One just changed has no **Editar**: under the card, «Podrás cambiarlo de nuevo el …».
    - Without a Plan: «Se activa cuando compres un plan.» beside the code, **Comprar un plan**, and «Con un plan, tu próxima amiga recibe 1 clase gratis.»; **Tus invitadas** only if she has some.
    - Against an older API the line is missing and the rest works.
-   - On an Android tablet on its side (1280 × 800) the friends are a little smaller and **Tus invitadas** stands whole over the bar without scrolling.
+   - On an Android tablet on its side (1280 × 800) with a code of up to seven letters and the usual type size, the friends are a little smaller and **Tus invitadas** stands whole over the bar without scrolling.
 J. **Tus invitadas (C16s, C16b).** Its own screen. A friend who bought reads «Ganaste 1 clase» only once the API says the class is won (`inviteReward` `owed` or `granted`); a friend with no free class reads like the others. With nobody, the two friends, whole and small under the title, with «Aún no invitaste a nadie.» under them, and the row before it has no number.
 K. **The words around it.** The shared message is «Únete a Emma Pilates Studio con mi código CODE.» and the link. «¿Te invitó Lucía?» says «Usa su código al crear tu cuenta.» El estudio › Cómo funciona el estudio: «Con un plan, regalas 1 clase gratis por mes.», or «3 clases», up to a minute after it is saved.
 L. **VoiceOver on Inicio.** With nothing booked and nobody invited: «Evaluación nutricional», «Agenda tu cita»; «Invita a una amiga», «Comparte tu código».
