@@ -44,6 +44,12 @@ function props(
 // and the open one in a filled 600 disc; 16 pt from the sides on a phone and
 // 460 pt wide, centred, on a tablet.
 describe("FloatingTabBar", () => {
+  const usual = { screen: Dimensions.get("screen"), window: Dimensions.get("window") };
+  // The screen's size is shared by the whole file.
+  afterEach(async () => {
+    await act(() => Dimensions.set(usual));
+  });
+
   it("floats a white capsule 16 pt from the sides with every tab labelled", async () => {
     const screen = await render(<FloatingTabBar {...props()} />);
 
