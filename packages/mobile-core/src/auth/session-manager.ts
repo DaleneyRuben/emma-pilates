@@ -134,8 +134,13 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
   let checking: Promise<void> | null = null;
   const endedListeners = new Set<() => void>();
 
-  async function resolveCredential(credential: string): Promise<MobileSession | null> {
+  async function resolveCredential(
+    credential: string,
+    isAbandoned = () => false,
+  ): Promise<MobileSession | null> {
     const principal = await resolveCurrent(credential);
+    // Too late: somebody may have signed in meanwhile, and that session stands.
+    if (isAbandoned()) return null;
 
     if (principal === null) {
       activeCredential = null;
@@ -157,11 +162,15 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
 
   async function resolveInTime(credential: string): Promise<MobileSession | null> {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let abandoned = false;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new SessionUnreachableError()), restoreTimeoutMs);
+      timer = setTimeout(() => {
+        abandoned = true;
+        reject(new SessionUnreachableError());
+      }, restoreTimeoutMs);
     });
     try {
-      return await Promise.race([resolveCredential(credential), timeout]);
+      return await Promise.race([resolveCredential(credential, () => abandoned), timeout]);
     } finally {
       clearTimeout(timer);
     }

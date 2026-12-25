@@ -225,6 +225,33 @@ describe("createSessionManager biometric key", () => {
     }
   });
 
+  it("ignores an answer that comes after somebody signed in with a password", async () => {
+    jest.useFakeTimers();
+    try {
+      let answerLate: (value: typeof principal) => void = () => undefined;
+      const resolveCurrent = jest
+        .fn()
+        .mockReturnValueOnce(
+          new Promise((resolve) => {
+            answerLate = resolve;
+          }),
+        )
+        .mockResolvedValue(principal);
+      const { manager } = managerWith(biometricStore(), keyApi(), resolveCurrent);
+      const unlocking = manager.unlockWithBiometrics();
+      await jest.advanceTimersByTimeAsync(15_000);
+      await unlocking;
+      await manager.start("password-credential");
+
+      answerLate(principal);
+      await jest.advanceTimersByTimeAsync(0);
+
+      await expect(manager.getCredential()).resolves.toBe("password-credential");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("ends the saved session too when «Usar otra cuenta» forgets the key", async () => {
     const store = biometricStore({ load: jest.fn().mockResolvedValue("saved-credential") });
     const { manager, revokeCurrent } = managerWith(store);
