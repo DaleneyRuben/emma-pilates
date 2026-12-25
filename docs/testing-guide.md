@@ -7270,8 +7270,8 @@ C. **The apps follow the settings without a build.** The Cancellation
    `DELETE /api/v1/bookings/{id}` for that booking answers `409
    booking_cancellation_window`. Append another version with `150` to go
    back. 02 Inicio's buy card reads «Paquetes desde Bs 560. Puedes pagar en
-   el estudio o desde la app.» on the fixtures (the cheapest visible Plan);
-   hide that Plan on AW04 and the price follows.
+   el estudio o desde la app.» on the fixtures (the cheapest package for that
+   client, never the single class); hide that Plan on AW04 and the price follows.
 D. **When the rules cannot be read** (stop the API while an app is open on
    a screen that has not loaded them yet), 02 says only «Puedes pagar en el
    estudio o desde la app.», 09 leaves the cancellation line out, and 05 and
@@ -8459,7 +8459,7 @@ D. **The phone is a Bolivian mobile.** Perfil → **Editar**. Type
 E. **The version and the price.** Perfil's footer reads «Emma Pilates Studio
    · versión 1.0.1», the version in `apps/client-mobile/app.json`, not a
    fixed «versión 1.0». Inicio's buy card still prices «Paquetes desde» from
-   the cheapest visible Plan (Test 75 C).
+   the cheapest package (Test 75 C).
 
 ## Test 116: the Staff app opens without the receipt modules (MOB-072)
 
@@ -16146,7 +16146,7 @@ N. **The class drawings (both apps, C03 and every row of a class).** Colour draw
    - Create a class type with another name, such as «Yoga», and schedule it. It takes one of five general drawings, the same one in Reservar, Mis reservas, the history and Inicio of the Client app, in the schedule of the Staff app, and on another phone. Two new classes may share one. Renaming the class can change it.
    - A class she missed keeps its drawing, faded. The big cards keep their white line drawings, and the web its own.
 O. **Inicio with no Plan (Client app, C02b, C02c, C02d, C02f, C02j, C02m, C02x, 02Tb, 02Tg).** On a phone, a phone of 360 points, an iPhone SE, one of 320, with the largest type, and on the tablet both ways:
-   - She never bought: «Hola, …», the friend stretching on the Reformer over a circle, «Elige tu plan y empieza a moverte», «Desde Bs …», one solid button **Comprar un plan** and «Accesos rápidos» as two rows. A title on two lines breaks near its middle, never with one word alone.
+   - She never bought: «Hola, …», the friend stretching on the Reformer over a circle, «Elige tu plan y empieza a moverte», «Desde Bs …» (the cheapest package as **Elige tu plan** prices it for her, with the launch discount while she has it; never the single class, and nothing if no package is sold or the plans did not load), one solid button **Comprar un plan** and «Accesos rápidos» as two rows. A title on two lines breaks near its middle, never with one word alone.
    - A payment sent: «Tu pago está en revisión», «Paquete de 8 clases · Bs 502» and **Ver estado del pago**. A rejected one: its reason and **Subir otro comprobante**, which opens the photos; an upload that fails says so under the button. A purchase with no receipt yet: «Te falta enviar tu comprobante» and **Enviar comprobante**.
    - Every Plan hidden: «Abrimos Emma Pilates Studio», **Avísame cuando empiece la preventa** and «Ver lo que viene». Once asked, «Te avisaremos cuando empiece la preventa.» takes the button's place.
    - A Plan that starts later: its name, «Empieza el …» and **Mi plan**; once she can book it, **Reservar una clase** with «Mi plan» as a link under it.
@@ -16283,7 +16283,7 @@ A. **The plan in force.** Client app, Inicio, **Mi plan**: «MI PLAN · ACTIVO»
    - A payment that did not arrive says so under the ring, with **Regularizar mi pago**.
    - A guest sees «1 clase gratis» in the ring, **Reservar mi clase gratis** and the row **Comprar un plan**. Once used, the ring holds the class's day and time.
    - On a tablet on its side the ring is on the left and the rows on the right.
-B. **The ended plan (C12b, C12b2, C12t).** «Elige tu próximo plan» beside the friend in her arch, «Paquetes desde Bs …» (nothing if the prices did not load), **Comprar un plan**, and the 15 % notice while it can be kept. Under it «Último plan · …» with when it ended (or «Compra anulada»), the classes left, the recommendation and when it started. A guest's reads «Clase de invitada». At 320 and with large type the price goes under the arch.
+B. **The ended plan (C12b, C12b2, C12t).** «Elige tu próximo plan» beside the friend in her arch, «Paquetes desde Bs …» (the same price as on Inicio), **Comprar un plan**, and the 15 % notice while it can be kept. Under it «Último plan · …» with when it ended (or «Compra anulada»), the classes left, the recommendation and when it started. A guest's reads «Clase de invitada». At 320 and with large type the price goes under the arch.
 C. **The welcome (C27, C27b).** With a new account: «Hola, …», «Bienvenida a Emma Pilates Studio» and a road through three drawings: the socks, arriving 5 to 10 minutes before, and until when she can cancel. A guest reads «Así podrás reservar otra clase.». If the cancel time did not load there are two steps. **Empezar** and **Ver cómo funciona el estudio** stay at the foot; with large type the steps scroll. On a tablet on its side the three go across.
 
 ## Test 294: the payment in layers (2026-12-24)

@@ -91,12 +91,12 @@ function GuestStage({ closed, copy }: { closed: boolean; copy: GuestPassCopy }) 
 function StageBody({
   closed,
   first,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
   stage,
 }: {
   closed: boolean;
   first: boolean;
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
   stage: HomeStageCase;
 }) {
   const navigation = useNavigation<HomeNavigation>();
@@ -167,9 +167,9 @@ function StageBody({
             testID: "home-buy-plan",
           }}
           lines={
-            plansFromPriceCentavos == null
+            packagesFromPriceCentavos == null
               ? []
-              : [`Desde ${formatBolivianos(plansFromPriceCentavos)}`]
+              : [`Desde ${formatBolivianos(packagesFromPriceCentavos)}`]
           }
           testID="home-purchase-card"
           title="Elige tu plan y empieza a moverte"
@@ -188,7 +188,7 @@ export function HomeStagePage({
   first,
   inviteHost,
   offline,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
   profile,
   promotions,
   refreshControl,
@@ -203,7 +203,7 @@ export function HomeStagePage({
   inviteHost: string | undefined;
   /** Null while there is connection. */
   offline: ReactNode;
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
   profile: ClientProfileDto;
   /** Null when there is none to show. */
   promotions: ReactNode;
@@ -260,7 +260,7 @@ export function HomeStagePage({
             <StageBody
               closed={closed}
               first={first}
-              plansFromPriceCentavos={plansFromPriceCentavos}
+              packagesFromPriceCentavos={packagesFromPriceCentavos}
               stage={stage}
             />
           </HomeStageContext.Provider>

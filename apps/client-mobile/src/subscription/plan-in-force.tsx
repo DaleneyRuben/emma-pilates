@@ -83,7 +83,7 @@ export function planInForce({
   onRegularize,
   onRetryBookings,
   onWithdrawn,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
   shown,
   today,
   unread,
@@ -93,7 +93,7 @@ export function planInForce({
   onRegularize: () => void;
   onRetryBookings: () => void;
   onWithdrawn: (withdrawn: boolean, notice?: string) => void;
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
   shown: MiPlanCase;
   today: string;
   /** A guest whose bookings could not be read: nobody knows whether her class is booked. */
@@ -101,7 +101,7 @@ export function planInForce({
 }): { main: ReactNode; more: ReactNode } {
   const { freeze, nextSubscription, pause, previousPlan } = data;
   const subscription = data.subscription!;
-  const plansFrom = fromPrice(plansFromPriceCentavos);
+  const plansFrom = fromPrice(packagesFromPriceCentavos);
   const cardState = freeze == null ? null : freezeCardState(freeze, today);
   const row: Record<MiPlanRow, ReactNode> = {
     book: (

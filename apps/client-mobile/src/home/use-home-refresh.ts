@@ -6,6 +6,7 @@ import {
   getGetCurrentPaymentQueryKey,
   getGetCurrentPurchaseIntentQueryKey,
   getListEvaluationsQueryKey,
+  getListPlansQueryKey,
   getListPromotionsQueryKey,
   getListUpcomingBookingsQueryKey,
   type getCurrentClientProfileResponse,
@@ -49,6 +50,7 @@ export function useHomeRefresh(
     getListEvaluationsQueryKey({ scope: "upcoming" }),
     getGetCurrentClientReferralsQueryKey(),
     getListPromotionsQueryKey(),
+    getListPlansQueryKey(),
     getListUpcomingBookingsQueryKey(),
   ];
   useRefetchOnFocus(queryKeys);

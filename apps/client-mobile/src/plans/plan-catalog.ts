@@ -45,6 +45,15 @@ export function initialDurationTab(
   return (own ?? tabs[0])?.key ?? null;
 }
 
+/**
+ * «Desde Bs …»: the cheapest package she can buy, at the price the list gives
+ * her (the launch price while she has it). The single class is no package.
+ */
+export function packagesFromPrice(plans: readonly PlanDto[]): number | null {
+  const prices = plans.filter((plan) => plan.classAllowance > 1).map((plan) => plan.priceCentavos);
+  return prices.length === 0 ? null : Math.min(...prices);
+}
+
 /** «Bs 62 por clase»: the price over the classes, in whole bolivianos. */
 export function pricePerClass(plan: Pick<PlanDto, "classAllowance" | "priceCentavos">): string {
   const centavos = Math.round(plan.priceCentavos / plan.classAllowance / 100) * 100;

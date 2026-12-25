@@ -2,6 +2,7 @@ import type { PlanDto } from "@pilates/api-contracts";
 
 import {
   initialDurationTab,
+  packagesFromPrice,
   planCardTerms,
   planCardTitle,
   planCatalog,
@@ -23,6 +24,16 @@ const plan = (overrides: Partial<PlanDto>): PlanDto => ({
 // Follow-up 332 (C08c, C08c2): the Clase suelta anchored on top, the rest
 // behind Mensual, Bimestral and Trimestral tabs.
 describe("plan catalog", () => {
+  it("starts the packages' price at the cheapest one, the single class aside", () => {
+    const single = plan({ classAllowance: 1, priceCentavos: 9_000 });
+
+    expect(
+      packagesFromPrice([single, plan({}), plan({ classAllowance: 4, priceCentavos: 32_000 })]),
+    ).toBe(32_000);
+    expect(packagesFromPrice([single])).toBeNull();
+    expect(packagesFromPrice([])).toBeNull();
+  });
+
   it("pulls the single class out and groups the rest by duration", () => {
     const single = plan({ id: "single", classAllowance: 1, priceCentavos: 8_000 });
     const monthly = plan({ id: "monthly" });

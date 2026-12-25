@@ -88,15 +88,15 @@ export function InactiveInviteNotice({ hostFirstName }: { hostFirstName: string 
  */
 export function PurchasePlanCard({
   onPurchase,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
 }: {
   onPurchase: () => void;
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
 }) {
   const fromPrice =
-    plansFromPriceCentavos === null || plansFromPriceCentavos === undefined
+    packagesFromPriceCentavos === null || packagesFromPriceCentavos === undefined
       ? undefined
-      : `Desde ${formatBolivianos(plansFromPriceCentavos)}`;
+      : `Desde ${formatBolivianos(packagesFromPriceCentavos)}`;
   return (
     <View style={styles.capped} testID="home-purchase-card">
       <MainCard
