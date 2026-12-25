@@ -38,7 +38,7 @@ import {
   type NoticeStore,
   OuterNoticesContext,
 } from "./notice-layer";
-import { tabletPageMargin, useWideScreen } from "./tablet-layout";
+import { tabletPageMargin, useScrollBar, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
 const allEdges: readonly Edge[] = ["top", "right", "bottom", "left"];
@@ -329,6 +329,7 @@ export function BandScrollView({
   ...props
 }: ScrollViewProps) {
   const [scrolled, setScrolled] = useState(false);
+  const scrollBar = useScrollBar();
   const bleed = useBandScroll();
   const foot = useFootScroll({
     contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
@@ -339,6 +340,7 @@ export function BandScrollView({
       <ScrollView
         scrollIndicatorInsets={foot.scrollIndicatorInsets}
         scrollEventThrottle={16}
+        showsVerticalScrollIndicator={scrollBar}
         {...props}
         contentContainerStyle={foot.contentContainerStyle}
         refreshControl={

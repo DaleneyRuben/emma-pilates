@@ -1,9 +1,11 @@
 import { render } from "@testing-library/react-native";
 import { createRef } from "react";
-import { type ScrollView, StyleSheet, type ViewStyle } from "react-native";
+import { Dimensions, type ScrollView, StyleSheet, type ViewStyle } from "react-native";
 
 import { FootScrollView } from "./foot-scroll";
-import { InsideTabBar, Screen } from "./screen";
+import { FormScrollView } from "./form-scroll-view";
+import { BandScrollView, InsideTabBar, Screen } from "./screen";
+import { FadeScrollView } from "./scroll-fade";
 
 const clearance = 132;
 
@@ -54,5 +56,29 @@ describe("Foot scroll views on a tab screen", () => {
     expect(flat(screen.getByTestId("scroll"), "contentContainerStyle")).toEqual({
       paddingBottom: 8 + 16,
     });
+  });
+});
+
+// Follow-up 374: on a lying Android tablet the bar was a grey line between the two columns.
+describe("The scroll bar", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    [390, true],
+    [1280, false],
+  ] as const)("at %i points wide shows: %s", async (width, shown) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 800, scale: 2, width });
+    const screen = await render(
+      <Screen>
+        <FootScrollView testID="foot" />
+        <FadeScrollView testID="fade" />
+        <BandScrollView testID="band" />
+        <FormScrollView testID="form" />
+      </Screen>,
+    );
+
+    for (const id of ["foot", "fade", "band", "form-scroll"]) {
+      expect(screen.getByTestId(id).props["showsVerticalScrollIndicator"]).toBe(shown);
+    }
   });
 });

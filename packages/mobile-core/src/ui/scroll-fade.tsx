@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 
+import { useScrollBar } from "./tablet-layout";
 import { colors } from "./tokens";
 
 /** The boards fade the content over the last 4 pt under the fixed title. */
@@ -56,9 +57,10 @@ export function useScrollFade(
 /** A plain scroll view under a fixed title, for a task whose foot is pinned under it. */
 export function FadeScrollView(props: ScrollViewProps) {
   const { fade, handlers } = useScrollFade(props);
+  const scrollBar = useScrollBar();
   return (
     <>
-      <ScrollView {...props} {...handlers} />
+      <ScrollView showsVerticalScrollIndicator={scrollBar} {...props} {...handlers} />
       {fade}
     </>
   );
