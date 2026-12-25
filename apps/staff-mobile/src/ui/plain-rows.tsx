@@ -105,7 +105,7 @@ export function PlainRow({
       {/* Board E-F06 (audit E24): the unread dot sits by the chevron. */}
       {dot === true ? <View style={styles.dot} testID="notification-unread-dot" /> : null}
       {chevron === "none" || onPress === undefined ? null : (
-        <Chevron direction={chevron} flush size={16} strokeWidth={1.5} tone="quiet" />
+        <Chevron direction={chevron} flush size={16} tone="quiet" />
       )}
     </>
   );

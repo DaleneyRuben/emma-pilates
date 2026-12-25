@@ -199,7 +199,7 @@ export function PlanRingCard({
           </StatePill>
         )}
       </View>
-      <Chevron size={18} strokeWidth={1.7} />
+      <Chevron size={18} />
     </Pressable>
   );
 }

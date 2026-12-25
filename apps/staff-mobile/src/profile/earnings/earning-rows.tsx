@@ -67,7 +67,7 @@ export function EarningRows({
             testID="earning-row"
           >
             {content}
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
         );
       })}
@@ -115,7 +115,7 @@ export function EarlierMonths({
               </View>
               <Text variant="secundario">{line}</Text>
             </View>
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
         );
       })}

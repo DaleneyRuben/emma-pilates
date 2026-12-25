@@ -87,7 +87,7 @@ export function ActionRow({
         <Text variant="titulo-fila">{label}</Text>
         {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
-      <Chevron flush size={18} strokeWidth={1.7} tone="muted" />
+      <Chevron flush size={18} tone="muted" />
     </Pressable>
   );
 }

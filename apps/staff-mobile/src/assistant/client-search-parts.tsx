@@ -137,7 +137,7 @@ export function ClientSearchShortcuts({
           <Text style={styles.shortcutBody} variant="titulo-fila">
             Nueva clienta
           </Text>
-          <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+          <Chevron flush size={16} tone="muted" />
         </Pressable>
         {onInvoices === undefined ? null : (
           <Pressable
@@ -163,7 +163,7 @@ export function ClientSearchShortcuts({
                 {invoiceCount}
               </StatePill>
             )}
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
         )}
       </RowLines>

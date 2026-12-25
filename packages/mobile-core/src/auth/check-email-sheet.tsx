@@ -42,7 +42,7 @@ function OptionRow({
       <Text style={styles.optionText} variant="titulo-fila">
         {label}
       </Text>
-      {disabled ? null : <Chevron flush size={16} strokeWidth={1.5} />}
+      {disabled ? null : <Chevron flush size={16} />}
     </Pressable>
   );
 }

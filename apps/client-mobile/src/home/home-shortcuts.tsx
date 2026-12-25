@@ -151,7 +151,7 @@ export function ShortcutRow({
           <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
         )}
       </View>
-      <Chevron flush size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
+      <Chevron flush size={16} testID="shortcut-row-chevron" />
     </Pressable>
   );
 }

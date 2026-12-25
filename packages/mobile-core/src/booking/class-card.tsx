@@ -117,7 +117,7 @@ export function NextClassHero({
                 {places}
               </Text>
               {placesChevron ? (
-                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
+                <Chevron size={18} testID="hero-places-chevron" tone="onRose" />
               ) : null}
             </View>
           ) : (
@@ -155,7 +155,7 @@ export function NextClassHero({
             {places}
           </Text>
           {onPress === undefined ? null : (
-            <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
+            <Chevron size={18} testID="hero-places-chevron" tone="onRose" />
           )}
         </View>
       )}
@@ -306,9 +306,7 @@ export function ClassRow({
           </View>
         ))}
       {/* The chosen row needs no way in: its panel already shows it (H01T). */}
-      {onPress === undefined || selected ? null : (
-        <Chevron flush={!tile} size={16} strokeWidth={1.5} tone="muted" />
-      )}
+      {onPress === undefined || selected ? null : <Chevron flush={!tile} size={16} tone="muted" />}
     </>
   );
   const label =

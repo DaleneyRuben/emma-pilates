@@ -56,7 +56,7 @@ function CommentRow({
           {comment.text}
         </Text>
       </View>
-      {selected ? null : <Chevron flush size={18} strokeWidth={1.7} />}
+      {selected ? null : <Chevron flush size={18} />}
     </Pressable>
   );
 }

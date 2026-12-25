@@ -69,7 +69,7 @@ export function ProfileRow({
       ) : (
         <Text variant="pastilla">{value}</Text>
       )}
-      {chevron ? <Chevron flush size={16} strokeWidth={1.5} /> : null}
+      {chevron ? <Chevron flush size={16} /> : null}
     </Pressable>
   );
 }

@@ -144,7 +144,7 @@ export function FreezeCard({
           <Text variant="titulo-fila">{content.title}</Text>
           {tag === null ? null : <Text variant="secundario">{tag}</Text>}
         </View>
-        <Chevron flush direction={open ? "up" : "down"} size={18} strokeWidth={1.7} tone="muted" />
+        <Chevron flush direction={open ? "up" : "down"} size={18} tone="muted" />
       </Pressable>
       {open ? (
         <View>

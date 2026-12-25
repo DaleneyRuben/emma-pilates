@@ -67,7 +67,7 @@ export function ReceiptRow({
         <Text style={styles.body} variant="titulo-fila">
           Elegir comprobante
         </Text>
-        <Chevron flush size={16} strokeWidth={1.7} tone="muted" />
+        <Chevron flush size={16} tone="muted" />
       </Pressable>
     );
   }

@@ -89,7 +89,7 @@ export function NextClassCard({
         <Text variant="titulo-seccion">{title}</Text>
         <Text variant="secundario">{place}</Text>
       </View>
-      <Chevron flush size={18} strokeWidth={1.7} />
+      <Chevron flush size={18} />
     </Pressable>
   );
 }

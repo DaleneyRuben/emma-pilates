@@ -53,7 +53,7 @@ export function HomeUpcomingList({
                   <Text variant="compacto-600">{item.classTypeName}</Text>
                   <Text variant="secundario">{place}</Text>
                 </View>
-                <Chevron flush size={16} strokeWidth={1.7} />
+                <Chevron flush size={16} />
               </Pressable>
             );
           })}

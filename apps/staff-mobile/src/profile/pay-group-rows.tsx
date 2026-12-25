@@ -74,7 +74,7 @@ export function PayGroupRows({
               <Text tone={ink} variant="valor">
                 {formatMoney(group.centavos)}
               </Text>
-              {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
+              {selected ? null : <Chevron flush size={16} tone="muted" />}
             </Pressable>
           );
         })}

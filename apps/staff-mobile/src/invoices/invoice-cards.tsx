@@ -111,7 +111,7 @@ export function InvoiceFileCard({
           style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         >
           <Text variant="boton-chico">Ver factura</Text>
-          <Chevron flush size={16} strokeWidth={1.7} />
+          <Chevron flush size={16} />
         </Pressable>
       ) : null}
       <FullScreenImage

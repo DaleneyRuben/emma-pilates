@@ -60,7 +60,7 @@ function PendingRow({
       {/* The unread dot sits by the chevron (E-F06, E-F07). */}
       <View style={styles.end}>
         {read ? null : <View style={styles.dot} testID="review-unread-dot" />}
-        <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
+        <Chevron direction="right" flush size={16} tone="quiet" />
       </View>
     </Pressable>
   );

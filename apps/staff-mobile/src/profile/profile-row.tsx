@@ -56,7 +56,7 @@ export function ProfileRow({
           {value}
         </Text>
       )}
-      {error ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
+      {error ? null : <Chevron flush size={16} tone="muted" />}
     </>
   );
   return (

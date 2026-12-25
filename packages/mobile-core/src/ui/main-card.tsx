@@ -157,7 +157,7 @@ export function MainCard({
               <Text tone="onRose" variant="boton-chico">
                 {link.label}
               </Text>
-              <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+              <Chevron size={16} tone="onRose" />
             </Pressable>
           )}
         </View>

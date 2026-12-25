@@ -50,7 +50,7 @@ export function PaymentStrip({
         </Text>
         <Text variant="enlace-secundario">Ver comprobante</Text>
       </View>
-      <Chevron flush size={16} strokeWidth={1.5} tone="primary" />
+      <Chevron flush size={16} tone="primary" />
     </Pressable>
   );
 }

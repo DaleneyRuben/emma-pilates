@@ -61,7 +61,7 @@ export function IconRow({
           {value}
         </Text>
       )}
-      {chevron && !error ? <Chevron flush size={16} strokeWidth={1.5} tone="muted" /> : null}
+      {chevron && !error ? <Chevron flush size={16} tone="muted" /> : null}
     </>
   );
   if (onPress === undefined) {

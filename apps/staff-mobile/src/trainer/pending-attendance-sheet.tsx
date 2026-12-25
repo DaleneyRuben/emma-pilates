@@ -73,7 +73,7 @@ export function PendingAttendanceSheet({
                   {detail}
                 </Text>
               </View>
-              <Chevron flush size={16} strokeWidth={1.7} />
+              <Chevron flush size={16} />
             </Pressable>
           );
         })}

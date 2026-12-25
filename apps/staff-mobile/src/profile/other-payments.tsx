@@ -53,7 +53,7 @@ export function OtherPayments({
             >
               <ReceiptThumbnail url={receiptUrl} />
               <PaymentText payment={payment} />
-              <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+              <Chevron flush size={16} tone="muted" />
             </Pressable>
           );
         })}

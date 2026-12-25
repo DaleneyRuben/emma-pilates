@@ -36,7 +36,7 @@ export function PaymentReceiptLayer({
         <Text style={styles.words} variant="titulo-seccion">
           2 · Sube tu comprobante
         </Text>
-        <Chevron flush size={18} strokeWidth={1.7} />
+        <Chevron flush size={18} />
       </Pressable>
     );
   }

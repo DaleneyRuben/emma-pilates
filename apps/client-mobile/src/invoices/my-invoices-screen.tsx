@@ -80,7 +80,7 @@ function InvoiceRow({
         <Text tone={tone} variant="secundario">{`${date} · ${amount}`}</Text>
       </View>
       <InvoiceState invoice={invoice} onDark={selected} />
-      <Chevron flush={!selected} size={16} strokeWidth={1.5} tone={tone} />
+      <Chevron flush={!selected} size={16} tone={tone} />
     </Pressable>
   );
 }

@@ -106,7 +106,7 @@ function EvaluationRow({
         </Text>
       </View>
       {tag === null ? null : <RowTag label={tag} />}
-      <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron direction="right" flush size={16} tone="quiet" />
     </Pressable>
   );
 }

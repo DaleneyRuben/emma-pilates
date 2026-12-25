@@ -52,7 +52,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
             </Text>
           )}
         </View>
-        <Chevron size={18} strokeWidth={1.7} tone="onRose" />
+        <Chevron size={18} tone="onRose" />
       </Pressable>
     );
   }
@@ -82,7 +82,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
         <Text tone="onRose" variant="valor">
           Confirmar
         </Text>
-        <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+        <Chevron size={16} tone="onRose" />
       </View>
     </Pressable>
   );

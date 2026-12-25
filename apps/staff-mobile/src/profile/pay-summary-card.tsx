@@ -31,7 +31,7 @@ export function PaySummaryCard({ summary }: { summary: PaySummary }) {
             <Text tone="onRose" variant="enlace-secundario">
               Ver comprobante
             </Text>
-            <Chevron flush size={16} strokeWidth={1.7} />
+            <Chevron flush size={16} />
           </Pressable>
         )}
       </EmphasisCard>
