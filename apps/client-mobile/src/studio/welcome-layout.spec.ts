@@ -1,3 +1,5 @@
+import { maxTextScale, textVariants } from "@pilates/mobile-core";
+
 import { welcomeLayout } from "./welcome-layout";
 
 const at = (width: number, height: number, { fontScale = 1, insetTop = 46, steps = 3 } = {}) =>
@@ -55,6 +57,28 @@ describe("the welcome's path of steps", () => {
     expect(discs.map(({ left, size }) => left + size / 2)).toEqual([237, 597, 957]);
     expect(discs.map(({ top }) => top)).toEqual([30, 80, 30]);
     expect(texts[0]).toMatchObject({ align: "center", left: 97, top: 232, width: 280 });
+  });
+
+  // Tester 5-23: «Empezar» touched «de tolerancia.», the last line under the lowest disc.
+  it.each([1, 1.15, 1.3, 2])(
+    "leaves the words their room over the button at %s type",
+    (fontScale) => {
+      const { height, step, detail, texts } = at(1194, 834, { fontScale, insetTop: 24 });
+      const type = Math.min(fontScale, maxTextScale);
+      const words =
+        4 + 2 * (textVariants[step].lineHeight + textVariants[detail].lineHeight) * type;
+
+      expect(height).toBeGreaterThanOrEqual((texts[1]?.top ?? 0) + words);
+    },
+  );
+
+  it("takes that room from over the greeting, so that both buttons stay in sight", () => {
+    const usual = at(1194, 834, { insetTop: 24 });
+    const large = at(1194, 834, { fontScale: 1.3, insetTop: 24 });
+
+    expect(usual).toMatchObject({ height: 412, top: 72 });
+    expect(large.top + large.height).toBe(usual.top + usual.height);
+    expect(large.top).toBeGreaterThanOrEqual(24 + 16);
   });
 
   it("keeps every step on the narrowest tablet on its side", () => {

@@ -1,4 +1,4 @@
-import { tabletMinimumWidth, type TextVariant } from "@pilates/mobile-core";
+import { maxTextScale, tabletMinimumWidth, type TextVariant } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
@@ -66,8 +66,17 @@ function downwards(
   return { discs, height: first + (count - 1) * apart + size, path, texts };
 }
 
+/** Under a disc: two lines of title and two of detail, 118 pt at the usual type, and their gap. */
+const words = { gap: 4, lines: 118, room: 130 };
+
+/** What those words take over their room with large type (5-23). */
+function wordsOver(fontScale: number) {
+  const height = words.gap + words.lines * Math.min(fontScale, maxTextScale);
+  return Math.max(0, Math.ceil(height) - words.room);
+}
+
 /** The discs across a tablet on its side, the middle one lower, with their words under them. */
-function across(width: number, count: number) {
+function across(width: number, count: number, over: number) {
   const size = 184;
   const lead = 30;
   const apart = Math.min(360, (width - size) / 2 - 48);
@@ -87,8 +96,7 @@ function across(width: number, count: number) {
   });
   return {
     discs: at.map(({ x, y }) => ({ left: x - size / 2, size, top: y - size / 2 })),
-    // Two lines of title and two of detail under the lowest disc.
-    height: lead + 50 + size + 18 + 130,
+    height: lead + 50 + size + 18 + words.room + over,
     path,
     texts: at.map(({ x, y }) => ({
       align: "center" as const,
@@ -136,13 +144,15 @@ export function welcomeLayout({ fontScale, height, insetTop, width }: Window, st
       footer: { bottom: 28, width: tabletFooter },
       lines: 2,
     } as const;
+    const over = wordsOver(fontScale);
     return width > height
       ? {
           ...shared,
-          ...across(width, steps),
+          ...across(width, steps, over),
           centred: true,
           margin: 97,
-          top: insetTop + 48,
+          // Large words take their room from here: both buttons stay in sight.
+          top: insetTop + 48 - over,
         }
       : {
           ...shared,
