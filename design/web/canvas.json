@@ -9198,14 +9198,14 @@
    "x": 2188,
    "y": 288617,
    "w": 1440,
-   "h": 1769,
+   "h": 1861,
    "title": "Informes · Dinero: detalle para el contador, abierto"
   },
   "RW-informes-dinero-detalle-cel.dc.html": {
    "x": 3708,
    "y": 288617,
    "w": 390,
-   "h": 2627,
+   "h": 2763,
    "title": "Informes · Dinero: detalle para el contador, abierto (celular)"
   },
   "RW-informes-dinero-tableta.dc.html": {
@@ -9291,6 +9291,97 @@
    "w": 834,
    "h": 1112,
    "title": "Caja (tableta parada)"
+  },
+  "RW-informes-pocas-reservas.dc.html": {
+   "x": 0,
+   "y": 294049,
+   "w": 1440,
+   "h": 1234,
+   "title": "Informes · El mes: menos del 5 % de los lugares"
+  },
+  "RW-informes-pocas-reservas-cel.dc.html": {
+   "x": 1520,
+   "y": 294049,
+   "w": 390,
+   "h": 2139,
+   "title": "Informes · El mes: menos del 5 % de los lugares (celular)"
+  },
+  "RW-informes-ninguna-reserva.dc.html": {
+   "x": 1990,
+   "y": 294049,
+   "w": 1440,
+   "h": 1234,
+   "title": "Informes · El mes: no se reservó ningún lugar"
+  },
+  "RW-informes-ninguna-reserva-cel.dc.html": {
+   "x": 3510,
+   "y": 294049,
+   "w": 390,
+   "h": 2139,
+   "title": "Informes · El mes: no se reservó ningún lugar (celular)"
+  },
+  "RW-informes-dinero-sucursal-detalle.dc.html": {
+   "x": 3980,
+   "y": 294049,
+   "w": 1440,
+   "h": 1887,
+   "title": "Informes · Dinero: una sucursal, detalle para el contador, abierto"
+  },
+  "RW-informes-dinero-sucursal-detalle-cel.dc.html": {
+   "x": 5500,
+   "y": 294049,
+   "w": 390,
+   "h": 2808,
+   "title": "Informes · Dinero: una sucursal, detalle para el contador, abierto (celular)"
+  },
+  "RW-informes-finanzas-mes-pasado.dc.html": {
+   "x": 5970,
+   "y": 294049,
+   "w": 1440,
+   "h": 1059,
+   "title": "Informes · Meta del mes: un mes pasado"
+  },
+  "RW-informes-finanzas-mes-pasado-cel.dc.html": {
+   "x": 7490,
+   "y": 294049,
+   "w": 390,
+   "h": 1660,
+   "title": "Informes · Meta del mes: un mes pasado (celular)"
+  },
+  "RW-pagos-confirmar-tableta.dc.html": {
+   "x": 0,
+   "y": 297057,
+   "w": 1194,
+   "h": 834,
+   "title": "Pagos · confirmar (tableta acostada)"
+  },
+  "RW-pagos-confirmar-tableta-parada.dc.html": {
+   "x": 1274,
+   "y": 297057,
+   "w": 834,
+   "h": 1194,
+   "title": "Pagos · confirmar (tableta parada)"
+  },
+  "RW-horario-terminar-tableta.dc.html": {
+   "x": 2188,
+   "y": 297057,
+   "w": 1194,
+   "h": 834,
+   "title": "Horario · terminar la serie (tableta acostada)"
+  },
+  "RW-horario-terminar-tableta-parada.dc.html": {
+   "x": 3462,
+   "y": 297057,
+   "w": 834,
+   "h": 1112,
+   "title": "Horario · terminar la serie (tableta parada)"
+  },
+  "RW-pagos-revisar-todos.dc.html": {
+   "x": 4376,
+   "y": 297057,
+   "w": 1440,
+   "h": 900,
+   "title": "Pagos · revisar desde «Todos»"
   }
  },
  "order": [
@@ -10619,7 +10710,20 @@
   "RW-informes-finanzas-tableta.dc.html",
   "RW-informes-finanzas-tableta-parada.dc.html",
   "RW-caja-tableta.dc.html",
-  "RW-caja-tableta-parada.dc.html"
+  "RW-caja-tableta-parada.dc.html",
+  "RW-informes-pocas-reservas.dc.html",
+  "RW-informes-pocas-reservas-cel.dc.html",
+  "RW-informes-ninguna-reserva.dc.html",
+  "RW-informes-ninguna-reserva-cel.dc.html",
+  "RW-informes-dinero-sucursal-detalle.dc.html",
+  "RW-informes-dinero-sucursal-detalle-cel.dc.html",
+  "RW-informes-finanzas-mes-pasado.dc.html",
+  "RW-informes-finanzas-mes-pasado-cel.dc.html",
+  "RW-pagos-confirmar-tableta.dc.html",
+  "RW-pagos-confirmar-tableta-parada.dc.html",
+  "RW-horario-terminar-tableta.dc.html",
+  "RW-horario-terminar-tableta-parada.dc.html",
+  "RW-pagos-revisar-todos.dc.html"
  ],
  "notes": {
   "marca-brand-book": {
@@ -10829,6 +10933,13 @@
    "x": 0,
    "y": 279445,
    "text": "Web 1.7.0 · tableros nuevos (seguimiento 363)",
+   "kind": "title1",
+   "maxW": 6000
+  },
+  "s365": {
+   "x": 0,
+   "y": 293769,
+   "text": "Correcciones 1.7.0",
    "kind": "title1",
    "maxW": 6000
   }

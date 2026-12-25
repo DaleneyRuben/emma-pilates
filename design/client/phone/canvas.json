@@ -4636,6 +4636,20 @@
    "w": 390,
    "h": 844,
    "title": "C19s · Notificaciones · pausa aprobada, se canceló una reserva"
+  },
+  "C12b9-mi-plan-vencido-320-sin-aviso.dc.html": {
+   "x": 0,
+   "y": 45986,
+   "w": 320,
+   "h": 745,
+   "title": "C12b9 · Mi plan · vencido, celular de 320 puntos, sin el aviso del 15 %"
+  },
+  "C12b10-mi-plan-vencido-letra-grande-compra-anulada.dc.html": {
+   "x": 400,
+   "y": 45986,
+   "w": 390,
+   "h": 880,
+   "title": "C12b10 · Mi plan · vencido, letra grande, compra anulada"
   }
  },
  "order": [
@@ -5297,7 +5311,9 @@
   "C19v10b-aviso-de-clase-android-letra-grande.dc.html",
   "C19v10c-aviso-de-clase-android-abierto-letra-grande.dc.html",
   "C19l-notificaciones-no-se-marcaron.dc.html",
-  "C19s-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html"
+  "C19s-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html",
+  "C12b9-mi-plan-vencido-320-sin-aviso.dc.html",
+  "C12b10-mi-plan-vencido-letra-grande-compra-anulada.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -5444,6 +5460,13 @@
    "x": 0,
    "y": 37874,
    "text": "Clientas 1.7.0 · tableros nuevos (seguimiento 361)",
+   "kind": "title1",
+   "maxW": 6000
+  },
+  "s365": {
+   "x": 0,
+   "y": 45706,
+   "text": "Correcciones 1.7.0",
    "kind": "title1",
    "maxW": 6000
   }
