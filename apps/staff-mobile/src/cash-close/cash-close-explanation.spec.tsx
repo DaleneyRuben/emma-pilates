@@ -306,6 +306,26 @@ describe("«¿Qué pasó?» in Caja", () => {
     expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
   });
 
+  it("answers anew once Caja shows what followed the lost answer", async () => {
+    const { screen, sent } = await openCash(
+      [{ close: closed }, { close: { ...closed, explanation: said("unknown", null, "said-2") } }],
+      [
+        () => Promise.reject(new TypeError("Network request failed")),
+        () => jsonResponse(said("wrong_change", null, "said-3"), 201),
+      ],
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+    await screen.findByTestId("difference-question-failed");
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Corregir" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]?.key).not.toBe(sent[0]?.key);
+    expect(sent[1]?.body).toMatchObject({ reason: "wrong_change", replacesId: "said-2" });
+  });
+
   it("knows her lost answer when she opens the question again", async () => {
     const { screen, sent } = await openCash(
       [{ close: closed }, "offline"],

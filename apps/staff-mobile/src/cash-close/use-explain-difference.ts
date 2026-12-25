@@ -70,6 +70,8 @@ export function useExplainDifference({
 
   const attempt = async (answer: Answer): Promise<Outcome> => {
     let next = sentAnswers.current.get(close.id);
+    // Caja already shows what followed the lost one, hers or someone else's.
+    if (close.explanation && close.explanation.id !== next?.replacesId) next = undefined;
     if (next === undefined || !same(next, answer)) {
       const before = next === undefined ? (close.explanation ?? null) : await standing(next);
       if (typeof before === "string") return before;
