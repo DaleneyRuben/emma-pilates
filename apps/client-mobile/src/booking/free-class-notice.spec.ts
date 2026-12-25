@@ -9,6 +9,6 @@ describe("booking confirmed notes", () => {
   });
 
   it("says the guest pass was used, in one sentence and never «gratis»", () => {
-    expect(usedFreeClass()).toBe("Usaste tu pase de invitada.");
+    expect(usedFreeClass()).toBe("Usaste tu clase de invitada.");
   });
 });

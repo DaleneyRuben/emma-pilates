@@ -13032,11 +13032,11 @@ B. **A class from the new Plan.** Book a class on or after the Plan's start:
    «Reserva confirmada · Te quedan N−1 clases en tu plan». No «Usaste tu clase
    gratis» anywhere.
 C. **Cancelling it.** Cancel that class from Mis reservas: «Reserva cancelada ·
-   La clase volvió a tu plan · Te quedan N clases», never «Tu pase de invitada
+   La clase volvió a tu plan · Te quedan N clases», never «Tu clase de invitada
    vuelve a estar disponible.».
 D. **The free class itself is unchanged.** A friend booking the Guest Pass
    class still sees «Usaste tu clase gratis. ¡Te esperamos el … a las …!»
-   (Test 202 G), and cancelling it «Tu pase de invitada vuelve a estar
+   (Test 202 G), and cancelling it «Tu clase de invitada vuelve a estar
    disponible.».
 E. **A paid Plan comes before the Guest Pass (owner, 2026-11-28).** When a
    Guest Pass and a paid Plan both cover a class's day, the Booking uses the
@@ -14660,7 +14660,7 @@ C. **Reservar and the class detail (C03, C04 and their T boards).**
 D. **Mis reservas and Reprogramar (C05, C06).** Empty: the title and the
    button. Leaving the waitlist asks only with «Sí, salir de la lista». After
    booking the toast says «Te quedan N clases» / «Te queda 1 clase» (a guest
-   «Usaste tu pase de invitada.»). Reprogramar reads «<Instructora> · 50 min»,
+   «Usaste tu clase de invitada.»). Reprogramar reads «<Instructora> · 50 min»,
    lists «Otras clases del sáb 28 nov», keeps **Confirmar cambio** disabled
    until a class is picked, with no line above it, and shows **Listo** when
    there is no other class.
@@ -14892,14 +14892,14 @@ E. **Payment words (Staff).** Administrator › Pagos › Revisados: confirmed r
    «Observado» or «Regularización» anywhere on a payment. Freezes and days off
    keep «Aprobar» and «Aprobado».
 F. **Guest copy (Client, follow-ups 337c and 337e).** With a Guest Pass: «Cancelar
-   reserva» on her booked class in Mis reservas shows «Podrás reservar otra clase
-   con tu pase» under the class (C05c3). Inside the last 2 h 30 the class detail's
+   reserva» on her booked class in Mis reservas shows «Podrás reservar otra
+   clase» under the class (C05c3). Inside the last 2 h 30 the class detail's
    sheet reads «Faltan menos de 2 h 30: pierdes tu clase de invitada.» with
    «Cancelar y perder mi clase» (C04z4). Perfil › El estudio › Cómo funciona el
-   estudio reads «Así podrás reservar otra clase con tu pase.», «Si cancelas
+   estudio reads «Así podrás reservar otra clase.», «Si cancelas
    después, la pierdes», «Si faltas, pierdes tu clase de invitada», and under «Tu
    plan» only «Cuando compres tu plan, verás aquí sus reglas» (C28b). Her welcome's
-   cancel tip reads «Así podrás reservar otra clase con tu pase.» (C27b). A Client
+   cancel tip reads «Así podrás reservar otra clase.» (C27b). A Client
    with a paid plan still reads the plan's words everywhere.
 G. **Blocked class detail (Client, owner's Option A, follow-up 337h).** Each
    state says its reason once in one neutral line led by the info glyph (ink, never
@@ -14913,9 +14913,9 @@ G. **Blocked class detail (Client, owner's Option A, follow-up 337h).** Each
    that time: «Ya tienes otra reserva a las HH:MM.» + «Ver esa reserva».
 H. **Refused bookings (Client).** Book while the server refuses: before the plan
    starts «Podrás reservar a partir del …» alone; a frozen date «Tu plan está
-   en pausa ese día.» + «Elegir otro día»; a guest on the last place «Un pase
+   en pausa ese día.» + «Elegir otro día»; a guest on the last place «Una clase
    de invitada no puede tomar el último lugar.» + «Elegir otra clase» (back to
-   Reservar); a used pass «Ya usaste tu pase de invitada.» + «Comprar un plan»;
+   Reservar); a used pass «Ya usaste tu clase de invitada.» + «Comprar un plan»;
    already booked «Ya tienes una reserva en esta clase.» + «Ver mi reserva». A
    booking at the same time reloads the class onto the state of G. With the API
    stopped the line is red, «No pudimos reservar. Revisa tu conexión e inténtalo

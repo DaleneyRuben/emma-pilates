@@ -55,7 +55,7 @@ export function useIsGuest(fetcher: typeof globalThis.fetch): boolean {
 }
 
 /** What an on-time cancel keeps: the class for a plan, another class for a pass. */
-const keptByGuest = "Así podrás reservar otra clase con tu pase.";
+const keptByGuest = "Así podrás reservar otra clase.";
 
 const cancelRule = (window: string, detail: string): Rule => ({
   icon: "back",

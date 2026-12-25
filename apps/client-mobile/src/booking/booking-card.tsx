@@ -203,7 +203,7 @@ export function CancelBookingFacts({
       />
       <SheetFact
         icon="undo"
-        text={guest ? "Podrás reservar otra clase con tu pase" : "La clase vuelve a tu plan"}
+        text={guest ? "Podrás reservar otra clase" : "La clase vuelve a tu plan"}
       />
     </View>
   );

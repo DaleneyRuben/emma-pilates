@@ -398,7 +398,7 @@ export function BookingsScreen({
           // back (restoreBookedClass); a late one goes through the class detail.
           note={
             isGuestPass(freed)
-              ? "Tu pase de invitada vuelve a estar disponible."
+              ? "Tu clase de invitada vuelve a estar disponible."
               : freed === null
                 ? "La clase volvió a tu plan"
                 : `La clase volvió a tu plan · ${classesLeftNote(planClasses(freed).left)}`

@@ -46,7 +46,7 @@ export function BookingOffFooter({
         action={{ busy, label: copy[reason].action, onPress: onAction }}
         reason={
           reason === "no_classes" && guestPassUsed
-            ? "Ya usaste tu pase de invitada."
+            ? "Ya usaste tu clase de invitada."
             : copy[reason].reason
         }
       />

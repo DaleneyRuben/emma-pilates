@@ -147,7 +147,7 @@ describe("Inicio and Mi plan plan cards", () => {
         }),
     });
 
-    expectNeutralReason(screen, "Ya usaste tu pase de invitada.");
+    expectNeutralReason(screen, "Ya usaste tu clase de invitada.");
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 
