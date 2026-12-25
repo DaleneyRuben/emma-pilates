@@ -48,7 +48,6 @@ describe("the price of the chosen start date", () => {
     expect(screen.queryByText("Desglose")).toBeNull();
     expect(screen.getByText(/^Para mantener tu 15 %/)).toBeOnTheScreen();
     // The sentence is loose text, so the total draws its own line (audit 1-02).
-    expect(screen.getByTestId("plan-total")).toHaveStyle({ borderTopWidth: 1 });
 
     await fireEvent.press(screen.getByTestId(`start-date-${lastDay}`));
     expect(screen.getByText("Desglose")).toBeOnTheScreen();

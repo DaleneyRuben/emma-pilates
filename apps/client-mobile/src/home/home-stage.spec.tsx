@@ -81,23 +81,22 @@ describe("Inicio's big drawing", () => {
     jest.restoreAllMocks();
   });
 
-  it.each([
-    [phone, 40, 24],
-    [standing, 60, 36],
-    [lying, 60, 36],
-  ])("draws her stretch and one solid button at %j", async (window, hello, title) => {
-    const screen = await openHome(window);
+  it.each([[phone], [standing], [lying]])(
+    "draws her stretch and one solid button at %j",
+    async (window) => {
+      const screen = await openHome(window);
 
-    const card = within(await screen.findByTestId("home-purchase-card"));
-    expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.stretch);
-    // Decorative: a screen reader goes from the greeting to the words.
-    expect(card.queryByTestId("home-figure")).toBeNull();
-    expect(screen.getByText("Hola, Gilian")).toHaveStyle({ fontSize: hello });
-    expect(card.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({ fontSize: title });
-    expect(card.getByText("Accesos rápidos")).toBeOnTheScreen();
-    await fireEvent.press(card.getByRole("button", { name: "Comprar un plan" }));
-    await waitFor(() => expect(screen.queryByTestId("home-purchase-card")).toBeNull());
-  });
+      const card = within(await screen.findByTestId("home-purchase-card"));
+      expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.stretch);
+      // Decorative: a screen reader goes from the greeting to the words.
+      expect(card.queryByTestId("home-figure")).toBeNull();
+      expect(screen.getByText("Hola, Gilian")).toHaveStyle({ fontSize: 34 });
+      expect(card.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({ fontSize: 20 });
+      expect(card.getByText("Accesos rápidos")).toBeOnTheScreen();
+      await fireEvent.press(card.getByRole("button", { name: "Comprar un plan" }));
+      await waitFor(() => expect(screen.queryByTestId("home-purchase-card")).toBeNull());
+    },
+  );
 
   it("stands the words beside the drawing on a lying tablet only", async () => {
     const column = async (window: readonly [number, number]) => {

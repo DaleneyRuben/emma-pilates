@@ -11,6 +11,7 @@ import {
   surfaces,
   Text,
   useChosenInView,
+  RowLines,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -168,26 +169,28 @@ export function BranchSheet({
       <Text accessibilityRole="header" variant="titulo-seccion">
         Elige una sucursal
       </Text>
-      {branches.map((branch, index) => (
-        <Pressable
-          accessibilityLabel={branch.name}
-          accessibilityRole="button"
-          accessibilityState={{ selected: branch.id === selectedId }}
-          key={branch.id}
-          onPress={() => onSelect(branch.id)}
-          style={[styles.branchRow, index > 0 && styles.branchRule]}
-        >
-          <View style={styles.branchText}>
-            <Text variant="titulo-fila">{branch.name}</Text>
-            <Text variant="secundario">{branch.address}</Text>
-          </View>
-          <PickerCheck
-            disc
-            selected={branch.id === selectedId}
-            testID={`picker-check-${branch.id}`}
-          />
-        </Pressable>
-      ))}
+      <RowLines>
+        {branches.map((branch) => (
+          <Pressable
+            accessibilityLabel={branch.name}
+            accessibilityRole="button"
+            accessibilityState={{ selected: branch.id === selectedId }}
+            key={branch.id}
+            onPress={() => onSelect(branch.id)}
+            style={styles.branchRow}
+          >
+            <View style={styles.branchText}>
+              <Text variant="titulo-fila">{branch.name}</Text>
+              <Text variant="secundario">{branch.address}</Text>
+            </View>
+            <PickerCheck
+              disc
+              selected={branch.id === selectedId}
+              testID={`picker-check-${branch.id}`}
+            />
+          </Pressable>
+        ))}
+      </RowLines>
     </View>
   );
 }
@@ -266,7 +269,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: spacing.sm,
   },
-  branchRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   branchSheet: {
     ...surfaces.card,
     gap: spacing.xxs,

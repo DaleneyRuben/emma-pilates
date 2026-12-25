@@ -1,4 +1,4 @@
-import { tabletMinimumWidth, textVariants } from "@pilates/mobile-core";
+import { tabletMinimumWidth, textMeasures } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
@@ -83,7 +83,7 @@ export function planLines(
   );
   const whole = parts.join(" · ");
   const capital = (part: string) => part.charAt(0).toUpperCase() + part.slice(1);
-  if (whole.length * letterWidth * textVariants.cuerpo.fontSize * type > words)
+  if (whole.length * letterWidth * textMeasures("cuerpo").fontSize * type > words)
     return parts.map(capital);
   return whole === "" ? [] : [capital(whole)];
 }

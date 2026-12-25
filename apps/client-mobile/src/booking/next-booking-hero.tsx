@@ -135,11 +135,9 @@ const styles = StyleSheet.create({
   figure: { height: 110, ...figureOnRose, position: "absolute", right: -12, top: 14, width: 150 },
   // C05m, C05m2: under the label on the right, never across it.
   figureUnderPlaces: { top: 46 },
-  // The kit's note line: a rule of Arcilla over it, the clock and the deadline.
+  // The kit's note line: the clock and the deadline.
   freeUntil: {
     alignItems: "center",
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.smd,
     marginTop: spacing.smd,

@@ -8,8 +8,9 @@ import {
   type StatePillTone,
   surfaces,
   Text,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
@@ -73,7 +74,7 @@ export function ProfileRow({
   );
 }
 
-/** A Perfil section's rows between lines, split by hairlines. */
+/** A Perfil section's rows, a soft line between them. */
 export function ProfileRowCard({
   children,
   closed = false,
@@ -82,15 +83,11 @@ export function ProfileRowCard({
   /** C18p3: «Plan actual» alone, as the closed card her plan would fill. */
   closed?: boolean;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={closed ? styles.closed : styles.card}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} testID="profile-row-divider" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines inset={40 + spacing.smLg} testID="profile-row-divider">
+        {children}
+      </RowLines>
     </View>
   );
 }
@@ -108,8 +105,6 @@ const styles = StyleSheet.create({
     width: 40,
   },
   endPill: { alignSelf: "center" },
-  // C18 (344u): the hairline as wide as the lines.
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
   labels: { flex: 1, gap: 1 },
   pressed: { backgroundColor: colors.rowHover },

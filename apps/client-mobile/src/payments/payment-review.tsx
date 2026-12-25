@@ -89,7 +89,7 @@ export function PaymentReviewScreen({
                   {planName}
                 </Text>
               </View>
-              <View style={[styles.row, styles.ruled]}>
+              <View style={styles.row}>
                 <Text variant="cuerpo">Monto</Text>
                 <Text style={styles.value} variant="valor">
                   {amount}
@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
     minHeight: 46,
     paddingVertical: 6,
   },
-  ruled: { borderTopColor: brand.outline, borderTopWidth: 1 },
   screen: { padding: 0 },
   value: { flexShrink: 1, textAlign: "right" },
 });

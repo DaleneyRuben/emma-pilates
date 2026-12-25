@@ -47,7 +47,7 @@ type SubscriptionNavigation = {
 
 /**
  * C12 Mi plan (follow-up 361): one ring and one solid button for a Plan in
- * force (`miPlanCase`), and everything else as rows between lines.
+ * force (`miPlanCase`), and everything else as rows.
  */
 export function SubscriptionScreen() {
   const navigation = useNavigation<SubscriptionNavigation>();

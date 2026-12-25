@@ -1,4 +1,4 @@
-import { maxTextScale, textVariants, type TextVariant } from "@pilates/mobile-core";
+import { maxTextScale, textMeasures, type TextVariant } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
@@ -23,7 +23,7 @@ export const welcomeRatio = 1051 / 853;
 const archRatio = 1.325;
 /** «Tu clase gratis de invitada» in one line, and what a second line adds. */
 const guestTitleWidth = 354;
-const guestTitleLine = textVariants["titulo-pagina"].lineHeight;
+const guestTitleLine = textMeasures("titulo-pagina").lineHeight;
 /** The type size from which the figure shrinks. */
 const largeTypeScale = 1.2;
 /** The sheets' lying tablet, and the foot of its greeting. */

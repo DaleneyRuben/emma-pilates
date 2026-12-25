@@ -157,7 +157,7 @@ describe("Client Plans", () => {
     expect(screen.getByText("Clase suelta · Bs 80 · 30 días")).toBeOnTheScreen();
     expect(screen.getAllByText("Bs 560")).toHaveLength(1);
     expect(screen.getByText("Bs 60 por clase")).toBeOnTheScreen();
-    // Follow-up 357: the price is the layer's Crimson Pro figure, on the classes' line.
+    // Follow-up 357: the price is the layer's figure, on the classes' line.
     expect(screen.getByText("Bs 476")).toHaveStyle({
       fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,

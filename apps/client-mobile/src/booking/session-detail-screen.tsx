@@ -211,7 +211,6 @@ export function SessionDetailScreen({
       >
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
-          aboveCard={firstBooking && pause === undefined}
           booked={ownBooking?.relation === "this_class"}
           canBook={hasAllowance}
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
@@ -240,14 +239,7 @@ export function SessionDetailScreen({
           />
         ) : null}
         {detail.classType.description.length === 0 ? null : (
-          <View
-            style={[
-              styles.aboutCard,
-              // C04p: under the notice it needs its own line; under the facts, theirs does.
-              pause !== undefined && !firstBooking && styles.aboutAfterNotice,
-            ]}
-            testID="session-about"
-          >
+          <View style={styles.aboutCard} testID="session-about">
             <Text accessibilityRole="header" variant="titulo-fila">
               Sobre la clase
             </Text>
@@ -347,11 +339,8 @@ export function SessionDetailScreen({
 
 const styles = StyleSheet.create({
   // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
-  aboutAfterNotice: { borderTopWidth: 1 },
   aboutCard: {
     ...surfaces.card,
-    // C04 (1.7.0): flush, with the facts' last line as the one between them.
-    borderTopWidth: 0,
     gap: spacing.xs,
     paddingHorizontal: 0,
     paddingVertical: spacing.md,

@@ -25,7 +25,6 @@ export function MiPlanHead({
   state?: string | null;
   title?: string;
 }) {
-  const wide = useWideScreen();
   return (
     <View style={styles.head} testID="subscription-hero">
       {eyebrow ? (

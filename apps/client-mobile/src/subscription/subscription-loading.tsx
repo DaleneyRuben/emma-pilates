@@ -8,7 +8,6 @@ import {
   spacing,
   surfaces,
   Text,
-  underCard,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -82,7 +81,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.smd,
   },
   day: { alignItems: "center", flex: 1 },
-  field: { ...underCard, gap: spacing.smLg, paddingVertical: spacing.mdLg },
+  field: { gap: spacing.smLg, paddingVertical: spacing.mdLg },
   month: { alignItems: "center", paddingBottom: spacing.smd, paddingTop: spacing.md },
   week: { flexDirection: "row" },
   weeks: { gap: spacing.lg, paddingVertical: spacing.sm },

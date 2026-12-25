@@ -5,7 +5,6 @@ import {
   BoneDiscRow,
   BoneList,
   BoneTitle,
-  joinedCard,
   LoadingState,
   spacing,
 } from "@pilates/mobile-core";
@@ -49,6 +48,6 @@ export function InvoiceLoading() {
 
 const styles = StyleSheet.create({
   data: { paddingVertical: spacing.mdLg },
-  facts: { ...joinedCard(), gap: spacing.xlSm, paddingVertical: spacing.lg },
+  facts: { gap: spacing.xlSm, paddingVertical: spacing.lg },
   preview: { alignItems: "center", paddingVertical: spacing.md },
 });

@@ -8,16 +8,9 @@ import {
   spacing,
   surfaces,
   Text,
+  RowLines,
 } from "@pilates/mobile-core";
-import {
-  Children,
-  type ComponentProps,
-  createContext,
-  Fragment,
-  isValidElement,
-  type PropsWithChildren,
-  useContext,
-} from "react";
+import { type ComponentProps, createContext, type PropsWithChildren, useContext } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /** Under Inicio's big drawing (follow-up 360) the rows are 58 pt high, larger on a tablet. */
@@ -25,8 +18,8 @@ export const StageShortcuts = createContext<"none" | "phone" | "tablet">("none")
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
 // closed Rosa empolvado tiles (1.7.0 C02) with the icon on a 40 pt 100 disc and
-// a `titulo-fila` label; without a Plan, rows between two lines split by a
-// hairline (audit row 18), the booking row locked while a payment is pending.
+// a `titulo-fila` label; without a Plan, rows with a soft
+// line between them (follow-up 370), the booking row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
   const stage = useContext(StageShortcuts);
   return (
@@ -45,17 +38,17 @@ export function ShortcutSection({ children }: PropsWithChildren) {
   );
 }
 
-/** Without a Plan (C02b–C02d): the rows between two lines (344u), a hairline between them. */
+/** Without a Plan (C02b–C02d): the rows, a soft line between them (follow-up 370). */
 export function ShortcutRows({ children }: PropsWithChildren) {
-  const rows = Children.toArray(children).filter(isValidElement);
+  const stage = useContext(StageShortcuts);
   return (
     <View style={styles.rowsCard} testID="shortcut-rows">
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} testID="shortcut-divider" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines
+        inset={40 + (stage === "none" ? spacing.smLg : spacing.md)}
+        testID="shortcut-divider"
+      >
+        {children}
+      </RowLines>
     </View>
   );
 }
@@ -253,7 +246,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
   // Audit CB-16 (C02b fila): gap 10, padding 10/0 (344u), at least 48 pt.
   row: {

@@ -6,7 +6,6 @@ import {
   BoneField,
   BoneList,
   BoneTitle,
-  joinedCard,
   LoadingState,
   spacing,
 } from "@pilates/mobile-core";
@@ -100,15 +99,14 @@ export function CloseAccountLoading() {
 }
 
 const styles = StyleSheet.create({
-  confirm: { ...joinedCard(spacing.md), gap: spacing.sm, paddingVertical: spacing.lg },
+  confirm: { gap: spacing.sm, paddingVertical: spacing.lg },
   confirmation: { marginTop: spacing.smLg },
   consequences: {
-    ...joinedCard(spacing.md),
     gap: spacing.lgXl,
     paddingVertical: spacing.mdLg,
   },
   lead: { gap: spacing.sm, paddingVertical: spacing.lg },
-  fields: { ...joinedCard(spacing.md), gap: spacing.lg, paddingVertical: spacing.lg },
+  fields: { gap: spacing.lg, paddingVertical: spacing.lg },
   form: { gap: spacing.md },
   photo: {
     alignItems: "center",

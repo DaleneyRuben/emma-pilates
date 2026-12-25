@@ -61,7 +61,7 @@ export function ProfileIdentity({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  // 18T (board 00-referencia): centred between lines, «Editar» inside.
+  // 18T (board 00-referencia): centred, «Editar» inside.
   card: {
     ...surfaces.card,
     alignItems: "center",

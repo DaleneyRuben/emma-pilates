@@ -10,7 +10,6 @@ import {
   illustrations,
   formatBolivianos,
   Glyph,
-  joinedCard,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -150,11 +149,7 @@ export function MyInvoicesScreen() {
           />
         ))}
       </ProfileRowCard>
-      {/* 344u: the list's closing line is the note's too. */}
-      <View
-        style={[styles.noteCard, joinedCard(wide ? spacing.mdLg : spacing.smLg)]}
-        testID="invoices-note"
-      >
+      <View style={styles.noteCard} testID="invoices-note">
         <Text variant="secundario">
           Las facturas salen a nombre del NIT o CI que diste al pagar. Si un dato está mal, avísale
           al estudio.

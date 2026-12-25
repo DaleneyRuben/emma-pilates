@@ -45,14 +45,14 @@ describe("Client day strip", () => {
     }
   });
 
-  // C03 (audit CB-03): the day number is titulo-lista (Lora 18) on a 58 pt
+  // C03 (audit CB-03): the day number is Fira 600 17 on a 58 pt
   // tile, with 6 pt between tiles; a later day picked in «Otra» matches.
-  it("draws the day number in titulo-lista on 58 pt tiles six points apart", async () => {
+  it("draws the day number in the button face on 58 pt tiles six points apart", async () => {
     const screen = await render(
       <DayStrip dates={dates} onSelect={jest.fn()} selected="2026-11-02" today="2026-11-02" />,
     );
 
-    expect(screen.getByText("3")).toHaveStyle(textVariants["titulo-seccion"]);
+    expect(screen.getByText("3")).toHaveStyle(textVariants.boton);
     expect(screen.getByTestId("browse-day-2026-11-03")).toHaveStyle({
       minHeight: 58,
       paddingVertical: 6,
@@ -63,12 +63,12 @@ describe("Client day strip", () => {
     expect(screen.getByTestId("browse-day-strip")).toHaveStyle({ gap: 6 });
   });
 
-  it("draws a later day picked in «Otra» in titulo-lista", async () => {
+  it("draws a later day picked in «Otra» in the button face", async () => {
     const screen = await render(
       <DayStripOther accessibilityLabel="Otra" label="14" onPress={jest.fn()} selected />,
     );
 
-    expect(screen.getByText("14")).toHaveStyle(textVariants["titulo-seccion"]);
+    expect(screen.getByText("14")).toHaveStyle(textVariants.boton);
   });
 });
 

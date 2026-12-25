@@ -9,6 +9,7 @@ import {
   surfaces,
   Text,
   colors,
+  RowLines,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -34,13 +35,13 @@ export function HomeUpcomingList({
     <View testID="home-upcoming">
       <SectionTitle>Tus próximas clases</SectionTitle>
       <View style={styles.card}>
-        {booked.map((item, index) => {
-          const when = `${formatCivilDate(boliviaCivilDate(new Date(item.startsAt)))} · ${formatStartTime(item.startsAt)}`;
-          const place = `${item.branchName} · ${item.trainerName}`;
-          return (
-            <View key={item.sessionId}>
-              {index > 0 ? <View style={styles.hairline} /> : null}
+        <RowLines inset={48 + spacing.smLg}>
+          {booked.map((item) => {
+            const when = `${formatCivilDate(boliviaCivilDate(new Date(item.startsAt)))} · ${formatStartTime(item.startsAt)}`;
+            const place = `${item.branchName} · ${item.trainerName}`;
+            return (
               <Pressable
+                key={item.sessionId}
                 accessibilityLabel={`${when}, ${item.classTypeName}, ${place}`}
                 accessibilityRole="button"
                 onPress={onOpen}
@@ -54,9 +55,9 @@ export function HomeUpcomingList({
                 </View>
                 <Chevron flush size={16} strokeWidth={1.7} />
               </Pressable>
-            </View>
-          );
-        })}
+            );
+          })}
+        </RowLines>
       </View>
     </View>
   );
@@ -64,7 +65,6 @@ export function HomeUpcomingList({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { backgroundColor: colors.secondaryTint },
   row: {
     alignItems: "center",

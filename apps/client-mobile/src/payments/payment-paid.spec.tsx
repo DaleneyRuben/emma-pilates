@@ -40,7 +40,7 @@ describe("PaymentPaidScreen", () => {
     expect(screen.getAllByTestId("paid-dot", hidden)).toHaveLength(9);
     expect(screen.getByText("Tu plan ya está activo.")).toBeOnTheScreen();
     const plan = within(screen.getByTestId("paid-plan"));
-    expect(plan.getByText("Trimestral 36 clases")).toHaveStyle({ fontSize: 32 });
+    expect(plan.getByText("Trimestral 36 clases")).toHaveStyle({ fontSize: 34 });
     expect(plan.getByText("Vence: mié 24 feb")).toBeOnTheScreen();
     expect(screen.getByTestId("ground-decoration-rama", hidden)).toBeTruthy();
   });
@@ -105,7 +105,7 @@ describe("PaymentPaidScreen", () => {
     );
 
     expect(screen.getByRole("header", { name: "¡Pago confirmado!" })).toHaveStyle({
-      fontSize: title,
+      fontSize: 64,
     });
     expect(StyleSheet.flatten(screen.getByTestId("paid-page").props.style).marginLeft).toBe(beside);
     expect(within(screen.getByTestId("paid-plan")).getByText("Vence: mié 24 feb")).toHaveStyle({

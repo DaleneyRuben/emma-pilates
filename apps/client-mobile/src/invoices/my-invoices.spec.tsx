@@ -159,9 +159,7 @@ describe("Mis facturas", () => {
       paddingVertical: 12,
     });
     expect(screen.getAllByTestId("invoice-fact")[1]).not.toHaveStyle({ borderTopWidth: 1 });
-    expect(screen.getAllByTestId("invoice-fact-divider")[0]).toHaveStyle({
-      height: 1,
-    });
+    expect(screen.queryByTestId("invoice-fact-divider")).toBeNull();
     // Audit CH-06 (C17c): the back control names Mis facturas.
     expect(screen.getByRole("button", { name: "Volver a Mis facturas" })).toBeOnTheScreen();
 

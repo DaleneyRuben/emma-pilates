@@ -1,6 +1,5 @@
 import type { ReferredClientDto } from "@pilates/api-contracts";
-import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
-import { Fragment } from "react";
+import { colors, spacing, surfaces, Text, RowLines } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { wonAClass } from "./invite-copy";
@@ -19,10 +18,9 @@ const invitationStatus = {
 export function ReferredList({ referred }: { referred: readonly ReferredClientDto[] }) {
   return (
     <View style={styles.group}>
-      {referred.map((entry, index) => (
-        <Fragment key={entry.referredClientId}>
-          {index === 0 ? null : <View style={styles.hairline} />}
-          <View style={styles.row}>
+      <RowLines inset={36 + spacing.md}>
+        {referred.map((entry) => (
+          <View key={entry.referredClientId} style={styles.row}>
             {/* Redesign C16s (decision 2): her friend's initial on a 36 pt #EFE1DD disc, in Plomo (344j). */}
             <View
               accessibilityElementsHidden
@@ -42,15 +40,14 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
               {wonAClass(entry) ? <Text variant="secundario">Ganaste 1 clase</Text> : null}
             </View>
           </View>
-        </Fragment>
-      ))}
+        ))}
+      </RowLines>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   initial: {
     alignItems: "center",
     backgroundColor: colors.secondaryAccent,

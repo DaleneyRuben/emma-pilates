@@ -14,9 +14,33 @@ const at = (
 // Figure widths: alone, with more words and with the most.
 describe("homeStageLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 46, [346, 320, 290], "titulo-40", { right: -20, top: 108, width: 112 }],
-    ["360 × 800", 360, 800, 8, [326, 306, 280], "titulo-40", { right: -24, top: 70, width: 112 }],
-    ["375 × 667", 375, 667, 4, [262, 240, 200], "titulo-36", { right: -16, top: 66, width: 89.6 }],
+    [
+      "390 × 844",
+      390,
+      844,
+      46,
+      [346, 320, 290],
+      "titulo-pagina",
+      { right: -20, top: 108, width: 112 },
+    ],
+    [
+      "360 × 800",
+      360,
+      800,
+      8,
+      [326, 306, 280],
+      "titulo-pagina",
+      { right: -24, top: 70, width: 112 },
+    ],
+    [
+      "375 × 667",
+      375,
+      667,
+      4,
+      [262, 240, 200],
+      "titulo-pagina",
+      { right: -16, top: 66, width: 89.6 },
+    ],
     [
       "320 × 568",
       320,
@@ -72,7 +96,7 @@ describe("homeStageLayout", () => {
     });
     expect(at(width, height, 24)).toMatchObject({
       branch: { right: -26, top: 104, width: 145.6 },
-      hello: "titulo-60",
+      hello: "titulo-pagina",
       title: "titulo-seccion",
     });
   });
@@ -107,16 +131,17 @@ describe("homeStageLayout", () => {
     expect(at(744, 1133, 24, { guest: true }).arch!.width).toBeLessThan(400);
   });
 
-  // «Bienvenida»: the arch's width, alone and over a promotion.
+  // «Bienvenida»: the arch's width, alone and over a promotion. A title that
+  // takes a second line takes it from the arch (follow-up 370).
   it.each([
-    [390, 844, 1, 240, 180, "titulo-32"],
-    [360, 800, 1, 220, 170, "titulo-30"],
-    [375, 667, 1, 190, 104, "titulo-30"],
-    [320, 568, 1, 120, 120, "titulo-26"],
-    [390, 844, 1.3, 170, 170, "titulo-32"],
-    [834, 1194, 1, 420, 330, "titulo-52"],
-    [800, 1280, 1, 440, 400, "titulo-52"],
-    [1194, 834, 1, 370, 370, "titulo-46"],
+    [390, 844, 1, 240, 180, "titulo-pagina"],
+    [360, 800, 1, 192, 142, "titulo-pagina"],
+    [375, 667, 1, 162, 76, "titulo-pagina"],
+    [320, 568, 1, 92, 92, "titulo-pagina"],
+    [390, 844, 1.3, 142, 142, "titulo-pagina"],
+    [834, 1194, 1, 420, 330, "titulo-pagina"],
+    [800, 1280, 1, 440, 400, "titulo-pagina"],
+    [1194, 834, 1, 370, 370, "titulo-pagina"],
   ] as const)(
     "draws the guest's arch at %i × %i, type %f",
     (width, height, fontScale, alone, promoted, title) => {

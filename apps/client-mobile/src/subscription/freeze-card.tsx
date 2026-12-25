@@ -200,17 +200,13 @@ export function FreezeCard({
 
 const styles = StyleSheet.create({
   detailNote: {
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
     paddingBottom: spacing.md,
     paddingTop: spacing.smLg,
   },
-  error: { borderTopColor: colors.hairline, borderTopWidth: 1, paddingVertical: spacing.md },
+  error: { paddingVertical: spacing.md },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "baseline",
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",

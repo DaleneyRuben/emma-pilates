@@ -181,7 +181,7 @@ describe("Client email change", () => {
       await screen.findByRole("alert", {
         name: "No pudimos cancelar el cambio. Inténtalo de nuevo.",
       }),
-    ).toHaveStyle({ fontSize: 15 }); // C22p3, C22p4: a request's error in cuerpo.
+    ).toHaveStyle({ fontSize: 16 }); // C22p3, C22p4: a request's error in cuerpo.
   });
 
   it("saves name and phone only when the email did not change", async () => {

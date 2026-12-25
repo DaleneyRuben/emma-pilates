@@ -15,7 +15,7 @@ describe("inviteLayout", () => {
     expect(layout.circle.size).toBeCloseTo(222, 0);
     expect(layout.circle.top).toBeCloseTo(96, 0);
     expect(layout.branch).toBeUndefined();
-    expect(layout).toMatchObject({ column: undefined, margin: 24, title: "titulo-44" });
+    expect(layout).toMatchObject({ column: undefined, margin: 24, title: "momento" });
     expect(layout.oneLineTitle).toBe(false);
   });
 
@@ -27,7 +27,7 @@ describe("inviteLayout", () => {
     expect(layout.circle.size).toBeCloseTo(146, 0);
     expect(layout.circle.top).toBeCloseTo(40, 0);
     expect(layout.branch).toEqual({ right: -14, top: 14, width: 78.4 });
-    expect(layout).toMatchObject({ margin: 16, narrow: true, title: "titulo-36" });
+    expect(layout).toMatchObject({ margin: 16, narrow: true, title: "titulo-pagina" });
   });
 
   it("keeps the 44 pt title on a short 375 pt phone", () => {
@@ -36,7 +36,7 @@ describe("inviteLayout", () => {
     expect(layout.friends.height).toBeCloseTo(175, 0);
     expect(layout.circle.top).toBeCloseTo(37, 0);
     expect(layout.branch).toEqual({ right: -16, top: 14, width: 95.2 });
-    expect(layout).toMatchObject({ margin: 24, narrow: false, title: "titulo-44" });
+    expect(layout).toMatchObject({ margin: 24, narrow: false, title: "momento" });
   });
 
   it("draws a smaller branch on a 360 pt phone", () => {
@@ -62,14 +62,14 @@ describe("inviteLayout", () => {
     expect(upright.friends).toMatchObject({ height: 364, top: 110, width: 1184 });
     expect(upright.circle.size).toBeCloseTo(355, 0);
     expect(upright.circle.top).toBeCloseTo(65, 0);
-    expect(upright).toMatchObject({ column: 460, oneLineTitle: false, title: "titulo-68" });
+    expect(upright).toMatchObject({ column: 460, oneLineTitle: false, title: "momento-tableta" });
 
     const side = inviteLayout({ fontScale: 1, height: 834, insetTop: 18, width: 1194 });
     expect(side.friends).toMatchObject({ top: 52, width: 1020 });
     expect(side.friends.height).toBeCloseTo(313.6, 1);
     expect(side.circle.size).toBeCloseTo(306, 0);
     expect(side.circle.top).toBeCloseTo(13.5, 0);
-    expect(side).toMatchObject({ column: 460, oneLineTitle: true, title: "titulo-56" });
+    expect(side).toMatchObject({ column: 460, oneLineTitle: true, title: "momento-tableta" });
   });
 
   it("moves the friends and the circle with a taller status bar", () => {

@@ -32,7 +32,7 @@ describe("the welcome's path of steps", () => {
   });
 
   it.each([
-    ["a 320 pt phone", at(320, 568, { insetTop: 20 }), 96, 118, "titulo-33", 2],
+    ["a 320 pt phone", at(320, 568, { insetTop: 20 }), 96, 118, "titulo-pagina", 2],
     ["large type", at(390, 844, { fontScale: 1.3 }), 108, 192, "momento", 3],
     ["an upright tablet", at(800, 1280, { insetTop: 24 }), 204, 250, "momento-tableta", 2],
     ["a shorter upright tablet", at(834, 1194, { insetTop: 24 }), 204, 230, "momento-tableta", 2],

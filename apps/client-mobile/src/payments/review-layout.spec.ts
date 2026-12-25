@@ -7,11 +7,11 @@ const close = (value: number, expected: number, by = 1.5) =>
 // the title's top, the circle's diameter, the mat's margin and the title's style.
 describe("reviewLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 47, 34, 1, false, 88, 244, 16, "titulo-44"],
-    ["320 × 568", 320, 568, 20, 0, 1, false, 34, 168, 16, "titulo-34"],
-    ["large type", 390, 844, 47, 34, 1.4, false, 76, 226, 16, "titulo-44"],
-    ["an Android tablet", 800, 1280, 24, 0, 1, true, 120, 460, 80, "titulo-78"],
-    ["a lying iPad", 1194, 834, 24, 0, 1, true, 62, 336, 352, "titulo-62"],
+    ["390 × 844", 390, 844, 47, 34, 1, false, 88, 244, 16, "momento"],
+    ["320 × 568", 320, 568, 20, 0, 1, false, 34, 168, 16, "titulo-pagina"],
+    ["large type", 390, 844, 47, 34, 1.4, false, 76, 226, 16, "momento"],
+    ["an Android tablet", 800, 1280, 24, 0, 1, true, 120, 460, 80, "momento-tableta"],
+    ["a lying iPad", 1194, 834, 24, 0, 1, true, 62, 336, 352, "momento-tableta"],
   ] as const)(
     "draws %s as its sheet",
     (_name, width, height, insetTop, insetBottom, fontScale, wide, top, circle, margin, title) => {

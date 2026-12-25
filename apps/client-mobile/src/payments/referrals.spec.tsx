@@ -268,13 +268,13 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
     expect(screen.getByTestId("invite-column")).toHaveStyle({ paddingHorizontal: 16 });
     const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });
-    expect(title).toHaveStyle({ fontSize: 36 });
+    expect(title).toHaveStyle({ fontSize: 34 });
     expect(title).toHaveProp("maxFontSizeMultiplier", 1.2);
   });
 
   it.each([
-    ["upright", { height: 1194, width: 834 }, 68],
-    ["on its side", { height: 834, width: 1194 }, 56],
+    ["upright", { height: 1194, width: 834 }, 64],
+    ["on its side", { height: 834, width: 1194 }, 64],
   ])("keeps the code in a 460 pt column on a tablet, %s", async (_name, window, fontSize) => {
     mockWindow(window);
     const screen = await openInvitaOnTablet(routeFetcher(routes([])));
@@ -286,7 +286,7 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
-    expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 44 });
+    expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 34 });
   });
 
   it("keeps the friends and the title when the code cannot load", async () => {

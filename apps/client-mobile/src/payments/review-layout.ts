@@ -1,4 +1,4 @@
-import { illustrationAspect, textVariants, type TextVariant } from "@pilates/mobile-core";
+import { illustrationAspect, textMeasures, type TextVariant } from "@pilates/mobile-core";
 
 type Window = {
   fontScale: number;
@@ -46,7 +46,7 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
       padding: 24,
       size: "tall",
       title: "momento-tableta",
-      titleHeight: textVariants["momento-tableta"].lineHeight * (lying ? 1 : 2),
+      titleHeight: textMeasures("momento-tableta").lineHeight * (lying ? 1 : 2),
       titleTop: lying ? 38 : 96,
     };
   }
@@ -63,7 +63,7 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
     padding: short ? 10 : 16,
     size: "stage",
     title: narrow ? "titulo-pagina" : "momento",
-    titleHeight: textVariants[narrow ? "titulo-pagina" : "momento"].lineHeight * 2,
+    titleHeight: textMeasures(narrow ? "titulo-pagina" : "momento").lineHeight * 2,
     titleTop: short ? 14 : largeType ? 29 : 41,
   };
 }
@@ -84,9 +84,9 @@ export function reviewLayout(window: Window, wide = false) {
     titleTop +
     sheet.titleHeight * Math.min(fontScale, titleCap) +
     lineTop +
-    textVariants.cuerpo.lineHeight * text * (lying ? 1 : 2);
+    textMeasures("cuerpo").lineHeight * text * (lying ? 1 : 2);
   const foot = Math.max(insetBottom + 8, sheet.foot);
-  const row = Math.max(46, textVariants.valor.lineHeight * text + 12);
+  const row = Math.max(46, textMeasures("valor").lineHeight * text + 12);
   const layer =
     sheet.padding + row * 2 + 1 + sheet.buttonGap + (sheet.size === "tall" ? 60 : 54) + foot;
   const least = sheet.gaps.map((gap) => gap * 0.4) as [number, number];

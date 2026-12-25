@@ -8,10 +8,10 @@ const close = (value: number, expected: number) =>
 // left, top] and the title's style.
 describe("paidLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 46, [322, 36, 66], [250, 60, 108], "titulo-50"],
-    ["360 × 800", 360, 800, 8, [290, 37, 33], [225, 58, 71], "titulo-48"],
-    ["375 × 667", 375, 667, 6, [250, 64, 27], [194, 83, 60], "titulo-42"],
-    ["320 × 568", 320, 568, 6, [188, 67, 25], [146, 81, 49], "titulo-36"],
+    ["390 × 844", 390, 844, 46, [322, 36, 66], [250, 60, 108], "momento"],
+    ["360 × 800", 360, 800, 8, [290, 37, 33], [225, 58, 71], "momento"],
+    ["375 × 667", 375, 667, 6, [250, 64, 27], [194, 83, 60], "momento"],
+    ["320 × 568", 320, 568, 6, [188, 67, 25], [146, 81, 49], "titulo-pagina"],
   ] as const)("draws %s as its sheet", (_name, width, height, insetTop, figure, circle, title) => {
     const layout = paidLayout({ fontScale: 1, height, insetTop, width });
 
@@ -25,9 +25,9 @@ describe("paidLayout", () => {
   });
 
   it.each([
-    ["834 × 1194", 834, 1194, [590, 125, 91], [458, 170, 168], "titulo-84"],
-    ["800 × 1280", 800, 1280, [590, 108, 111], [458, 153, 188], "titulo-84"],
-    ["1194 × 834", 1194, 834, [520, 58, 163], [404, 97, 231], "titulo-64"],
+    ["834 × 1194", 834, 1194, [590, 125, 91], [458, 170, 168], "momento-tableta"],
+    ["800 × 1280", 800, 1280, [590, 108, 111], [458, 153, 188], "momento-tableta"],
+    ["1194 × 834", 1194, 834, [520, 58, 163], [404, 97, 231], "momento-tableta"],
   ] as const)("draws the %s tablet as its sheet", (_name, width, height, figure, circle, title) => {
     const layout = paidLayout({ fontScale: 1, height, insetTop: 24, width }, true);
 

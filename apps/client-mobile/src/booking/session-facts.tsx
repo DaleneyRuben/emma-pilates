@@ -1,6 +1,6 @@
-import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { spacing, surfaces, Text } from "@pilates/mobile-core";
 import { formatDateTime, staffRoleLabel, type StaffGenderCode } from "@pilates/api-contracts";
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { cancelUntilLead, lateCancelCost, planReturnEnd } from "./cancellation-deadline";
@@ -63,14 +63,13 @@ function Trainer({ name }: { name: string }) {
 }
 
 /**
- * C4 A's facts between lines (C04): the Trainer, the Branch, the free places, and until
+ * C4 A's facts (C04), with no lines (follow-up 370): the Trainer, the Branch, the free places, and until
  * when a cancellation returns the class to the plan (M12). A full class has no such row
  * and no waitlist promise either (round 2, C04b–C04h). Past that limit the row says what a
  * cancel costs (idea 18), also in a full class she booked; once the class starts, or
  * with the limit unknown, it is left out.
  */
 export function SessionFacts({
-  aboveCard = false,
   booked = false,
   canBook = false,
   cancellationWindowMinutes,
@@ -80,8 +79,6 @@ export function SessionFacts({
   hideBranch = false,
   paidPlan,
 }: {
-  /** C04z3 (344u): right over a closed card, whose border is their closing line. */
-  aboveCard?: boolean;
   /** This class is one of her bookings. */
   booked?: boolean;
   /** Her plan or Guest Pass has a class for it: without one there is none to lose. */
@@ -138,20 +135,15 @@ export function SessionFacts({
     ...(lastRow === null ? [] : [lastRow]),
   ];
   return (
-    <View style={[styles.table, aboveCard && styles.aboveCard]} testID="session-facts">
-      {facts.map((fact, index) => (
-        <Fragment key={fact.key}>
-          {index === 0 ? null : <View style={styles.hairline} testID="session-fact-divider" />}
-          <FactRow fact={fact} />
-        </Fragment>
+    <View style={styles.table} testID="session-facts">
+      {facts.map((fact) => (
+        <FactRow key={fact.key} fact={fact} />
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  aboveCard: { borderBottomWidth: 0 },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   // Audit 8: the label yields room so a long value («jue 3 dic · 06:30») wraps, never cut.
   label: { flexShrink: 1, minWidth: 96 },
   row: {
@@ -159,7 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    // C04 (1.7.0): flush with the lines, 11 above and below.
+    // C04 (1.7.0): as wide as the content, 11 above and below.
     paddingHorizontal: 0,
     paddingVertical: 11,
   },

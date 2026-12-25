@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { expectButtonBlock } from "../block-test-support";
+import { expectOpenBlock } from "../block-test-support";
 import { formatCivilDate } from "../home/home-format";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { freezeRange } from "./freeze-window";
@@ -102,7 +102,7 @@ describe("Mi plan, one ring and one button", () => {
     const screen = await openMiPlan(view());
 
     const action = screen.getByTestId("subscription-action");
-    expectButtonBlock(action);
+    expectOpenBlock(action);
     expect(within(action).getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
       backgroundColor: "#93615D",
     });

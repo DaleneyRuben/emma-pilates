@@ -7,7 +7,7 @@ const at = (width: number, height: number, fontScale = 1) =>
 describe("Mi plan's arch once the plan ended", () => {
   it.each([
     ["a phone", at(390, 844), [204, 292, 24], "momento", false],
-    ["a 320 pt phone", at(320, 568), [150, 214, 16], "momento-chico", true],
+    ["a 320 pt phone", at(320, 568), [150, 214, 16], "titulo-pagina", true],
     ["large type", at(390, 844, 1.3), [190, 272, 24], "momento", true],
     ["an upright tablet", at(800, 1280), [290, 415, 166], "momento-tableta", false],
     ["a tablet on its side", at(1194, 834), [270, 386, 68], "momento-tableta", false],
@@ -38,7 +38,7 @@ describe("Mi plan's arch once the plan ended", () => {
   });
 
   it("keeps the small arch at 320 pt with large type", () => {
-    expect(at(320, 568, 1.3)).toMatchObject({ arch: { width: 150 }, title: "momento-chico" });
+    expect(at(320, 568, 1.3)).toMatchObject({ arch: { width: 150 }, title: "titulo-pagina" });
   });
 
   it("leaves the price beside the arch with type barely larger", () => {
