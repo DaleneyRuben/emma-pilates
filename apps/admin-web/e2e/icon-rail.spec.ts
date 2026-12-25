@@ -27,10 +27,10 @@ test.describe("the sidebar", () => {
       );
 
       expect(overflowing).toEqual([]);
-      // Follow-up 345: a nav row is `compacto`, 14 px.
+      // Follow-up 371: a nav row is 15 px, as its board.
       await expect(sidebar(page).getByRole("link").first()).toHaveCSS(
         "font-size",
-        "14px",
+        "15px",
       );
     });
   }
