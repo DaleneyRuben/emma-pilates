@@ -2,6 +2,7 @@ import { type ClientProfileDto, formatMoney, type PaymentDto } from "@pilates/ap
 import {
   BandScrollView,
   bookingNoticeLine,
+  floatingTabBarClearance,
   formatBolivianos,
   Screen,
   spacing,
@@ -10,6 +11,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import type { ReactElement, ReactNode } from "react";
 import { type RefreshControlProps, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { bookingList } from "../booking/booking-list";
 import { useResendReceipt } from "../payments/use-resend-receipt";
@@ -212,9 +214,10 @@ export function HomeStagePage({
 }) {
   const navigation = useNavigation<HomeNavigation>();
   const { fontScale, height, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const wide = useWideScreen();
   const layout = homeStageLayout(
-    { fontScale, height, width },
+    { fontScale, foot: floatingTabBarClearance(insets.bottom), height, top: insets.top, width },
     wide,
     stageContent(stage, {
       invite: inviteHost !== undefined,

@@ -103,4 +103,29 @@ describe("homeStageLayout", () => {
       expect(layout.figure).toBeUndefined();
     },
   );
+
+  // Follow-up 376: an iPhone SE hid half of «Reservar mi clase gratis» under the tab bar.
+  it.each([
+    ["an iPhone SE", 375, 667, 20, 132, 1, 144],
+    ["an iPhone SE with a promotion", 375, 667, 20, 132, 1, 104],
+    ["a 320 × 568 phone", 320, 568, 20, 132, 1, 88],
+    ["an iPhone SE with large type", 375, 667, 20, 132, 1.3, 115],
+    ["a 360 × 740 phone with three buttons", 360, 740, 24, 162, 1, 156],
+  ] as const)("shrinks the guest's arch on %s", (name, width, height, top, foot, scale, arch) => {
+    const layout = homeStageLayout({ fontScale: scale, foot, height, top, width }, false, {
+      guest: true,
+      promotion: name.includes("promotion"),
+    });
+    close(layout.arch!.width, arch);
+    close(layout.arch!.height, arch * 1.325);
+  });
+
+  it.each([
+    ["an iPhone 16 Pro", 402, 874, 62, 132, 240],
+    ["a 390 × 844 iPhone", 390, 844, 47, 132, 240],
+    ["a 360 × 800 phone with gestures", 360, 800, 24, 138, 220],
+  ] as const)("keeps the board's arch on %s", (_name, width, height, top, foot, arch) => {
+    const window = { fontScale: 1, foot, height, top, width };
+    close(homeStageLayout(window, false, { guest: true }).arch!.width, arch);
+  });
 });
