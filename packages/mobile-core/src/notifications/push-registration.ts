@@ -12,6 +12,9 @@ type PushRegistrationOptions = {
   platform: PushPlatform;
 };
 
+/** Grows with each release, so no registrar trusts what the server took before it. */
+let releases = 0;
+
 /** The server hears again from a phone left open for days. */
 const refreshMs = 24 * 60 * 60 * 1000;
 
@@ -24,18 +27,21 @@ const refreshMs = 24 * 60 * 60 * 1000;
  */
 export function createPushRegistrar(options: PushRegistrationOptions): () => Promise<void> {
   const { now = Date.now } = options;
-  let taken: { at: number; what: string } | null = null;
+  let taken: { at: number; releases: number; what: string } | null = null;
   let running: Promise<void> | null = null;
   let askedAgain = false;
 
   const send = async () => {
     const isTaken = (what: string) =>
-      taken !== null && taken.what === what && now() - taken.at < refreshMs;
+      taken !== null &&
+      taken.releases === releases &&
+      taken.what === what &&
+      now() - taken.at < refreshMs;
     await syncPushRegistration({
       ...options,
       isTaken,
       onTaken: (what) => {
-        taken = { at: now(), what };
+        taken = { at: now(), releases, what };
       },
     });
   };
@@ -127,9 +133,14 @@ export async function releasePushRegistration({
   fetcher: typeof globalThis.fetch;
   installationId: () => Promise<string>;
 }): Promise<void> {
-  await deactivateCurrentDevice(
-    { installationId: await installationId(), reason: "logout" },
-    undefined,
-    fetcher,
-  );
+  try {
+    await deactivateCurrentDevice(
+      { installationId: await installationId(), reason: "logout" },
+      undefined,
+      fetcher,
+    );
+  } finally {
+    // The sign-out may still fail and leave her in: the phone registers again.
+    releases += 1;
+  }
 }

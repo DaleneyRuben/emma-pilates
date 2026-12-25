@@ -140,6 +140,20 @@ describe("createPushRegistrar", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it("registers again when the sign-out that released the phone failed", async () => {
+    const fetcher = respond(204);
+    const register = registrar(fetcher, platform());
+    await register();
+    await releasePushRegistration({ fetcher, installationId: async () => installationId });
+    await register();
+
+    expect(fetcher.mock.calls.map(([, init]) => (init as RequestInit).method)).toEqual([
+      "PUT",
+      "POST",
+      "PUT",
+    ]);
+  });
+
   it("sends the answer she gave while an earlier check was running", async () => {
     const fetcher = respond(204);
     let answer: (status: "undetermined") => void = () => undefined;

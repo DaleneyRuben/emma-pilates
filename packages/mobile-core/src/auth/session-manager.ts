@@ -104,6 +104,17 @@ export type SessionManager = {
 
 const releaseTimeoutMs = 5_000;
 
+async function withinRelease(step: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    step,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, releaseTimeoutMs);
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
 function toMobileSession(principal: CurrentAuthenticationPrincipalDto): MobileSession {
   return {
     accountId: principal.accountId,
@@ -233,8 +244,9 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     const previous = await credentialStore.load();
     await credentialStore.save(unlocked.credential);
     if (previous !== null && previous !== unlocked.credential) {
-      // She is in already: the old session ends behind her.
-      void endQuietly(previous);
+      // Before the app registers this phone for pushes: a sign-out that lands
+      // after it would turn the phone off. Bounded, so she is never held.
+      await withinRelease(endQuietly(previous));
     }
     if (!unlocked.legacy) {
       return { session, status: "signed-in" };
@@ -331,14 +343,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
         // Best effort and bounded: the server also releases the device the
         // session used, so a slow network never holds the sign-out.
         if (releaseDevice !== undefined) {
-          let timer: ReturnType<typeof setTimeout> | undefined;
-          await Promise.race([
-            releaseDevice().catch(reportRecoveredError),
-            new Promise<void>((resolve) => {
-              timer = setTimeout(resolve, releaseTimeoutMs);
-            }),
-          ]);
-          clearTimeout(timer);
+          await withinRelease(releaseDevice().catch(reportRecoveredError));
         }
         await revokeCurrent(credential);
       }

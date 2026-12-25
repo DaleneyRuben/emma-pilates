@@ -200,13 +200,45 @@ describe("createSessionManager biometric key", () => {
     expect(revokeCurrent).toHaveBeenCalledWith("saved-credential");
   });
 
-  it("opens the app without waiting for the saved session to end", async () => {
+  // The app registers the phone for pushes as soon as she is in: a sign-out
+  // that lands after it would turn the phone off.
+  it("lets the saved session end before she is in", async () => {
     const store = biometricStore({ load: jest.fn().mockResolvedValue("old-credential") });
     const { manager, revokeCurrent } = managerWith(store);
-    revokeCurrent.mockReturnValue(new Promise(() => undefined));
+    let ended: () => void = () => undefined;
+    revokeCurrent.mockReturnValue(
+      new Promise<void>((resolve) => {
+        ended = resolve;
+      }),
+    );
+    const isIn = jest.fn();
 
-    await expect(manager.unlockWithBiometrics()).resolves.toEqual({ session, status: "signed-in" });
+    const unlocked = manager.unlockWithBiometrics().then(isIn);
+    await new Promise<void>((resolve) => setImmediate(() => resolve()));
     expect(revokeCurrent).toHaveBeenCalledWith("old-credential");
+    expect(isIn).not.toHaveBeenCalled();
+
+    ended();
+    await unlocked;
+    expect(isIn).toHaveBeenCalledWith({ session, status: "signed-in" });
+  });
+
+  it("opens the app after five seconds when the saved session never ends", async () => {
+    jest.useFakeTimers();
+    try {
+      const store = biometricStore({ load: jest.fn().mockResolvedValue("old-credential") });
+      const { manager, revokeCurrent } = managerWith(store);
+      revokeCurrent.mockReturnValue(new Promise(() => undefined));
+
+      const settled = expect(manager.unlockWithBiometrics()).resolves.toEqual({
+        session,
+        status: "signed-in",
+      });
+      await jest.advanceTimersByTimeAsync(5_000);
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("gives up on a server that opens the key but never says who she is", async () => {
