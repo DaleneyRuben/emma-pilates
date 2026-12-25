@@ -49,10 +49,12 @@ export function FreezeRow({
           {note}
         </Text>
       </View>
-      {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
+      {selected ? null : <Chevron flush size={16} tone="muted" />}
     </Pressable>
   );
 }
+
+FreezeRow.rowLine = 40 + spacing.md;
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },

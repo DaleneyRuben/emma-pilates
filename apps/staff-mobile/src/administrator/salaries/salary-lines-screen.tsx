@@ -51,7 +51,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
         )
       ) : (
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <RowCard testID="salary-lines">
+          <RowCard inset={"fact"} testID="salary-lines">
             {shownSalaryLines(row).map((line, index) => (
               // Lines have no identity of their own; their order is the statement's.
               <View key={index} style={styles.row}>

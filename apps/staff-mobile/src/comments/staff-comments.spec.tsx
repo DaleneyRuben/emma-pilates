@@ -135,7 +135,7 @@ describe("Comentarios in the Staff app", () => {
     await fireEvent.press(screen.getByRole("tab", { name: /^Resueltos/ }));
     expect(await screen.findByText("No hay comentarios aquí.")).toBeOnTheScreen();
     // Board E-F18a: the side drawing in the 148 pt white disc, not a glyph.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     // E-F18a: the title alone.
     expect(screen.queryByText("Cuando llegue un comentario, lo verás aquí.")).toBeNull();
   });
@@ -175,11 +175,7 @@ describe("Comentarios in the Staff app", () => {
     });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveStyle({ textAlign: "right" });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
-    expect(screen.getByTestId("comment-fact-hairline")).not.toHaveStyle({ marginHorizontal: 16 });
-    // 344u: the text and the facts share the line of the block over them.
-    for (const id of ["comment-text", "comment-facts"]) {
-      expect(screen.getByTestId(id)).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
-    }
+    expect(screen.queryByTestId("comment-fact-hairline")).toBeNull();
     // E-F19: no «Ej.:» placeholder in «Qué cambiamos».
     expect(screen.getByLabelText("Qué cambiamos")).not.toHaveProp("placeholder");
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));

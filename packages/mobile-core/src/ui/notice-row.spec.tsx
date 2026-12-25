@@ -73,7 +73,7 @@ describe("NoticeRow", () => {
     expect(glyph).toHaveProp("width", 20);
     expect(screen.getByText("Esto no se puede deshacer.")).toHaveStyle({
       color: "#4A4A4A",
-      fontSize: 15,
+      fontSize: 16,
     });
   });
 

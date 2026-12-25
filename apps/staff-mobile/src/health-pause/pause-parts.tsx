@@ -88,6 +88,8 @@ export function EffectLine({
   );
 }
 
+EffectLine.rowLine = 40 + spacing.smLg;
+
 /** Why something was refused, right over the button it is about (E-C19e, E-C22g). */
 export function PauseError({ children }: { children: string | null }) {
   if (children === null) return null;

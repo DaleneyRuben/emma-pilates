@@ -27,7 +27,7 @@ export function MoneyCard({
           : "border-borde bg-superficie text-texto",
       )}
     >
-      <h2 className="tipo-frase">{label}</h2>
+      <h2 className="tipo-titulo-fila">{label}</h2>
       <p className="tipo-cifra-grande whitespace-nowrap">{figure}</p>
       {children === undefined ? null : (
         <div className="mt-1 tipo-cuerpo">{children}</div>

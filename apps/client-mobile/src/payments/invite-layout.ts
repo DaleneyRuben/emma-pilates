@@ -1,9 +1,12 @@
-import { tabletMinimumWidth } from "@pilates/mobile-core";
+import { illustrationAspect, tabletMinimumWidth } from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
-/** One friend's half of the drawing: its height over its width. */
-const friendRatio = 910 / 1480;
+/** The drawing over the room its two women take: the leaves and the heart stand out of it. */
+const share = 396 / 740;
+/** Where the drawing starts over that room, and the circle's middle in it. */
+const over = 38 / 740;
+const middle = 195 / 396;
 
 /** The type size from which the code's card stacks and the friends shrink. */
 const largeTypeScale = 1.2;
@@ -11,18 +14,32 @@ const largeTypeScale = 1.2;
 /** What `Screen` leaves between the status bar and a screen's back control. */
 const topPadding = 16;
 
-/** Both friends, each `friend` points wide, and the circle behind them. */
-function drawing(friend: number, top: number) {
-  const width = friend * 2;
+/** The lying tablet's sheet, and the smallest room its friends keep on a lower one. */
+const sideSheet = { friend: 510, height: 834, insetTop: 18, smallest: 300 };
+
+/** The two friends, in a room `friend` points wide for each. */
+function drawing(screen: number, friend: number, top: number) {
+  const width = friend * 2 * share;
   return {
-    circle: { size: width * 0.2998, top: top - width * 0.0377 },
-    friends: { height: friend * friendRatio, top, width },
+    friends: {
+      height: width / illustrationAspect.inviteFriend,
+      left: screen / 2 - width * middle,
+      top: top - friend * 2 * over,
+      width,
+    },
   };
 }
 
+/** On a lower tablet the drawing gives up the missing height, so that «Tus invitadas» stays over the bar. */
+function sideFriend(height: number, insetTop: number) {
+  const missing = Math.max(0, sideSheet.height - height + insetTop - sideSheet.insetTop);
+  const perPoint = (2 * share) / illustrationAspect.inviteFriend;
+  return Math.max(sideSheet.smallest, sideSheet.friend - missing / perPoint);
+}
+
 /**
- * «Invita a una amiga» (follow-ups 356 and 358): the pink circle, the two
- * friends, the ground's branch and the spaces under them, measured from the top of the screen as the sheets do
+ * «Invita a una amiga» (follow-ups 356 and 358): the two friends
+ * and the spaces under them, measured from the top of the screen as the sheets do
  * (62 pt to the back control on a phone, 34 on a tablet, 22 on a short phone).
  */
 export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
@@ -32,8 +49,6 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
     const onItsSide = width > height;
     const shared = {
       backTop,
-      // Where the ground draws it by itself.
-      branch: undefined,
       column: 460,
       largeType,
       margin: 0,
@@ -42,33 +57,25 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
     return onItsSide
       ? ({
           ...shared,
-          ...drawing(510, backTop + 18),
+          ...drawing(width, sideFriend(height, insetTop), backTop + 18),
           gaps: { code: 22, subtitle: 8, title: 24 },
           oneLineTitle: true,
-          title: "titulo-56",
+          title: "momento-tableta",
         } as const)
       : ({
           ...shared,
-          ...drawing(592, backTop + 76),
+          ...drawing(width, 592, backTop + 76),
           gaps: { code: 30, subtitle: 8, title: 36 },
           oneLineTitle: false,
-          title: "titulo-68",
+          title: "momento-tableta",
         } as const);
   }
   const narrow = width < 360;
   const short = narrow || height < 740;
-  const [share, friendsTop] = short ? [0.76, 36] : largeType ? [0.6957, 42] : [0.9487, 62];
+  const [friendShare, friendsTop] = short ? [0.76, 36] : largeType ? [0.6957, 42] : [0.9487, 62];
   return {
-    ...drawing(width * share, backTop + friendsTop),
+    ...drawing(width, width * friendShare, backTop + friendsTop),
     backTop,
-    // Smaller where the friends' heads come near it.
-    branch: narrow
-      ? { right: -14, top: 14, width: 78.4 }
-      : short
-        ? { right: -16, top: 14, width: 95.2 }
-        : width < 375
-          ? { right: -14, top: 20, width: 84 }
-          : undefined,
     column: undefined,
     gaps: {
       code: short ? 12 : largeType ? 10 : 20,
@@ -79,7 +86,7 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
     margin: narrow ? 16 : 24,
     narrow,
     oneLineTitle: false,
-    title: narrow ? "titulo-36" : "titulo-44",
+    title: narrow ? "titulo-pagina" : "momento",
   } as const;
 }
 

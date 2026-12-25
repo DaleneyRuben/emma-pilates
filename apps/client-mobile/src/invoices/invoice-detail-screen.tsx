@@ -10,7 +10,6 @@ import {
   EmptyState,
   formatBolivianos,
   FormScrollView,
-  joinedCard,
   loadPrivateImageWithRatio,
   NoticeRow,
   PdfInvoice,
@@ -25,7 +24,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { Fragment, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -35,7 +34,7 @@ import { invoiceDate } from "./invoice-parts";
 import { InvoiceLoading } from "./invoices-loading";
 import { useInInvoicePanel } from "./invoice-panel-context";
 
-function Details({ invoice, joined = false }: { invoice: ClientInvoiceDto; joined?: boolean }) {
+function Details({ invoice }: { invoice: ClientInvoiceDto }) {
   const rows: [string, string][] = [
     ["Compra", `${invoice.purchaseLabel} · ${formatBolivianos(invoice.amountDueCentavos)}`],
     ["NIT o CI", invoice.invoiceData.taxId],
@@ -44,17 +43,14 @@ function Details({ invoice, joined = false }: { invoice: ClientInvoiceDto; joine
   if (invoice.file !== null) rows.push(["Emitida", invoiceDate(invoice.file.uploadedAt)]);
   if (invoice.voided) rows.push(["Estado", "Pago anulado"]);
   return (
-    <View style={[styles.card, joined && styles.joined]} testID="invoice-details">
-      {rows.map(([label, value], index) => (
-        <Fragment key={label}>
-          {index === 0 ? null : <View style={styles.hairline} testID="invoice-fact-divider" />}
-          <View style={styles.kv} testID="invoice-fact">
-            <Text variant="compacto">{label}</Text>
-            <Text style={styles.kvValue} variant="compacto-600">
-              {value}
-            </Text>
-          </View>
-        </Fragment>
+    <View style={styles.card} testID="invoice-details">
+      {rows.map(([label, value]) => (
+        <View key={label} style={styles.kv} testID="invoice-fact">
+          <Text variant="compacto">{label}</Text>
+          <Text style={styles.kvValue} variant="compacto-600">
+            {value}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -228,7 +224,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
             onOpen={() => setFailed(false)}
           />
         </View>
-        <Details invoice={invoice} joined />
+        <Details invoice={invoice} />
         {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
             follow the data card in the content, with no panel of their own. */}
         <View style={styles.actions} testID="invoice-actions">
@@ -247,10 +243,7 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.sm, marginTop: 2 },
   card: { ...surfaces.card, overflow: "hidden" },
   content: { gap: spacing.md, paddingBottom: spacing.xl },
-  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/0, a hairline as wide as the lines (344u).
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  // 344u (C17c): under the preview, whose closing line is theirs too.
-  joined: joinedCard(spacing.md),
+  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/0, no lines (follow-up 370).
   kv: {
     flexDirection: "row",
     gap: spacing.md,

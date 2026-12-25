@@ -15,7 +15,7 @@ import { Pressable, StyleSheet, View } from "react-native";
  * profundo with Crema words, the others Crema with an Arcilla outline (FIX-089).
  * `trailing` is an extra chip such as S13's «Otra». `counts` (E1 B) adds how
  * many classes each day holds under its number, «—» for none, blank while loading.
- * The weekday and the count are `pastilla`, the day number `titulo-lista` on a
+ * The weekday and the count are `pastilla`, the day number `numero-dia` on a
  * 58 pt tile (kit `tira-de-dias`); `tall` gives Cancelar una clase's 60 pt (E-D12).
  */
 export function DayStrip({
@@ -71,7 +71,7 @@ export function DayStrip({
             <Text tone={tone} variant="pastilla">
               {label}
             </Text>
-            <Text tone={tone} variant="titulo-lista">
+            <Text tone={tone} variant="numero-dia">
               {day}
             </Text>
             {counts === undefined ? null : (
@@ -129,7 +129,7 @@ export function DayStripAction({
       testID={testID}
     >
       {/* E-D12e: chosen, it shows the picked later day's number like a day tile. */}
-      <Text tone={selected ? "onDark" : "ink"} variant={selected ? "titulo-lista" : "pastilla"}>
+      <Text tone={selected ? "onDark" : "ink"} variant={selected ? "numero-dia" : "pastilla"}>
         {label}
       </Text>
     </Pressable>

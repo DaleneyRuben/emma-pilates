@@ -188,7 +188,7 @@ export function NotificationsScreen({
         {/* C19b, C19g, 19Tb: the drawing and one sentence; the header goes back. */}
         <EmptyState
           icon="bell"
-          illustration={illustrations.side}
+          illustration={illustrations.emptyGeneral}
           title="No tienes notificaciones."
           variant="plain"
         />

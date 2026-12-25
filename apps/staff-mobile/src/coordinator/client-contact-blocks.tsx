@@ -1,13 +1,5 @@
 import { useListClientContacts } from "@pilates/api-contracts";
-import {
-  Chevron,
-  joinedCard,
-  NoticeRow,
-  spacing,
-  surfaces,
-  Text,
-  TextButton,
-} from "@pilates/mobile-core";
+import { Chevron, NoticeRow, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -30,13 +22,10 @@ const unreachableNote = (phone: string | null): string | null => {
  * solid).
  */
 export function ClientContactActions({
-  joined = false,
   logging,
   look = "solid",
   target,
 }: {
-  /** Right under another block between lines (344u). */
-  joined?: boolean;
   logging: ContactLogging;
   look?: "outline" | "solid";
   target: ContactTarget;
@@ -44,7 +33,7 @@ export function ClientContactActions({
   const whatsApp = contactWhatsAppHref(target.phone);
   if (whatsApp === null) {
     return (
-      <View style={[styles.card, joined && joinedCard()]} testID="client-overview-unreachable">
+      <View style={styles.card} testID="client-overview-unreachable">
         <Text variant="cuerpo">{unreachableNote(target.phone)}</Text>
       </View>
     );
@@ -67,12 +56,9 @@ export function ClientContactActions({
  * «Todavía no hay contactos anotados.».
  */
 export function ClientContactsCard({
-  joined = false,
   logging,
   target,
 }: {
-  /** Right under another block between lines (344u). */
-  joined?: boolean;
   logging: ContactLogging;
   target: ContactTarget;
 }) {
@@ -85,11 +71,11 @@ export function ClientContactsCard({
   const failed = contacts.isError || (contacts.data !== undefined && contacts.data.status !== 200);
 
   return (
-    <View style={[styles.card, joined && joinedCard()]} testID="client-contacts-card">
+    <View style={styles.card} testID="client-contacts-card">
       <View style={styles.cardHeader}>
         {/* Tester BUG6: the title takes what is left, so the link is never cut. */}
         <View style={styles.title} testID="client-contacts-title">
-          <CardLabel>Contactos</CardLabel>
+          <CardLabel title>Contactos</CardLabel>
         </View>
         <TextButton
           label="Anotar contacto"

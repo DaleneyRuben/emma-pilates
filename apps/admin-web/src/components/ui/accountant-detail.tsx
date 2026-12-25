@@ -39,7 +39,7 @@ export function AccountantDetail({ rows }: { rows: readonly AccountantRow[] }) {
         />
       </button>
       <div id={id} hidden={!open} className="px-4 pb-2 md:px-5">
-        <dl className="divide-y divide-borde border-t border-borde tipo-cuerpo">
+        <dl className="tipo-cuerpo">
           {rows.map(({ name, figure, note }) => (
             <div
               key={name}

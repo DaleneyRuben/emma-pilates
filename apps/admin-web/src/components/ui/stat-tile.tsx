@@ -29,7 +29,7 @@ export function StatTile({
   tone?: keyof typeof tones;
   /** The larger capitals, over a figure of the month (Sueldos). */
   bigLabel?: boolean;
-  /** The large figure on the phone too, or Crimson on the laptop too. */
+  /** The large figure on the phone too, or the small one on the laptop too. */
   size?: "auto" | "large" | "small";
   /** A glyph in a soft disc before the label, on the laptop. */
   icon?: Icon;
@@ -63,8 +63,8 @@ export function StatTile({
           size === "large"
             ? "tipo-cifra-grande"
             : size === "small"
-              ? "tipo-cifra"
-              : "tipo-cifra max-md:mt-auto md:tipo-cifra-grande",
+              ? "tipo-titulo-seccion"
+              : "tipo-titulo-seccion max-md:mt-auto md:tipo-cifra-grande",
         )}
       >
         {figure}

@@ -19,15 +19,12 @@ export function OtherDateSheet({
   onClose,
   onSelect,
   selected,
-  dayVariant = "cifra",
   testIDPrefix,
   visible,
 }: {
   /** 7 with 6 between them (C03d), or the staff's 4 with 8 (E-R01c). */
   columns?: 4 | 7;
   dates: readonly string[];
-  /** The day number: `cifra` (24, E-R01c, E-D12d) or `titulo-lista` (18, the client's C03d). */
-  dayVariant?: "cifra" | "titulo-lista";
   onClose: () => void;
   onSelect: (date: string) => void;
   selected: string;
@@ -60,7 +57,7 @@ export function OtherDateSheet({
                   <Text tone={isSelected ? "onDark" : "ink"} variant="pastilla">
                     {weekday}
                   </Text>
-                  <Text tone={isSelected ? "onDark" : "ink"} variant={dayVariant}>
+                  <Text tone={isSelected ? "onDark" : "ink"} variant="numero-dia">
                     {day}
                   </Text>
                 </Pressable>

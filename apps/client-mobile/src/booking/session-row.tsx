@@ -90,12 +90,7 @@ export function SessionRow({
           {places.label}
         </StatePill>
       )}
-      <Chevron
-        flush={!selected}
-        size={16}
-        strokeWidth={1.7}
-        tone={selected ? "onDark" : undefined}
-      />
+      <Chevron flush={!selected} size={16} tone={selected ? "onDark" : undefined} />
     </Pressable>
   );
 }

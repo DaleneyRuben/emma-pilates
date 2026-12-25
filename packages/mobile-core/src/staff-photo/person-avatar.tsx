@@ -4,7 +4,7 @@ import { initials } from "../account/initials";
 import { Text } from "../ui/text";
 import { colors } from "../ui/tokens";
 
-/** From this diameter the initials are `destacado`; below it `pastilla`. */
+/** From this diameter the initials are `valor`; below it `pastilla`. */
 const largeDisc = 44;
 
 /**
@@ -16,15 +16,15 @@ export function PersonAvatar({
   name,
   onEmphasis = false,
   photoUri,
-  serif = false,
+  large = false,
   size,
 }: {
   name: string;
   /** Sits on the 600 identity card (walkthrough n.º 16), so the disc turns white. */
   onEmphasis?: boolean;
   photoUri: string | null;
-  /** Perfil's identity disc draws the initials in Lora 18 (audit SE-04, E-F01). */
-  serif?: boolean;
+  /** Perfil's identity disc draws the initials at 20 (audit SE-04, E-F01). */
+  large?: boolean;
   size: number;
   /** Kept for callers; palette B draws every circle the same (FIX-089). */
   tone?: "brand" | "neutral";
@@ -47,10 +47,10 @@ export function PersonAvatar({
         allowFontScaling={false}
         tone="ink"
         variant={
-          serif
-            ? "titulo-lista"
+          large
+            ? "titulo-seccion"
             : size >= largeDisc
-              ? "destacado"
+              ? "valor"
               : size >= 30
                 ? "boton-chico"
                 : "pastilla"

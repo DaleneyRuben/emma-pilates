@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { BiometricOfferSheet } from "../ui/biometric-offer-sheet";
@@ -23,9 +23,16 @@ export function BiometricOffer({
   settleMs = settleAfterSignInMs,
 }: { app?: "client" | "staff"; settleMs?: number } = {}) {
   const { biometrics } = useMobileIdentity();
-  // Follow-up 340: on her first screen, never over the system's save prompt.
-  const visible = useSettledActive(biometrics.offer, settleMs);
   const [busy, setBusy] = useState(false);
+  // Follow-up 340: on her first screen, never over the system's save prompt.
+  const visible = useSettledActive(biometrics.offer, settleMs, busy);
+  // The Staff app's notification sheet opens once this one has left the screen.
+  const { setOfferOnScreen } = biometrics;
+  useEffect(() => {
+    if (visible) setOfferOnScreen(true);
+  }, [setOfferOnScreen, visible]);
+  useEffect(() => () => setOfferOnScreen(false), [setOfferOnScreen]);
+  const enabling = useRef(false);
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const notice = useTransientNotice(
     biometrics.enabledNotice ? biometricCopy().enabledToast : undefined,
@@ -35,10 +42,14 @@ export function BiometricOffer({
   // Drawn outside the tab screens, so it tells the bar itself that it shows.
   useNoticeOverTabBar(notice !== null);
   const enable = async () => {
+    // A second quick tap comes before the button is drawn busy.
+    if (enabling.current) return;
+    enabling.current = true;
     setBusy(true);
     try {
       await biometrics.enable();
     } finally {
+      enabling.current = false;
       setBusy(false);
     }
   };
@@ -47,6 +58,7 @@ export function BiometricOffer({
     <>
       <BiometricOfferSheet
         busy={busy}
+        onDismissed={() => setOfferOnScreen(false)}
         onDismiss={() => void biometrics.dismissOffer()}
         onEnable={() => void enable()}
         visible={visible}

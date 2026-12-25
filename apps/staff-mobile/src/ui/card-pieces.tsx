@@ -1,7 +1,6 @@
 import {
   colors,
   Glyph,
-  joinedCard,
   radii,
   type GlyphName,
   SectionTitle,
@@ -9,8 +8,10 @@ import {
   spacing,
   surfaces,
   Text,
+  type RowLine,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode, type Ref, useContext } from "react";
+import { Children, isValidElement, type ReactNode, type Ref, useContext } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -20,11 +21,26 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
  * screen; a fixed footer is a white panel with rounded top corners.
  */
 
-/** The `etiqueta` at the top of a white card («TU CUENTA», «ACCESOS»), a count at its end. */
-export function CardLabel({ children, end }: { children: string; end?: string }) {
+/**
+ * The `etiqueta` at the top of a white card («EMPIEZA», «MOTIVO»), a count at
+ * its end; `title` over a group of rows, which never takes capitals (371).
+ */
+export function CardLabel({
+  children,
+  end,
+  title = false,
+}: {
+  children: string;
+  end?: string;
+  title?: boolean;
+}) {
   return (
     <View style={styles.labelRow}>
-      <Text accessibilityRole="header" style={styles.label} variant="etiqueta">
+      <Text
+        accessibilityRole="header"
+        style={styles.label}
+        variant={title ? "titulo-seccion" : "etiqueta"}
+      >
         {children}
       </Text>
       {end === undefined ? null : <Text variant="pastilla">{end}</Text>}
@@ -33,18 +49,17 @@ export function CardLabel({ children, end }: { children: string; end?: string })
 }
 
 /**
- * One white card of rows split by full hairlines (the kit's `rows`). Its
- * label is the group's Lora title above the card (redesign `sec`), with an
- * optional count at its end; a `heading` is the group's title in small
- * capitals inside the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
+ * The rows of one list, a soft line between them (follow-up 370). Its
+ * label is the group's title above them (redesign `sec`), with an
+ * optional count at its end; a `heading` is the group's title inside
+ * the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
  * Children are the rows themselves.
  */
 export function RowCard({
   children,
   heading,
-  headingLine = true,
   headingRoom = spacing.xs,
-  joined = false,
+  inset,
   label,
   labelEnd,
   style,
@@ -52,42 +67,34 @@ export function RowCard({
 }: {
   children: ReactNode;
   heading?: string;
-  /** The line between the heading and the first row. */
-  headingLine?: boolean;
   /** What stands under the heading's words. */
   headingRoom?: number;
-  /** Right under another block of rows on a `bodyScroll`: one line between the two (344u). */
-  joined?: boolean;
+  /** For rows that do not say in `rowLine` where their words start. */
+  inset?: RowLine;
   label?: string;
   labelEnd?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
+  const empty = !Children.toArray(children).some(isValidElement);
   // With no rows (a day whose one class is the «Próxima» hero) there is no
   // empty white card under the title (walk of #437).
-  const card =
-    rows.length === 0 ? null : (
-      <View style={[styles.card, joined && joinedCard(), style]} testID={testID}>
-        {heading === undefined ? null : (
-          <Text
-            accessibilityRole="header"
-            style={[styles.heading, { paddingBottom: headingRoom }]}
-            variant="etiqueta"
-          >
-            {heading}
-          </Text>
-        )}
-        {rows.map((row, index) => (
-          <Fragment key={row.key ?? index}>
-            {index === 0 && (heading === undefined || !headingLine) ? null : (
-              <View style={styles.hairline} testID="row-card-hairline" />
-            )}
-            {row}
-          </Fragment>
-        ))}
-      </View>
-    );
+  const card = empty ? null : (
+    <View style={[styles.card, style]} testID={testID}>
+      {heading === undefined ? null : (
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, { paddingBottom: headingRoom }]}
+          variant="titulo-seccion"
+        >
+          {heading}
+        </Text>
+      )}
+      <RowLines inset={inset} testID="row-card-hairline">
+        {children}
+      </RowLines>
+    </View>
+  );
   if (label === undefined) return card;
   return (
     <View>
@@ -225,7 +232,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.mdLg,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   heading: { paddingTop: spacing.mdLg },
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
@@ -253,6 +259,8 @@ const styles = StyleSheet.create({
     ...shadows.footer,
     backgroundColor: colors.background,
     borderTopColor: colors.hairline,
+    // A pinned footer: the content passes under it.
+    // eslint-disable-next-line no-restricted-syntax
     borderTopWidth: 1,
     gap: spacing.sm,
     marginHorizontal: -spacing.lg,

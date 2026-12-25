@@ -129,7 +129,7 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
         )}
         <Text variant="cifra">{formatMoney(plan.priceCentavos)}</Text>
       </View>
-      <Chevron flush={!tablet} size={16} strokeWidth={1.5} tone="muted" />
+      <Chevron flush={!tablet} size={16} tone="muted" />
     </Pressable>
   ));
 
@@ -146,12 +146,7 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
             <TabletGrid testID="assistant-plan-grid">{rows}</TabletGrid>
           </>
         ) : (
-          <RowCard
-            heading="Planes disponibles"
-            headingLine={false}
-            joined
-            testID="assistant-plan-grid"
-          >
+          <RowCard heading="Planes disponibles" testID="assistant-plan-grid">
             {rows}
           </RowCard>
         )}

@@ -34,15 +34,16 @@ describe("PaymentPaidScreen", () => {
       <PaymentPaidScreen {...base} endsOn="2027-02-24" lines={["Tu plan ya está activo."]} />,
     );
 
-    expect(screen.getByRole("header", { name: "¡Pago confirmado!" })).toHaveStyle({ fontSize: 50 });
-    expect(screen.getByTestId("paid-figure", hidden)).toHaveProp("source", illustrations.leg);
-    expect(screen.getByTestId("paid-circle", hidden)).toBeTruthy();
-    expect(screen.getAllByTestId("paid-dot", hidden)).toHaveLength(9);
+    expect(screen.getByRole("header", { name: "¡Pago confirmado!" })).toHaveStyle({ fontSize: 44 });
+    expect(screen.getByTestId("paid-figure", hidden)).toHaveProp(
+      "source",
+      illustrations.paymentConfirmed,
+    );
     expect(screen.getByText("Tu plan ya está activo.")).toBeOnTheScreen();
     const plan = within(screen.getByTestId("paid-plan"));
-    expect(plan.getByText("Trimestral 36 clases")).toHaveStyle({ fontSize: 32 });
+    expect(plan.getByText("Trimestral 36 clases")).toHaveStyle({ fontSize: 34 });
     expect(plan.getByText("Vence: mié 24 feb")).toBeOnTheScreen();
-    expect(screen.getByTestId("ground-decoration-rama", hidden)).toBeTruthy();
+    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
   });
 
   it("hides the drawing from screen readers", async () => {
@@ -105,11 +106,11 @@ describe("PaymentPaidScreen", () => {
     );
 
     expect(screen.getByRole("header", { name: "¡Pago confirmado!" })).toHaveStyle({
-      fontSize: title,
+      fontSize: 64,
     });
     expect(StyleSheet.flatten(screen.getByTestId("paid-page").props.style).marginLeft).toBe(beside);
     expect(within(screen.getByTestId("paid-plan")).getByText("Vence: mié 24 feb")).toHaveStyle({
-      fontSize: 18,
+      fontSize: 16,
     });
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeOnTheScreen();
   });

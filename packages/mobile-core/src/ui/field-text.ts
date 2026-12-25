@@ -8,7 +8,7 @@ import { maxTextScale, textTones, textVariants, typeFaces } from "./type-scale";
  * push the caret off the text's centre.
  *
  * A counted amount (board E-S05) is typed as the figure it is, in
- * `cifra-grande`; Lora has no italic loaded, so its «0» stays upright.
+ * `cifra-grande`; Oranienbaum has no italic, so its «0» stays upright.
  *
  * A search (`"search"`, kit `field` with its icon) keeps its example
  * upright: the magnifier already says nothing is typed (audit E12).

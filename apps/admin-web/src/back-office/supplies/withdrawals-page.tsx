@@ -81,7 +81,7 @@ const movementColumns = [
     header: "Cantidad",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-bloque tabular">
+      <span className="tipo-valor tabular">
         {countFormat.format(getValue())}
       </span>
     ),
@@ -259,7 +259,7 @@ function BranchWithdrawals({
               <h2 id={totalsId} className="tipo-etiqueta">
                 Consumo del mes
               </h2>
-              <dl className="flex flex-col divide-y divide-borde">
+              <dl className="flex flex-col">
                 {query.data.totals.map((total) => (
                   <SummaryRow
                     key={total.supplyId}

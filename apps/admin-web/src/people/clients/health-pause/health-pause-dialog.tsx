@@ -131,7 +131,7 @@ function PauseSteps({
         <p>
           {`Del ${formatDayRange(startsOn, endsOn)} · ${formatDayCount(startsOn, endsOn)}. ${canBookFromLine(endsOn, studioRules) ?? ""}`.trim()}
         </p>
-        <h3 className="pt-1.5 tipo-titulo-bloque">Qué va a pasar</h3>
+        <h3 className="pt-1.5 tipo-titulo-seccion">Qué va a pasar</h3>
         <SummaryRows boxed>
           <PauseEffectRows
             effects={healthPauseEffects(

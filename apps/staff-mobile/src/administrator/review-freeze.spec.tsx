@@ -289,11 +289,6 @@ describe("freeze review", () => {
     expect(
       screen.getByText("Aprobada por Paola Mendoza el dom 8 nov a las 10:15"),
     ).toBeOnTheScreen();
-    // E-D10 (344u): the decision shares the line of the facts over it.
-    expect(screen.getByTestId("review-freeze-decision")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
     expect(screen.getByLabelText("Vence: vie 15 ene (antes dom 10 ene)")).toBeOnTheScreen();
     expect(screen.getByText("Pidió pausar del lun 30 nov al vie 4 dic (5 días)")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();

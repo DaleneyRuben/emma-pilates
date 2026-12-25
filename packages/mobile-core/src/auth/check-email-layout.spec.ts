@@ -5,7 +5,7 @@ describe("checkEmailLayout", () => {
     expect(checkEmailLayout({ height: 844, insetTop: 47, width: 390 })).toMatchObject({
       drawing: 342,
       footBottom: 36,
-      look: { title: "titulo-42" },
+      title: "momento",
       side: 24,
       tablet: false,
     });
@@ -16,7 +16,7 @@ describe("checkEmailLayout", () => {
       contentTop: 86,
       drawing: 264,
       footBottom: 20,
-      look: { title: "titulo-36" },
+      title: "titulo-pagina",
       side: 20,
       titleTop: 10,
     });
@@ -26,7 +26,7 @@ describe("checkEmailLayout", () => {
     expect(checkEmailLayout({ height: 1280, insetTop: 24, width: 800 })).toMatchObject({
       contentTop: 180,
       drawing: 480,
-      look: { email: "correo-21", title: "bienvenida-58" },
+      title: "momento-tableta",
       lying: false,
       side: 140,
     });

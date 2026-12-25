@@ -1,7 +1,6 @@
 import type { FirstClassItemDto, FirstClassMonthDto } from "@pilates/api-contracts";
 import {
   ClientFace,
-  colors,
   formatMonthHeading,
   illustrations,
   SectionTitle,
@@ -13,7 +12,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
 import { RowCard } from "../../ui/card-pieces";
-import { PersonRow } from "../../ui/person-row";
+import { PersonRow, personRowLine } from "../../ui/person-row";
 import { firstClassRowLine } from "./first-class-copy";
 
 /** Her face, her name, and how her first class went. */
@@ -45,6 +44,8 @@ export function FirstClassRow({
     />
   );
 }
+
+FirstClassRow.rowLine = personRowLine;
 
 /** «Primeras clases de noviembre»: who came, who bought a Plan, who did not. */
 function FirstClassMonth({ month }: { month: FirstClassMonthDto }) {
@@ -96,7 +97,7 @@ export function FirstClassList({
       {items.length === 0 ? (
         <StateScreen
           icon="person"
-          illustration={illustrations.side}
+          illustration={illustrations.emptyGeneral}
           layout="card"
           textAction={{ label: "Buscar una clienta", onPress: onSearch }}
           title="Nadie para contactar"
@@ -119,9 +120,6 @@ export function FirstClassList({
 const styles = StyleSheet.create({
   figure: { flex: 1, gap: 2 },
   month: {
-    borderBottomWidth: 1,
-    borderColor: colors.hairline,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.sm,
     paddingVertical: 14,

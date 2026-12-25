@@ -1,6 +1,5 @@
 import {
   FootScrollView,
-  type GroundBranch,
   Screen,
   ScreenTopBar,
   spacing,
@@ -25,7 +24,6 @@ export function MiPlanHead({
   state?: string | null;
   title?: string;
 }) {
-  const wide = useWideScreen();
   return (
     <View style={styles.head} testID="subscription-hero">
       {eyebrow ? (
@@ -38,18 +36,13 @@ export function MiPlanHead({
           accessibilityLabel={title}
           accessibilityRole="header"
           style={styles.centred}
-          variant={wide ? "titulo-46" : "titulo-pagina"}
+          variant="titulo-pagina"
         >
           {balancedText(title)}
         </Text>
       )}
       {lines.map((line) => (
-        <Text
-          accessibilityLabel={line}
-          key={line}
-          style={styles.centred}
-          variant={wide ? "cuerpo-18" : "cuerpo-grande"}
-        >
+        <Text accessibilityLabel={line} key={line} style={styles.centred} variant="cuerpo">
           {balancedText(line)}
         </Text>
       ))}
@@ -65,7 +58,6 @@ const underHeader = 16;
  * of an upright tablet; on its side, `main` and `more` stand in two columns.
  */
 export function MiPlanPage({
-  branch,
   main,
   more,
   notice,
@@ -73,8 +65,6 @@ export function MiPlanPage({
   refreshControl,
   top,
 }: {
-  /** The ground's branch, where the page draws one. */
-  branch?: GroundBranch;
   main: ReactNode;
   more?: ReactNode;
   /** What stands over the screen: a brief notice. */
@@ -97,7 +87,7 @@ export function MiPlanPage({
           marginTop: top - underHeader,
         };
   return (
-    <Screen branch={branch} decoration={branch ? "rama" : undefined} style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenTopBar backLabel={backLabel} onBack={onBack} />
       <FootScrollView
         testID="mi-plan-scroll"

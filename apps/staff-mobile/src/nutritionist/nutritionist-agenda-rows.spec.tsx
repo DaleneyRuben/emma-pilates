@@ -37,11 +37,11 @@ describe("Nutritionist agenda rows", () => {
     await waitFor(() => {
       expect(screen.getByText("Valeria Áñez")).toBeOnTheScreen();
     });
-    // Redesign E-N01: the column holds the hour alone in Crimson 22 (`hora-lista`, 344e)
+    // Redesign E-N01: the column holds the hour alone in Fira 600 20 (`hora-lista`, 344e)
     // and its length; the quiet line carries the day and the kind.
     expect(screen.getByText("09:00")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 22,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);
     // The board's 60: at 56 an iPhone cut the hour to «09:…».
@@ -62,14 +62,12 @@ describe("Nutritionist agenda rows", () => {
       screen.getByLabelText("Próxima cita, Hoy · 23:00, Carla Prueba, Seguimiento · 45 min"),
     ).toBeOnTheScreen();
     // Today's card says «Hoy»; the payment word and the cancel are gone (§5, 2.5).
-    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 22 });
+    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText("Hoy · Seguimiento")).toBeOnTheScreen();
     expect(screen.queryByText(/Pagada/)).toBeNull();
     expect(screen.queryByText("Cancelar evaluación")).toBeNull();
-    // 344u: one line between two appointments, and the week on a closed card.
-    const [first, second] = screen.getAllByTestId("later-appointment");
-    expect(first).toHaveStyle({ borderTopWidth: 1 });
-    expect(second).toHaveStyle({ borderTopWidth: 0, marginTop: -12 });
+    // Follow-up 370: one soft line between two appointments; the week on a closed card.
+    expect(screen.getAllByTestId("later-appointment")).toHaveLength(2);
     expect(screen.getByTestId("agenda-week-card")).toHaveStyle({
       borderRadius: 20,
       borderWidth: 1,

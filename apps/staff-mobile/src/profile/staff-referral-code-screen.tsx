@@ -78,7 +78,7 @@ export function StaffReferralCodeScreen() {
           onCopied={() => setNotice("Código copiado")}
           onShare={() => void Share.share({ message: shareMessage(code) })}
         />
-        <RowCard heading="Cómo funciona" headingLine={false} headingRoom={spacing.xxs}>
+        <RowCard heading="Cómo funciona" inset="fact" headingRoom={spacing.xxs}>
           {steps.map((step, index) => (
             <View key={step} style={styles.row}>
               <Text style={styles.number} variant="cifra">

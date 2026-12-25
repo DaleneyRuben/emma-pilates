@@ -81,23 +81,22 @@ describe("Inicio's big drawing", () => {
     jest.restoreAllMocks();
   });
 
-  it.each([
-    [phone, 40, 24],
-    [standing, 60, 36],
-    [lying, 60, 36],
-  ])("draws her stretch and one solid button at %j", async (window, hello, title) => {
-    const screen = await openHome(window);
+  it.each([[phone], [standing], [lying]])(
+    "draws the woman of the logo and one solid button at %j",
+    async (window) => {
+      const screen = await openHome(window);
 
-    const card = within(await screen.findByTestId("home-purchase-card"));
-    expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.stretch);
-    // Decorative: a screen reader goes from the greeting to the words.
-    expect(card.queryByTestId("home-figure")).toBeNull();
-    expect(screen.getByText("Hola, Gilian")).toHaveStyle({ fontSize: hello });
-    expect(card.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({ fontSize: title });
-    expect(card.getByText("Accesos rápidos")).toBeOnTheScreen();
-    await fireEvent.press(card.getByRole("button", { name: "Comprar un plan" }));
-    await waitFor(() => expect(screen.queryByTestId("home-purchase-card")).toBeNull());
-  });
+      const card = within(await screen.findByTestId("home-purchase-card"));
+      expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.home);
+      // Decorative: a screen reader goes from the greeting to the words.
+      expect(card.queryByTestId("home-figure")).toBeNull();
+      expect(screen.getByText("Hola, Gilian")).toHaveStyle({ fontSize: 34 });
+      expect(card.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({ fontSize: 20 });
+      expect(card.getByText("Accesos rápidos")).toBeOnTheScreen();
+      await fireEvent.press(card.getByRole("button", { name: "Comprar un plan" }));
+      await waitFor(() => expect(screen.queryByTestId("home-purchase-card")).toBeNull());
+    },
+  );
 
   it("stands the words beside the drawing on a lying tablet only", async () => {
     const column = async (window: readonly [number, number]) => {
@@ -136,8 +135,12 @@ describe("Inicio's big drawing", () => {
       });
       const card = within(await screen.findByTestId("home-guest-pass-card"));
       const arch = within(card.getByTestId("home-arch", hidden));
-      expect(arch.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.welcome);
-      expect(card.queryByTestId("home-circle", hidden)).toBeNull();
+      expect(arch.getByTestId("home-figure", hidden)).toHaveProp(
+        "source",
+        illustrations.guestClass,
+      );
+      // Follow-up 373: the drawing has its own leaves.
+      expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
       expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
       // C02f: the guest has no shortcuts.
       expect(screen.queryByText("Accesos rápidos")).toBeNull();

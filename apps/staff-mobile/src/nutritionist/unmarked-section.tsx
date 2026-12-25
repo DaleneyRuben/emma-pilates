@@ -22,7 +22,7 @@ export function UnmarkedSection({
   return (
     <View testID="unmarked-section">
       <View style={styles.title}>
-        <Text accessibilityRole="header" variant="titulo-lista">
+        <Text accessibilityRole="header" variant="titulo-seccion">
           Sin marcar
         </Text>
         <View accessibilityLabel={`${entries.length} sin marcar`} accessible style={styles.count}>
@@ -80,12 +80,7 @@ function UnmarkedRow({
           {meta}
         </Text>
       </View>
-      <Chevron
-        flush={!selected}
-        size={16}
-        strokeWidth={1.7}
-        tone={selected ? "onDark" : "primary"}
-      />
+      <Chevron flush={!selected} size={16} tone={selected ? "onDark" : "primary"} />
     </Pressable>
   );
 }

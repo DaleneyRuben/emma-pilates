@@ -62,18 +62,17 @@ describe("Trainer roster empty state (UX-009)", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Sin reservas")).toHaveStyle({
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 24,
+        fontFamily: "FiraSans_600SemiBold",
+        fontSize: 20,
         textAlign: "center",
       });
     });
     // Redesign E-I09a: the title alone, no loose sentence under it.
     expect(screen.queryByText("No hay reservas para esta clase.")).toBeNull();
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
-    // 1.7.0: the empty block is flat on Marfil with a line above and below.
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
+    // 1.7.0: the empty block is flat on Marfil, without lines.
     expect(screen.getByText("Sin reservas").parent?.parent).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
     });
     expect(screen.getByRole("button", { name: "Guardar asistencia" })).toHaveProp(

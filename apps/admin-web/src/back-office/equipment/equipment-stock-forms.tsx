@@ -50,7 +50,7 @@ function Stepper({
         <span
           aria-live="polite"
           className={cn(
-            "flex h-[52px] min-w-16 items-center justify-center rounded-control border bg-superficie px-3 tipo-titulo-bloque text-texto tabular",
+            "flex h-[52px] min-w-16 items-center justify-center rounded-control border bg-superficie px-3 tipo-titulo-seccion text-texto tabular",
             error === null ? "border-borde-fuerte" : "border-peligro",
           )}
         >

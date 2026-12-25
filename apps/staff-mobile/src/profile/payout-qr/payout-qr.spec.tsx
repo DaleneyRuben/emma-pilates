@@ -207,11 +207,8 @@ describe("Mi QR de cobro", () => {
     );
 
     expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
-    // E-M08 (344u): the problem and the QR stand between lines, one between the two.
-    expect(screen.getByTestId("payout-qr-card")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
     expect(screen.getByTestId("payout-qr-problem")).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
     });
     // E42: opened from Perfil, the back control says so.

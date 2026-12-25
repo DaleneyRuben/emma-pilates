@@ -49,11 +49,6 @@ describe("Pagar sueldo on a tablet", () => {
       await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }),
     );
     await screen.findByRole("header", { name: "Sofía Mercado" });
-    // E-D31T, E-D32T: one line between «Vas a pagar» and the rows, never two.
-    expect(screen.getByTestId("pay-salary-changes")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
 
     await changeAmount(screen, "400");
     await act(async () => {

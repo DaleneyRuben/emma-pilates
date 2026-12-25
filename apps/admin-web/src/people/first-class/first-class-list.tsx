@@ -25,7 +25,7 @@ function FirstClassMonth({ month }: { month: FirstClassMonthDto }) {
   ] as const;
   return (
     <section className="flex flex-col gap-3.5">
-      <h2 className="mt-1.5 tipo-titulo-bloque">
+      <h2 className="mt-1.5 tipo-titulo-seccion">
         {`Primeras clases de ${monthName(boliviaMonth())}`}
       </h2>
       <StatTiles className="grid-cols-3 gap-2">
@@ -54,7 +54,7 @@ function FirstClassGroup({
   if (people.length === 0) return null;
   return (
     <section className="flex flex-col gap-3.5">
-      <h2 className="mt-1.5 tipo-titulo-bloque">
+      <h2 className="mt-1.5 tipo-titulo-seccion">
         {`${title} · ${people.length}`}
       </h2>
       <ContactRows

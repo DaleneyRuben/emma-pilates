@@ -46,8 +46,11 @@ describe("the branch on a client link page", () => {
     const purpose = type === "activate-account" ? "activation" : "password_recovery";
     const screen = await openLink(createApi({ purpose, status }), type);
 
-    expect(await screen.findByText(title)).toBeOnTheScreen();
+    const words = await screen.findByText(title);
     expect(screen.getByTestId(rama)).toBeOnTheScreen();
+    // iPhone test of 1.7.0: neither the title nor the line crosses the branch.
+    expect(words.parent).toHaveStyle({ paddingRight: 84 });
+    expect(screen.getByTestId("authentication-panel")).toHaveStyle({ paddingRight: 84 });
   });
 
   it("draws it on C21a while the link is checked", async () => {

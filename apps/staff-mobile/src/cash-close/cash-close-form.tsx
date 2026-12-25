@@ -208,7 +208,7 @@ export function CashCloseForm({
       countedCentavos === null ||
       difference === null ||
       differenceCentavos === null ? null : (
-        <RowCard>
+        <RowCard inset="fact">
           <View
             accessibilityLabel={`Esperado según los pagos, ${formatMoney(expectedCentavos)}`}
             accessible

@@ -21,7 +21,6 @@ import {
   surfaces,
   TabletColumn,
   Text,
-  underCard,
 } from "@pilates/mobile-core";
 
 import { useTitleGap } from "../ui/title-gap";
@@ -253,10 +252,9 @@ export function FreezePlanScreen() {
           </View>
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
-              <Text variant="titulo-bloque">{summary.range}</Text>
+              <Text variant="titulo-seccion">{summary.range}</Text>
               <View style={styles.summaryRows}>
                 <SummaryRow label="Días en pausa" value={summary.days} />
-                <View style={styles.hairline} />
                 <SummaryRow label="Tu plan vencerá el" value={summary.newEnd} />
               </View>
               <Text style={styles.was} variant="secundario">
@@ -341,7 +339,6 @@ const styles = StyleSheet.create({
   },
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   end: { marginTop: spacing.xxs },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   infoText: { flex: 1 },
   // C12i10: the last line of the card, whose own padding ends it.
@@ -362,7 +359,6 @@ const styles = StyleSheet.create({
   // closed card, whose border is the line over them (344u).
   summary: {
     ...surfaces.card,
-    ...underCard,
     gap: spacing.sm,
     paddingVertical: spacing.mdLg,
   },

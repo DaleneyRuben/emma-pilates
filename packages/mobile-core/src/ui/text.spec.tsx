@@ -14,22 +14,22 @@ describe("Text", () => {
     expect(styleOf(screen.getByText("Tu clase está confirmada."))).toEqual({
       color: "#4A4A4A",
       fontFamily: "FiraSans_400Regular",
-      fontSize: 15,
-      lineHeight: 23,
+      fontSize: 16,
+      lineHeight: 22,
     });
   });
 
   it("draws white on 600 with the onDark tone", async () => {
     const screen = await render(
-      <Text tone="onDark" variant="titulo-bloque">
+      <Text tone="onDark" variant="titulo-seccion">
         Reformer
       </Text>,
     );
 
     expect(styleOf(screen.getByText("Reformer"))).toMatchObject({
       color: "#FFFDFA",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 24,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
   });
 
@@ -73,11 +73,11 @@ describe("Text", () => {
       jest.replaceProperty(Platform, "OS", "android");
       const screen = await render(
         <>
-          <Text variant="titulo-36">por cada amiga</Text>
-          <Text style={{ marginBottom: 12, paddingBottom: 2 }} variant="titulo-36">
+          <Text variant="titulo-pagina">por cada amiga</Text>
+          <Text style={{ marginBottom: 12, paddingBottom: 2 }} variant="titulo-pagina">
             Elige tu plan
           </Text>
-          <Text style={{ marginVertical: 10 }} variant="titulo-36">
+          <Text style={{ marginVertical: 10 }} variant="titulo-pagina">
             Pago
           </Text>
         </>,
@@ -85,19 +85,19 @@ describe("Text", () => {
 
       expect(screen.getByText("por cada amiga")).toHaveStyle({
         lineHeight: 37,
-        marginBottom: -3,
-        paddingBottom: 3,
+        marginBottom: -2,
+        paddingBottom: 2,
       });
-      expect(screen.getByText("Elige tu plan")).toHaveStyle({ marginBottom: 9, paddingBottom: 5 });
-      expect(screen.getByText("Pago")).toHaveStyle({ marginBottom: 7, paddingBottom: 3 });
+      expect(screen.getByText("Elige tu plan")).toHaveStyle({ marginBottom: 10, paddingBottom: 4 });
+      expect(screen.getByText("Pago")).toHaveStyle({ marginBottom: 8, paddingBottom: 2 });
     });
 
     it("leaves the other faces, and iOS, as they are", async () => {
-      const ios = await render(<Text variant="titulo-36">amiga</Text>);
+      const ios = await render(<Text variant="titulo-pagina">amiga</Text>);
       expect(styleOf(ios.getByText("amiga"))).not.toHaveProperty("paddingBottom");
 
       jest.replaceProperty(Platform, "OS", "android");
-      const android = await render(<Text variant="titulo-lista">Mi plan</Text>);
+      const android = await render(<Text variant="titulo-seccion">Mi plan</Text>);
       expect(styleOf(android.getByText("Mi plan"))).not.toHaveProperty("paddingBottom");
     });
   });
@@ -119,7 +119,7 @@ describe("Text", () => {
 
     expect(styleOf(screen.getByText("Hola"))).toMatchObject({
       color: "#4A4A4A",
-      fontSize: 15,
+      fontSize: 16,
       marginTop: 4,
     });
     expect(styleOf(screen.getByText("Hola"))).not.toHaveProperty("fontWeight");

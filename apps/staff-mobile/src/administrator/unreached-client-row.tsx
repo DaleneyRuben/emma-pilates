@@ -4,7 +4,7 @@ import { Linking, Pressable, StyleSheet } from "react-native";
 
 import { contactPhoneLabel, contactWhatsAppHref } from "../coordinator/contact-list-copy";
 import { useStaffFetcher } from "../staff-fetcher";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 
 /**
  * Boards E7: a Client whose phone gets no notice of the cancelled class, with
@@ -44,6 +44,8 @@ export function UnreachedClientRow({
     />
   );
 }
+
+UnreachedClientRow.rowLine = personRowLine;
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },

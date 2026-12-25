@@ -2,6 +2,7 @@ import { InsideTabBar, Screen } from "@pilates/mobile-core";
 import { fireEvent, render } from "@testing-library/react-native";
 import { createRef } from "react";
 import {
+  Dimensions,
   KeyboardAvoidingView,
   type ScrollView,
   StyleSheet,
@@ -170,5 +171,20 @@ describe("A clipped form", () => {
 
     expect(offsets.at(-1)).toBe(172);
     jest.restoreAllMocks();
+  });
+});
+
+// Follow-up 374: no grey line at the edge of a tablet's column.
+describe("The column's scroll bar", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    [390, true],
+    [1280, false],
+  ] as const)("at %i points wide shows: %s", async (width, shown) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 800, scale: 2, width });
+    const screen = await render(<FootColumnScrollView testID="scroll" />);
+
+    expect(screen.getByTestId("scroll").props["showsVerticalScrollIndicator"]).toBe(shown);
   });
 });

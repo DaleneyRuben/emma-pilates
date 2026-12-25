@@ -6,8 +6,9 @@ import {
   spacing,
   surfaces,
   Text,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { dayMonth, type MovedNextPlan } from "./freeze-window";
@@ -35,13 +36,11 @@ export function NextPlanLine({
   nextPlan: MovedNextPlan;
 }) {
   return (
-    <View style={styles.ruled}>
-      <InfoRow
-        icon="calendar"
-        note={`Antes, el ${dayMonth(nextPlan.startsOn)}`}
-        text={`Tu próximo plan ${asked ? "empezaría" : "empieza"} el ${dayMonth(nextPlan.startsOnAfter)}`}
-      />
-    </View>
+    <InfoRow
+      icon="calendar"
+      note={`Antes, el ${dayMonth(nextPlan.startsOn)}`}
+      text={`Tu próximo plan ${asked ? "empezaría" : "empieza"} el ${dayMonth(nextPlan.startsOnAfter)}`}
+    />
   );
 }
 
@@ -54,17 +53,11 @@ export function IconDisc({ icon }: { icon: GlyphName }) {
   );
 }
 
-/** Mi plan's list: what she can do or should know, as rows between lines. */
+/** Mi plan's list: what she can do or should know, as rows of one list. */
 export function ActionRows({ children }: { children: ReactNode }) {
-  const rows = Children.toArray(children);
   return (
     <View style={styles.group} testID="subscription-rows">
-      {rows.map((row, index) => (
-        <Fragment key={index}>
-          {index === 0 ? null : <View style={styles.hairline} />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines inset={40 + spacing.md}>{children}</RowLines>
     </View>
   );
 }
@@ -94,7 +87,7 @@ export function ActionRow({
         <Text variant="titulo-fila">{label}</Text>
         {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
-      <Chevron flush size={18} strokeWidth={1.7} tone="muted" />
+      <Chevron flush size={18} tone="muted" />
     </Pressable>
   );
 }
@@ -109,7 +102,6 @@ const styles = StyleSheet.create({
     width: 40,
   },
   group: { ...surfaces.card, marginTop: spacing.sm, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
@@ -119,5 +111,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
-  ruled: { borderTopColor: colors.hairline, borderTopWidth: 1 },
 });

@@ -1,48 +1,63 @@
 import { reviewLayout } from "./review-layout";
 
-const close = (value: number, expected: number, by = 1.5) =>
+const close = (value: number, expected: number, by = 3) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(by);
 
-// «Tu pago está en revisión» (follow-up 361): the approved sheets' measures:
-// the title's top, the circle's diameter, the mat's margin and the title's style.
+// «Tu pago está en revisión» (follow-ups 361 and 373): the approved sheets'
+// measures: the title's top, the drawing [left, width] and the title's style.
 describe("reviewLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 47, 34, 1, false, 88, 244, 16, "titulo-44"],
-    ["320 × 568", 320, 568, 20, 0, 1, false, 34, 168, 16, "titulo-34"],
-    ["large type", 390, 844, 47, 34, 1.4, false, 76, 226, 16, "titulo-44"],
-    ["an Android tablet", 800, 1280, 24, 0, 1, true, 120, 460, 80, "titulo-78"],
-    ["a lying iPad", 1194, 834, 24, 0, 1, true, 62, 336, 352, "titulo-62"],
+    ["390 × 844", 390, 844, 47, 34, 1, false, 88, [0, 390], "momento"],
+    ["360 × 800", 360, 800, 24, 0, 1, false, 65, [0, 360], "momento"],
+    ["an Android tablet", 800, 1280, 24, 0, 1, true, 120, [-8, 872], "momento-tableta"],
+    ["an iPad", 834, 1194, 24, 20, 1, true, 120, [-8, 910], "momento-tableta"],
+    ["a lying iPad", 1194, 834, 24, 0, 1, true, 62, [208, 806], "momento-tableta"],
   ] as const)(
     "draws %s as its sheet",
-    (_name, width, height, insetTop, insetBottom, fontScale, wide, top, circle, margin, title) => {
+    (_name, width, height, insetTop, insetBottom, fontScale, wide, top, figure, title) => {
       const layout = reviewLayout({ fontScale, height, insetBottom, insetTop, width }, wide);
-      const scale = layout.figure.width / 1800;
 
       expect(layout.titleTop).toBe(top);
       expect(layout.title).toBe(title);
-      close(layout.circle.size, circle);
-      close(layout.circle.left, (width - circle) / 2);
-      close(layout.figure.left + 16 * scale, margin);
-      // The mat's foot and the circle's are one line.
-      close(layout.figure.top + 893 * scale, layout.circle.size, 0.01);
+      close(layout.figure.left, figure[0]);
+      close(layout.figure.width, figure[1]);
+      expect(layout.whole).toBe(wide);
+      // The layer covers her foot.
+      expect(layout.figure.height).toBeGreaterThan(layout.figureRoom + 30 * (figure[1] / 910));
     },
   );
 
   it.each([
+    ["390 × 844 with large type", 390, 844, 1.4, false],
     ["375 × 667", 375, 667, 1, false],
+    ["320 × 568", 320, 568, 1, false],
     ["320 × 568 with large type", 320, 568, 1.3, false],
     ["1024 × 768", 1024, 768, 1, true],
     ["768 × 1024", 768, 1024, 1, true],
-  ] as const)("shrinks the figure whole at %s", (_name, width, height, fontScale, wide) => {
-    const { circle, figure } = reviewLayout(
+  ] as const)("never cuts her inside the screen at %s", (_name, width, height, fontScale, wide) => {
+    const { figure, whole } = reviewLayout(
       { fontScale, height, insetBottom: 0, insetTop: 20, width },
       wide,
     );
-    const scale = figure.width / 1800;
+    const scale = figure.height / 366;
 
-    expect(circle.size).toBeGreaterThanOrEqual(120);
-    // Both sides of the mat are as far from the screen's edges.
-    close(figure.left + 16 * scale, width - (figure.left + 1786 * scale), 0.01);
-    expect(figure.left + 16 * scale).toBeGreaterThanOrEqual(15.9);
+    expect(scale).toBeGreaterThanOrEqual(0.45);
+    if (whole) {
+      close(figure.width, 650 * scale, 0.01);
+    } else {
+      expect(figure.left).toBeLessThanOrEqual(0.01);
+      expect(figure.left + figure.width).toBeGreaterThanOrEqual(width - 0.5);
+    }
+  });
+
+  it("draws her at two thirds on a 320 pt phone", () => {
+    const { figure } = reviewLayout({
+      fontScale: 1,
+      height: 568,
+      insetBottom: 0,
+      insetTop: 20,
+      width: 320,
+    });
+    close(figure.height / 366, 0.68, 0.06);
   });
 });

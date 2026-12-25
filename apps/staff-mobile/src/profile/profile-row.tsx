@@ -56,7 +56,7 @@ export function ProfileRow({
           {value}
         </Text>
       )}
-      {error ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
+      {error ? null : <Chevron flush size={16} tone="muted" />}
     </>
   );
   return (
@@ -75,6 +75,8 @@ export function ProfileRow({
     </Pressable>
   );
 }
+
+ProfileRow.rowLine = 40 + spacing.smLg;
 
 const styles = StyleSheet.create({
   // FIX-089: an unread count is the one badge kept, Rosa profundo with Crema;

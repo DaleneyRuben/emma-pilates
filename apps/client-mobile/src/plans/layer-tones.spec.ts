@@ -1,24 +1,20 @@
-import { layerColors, layerTones } from "./layer-tones";
+import { layerColors, layerTones, threeTones } from "./layer-tones";
 
-// Follow-up 357: light tones by place; a badge makes the layer deep unless the
-// one over it already is.
+// Follow-ups 373 and 374: white and cream in turn; a badge makes the layer
+// rose, or white right under a rose one.
 describe("layerTones", () => {
-  it("repeats the three light tones", () => {
-    expect(layerTones([false, false, false, false])).toEqual([
-      "light1",
-      "light2",
-      "light3",
-      "light1",
-    ]);
+  it("alternates white and cream", () => {
+    expect(layerTones([false, false, false, false])).toEqual(["light", "cream", "light", "cream"]);
   });
 
-  it("makes a badged Plan deep and still counts its place", () => {
-    expect(layerTones([false, true, false])).toEqual(["light1", "deep", "light3"]);
+  it("makes a badged Plan rose and starts again in white under it", () => {
+    expect(layerTones([false, true, false, false])).toEqual(["light", "rose", "light", "cream"]);
+    expect(layerTones([false, false, true, false])).toEqual(["light", "cream", "rose", "light"]);
   });
 
-  it("never puts two deep layers together", () => {
-    expect(layerTones([false, true, true])).toEqual(["light1", "deep", "light3"]);
-    expect(layerTones([true, true, true])).toEqual(["deep", "light2", "deep"]);
+  it("makes the second of two badged Plans white, and cream follows it", () => {
+    expect(layerTones([false, true, true, false])).toEqual(["light", "rose", "light", "cream"]);
+    expect(layerTones([true, true, true])).toEqual(["rose", "light", "rose"]);
   });
 
   it("never gives two layers that touch the same colour", () => {
@@ -28,13 +24,16 @@ describe("layerTones", () => {
     }
   });
 
+  it("draws «Muy pronto abrimos» and the loading screen with the middle layer rose", () => {
+    expect(threeTones).toEqual(["light", "rose", "light"]);
+  });
+
   it("uses the approved colours", () => {
     expect(layerColors).toEqual({
-      deep: "#93615D",
+      cream: "#F8F0EB",
       ground: "#FAF7F2",
-      light1: "#EFE1DD",
-      light2: "#DABDB8",
-      light3: "#E4D9CE",
+      light: "#FFFDFA",
+      rose: ["#DABDB8", "#EAD5D0"],
     });
   });
 });

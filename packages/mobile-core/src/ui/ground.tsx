@@ -11,6 +11,13 @@ export type GroundDecoration = "none" | "plank" | "rama";
 export type GroundBranch = { right: number; top: number; width: number };
 
 /**
+ * A phone's title and text beside the branch end before it (iPhone test of
+ * 1.7.0): it covers the 92 points at the right edge, 16 of them the page's
+ * margin, and 8 stay free.
+ */
+export const clearOfBranch = { paddingRight: 84 } as const;
+
+/**
  * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
  * Arena blob bottom left, larger than before. Older note: rosa 50 with a soft Rubor blob in
  * the top-right and the bottom-left corners, kept away from small text

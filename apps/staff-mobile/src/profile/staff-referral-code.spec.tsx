@@ -65,7 +65,7 @@ describe("Tu código de referido (S30)", () => {
     expect(
       screen.getByText("Ella instala la app y crea su cuenta con tu código"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Cómo funciona")).toHaveStyle({ textTransform: "uppercase" });
+    expect(screen.getByText("Cómo funciona")).toHaveStyle({ fontSize: 20 });
     // E-F13: the «Cómo funciona» steps say it all; no note under them.
     expect(screen.queryByText(/Puedes cambiar tu código una vez cada 30 días/)).toBeNull();
     const card = within(screen.getByTestId("referral-code-card"));

@@ -253,7 +253,7 @@ export function BookingsScreen({
     <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
-        illustration={illustrations.side}
+        illustration={illustrations.emptyGeneral}
         primaryAction={
           closed
             ? undefined

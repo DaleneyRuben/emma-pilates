@@ -53,7 +53,7 @@ describe("ScreenHeader", () => {
   it("puts an action at the end of the arrow's row and a quiet line under the title", async () => {
     const screen = await render(
       <ScreenHeader
-        action={<Text variant="destacado">Marcar leídas</Text>}
+        action={<Text variant="valor">Marcar leídas</Text>}
         onBack={jest.fn()}
         subtitle="3 sin leer"
         title="Notificaciones"
@@ -151,7 +151,7 @@ describe("ScreenHeader", () => {
       <ScreenHeader
         eyebrow="Instructora · Jueves 19"
         title="Hola, Daniela"
-        titleAccessory={<Text variant="destacado">Campana</Text>}
+        titleAccessory={<Text variant="valor">Campana</Text>}
       />,
     );
 
@@ -201,7 +201,7 @@ describe("ScreenHeader's action beside the title", () => {
 
   const header = (
     <ScreenHeader
-      action={<Text variant="destacado">Marcar leídas</Text>}
+      action={<Text variant="valor">Marcar leídas</Text>}
       actionBesideTitle
       backLabel="Inicio"
       onBack={jest.fn()}
@@ -249,10 +249,12 @@ describe("ScreenTopBar", () => {
 // Follow-up 360: Inicio's greeting over its big drawing.
 describe("ScreenHeader titleVariant", () => {
   it("draws the title in it, and lets it grow only to 1.1", async () => {
-    const screen = await render(<ScreenHeader title="Hola, Gilian" titleVariant="titulo-60" />);
+    const screen = await render(
+      <ScreenHeader title="Hola, Gilian" titleVariant="momento-tableta" />,
+    );
 
     const title = screen.getByRole("header", { name: "Hola, Gilian" });
-    expect(title).toHaveStyle(textVariants["titulo-60"]);
+    expect(title).toHaveStyle(textVariants["momento-tableta"]);
     expect(title).toHaveProp("maxFontSizeMultiplier", 1.1);
   });
 });

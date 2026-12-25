@@ -56,17 +56,13 @@ describe("ReviewSections", () => {
       expect(hairlines).toHaveLength(rules);
       for (const hairline of hairlines) {
         expect(StyleSheet.flatten(hairline.props.style)).toMatchObject({
-          backgroundColor: "#DABDB8",
+          backgroundColor: "#EADAD6",
           height: 1,
         });
         expect(StyleSheet.flatten(hairline.props.style)).not.toHaveProperty("marginHorizontal");
       }
     }
     // 344u: «Ya revisados» shares the last line of «Por revisar».
-    expect(screen.getByTestId("review-decided")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
     const row = screen.getByRole("button", { name: /Mariana Peña/ });
     expect(StyleSheet.flatten(row.props.style).borderTopWidth).toBeUndefined();
   });

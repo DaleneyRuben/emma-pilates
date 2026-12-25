@@ -38,7 +38,7 @@ export function SheetClose({
 }
 
 /**
- * The title of the sheet's title row, the serif `titulo-bloque` with 40 pt
+ * The title of the sheet's title row, the `titulo-seccion` with 40 pt
  * of room on its right so it never runs under the X. `centred` keeps the
  * same room on both sides (the lead-disc sheets).
  */

@@ -55,7 +55,7 @@ export function BranchCard({
           <Glyph color={colors.text} name="pin" size={20} strokeWidth={1.7} />
         </View>
         <View style={styles.names}>
-          <Text variant="titulo-lista">{branch.name}</Text>
+          <Text variant="titulo-seccion">{branch.name}</Text>
           <Text variant="compacto">{branch.address}</Text>
         </View>
       </View>

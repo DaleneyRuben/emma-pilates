@@ -1,16 +1,9 @@
-import {
-  BandScrollView,
-  illustrations,
-  Screen,
-  Text,
-  PinkCircle,
-  PlacedHeader,
-} from "@pilates/mobile-core";
+import { BandScrollView, illustrations, Screen, Text, PlacedHeader } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { comingSoonCircle, planLayout, type PlanLayout } from "./plan-layout";
+import { planLayout, type PlanLayout } from "./plan-layout";
 
 export function usePlanLayout(): PlanLayout {
   const { fontScale, height, width } = useWindowDimensions();
@@ -23,8 +16,8 @@ const titles = {
   plans: ["Elige", "tu plan"],
 } as const;
 
-/** The circle and the friend in cobra, behind the title and the back control. */
-function PlanDrawing({ comingSoon, layout }: { comingSoon: boolean; layout: PlanLayout }) {
+/** The woman of the logo, behind the title and the back control. */
+function PlanDrawing({ layout }: { layout: PlanLayout }) {
   return (
     <View
       accessibilityElementsHidden
@@ -32,14 +25,10 @@ function PlanDrawing({ comingSoon, layout }: { comingSoon: boolean; layout: Plan
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
     >
-      <PinkCircle
-        {...(comingSoon ? comingSoonCircle(layout) : layout.circle)}
-        testID="plans-circle"
-      />
       <Image
-        source={illustrations.friend}
-        style={[styles.placed, layout.friend]}
-        testID="plans-friend"
+        source={illustrations.choosePlan}
+        style={[styles.placed, layout.figure]}
+        testID="plans-figure"
       />
     </View>
   );
@@ -57,7 +46,7 @@ export type PlanFrameProps = {
 
 /**
  * The «Elige tu plan» page (follow-up 357), loading, failed or loaded: the
- * friend and the title over the app's own ground, and `children` under them,
+ * woman of the logo and the title over the app's own ground, and `children` under them,
  * all of it scrolling but the ground. On a tablet held sideways the drawing and the title
  * stay on the left and `children` scroll on a panel of their own.
  */
@@ -75,7 +64,7 @@ export function PlanFrame({
   const lines = titles[title];
   const top = (
     <>
-      <PlanDrawing comingSoon={title === "comingSoon"} layout={layout} />
+      <PlanDrawing layout={layout} />
       <Text
         accessibilityLabel={lines.join(" ")}
         accessibilityRole="header"
@@ -105,7 +94,7 @@ export function PlanFrame({
     </View>
   );
   return (
-    <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
+    <Screen decoration="none" edges={[]} style={styles.screen}>
       {beside ? top : null}
       {/* One scroll either way: turning the tablet keeps the duration she chose (5-22). */}
       <View

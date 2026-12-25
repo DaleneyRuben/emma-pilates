@@ -81,7 +81,7 @@ describe("Client Home shortcut tiles", () => {
 
     expect(screen.getByText("Accesos rápidos")).toHaveStyle({
       color: "#4A4A4A",
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,
     });
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {

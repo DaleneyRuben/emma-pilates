@@ -2,6 +2,7 @@ import {
   colors,
   EditReferralCode,
   Glyph,
+  longestTitleCode,
   PrimaryButton,
   ReferralCodeWaitLine,
   spacing,
@@ -12,14 +13,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import type { InviteLayout } from "./invite-layout";
 
-/** From nine letters, or in large type, the code takes a row of its own. */
-const longestInlineCode = 8;
-
-function codeVariant(code: string, narrow: boolean) {
-  if (code.length > 14) return "codigo-21" as const;
-  if (code.length > longestInlineCode) return "codigo-26" as const;
-  return narrow ? ("codigo-24" as const) : ("codigo-tarjeta" as const);
-}
+/** Longer than this, or in large type, the code takes a row of its own. */
+const longestInlineCode = { narrow: 6, regular: 7 };
 
 type InviteCodeCardProps = {
   /** False until she has a paid Plan (C16h): the card asks for one instead. */
@@ -45,7 +40,8 @@ export function InviteCodeCard({
   onShare,
 }: InviteCodeCardProps) {
   const { narrow } = layout;
-  const stacked = layout.largeType || code.length > longestInlineCode;
+  const stacked =
+    layout.largeType || code.length > longestInlineCode[narrow ? "narrow" : "regular"];
   const copy = async () => {
     await Clipboard.setStringAsync(code);
     onCopied();
@@ -89,7 +85,7 @@ export function InviteCodeCard({
           selectable
           style={stacked ? styles.codeStacked : styles.code}
           tone="onRose"
-          variant={codeVariant(code, narrow)}
+          variant={code.length > longestTitleCode ? "codigo-largo" : "codigo"}
         >
           {code}
         </Text>

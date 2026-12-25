@@ -58,7 +58,7 @@ describe("Mi plan on a tablet", () => {
 
     const main = within(screen.getByTestId("mi-plan-main"));
     expect(main.getByRole("header", { name: "Trimestral 36 clases" })).toHaveStyle({
-      fontSize: 46,
+      fontSize: 34,
     });
     expect(main.getByText("30")).toHaveStyle({ fontSize: 104 });
     expect(main.getByRole("button", { name: "Reservar una clase" })).toBeOnTheScreen();

@@ -52,7 +52,7 @@ const payrollColumns = (open: (row: AdminSalaryPaymentDto) => void) => [
     header: "Monto",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-bloque whitespace-nowrap tabular">
+      <span className="tipo-valor whitespace-nowrap tabular">
         {formatBolivianos(getValue())}
       </span>
     ),

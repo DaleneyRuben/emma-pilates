@@ -12,7 +12,7 @@ import {
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 import { callHref, contactRowLine } from "./contact-list-copy";
 
 /** E-K01 (design principles §4): her face, her name, one reason line, a chevron. */
@@ -44,6 +44,8 @@ export function ContactRow({
     />
   );
 }
+
+ContactRow.rowLine = personRowLine;
 
 /**
  * E-K02, E-C14: solid «WhatsApp» and the round phone button beside it.
@@ -103,7 +105,7 @@ export function ContactSheetHeader({
       style={styles.header}
     >
       <View style={styles.headerText}>
-        <Text variant="titulo-bloque">{name}</Text>
+        <Text variant="titulo-seccion">{name}</Text>
         <Text variant="cuerpo">{detail}</Text>
       </View>
       <Chevron flush tone="quiet" />

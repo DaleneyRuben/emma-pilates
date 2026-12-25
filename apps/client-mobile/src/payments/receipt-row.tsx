@@ -67,7 +67,7 @@ export function ReceiptRow({
         <Text style={styles.body} variant="titulo-fila">
           Elegir comprobante
         </Text>
-        <Chevron flush size={16} strokeWidth={1.7} tone="muted" />
+        <Chevron flush size={16} tone="muted" />
       </Pressable>
     );
   }
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   readyActions: { alignItems: "center", flexDirection: "row" },
   readyRow: { gap: spacing.sm },
-  // C10b (344u): a bare × ending with the lines. Its 44 pt target stays inside
+  // C10b (344u): a bare × ending with the row. Its 44 pt target stays inside
   // the row, as the scroll view cuts any touch past the column.
   remove: { alignItems: "flex-end", height: 44, justifyContent: "center", width: 44 },
   removeGlyph: { marginRight: -spacing.xs },

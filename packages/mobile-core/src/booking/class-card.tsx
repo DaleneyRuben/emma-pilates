@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "../ui/chevron";
@@ -6,6 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
+import { RowLines } from "../ui/row-lines";
 import { colors, figureOnRose, radii, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
@@ -116,7 +117,7 @@ export function NextClassHero({
                 {places}
               </Text>
               {placesChevron ? (
-                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
+                <Chevron size={18} testID="hero-places-chevron" tone="onRose" />
               ) : null}
             </View>
           ) : (
@@ -129,7 +130,7 @@ export function NextClassHero({
       <Text
         style={figure !== undefined && styles.heroText}
         tone="onRose"
-        variant={figure === undefined ? "titulo-bloque" : "hora-tarjeta"}
+        variant={figure === undefined ? "titulo-seccion" : "hora-tarjeta"}
       >
         {title}
       </Text>
@@ -154,7 +155,7 @@ export function NextClassHero({
             {places}
           </Text>
           {onPress === undefined ? null : (
-            <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
+            <Chevron size={18} testID="hero-places-chevron" tone="onRose" />
           )}
         </View>
       )}
@@ -203,7 +204,10 @@ export function NextClassHero({
   );
 }
 
-/** Rows of classes on one white card with 100 dividers. */
+/** The drawing and the gap: a class row's words start here. */
+export const classRowInset = 48 + spacing.smLg;
+
+/** Rows of classes, a soft line between them (follow-up 370). */
 export function ClassList({
   children,
   testID = "class-list",
@@ -211,22 +215,18 @@ export function ClassList({
   children: ReactNode;
   testID?: string;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={styles.list} testID={testID}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.divider} testID="class-list-divider" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines inset={classRowInset} testID="class-list-divider">
+        {children}
+      </RowLines>
     </View>
   );
 }
 
 /**
  * Any other class (kit `row` with its type; audit E30, E11): the class's
- * thumbnail, the hour in `titulo-lista`, the class and one quiet line, the
+ * thumbnail, the hour in `hora-lista`, the class and one quiet line, the
  * places «N de M» at the end. `standalone` gives a lone row its own card;
  * `tile` makes it a closed card in a tablet grid (344q);
  * otherwise put rows in a `ClassList`.
@@ -306,9 +306,7 @@ export function ClassRow({
           </View>
         ))}
       {/* The chosen row needs no way in: its panel already shows it (H01T). */}
-      {onPress === undefined || selected ? null : (
-        <Chevron flush={!tile} size={16} strokeWidth={1.5} tone="muted" />
-      )}
+      {onPress === undefined || selected ? null : <Chevron flush={!tile} size={16} tone="muted" />}
     </>
   );
   const label =
@@ -376,7 +374,6 @@ export function CancelledFold({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  divider: { backgroundColor: colors.hairline, height: 1 },
   fold: { gap: spacing.sm },
   foldLine: {
     alignItems: "center",

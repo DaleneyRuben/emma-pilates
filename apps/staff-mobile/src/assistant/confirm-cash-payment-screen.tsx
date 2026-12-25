@@ -50,7 +50,7 @@ import { PaymentActions } from "./payment-actions";
 import { PaymentChargeBlock } from "./payment-charge-block";
 import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
-import { PaymentStartDays, usePaymentStartDays } from "./payment-start-days";
+import { PaymentStartDays, usePaymentStartDay } from "./payment-start-days";
 import { refreshClientAfterSale } from "./refresh-client-after-sale";
 import { useQrHold } from "./use-qr-hold";
 
@@ -144,7 +144,7 @@ export function ConfirmCashPaymentScreen({
       lastInvoice.data?.status === 200 ? (lastInvoice.data.data.invoiceData ?? null) : null,
     );
   const invoiceData = invoiceDataPayload(invoice);
-  const { firstDay, hasDays } = usePaymentStartDays(renewalStartsOn, today);
+  const firstDay = usePaymentStartDay(renewalStartsOn, today);
   const start = nextStart ?? chosenStart ?? firstDay;
   // Owner, 2026-12-23: the amount is the one of the chosen day.
   const quote = priceForStart(plan, start);
@@ -379,7 +379,7 @@ export function ConfirmCashPaymentScreen({
                 today={today}
               />
               {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
-              <InvoiceSwitch onChange={setInvoiceEdit} underDays={hasDays} value={invoice} />
+              <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} />
               <BranchCard
                 label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
                 onSelect={branches.select}

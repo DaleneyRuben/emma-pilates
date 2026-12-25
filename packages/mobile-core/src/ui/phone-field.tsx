@@ -61,7 +61,7 @@ export function PhoneField({
           style={styles.prefix}
           testID={testID === undefined ? undefined : `${testID}-country`}
         >
-          <Text variant="destacado">{country.flag}</Text>
+          <Text variant="cifra">{country.flag}</Text>
           <Text variant="cuerpo">+{country.dial}</Text>
           <Chevron direction="down" size={16} strokeWidth={1.8} testID="phone-country-chevron" />
         </Pressable>

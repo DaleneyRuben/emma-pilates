@@ -1,7 +1,7 @@
 // Phase 2, layer 1: checks every converted board against the 1.7.0 table of 344j (as approved on 2026-12-18) in a real browser.
 // Usage: node revisar-1-7-0.cjs <design dir> [report.json]   (the folder that holds client/ and staff/)
 // For every element with text of its own, and every icon, it reads the computed style and the colour behind it, and reports:
-//   familia      a font other than Fira Sans, Crimson Pro or Oranienbaum
+//   familia      a font other than Fira Sans or Oranienbaum (follow-up 371)
 //   color        a text or icon colour outside the 1.7.0 inks
 //   rosa-texto   Rosa profundo #93615D on text that is not a link, a tab, a selection or a button
 //   cacao        text on Rosa empolvado #DABDB8 that is not rosa cacao #6A4643, or cacao anywhere else
@@ -58,7 +58,7 @@ const inPage = (adminHome) => {
   const hidden = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width === 0 || r.height === 0 || s.visibility === 'hidden' || s.display === 'none'; };
   const name = (el) => (el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40) || `<${el.tagName.toLowerCase()}>`;
   const INKS = ['#4A4A4A', '#93615D', '#6A4643', '#FFFFFF', '#FFFDFA', '#A04640'];
-  const SURF = ['#FAF7F2', '#FFFDFA', '#EFE1DD', '#DABDB8', '#D8C9BB', '#C8A09D', '#4A4A4A', '#93615D', '#6A4643', '#A04640', '#1E1716', '#FFFFFF', '#000000'];
+  const SURF = ['#FAF7F2', '#FFFDFA', '#EFE1DD', '#EADAD6', '#DABDB8', '#D8C9BB', '#C8A09D', '#4A4A4A', '#93615D', '#6A4643', '#A04640', '#1E1716', '#FFFFFF', '#000000'];
   // 8D: the waiting box's own shadow, on its own boards only.
   const waitingBox = (el, s) => adminHome && el.tagName === 'A' && s.borderTopLeftRadius === '18px' && s.boxShadow === 'rgba(147, 97, 93, 0.9) 0px 10px 18px -14px';
   const out = [];
@@ -103,7 +103,7 @@ const inPage = (adminHome) => {
     if (!own && !icon) continue;
     const ink = icon ? hex(el.getAttribute('stroke') && el.getAttribute('stroke') !== 'currentColor' && el.getAttribute('stroke') !== 'none' ? el.getAttribute('stroke') : s.color) : hex(s.color);
     if (icon && el.getAttribute('stroke') === 'none' && el.getAttribute('fill') === 'none') continue;
-    if (own) { const fam = s.fontFamily.split(',')[0].replace(/["']/g, '').trim(); if (!['Fira Sans', 'Crimson Pro', 'Oranienbaum'].includes(fam)) add('familia', el, fam); }
+    if (own) { const fam = s.fontFamily.split(',')[0].replace(/["']/g, '').trim(); if (!['Fira Sans', 'Oranienbaum'].includes(fam)) add('familia', el, fam); }
     const bg = bgOf(el);
     const dim = faded(el);
     const onDark = bg.solidHex === '#1E1716' || el.closest('[data-c="visor"]');

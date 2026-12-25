@@ -93,7 +93,7 @@ function ClientResults({
     );
   }
   return (
-    <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+    <ul className="flex flex-col lineas-suaves [--linea-desde:50px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
       {results.data.items.map((client) => (
         <li key={client.id} className="flex min-h-12 items-center gap-2.5 py-2">
           <ClientLine

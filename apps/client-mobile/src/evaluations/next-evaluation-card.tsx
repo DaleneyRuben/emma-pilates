@@ -173,7 +173,7 @@ export function NextEvaluationCard({
           <Text tone={tone} variant={secondary ? "cifra-grande" : "hora-grande"}>
             {clockTime(evaluation.startsAt)}
           </Text>
-          <Text tone={tone} variant="titulo-lista">
+          <Text tone={tone} variant="titulo-seccion">
             {appointmentDay(evaluation.startsAt)}
           </Text>
         </View>
@@ -208,7 +208,7 @@ export function NextEvaluationCard({
             <Text tone="onRose" variant="boton-chico">
               Cancelar
             </Text>
-            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+            <Chevron size={16} tone="onRose" />
           </Pressable>
         ) : null}
       </View>

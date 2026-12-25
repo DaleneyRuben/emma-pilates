@@ -81,7 +81,7 @@ describe("Client Inicio, option A", () => {
     // Redesign C02 (rule 20): the ring says what is left of how many.
     expect(row).toHaveStyle({ backgroundColor: "#FFFDFA" });
     const inRow = within(row);
-    expect(inRow.getByText("25")).toHaveStyle({ color: "#4A4A4A", fontSize: 26 });
+    expect(inRow.getByText("25")).toHaveStyle({ color: "#4A4A4A", fontSize: 20 });
     expect(inRow.getByText(/^de \d+$/)).toHaveStyle({ fontSize: 12 });
     expect(inRow.getByText("Trimestral")).toBeOnTheScreen();
     // Follow-up 332 (C02o2): no weekly cap and no end date on Inicio.

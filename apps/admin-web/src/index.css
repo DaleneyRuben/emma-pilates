@@ -34,6 +34,7 @@
   --color-calido: #fffdfa;
   --color-blanco: #ffffff;
   --color-suave: #efe1dd;
+  --color-nata: #f8f0eb;
   --color-empolvado: #dabdb8;
   --color-rosa-linea: #c8a09d;
   --color-profundo: #93615d;
@@ -48,6 +49,8 @@
   --color-superficie-hundida: var(--color-marfil);
   --color-texto: var(--color-plomo);
   --color-borde: var(--color-empolvado);
+  /* Between two rows of one list, and nowhere else (follow-up 370). */
+  --color-linea: #eadad6;
   --color-borde-fuerte: var(--color-rosa-linea);
   --color-primario: var(--color-profundo);
   --color-sobre-primario: var(--color-calido);
@@ -81,7 +84,7 @@
   --breakpoint-md: 1024px;
 
   /*
-   * The closed type scale: three families and no weight, leading or tracking
+   * The closed type scale: two families and no weight, leading or tracking
    * tokens. Every text takes all of them from one `tipo-*` class below
    * (src/components/ui/typography.ts describes the scale; src/theme.spec.ts
    * keeps this list exact). In rem, so they follow the browser's own text
@@ -89,7 +92,6 @@
    */
   --font-*: initial;
   --font-titular: "Oranienbaum", ui-serif, Georgia, serif;
-  --font-serif: "Crimson Pro", ui-serif, Georgia, serif;
   --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
   --font-weight-*: initial;
   --leading-*: initial;
@@ -99,32 +101,18 @@
   --text-titulo-pagina: 2.125rem;
   --text-titulo-pagina--line-height: 1.1;
   --text-cifra-grande: 2.375rem;
-  --text-cifra-grande--line-height: 1;
-  --text-monto: 3.125rem;
-  --text-monto--line-height: 1;
-  --text-dia: 2.625rem;
-  --text-dia--line-height: 1.08;
-  --text-conteo: 4.5rem;
-  --text-conteo--line-height: 0.9;
-  --text-dinero: 3.875rem;
-  --text-dinero--line-height: 1;
-  --text-proporcion: 3.25rem;
-  --text-proporcion--line-height: 1;
-  --text-frase: 1.125rem;
-  --text-frase--line-height: 1.35;
-  --text-cifra: 1.625rem;
-  --text-cifra--line-height: 1;
-  --text-titulo-seccion: 1.5rem;
-  --text-titulo-seccion--line-height: 1.2;
-  --text-hora: 1.375rem;
-  --text-hora--line-height: 1.15;
-  --text-titulo-bloque: 1.25rem;
-  --text-titulo-bloque--line-height: 1.2;
-  --text-titulo-fila: 1rem;
-  --text-titulo-fila--line-height: 1.25;
+  --text-cifra-grande--line-height: 1.1;
+  --text-titulo-seccion: 1.25rem;
+  --text-titulo-seccion--line-height: 1.25;
+  --text-marca: 1.0625rem;
+  --text-marca--line-height: 1.2;
+  --text-titulo-fila: 0.9375rem;
+  --text-titulo-fila--line-height: 1.35;
+  --text-valor: 0.9375rem;
+  --text-valor--line-height: 1.3;
   --text-boton: 1rem;
   --text-boton--line-height: 1.2;
-  --text-boton-borde: 0.9375rem;
+  --text-boton-borde: 1rem;
   --text-boton-borde--line-height: 1.2;
   --text-boton-chico: 0.875rem;
   --text-boton-chico--line-height: 1.2;
@@ -138,7 +126,7 @@
   --text-secundario--line-height: 1.35;
   --text-etiqueta: 0.875rem;
   --text-etiqueta--line-height: 1.2;
-  --text-etiqueta-cifra: 0.6875rem;
+  --text-etiqueta-cifra: 0.75rem;
   --text-etiqueta-cifra--line-height: 1.2;
   --text-columna: 0.75rem;
   --text-columna--line-height: 1.2;
@@ -234,6 +222,20 @@
   }
 }
 
+/*
+ * The rows of one list (follow-up 370): a soft line over every row but the
+ * first, from where the words start (`--linea-desde`, set on the list or on
+ * a row). Labels with their values and long accounts of money take none.
+ */
+@utility lineas-suaves {
+  & > * + * {
+    background-image: linear-gradient(var(--color-linea), var(--color-linea));
+    background-position: right top;
+    background-repeat: no-repeat;
+    background-size: calc(100% - var(--linea-desde, 0px)) 1px;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -280,7 +282,7 @@
   text-transform: none;
 }
 
-/* A figure that leads a card. */
+/* The main amount or figure, one per block. */
 @utility tipo-cifra-grande {
   font-family: var(--font-titular);
   font-size: var(--text-cifra-grande);
@@ -291,99 +293,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The amount to compare with a receipt (1A); a little less on the phone. */
-@utility tipo-monto {
-  font-family: var(--font-titular);
-  font-size: 2.625rem;
-  font-weight: 400;
-  line-height: var(--text-monto--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-  @media (width >= 700px) {
-    font-size: var(--text-monto);
-  }
-}
-
-/* The day of the class a dialog ends (16B). */
-@utility tipo-dia {
-  font-family: var(--font-titular);
-  font-size: var(--text-dia);
-  font-weight: 400;
-  line-height: var(--text-dia--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* How many Clients had a plan (9F). */
-@utility tipo-conteo {
-  font-family: var(--font-titular);
-  font-size: 3.625rem;
-  font-weight: 400;
-  line-height: var(--text-conteo--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-  @media (width >= 700px) {
-    font-size: var(--text-conteo);
-  }
-}
-
-/* What came in this month (9F). */
-@utility tipo-dinero {
-  font-family: var(--font-titular);
-  font-size: 3.125rem;
-  font-weight: 400;
-  line-height: var(--text-dinero--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-  @media (width >= 700px) {
-    font-size: var(--text-dinero);
-  }
-}
-
-/* «41 de 58», where dots would be too many (9F). */
-@utility tipo-proporcion {
-  font-family: var(--font-titular);
-  font-size: 2.125rem;
-  font-weight: 400;
-  line-height: var(--text-proporcion--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-  @media (width >= 700px) {
-    font-size: var(--text-proporcion);
-  }
-}
-
-/* A sentence that says a figure in words (9F). */
-@utility tipo-frase {
-  font-family: var(--font-sans);
-  font-size: var(--text-frase);
-  font-weight: 500;
-  line-height: var(--text-frase--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* The four lines of a class in a narrow day of the week (4A). */
-@utility lineas-juntas {
-  & > :is(span, i) {
-    line-height: 1.15;
-  }
-}
-
-/* A figure in a small card, and a section title. */
-@utility tipo-cifra {
-  font-family: var(--font-serif);
-  font-size: var(--text-cifra);
-  font-weight: 600;
-  line-height: var(--text-cifra--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* The title of a panel, a dialog, a block. */
+/* The title of a section, a panel, a dialog; a total; the hour in a list. */
 @utility tipo-titulo-seccion {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-titulo-seccion);
   font-weight: 600;
   line-height: var(--text-titulo-seccion--line-height);
@@ -391,22 +303,12 @@
   text-transform: none;
 }
 
-/* The hour in a list. */
-@utility tipo-hora {
-  font-family: var(--font-serif);
-  font-size: var(--text-hora);
+/* The studio's name over the side menu. */
+@utility tipo-marca {
+  font-family: var(--font-sans);
+  font-size: var(--text-marca);
   font-weight: 600;
-  line-height: var(--text-hora--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* A list's title, a month, an amount in a row. */
-@utility tipo-titulo-bloque {
-  font-family: var(--font-serif);
-  font-size: var(--text-titulo-bloque);
-  font-weight: 600;
-  line-height: var(--text-titulo-bloque--line-height);
+  line-height: var(--text-marca--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
@@ -421,17 +323,24 @@
   text-transform: none;
 }
 
-/* The main button. */
+/* An amount in a list. */
+@utility tipo-valor {
+  font-family: var(--font-sans);
+  font-size: var(--text-valor);
+  font-weight: 600;
+  line-height: var(--text-valor--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The main button and the number of a day. */
 @utility tipo-boton {
   font-family: var(--font-sans);
   font-size: var(--text-boton);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--text-boton--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @variant max-md {
-    font-size: 1.1875rem;
-  }
 }
 
 /* An outlined button. */
@@ -442,12 +351,9 @@
   line-height: var(--text-boton-borde--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @variant max-md {
-    font-size: 1rem;
-  }
 }
 
-/* A small pill button, a tab. */
+/* A small pill button, a tab, a filter. */
 @utility tipo-boton-chico {
   font-family: var(--font-sans);
   font-size: var(--text-boton-chico);
@@ -457,7 +363,7 @@
   text-transform: none;
 }
 
-/* Body text and what a field holds. */
+/* Body text and a table's cells. */
 @utility tipo-cuerpo {
   font-family: var(--font-sans);
   font-size: var(--text-cuerpo);
@@ -467,7 +373,20 @@
   text-transform: none;
 }
 
-/* Cells and short lines. */
+/* What a field holds: under 16, Safari on an iPhone zooms into it. */
+@utility tipo-campo {
+  font-family: var(--font-sans);
+  font-size: var(--text-cuerpo);
+  font-weight: 400;
+  line-height: var(--text-cuerpo--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @variant max-md {
+    font-size: 1rem;
+  }
+}
+
+/* Short lines. */
 @utility tipo-compacto {
   font-family: var(--font-sans);
   font-size: var(--text-compacto);
@@ -517,7 +436,7 @@
   text-transform: uppercase;
 }
 
-/* A name in the phone's tab bar, under its icon. */
+/* A name in the phone's tab bar. */
 @utility tipo-pestana {
   font-family: var(--font-sans);
   font-size: var(--text-etiqueta);
@@ -537,7 +456,7 @@
   text-transform: uppercase;
 }
 
-/* A tag, a filter, a counter. */
+/* A tag, a counter, the name of a day. */
 @utility tipo-pastilla {
   font-family: var(--font-sans);
   font-size: var(--text-pastilla);
@@ -557,12 +476,19 @@
   text-transform: none;
 }
 
-/* A link inside a sentence or a row: the size of the text around it. */
+/* A link inside a sentence or a row, at the size of the text around it. */
 @utility tipo-enlace-en-linea {
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* The four lines of a class in a narrow day of the week (4A). */
+@utility lineas-juntas {
+  & > :is(span, i) {
+    line-height: 1.15;
+  }
 }
 
 /*

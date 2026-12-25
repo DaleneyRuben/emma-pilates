@@ -1,6 +1,4 @@
 import {
-  colors,
-  joinedCard,
   PrimaryButton,
   Screen,
   spacing,
@@ -10,7 +8,7 @@ import {
   TextButton,
   type GlyphName,
 } from "@pilates/mobile-core";
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
@@ -28,28 +26,18 @@ type StatusPayment = {
   rejectionReason?: string | null;
 };
 
-function Facts({
-  joined = true,
-  rows,
-}: {
-  /** Right under the note, whose closing line is theirs too (344u, C11). */
-  joined?: boolean;
-  rows: readonly [string, string][];
-}) {
+function Facts({ rows }: { rows: readonly [string, string][] }) {
   return (
-    <View style={[styles.facts, joined && styles.joined]} testID="payment-status-facts">
-      {rows.map(([label, value], index) => (
-        <Fragment key={label}>
-          {index === 0 ? null : <View style={styles.hairline} />}
-          <View style={styles.row}>
-            <Text style={styles.label} variant="compacto">
-              {label}
-            </Text>
-            <Text style={styles.value} variant="compacto-600">
-              {value}
-            </Text>
-          </View>
-        </Fragment>
+    <View style={styles.facts} testID="payment-status-facts">
+      {rows.map(([label, value]) => (
+        <View key={label} style={styles.row}>
+          <Text style={styles.label} variant="compacto">
+            {label}
+          </Text>
+          <Text style={styles.value} variant="compacto-600">
+            {value}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -177,7 +165,6 @@ export function PaymentStatusView({
         title="No pudimos confirmar tu pago"
       >
         <Facts
-          joined={reason !== ""}
           rows={[
             ["Plan", payment.planName],
             ["Monto esperado", amount],
@@ -192,8 +179,6 @@ export function PaymentStatusView({
 
 const styles = StyleSheet.create({
   facts: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  joined: joinedCard(spacing.md),
   label: { flex: 1 },
   // Redesign kit `facts`: key in compacto, value in compacto-600, 12 above and below.
   row: {

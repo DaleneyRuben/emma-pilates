@@ -56,7 +56,7 @@ export function PaymentQrLayer({
     ratio >= 1 ? { height: side / ratio, width: side } : { height: side, width: side * ratio };
   return (
     <View testID="payment-qr">
-      <Text accessibilityRole="header" variant={layout.look.step}>
+      <Text accessibilityRole="header" variant="titulo-seccion">
         1 · Paga con el QR del estudio
       </Text>
       {qr.failedAt === "card" ? (
@@ -126,8 +126,8 @@ export function PaymentQrLayer({
         label="Código QR ampliado"
         lead={
           <View style={styles.lead}>
-            <Text variant="titulo-regla">Monto exacto</Text>
-            <Text maxFontSizeMultiplier={1.15} variant="titulo-46">
+            <Text variant="titulo-fila">Monto exacto</Text>
+            <Text maxFontSizeMultiplier={1.15} variant="cifra-grande">
               {formatBolivianos(amountCentavos)}
             </Text>
           </View>

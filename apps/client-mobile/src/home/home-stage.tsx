@@ -5,14 +5,13 @@ import {
   PrimaryButton,
   Text,
   TextButton,
-  PinkArch,
-  PinkCircle,
+  DrawnArch,
 } from "@pilates/mobile-core";
 import { createContext, type ReactNode, useContext } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { balancedText } from "./balanced-text";
-import { type HomeStageLayout, welcomeRatio } from "./home-stage-layout";
+import type { HomeStageLayout } from "./home-stage-layout";
 
 /** From this type size on, the solid button keeps its words and drops its icon. */
 const iconlessTypeScale = 1.2;
@@ -33,9 +32,9 @@ export const HomeStageContext = createContext<{
   shortcuts: ReactNode;
 } | null>(null);
 
-/** She stretches over the reformer, or stands inside the guest's arch. */
+/** The woman of the logo, lying before her circle or inside the guest's arch. */
 function StageDrawing({ layout }: { layout: HomeStageLayout }) {
-  const { arch, circle, drawingTop, figure, margin, side } = layout;
+  const { arch, drawingTop, figure, margin, side } = layout;
   const height = (arch ?? figure)!.height;
   return (
     <View
@@ -49,21 +48,12 @@ function StageDrawing({ layout }: { layout: HomeStageLayout }) {
       }
     >
       {arch === undefined ? null : (
-        <PinkArch {...arch} testID="home-arch">
-          <Image
-            source={illustrations.welcome}
-            style={[styles.welcome, { height: arch.width * welcomeRatio, width: arch.width }]}
-            testID="home-figure"
-          />
-        </PinkArch>
+        <DrawnArch {...arch} testID="home-arch" tone="sand">
+          <Image source={illustrations.guestClass} style={styles.guest} testID="home-figure" />
+        </DrawnArch>
       )}
-      {circle === undefined ? null : <PinkCircle {...circle} testID="home-circle" />}
       {figure === undefined ? null : (
-        <Image
-          source={illustrations.stretch}
-          style={[styles.figure, figure]}
-          testID="home-figure"
-        />
+        <Image source={illustrations.home} style={[styles.figure, figure]} testID="home-figure" />
       )}
     </View>
   );
@@ -106,10 +96,7 @@ export function HomeStage({
     <>
       <View style={{ gap: guest ? 6 : 4, marginTop: layout.wordsGap }}>
         {eyebrow === undefined ? null : (
-          <Text
-            style={styles.centred}
-            variant={big ? "capa-18-600" : guest ? "capa-16-600" : "capa-14-600"}
-          >
+          <Text style={styles.centred} variant={big ? "valor" : guest ? "valor" : "boton-chico"}>
             {eyebrow}
           </Text>
         )}
@@ -123,12 +110,7 @@ export function HomeStage({
           {balancedText(title)}
         </Text>
         {lines.map((line) => (
-          <Text
-            accessibilityLabel={line}
-            key={line}
-            style={styles.centred}
-            variant={big ? "cuerpo-18" : "cuerpo-grande"}
-          >
+          <Text accessibilityLabel={line} key={line} style={styles.centred} variant="cuerpo">
             {balancedText(line)}
           </Text>
         ))}
@@ -183,8 +165,8 @@ const styles = StyleSheet.create({
   column: { alignSelf: "center", maxWidth: 460, width: "100%" },
   error: { marginTop: 12 },
   figure: { position: "absolute" },
+  guest: { height: "100%", left: 0, position: "absolute", top: 0, width: "100%" },
   promotions: { marginTop: 14 },
   second: { alignSelf: "center", justifyContent: "center", marginTop: 2, minHeight: 46 },
   side: { justifyContent: "center" },
-  welcome: { bottom: 0, left: 0, position: "absolute" },
 });

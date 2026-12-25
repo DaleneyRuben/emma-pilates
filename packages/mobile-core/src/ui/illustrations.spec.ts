@@ -81,6 +81,10 @@ const { readFileSync } = jest.requireActual<{
   readFileSync(path: string): { readUInt32BE(offset: number): number };
 }>("fs");
 
+function fileWidth(name: string): number {
+  return readFileSync(`${__dirname}/../../assets/ill/${name}`).readUInt32BE(16);
+}
+
 /** A PNG's width over its height, read from its header. */
 function fileAspect(name: string): number {
   const png = readFileSync(`${__dirname}/../../assets/ill/${name}`);
@@ -91,17 +95,35 @@ function fileAspect(name: string): number {
 // size can change; each declared aspect must still be the file's own.
 describe("the drawings' files", () => {
   it("match the aspect each is sized by", () => {
-    expect(fileAspect("cobra.png")).toBeCloseTo(illustrationAspect.cobra, 3);
-    expect(fileAspect("friend.png")).toBeCloseTo(illustrationAspect.friend, 3);
-    expect(fileAspect("friend-whole.png")).toBeCloseTo(illustrationAspect.friendWhole, 3);
-    expect(fileAspect("friends.png")).toBeCloseTo(illustrationAspect.friends, 3);
-    expect(fileAspect("leg.png")).toBeCloseTo(illustrationAspect.leg, 3);
-    expect(fileAspect("welcome.png")).toBeCloseTo(illustrationAspect.welcome, 3);
-    expect(fileAspect("stretch.png")).toBeCloseTo(illustrationAspect.stretch, 3);
+    expect(fileAspect("cobra_w.png")).toBeCloseTo(illustrationAspect.cobra, 3);
+    expect(fileAspect("elige-tu-plan.png")).toBeCloseTo(illustrationAspect.choosePlan, 3);
+    expect(fileAspect("inicio.png")).toBeCloseTo(illustrationAspect.home, 3);
+    expect(fileAspect("invita-a-una-amiga.png")).toBeCloseTo(illustrationAspect.inviteFriend, 3);
+    expect(fileAspect("pago-confirmado.png")).toBeCloseTo(illustrationAspect.paymentConfirmed, 3);
     expect(fileAspect("plank.png")).toBeCloseTo(illustrationAspect.plank, 3);
     expect(fileAspect("rama.png")).toBeCloseTo(illustrationAspect.rama, 3);
-    expect(fileAspect("reformer.png")).toBeCloseTo(illustrationAspect.reformer, 3);
     expect(fileAspect("side_w.png")).toBeCloseTo(illustrationAspect.side, 3);
-    expect(fileAspect("side.png")).toBeCloseTo(illustrationAspect.sideInDisc, 3);
+    for (const empty of ["vacia-general.png", "vacia-historial.png"]) {
+      expect(fileAspect(empty)).toBeCloseTo(illustrationAspect.empty, 3);
+    }
+  });
+
+  // Follow-up 373: one sharp file besides the plain one keeps the app light. A
+  // drawing wide enough for a tablet is sharp on a phone at twice its size.
+  it.each([
+    ["inicio", 2],
+    ["elige-tu-plan", 2],
+    ["invita-a-una-amiga", 2],
+    ["clase-de-invitada", 2],
+    ["pago-confirmado", 2],
+    ["pago-en-revision-tableta", 2],
+    ["plan-vencido", 3],
+    ["pago-en-revision", 3],
+    ["vacia-general", 3],
+    ["vacia-historial", 3],
+    ["clase-mat", 2],
+    ["clase-mat", 3],
+  ])("has %s at %i times its size", (name, scale) => {
+    expect(fileWidth(`${name}@${scale}x.png`)).toBe(fileWidth(`${name}.png`) * scale);
   });
 });

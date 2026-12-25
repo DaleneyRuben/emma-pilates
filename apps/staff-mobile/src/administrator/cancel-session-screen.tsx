@@ -169,7 +169,7 @@ function CancelSession({
             tightResult
             title="Clase cancelada"
           />
-          <RowCard joined>
+          <RowCard>
             {unreached?.map((client) => (
               <UnreachedClientRow
                 client={client}
@@ -195,7 +195,7 @@ function CancelSession({
       {header}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
-          <Text variant="titulo-bloque">{session.classTypeName}</Text>
+          <Text variant="titulo-seccion">{session.classTypeName}</Text>
           <Text variant="cuerpo">{`${day} · ${time}`}</Text>
           <Text variant="cuerpo">
             {/* E-D14T: the list beside it names the Branch in its filter and says the places. */}

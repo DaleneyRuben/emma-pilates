@@ -39,7 +39,7 @@ export function Chevron({
   /** Last in a row between lines: the tip, not its transparent box, ends with the line (344u). */
   flush?: boolean;
   size?: number;
-  /** v2's icon rows draw it at 1.5 (follow-up 225). */
+  /** The boards' row arrows are 1.7 (follow-up 375); a mistake row and the phone's country are 1.8. */
   strokeWidth?: number;
   testID?: string;
   tone?: keyof typeof tones;

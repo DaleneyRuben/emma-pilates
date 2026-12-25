@@ -120,7 +120,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
           <StateScreen
             figureSize={104}
             icon="hourglass"
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="inList"
             title="No hay solicitudes por revisar"
           />

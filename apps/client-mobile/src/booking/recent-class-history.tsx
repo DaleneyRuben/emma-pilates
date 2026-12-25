@@ -45,7 +45,7 @@ export function RecentClassHistory({
         testID="class-history-see-all"
       >
         <Text variant="enlace">Ver todo el historial</Text>
-        <Chevron size={14} strokeWidth={1.7} />
+        <Chevron size={14} />
       </Pressable>
     </View>
   );
@@ -65,7 +65,7 @@ function RecentClassRow({ entry }: { entry: ClassHistoryEntryDto }) {
     >
       <ClassThumb classType={entry.classTypeName} muted={absent} />
       <View style={styles.texts}>
-        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="titulo-seccion">{when}</Text>
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{place}</Text>
         {absent ? (

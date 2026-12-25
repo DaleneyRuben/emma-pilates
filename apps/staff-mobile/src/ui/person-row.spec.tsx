@@ -39,8 +39,8 @@ describe("PersonRow", () => {
     );
 
     expect(screen.getByText("Bs 476")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 16,
     });
     expect(discOf(screen.getByText("LF"))).toHaveStyle({ height: 40, width: 40 });
   });

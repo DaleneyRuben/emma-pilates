@@ -23,7 +23,7 @@ describe("UnreachableScreen", () => {
       justifyContent: "center",
     });
     expect(screen.getByRole("header", { name: "No pudimos conectarnos" })).toHaveStyle({
-      ...textVariants["titulo-bloque"],
+      ...textVariants["titulo-seccion"],
       color: "#4A4A4A",
     });
     expect(screen.getByText("Revisa tu conexión e inténtalo de nuevo.")).toHaveStyle({

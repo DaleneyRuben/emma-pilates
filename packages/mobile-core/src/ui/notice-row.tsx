@@ -62,7 +62,7 @@ export function NoticeRow({
   const wordsVariant =
     bordered && !compact && title === undefined
       ? strong
-        ? "titulo-regla"
+        ? "titulo-fila"
         : "cuerpo"
       : strong
         ? "compacto-600"
@@ -102,7 +102,7 @@ export function NoticeRow({
           {title === undefined ? null : (
             <Text
               tone={danger && !inkWords ? "destructivo" : undefined}
-              variant={bordered ? "titulo-regla" : "compacto-600"}
+              variant={bordered ? "titulo-fila" : "compacto-600"}
             >
               {title}
             </Text>

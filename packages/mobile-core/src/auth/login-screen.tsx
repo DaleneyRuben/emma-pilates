@@ -343,10 +343,8 @@ const styles = StyleSheet.create({
   },
   noticeText: { flex: 1 },
   beforeSubmit: { height: 2 },
-  // Board C01: a rosa 100 hairline 4 pt above «¿No tienes una cuenta?».
+  // Board C01: 4 pt above «¿No tienes una cuenta?».
   register: {
-    borderTopColor: colors.divider,
-    borderTopWidth: 1,
     paddingTop: spacing.xs,
   },
   screen: { backgroundColor: colors.background, padding: 0 },

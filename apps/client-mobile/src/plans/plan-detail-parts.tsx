@@ -9,7 +9,7 @@ import {
   spacing,
   surfaces,
   Text,
-  joinedCard,
+  SoftLine,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -85,17 +85,10 @@ function BreakdownRow({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * C09's «Desglose»: between lines, the list price, the discount, and the
+ * C09's «Desglose», one line over the total (follow-up 370): the list price, the discount, and the
  * total in `cifra`. Round 2 (C09s): without a discount, only the total.
  */
-export function PlanBreakdown({
-  joined,
-  plan,
-}: {
-  /** The lone total stands this far under a block that ends in a line: they share it. */
-  joined?: number;
-  plan: PlanDto;
-}) {
+export function PlanBreakdown({ plan }: { plan: PlanDto }) {
   const percent = discountPercent(plan);
   const list = plan.listPriceCentavos ?? plan.priceCentavos;
   const total = (
@@ -108,7 +101,7 @@ export function PlanBreakdown({
   );
   if (percent === null) {
     return (
-      <View style={[styles.group, joined !== undefined && joinedCard(joined)]} testID="plan-total">
+      <View style={styles.group} testID="plan-total">
         {total}
       </View>
     );
@@ -118,12 +111,12 @@ export function PlanBreakdown({
       <SectionTitle gap={spacing.sm}>Desglose</SectionTitle>
       <View style={styles.group}>
         <BreakdownRow label="Precio del plan" value={formatBolivianos(list)} />
-        <View style={styles.hairline} />
+
         <BreakdownRow
           label={`Descuento ${percent} %`}
           value={`−${formatBolivianos(list - plan.priceCentavos)}`}
         />
-        <View style={styles.hairline} />
+        <SoftLine />
         {total}
       </View>
     </View>
@@ -135,7 +128,6 @@ const styles = StyleSheet.create({
   factText: { flex: 1 },
   group: { ...surfaces.card, overflow: "hidden" },
   includes: { ...surfaces.card, paddingVertical: spacing.smd },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   row: {
     alignItems: "center",
     flexDirection: "row",

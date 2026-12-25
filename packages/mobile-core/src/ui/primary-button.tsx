@@ -88,8 +88,8 @@ export function PrimaryButton({
         spinnerColor={ending ? colors.destructivo : colors.onPrimary}
         testID="primary-button-spinner"
         tone={ending ? "destructivo" : "button"}
-        // 344j: Bold 19 is the solid button's only; an outlined one is SemiBold 16.
-        variant={size === "small" ? "boton-solido-chico" : ending ? "boton-contorno" : "boton"}
+        // 344j: the largest label is the solid button's only; an outlined one is SemiBold 16.
+        variant={size === "small" ? "boton-chico" : ending ? "boton-contorno" : "boton"}
       />
     </Pressable>
   );

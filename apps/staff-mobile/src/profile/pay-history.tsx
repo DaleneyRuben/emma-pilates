@@ -64,7 +64,7 @@ export function PayRows({
   selectedId?: string | null;
 }) {
   return (
-    <RowCard label={heading}>
+    <RowCard label={heading} inset={40 + spacing.smLg}>
       {entries.map((entry) => {
         const { label, line, statementId, title: short } = entry;
         const tone = statusTone[entry.status];
@@ -94,7 +94,7 @@ export function PayRows({
                 <Text style={styles.title} tone={ink} variant="titulo-fila">
                   {short}
                 </Text>
-                <Text tone={ink} variant="titulo-lista">
+                <Text tone={ink} variant="valor">
                   {amount}
                 </Text>
               </View>
@@ -102,7 +102,7 @@ export function PayRows({
                 {line}
               </Text>
             </View>
-            {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
+            {selected ? null : <Chevron flush size={16} tone="muted" />}
           </Pressable>
         );
       })}

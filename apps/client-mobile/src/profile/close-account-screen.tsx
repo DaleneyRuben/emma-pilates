@@ -14,7 +14,6 @@ import {
   FormField,
   FormScrollView,
   Glyph,
-  joinedCard,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -28,6 +27,7 @@ import {
   type GlyphName,
   useMobileIdentity,
   useWideScreen,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
@@ -203,25 +203,24 @@ export function CloseAccountScreen() {
                 {/* C24 draws the lead as `titulo-fila`. */}
                 <Text variant="titulo-fila">Al cerrar tu cuenta:</Text>
               </View>
-              <View
-                style={[styles.lines, joinedCard(wide ? spacing.lg : spacing.smLg)]}
-                testID="close-account-lines"
-              >
-                {closure.lines.map((line, index) => (
-                  <View key={line} style={[styles.line, index > 0 && styles.divided]}>
-                    <View style={styles.disc} testID="close-account-disc">
-                      <Glyph
-                        color={colors.text}
-                        name={consequenceIcon(line)}
-                        size={16}
-                        strokeWidth={1.6}
-                      />
+              <View style={styles.lines} testID="close-account-lines">
+                <RowLines inset={32 + spacing.md}>
+                  {closure.lines.map((line) => (
+                    <View key={line} style={styles.line}>
+                      <View style={styles.disc} testID="close-account-disc">
+                        <Glyph
+                          color={colors.text}
+                          name={consequenceIcon(line)}
+                          size={16}
+                          strokeWidth={1.6}
+                        />
+                      </View>
+                      <Text style={styles.lineText} variant="cuerpo">
+                        {line}
+                      </Text>
                     </View>
-                    <Text style={styles.lineText} variant="cuerpo">
-                      {line}
-                    </Text>
-                  </View>
-                ))}
+                  ))}
+                </RowLines>
               </View>
             </>
           }
@@ -264,7 +263,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   lead: { ...surfaces.card, paddingVertical: spacing.lg },
   line: {
     alignItems: "flex-start",

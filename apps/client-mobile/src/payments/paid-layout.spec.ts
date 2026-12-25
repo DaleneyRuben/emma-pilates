@@ -1,42 +1,37 @@
-import { paidDots, paidLayout } from "./paid-layout";
+import { paidLayout } from "./paid-layout";
 
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1.5);
 
 // «¡Pago confirmado!» (follow-up 360): the approved sheet's own measures,
-// counted from the top of the screen: figure [width, left, top], circle [size,
-// left, top] and the title's style.
+// counted from the top of the screen: the drawing [left, top,
+// width], where its room ends, and the title's style.
 describe("paidLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 46, [322, 36, 66], [250, 60, 108], "titulo-50"],
-    ["360 × 800", 360, 800, 8, [290, 37, 33], [225, 58, 71], "titulo-48"],
-    ["375 × 667", 375, 667, 6, [250, 64, 27], [194, 83, 60], "titulo-42"],
-    ["320 × 568", 320, 568, 6, [188, 67, 25], [146, 81, 49], "titulo-36"],
-  ] as const)("draws %s as its sheet", (_name, width, height, insetTop, figure, circle, title) => {
+    ["390 × 844", 390, 844, 46, [8, 64, 374], 370, "momento"],
+    ["360 × 800", 360, 800, 8, [12, 31, 337], 307, "momento"],
+    ["375 × 667", 375, 667, 6, [42, 24, 290], 262, "momento"],
+    ["320 × 568", 320, 568, 6, [51, 24, 218], 202, "titulo-pagina"],
+  ] as const)("draws %s as its sheet", (_name, width, height, insetTop, figure, foot, title) => {
     const layout = paidLayout({ fontScale: 1, height, insetTop, width });
 
-    close(layout.figure.width, figure[0]);
-    close(layout.figure.left, figure[1]);
-    close(layout.figure.top, figure[2]);
-    close(layout.circle.size, circle[0]);
-    close(layout.circle.left, circle[1]);
-    close(layout.circle.top, circle[2]);
+    close(layout.figure.left, figure[0]);
+    close(layout.figure.top, figure[1]);
+    close(layout.figure.width, figure[2]);
+    close(layout.foot, foot);
     expect(layout.title).toBe(title);
   });
 
   it.each([
-    ["834 × 1194", 834, 1194, [590, 125, 91], [458, 170, 168], "titulo-84"],
-    ["800 × 1280", 800, 1280, [590, 108, 111], [458, 153, 188], "titulo-84"],
-    ["1194 × 834", 1194, 834, [520, 58, 163], [404, 97, 231], "titulo-64"],
-  ] as const)("draws the %s tablet as its sheet", (_name, width, height, figure, circle, title) => {
+    ["834 × 1194", 834, 1194, [74, 87, 685], "momento-tableta"],
+    ["800 × 1280", 800, 1280, [57, 107, 685], "momento-tableta"],
+    ["1194 × 834", 1194, 834, [13, 160, 604], "momento-tableta"],
+  ] as const)("draws the %s tablet as its sheet", (_name, width, height, figure, title) => {
     const layout = paidLayout({ fontScale: 1, height, insetTop: 24, width }, true);
 
-    close(layout.figure.width, figure[0]);
-    close(layout.figure.left, figure[1]);
-    close(layout.figure.top, figure[2]);
-    close(layout.circle.size, circle[0]);
-    close(layout.circle.left, circle[1]);
-    close(layout.circle.top, circle[2]);
+    close(layout.figure.left, figure[0]);
+    close(layout.figure.top, figure[1]);
+    close(layout.figure.width, figure[2]);
     expect(layout.title).toBe(title);
   });
 
@@ -70,24 +65,21 @@ describe("paidLayout", () => {
 
   it("shrinks the figure for large type, so the words keep their room", () => {
     const layout = paidLayout({ fontScale: 1.3, height: 844, insetTop: 46, width: 390 });
-    expect(layout.figure.width).toBe(230);
-    expect(layout.figure.left).toBeGreaterThan(70);
+    close(layout.figure.width, 267);
+    expect(layout.figure.left).toBeGreaterThan(60);
   });
 
-  it("places nine dots around the figure, inside the screen", () => {
+  it("keeps the whole drawing inside every phone, under the status bar", () => {
     for (const [width, height] of [
       [390, 844],
       [360, 800],
       [375, 667],
       [320, 568],
     ] as const) {
-      const dots = paidDots(paidLayout({ fontScale: 1, height, insetTop: 24, width }));
-      expect(dots).toHaveLength(9);
-      for (const dot of dots) {
-        expect(dot.left).toBeGreaterThanOrEqual(0);
-        expect(dot.left + dot.size).toBeLessThanOrEqual(width);
-        expect(dot.top).toBeGreaterThanOrEqual(24);
-      }
+      const { figure } = paidLayout({ fontScale: 1, height, insetTop: 24, width });
+      expect(figure.left).toBeGreaterThanOrEqual(0);
+      expect(figure.left + figure.width).toBeLessThanOrEqual(width);
+      expect(figure.top).toBeGreaterThanOrEqual(24);
     }
   });
 });

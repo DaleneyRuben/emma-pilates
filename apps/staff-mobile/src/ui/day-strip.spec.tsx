@@ -19,7 +19,7 @@ const noop = () => undefined;
 // titulo-lista (Lora 18) on a 58 pt tile padded 6 pt; the counts of the
 // agenda's week card do not stretch the tile past what they need.
 describe("Staff day strip", () => {
-  it("draws the day number in titulo-lista on 58 pt tiles", async () => {
+  it("draws the day number in the button face on 58 pt tiles", async () => {
     const screen = await render(
       <DayStrip
         dates={dates}
@@ -30,7 +30,7 @@ describe("Staff day strip", () => {
       />,
     );
 
-    expect(screen.getByText("24")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByText("24")).toHaveStyle(textVariants.boton);
     expect(screen.getByTestId("day-2026-11-24")).toHaveStyle({
       gap: 1,
       minHeight: 58,
@@ -77,11 +77,11 @@ describe("Staff day strip", () => {
 
   // E-D12e (audit SC-19): a later day picked through «Otra» shows its number
   // in titulo-lista, like the other days; «Otra» itself stays pastilla.
-  it("draws a picked later day's number in titulo-lista", async () => {
+  it("draws a picked later day's number in the button face", async () => {
     const picked = await render(
       <DayStripAction accessibilityLabel="Otra fecha" label="4" onPress={noop} selected />,
     );
-    expect(picked.getByText("4")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(picked.getByText("4")).toHaveStyle(textVariants.boton);
 
     const other = await render(
       <DayStripAction accessibilityLabel="Otra fecha" label="Otra" onPress={noop} />,

@@ -25,7 +25,7 @@ export function AgendaWeek({
     <View style={styles.week} testID="agenda-week-card">
       <View style={styles.weekTitle}>
         <View style={styles.weekLabel}>
-          <CardLabel>Esta semana · evaluaciones</CardLabel>
+          <CardLabel title>Esta semana · evaluaciones</CardLabel>
         </View>
         <SmallButton label="Hoy" onPress={() => onSelect(today)} testID="agenda-week-today" />
       </View>

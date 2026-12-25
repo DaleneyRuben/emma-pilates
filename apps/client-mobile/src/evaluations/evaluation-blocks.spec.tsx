@@ -2,12 +2,7 @@ import type { ClientEvaluationDto, EvaluationAvailabilityDto } from "@pilates/ap
 import { fireEvent, render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import {
-  expectBetweenLines,
-  expectButtonBlock,
-  expectClosedCard,
-  expectFlush,
-} from "../block-test-support";
+import { expectClosedCard, expectFlush, expectOpenBlock } from "../block-test-support";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
 import { PastEvaluations } from "./evaluation-card";
 import { MovingBand, NoSlots } from "./evaluation-screen-parts";
@@ -95,28 +90,28 @@ describe("Evaluación's days and times", () => {
 });
 
 // Rule 1: «Elegir turno» is as wide as the cards; once she is choosing, the
-// line about her payment has no button and keeps its lines (C13g, C13g2).
+// line about her payment has no button (C13g, C13g2).
 describe("Evaluación's released appointment", () => {
   it("draws the button's block without lines", async () => {
     const screen = await render(released(false));
 
-    expectBetweenLines(screen.getByTestId("next-evaluation"));
-    expectButtonBlock(screen.getByText("Tu pago de Bs 100 sigue vigente.").parent);
+    expectOpenBlock(screen.getByTestId("next-evaluation"));
+    expectOpenBlock(screen.getByText("Tu pago de Bs 100 sigue vigente.").parent);
   });
 
-  it("keeps the payment line between flush lines while she chooses", async () => {
+  it("keeps the payment line on the ground while she chooses", async () => {
     const screen = await render(released(true));
 
-    expectBetweenLines(screen.getByText("Tu pago de Bs 100 sigue vigente.").parent);
+    expectOpenBlock(screen.getByText("Tu pago de Bs 100 sigue vigente.").parent);
   });
 });
 
-// Rule 3: what stays between lines starts and ends with them.
-describe("Evaluación's blocks between lines", () => {
+// Follow-up 370: no lines around a single message or a list.
+describe("Evaluación's blocks on the ground", () => {
   it("keeps the Nutritionist flush", async () => {
     const screen = await render(<SoleNutritionist days={openDays(availability)} />);
 
-    expectBetweenLines(screen.getByTestId("evaluation-nutritionist"));
+    expectOpenBlock(screen.getByTestId("evaluation-nutritionist"));
   });
 
   it("keeps the rows of «Anteriores» flush", async () => {
@@ -126,20 +121,20 @@ describe("Evaluación's blocks between lines", () => {
 
     const row = screen.getByText(/Gabriela Rojas$/).parent;
     expectFlush(row);
-    expectBetweenLines(row?.parent);
+    expectOpenBlock(row?.parent);
   });
 
   it("gives «Cambias tu cita…» 12 above and below", async () => {
     const screen = await render(<MovingBand evaluation={evaluation()} />);
 
     const band = screen.getByText(/^Cambias tu cita del /).parent;
-    expectBetweenLines(band);
+    expectOpenBlock(band);
     expect(band).toHaveStyle({ paddingVertical: 12 });
   });
 
   it("keeps the empty month flush", async () => {
     const screen = await render(<NoSlots />);
 
-    expectBetweenLines(screen.getByText("No hay horarios por ahora.").parent);
+    expectOpenBlock(screen.getByText("No hay horarios por ahora.").parent);
   });
 });

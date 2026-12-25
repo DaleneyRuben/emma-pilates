@@ -1,6 +1,6 @@
-import type { TextVariant } from "@pilates/mobile-core";
+import { illustrationAspect, type TextVariant } from "@pilates/mobile-core";
 
-type Window = { fontScale: number; height: number; insetTop: number; width: number };
+type Window = { fontScale: number; height: number; width: number };
 
 /** How many words stand under the figure: 1 with a second action, 2 with a reason too. */
 export type StageWords = 0 | 1 | 2;
@@ -8,8 +8,6 @@ export type StageWords = 0 | 1 | 2;
 export type StageContent = {
   /** The guest's «Bienvenida»: she stands close up inside an arch. */
   guest?: boolean;
-  /** A notice stands between the greeting and the figure. */
-  notice?: boolean;
   /** A promotion stands under the button. */
   promotion?: boolean;
   words?: StageWords;
@@ -17,9 +15,9 @@ export type StageContent = {
 
 type Box = { height: number; left: number; top: number; width: number };
 
-/** Each drawing's height over its width (`stretch.png`, `welcome.png`, the arch). */
-const stretchRatio = 850 / 1220;
-export const welcomeRatio = 1051 / 853;
+/** How much wider than her own room the woman's drawing is: its leaves stand out of it. */
+const figureShare = 350 / 346;
+/** The arch's height over its width, the guest's drawing's own. */
 const archRatio = 1.325;
 /** The type size from which the figure shrinks. */
 const largeTypeScale = 1.2;
@@ -31,13 +29,10 @@ const tabletMargin = 32;
 
 const between = (low: number, value: number, high: number) => Math.max(low, Math.min(value, high));
 
-function stretchIn(left: number, width: number) {
-  const size = width * 0.64;
-  const height = width * stretchRatio;
-  return {
-    circle: { left: left + width * 0.4566 - size / 2, size, top: height - width * 0.023 - size },
-    figure: { height, left, top: 0, width } satisfies Box,
-  };
+function figureIn(middle: number, room: number) {
+  const width = room * figureShare;
+  const height = width / illustrationAspect.home;
+  return { figure: { height, left: middle - width / 2, top: 0, width } satisfies Box };
 }
 
 const archIn = (middle: number, width: number): Box => ({
@@ -47,8 +42,8 @@ const archIn = (middle: number, width: number): Box => ({
   width,
 });
 
-function phoneLayout({ fontScale, height, insetTop, width }: Window, content: StageContent) {
-  const { guest = false, notice = false, promotion = false, words = 0 } = content;
+function phoneLayout({ fontScale, height, width }: Window, content: StageContent) {
+  const { guest = false, promotion = false, words = 0 } = content;
   const narrow = width < 360;
   const short = narrow || height < 740;
   const compact = !short && width < 375;
@@ -66,50 +61,37 @@ function phoneLayout({ fontScale, height, insetTop, width }: Window, content: St
   return {
     actionsGap: guest ? (short ? 12 : 22) : 14,
     big: false,
-    branch: notice
-      ? { right: -16, top: insetTop + 194, width: 89.6 }
-      : {
-          right: short ? -16 : compact ? -24 : -20,
-          // Under the bell and the avatar.
-          top: insetTop + 62,
-          width: narrow ? 78.4 : short ? 89.6 : 112,
-        },
     column: undefined as { left: number; width: number } | undefined,
     // The header already leaves 8 pt under the greeting.
     drawingTop: guest ? pick([2, 4, 8, 10, 12]) : 0,
-    hello: (narrow ? "titulo-pagina" : short ? "titulo-36" : "titulo-40") as TextVariant,
+    hello: "titulo-pagina" as TextVariant,
     // The screen's side padding, which the drawing crosses.
     margin: 16,
     side: undefined as { minHeight: number } | undefined,
-    title: (guest
-      ? pick(["titulo-26", "titulo-30", "titulo-32", "titulo-30", "titulo-32"])
-      : narrow
-        ? "hora-lista"
-        : "titulo-bloque") as TextVariant,
+    title: (guest ? "titulo-pagina" : "titulo-seccion") as TextVariant,
     /** From the figure to its words. */
     wordsGap: guest ? (short ? 12 : 18) : short ? 8 : 14,
     ...(guest
-      ? { arch: archIn(width / 2, archWidth), circle: undefined, figure: undefined }
-      : { arch: undefined, ...stretchIn((width - figureWidth) / 2 + 4, figureWidth) }),
+      ? { arch: archIn(width / 2, archWidth), figure: undefined }
+      : { arch: undefined, ...figureIn(width / 2 + 4, figureWidth) }),
   };
 }
 
-function tabletLayout({ height, insetTop, width }: Window, content: StageContent) {
+function tabletLayout({ height, width }: Window, content: StageContent) {
   const { guest = false, promotion = false, words = 0 } = content;
   const common = {
     actionsGap: guest ? 26 : 20,
     big: true,
-    branch: { right: -26, top: insetTop + 80, width: 145.6 },
-    hello: "titulo-60" as TextVariant,
+    hello: "titulo-pagina" as TextVariant,
     margin: tabletMargin,
-    title: (guest ? (width > height ? "titulo-46" : "titulo-52") : "bloque-36") as TextVariant,
+    title: (guest ? "titulo-pagina" : "titulo-seccion") as TextVariant,
   };
   if (width > height) {
     // The figure on the left, the words in a column on the right.
     const scale = Math.min(1, width / sideSheet.width);
     const offset = Math.max(0, (width - sideSheet.width) / 2);
     const columnLeft = offset + 610 * scale;
-    const figure = stretchIn(offset + 46 * scale, 530 * scale);
+    const figure = figureIn(offset + 311 * scale, 530 * scale);
     const archWidth = between(240, (height - 344) / archRatio, 370);
     return {
       ...common,
@@ -121,7 +103,6 @@ function tabletLayout({ height, insetTop, width }: Window, content: StageContent
       ...(guest
         ? {
             arch: archIn(offset + 311 * scale, archWidth),
-            circle: undefined,
             figure: undefined,
           }
         : { arch: undefined, ...figure }),
@@ -144,15 +125,14 @@ function tabletLayout({ height, insetTop, width }: Window, content: StageContent
     side: undefined as { minHeight: number } | undefined,
     wordsGap: 34,
     ...(guest
-      ? { arch: archIn(width / 2, archWidth), circle: undefined, figure: undefined }
-      : { arch: undefined, ...stretchIn((width - figureWidth) / 2, figureWidth) }),
+      ? { arch: archIn(width / 2, archWidth), figure: undefined }
+      : { arch: undefined, ...figureIn(width / 2, figureWidth) }),
   };
 }
 
 /**
- * Inicio while there is nothing to show of a Plan (follow-up 360): the stretch
- * over the reformer with the circle behind her, or the guest's arch; the
- * greeting, the ground's branch and the words, by the screen's size. The
+ * Inicio while there is nothing to show of a Plan (follow-up 360): the woman of
+ * the logo, or the guest's arch; the greeting and the words, by the screen's size. The
  * drawing is measured from the screen's left edge and its own top.
  */
 export const homeStageLayout = (window: Window, wide: boolean, content: StageContent = {}) =>

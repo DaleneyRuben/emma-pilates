@@ -129,7 +129,7 @@ function WhatWillHappen({
   return (
     <>
       <PanelBlock title="Qué va a pasar">
-        <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+        <ul className="flex flex-col lineas-suaves [--linea-desde:50px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
           {lines.map(({ icon: Glyph, title, note }) => (
             <li key={title} className="flex items-center gap-2.5 py-2.5">
               <IconDisc>

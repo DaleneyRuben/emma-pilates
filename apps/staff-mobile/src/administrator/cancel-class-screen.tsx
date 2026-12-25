@@ -221,7 +221,7 @@ export function CancelClassScreen() {
           <StateScreen
             figureSize={104}
             icon="calendar"
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="inList"
             textAction={{ label: "Elegir otra fecha", onPress: () => setChoosingDate(true) }}
             title={
@@ -236,7 +236,7 @@ export function CancelClassScreen() {
           <StateScreen
             figureSize={104}
             icon="calendar"
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="inList"
             primaryAction={{
               label: "Ver todas las clases",

@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: spacing.xlSm },
   link: { paddingHorizontal: 0 },
   stretch: { alignSelf: "stretch" },
-  // C22: the photo and its links between their own lines.
+  // C22: the photo and its links.
   section: {
     ...surfaces.card,
     alignItems: "center",

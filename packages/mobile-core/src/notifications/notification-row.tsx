@@ -7,6 +7,7 @@ import { SwipeToRemove, useRemoveAction } from "../ui/swipe-to-remove";
 import { Text } from "../ui/text";
 import { colors, radii, spacing, surfaces } from "../ui/tokens";
 import { formatNotificationTime } from "./notification-time";
+import { RowLines } from "../ui/row-lines";
 import { notificationTopicIcon } from "./notification-topic";
 
 /** A notice's direct action on the app's own screens, such as «Ver factura» (C2 C). */
@@ -128,42 +129,40 @@ export function NotificationGroup({
 }) {
   return (
     <View style={styles.group} testID="notification-group">
-      {items.map((item, index) => {
-        const action = actionFor?.(item) ?? null;
-        const row = (
-          <NotificationRow
-            action={
-              action === null
-                ? null
-                : {
-                    label: action.label,
-                    onPress: () => {
-                      onAction?.(item);
-                      action.onPress();
-                    },
-                  }
-            }
-            notification={item}
-            now={now}
-            onPress={() => onOpen(item)}
-          />
-        );
-        return (
-          <Fragment key={item.id}>
-            {index === 0 ? null : <View style={styles.divider} testID="notification-divider" />}
-            {onRemove === undefined ? (
-              row
-            ) : (
-              <SwipeToRemove
-                onRemove={() => onRemove(item)}
-                testID={`notification-swipe-${item.id}`}
-              >
-                {row}
-              </SwipeToRemove>
-            )}
-          </Fragment>
-        );
-      })}
+      <RowLines inset={iconSize + spacing.md} testID="notification-divider">
+        {items.map((item) => {
+          const action = actionFor?.(item) ?? null;
+          const row = (
+            <NotificationRow
+              action={
+                action === null
+                  ? null
+                  : {
+                      label: action.label,
+                      onPress: () => {
+                        onAction?.(item);
+                        action.onPress();
+                      },
+                    }
+              }
+              notification={item}
+              now={now}
+              onPress={() => onOpen(item)}
+            />
+          );
+          return onRemove === undefined ? (
+            <Fragment key={item.id}>{row}</Fragment>
+          ) : (
+            <SwipeToRemove
+              key={item.id}
+              onRemove={() => onRemove(item)}
+              testID={`notification-swipe-${item.id}`}
+            >
+              {row}
+            </SwipeToRemove>
+          );
+        })}
+      </RowLines>
     </View>
   );
 }
@@ -176,7 +175,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   body: { flex: 1, gap: 3 },
-  divider: { backgroundColor: colors.hairline, height: 1 },
   dot: {
     backgroundColor: colors.primary,
     borderRadius: radii.pill,

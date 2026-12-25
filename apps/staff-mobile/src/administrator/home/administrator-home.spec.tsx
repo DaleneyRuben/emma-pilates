@@ -226,7 +226,7 @@ describe("the Administrator's home", () => {
 
     const block = await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199" });
     expect(within(block).getByText("Confirmar")).toBeOnTheScreen();
-    expect(within(block).getByText("Bs 1.199")).toHaveStyle({ fontSize: 40 });
+    expect(within(block).getByText("Bs 1.199")).toHaveStyle({ fontSize: 38 });
     for (const name of [
       "Sueldos, Bs 5.720, 4 por pagar",
       "Caja de hoy, Bs 860, Esperado · sin cerrar",

@@ -17,7 +17,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 /**
  * A person in a Lino list group: initials on Palo de rosa (or the `face` given, such as a
  * Client's `ClientFace`, finding n.º 30), the name over one quiet line, an
- * optional trailing value (an amount in `titulo-lista`, audit SC-11; a pill) and a chevron when it
+ * optional trailing value (an amount in `valor`, audit SC-11; a pill) and a chevron when it
  * opens something. Put rows in `IconRowGroup` for the hairline inset 64.
  */
 export function PersonRow({
@@ -132,14 +132,12 @@ export function PersonRow({
       </View>
       {trailing}
       {amount === undefined ? null : (
-        <Text tone={tone} variant="titulo-lista">
+        <Text tone={tone} variant="valor">
           {amount}
         </Text>
       )}
       {/* The open row needs no way in: its panel already shows it. */}
-      {onPress === undefined || selected ? null : (
-        <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
-      )}
+      {onPress === undefined || selected ? null : <Chevron flush size={16} tone="muted" />}
     </>
   );
   if (onPress === undefined) {
@@ -195,6 +193,10 @@ function GlyphLine({
     </View>
   );
 }
+
+/** The 40 pt face and the gap: where a person's name, and the line over it, starts. */
+export const personRowLine = 40 + spacing.smLg;
+PersonRow.rowLine = personRowLine;
 
 const styles = StyleSheet.create({
   body: { flex: 1 },

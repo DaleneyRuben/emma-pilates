@@ -181,7 +181,7 @@ function BranchTrigger({
       className={cn(
         pillClass,
         "min-w-0 shrink",
-        compact && "gap-1.5 px-3 tipo-pastilla",
+        compact && "gap-1.5 px-3 tipo-boton-chico",
         className,
       )}
       {...props}

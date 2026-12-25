@@ -70,7 +70,9 @@ describe("freezes list", () => {
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
     );
     // Board E-D08: the side drawing in a 104 pt disc.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 104 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      width: (240 * 104) / 148,
+    });
     expect(screen.queryByText(explanation)).toBeNull();
     expect(screen.queryByText("Te avisamos cuando una clienta pida pausar su plan.")).toBeNull();
   });

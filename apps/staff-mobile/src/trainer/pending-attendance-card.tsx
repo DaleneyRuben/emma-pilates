@@ -67,7 +67,7 @@ export function PendingAttendanceCard({
             <Text tone="onRose" variant="enlace">
               {moreWithoutAttendance(more)}
             </Text>
-            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+            <Chevron size={16} tone="onRose" />
           </View>
         </Pressable>
       )}

@@ -22,7 +22,7 @@ export function EarningRows({
   onOpenPaid?: () => void;
 }) {
   return (
-    <RowCard label={label}>
+    <RowCard label={label} inset={8 + spacing.md}>
       {lines.map((line) => {
         const name = [line.label, line.detail, line.amount]
           .filter((part) => part !== null)
@@ -34,7 +34,7 @@ export function EarningRows({
               <Text variant="titulo-fila">{line.label}</Text>
               {line.detail === null ? null : <Text variant="secundario">{line.detail}</Text>}
             </View>
-            <Text variant="cifra">{line.amount}</Text>
+            <Text variant="valor">{line.amount}</Text>
           </>
         );
         const { statementId } = line;
@@ -67,7 +67,7 @@ export function EarningRows({
             testID="earning-row"
           >
             {content}
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
         );
       })}
@@ -84,7 +84,7 @@ export function EarlierMonths({
   onOpen: (month: OwnEarlierMonthDto) => void;
 }) {
   return (
-    <RowCard label="Meses anteriores">
+    <RowCard label="Meses anteriores" inset={40 + spacing.smLg}>
       {months.map((month) => {
         const title = monthTitle(month.month);
         const amount = formatMoney(month.totalCentavos);
@@ -111,11 +111,11 @@ export function EarlierMonths({
                 <Text style={styles.monthTitle} variant="titulo-fila">
                   {title}
                 </Text>
-                <Text variant="titulo-lista">{amount}</Text>
+                <Text variant="valor">{amount}</Text>
               </View>
               <Text variant="secundario">{line}</Text>
             </View>
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
         );
       })}

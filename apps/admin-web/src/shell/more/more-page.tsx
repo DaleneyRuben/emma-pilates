@@ -25,8 +25,8 @@ const rowClass =
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3 pt-1.5">
-      <h2 className="tipo-titulo-bloque">{title}</h2>
-      <ul className="flex flex-col divide-y divide-borde border-y border-borde">
+      <h2 className="tipo-titulo-seccion">{title}</h2>
+      <ul className="flex flex-col lineas-suaves [--linea-desde:50px]">
         {children}
       </ul>
     </section>

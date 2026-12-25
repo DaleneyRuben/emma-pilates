@@ -20,10 +20,10 @@ import {
 import { AppState } from "react-native";
 
 import { parsePushPayload, type PushPayload } from "./push-payload";
-import { useBiometricOfferOpen } from "../auth/identity-provider";
+import { useBiometricOfferOpen, useBiometricOfferOnScreen } from "../auth/identity-provider";
 import { PushPermissionSheet } from "./push-permission-sheet";
 import type { PushPermissionStatus, PushPlatform } from "./push-platform";
-import { syncPushRegistration } from "./push-registration";
+import { createPushRegistrar } from "./push-registration";
 
 /** An action's own words for the offer sheet (walkthrough n.º 9, C11n). */
 export type PermissionOfferCopy = { reason: string; title: string };
@@ -58,6 +58,11 @@ type PushNotificationsProviderProps = PropsWithChildren<{
   fetcher: typeof globalThis.fetch;
   installationId: () => Promise<string>;
   now?: () => number;
+  /**
+   * Staff (owner, 2026-12-25): the home's offer opens as soon as «¿Entrar con
+   * Face ID?» has left the screen, instead of at the next launch.
+   */
+  offerAfterBiometrics?: boolean;
   /** Routes a tapped notification once its entry is marked read. */
   onOpen: (payload: PushPayload) => void;
   permissionReason: string;
@@ -79,6 +84,7 @@ export function PushNotificationsProvider({
   fetcher,
   installationId,
   now = Date.now,
+  offerAfterBiometrics = false,
   onOpen,
   permissionReason,
   permissionTitle,
@@ -94,6 +100,13 @@ export function PushNotificationsProvider({
     onOpenRef.current = onOpen;
   });
 
+  const register = useMemo(
+    () =>
+      platform === undefined
+        ? undefined
+        : createPushRegistrar({ fetcher, installationId, platform }),
+    [fetcher, installationId, platform],
+  );
   const sync = useCallback(
     () =>
       platform
@@ -101,10 +114,10 @@ export function PushNotificationsProvider({
         .then((status) => {
           setPermissionStatus(status);
           if (!registrationEnabled) return undefined;
-          return syncPushRegistration({ fetcher, installationId, platform });
+          return register?.();
         })
         .catch(() => undefined),
-    [fetcher, installationId, platform, registrationEnabled],
+    [platform, register, registrationEnabled],
   );
 
   const refreshInbox = useCallback(
@@ -173,11 +186,13 @@ export function PushNotificationsProvider({
 
   // iOS presents one modal at a time: wait for «¿Entrar con Face ID?».
   const biometricOfferOpen = useBiometricOfferOpen();
-  // Follow-up 340 (decision 1): once it was offered in this launch, the
+  // Follow-up 340 (decision 1): once it was offered in this launch, the Client's
   // home's own offer waits for the next one; an offer she asks for with its
   // own words («Avísame») still opens once it is answered.
   const [biometricOfferedThisLaunch, setBiometricOfferedThisLaunch] = useState(false);
   if (biometricOfferOpen && !biometricOfferedThisLaunch) setBiometricOfferedThisLaunch(true);
+  const biometricOfferOnScreen = useBiometricOfferOnScreen();
+  const homeOfferWaits = offerAfterBiometrics ? biometricOfferOnScreen : biometricOfferedThisLaunch;
   const offerPermission = useCallback(
     (copy?: PermissionOfferCopy) => {
       if (platform === undefined || !registrationEnabled) return;
@@ -197,8 +212,8 @@ export function PushNotificationsProvider({
     if (platform === undefined) return;
     await platform.prepareChannels();
     setPermissionStatus(await platform.requestPermission());
-    await syncPushRegistration({ fetcher, installationId, platform });
-  }, [fetcher, installationId, platform]);
+    await register?.();
+  }, [platform, register]);
 
   const decline = useCallback(async () => {
     setOffering(false);
@@ -222,9 +237,7 @@ export function PushNotificationsProvider({
         onDecline={() => void decline()}
         reason={offerCopy?.reason ?? permissionReason}
         title={offerCopy?.title ?? permissionTitle}
-        visible={
-          offering && !biometricOfferOpen && !(biometricOfferedThisLaunch && offerCopy === null)
-        }
+        visible={offering && !biometricOfferOpen && !(homeOfferWaits && offerCopy === null)}
       />
     </PushNotificationsContext.Provider>
   );

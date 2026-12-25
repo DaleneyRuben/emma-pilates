@@ -15,7 +15,7 @@ const attendance: Record<string, string> = {
 
 // FIX-091 (W1, Editar clase A): one card with rows, flat on the phone.
 const listClass =
-  "flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4";
+  "flex flex-col lineas-suaves [--linea-desde:50px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4";
 const rowClass = "flex min-h-12 items-center gap-2.5 py-2.5 text-texto";
 
 /** W1: «Primera clase», «12.ª clase», with « · Fundadora» for a founder. */

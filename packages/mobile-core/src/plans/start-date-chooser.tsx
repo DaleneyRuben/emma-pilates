@@ -149,7 +149,7 @@ function StartDateChip({
       <Text tone={tone} variant="pastilla">
         {weekday}
       </Text>
-      <Text tone={tone} variant="titulo-lista">
+      <Text tone={tone} variant="numero-dia">
         {day}
       </Text>
       <Text tone={tone} variant="pastilla">

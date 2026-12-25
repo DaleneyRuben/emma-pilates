@@ -10,7 +10,6 @@ import {
   colors,
   FormField,
   InlineError,
-  joinedCard,
   LoadingState,
   PersonAvatar,
   PrimaryButton,
@@ -183,7 +182,7 @@ export function CommentScreen({
             </Text>
           </View>
         </View>
-        <View style={[styles.card, joinedCard()]} testID="comment-text">
+        <View style={styles.card} testID="comment-text">
           <Text variant="cuerpo">{row.text}</Text>
         </View>
         {/* Audit SE-22 (E-F19): each fact's label stands over its value. */}
@@ -192,7 +191,6 @@ export function CommentScreen({
             <Text variant="cuerpo">App</Text>
             <Text variant="titulo-fila">{appLine(row)}</Text>
           </View>
-          <View style={styles.hairline} testID="comment-fact-hairline" />
           <View style={styles.fact} testID="comment-fact-sent">
             <Text variant="cuerpo">Enviado</Text>
             <Text testID="comment-sent-at" variant="titulo-fila">
@@ -212,8 +210,7 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     paddingVertical: spacing.md,
   },
-  facts: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
+  facts: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },

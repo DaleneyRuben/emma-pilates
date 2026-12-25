@@ -12,6 +12,7 @@ import { Glyph } from "./glyph";
 import { PickerCheck } from "./picker-check";
 import { FormSheet } from "./form-sheet";
 import { SheetHeading } from "./sheet-header";
+import { useScrollBar } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
@@ -88,15 +89,18 @@ function CountryList({
   query: string;
   selected: PhoneCountry;
 }) {
+  const scrollBar = useScrollBar();
   return (
     <FlatList
       data={countryItems(query, selected)}
+      showsVerticalScrollIndicator={scrollBar}
+      testID="country-list"
       initialNumToRender={20}
       keyExtractor={(item) => item.key}
       keyboardShouldPersistTaps="handled"
       renderItem={({ item }) =>
         item.kind === "section" ? (
-          <Text style={styles.section} variant="etiqueta">
+          <Text style={styles.section} variant="titulo-seccion">
             {item.title}
           </Text>
         ) : (
@@ -155,7 +159,7 @@ function CountryRow({
       onPress={() => onPick(country)}
       style={[styles.row, selected ? styles.rowSelected : null]}
     >
-      <Text tone={selected ? "onDark" : "ink"} variant="destacado">
+      <Text tone={selected ? "onDark" : "ink"} variant="cifra">
         {country.flag}
       </Text>
       <Text style={styles.name} tone={selected ? "onDark" : "ink"} variant="cuerpo">

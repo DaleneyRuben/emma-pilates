@@ -158,7 +158,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           value={paidOnLabel(paidOn, today)}
         />
       </PaySalaryChanges>
-      <RowCard joined testID="pay-salary-details">
+      <RowCard testID="pay-salary-details">
         {linesRow === null ? null : (
           <ValueLinkRow
             label={linesRow.label}
@@ -306,7 +306,7 @@ export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } 
     return frame(
       // E-D32m: one of the few states whose board keeps a second line.
       <StateScreen
-        illustration={illustrations.side}
+        illustration={illustrations.emptyGeneral}
         layout="ground"
         note="Ya está pagado o todavía no se puede pagar."
         testIDPrefix="empty-state"

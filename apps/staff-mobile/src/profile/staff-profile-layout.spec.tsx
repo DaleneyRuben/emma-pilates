@@ -81,7 +81,7 @@ describe("Staff Perfil layout", () => {
     for (const [testID, title] of groups) {
       const group = within(screen.getByTestId(testID));
       expect(group.getByRole("header", { name: title })).toHaveStyle({
-        fontFamily: "CrimsonPro_600SemiBold",
+        fontFamily: "FiraSans_600SemiBold",
       });
     }
     const order = drawnOrder(screen.toJSON());

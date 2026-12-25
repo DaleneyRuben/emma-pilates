@@ -6,7 +6,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
-  colors,
   DetailPanel,
   EmptyState,
   FootScrollView,
@@ -22,6 +21,7 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
@@ -156,16 +156,16 @@ export function EquipmentFaultsScreen({
       {items.length === 0 ? (
         <EmptyState
           icon="check"
-          illustration={illustrations.side}
+          illustration={illustrations.emptyGeneral}
           title={status === "open" ? "No hay fallas abiertas" : "Sin fallas resueltas"}
           variant="card"
         />
       ) : (
         <View style={styles.list} testID="equipment-faults-list">
-          {items.map((issue, index) => (
-            <View key={issue.id}>
-              {index === 0 ? null : <View style={styles.divider} />}
+          <RowLines>
+            {items.map((issue) => (
               <FaultRow
+                key={issue.id}
                 issue={issue}
                 onPress={
                   status !== "open"
@@ -181,8 +181,8 @@ export function EquipmentFaultsScreen({
                 }
                 selected={split && issue.id === panel.chosenId}
               />
-            </View>
-          ))}
+            ))}
+          </RowLines>
         </View>
       )}
     </FootScrollView>
@@ -225,7 +225,6 @@ export function EquipmentFaultsScreen({
 
 const styles = StyleSheet.create({
   branch: { paddingVertical: spacing.xs },
-  divider: { backgroundColor: colors.hairline, height: 1 },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
 });

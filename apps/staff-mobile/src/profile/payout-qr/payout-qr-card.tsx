@@ -3,7 +3,6 @@ import {
   colors,
   FullScreenImage,
   Glyph,
-  joinedCard,
   QueryFailure,
   radii,
   spacing,
@@ -35,7 +34,7 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
 
   if (image.data === undefined && image.isError) {
     return (
-      <View style={[styles.card, flagged && joinedCard()]} testID="payout-qr-card">
+      <View style={styles.card} testID="payout-qr-card">
         <QueryFailure
           label="No pudimos cargar tu QR."
           onRetry={() => void image.refetch()}
@@ -45,7 +44,7 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
     );
   }
   return (
-    <View style={[styles.card, flagged && joinedCard()]} testID="payout-qr-card">
+    <View style={styles.card} testID="payout-qr-card">
       <View style={[styles.qrBox, flagged && styles.dimmed]}>
         {image.data === undefined ? (
           <View style={[styles.placeholder, { width: box, height: box }]}>

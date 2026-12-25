@@ -9,8 +9,9 @@ import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
-import { brand, colors, figureOnRose, spacing, surfaces } from "../ui/tokens";
+import { brand, figureOnRose, spacing, surfaces } from "../ui/tokens";
 import { absentLabel, AbsentPill } from "./absent-pill";
+import { RowLines } from "../ui/row-lines";
 import {
   groupClassHistoryByMonth,
   isAbsence,
@@ -32,12 +33,10 @@ type ClassHistoryListProps = {
 function HistoryRow({
   card = false,
   entry,
-  last,
 }: {
   /** 07T: a tablet draws each class as its own card. */
   card?: boolean;
   entry: ClassHistoryEntryDto;
-  last: boolean;
 }) {
   // Audit CD-02 (C05d, 07T, E-R10): «mié 25 nov · 09:00», the class, «trainer · branch».
   const when = formatDateTime(entry.startsAt);
@@ -48,12 +47,12 @@ function HistoryRow({
     <View
       accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}${absent ? `, ${absentLabel}` : ""}`}
       accessible
-      style={[styles.row, card ? styles.card : !last && styles.ruled]}
+      style={[styles.row, card && styles.card]}
       testID="class-history-row"
     >
       <ClassThumb classType={entry.classTypeName} muted={absent} />
       <View style={styles.body}>
-        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="titulo-seccion">{when}</Text>
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
       </View>
@@ -64,8 +63,8 @@ function HistoryRow({
 
 /**
  * The attended classes of 07 and S22 (Rosa Emma C05d): the «N clases desde
- * <mes>» summary as the 600 hero, then each month's serif title above its
- * white card, the classes divided by hairlines.
+ * <mes>» summary as the 600 hero, then each month's title above its
+ * classes, a soft line between them.
  */
 export function ClassHistoryList({
   entries,
@@ -106,29 +105,27 @@ export function ClassHistoryList({
           return (
             <View key={group.heading} style={styles.wideGroup} testID="class-history-month">
               <View style={styles.wideHeader}>
-                <Text variant="etiqueta">{group.heading}</Text>
+                <Text variant="titulo-seccion">{group.heading}</Text>
                 <Text variant="pastilla">{count}</Text>
               </View>
               <TabletGrid gap={spacing.md} testID="class-history-grid">
                 {group.entries.map((entry) => (
-                  <HistoryRow card entry={entry} key={entry.bookingId} last />
+                  <HistoryRow card entry={entry} key={entry.bookingId} />
                 ))}
               </TabletGrid>
             </View>
           );
         }
-        // Audit CD-03 (C05d, E-R10): the month's serif title on the ground, above its card.
+        // Audit CD-03 (C05d, E-R10): the month's title over its classes.
         return (
           <View key={group.heading}>
             <SectionTitle right={count}>{group.heading}</SectionTitle>
             <View style={styles.group} testID="class-history-card">
-              {group.entries.map((entry, index) => (
-                <HistoryRow
-                  entry={entry}
-                  key={entry.bookingId}
-                  last={index === group.entries.length - 1}
-                />
-              ))}
+              <RowLines inset={48 + spacing.smLg} testID="class-history-line">
+                {group.entries.map((entry) => (
+                  <HistoryRow entry={entry} key={entry.bookingId} />
+                ))}
+              </RowLines>
             </View>
           </View>
         );
@@ -154,7 +151,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: spacing.smLg,
   },
-  ruled: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   figure: {
     height: 150 / illustrationAspect.cobra,
     ...figureOnRose,
@@ -178,10 +174,9 @@ const styles = StyleSheet.create({
   },
   wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
   wideGroup: { gap: spacing.md },
-  // 07T: the month's strip stands as a crema card above the class cards (audit CD-21).
+  // 07T: the month's title and count over the class cards (audit CD-21).
   wideHeader: {
     ...surfaces.card,
-    borderBottomWidth: 0,
     alignItems: "center",
     backgroundColor: brand.crema,
     flexDirection: "row",

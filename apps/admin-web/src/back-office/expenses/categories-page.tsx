@@ -106,7 +106,7 @@ export function ExpenseCategoriesEditor() {
       ) : (
         <ul
           aria-label="Categorías de gasto"
-          className="flex flex-col divide-y divide-borde border-y border-borde text-texto md:rounded-tarjeta md:border md:px-4"
+          className="flex flex-col lineas-suaves text-texto md:rounded-tarjeta md:border md:border-borde md:px-4"
         >
           {query.data.map((category) => (
             <CategoryRow

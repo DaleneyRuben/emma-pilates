@@ -20,7 +20,7 @@ export function ClassToEnd({
     <div className="mt-1.5 flex items-center gap-[18px]">
       <p className="flex min-h-[104px] w-[100px] shrink-0 flex-col items-center justify-center rounded-[22px] bg-destacado py-2 text-sobre-destacado">
         <span className="tipo-columna">{above}</span>{" "}
-        <span className="tipo-dia">{large}</span>{" "}
+        <span className="tipo-cifra-grande">{large}</span>{" "}
         {below === undefined ? null : (
           <span className="tipo-columna">{below}</span>
         )}
@@ -43,7 +43,7 @@ export function Consequences({
   rows: readonly { icon: Icon; text: ReactNode }[];
 }) {
   return (
-    <ul className="mt-1 flex flex-col divide-y divide-borde border-t border-borde">
+    <ul className="mt-1 flex flex-col lineas-suaves [--linea-desde:32px]">
       {rows.map(({ icon: RowIcon, text }, index) => (
         <li key={index} className="flex gap-3 py-[11px]">
           <RowIcon size={20} aria-hidden="true" className="shrink-0" />

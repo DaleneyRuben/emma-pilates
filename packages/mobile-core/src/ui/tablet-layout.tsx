@@ -11,6 +11,12 @@ export function useIsTablet(): boolean {
   return width >= tabletMinimumWidth;
 }
 
+/**
+ * Off on a tablet: Android draws the scroll bar as a thick grey line at a
+ * column's edge, in the middle of the screen (follow-up 374).
+ */
+export const useScrollBar = (): boolean => !useIsTablet();
+
 /** The tablet's side margin: 32 pt in the redesign (tokens.json «margen-tablet»). */
 export const tabletPageMargin = spacing.xxl;
 
@@ -174,22 +180,16 @@ export const splitListWidth = 392;
 export function SplitPanels({
   detail,
   list,
-  ruled = false,
   testID = "split-panels",
 }: {
   detail: ReactNode;
   list: ReactNode;
-  /** Reservar's line over both panels (03T, 04T). */
-  ruled?: boolean;
   testID?: string;
 }) {
   // A tablet page's 40 pt margins stop at the panels, which reach the edges.
   const wide = useWideScreen();
   return (
-    <View
-      style={[styles.split, wide && styles.splitWide, ruled && styles.splitRuled]}
-      testID={testID}
-    >
+    <View style={[styles.split, wide && styles.splitWide]} testID={testID}>
       <View style={styles.list} testID={`${testID}-list`}>
         {list}
       </View>
@@ -212,6 +212,5 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row" },
   split: { flex: 1, flexDirection: "row" },
-  splitRuled: { borderTopColor: colors.borderSoft, borderTopWidth: 1 },
   splitWide: { marginHorizontal: -tabletPageMargin },
 });

@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import { expectBetweenLines } from "../block-test-support";
+import { expectOpenBlock } from "../block-test-support";
 import { FreezePlanLoading, SubscriptionLoading } from "./subscription-loading";
 
 const hidden = { includeHiddenElements: true };
@@ -23,10 +23,10 @@ describe("Mi plan loading shapes", () => {
   });
 
   // Follow-up 344s: the bones stand in the blocks the loaded screen draws.
-  it("C12l: the rows between flush lines", async () => {
+  it("C12l: the rows on the ground", async () => {
     const area = await loading(<SubscriptionLoading />, "Cargando plan");
 
-    expectBetweenLines(area.getByTestId("skeleton-card"));
+    expectOpenBlock(area.getByTestId("skeleton-card"));
   });
 
   it("C12o: the notice, a calendar of days, the field card and the button", async () => {

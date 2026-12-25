@@ -306,7 +306,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     // E-D22 (S2): the ruled kit aviso, its words in cuerpo Destructivo.
     expect(
       screen.getByText("No pudimos subir la factura. Revisa tu conexión e inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#A04640", fontSize: 15 });
+    ).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
@@ -364,7 +364,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     await fireEvent.press(screen.getByTestId("coordinator-home-invoices"));
     expect(await screen.findByText("No hay facturas por subir")).toBeOnTheScreen();
     // Boards E-D17a/E-D18: the side drawing in its 148 pt disc, not a receipt.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     // Round 2: the empty states are their title only.
     expect(screen.queryByText(/Cuando una clienta/)).toBeNull();
     await fireEvent.press(screen.getByRole("tab", { name: "Subidas" }));

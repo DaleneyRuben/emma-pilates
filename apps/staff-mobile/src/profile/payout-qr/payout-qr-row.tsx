@@ -1,5 +1,5 @@
 import { getGetOwnPayoutQrQueryKey, useGetOwnPayoutQr } from "@pilates/api-contracts";
-import { useRefetchOnFocus } from "@pilates/mobile-core";
+import { useRefetchOnFocus, spacing } from "@pilates/mobile-core";
 
 import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
@@ -45,3 +45,5 @@ export function PayoutQrRow({
     />
   );
 }
+
+PayoutQrRow.rowLine = 40 + spacing.smLg;

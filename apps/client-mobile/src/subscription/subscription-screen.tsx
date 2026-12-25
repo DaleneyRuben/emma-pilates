@@ -47,7 +47,7 @@ type SubscriptionNavigation = {
 
 /**
  * C12 Mi plan (follow-up 361): one ring and one solid button for a Plan in
- * force (`miPlanCase`), and everything else as rows between lines.
+ * force (`miPlanCase`), and everything else as rows.
  */
 export function SubscriptionScreen() {
   const navigation = useNavigation<SubscriptionNavigation>();
@@ -126,7 +126,7 @@ export function SubscriptionScreen() {
           <TabletColumn width={720}>
             <StateScreen
               flush
-              illustration={illustrations.side}
+              illustration={illustrations.emptyGeneral}
               layout="ground"
               outlinedAction={{
                 label: seeWhatsComing,
@@ -140,7 +140,7 @@ export function SubscriptionScreen() {
           <StateScreen
             flush
             icon="card"
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             layout="ground"
             primaryAction={{
               label: "Comprar un plan",

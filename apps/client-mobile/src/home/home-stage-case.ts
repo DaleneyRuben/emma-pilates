@@ -60,7 +60,7 @@ export function homeStageCase({
 /** The room its words take, which sets the drawing's size. */
 export function stageContent(
   stage: HomeStageCase,
-  { invite, offline, promotion }: { invite: boolean; offline: boolean; promotion: boolean },
+  { invite, promotion }: { invite: boolean; promotion: boolean },
 ): StageContent {
   const most = stage.kind === "rejected" || stage.kind === "unsent" || invite;
   const more =
@@ -70,7 +70,6 @@ export function stageContent(
     promotion;
   return {
     guest: stage.kind === "guest",
-    notice: invite || offline,
     promotion,
     words: most ? 2 : more ? 1 : 0,
   };

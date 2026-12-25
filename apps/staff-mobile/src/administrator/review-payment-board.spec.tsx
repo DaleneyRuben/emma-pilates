@@ -85,10 +85,7 @@ describe("Confirmar pago as the board draws it", () => {
     expect(
       within(screen.getByTestId("review-facts")).getAllByTestId("plain-row-disc").length,
     ).toBeGreaterThan(1);
-    // 344u: receipt, breakdown and facts share one line, and the fold arrow ends with it.
-    for (const block of ["payment-breakdown", "review-facts"]) {
-      expect(screen.getByTestId(block)).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
-    }
+    // 344u: the fold arrow ends with its block.
     const fold = within(screen.getByTestId("payment-breakdown")).getByTestId("chevron", {
       includeHiddenElements: true,
     });

@@ -62,7 +62,7 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
 
     expect(await screen.findByText("No pudimos crear la cuenta. Inténtalo de nuevo.")).toHaveStyle({
       color: "#A04640",
-      fontSize: 15,
+      fontSize: 16,
     });
   });
 

@@ -228,12 +228,12 @@ function SalaryBody({
       )}
       {data.history.length === 0 ? null : (
         <div className="flex flex-col gap-3 pt-1.5 text-texto">
-          <h4 id={historyId} className="tipo-titulo-bloque">
+          <h4 id={historyId} className="tipo-titulo-seccion">
             Historial
           </h4>
           <ul
             aria-labelledby={historyId}
-            className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-3.5"
+            className="flex flex-col lineas-suaves [--linea-desde:50px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-3.5"
           >
             {data.history.map((salary) => (
               <li

@@ -5,19 +5,19 @@ import {
   formatNotificationTime,
   Glyph,
   type GlyphName,
-  joinedCard,
   radii,
   spacing,
   surfaces,
   SwipeToRemove,
   Text,
   useRemoveAction,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { notificationIcon } from "./notification-groups";
 import { reviewLine } from "./review-notices";
+import { rowIndent } from "../ui/plain-rows";
 
 // The rows read their swipe's «Borrar» to offer it to screen readers (E-F15).
 function PendingRow({
@@ -60,14 +60,11 @@ function PendingRow({
       {/* The unread dot sits by the chevron (E-F06, E-F07). */}
       <View style={styles.end}>
         {read ? null : <View style={styles.dot} testID="review-unread-dot" />}
-        <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
+        <Chevron direction="right" flush size={16} tone="quiet" />
       </View>
     </Pressable>
   );
 }
-
-// Audit SE-07 (E-F07): a full rule between rows, none under a heading.
-const Hairline = () => <View style={styles.hairline} testID="row-hairline" />;
 
 function DecidedRow({ detail, title }: { detail: string; title: string }) {
   return (
@@ -89,9 +86,9 @@ function DecidedRow({ detail, title }: { detail: string; title: string }) {
 }
 
 /**
- * Walkthrough n.º 12 (E-F07): «Por revisar» between two lines, each receipt or
+ * Walkthrough n.º 12 (E-F07): «Por revisar», each receipt or
  * Freeze with whose it is and how much, opening its review; «Ya revisados»
- * right under it, one line between them (344u), with a ✓ and no chevron. Both swipe away (n.º 10).
+ * right under it, with a ✓ and no chevron. Both swipe away (n.º 10).
  */
 export function ReviewSections({
   decided,
@@ -110,16 +107,16 @@ export function ReviewSections({
     <>
       {pending.length === 0 ? null : (
         <View style={styles.card} testID="review-pending">
-          <Text style={styles.heading} variant="etiqueta">
+          <Text style={styles.heading} variant="titulo-seccion">
             Por revisar
           </Text>
-          {pending.map((item, index) => {
-            const line = reviewLine(item, now);
-            const time = formatNotificationTime(item.createdAt, now);
-            return (
-              <Fragment key={item.id}>
-                {index === 0 ? null : <Hairline />}
+          <RowLines inset={rowIndent} testID="row-hairline">
+            {pending.map((item) => {
+              const line = reviewLine(item, now);
+              const time = formatNotificationTime(item.createdAt, now);
+              return (
                 <SwipeToRemove
+                  key={item.id}
                   onRemove={() => onRemove(item)}
                   testID={`notification-swipe-${item.id}`}
                 >
@@ -132,30 +129,30 @@ export function ReviewSections({
                     title={line.title}
                   />
                 </SwipeToRemove>
-              </Fragment>
-            );
-          })}
+              );
+            })}
+          </RowLines>
         </View>
       )}
       {decided.length === 0 ? null : (
-        <View style={[styles.card, pending.length > 0 && joinedCard()]} testID="review-decided">
-          <Text style={styles.heading} variant="etiqueta">
+        <View style={styles.card} testID="review-decided">
+          <Text style={styles.heading} variant="titulo-seccion">
             Ya revisados
           </Text>
-          {decided.map((item, index) => {
-            const line = reviewLine(item, now);
-            return (
-              <Fragment key={item.id}>
-                {index === 0 ? null : <Hairline />}
+          <RowLines inset={28 + spacing.md} testID="row-hairline">
+            {decided.map((item) => {
+              const line = reviewLine(item, now);
+              return (
                 <SwipeToRemove
+                  key={item.id}
                   onRemove={() => onRemove(item)}
                   testID={`notification-swipe-${item.id}`}
                 >
                   <DecidedRow detail={line.detail} title={line.title} />
                 </SwipeToRemove>
-              </Fragment>
-            );
-          })}
+              );
+            })}
+          </RowLines>
         </View>
       )}
     </>
@@ -188,7 +185,6 @@ const styles = StyleSheet.create({
   dot: { backgroundColor: colors.primary, borderRadius: radii.pill, height: 8, width: 8 },
   // Level with the 40 pt disc, whatever the lines beside it take (E-F07).
   end: { alignItems: "center", flexDirection: "row", gap: spacing.md, height: 40 },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   heading: { paddingBottom: spacing.xs, paddingTop: 14 },
   pressed: { opacity: 0.7 },
   row: {

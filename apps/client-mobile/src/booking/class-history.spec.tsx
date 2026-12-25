@@ -141,18 +141,16 @@ describe("Client Class History", () => {
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-seccion"]);
     expect(screen.getByText("2 clases")).toBeOnTheScreen();
     // Audit CD-02 (C05d): the row's date line in `titulo-lista`, with the hour.
-    expect(screen.getByText(/^sáb 5 sept · \d\d:\d\d$/)).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByText(/^sáb 5 sept · \d\d:\d\d$/)).toHaveStyle(
+      textVariants["titulo-seccion"],
+    );
 
     const rows = screen.getAllByTestId("class-history-row");
     expect(rows).toHaveLength(3);
     expect(StyleSheet.flatten(rows[0].props.style)).not.toHaveProperty("backgroundColor");
-    expect(StyleSheet.flatten(rows[1].props.style)).toMatchObject({
-      borderBottomColor: "#DABDB8",
-      borderBottomWidth: 1,
-    });
     // Audit CD-03 (C05d): the month's serif title stands above its card.
     expect(screen.getByRole("header", { name: "Septiembre 2026" })).toHaveStyle(
-      textVariants["titulo-lista"],
+      textVariants["titulo-seccion"],
     );
     expect(screen.getAllByTestId("class-history-card")).toHaveLength(2);
   });
@@ -163,7 +161,7 @@ describe("Client Class History", () => {
     await waitFor(() => {
       // Redesign (kit `states.cjs`): a state stands on the ground with a serif `titulo-bloque` title.
       expect(screen.getByText("Todavía no tomaste clases")).toHaveStyle(
-        textVariants["titulo-bloque"],
+        textVariants["titulo-seccion"],
       );
     });
     // Audit (C05h): the board's cobra drawing, not a small icon.

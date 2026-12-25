@@ -17,6 +17,7 @@ import {
   type StartClientRegistrationDto,
 } from "@pilates/api-contracts";
 
+import { answeredInTime, answerTimeoutMs } from "../api/answered-in-time";
 import { createApiFetcher } from "../api/fetcher";
 
 // Failures keep the stable Problem Details code and any server wait
@@ -70,18 +71,7 @@ function failure(label: string, response: ApiResponse): AuthenticationApiError {
 }
 
 /** How long a link verification may wait for the server (walkthrough n.º 3). */
-export const verificationTimeoutMilliseconds = 15_000;
-
-/** Checks a link: a stalled network would otherwise leave its waiting screen up for ever. */
-async function answeredInTime<Answer>(request: (init: RequestInit) => Promise<Answer>) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), verificationTimeoutMilliseconds);
-  try {
-    return await request({ signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
+export const verificationTimeoutMilliseconds = answerTimeoutMs;
 
 type AuthenticationApiOptions = {
   baseUrl: string;

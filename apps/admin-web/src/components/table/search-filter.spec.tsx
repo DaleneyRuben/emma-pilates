@@ -60,4 +60,17 @@ describe("SearchFilter", () => {
       screen.getByRole("searchbox", { name: "Buscar por clienta" }),
     ).toHaveValue("");
   });
+
+  // Follow-up 375: a phone showed the placeholder without its last letter.
+  it("keeps room for the × only while the field holds something", async () => {
+    const user = userEvent.setup();
+    render(<LaggingSearch onSent={() => undefined} />);
+    const field = screen.getByRole("searchbox", { name: "Buscar por clienta" });
+    expect(field).toHaveClass("pr-2.5");
+
+    await user.type(field, "luc");
+
+    expect(field).toHaveClass("pr-12");
+    expect(field).not.toHaveClass("pr-2.5");
+  });
 });

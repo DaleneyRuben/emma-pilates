@@ -32,10 +32,10 @@ describe("the welcome's path of steps", () => {
   });
 
   it.each([
-    ["a 320 pt phone", at(320, 568, { insetTop: 20 }), 96, 118, "titulo-33", 2],
-    ["large type", at(390, 844, { fontScale: 1.3 }), 108, 192, "bienvenida-38", 3],
-    ["an upright tablet", at(800, 1280, { insetTop: 24 }), 204, 250, "bienvenida-58", 2],
-    ["a shorter upright tablet", at(834, 1194, { insetTop: 24 }), 204, 230, "bienvenida-58", 2],
+    ["a 320 pt phone", at(320, 568, { insetTop: 20 }), 96, 118, "titulo-pagina", 2],
+    ["large type", at(390, 844, { fontScale: 1.3 }), 108, 192, "momento", 3],
+    ["an upright tablet", at(800, 1280, { insetTop: 24 }), 204, 250, "momento-tableta", 2],
+    ["a shorter upright tablet", at(834, 1194, { insetTop: 24 }), 204, 230, "momento-tableta", 2],
   ] as const)("measures as the sheets on %s", (_, layout, size, step, title, lines) => {
     const [first, second] = layout.discs;
 
@@ -63,10 +63,11 @@ describe("the welcome's path of steps", () => {
   it.each([1, 1.15, 1.3, 2])(
     "leaves the words their room over the button at %s type",
     (fontScale) => {
-      const { height, step, detail, texts } = at(1194, 834, { fontScale, insetTop: 24 });
+      const { height, detail, texts } = at(1194, 834, { fontScale, insetTop: 24 });
       const type = Math.min(fontScale, maxTextScale);
       const words =
-        4 + 2 * (textVariants[step].lineHeight + textVariants[detail].lineHeight) * type;
+        4 +
+        2 * (textVariants["titulo-seccion"].lineHeight + textVariants[detail].lineHeight) * type;
 
       expect(height).toBeGreaterThanOrEqual((texts[1]?.top ?? 0) + words);
     },

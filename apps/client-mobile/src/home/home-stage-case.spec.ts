@@ -65,15 +65,12 @@ describe("homeStageCase", () => {
 });
 
 describe("stageContent", () => {
-  const none = { invite: false, offline: false, promotion: false };
+  const none = { invite: false, promotion: false };
 
   it("leaves more room to the cases with more words", () => {
     expect(stageContent({ kind: "buy" }, none).words).toBe(0);
     expect(stageContent({ kind: "buy" }, { ...none, promotion: true }).words).toBe(1);
-    expect(stageContent({ kind: "buy" }, { ...none, invite: true })).toMatchObject({
-      notice: true,
-      words: 2,
-    });
+    expect(stageContent({ kind: "buy" }, { ...none, invite: true })).toMatchObject({ words: 2 });
     expect(stageContent({ kind: "soon" }, none).words).toBe(1);
     expect(stageContent({ kind: "ahead", ...ahead }, none).words).toBe(1);
     expect(stageContent({ kind: "ahead", ...ahead, open: false }, none).words).toBe(0);

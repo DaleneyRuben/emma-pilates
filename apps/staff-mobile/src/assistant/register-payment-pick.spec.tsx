@@ -110,10 +110,6 @@ describe("Registrar pago, pick E3 C", () => {
       paddingHorizontal: 16,
       paddingVertical: 14,
     });
-    expect(screen.getByTestId("invoice-switch-block")).toHaveStyle({
-      borderBottomWidth: 1,
-      borderTopWidth: 0,
-    });
     // E-P02: the options carry only their names, and no loose line ends the form.
     expect(screen.queryByText("Entra a la caja de hoy")).toBeNull();
     expect(screen.queryByText("Subes el comprobante")).toBeNull();

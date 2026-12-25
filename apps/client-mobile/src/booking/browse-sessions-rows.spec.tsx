@@ -131,7 +131,7 @@ describe("Client class list rows", () => {
     // Audit row 37 (rule 30): at a large text size the trainer line takes a
     // second line instead of «Emma Vargas · 5…»; it never grows past two.
     expect(cards[0].getByText("Emma Vargas · 50 min")).toHaveProp("numberOfLines", 2);
-    // Rule 21 and 344e: the hour is the first thing read, in Crimson 22.
+    // Rule 21 and 344e: the hour is the first thing read, in Fira 600 20.
     expect(cards[0].getByText(/^\d\d:\d\d$/)).toHaveStyle(textVariants["hora-lista"]);
     for (const card of cards) {
       expect(card.getByTestId("chevron", hidden)).toBeOnTheScreen();

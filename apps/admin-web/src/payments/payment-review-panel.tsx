@@ -33,7 +33,7 @@ function AmountCard({ review }: { review: PaymentReviewDto }) {
       >
         Monto a verificar
       </h3>
-      <p className="tipo-monto whitespace-nowrap">
+      <p className="tipo-cifra-grande whitespace-nowrap">
         {formatBolivianos(review.amountDueCentavos)}
       </p>
     </section>
@@ -64,7 +64,7 @@ function StartRow({ review }: { review: PaymentReviewDto }) {
 function ReviewRows({ review }: { review: PaymentReviewDto }) {
   const invoice = review.invoiceData ?? null;
   return (
-    <dl className="flex flex-col divide-y divide-borde border-y border-borde text-texto">
+    <dl className="flex flex-col text-texto">
       <SummaryRow label="Enviado" figure>
         {formatDateTime(review.submittedAt)}
       </SummaryRow>

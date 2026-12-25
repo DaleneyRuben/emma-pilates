@@ -23,7 +23,7 @@ import { bookingRefusalOf } from "../assistant/booking-refusals";
 import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 
 const fallback = "No pudimos completar la reserva. Inténtalo de nuevo.";
 
@@ -214,6 +214,8 @@ function ResultRow({
     />
   );
 }
+
+ResultRow.rowLine = personRowLine;
 
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },

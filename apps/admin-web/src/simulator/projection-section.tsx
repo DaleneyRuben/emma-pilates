@@ -21,7 +21,7 @@ export function ProjectionSection({ input }: { input: SimulatorInput }) {
   const rows = projectMonths(input);
   return (
     <section aria-label="Proyección" className="flex flex-col gap-3">
-      <h2 className="tipo-titulo-bloque text-texto">Proyección</h2>
+      <h2 className="tipo-titulo-seccion text-texto">Proyección</h2>
       <p className="tipo-secundario text-texto">
         El mes de arriba se repite. Bajo es el 80 % de las clientas y Alto el
         120 %, hasta 12 por clase.

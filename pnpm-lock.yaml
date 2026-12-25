@@ -606,9 +606,6 @@ importers:
 
   packages/mobile-core:
     dependencies:
-      '@expo-google-fonts/crimson-pro':
-        specifier: ^0.4.2
-        version: 0.4.2
       '@expo-google-fonts/fira-sans':
         specifier: ^0.4.1
         version: 0.4.1
@@ -1711,9 +1708,6 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
-
-  '@expo-google-fonts/crimson-pro@0.4.2':
-    resolution: {integrity: sha512-X5pfxna/aQBhxB6CowczCL2mOsObwlxhI2EJ84fE6OMrxie1bd2ro9xBywCfeVg588eQYvzYBBdkHkPWmFTXug==}
 
   '@expo-google-fonts/fira-sans@0.4.1':
     resolution: {integrity: sha512-zQVs67baYyBVEScaCGKG3MBtGe2hPNc7R3Axmj7JmWs310kOem4poL1mB+O52rwfFqiigzxV876BHFZBxoie1Q==}
@@ -11334,8 +11328,6 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
-
-  '@expo-google-fonts/crimson-pro@0.4.2': {}
 
   '@expo-google-fonts/fira-sans@0.4.1': {}
 

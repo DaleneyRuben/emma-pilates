@@ -107,6 +107,19 @@ describe("createSessionManager biometric key", () => {
     expect(store.forgetBiometricKey).toHaveBeenCalled();
   });
 
+  it("does not wait for the server to forget a key whose prompt was cancelled", async () => {
+    const store = biometricStore({
+      confirmBiometrics: jest.fn().mockRejectedValue(new Error("cancelled")),
+    });
+    const api = keyApi({ revoke: jest.fn(() => new Promise(() => undefined)) });
+    const { manager } = managerWith(store, api);
+    await manager.start("password-credential");
+
+    await expect(manager.enableBiometrics()).resolves.toBe(false);
+    expect(store.forgetBiometricKey).toHaveBeenCalled();
+    expect(api.revoke).toHaveBeenCalledTimes(1);
+  });
+
   it("enables nothing without an active session", async () => {
     const store = biometricStore();
     const api = keyApi();
@@ -185,6 +198,90 @@ describe("createSessionManager biometric key", () => {
     await manager.unlockWithBiometrics();
 
     expect(revokeCurrent).toHaveBeenCalledWith("saved-credential");
+  });
+
+  // The app registers the phone for pushes as soon as she is in: a sign-out
+  // that lands after it would turn the phone off.
+  it("lets the saved session end before she is in", async () => {
+    const store = biometricStore({ load: jest.fn().mockResolvedValue("old-credential") });
+    const { manager, revokeCurrent } = managerWith(store);
+    let ended: () => void = () => undefined;
+    revokeCurrent.mockReturnValue(
+      new Promise<void>((resolve) => {
+        ended = resolve;
+      }),
+    );
+    const isIn = jest.fn();
+
+    const unlocked = manager.unlockWithBiometrics().then(isIn);
+    await new Promise<void>((resolve) => setImmediate(() => resolve()));
+    expect(revokeCurrent).toHaveBeenCalledWith("old-credential");
+    expect(isIn).not.toHaveBeenCalled();
+
+    ended();
+    await unlocked;
+    expect(isIn).toHaveBeenCalledWith({ session, status: "signed-in" });
+  });
+
+  it("opens the app after five seconds when the saved session never ends", async () => {
+    jest.useFakeTimers();
+    try {
+      const store = biometricStore({ load: jest.fn().mockResolvedValue("old-credential") });
+      const { manager, revokeCurrent } = managerWith(store);
+      revokeCurrent.mockReturnValue(new Promise(() => undefined));
+
+      const settled = expect(manager.unlockWithBiometrics()).resolves.toEqual({
+        session,
+        status: "signed-in",
+      });
+      await jest.advanceTimersByTimeAsync(5_000);
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("gives up on a server that opens the key but never says who she is", async () => {
+    jest.useFakeTimers();
+    try {
+      const { manager } = managerWith(
+        biometricStore(),
+        keyApi(),
+        jest.fn(() => new Promise(() => undefined)) as never,
+      );
+      const settled = expect(manager.unlockWithBiometrics()).resolves.toEqual({ status: "failed" });
+      await jest.advanceTimersByTimeAsync(15_000);
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("ignores an answer that comes after somebody signed in with a password", async () => {
+    jest.useFakeTimers();
+    try {
+      let answerLate: (value: typeof principal) => void = () => undefined;
+      const resolveCurrent = jest
+        .fn()
+        .mockReturnValueOnce(
+          new Promise((resolve) => {
+            answerLate = resolve;
+          }),
+        )
+        .mockResolvedValue(principal);
+      const { manager } = managerWith(biometricStore(), keyApi(), resolveCurrent);
+      const unlocking = manager.unlockWithBiometrics();
+      await jest.advanceTimersByTimeAsync(15_000);
+      await unlocking;
+      await manager.start("password-credential");
+
+      answerLate(principal);
+      await jest.advanceTimersByTimeAsync(0);
+
+      await expect(manager.getCredential()).resolves.toBe("password-credential");
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("ends the saved session too when «Usar otra cuenta» forgets the key", async () => {

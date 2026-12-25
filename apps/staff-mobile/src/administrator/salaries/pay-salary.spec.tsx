@@ -108,11 +108,6 @@ describe("Pagar un sueldo", () => {
       screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "QR de cobro, Ver" })).toBeOnTheScreen();
-    // E-D32 (344u): one line between «Fecha del pago» and the details.
-    expect(screen.getByTestId("pay-salary-details")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
     // Audit 2-150 (E-D32p, follow-up 339a): the button takes her to the receipt.
     expect(screen.queryByRole("button", { name: "Marcar como pagado" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Adjuntar comprobante" }));
@@ -290,7 +285,7 @@ describe("Pagar un sueldo", () => {
     expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
     // E-D32m: the board keeps its second line.
     expect(screen.getByText("Ya está pagado o todavía no se puede pagar.")).toBeOnTheScreen();
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(
       screen.queryByTestId("empty-state-icon-check", { includeHiddenElements: true }),
     ).toBeNull();

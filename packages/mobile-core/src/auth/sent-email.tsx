@@ -75,8 +75,8 @@ export function SentEmail({ bounced = false, width }: { bounced?: boolean; width
             {["Confirma tu correo", "para activar tu cuenta"].map((words, index) => (
               <SvgText
                 fill={colors.text}
-                fontFamily={typeFaces.serif}
-                fontSize={18}
+                fontFamily={typeFaces.semibold}
+                fontSize={16}
                 key={words}
                 textAnchor="middle"
                 x={middle}

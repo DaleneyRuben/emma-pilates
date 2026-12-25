@@ -4,13 +4,13 @@ import { initials } from "../account/initials";
 import { Text } from "./text";
 import { colors } from "./tokens";
 
-/** Discs under 44 pt draw the initials in `pastilla`; 44 and over in `destacado`. */
+/** Discs under 44 pt draw the initials in `pastilla`; 44 and over in `valor`. */
 const largeAvatar = 44;
 
 /**
  * A name's two initials on the accent wash (MOB-042, E-F18): S04's results,
  * S11's payments, the comments. They are a scale variant, `pastilla` or
- * `destacado` by the disc's size, and never grow with the phone's text size,
+ * `valor` by the disc's size, and never grow with the phone's text size,
  * since the disc does not (follow-up 285).
  */
 export function AvatarCircle({
@@ -29,7 +29,7 @@ export function AvatarCircle({
       style={[styles.circle, { borderRadius: size / 2, height: size, width: size }]}
       testID={testID}
     >
-      <Text allowFontScaling={false} variant={size < largeAvatar ? "pastilla" : "destacado"}>
+      <Text allowFontScaling={false} variant={size < largeAvatar ? "pastilla" : "valor"}>
         {initials(name)}
       </Text>
     </View>

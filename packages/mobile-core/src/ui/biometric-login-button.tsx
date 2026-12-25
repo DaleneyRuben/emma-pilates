@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { FormAlert } from "../auth/auth-parts";
@@ -22,12 +22,17 @@ type BiometricWelcomeProps = {
  */
 export function BiometricWelcome({ error, onUnlock, onUseAnotherAccount }: BiometricWelcomeProps) {
   const [busy, setBusy] = useState<"another-account" | "unlock" | null>(null);
+  const running = useRef(false);
   const copy = biometricCopy();
   const run = async (action: "another-account" | "unlock") => {
+    // A second quick tap comes before the button is drawn busy.
+    if (running.current) return;
+    running.current = true;
     setBusy(action);
     try {
       await (action === "unlock" ? onUnlock() : onUseAnotherAccount());
     } finally {
+      running.current = false;
       setBusy(null);
     }
   };

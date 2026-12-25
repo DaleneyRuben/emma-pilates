@@ -78,8 +78,6 @@ describe("LoginScreen", () => {
 
     expect(screen.getByTestId("login-before-submit")).toHaveStyle({ height: 2 });
     expect(screen.getByTestId("login-register")).toHaveStyle({
-      borderTopColor: "#DABDB8",
-      borderTopWidth: 1,
       paddingTop: 4,
     });
   });
@@ -227,7 +225,7 @@ describe("LoginScreen", () => {
     );
 
     const words = screen.getByText("Cerramos tu cuenta. Gracias por entrenar con nosotras.");
-    expect(words).toHaveStyle({ color: "#4A4A4A", fontSize: 15 });
+    expect(words).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     // C01n, C01c2: the soft aviso, a 200 rule and an 18 pt ink check.
     expect(screen.getByTestId("login-notice")).toHaveStyle({
       backgroundColor: "#FAF7F2",

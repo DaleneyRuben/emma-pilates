@@ -19,6 +19,7 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
@@ -237,7 +238,7 @@ export function NutritionistAgendaScreen() {
             <View style={tablet && styles.tablet} testID="agenda-empty-column">
               <StateScreen
                 icon="calendar"
-                illustration={illustrations.side}
+                illustration={illustrations.emptyGeneral}
                 layout="card"
                 primaryAction={{
                   label: "Ver mi disponibilidad",
@@ -259,16 +260,11 @@ export function NutritionistAgendaScreen() {
               {later.length === 0 ? null : (
                 <View>
                   <SectionTitle>Después</SectionTitle>
-                  <View style={styles.cards}>
-                    {later.map((entry, index) => (
-                      <LaterAppointmentCard
-                        entry={entry}
-                        joined={index > 0}
-                        key={entry.evaluationId}
-                        today={today}
-                      />
+                  <RowLines>
+                    {later.map((entry) => (
+                      <LaterAppointmentCard entry={entry} key={entry.evaluationId} today={today} />
                     ))}
-                  </View>
+                  </RowLines>
                 </View>
               )}
             </>
@@ -281,7 +277,6 @@ export function NutritionistAgendaScreen() {
 }
 
 const styles = StyleSheet.create({
-  cards: { gap: spacing.md },
   column: { gap: spacing.md },
   half: { flex: 1, minWidth: 0 },
   fill: { flex: 1 },

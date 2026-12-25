@@ -55,15 +55,16 @@ describe("PlanRing", () => {
 
 // Rule 16: a class's row starts with the drawing of its type in a 48 pt disc.
 describe("ClassThumb", () => {
-  it("draws the type's figure in a 48 pt rosa 100 disc", async () => {
+  it("draws the type's figure in a 48 pt disc with no border", async () => {
     const screen = await render(<ClassThumb classType="Mat Pilates" />);
 
     expect(screen.getByTestId("class-thumb")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#F8F0EB",
       borderRadius: 24,
       height: 48,
       width: 48,
     });
+    expect(screen.getByTestId("class-thumb")).not.toHaveStyle({ borderWidth: 1 });
     expect(screen.getByTestId("class-thumb-figure")).toHaveStyle({ height: 48, width: 48 });
   });
 });

@@ -24,7 +24,7 @@ export function BranchField({
   selectedName,
 }: {
   allLabel?: string;
-  /** A block of its own, between lines; open, it is options, with no lines (344u). */
+  /** A block of its own; open, it is options (344u). */
   block?: { style: ViewStyle; testID?: string };
   /** On the ground, as Reservar una clase draws it: a white capsule as wide as its words (E-R01). */
   capsule?: boolean;
@@ -76,7 +76,7 @@ export function BranchField({
         <Text style={styles.label} variant="compacto">
           Sucursal <Text variant="compacto-600">{selectedName}</Text>
         </Text>
-        <Chevron direction="down" flush size={16} strokeWidth={1.7} tone="primary" />
+        <Chevron direction="down" flush size={16} tone="primary" />
       </Pressable>
     );
   }
@@ -105,7 +105,7 @@ export function BranchField({
       testID="branch-field"
     >
       {line}
-      <Chevron flush size={14} strokeWidth={1.5} tone="muted" />
+      <Chevron flush size={14} tone="muted" />
     </Pressable>,
   );
 }

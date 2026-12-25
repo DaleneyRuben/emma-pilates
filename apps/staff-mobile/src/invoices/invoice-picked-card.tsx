@@ -2,7 +2,6 @@ import { getGetStaffInvoiceUploadPageUrl } from "@pilates/api-contracts";
 import {
   colors,
   Glyph,
-  joinedCard,
   PdfInvoice,
   radii,
   spacing,
@@ -138,7 +137,7 @@ function PickedPdf({
       <View accessibilityState={{ busy: true }} style={styles.file}>
         {icon}
         <View style={styles.uploading}>
-          <Text numberOfLines={1} variant="titulo-regla">
+          <Text numberOfLines={1} variant="titulo-fila">
             Subiendo factura
           </Text>
           <View style={styles.progress}>
@@ -158,7 +157,7 @@ function PickedPdf({
     );
   }
   const name = (
-    <Text numberOfLines={1} variant="titulo-regla">
+    <Text numberOfLines={1} variant="titulo-fila">
       {fileName}
     </Text>
   );
@@ -215,8 +214,7 @@ const styles = StyleSheet.create({
   tag: { alignSelf: "flex-start" },
   card: {
     ...surfaces.card,
-    // Right under «Datos de la factura», with one line between them (344u).
-    ...joinedCard(),
+    // Right under «Datos de la factura».
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,

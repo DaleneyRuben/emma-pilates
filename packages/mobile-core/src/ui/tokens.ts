@@ -19,14 +19,14 @@ export const brand = {
   plomo: "#4A4A4A",
   rosaEmpolvado: "#DABDB8",
   arena: "#D8C9BB",
-  /** The third light layer of «Elige tu plan» (follow-up 357): Plomo on it is 6.38:1. */
-  arenaClara: "#E4D9CE",
   marfil: "#FAF7F2",
   rosaProfundo: rosa[600],
   /** Text, icons and links on Rosa empolvado (344l): 4.65:1. */
   cacao: "#6A4643",
   /** Icon discs, initials, read notifications, the plan ring's track. */
   tint: "#EFE1DD",
+  /** A class's disc and every other light layer of «Elige tu plan» (follow-up 373). */
+  nata: "#F8F0EB",
   /** Outlined chips, small buttons and tags. */
   outline: "#C8A09D",
   // Legacy names kept for the few callers that still read them.
@@ -63,7 +63,9 @@ export const colors = {
   onEmphasis: brand.cacao,
   medio: brand.rosaEmpolvado,
   onMedio: brand.cacao,
-  // Lines between rows: Rosa empolvado, edge to edge (344p #2).
+  /** Only between two rows of one list, through `RowLines` (follow-up 370). */
+  rowLine: "#EADAD6",
+  // The outline of a receipt, a page or a chip, and the rule over a fixed footer.
   hairline: line,
   surfaceSubtle: brand.marfil,
   rowHover: brand.tint,
@@ -182,25 +184,19 @@ export const shadows = {
   toast: none,
 } as const;
 
-/** A white card of radius 20 is no box in 1.7.0: flat on Marfil with a line above and below. */
-const flatCard = {
-  backgroundColor: "transparent",
-  borderBottomWidth: 1,
-  borderColor: brand.rosaEmpolvado,
-  borderRadius: 0,
-  borderTopWidth: 1,
-} as const;
+/** A white card of radius 20 is no box in 1.7.0: flat on Marfil, with space around it (follow-up 370). */
+const flatCard = { backgroundColor: "transparent", borderRadius: 0 } as const;
 
 export const surfaces = {
   /**
-   * Rows, facts or a text between two lines. They start and end with the
-   * lines (344u): no side padding, and a row's arrow is `flush`.
+   * Rows, facts or a text, with no lines around them (follow-up 370). They are
+   * as wide as the content (344u): no side padding, and a row's arrow is `flush`.
    */
   card: flatCard,
   flatCard,
   /**
-   * A block with a full-width button, a field or options (344u): no lines and
-   * no side padding, so its controls are as wide as the content above them.
+   * A block with a full-width button, a field or options (344u): no
+   * side padding, so its controls are as wide as the content above them.
    */
   controls: { backgroundColor: "transparent", paddingTop: 6 },
   /** A card inside a floating sheet, and the plan summary card (344p #1): an outlined white box. */
@@ -220,16 +216,6 @@ export const surfaces = {
     borderWidth: 1,
   },
 } as const;
-
-/**
- * A block between lines right under another one, `gap` points away (344u):
- * the line over it is the other one's, so the two never almost touch.
- */
-export const joinedCard = (gap: number = spacing.smLg) =>
-  ({ borderTopWidth: 0, marginTop: -gap }) as const;
-
-/** A block between lines right under a closed card, whose border is the line (344u). */
-export const underCard = { borderTopWidth: 0 } as const;
 
 /** A line drawing on a rose card: cacao, never white (owner decisions 344l and 344n). */
 export const figureOnRose = { opacity: 0.9, tintColor: colors.onEmphasis } as const;

@@ -33,6 +33,7 @@ export function PaymentLoading() {
       </BoneCard>
       <BoneTitle width={200} />
       <BoneList
+        inset={36 + spacing.md}
         row={() => (
           <BoneDiscRow
             disc={36}

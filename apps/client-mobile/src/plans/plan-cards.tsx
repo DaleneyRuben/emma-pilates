@@ -45,8 +45,8 @@ export function SingleClassLayer({
       {(pressed) => (
         <>
           <View style={[styles.room, pressed && pressedWords]}>
-            <Text variant={tablet ? "capa-18-600" : "capa-16-600"}>¿Solo quieres probar?</Text>
-            <Text variant={tablet ? "capa-16" : "capa-14"}>
+            <Text variant="valor">¿Solo quieres probar?</Text>
+            <Text variant={tablet ? "cuerpo" : "compacto"}>
               {`Clase suelta · ${formatBolivianos(plan.priceCentavos)} · ${plan.durationDays} días`}
             </Text>
           </View>
@@ -65,7 +65,7 @@ export function SingleClassLayer({
   );
 }
 
-/** Mensual, Bimestral and Trimestral: a white pill track, the chosen one 600. */
+/** Mensual, Bimestral and Trimestral: the chosen one on a rosa profundo pill. */
 export function PlanDurationTabs({
   layout,
   onSelect,
@@ -104,7 +104,7 @@ export function PlanDurationTabs({
               maxFontSizeMultiplier={figureScale}
               numberOfLines={1}
               tone={isSelected ? "button" : "ink"}
-              variant={tablet ? "duracion-17" : "duracion-15"}
+              variant="valor"
             >
               {tab.label}
             </Text>
@@ -134,20 +134,18 @@ export function PlanLayer({
   const { compact, largeType, narrow, tablet } = layout;
   const badge = plan.badge?.trim() ? plan.badge.trim() : null;
   const terms = planCardTerms(plan);
-  const deep = tone === "deep";
-  const words = deep ? "button" : "ink";
-  const small = tablet ? "capa-16" : "capa-14";
+  const small = tablet ? "cuerpo" : "compacto";
   // Under 375 pt the arrow ends the price's line; elsewhere it stands beside both.
   const arrowInLine = compact && !largeType;
-  const arrow = <Chevron size={tablet ? 20 : 18} tone={deep ? "onDark" : "primary"} />;
+  const arrow = <Chevron size={tablet ? 20 : 18} />;
 
   const classes = (
     <Text
       maxFontSizeMultiplier={figureScale}
       numberOfLines={1}
       style={styles.whole}
-      tone={words}
-      variant={tablet ? "clases-42" : narrow ? "clases-31" : "clases-34"}
+
+      variant="titulo-pagina"
     >
       {planCardTitle(plan)}
     </Text>
@@ -155,27 +153,23 @@ export function PlanLayer({
   const price = (faded: boolean) => (
     <View style={[styles.price, !largeType && styles.priceAtEnd, faded && pressedWords]}>
       {plan.listPriceCentavos === undefined ? null : (
-        <Text strike tone={words} variant={small}>
+        <Text strike variant={small}>
           {formatBolivianos(plan.listPriceCentavos)}
         </Text>
       )}
-      <Text
-        maxFontSizeMultiplier={figureScale}
-        tone={words}
-        variant={tablet ? "precio-29" : "precio-24"}
-      >
+      <Text maxFontSizeMultiplier={figureScale} variant="cifra">
         {formatBolivianos(plan.priceCentavos)}
       </Text>
     </View>
   );
   const recommended =
     terms === null ? null : (
-      <Text style={styles.shrink} tone={words} variant={small}>
+      <Text style={styles.shrink} variant={small}>
         {terms}
       </Text>
     );
   const perClass = (
-    <Text style={styles.whole} tone={words} variant={small}>
+    <Text style={styles.whole} variant={small}>
       {pricePerClass(plan)}
     </Text>
   );
@@ -201,11 +195,11 @@ export function PlanLayer({
               ]}
             >
               {badge === null ? null : (
-                <View style={inLine && pressedWords}>
+                <View style={[styles.badge, inLine && pressedWords]}>
                   <Text
                     testID={`plan-badge-${plan.id}`}
-                    tone={deep ? "button" : "onRose"}
-                    variant={tablet ? "capa-16-600" : "capa-14-600"}
+                    tone="button"
+                    variant={tablet ? "valor" : "boton-chico"}
                   >
                     {badge}
                   </Text>
@@ -243,7 +237,9 @@ export function PlanLayer({
               )}
             </View>
             {arrowInLine ? null : (
-              <View style={[arrowPlace(layout), pressed && pressedArrow]}>{arrow}</View>
+              <View style={[arrowPlace(layout, badge !== null), pressed && pressedArrow]}>
+                {arrow}
+              </View>
             )}
           </>
         );
@@ -253,6 +249,14 @@ export function PlanLayer({
 }
 
 const styles = StyleSheet.create({
+  badge: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.primary,
+    borderRadius: radii.pill,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
   // The arrow's middle, 42 and 52 under the layer's top, beside both lines.
   lastArrow: { bottom: undefined, top: 33 },
   lastArrowTablet: { bottom: undefined, top: 42 },

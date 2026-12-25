@@ -66,6 +66,9 @@ describe("ClientNavigation", () => {
       screen.getByTestId(`client-tab-icon-${name}`, { includeHiddenElements: true });
 
     expect(icon("home")).toHaveProp("stroke", "#93615D");
+    // The boards: 22 points and a stroke of 1.7, as in the Staff app.
+    expect(icon("home")).toHaveProp("strokeWidth", 1.7);
+    expect(icon("home")).toHaveProp("width", 22);
     for (const name of ["booking", "bookings", "profile"]) {
       expect(icon(name)).toHaveProp("stroke", colors.text);
     }

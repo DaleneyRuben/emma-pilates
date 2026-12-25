@@ -93,12 +93,11 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(title).toHaveStyle({ fontFamily: "Oranienbaum_400Regular", fontSize: 44 });
     expect(screen.getByText("Cuando compre su primer plan.")).toBeOnTheScreen();
     expect(screen.getByTestId("invite-friends", hidden)).toBeOnTheScreen();
-    expect(screen.getByTestId("invite-circle", hidden)).toBeOnTheScreen();
-    // Over the app's own ground, its blob and its branch (follow-up 358).
+    // Over the app's own ground, its blob but no branch (follow-up 373).
     let page = screen.getByTestId("invite-friends", hidden).parent;
     while (page !== null && page.type !== "RNSScreenContentWrapper") page = page.parent;
     expect(within(page!).getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
-    expect(within(page!).getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
+    expect(within(page!).queryByTestId("ground-decoration-rama", hidden)).toBeNull();
     // The header stands where the layout puts it, and does not stretch to the edges itself.
     const header = within(screen.getByTestId("invite-header")).getByTestId("screen-header");
     expect(within(header).getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
@@ -129,8 +128,8 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     });
     expect(within(card).getByText("LUCIA")).toHaveStyle({
       color: "#6A4643",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 28,
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 34,
     });
     expect(await within(card).findByRole("button", { name: "Editar código" })).toBeOnTheScreen();
     const copy = within(card).getByRole("button", { name: "Copiar código" });
@@ -149,7 +148,7 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
       routeFetcher(routes([], true, { ...freshMonth, referralCode })),
     );
 
-    expect(await screen.findByText(referralCode)).toHaveStyle({ fontSize: 21 });
+    expect(await screen.findByText(referralCode)).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText(referralCode)).toHaveProp("numberOfLines", 1);
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
   });
@@ -251,8 +250,8 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     // Device round 5-16: a bundled drawing keeps its own height over an
     // aspectRatio, so the frame has the shape and the drawing fills it.
     expect(screen.getByTestId("referrals-empty-frame")).toHaveStyle({
-      aspectRatio: 2960 / 910,
-      maxWidth: 342,
+      aspectRatio: 634 / 429,
+      maxWidth: 300,
       width: "100%",
     });
     expect(
@@ -264,17 +263,17 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     mockWindow({ fontScale: 1.5, height: 568, width: 320 });
     const screen = await openInvita(routeFetcher(routes([])));
 
-    expect(await screen.findByText("LUCIA")).toHaveStyle({ fontSize: 24 });
+    expect(await screen.findByText("LUCIA")).toHaveStyle({ fontSize: 34 });
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
     expect(screen.getByTestId("invite-column")).toHaveStyle({ paddingHorizontal: 16 });
     const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });
-    expect(title).toHaveStyle({ fontSize: 36 });
+    expect(title).toHaveStyle({ fontSize: 34 });
     expect(title).toHaveProp("maxFontSizeMultiplier", 1.2);
   });
 
   it.each([
-    ["upright", { height: 1194, width: 834 }, 68],
-    ["on its side", { height: 834, width: 1194 }, 56],
+    ["upright", { height: 1194, width: 834 }, 64],
+    ["on its side", { height: 834, width: 1194 }, 64],
   ])("keeps the code in a 460 pt column on a tablet, %s", async (_name, window, fontSize) => {
     mockWindow(window);
     const screen = await openInvitaOnTablet(routeFetcher(routes([])));
@@ -286,7 +285,7 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
-    expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 44 });
+    expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 34 });
   });
 
   it("keeps the friends and the title when the code cannot load", async () => {

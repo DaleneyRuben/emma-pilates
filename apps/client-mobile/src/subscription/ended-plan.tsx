@@ -1,11 +1,10 @@
 import type { ClientSubscriptionDto, ClientSubscriptionSummaryDto } from "@pilates/api-contracts";
 import {
   formatBolivianos,
-  illustrationAspect,
   illustrations,
   PrimaryButton,
   Text,
-  PinkArch,
+  DrawnArch,
 } from "@pilates/mobile-core";
 import type { ReactElement } from "react";
 import {
@@ -15,7 +14,6 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { shownPlanName } from "../booking/booked-subscription";
 import { formatCivilDate } from "../home/home-format";
@@ -31,7 +29,7 @@ const besideHeight = 250;
 
 /**
  * C12b (follow-up 361): the plan ended or its purchase was voided. The next
- * plan first, with the friend in her arch, and the last one as rows.
+ * plan first, with the woman of the logo in her arch, and the last one as rows.
  */
 export function EndedPlan({
   data,
@@ -53,10 +51,8 @@ export function EndedPlan({
   subscription: ClientSubscriptionSummaryDto;
 }) {
   const { fontScale, height, width } = useWindowDimensions();
-  const { top: insetTop } = useSafeAreaInsets();
   const {
     arch,
-    branch,
     gaps,
     priceBelow,
     tablet,
@@ -65,7 +61,6 @@ export function EndedPlan({
   } = endedPlanLayout({
     fontScale,
     height,
-    insetTop,
     width,
   });
   const { founderRenewalDeadline, voidedOn } = data;
@@ -75,7 +70,7 @@ export function EndedPlan({
     packagesFromPriceCentavos == null
       ? null
       : ["Paquetes", `desde ${formatBolivianos(packagesFromPriceCentavos)}.`];
-  const priceVariant = tablet ? "cuerpo-19" : "cuerpo-17";
+  const priceVariant = tablet ? "cuerpo" : "cuerpo";
   const rows: [string, string][] = [
     voidedOn == null
       ? ["Venció", formatCivilDate(subscription.endsOn)]
@@ -88,7 +83,6 @@ export function EndedPlan({
 
   return (
     <MiPlanPage
-      branch={branch}
       main={
         <View>
           <View style={[styles.head, { height: arch.height }]}>
@@ -98,15 +92,13 @@ export function EndedPlan({
               pointerEvents="none"
               style={[styles.arch, { width: arch.width }]}
             >
-              <PinkArch {...arch} left={0} testID="ended-plan-arch" top={0}>
+              <DrawnArch {...arch} left={0} testID="ended-plan-arch" tone="rose" top={0}>
                 <Image
-                  source={illustrations.welcome}
-                  style={[
-                    styles.friend,
-                    { height: arch.width / illustrationAspect.welcome, width: arch.width },
-                  ]}
+                  source={illustrations.endedPlan}
+                  style={styles.figure}
+                  testID="ended-plan-figure"
                 />
-              </PinkArch>
+              </DrawnArch>
             </View>
             <View style={{ marginRight: arch.width + gaps.arch }} testID="subscription-hero">
               <Text tone="onRose" variant="etiqueta">
@@ -166,7 +158,7 @@ export function EndedPlan({
 const styles = StyleSheet.create({
   arch: { bottom: 0, position: "absolute", right: 0, top: 0 },
   centred: { textAlign: "center" },
-  friend: { bottom: 0, left: 0, position: "absolute" },
+  figure: { height: "100%", left: 0, position: "absolute", top: 0, width: "100%" },
   head: { justifyContent: "center" },
   note: { alignSelf: "center", marginTop: 10, maxWidth: 320 },
 });

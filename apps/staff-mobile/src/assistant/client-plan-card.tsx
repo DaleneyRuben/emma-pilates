@@ -1,5 +1,5 @@
 import { formatListDate, type ClientOverviewDto } from "@pilates/api-contracts";
-import { colors, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
+import { spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { bookableClasses, planToStartLabel } from "./bookable-classes";
@@ -20,7 +20,7 @@ function unitLabel(count: number, active: boolean): string {
 /**
  * Staff pick E4 A (E-C08): S06's Plan as the screen's 600 hero, white text. The
  * name as an `etiqueta` and «Activa» while it runs, the classes she can still
- * book in `cifra-grande` with their unit in `destacado`, when the plan ends,
+ * book in `cifra-grande` with their unit in `valor`, when the plan ends,
  * her extra or campaign classes, and the next Plan when one is already paid.
  */
 export function ClientPlanCard({
@@ -56,7 +56,7 @@ export function ClientPlanCard({
         <Text tone="onRose" variant="cifra-grande">
           {String(available)}
         </Text>
-        <Text style={styles.unit} tone="onRose" variant="destacado">
+        <Text style={styles.unit} tone="onRose" variant="valor">
           {unitLabel(available, active)}
         </Text>
       </View>
@@ -75,7 +75,6 @@ export function ClientPlanCard({
       ) : null}
       {nextPlan === null ? null : (
         <>
-          <View style={styles.rule} testID="client-plan-next-rule" />
           {/* E-C09: which Plan is paid, with no sentence about selling. */}
           <Text style={styles.next} tone="onRose" variant="compacto">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
@@ -103,7 +102,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.smd,
   },
   plan: { flex: 1 },
-  rule: { backgroundColor: colors.border, height: 1, marginTop: spacing.sm },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   unit: { flexShrink: 1 },
 });

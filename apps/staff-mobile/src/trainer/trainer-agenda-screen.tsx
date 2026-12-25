@@ -21,7 +21,6 @@ import {
   illustrations,
   StateScreen,
   surfaces,
-  underCard,
   upcomingCivilDates,
   usePullToRefresh,
   useStickyNotice,
@@ -111,7 +110,7 @@ export function TrainerAgendaScreen({
     <View style={styles.week} testID="agenda-week-card">
       <View style={styles.weekTitle}>
         <View style={styles.weekLabel}>
-          <CardLabel>Esta semana · clases por día</CardLabel>
+          <CardLabel title>Esta semana · clases por día</CardLabel>
         </View>
         {/* Audit SF-14 (E-I04): «Hoy» is the kit's small outline button. */}
         <SmallButton label="Hoy" onPress={() => setSelectedDate(today)} testID="agenda-today" />
@@ -209,7 +208,7 @@ export function TrainerAgendaScreen({
           <View style={isToday ? styles.emptyToday : surfaces.controls} testID="agenda-empty">
             <StateScreen
               flush
-              illustration={illustrations.side}
+              illustration={illustrations.emptyGeneral}
               layout="ground"
               title={
                 isToday
@@ -280,8 +279,8 @@ export function TrainerAgendaScreen({
 const styles = StyleSheet.create({
   backToToday: { alignSelf: "stretch", marginTop: spacing.xs },
   column: { gap: spacing.smLg },
-  // E-I04a: under the week, whose border is the line above it (344u).
-  emptyToday: { ...surfaces.card, ...underCard, paddingBottom: spacing.sm },
+  // E-I04a: under the week.
+  emptyToday: { ...surfaces.card, paddingBottom: spacing.sm },
   half: { flex: 1, minWidth: 0 },
   // A tablet day with nothing to list beside it keeps a phone's centred column.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },

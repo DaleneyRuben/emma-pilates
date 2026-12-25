@@ -22,11 +22,11 @@ export type StateScreenProps = {
   /** The error kit's alert is 30 pt with a 1.7 stroke; other glyphs are 28 pt. */
   iconSize?: 28 | 30;
   /**
-   * An empty state's pilates drawing (rule 24), in a 148 pt white disc in
-   * place of the glyph. The board of each screen names the figure.
+   * An empty state's drawing (rule 24, follow-up 373), 240 × 168 with no
+   * disc, in place of the glyph. The board of each screen names the figure.
    */
   illustration?: number;
-  /** The drawing's disc: 148 pt, or the boards' smaller 104 and 112 pt figures. */
+  /** 148 draws it whole, 104 and 112 in that proportion, for the boards' smaller figures. */
   figureSize?: 104 | 112 | 148;
   /**
    * `centred` (the default) fills the space under the header and keeps the
@@ -53,7 +53,7 @@ export type StateScreenProps = {
   textAction?: Action;
   /** With `result`, the tighter card E-D15 draws: 22/18 padding, gap 8. */
   tightResult?: boolean;
-  /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
+  /** A short title in `titulo-seccion`; a sentence goes in `note`. */
   title: string;
   /** «Algo salió mal» is red whole (C02z, C02z2). */
   titleTone?: "destructivo" | "ink";
@@ -66,7 +66,7 @@ export type StateScreenProps = {
 /**
  * An empty, pending, success, or error state (redesign, rules 23–25): the
  * glyph on a white disc (or an empty state's drawing), the title in
- * `titulo-bloque` and the note in `cuerpo`, centred on the ground.
+ * `titulo-seccion` and the note in `cuerpo`, centred on the ground.
  */
 export function StateScreen({
   children,
@@ -117,7 +117,7 @@ export function StateScreen({
         >
           <Image
             source={illustration}
-            style={figureImageStyle(figureSize)}
+            style={figureStyle(figureSize)}
             testID={`${testIDPrefix}-figure`}
           />
         </View>
@@ -137,7 +137,7 @@ export function StateScreen({
         accessibilityRole="header"
         style={styles.centredText}
         tone={titleTone}
-        variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
+        variant={layout === "prompt" ? "titulo-fila" : "titulo-seccion"}
       >
         {title}
       </Text>
@@ -180,19 +180,12 @@ function discStyle(layout: StateScreenProps["layout"], size: 56 | 64) {
 }
 
 function figureStyle(size: 104 | 112 | 148) {
-  return [styles.figure, { borderRadius: size / 2, height: size, width: size }];
-}
-
-// The drawing is a little wider than its disc (150 in 148, 108 in 104, 116 in
-// 112). The side stretch's file carries its own margin, so it shows whole
-// (item 5b); any other drawing is contained in the same box.
-function figureImageStyle(size: 104 | 112 | 148) {
-  const width = size === 148 ? 150 : size + 4;
-  return [styles.figureImage, { height: Math.round(width / illustrationAspect.sideInDisc), width }];
+  const width = (240 * size) / 148;
+  return { height: width / illustrationAspect.empty, width };
 }
 
 // Redesign (kit `states.cjs`): the state stands on the ground, centred, with
-// its glyph on a white disc (or a drawing for an empty state), a serif title,
+// its glyph on a white disc (or an empty state's drawing), a title,
 // one sentence in `cuerpo` and the next step under it.
 const styles = StyleSheet.create({
   actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.sm },
@@ -209,14 +202,6 @@ const styles = StyleSheet.create({
   centredText: { textAlign: "center" },
   disc: { ...shadows.card, backgroundColor: colors.card },
   discBox: { alignItems: "center", justifyContent: "center" },
-  figure: {
-    ...shadows.card,
-    alignItems: "center",
-    backgroundColor: colors.card,
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  figureImage: { resizeMode: "contain" },
   // C05b: 16 from the drawing to the title, 10 of them the block's gap.
   drawing: { marginBottom: spacing.smd },
   flush: { alignSelf: "stretch", paddingHorizontal: 0 },

@@ -30,7 +30,6 @@ import {
   usePriceChange,
   useStudioRules,
   useWideScreen,
-  joinedCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -172,10 +171,6 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
   // What stands over the total ends in a line, unless it is the danger notice
   // or the discount's loose sentence.
-  const gap = wide ? spacing.md : spacing.sm;
-  const underLine =
-    renewalStartsOn !== undefined ||
-    (!beforeGuestClass && (opening !== null || firstStart !== null));
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
   // since Credit is retired (PAY-005). The amount she saw goes with it, and
@@ -294,9 +289,9 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
                 <NoticeRow danger message={bookedClassRule} />
               ) : (
-                <Rule joined={opening === null ? undefined : gap} text={bookedClassRule} />
+                <Rule text={bookedClassRule} />
               )}
-              <PlanBreakdown joined={underLine ? gap : undefined} plan={detail} />
+              <PlanBreakdown plan={detail} />
               {error === null ? null : <NoticeRow danger message={error} />}
             </>
           }
@@ -341,12 +336,11 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
 }
 
 /**
- * A quiet rule under the start dates (redesign C09g, kit `regla`), between
- * lines; `joined` that many points under another one, one line parts the two.
+ * A quiet rule under the start dates (redesign C09g, kit `regla`).
  */
-function Rule({ joined, text }: { joined?: number; text: string }) {
+function Rule({ text }: { text: string }) {
   return (
-    <View style={[styles.rule, joined !== undefined && joinedCard(joined)]}>
+    <View style={styles.rule}>
       <Text variant="cuerpo">{text}</Text>
     </View>
   );

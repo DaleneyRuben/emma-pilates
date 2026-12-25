@@ -13,6 +13,8 @@ type BiometricOfferSheetProps = {
   busy?: boolean;
   /** The X, the scrim, a swipe or Android back: the offer is declined. */
   onDismiss: () => void;
+  /** It has left the screen (FormSheet's onDismissed). */
+  onDismissed?: () => void;
   onEnable: () => void;
   visible: boolean;
 };
@@ -26,6 +28,7 @@ type BiometricOfferSheetProps = {
 export function BiometricOfferSheet({
   busy = false,
   onDismiss,
+  onDismissed,
   onEnable,
   visible,
 }: BiometricOfferSheetProps) {
@@ -36,6 +39,7 @@ export function BiometricOfferSheet({
       contentStyle={styles.content}
       locked={busy}
       onClose={onDismiss}
+      onDismissed={onDismissed}
       testID="biometric-offer-sheet"
       visible={visible}
     >

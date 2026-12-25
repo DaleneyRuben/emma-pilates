@@ -1,5 +1,6 @@
 /**
- * The one type scale of the admin web (follow-up 345, the Brand Book). Every
+ * The one type scale of the admin web (follow-up 371: two
+ * fonts, eight sizes). Every
  * text on a page uses one of these styles through its `tipo-*` class
  * (`src/index.css`), which carries family, size, weight, line-height,
  * letter-spacing and case; colour comes from the container.
@@ -9,11 +10,11 @@
  * with it. It is one of the two files the typography lint rule exempts.
  */
 export type TypeStyle = {
-  family: "Oranienbaum" | "Crimson Pro" | "Fira Sans";
-  /** Size on the laptop; `narrow` is the size on the phone. */
+  family: "Oranienbaum" | "Fira Sans";
   size: number;
+  /** The size on the phone, when it is another. */
   narrow?: number;
-  weight: 400 | 500 | 600 | 700;
+  weight: 400 | 500 | 600;
   /** Set in capitals. */
   upper?: true;
 };
@@ -21,39 +22,27 @@ export type TypeStyle = {
 export const typeScale = {
   /** A page title and the greeting. */
   "titulo-pagina": { family: "Oranienbaum", size: 34, weight: 400 },
-  /** A figure that leads a card. */
+  /** The main amount or figure, one per block. */
   "cifra-grande": { family: "Oranienbaum", size: 38, weight: 400 },
-  /** The amount to compare with a receipt (1A). */
-  monto: { family: "Oranienbaum", size: 50, narrow: 42, weight: 400 },
-  /** The day of the class a dialog ends (16B). */
-  dia: { family: "Oranienbaum", size: 42, weight: 400 },
-  /** How many Clients, the figure that is the card itself (9F). */
-  conteo: { family: "Oranienbaum", size: 72, narrow: 58, weight: 400 },
-  /** What came in this month (9F). */
-  dinero: { family: "Oranienbaum", size: 62, narrow: 50, weight: 400 },
-  /** «41 de 58», where dots would be too many (9F). */
-  proporcion: { family: "Oranienbaum", size: 52, narrow: 34, weight: 400 },
-  /** A sentence that says a figure in words (9F). */
-  frase: { family: "Fira Sans", size: 18, weight: 500 },
-  /** A figure in a small card, and a section title. */
-  cifra: { family: "Crimson Pro", size: 26, weight: 600 },
-  /** The title of a panel, a dialog, a block. */
-  "titulo-seccion": { family: "Crimson Pro", size: 24, weight: 600 },
-  /** The hour in a list. */
-  hora: { family: "Crimson Pro", size: 22, weight: 600 },
-  /** A list's title, a month, an amount in a row. */
-  "titulo-bloque": { family: "Crimson Pro", size: 20, weight: 600 },
+  /** The title of a section, a panel, a dialog; a total; the hour in a list. */
+  "titulo-seccion": { family: "Fira Sans", size: 20, weight: 600 },
+  /** The studio's name over the side menu. */
+  marca: { family: "Fira Sans", size: 17, weight: 600 },
   /** The name a row leads with. */
-  "titulo-fila": { family: "Fira Sans", size: 16, weight: 500 },
-  /** The main button. */
-  boton: { family: "Fira Sans", size: 16, narrow: 19, weight: 700 },
+  "titulo-fila": { family: "Fira Sans", size: 15, weight: 500 },
+  /** An amount in a list. */
+  valor: { family: "Fira Sans", size: 15, weight: 600 },
+  /** The main button and the number of a day. */
+  boton: { family: "Fira Sans", size: 16, weight: 600 },
   /** An outlined button. */
-  "boton-borde": { family: "Fira Sans", size: 15, narrow: 16, weight: 600 },
-  /** A small pill button, a tab. */
+  "boton-borde": { family: "Fira Sans", size: 16, weight: 600 },
+  /** A small pill button, a tab, a filter. */
   "boton-chico": { family: "Fira Sans", size: 14, weight: 600 },
-  /** Body text and what a field holds. */
+  /** Body text and a table's cells. */
   cuerpo: { family: "Fira Sans", size: 15, weight: 400 },
-  /** Cells and short lines. */
+  /** What a field holds: under 16, Safari on an iPhone zooms into it. */
+  campo: { family: "Fira Sans", size: 15, narrow: 16, weight: 400 },
+  /** Short lines. */
   compacto: { family: "Fira Sans", size: 14, weight: 400 },
   /** A field's label, a strong value. */
   "compacto-500": { family: "Fira Sans", size: 14, weight: 500 },
@@ -62,12 +51,12 @@ export const typeScale = {
   /** Capitals over a block. */
   etiqueta: { family: "Fira Sans", size: 14, weight: 600, upper: true },
   /** Capitals over a figure in a tile. */
-  "etiqueta-cifra": { family: "Fira Sans", size: 11, weight: 600, upper: true },
+  "etiqueta-cifra": { family: "Fira Sans", size: 12, weight: 600, upper: true },
   /** A name in the phone's tab bar. */
   pestana: { family: "Fira Sans", size: 14, weight: 500 },
   /** A table column's name. */
   columna: { family: "Fira Sans", size: 12, weight: 600, upper: true },
-  /** A tag, a filter, a counter. */
+  /** A tag, a counter, the name of a day. */
   pastilla: { family: "Fira Sans", size: 12, weight: 600 },
   /** A link on its own: Rosa profundo, never underlined. */
   enlace: { family: "Fira Sans", size: 14, weight: 600 },

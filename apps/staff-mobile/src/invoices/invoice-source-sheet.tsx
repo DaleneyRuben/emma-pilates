@@ -1,4 +1,4 @@
-import { colors, Glyph, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, Glyph, spacing, surfaces, Text, RowLines } from "@pilates/mobile-core";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 
@@ -72,22 +72,25 @@ export function InvoiceSourceSheet({
       <Pressable accessible={false} onPress={onDismiss} style={styles.backdrop} />
       <View style={styles.sheet}>
         <View style={styles.group}>
-          {choices.map((choice, index) => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={choice.label}
-              key={choice.source}
-              onPress={() => choose(choice.source)}
-              style={({ pressed }) => [
-                styles.choice,
-                index > 0 && styles.divided,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Glyph color={colors.primaryOnTint} name={choice.icon} size={20} strokeWidth={1.6} />
-              <Text variant="titulo-fila">{choice.label}</Text>
-            </Pressable>
-          ))}
+          <RowLines>
+            {choices.map((choice) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={choice.label}
+                key={choice.source}
+                onPress={() => choose(choice.source)}
+                style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
+              >
+                <Glyph
+                  color={colors.primaryOnTint}
+                  name={choice.icon}
+                  size={20}
+                  strokeWidth={1.6}
+                />
+                <Text variant="titulo-fila">{choice.label}</Text>
+              </Pressable>
+            ))}
+          </RowLines>
         </View>
         <Pressable
           accessibilityLabel="Cerrar"
@@ -131,7 +134,6 @@ const styles = StyleSheet.create({
     width: 44,
   },
   closePressed: { opacity: 0.4 },
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   // 344q: a card in a floating sheet keeps its opaque #FFFDFA box, radius 20.
   group: { ...surfaces.outlined, overflow: "hidden" },
   pressed: { backgroundColor: colors.primaryTint },

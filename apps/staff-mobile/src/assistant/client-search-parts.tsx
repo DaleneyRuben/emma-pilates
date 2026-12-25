@@ -23,13 +23,14 @@ import {
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useEffect, useState, type ReactElement } from "react";
 import { Circle, Path } from "react-native-svg";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 import { contactLines } from "./assistant-format";
 import { planToStartLabel } from "./bookable-classes";
 import { FootColumnScrollView } from "../ui/foot-column";
@@ -121,25 +122,24 @@ export function ClientSearchShortcuts({
 }) {
   return (
     <View style={styles.shortcuts}>
-      <Pressable
-        accessibilityLabel="Nueva clienta"
-        accessibilityRole="button"
-        onPress={onNewClient}
-        style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
-        testID="client-search-new-client"
-      >
-        <View style={styles.disc}>
-          <PlusIcon />
-        </View>
-        {/* E-C01: the title alone, no hint under it. */}
-        <Text style={styles.shortcutBody} variant="titulo-fila">
-          Nueva clienta
-        </Text>
-        <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
-      </Pressable>
-      {onInvoices === undefined ? null : (
-        <>
-          <View style={styles.hairline} />
+      <RowLines inset={personRowLine}>
+        <Pressable
+          accessibilityLabel="Nueva clienta"
+          accessibilityRole="button"
+          onPress={onNewClient}
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+          testID="client-search-new-client"
+        >
+          <View style={styles.disc}>
+            <PlusIcon />
+          </View>
+          {/* E-C01: the title alone, no hint under it. */}
+          <Text style={styles.shortcutBody} variant="titulo-fila">
+            Nueva clienta
+          </Text>
+          <Chevron flush size={16} tone="muted" />
+        </Pressable>
+        {onInvoices === undefined ? null : (
           <Pressable
             accessibilityLabel={
               invoiceCount === undefined
@@ -163,10 +163,10 @@ export function ClientSearchShortcuts({
                 {invoiceCount}
               </StatePill>
             )}
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
-        </>
-      )}
+        )}
+      </RowLines>
     </View>
   );
 }
@@ -254,7 +254,7 @@ export function ClientSearchResults({
     return (
       <StateScreen
         icon="person"
-        illustration={illustrations.side}
+        illustration={illustrations.emptyGeneral}
         layout="inList"
         primaryAction={{
           label: "Nueva clienta",
@@ -370,7 +370,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   newClient: {
     alignItems: "center",
     backgroundColor: colors.card,

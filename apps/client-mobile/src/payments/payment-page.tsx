@@ -46,25 +46,24 @@ export function PaymentAmount({
   /** «Regulariza tu pago», over the amount. */
   title?: string;
 }) {
-  const { look } = layout;
   return (
     <View testID="payment-hero">
       {title === undefined ? null : (
-        <Text accessibilityRole="header" style={styles.title} variant={look.step}>
+        <Text accessibilityRole="header" style={styles.title} variant="titulo-seccion">
           {title}
         </Text>
       )}
-      <Text variant="titulo-regla">Monto exacto</Text>
+      <Text variant="titulo-fila">Monto exacto</Text>
       <Text
         accessibilityRole={title === undefined ? "header" : undefined}
         maxFontSizeMultiplier={1.15}
-        variant={look.amount}
+        variant="cifra-grande"
       >
         {formatBolivianos(amountCentavos)}
       </Text>
       <View style={styles.plan}>
         {planLines(planName, extra, layout).map((line) => (
-          <Text key={line} variant={look.line}>
+          <Text key={line} variant="cuerpo">
             {line}
           </Text>
         ))}
@@ -72,7 +71,7 @@ export function PaymentAmount({
       {deadline === undefined ? null : (
         <View style={styles.deadline}>
           <Glyph color={colors.text} name="clock" size={17} strokeWidth={1.7} />
-          <Text style={styles.words} variant={look.deadline}>
+          <Text style={styles.words} variant="valor">
             {deadline}
           </Text>
         </View>
@@ -164,7 +163,7 @@ export function PaymentPage({
           <View style={styles.reviewDisc}>
             <Glyph color={colors.text} name="clock" size={27} strokeWidth={1.7} />
           </View>
-          <Text accessibilityLabel={layers.review} style={styles.reviewLine} variant="cuerpo-17">
+          <Text accessibilityLabel={layers.review} style={styles.reviewLine} variant="cuerpo">
             {layout.type > 1.2 ? layers.review : balancedText(layers.review, 48)}
           </Text>
         </View>

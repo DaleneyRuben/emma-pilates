@@ -33,10 +33,10 @@ export function PaymentReceiptLayer({
         style={[styles.row, { minHeight: row }]}
         testID="payment-receipt"
       >
-        <Text style={styles.words} variant={layout.look.step}>
+        <Text style={styles.words} variant="titulo-seccion">
           2 · Sube tu comprobante
         </Text>
-        <Chevron flush size={18} strokeWidth={1.7} />
+        <Chevron flush size={18} />
       </Pressable>
     );
   }
@@ -67,8 +67,8 @@ export function PaymentReceiptLayer({
     >
       <Thumbnail onOpen={uploading ? undefined : onOpen} uri={localUri} />
       <View style={styles.words}>
-        <Text variant="capa-titulo-19">Tu comprobante</Text>
-        <Text variant="paso-15">
+        <Text variant="titulo-seccion">Tu comprobante</Text>
+        <Text variant="cuerpo">
           {preparing
             ? "Preparando foto…"
             : !uploading

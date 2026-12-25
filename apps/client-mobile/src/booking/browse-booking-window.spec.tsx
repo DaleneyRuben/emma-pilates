@@ -96,8 +96,8 @@ describe("Client Reservar booking window (FIX-026)", () => {
     expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.queryByText("Cerrar")).toBeNull();
     expect(within(screen.getByTestId(`browse-other-${dates[6]}`)).getByText(/^\d+$/)).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 17,
     });
     expect(screen.getByTestId(`browse-other-${dates[13]}`)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`browse-other-${dates[10]}`));

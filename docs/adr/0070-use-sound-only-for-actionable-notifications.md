@@ -1,6 +1,6 @@
 # Use sound only for actionable notifications
 
-Status: accepted
+Status: accepted. [ADR-0118](./0118-play-a-sound-when-a-payment-is-confirmed.md) gives a confirmed Payment a sound.
 
 Push notifications use the standard operating-system sound only when the event is time-sensitive or requires timely action. Initial audible examples include Session cancellation or schedule changes, Waitlist promotion, upcoming Session or Evaluation reminders, rejected Payments, pending Payment review for an Administrator, and urgent Staff Member assignment changes. Routine confirmations, status echoes, and studio announcements are delivered silently while still appearing in the durable inbox and unread badge.
 

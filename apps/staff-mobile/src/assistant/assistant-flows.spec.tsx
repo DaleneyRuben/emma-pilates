@@ -31,7 +31,10 @@ describe("Assistant Client flows", () => {
       expect(screen.getByText("No encontramos a nadie")).toBeOnTheScreen();
     });
     // Board E-C03: the side drawing in its 148 pt disc.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     // E-C03: the empty search offers the new file directly, with no second line.
     expect(screen.queryByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeNull();
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();
@@ -273,11 +276,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Elige un plan")).toBeOnTheScreen();
     });
-    // E-P01: on a phone, small capitals joined to the client's row.
-    expect(await screen.findByText("Planes disponibles")).toHaveStyle({
-      textTransform: "uppercase",
-    });
-    expect(screen.getByTestId("assistant-plan-grid")).toHaveStyle({ borderTopWidth: 0 });
+    expect(await screen.findByText("Planes disponibles")).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText("Registrando pago para Lucía Fernández")).toBeOnTheScreen();
     // The quotes may still carry an older Credit figure; the screen ignores it.
     await waitFor(() => {

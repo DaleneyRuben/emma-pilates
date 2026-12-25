@@ -23,7 +23,7 @@ export { nextBookedClass } from "../booking/next-class-hero";
  * with the hour and the class, the branch and the trainer, the class's
  * drawing, «En 3 días» and «Ver mi reserva». No other client's initials
  * (rule 34). When a notice already leads Inicio (C02c2), the class turns
- * `quiet`: a row between lines with the class drawing and a chevron. With the
+ * `quiet`: a row with the class drawing and a chevron. With the
  * promotions strip on screen (C02p) the card is the `compact` one.
  */
 export function NextClassCard({
@@ -86,10 +86,10 @@ export function NextClassCard({
       <ClassThumb classType={booking.classTypeName} />
       <View style={styles.body}>
         <Text variant="etiqueta">{narrow ? `${lead}\n${day}` : eyebrow}</Text>
-        <Text variant="titulo-lista">{title}</Text>
+        <Text variant="titulo-seccion">{title}</Text>
         <Text variant="secundario">{place}</Text>
       </View>
-      <Chevron flush size={18} strokeWidth={1.7} />
+      <Chevron flush size={18} />
     </Pressable>
   );
 }

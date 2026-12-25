@@ -3,7 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import { expectButtonBlock } from "../block-test-support";
+import { expectOpenBlock } from "../block-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import {
   availability,
@@ -33,7 +33,7 @@ const noPlanRoutes = (overrides: Record<string, () => Response | Promise<Respons
 
 const expectNoPlanState = async (screen: Awaited<ReturnType<typeof render>>) => {
   await waitFor(() => expect(screen.getByTestId("evaluation-no-plan-notice")).toBeOnTheScreen());
-  expectButtonBlock(screen.getByTestId("evaluation-no-plan-notice"));
+  expectOpenBlock(screen.getByTestId("evaluation-no-plan-notice"));
   const notice = within(screen.getByTestId("evaluation-no-plan-notice"));
   expect(notice.getByText("Necesitas un plan activo")).toBeOnTheScreen();
   expect(

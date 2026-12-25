@@ -126,7 +126,7 @@ function Amount({ voided, children }: { voided: boolean; children: number }) {
   return (
     <span
       className={cn(
-        "tipo-titulo-bloque whitespace-nowrap tabular",
+        "tipo-valor whitespace-nowrap tabular",
         voided && "line-through",
       )}
     >
@@ -258,7 +258,7 @@ function BranchExpenses({
             />
           </div>
           {search.borrados === true ? (
-            <h2 className="tipo-titulo-bloque text-texto">
+            <h2 className="tipo-titulo-seccion text-texto">
               Gastos eliminados de {formatMonth(month)}
             </h2>
           ) : null}
@@ -274,7 +274,7 @@ function BranchExpenses({
             onSavedOn={showMonth}
           />
           {pending.length > 0 && listed ? (
-            <h2 className="tipo-titulo-bloque text-texto">Pagados</h2>
+            <h2 className="tipo-titulo-seccion text-texto">Pagados</h2>
           ) : null}
         </>
       )}

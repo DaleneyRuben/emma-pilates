@@ -2,80 +2,61 @@ import { inviteLayout } from "./invite-layout";
 
 const phone = { fontScale: 1, height: 844, insetTop: 46, width: 390 };
 
-// «Invita a una amiga» (follow-ups 356 and 358): the measures of the approved sheets,
-// counted from the top of the screen. Every other phone follows from them.
+const close = (value: number, expected: number) =>
+  expect(Math.abs(value - expected)).toBeLessThanOrEqual(1);
+
+// «Invita a una amiga» (follow-ups 356 and 373): the measures of the approved
+// sheets, counted from the top of the screen: the drawing [left, top, width,
+// height]. Every other phone follows from them.
 describe("inviteLayout", () => {
-  it("draws the 390 pt phone", () => {
-    const layout = inviteLayout(phone);
+  it.each([
+    ["390 × 844", 390, 844, 46, 1, [0, 86, 396, 268], "momento"],
+    ["320 × 568", 320, 568, 6, 1, [32, 33, 260, 176], "titulo-pagina"],
+    ["390 × 844 with large type", 390, 844, 46, 1.5, [52, 76, 290, 196], "momento"],
+    ["834 × 1194", 834, 1194, 18, 1, [105, 49, 634, 429], "momento-tableta"],
+    ["1194 × 834", 1194, 834, 18, 1, [328, 0, 546, 369], "momento-tableta"],
+  ] as const)(
+    "draws %s as its sheet",
+    (_name, width, height, insetTop, fontScale, drawn, title) => {
+      const layout = inviteLayout({ fontScale, height, insetTop, width });
 
-    expect(layout.backTop).toBe(62);
-    expect(layout.friends.top).toBe(124);
-    expect(layout.friends.width).toBeCloseTo(740, -1);
-    expect(layout.friends.height).toBeCloseTo(227.5, 0);
-    expect(layout.circle.size).toBeCloseTo(222, 0);
-    expect(layout.circle.top).toBeCloseTo(96, 0);
-    expect(layout.branch).toBeUndefined();
-    expect(layout).toMatchObject({ column: undefined, margin: 24, title: "titulo-44" });
-    expect(layout.oneLineTitle).toBe(false);
+      close(layout.friends.left, drawn[0]);
+      close(layout.friends.top, drawn[1]);
+      close(layout.friends.width, drawn[2]);
+      close(layout.friends.height, drawn[3]);
+      expect(layout.title).toBe(title);
+    },
+  );
+
+  it("gives each size its margins and its title's lines", () => {
+    const at = (width: number, height: number, fontScale = 1) =>
+      inviteLayout({ fontScale, height, insetTop: 6, width });
+
+    expect(inviteLayout(phone).backTop).toBe(62);
+    expect(at(390, 844)).toMatchObject({ column: undefined, margin: 24, narrow: false });
+    expect(at(320, 568)).toMatchObject({ margin: 16, narrow: true });
+    expect(at(375, 667)).toMatchObject({ margin: 24, narrow: false, title: "momento" });
+    expect(at(390, 844, 1.5).largeType).toBe(true);
+    expect(at(834, 1194)).toMatchObject({ column: 460, oneLineTitle: false });
+    expect(at(1194, 834)).toMatchObject({ column: 460, oneLineTitle: true });
   });
 
-  it("draws smaller friends on a 320 pt phone", () => {
-    const layout = inviteLayout({ fontScale: 1, height: 568, insetTop: 6, width: 320 });
+  // Follow-up 374: an Android tablet is lower than the sheet, and «Tus invitadas»
+  // went under the tab bar.
+  it("takes from the drawing what a lying tablet lacks in height", () => {
+    const at = (height: number, insetTop: number) =>
+      inviteLayout({ fontScale: 1, height, insetTop, width: 1280 }).friends;
 
-    expect(layout.friends.top).toBe(58);
-    expect(layout.friends.height).toBeCloseTo(150, 0);
-    expect(layout.circle.size).toBeCloseTo(146, 0);
-    expect(layout.circle.top).toBeCloseTo(40, 0);
-    expect(layout.branch).toEqual({ right: -14, top: 14, width: 78.4 });
-    expect(layout).toMatchObject({ margin: 16, narrow: true, title: "titulo-36" });
+    close(at(800, 24).height, 329);
+    close(at(834, 24).height, 363);
+    close(at(1024, 24).height, 369);
+    close(at(600, 24).height, 217);
+    close(at(800, 24).left + (at(800, 24).width * 195) / 396, 640);
   });
 
-  it("keeps the 44 pt title on a short 375 pt phone", () => {
-    const layout = inviteLayout({ fontScale: 1, height: 667, insetTop: 6, width: 375 });
-
-    expect(layout.friends.height).toBeCloseTo(175, 0);
-    expect(layout.circle.top).toBeCloseTo(37, 0);
-    expect(layout.branch).toEqual({ right: -16, top: 14, width: 95.2 });
-    expect(layout).toMatchObject({ margin: 24, narrow: false, title: "titulo-44" });
-  });
-
-  it("draws a smaller branch on a 360 pt phone", () => {
-    const layout = inviteLayout({ fontScale: 1, height: 800, insetTop: 8, width: 360 });
-
-    expect(layout.friends.top).toBe(86);
-    expect(layout.circle.size).toBeCloseTo(205, 0);
-    expect(layout.circle.top).toBeCloseTo(60, 0);
-    expect(layout.branch).toEqual({ right: -14, top: 20, width: 84 });
-  });
-
-  it("makes room for large type", () => {
-    const layout = inviteLayout({ ...phone, fontScale: 1.5 });
-
-    expect(layout.friends.top).toBe(104);
-    expect(layout.friends.height).toBeCloseTo(167, 0);
-    expect(layout.circle.top).toBeCloseTo(84, 0);
-    expect(layout.largeType).toBe(true);
-  });
-
-  it("draws the tablet, upright and on its side", () => {
-    const upright = inviteLayout({ fontScale: 1, height: 1194, insetTop: 18, width: 834 });
-    expect(upright.friends).toMatchObject({ height: 364, top: 110, width: 1184 });
-    expect(upright.circle.size).toBeCloseTo(355, 0);
-    expect(upright.circle.top).toBeCloseTo(65, 0);
-    expect(upright).toMatchObject({ column: 460, oneLineTitle: false, title: "titulo-68" });
-
-    const side = inviteLayout({ fontScale: 1, height: 834, insetTop: 18, width: 1194 });
-    expect(side.friends).toMatchObject({ top: 52, width: 1020 });
-    expect(side.friends.height).toBeCloseTo(313.6, 1);
-    expect(side.circle.size).toBeCloseTo(306, 0);
-    expect(side.circle.top).toBeCloseTo(13.5, 0);
-    expect(side).toMatchObject({ column: 460, oneLineTitle: true, title: "titulo-56" });
-  });
-
-  it("moves the friends and the circle with a taller status bar", () => {
+  it("moves the friends with a taller status bar", () => {
     const taller = inviteLayout({ ...phone, insetTop: 62 });
 
-    expect(taller.friends.top).toBe(140);
-    expect(taller.circle.top).toBeCloseTo(112, 0);
+    close(taller.friends.top - inviteLayout(phone).friends.top, 16);
   });
 });

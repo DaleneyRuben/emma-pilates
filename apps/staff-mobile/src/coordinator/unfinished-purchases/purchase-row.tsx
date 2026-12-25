@@ -2,7 +2,7 @@ import { formatMoney, type UnfinishedPurchaseDto } from "@pilates/api-contracts"
 import { ClientFace } from "@pilates/mobile-core";
 
 import { useStaffFetcher } from "../../staff-fetcher";
-import { PersonRow } from "../../ui/person-row";
+import { PersonRow, personRowLine } from "../../ui/person-row";
 import { purchaseHomeLine, purchaseRowLine } from "./purchase-copy";
 
 /** EQ-lista: her name, when her purchase closes, and its amount. EQ-inicio-coord has no amount. */
@@ -38,3 +38,5 @@ export function PurchaseRow({
     />
   );
 }
+
+PurchaseRow.rowLine = personRowLine;

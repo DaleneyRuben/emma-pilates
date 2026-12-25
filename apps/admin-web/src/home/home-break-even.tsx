@@ -41,7 +41,7 @@ function Goal({
   return (
     <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-5">
       {reached ? (
-        <p className="py-0.5 tipo-cifra">Llegaste a la meta del mes</p>
+        <p className="py-0.5 tipo-titulo-seccion">Llegaste a la meta del mes</p>
       ) : (
         <div className="flex flex-col">
           <p className="tipo-secundario max-md:hidden">Te faltan</p>

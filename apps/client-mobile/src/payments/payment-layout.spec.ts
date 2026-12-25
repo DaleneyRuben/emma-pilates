@@ -5,14 +5,13 @@ const at = (width: number, height: number, more = {}) =>
 
 describe("paymentLayout", () => {
   it.each([
-    ["a phone", at(390, 844, { insetTop: 46 }), "titulo-56", 24, 146, false],
-    ["320 points", at(320, 640, { insetTop: 20 }), "titulo-46", 20, 138, true],
-    ["large type", at(390, 844, { fontScale: 1.3 }), "titulo-56", 24, 146, true],
-    ["an Android tablet", at(800, 1280), "titulo-76", 140, 256, false],
-    ["an iPad on its side", at(1194, 834), "titulo-92", 64, 232, false],
-  ])("draws %s as its sheet", (_name, layout, amount, margin, qr, stacked) => {
+    ["a phone", at(390, 844, { insetTop: 46 }), 24, 146, false],
+    ["320 points", at(320, 640, { insetTop: 20 }), 20, 138, true],
+    ["large type", at(390, 844, { fontScale: 1.3 }), 24, 146, true],
+    ["an Android tablet", at(800, 1280), 140, 256, false],
+    ["an iPad on its side", at(1194, 834), 64, 232, false],
+  ])("draws %s as its sheet", (_name, layout, margin, qr, stacked) => {
     expect(layout).toMatchObject({ margin, qr, stacked });
-    expect(layout.look.amount).toBe(amount);
   });
 
   it("puts the layers on a panel only on a tablet's side", () => {

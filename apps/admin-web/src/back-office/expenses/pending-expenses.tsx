@@ -35,7 +35,7 @@ export function PendingExpenses({
       className="flex flex-col gap-2 text-texto md:gap-3"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={titleId} className="tipo-titulo-bloque">
+        <h2 id={titleId} className="tipo-titulo-seccion">
           Por pagar en {monthName(month)}
         </h2>
         <span className="tipo-secundario whitespace-nowrap tabular">
@@ -44,7 +44,7 @@ export function PendingExpenses({
           )}
         </span>
       </div>
-      <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+      <ul className="flex flex-col lineas-suaves [--linea-desde:50px] md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
         {pending.map((row) => {
           const name = pendingName(row, pending);
           return (

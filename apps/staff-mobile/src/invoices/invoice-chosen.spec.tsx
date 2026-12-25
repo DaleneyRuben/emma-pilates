@@ -78,10 +78,7 @@ describe("Factura del pago before uploading", () => {
 
   it("opens the choice from the dashed box and names the button «Elegir factura»", async () => {
     const screen = await openInvoice();
-    // E-D19: small capitals inside the block, over its line.
-    expect(await screen.findByText("Datos de la factura")).toHaveStyle({
-      textTransform: "uppercase",
-    });
+    expect(await screen.findByText("Datos de la factura")).toHaveStyle({ fontSize: 20 });
 
     // E-D19 (round 2): the hint is short, and no loose line explains the upload.
     expect(await screen.findByText("PDF o imagen, hasta 10 MB")).toBeOnTheScreen();

@@ -25,7 +25,7 @@ export function EarlierDifferenceCard({
       testID="earlier-difference"
     >
       <View style={styles.words}>
-        <Text tone="onRose" variant="titulo-lista">
+        <Text tone="onRose" variant="titulo-seccion">
           {title}
         </Text>
         <Text tone="onRose" variant="cuerpo">

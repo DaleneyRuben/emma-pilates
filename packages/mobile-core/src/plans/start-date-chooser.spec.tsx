@@ -27,7 +27,7 @@ describe("StartDateChooser", () => {
 
     expect(screen.getAllByText("Fecha de inicio")).toHaveLength(1);
     expect(screen.getByRole("header", { name: "Fecha de inicio" })).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,
     });
   });
@@ -45,8 +45,8 @@ describe("StartDateChooser", () => {
       backgroundColor: colors.primary,
     });
     expect(screen.getByText("3")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 17,
     });
   });
 

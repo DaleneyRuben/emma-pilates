@@ -32,10 +32,6 @@ describe("Assistant surfaces on Superficie", () => {
       borderWidth: 1,
       paddingHorizontal: 18,
     });
-    expect(screen.getByTestId("client-overview-rows")).toHaveStyle({
-      borderBottomWidth: 1,
-      borderTopWidth: 0,
-    });
   });
 
   // Audit SB-07 (E-C10): «Sin plan activo» carries the kit's banknote.

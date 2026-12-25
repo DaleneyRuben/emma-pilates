@@ -10,7 +10,6 @@ import {
   illustrations,
   formatBolivianos,
   Glyph,
-  joinedCard,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -81,7 +80,7 @@ function InvoiceRow({
         <Text tone={tone} variant="secundario">{`${date} · ${amount}`}</Text>
       </View>
       <InvoiceState invoice={invoice} onDark={selected} />
-      <Chevron flush={!selected} size={16} strokeWidth={1.5} tone={tone} />
+      <Chevron flush={!selected} size={16} tone={tone} />
     </Pressable>
   );
 }
@@ -150,11 +149,7 @@ export function MyInvoicesScreen() {
           />
         ))}
       </ProfileRowCard>
-      {/* 344u: the list's closing line is the note's too. */}
-      <View
-        style={[styles.noteCard, joinedCard(wide ? spacing.mdLg : spacing.smLg)]}
-        testID="invoices-note"
-      >
+      <View style={styles.noteCard} testID="invoices-note">
         <Text variant="secundario">
           Las facturas salen a nombre del NIT o CI que diste al pagar. Si un dato está mal, avísale
           al estudio.
@@ -172,7 +167,7 @@ export function MyInvoicesScreen() {
           <EmptyState
             icon="receipt"
             // Boards C17b, 17Tb (audit row 20): the side drawing, not a disc.
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             title="Aún no tienes facturas"
           />
         </FootScrollView>

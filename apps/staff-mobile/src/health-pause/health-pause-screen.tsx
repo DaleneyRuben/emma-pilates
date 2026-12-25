@@ -28,6 +28,7 @@ function FormBones() {
       testID="health-pause-loading"
     >
       <BoneList
+        inset={0}
         row={() => (
           <View style={styles.boneRow}>
             <Bone height={12} width="38%" />

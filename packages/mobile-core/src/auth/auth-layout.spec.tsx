@@ -11,7 +11,7 @@ describe("AuthenticationScreen", () => {
     const screen = await render(
       <AuthenticationScreen
         // A client's actions stand on 100: a large variant for this stand-in.
-        actions={<Text variant="destacado">Iniciar sesión</Text>}
+        actions={<Text variant="valor">Iniciar sesión</Text>}
         badge={{ icon: "mail", tone: "primary" }}
         brand={false}
         title="Revisa tu correo"
@@ -61,8 +61,8 @@ describe("AuthenticationScreen", () => {
       width: 56,
     });
     expect(screen.getByText("Tu cuenta está activa")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 26,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
       textAlign: "center",
     });
     expect(sheet).toContainElement(screen.getByText("Ir a iniciar sesión"));

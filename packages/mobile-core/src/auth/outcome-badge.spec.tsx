@@ -62,7 +62,7 @@ describe("The outcome badge (MOB-035)", () => {
         });
         expect(screen.getByTestId("outcome-icon-check", hidden)).toHaveProp("width", 28);
         expect(screen.getByText("Revisa tu correo")).toHaveStyle({
-          fontSize: 26,
+          fontSize: 20,
           textAlign: "center",
         });
         return;

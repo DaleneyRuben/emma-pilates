@@ -10,7 +10,6 @@ import {
   FootScrollView,
   formatStartTime,
   Glyph,
-  joinedCard,
   NoticeRow,
   PrimaryButton,
   Screen,
@@ -49,8 +48,6 @@ function Fact({ label, value }: { label: string; value: string }) {
     </View>
   );
 }
-
-const FactDivider = () => <View style={styles.factDivider} testID="fault-fact-divider" />;
 
 /**
  * E-H07, E-H08 (owner, 2026-11-28): one open fault from the list (there is no
@@ -119,16 +116,12 @@ export function EquipmentFaultScreen({
             </View>
           </View>
         ) : null}
-        <View
-          style={[styles.card, styles.column, issue.outOfService && joinedCard()]}
-          testID="fault-description"
-        >
+        <View style={[styles.card, styles.column]} testID="fault-description">
           <Text variant="secundario">Lo que escribió</Text>
           <Text variant="cuerpo">{issue.description}</Text>
         </View>
         <View style={styles.facts}>
           <Fact label="Reportó" value={issue.reportedByName} />
-          <FactDivider />
           <Fact
             label="Cuándo"
             value={`${formatListDate(issue.reportedAt)}, ${formatStartTime(issue.reportedAt)}`}
@@ -181,9 +174,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: spacing.md,
   },
-  factDivider: { backgroundColor: colors.hairline, height: 1 },
   factValue: { flex: 1, textAlign: "right" },
-  facts: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
+  facts: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
   // Audit SF-10 (E-H07 aviso): its two lines in rosa 400.
   warning: {

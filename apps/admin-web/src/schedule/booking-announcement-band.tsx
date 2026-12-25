@@ -111,7 +111,7 @@ function AdministratorBand() {
         onConfirm={close}
       >
         <p>{withoutNoticesLine(withoutNotices.map(({ name }) => name))}</p>
-        <ul className="flex flex-col divide-y divide-borde rounded-control border border-borde px-3">
+        <ul className="flex flex-col lineas-suaves rounded-control border border-borde px-3">
           {withoutNotices.map((client) => (
             <WriteRow key={client.clientId} client={client} />
           ))}

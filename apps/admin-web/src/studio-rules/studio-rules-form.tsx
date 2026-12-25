@@ -214,7 +214,7 @@ export function StudioRulesForm({
           })}
         </div>
         <fieldset className="flex flex-col gap-3">
-          <legend className="pb-2 tipo-titulo-bloque text-texto">
+          <legend className="pb-2 tipo-titulo-seccion text-texto">
             Meta de renovación de la coordinadora
           </legend>
           <div className="grid gap-3 md:grid-cols-3">

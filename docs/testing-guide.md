@@ -4990,10 +4990,10 @@ with the full inbox text and the bell icon on channel `actionable`
 `pgboss.job` has a completed `notifications.push-dispatch.v1` job, and
 `system.notification_deliveries` has a `submitted` row with a ticket.
 
-**C. A silent push.** A silent type (`payment_confirmed`,
-`subscription_expiring`, `evaluation_booked`, `evaluation_cancelled`)
+**C. A silent push.** A silent type (`subscription_expiring`,
+`evaluation_booked`, `evaluation_cancelled`)
 arrives on channel `updates`, with no bell, in the shade's quiet section.
-For example, confirm one of Lucía's transfer Payments as Paola (Test 10).
+`payment_confirmed` has a sound since ADR-0118 (Test 299 D).
 Private types show generic lock-screen copy, never names, amounts, or
 reasons («Comprobante rechazado» / «Revisa tu pago en la app.»).
 
@@ -13232,8 +13232,8 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
       row («8 hechas · 1 no vino» for a Nutritionist, «N dictadas · M por
       mínimo» for a Trainer, «Clientas nuevas · N» for the Coordinator; it
       opens the list), «QR de cobro · Ver» and «Comprobante · Adjuntar».
-      **Marcar como pagado** stays off with «Adjunta el comprobante para
-      marcarlo como pagado.» until the photo is up («✓ Adjunto», «Le
+      The active button is **Adjuntar comprobante**, and it becomes
+      **Marcar como pagado** once the photo is up («✓ Adjunto», «Le
       avisamos a Sofía y lo ve en Mis pagos.»). Paid, the list shows the
       toast «Pagaste Bs 450 a Sofía» / «Le avisamos y ya lo ve en Mis
       pagos» and her row under Pagado («Pagado hoy»).
@@ -14408,7 +14408,7 @@ S. **Sueldos and Pagar sueldo (E-D30 to E-D36f).** Sueldos: «‹ Inicio», with
    dashed), «Cambiar monto» opens «Monto» with «Usar este monto» (0 says
    «Escribe un monto mayor a cero.»), «Fecha del pago · Cambiar», «Evaluaciones
    · 13 hechas · 1 faltó» / «Clases · 10 dictadas · 1 a mitad · 2 canceladas»,
-   and the button «Adjunta el comprobante» until the receipt is attached, then
+   and the active button «Adjuntar comprobante» until the receipt is attached, then
    **Marcar como pagado**. A trainer with a class still without attendance
    gets the «Falta que … tome asistencia…» message and stays. The detail
    («‹ Pagar sueldo») shows no Bs 0 «canceladas» rows. The QR has no
@@ -15297,9 +15297,9 @@ F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
    On the client tablet it is the app's centred 540 pt tablet sheet (design
    principles §2, as decided on 2026-12-17; board 02Tf is to be aligned).
 G. **Notifications after it (staff).** On the staff app's first landing with
-   the Face ID offer, after it is answered the notifications offer does **not**
-   open; close the app completely (swipe it away, not just to the background)
-   and open it again: «Entérate al momento» opens then. A Client's
+   the Face ID offer, «Entérate al momento» opens in the same launch, as soon
+   as the Face ID sheet has left the screen (owner, 2026-12-25; Test 299 C). In
+   the Client app the home's offer still waits for the next launch. A Client's
    «Avísame» still asks for notifications at once after the Face ID offer.
 H. **After a password reset.** Open a reset link, create a new password: she
    lands on Inicio signed in and, with biometrics enrolled and the offer never
@@ -16132,12 +16132,13 @@ I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a 
    - A code of nine letters or more, or large type, takes its own row, with **Copiar** and **Editar** under it. One just changed has no **Editar**: under the card, «Podrás cambiarlo de nuevo el …».
    - Without a Plan: «Se activa cuando compres un plan.» beside the code, **Comprar un plan**, and «Con un plan, tu próxima amiga recibe 1 clase gratis.»; **Tus invitadas** only if she has some.
    - Against an older API the line is missing and the rest works.
+   - On an Android tablet on its side (1280 × 800) with a code of up to seven letters and the usual type size, the friends are a little smaller and **Tus invitadas** stands whole over the bar without scrolling.
 J. **Tus invitadas (C16s, C16b).** Its own screen. A friend who bought reads «Ganaste 1 clase» only once the API says the class is won (`inviteReward` `owed` or `granted`); a friend with no free class reads like the others. With nobody, the two friends, whole and small under the title, with «Aún no invitaste a nadie.» under them, and the row before it has no number.
 K. **The words around it.** The shared message is «Únete a Emma Pilates Studio con mi código CODE.» and the link. «¿Te invitó Lucía?» says «Usa su código al crear tu cuenta.» El estudio › Cómo funciona el estudio: «Con un plan, regalas 1 clase gratis por mes.», or «3 clases», up to a minute after it is saved.
 L. **VoiceOver on Inicio.** With nothing booked and nobody invited: «Evaluación nutricional», «Agenda tu cita»; «Invita a una amiga», «Comparte tu código».
    - With a Plan, Inicio's two «Accesos rápidos» stand one under the other at 320 points, and at 360 with the largest type; no word is broken.
 M. **Elige tu plan (Client app, C08, 08T).** On a phone, a phone of 360 points, one of 320, a tablet upright and on its side, and with the largest type. On the usual ground, with its blobs and a branch smaller than in Inicio, a friend in the cobra before a whole pink circle, the back control and the big title, then the offer, **Mensual**, **Bimestral** and **Trimestral**, and one layer for each Plan over the end of the one before.
-   - The layers repeat three light tones; a Plan with a badge is cacao with white words, but two of them never touch: with badges on two Plans in a row the second is light. Try one Plan, two and five.
+   - The layers are white and cream in turn; a Plan with a badge is rose, and one right under it with a badge too is white and keeps its badge. Two layers of one colour never touch. Try one Plan, two and five, and badges on two and three in a row.
    - «¿Solo quieres probar?» is always last. Everything but the ground scrolls together. The last layer fades into the sand blob at the foot. Tap the visible part of each layer: it opens its own Plan; while it is pressed its words fade and its arrow moves on.
    - Under 375 points the arrow is on the price's line. At 320, and with the largest type, the offer takes two lines; with the largest type each line of a Plan has its own row and nothing is cut.
    - On a tablet on its side the friend and the title stay still on the left and only the panel on the right scrolls, never under the clock. **Mensual**, **Bimestral** and **Trimestral** answer over their whole height, and so does a Plan scrolled up to the back control's height.
@@ -16285,7 +16286,7 @@ A. **The plan in force.** Client app, Inicio, **Mi plan**: «MI PLAN · ACTIVO»
    - A payment that did not arrive says so under the ring, with **Regularizar mi pago**.
    - A guest sees «1 clase gratis» in the ring, **Reservar mi clase gratis** and the row **Comprar un plan**. Once used, the ring holds the class's day and time.
    - On a tablet on its side the ring is on the left and the rows on the right.
-B. **The ended plan (C12b, C12b2, C12t).** «Elige tu próximo plan» beside the friend in her arch, «Paquetes desde Bs …» (the same price as on Inicio), **Comprar un plan**, and the 15 % notice while it can be kept. Under it «Último plan · …» with when it ended (or «Compra anulada»), the classes left, the recommendation and when it started. A guest's reads «Clase de invitada». At 320 and with large type the price goes under the arch.
+B. **The ended plan (C12b, C12b2, C12t).** «Elige tu próximo plan» beside the friend in her arch, «Paquetes desde Bs …» (the same price as on Inicio), **Comprar un plan**, and the 15 % notice while it can be kept. Under it «Último plan · …» with when it ended (or «Compra anulada»), the classes left, the recommendation and when it started. A guest's reads «Clase de invitada». At 320 and with large type the price goes under the arch. On a phone of 360 with large type no word of the title breaks: «próximo» stays in one line.
 C. **The welcome (C27, C27b).** With a new account: «Hola, …», «Bienvenida a Emma Pilates Studio» and a road through three drawings: the socks, arriving 5 to 10 minutes before, and until when she can cancel. A guest reads «Así podrás reservar otra clase.». If the cancel time did not load there are two steps. **Empezar** and **Ver cómo funciona el estudio** stay at the foot; with large type the steps scroll. On a tablet on its side the three go across, and with the largest type **Empezar** keeps its distance from «de tolerancia.».
 
 ## Test 294: the payment in layers (2026-12-24)
@@ -16327,3 +16328,20 @@ C. **Before it starts, with a class booked.** «Del … al …», her next class
 ## Test 298: «Tu pago está en revisión» (2026-12-24)
 
 Boards C11, C11n, C11d, C11d2 and 11T (follow-up 361). Send a receipt: the title and «Suele tomar unos minutos en horario de atención.» centred over the friend on her whole mat, then the Plan, the amount and **Listo**, which goes to Inicio. On a phone that was never asked, the sheet «Te avisamos cuando aprobemos tu pago» adds «Te avisamos antes de cada clase y de novedades de tu plan.».
+
+## Test 299: after the iPhone test of 1.7.0 (2026-12-25)
+
+A. **Lines and text.** In both apps and in the admin web a soft line stands only between the rows of one list, and starts where the text starts. There is none under a heading, around a single message or in a list of labels with their value. One line stands above a total. Titles and the main figure of a block are in Oranienbaum and everything else in Fira Sans. Look at Inicio, Mi plan, Perfil, Pagos pendientes and Informes on a phone, on a tablet and in the web.
+B. **Face ID and «Save Password?».** Needs a real iPhone with Face ID and a password saver on. Sign in with the password: the two questions are never one over the other. If the system asks late, «¿Entrar con Face ID?» gives way and comes back once it is answered. Tap **Usar Face ID** twice quickly: the button shows its spinner and one key is asked for. With the API stopped so that it does not answer, the sheet closes by itself after 15 seconds and the app goes on. On «Hola de nuevo», **Entrar con Face ID** says that it could not connect after 15 seconds, or after 30 when the key was accepted and only the session check hangs.
+C. **Notifications in the Staff app.** On a phone that was never asked, sign in with the password. Answer «¿Entrar con Face ID?»: «Entérate al momento» opens in the same launch, after the first sheet has left, and every tap works afterwards. In the Client app it still waits for the next launch.
+D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`.
+E. **One registration.** Grant the notifications and then leave and open the app several times. The API logs one `PUT /notifications/devices/current` until the token or the permission changes, or a day passes.
+F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: neither «No pudimos verificar tu enlace» nor the line under it crosses the drawing of the branch. The other answers of a link follow the same rule.
+
+## Test 300: the woman of the logo and the class drawings (2026-12-25)
+
+A. **Nine screens.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. On a tablet no scroll bar shows at the edge of a column. Each screen shows the woman of the logo with soft colour. No text covers her, no edge of the drawing shows, and only the empty lists still have the branch in the corner. Repeat on a small phone, with large type and on a tablet, upright and on its side.
+B. **Elige tu plan.** The plans stand on a light sheet over the drawing. A plan with a badge is pink; right under a pink one, a second plan with a badge is white and only its badge marks it; every word is dark grey and the badge is white on deep pink.
+C. **Class drawings.** Mat, Reformer (the machine alone), Barre, Prenatal and 60+ have their own drawing in a light disc with no border, in both apps and in the web. Any other type takes one of five general drawings, the same one in the apps and in the web.
+D. **Unchanged.** The pink cards and the header of Perfil keep their drawings.
+E. **Web.** An empty list, a search with no result and a page that does not exist show the new drawing.

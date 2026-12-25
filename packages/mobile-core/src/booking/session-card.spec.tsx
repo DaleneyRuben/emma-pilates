@@ -32,8 +32,8 @@ describe("SessionCard", () => {
     // Follow-up 285: the time in cifra, the class in titulo-fila.
     expect(screen.getByText("07:00 – 07:50")).toHaveStyle({
       color: "#4A4A4A",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 26,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     expect(screen.getByText("Reformer Pilates")).toHaveStyle({
       color: "#4A4A4A",
@@ -44,7 +44,7 @@ describe("SessionCard", () => {
     expect(screen.getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
     expect(screen.getByTestId("glyph-person", hidden)).toHaveProp("width", 17);
     const footer = screen.getByTestId("card-footer");
-    expect(footer).toHaveStyle({ borderTopColor: "#DABDB8", paddingTop: 12 });
+    expect(footer).toHaveStyle({ paddingTop: 12 });
     const chevron = screen.getByTestId("chevron", hidden);
     expect(chevron).toHaveProp("stroke", "#4A4A4A");
     expect(chevron).toHaveProp("width", 16);
@@ -73,7 +73,7 @@ describe("SessionCard", () => {
     expect(card).toHaveProp("accessibilityState", { selected: true });
     expect(screen.queryByTestId("chevron", hidden)).toBeNull();
     const footer = screen.getByTestId("card-footer");
-    expect(footer).toHaveStyle({ borderTopColor: "#DABDB8", paddingTop: 12 });
+    expect(footer).toHaveStyle({ paddingTop: 12 });
     expect(screen.getByText("3 cupos")).toBeOnTheScreen();
     expect(screen.getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
   });

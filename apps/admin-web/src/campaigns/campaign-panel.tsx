@@ -57,7 +57,7 @@ function Summary({
           <p aria-hidden="true" className="tipo-etiqueta">
             Resumen
           </p>
-          <p className="tipo-cifra">{totalLine(total)}</p>
+          <p className="tipo-titulo-seccion">{totalLine(total)}</p>
         </>
       )}
       <p>{`${recipientLine(preview.recipientCount)} No se puede deshacer.`}</p>
@@ -142,7 +142,7 @@ export function CampaignPanel({
                     <FormControl>
                       <Input
                         inputMode="numeric"
-                        className="w-16 border-borde-fuerte px-1 text-center tipo-titulo-bloque"
+                        className="w-16 border-borde-fuerte px-1 text-center tipo-titulo-seccion"
                         {...field}
                       />
                     </FormControl>

@@ -39,7 +39,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
         <View style={styles.words}>
           {allCalm ? (
             <>
-              <Text tone="onRose" variant="clases-34">
+              <Text tone="onRose" variant="titulo-pagina">
                 Todo al día
               </Text>
               <Text tone="onRose" variant="cuerpo">
@@ -47,12 +47,12 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
               </Text>
             </>
           ) : (
-            <Text tone="onRose" variant="titulo-lista">
+            <Text tone="onRose" variant="titulo-seccion">
               No hay pagos por confirmar
             </Text>
           )}
         </View>
-        <Chevron size={18} strokeWidth={1.7} tone="onRose" />
+        <Chevron size={18} tone="onRose" />
       </Pressable>
     );
   }
@@ -74,15 +74,15 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
         <Text tone="onRose" variant="etiqueta">
           {`Por confirmar · ${payments.count}`}
         </Text>
-        <Text tone="onRose" variant="titulo-40">
+        <Text tone="onRose" variant="cifra-grande">
           {total}
         </Text>
       </View>
       <View style={[styles.review, tablet && styles.reviewTablet]}>
-        <Text tone="onRose" variant="capa-15-600">
+        <Text tone="onRose" variant="valor">
           Confirmar
         </Text>
-        <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+        <Chevron size={16} tone="onRose" />
       </View>
     </Pressable>
   );

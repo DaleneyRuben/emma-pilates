@@ -2,7 +2,6 @@ import {
   colors,
   Glyph,
   type GlyphName,
-  joinedCard,
   PrimaryButton,
   spacing,
   surfaces,
@@ -17,7 +16,7 @@ import { StyleSheet, View } from "react-native";
  * plan activo»); with `fields` in it, it has no lines (E-C12d), as 344u asks.
  * As the boards draw them (follow-up 285): a row-like card has a `titulo-fila`
  * title over a `secundario` line; `display` («Sin plan activo», the card that
- * stands in for the plan) has a `titulo-bloque` title over a `cuerpo` note.
+ * stands in for the plan) has a `titulo-seccion` title over a `cuerpo` note.
  */
 export function StateCard({
   action,
@@ -25,7 +24,6 @@ export function StateCard({
   display = false,
   fields = false,
   icon,
-  joined = false,
   note,
   testID,
   title,
@@ -37,8 +35,6 @@ export function StateCard({
   /** Its children are a field and its buttons. */
   fields?: boolean;
   icon: GlyphName;
-  /** Right under another block of rows: one line between the two (344u). */
-  joined?: boolean;
   note?: string;
   testID?: string;
   title: string;
@@ -51,7 +47,6 @@ export function StateCard({
         display && styles.displayCard,
         action !== undefined && styles.closed,
         fields && styles.fields,
-        joined && joinedCard(),
       ]}
       testID={testID}
     >
@@ -60,7 +55,7 @@ export function StateCard({
           <Glyph color={colors.text} name={icon} size={22} strokeWidth={1.6} />
         </View>
         <View style={styles.body}>
-          <Text variant={display ? "titulo-bloque" : "titulo-fila"}>{title}</Text>
+          <Text variant={display ? "titulo-seccion" : "titulo-fila"}>{title}</Text>
           {note === undefined ? null : (
             <Text variant={display ? "cuerpo" : "secundario"}>{note}</Text>
           )}
@@ -81,6 +76,6 @@ const styles = StyleSheet.create({
   disc: { alignItems: "center", paddingTop: 1, width: 24 },
   displayCard: { gap: spacing.mdLg, paddingVertical: spacing.lgXl },
   displayDisc: { paddingTop: spacing.xs },
-  fields: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
+  fields: { ...surfaces.controls, paddingBottom: 0 },
   row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
 });

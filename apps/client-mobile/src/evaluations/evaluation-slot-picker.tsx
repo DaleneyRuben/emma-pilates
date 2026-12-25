@@ -14,7 +14,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { clockTime, evaluationDate } from "./evaluation-format";
+import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
 
 export type OpenDay = { date: string; slots: EvaluationSlotDto[] };
 
@@ -117,7 +117,7 @@ export function EvaluationSlotPicker({
               <Text tone={isSelected ? "onDark" : "ink"} variant="pastilla">
                 {chip.weekday}
               </Text>
-              <Text tone={isSelected ? "onDark" : "ink"} variant="cifra">
+              <Text tone={isSelected ? "onDark" : "ink"} variant="numero-dia">
                 {chip.day}
               </Text>
             </Pressable>
@@ -127,8 +127,8 @@ export function EvaluationSlotPicker({
       {selected !== undefined ? (
         <>
           <View style={styles.dayHeader}>
-            <Text style={styles.dayTitle} variant="etiqueta">
-              {evaluationDate(selected.slots[0]?.startsAt ?? "")}
+            <Text style={styles.dayTitle} variant="titulo-seccion">
+              {capitalized(evaluationDate(selected.slots[0]?.startsAt ?? ""))}
             </Text>
             <Text variant="pastilla">
               {selected.slots.length === 1 ? "1 horario" : `${selected.slots.length} horarios`}

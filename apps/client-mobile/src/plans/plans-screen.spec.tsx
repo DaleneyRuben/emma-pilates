@@ -157,10 +157,10 @@ describe("Client Plans", () => {
     expect(screen.getByText("Clase suelta · Bs 80 · 30 días")).toBeOnTheScreen();
     expect(screen.getAllByText("Bs 560")).toHaveLength(1);
     expect(screen.getByText("Bs 60 por clase")).toBeOnTheScreen();
-    // Follow-up 357: the price is the layer's Crimson Pro figure, on the classes' line.
+    // Follow-up 357: the price is the layer's figure, on the classes' line.
     expect(screen.getByText("Bs 476")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 24,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
     });
     // Walkthrough n.º 13: the launch banner, never «fundadora».
     expect(screen.getByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeOnTheScreen();
@@ -288,7 +288,7 @@ describe("Client Plans", () => {
       ).toBeOnTheScreen();
     });
     // Follow-up 357: the same friend as with Plans, one layer for each thing to find.
-    expect(screen.getByTestId("plans-friend", { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByTestId("plans-figure", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getAllByTestId("coming-soon-layer")).toHaveLength(3);
   });
 });

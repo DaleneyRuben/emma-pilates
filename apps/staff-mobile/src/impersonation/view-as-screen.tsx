@@ -116,7 +116,7 @@ export function ViewAsScreen() {
         )}
         {people.length === 0 ? (
           <EmptyState
-            illustration={illustrations.side}
+            illustration={illustrations.emptyGeneral}
             title="Nadie a quien ver todavía"
             variant="plain"
           />

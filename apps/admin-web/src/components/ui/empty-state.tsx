@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn";
 
 /**
  * The one empty message (follow-up 345): no box, on the page's own ground.
- * A list's own empty state leads with its drawing and a title in Crimson;
+ * A list's own empty state leads with its drawing and a section title;
  * inside a card or a panel (`bare`) it is the words alone.
  */
 export function EmptyState({
@@ -30,9 +30,12 @@ export function EmptyState({
     >
       {bare ? null : (
         <img
-          src="/ilustraciones/estiramiento.png"
+          src="/ilustraciones/vacia-general.png"
+          srcSet="/ilustraciones/vacia-general@2x.png 2x, /ilustraciones/vacia-general@3x.png 3x"
           alt=""
-          className="mb-2 size-[148px] rounded-full bg-superficie object-cover"
+          width={240}
+          height={168}
+          className="mb-2 h-[168px] w-[240px] max-w-none"
         />
       )}
       {title === undefined ? null : (

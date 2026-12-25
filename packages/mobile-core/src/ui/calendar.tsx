@@ -58,7 +58,7 @@ function placeIn(day: string, start: string | null, end: string | null): Place {
  * `firstMonth` and `lastMonth` ("YYYY-MM"). It draws the range from
  * `rangeStart` to `rangeEnd` and strikes the days `isOff` names, never
  * dimmed; they stay tappable so the screen can say why. Days are civil dates
- * ("YYYY-MM-DD"). The month is `titulo-bloque`, the weekday initials
+ * ("YYYY-MM-DD"). The month is `titulo-seccion`, the weekday initials
  * `pastilla` and the days `cuerpo`, a chosen one `titulo-fila`. Small text: put the
  * calendar on a white card, never straight on the 100 screen.
  */
@@ -112,7 +112,7 @@ export function Calendar({
             <Chevron size={20} testID="calendar-previous" tone="link" />
           </View>
         </Pressable>
-        <Text accessibilityRole="header" variant="titulo-bloque">
+        <Text accessibilityRole="header" variant="titulo-seccion">
           {title}
         </Text>
         <Pressable

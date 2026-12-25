@@ -97,7 +97,7 @@ export function PaymentMethodOptions({
                   size={iconSize}
                   strokeWidth={1.7}
                 />
-                <Text style={styles.words} tone={filled ? "onDark" : "ink"} variant="fila-17">
+                <Text style={styles.words} tone={filled ? "onDark" : "ink"} variant="titulo-fila">
                   {option.label}
                 </Text>
                 {filled ? (
