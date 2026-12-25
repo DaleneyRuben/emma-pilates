@@ -66,11 +66,11 @@ describe("SearchFilter", () => {
     const user = userEvent.setup();
     render(<LaggingSearch onSent={() => undefined} />);
     const field = screen.getByRole("searchbox", { name: "Buscar por clienta" });
-    expect(field).toHaveClass("pr-3");
+    expect(field).toHaveClass("pr-2.5");
 
     await user.type(field, "luc");
 
     expect(field).toHaveClass("pr-12");
-    expect(field).not.toHaveClass("pr-3");
+    expect(field).not.toHaveClass("pr-2.5");
   });
 });

@@ -39,7 +39,7 @@ export function SearchField({
         // whole width for its placeholder.
         className={cn(
           "h-12 pl-11 text-ellipsis [&::-webkit-search-cancel-button]:appearance-none",
-          value === "" ? "pr-3" : "pr-12",
+          value === "" ? "pr-2.5" : "pr-12",
         )}
       />
       {value === "" ? null : (
