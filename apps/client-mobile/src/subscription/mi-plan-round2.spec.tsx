@@ -1,3 +1,4 @@
+import type { PlanDto } from "@pilates/api-contracts";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
@@ -40,7 +41,21 @@ const guestPass = (usedClassStartsAt: string | null) => ({
   canRequestFreeze: false,
 });
 
-async function openMiPlan(view: unknown, plansFromPriceCentavos: number | null = 56_000) {
+const plan = (overrides: Partial<PlanDto>): PlanDto => ({
+  id: "plan-8",
+  name: "8 clases",
+  classAllowance: 8,
+  durationDays: 30,
+  durationMonths: 1,
+  priceCentavos: 56_000,
+  weeklyClassCap: null,
+  ...overrides,
+});
+const single = plan({ id: "plan-1", name: "1 clase", classAllowance: 1, priceCentavos: 9_000 });
+
+async function openMiPlan(view: unknown, plans: PlanDto[] = [single, plan({})]) {
+  const plansFromPriceCentavos =
+    plans.length === 0 ? null : Math.min(...plans.map((sold) => sold.priceCentavos));
   const screen = await render(
     <App
       runtime={createClientRuntime(
@@ -49,7 +64,7 @@ async function openMiPlan(view: unknown, plansFromPriceCentavos: number | null =
             jsonResponse({ id: "client-1", name: "Carla Ríos", email: "carla@example.com" }),
           "/api/v1/clients/current/subscription": () => jsonResponse(view),
           "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, plansFromPriceCentavos }),
-          "/api/v1/plans": () => jsonResponse([]),
+          "/api/v1/plans": () => jsonResponse(plans),
         }),
       )}
     />,
@@ -85,7 +100,7 @@ describe("Mi plan, round 2", () => {
   // Follow-up 338b (C12v, 12Tv): while no Plan is visible there is nothing to
   // buy, so Mi plan says the plans are coming and opens the coming-soon page.
   it("says the plans are coming while none is visible (C12v)", async () => {
-    const screen = await openMiPlan({ status: "none", subscription: null }, null);
+    const screen = await openMiPlan({ status: "none", subscription: null }, []);
 
     expect(await screen.findByText("Los planes llegan muy pronto.")).toBeOnTheScreen();
     expect(screen.queryByText("Aún no tienes un plan.")).toBeNull();
@@ -114,8 +129,14 @@ describe("Mi plan, round 2", () => {
     expect(screen.queryByText(/Puedes pagar en el estudio/)).toBeNull();
   });
 
-  it("drops the line when the lowest price is unknown (C12b2)", async () => {
-    const screen = await openMiPlan(expired, null);
+  it("prices a guest's packages without the single class (5-15)", async () => {
+    const screen = await openMiPlan(guestPass(`${addCivilDays(today, -1)}T14:00:00.000Z`));
+
+    expect(await screen.findByText("Paquetes desde Bs 560.")).toBeOnTheScreen();
+  });
+
+  it("drops the line when only the single class is sold (C12b2)", async () => {
+    const screen = await openMiPlan(expired, [single]);
 
     const purchase = within(await screen.findByTestId("subscription-purchase"));
     expect(purchase.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();

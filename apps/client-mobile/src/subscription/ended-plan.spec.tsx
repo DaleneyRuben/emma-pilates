@@ -26,7 +26,7 @@ const ended = {
 
 function open(
   view: Partial<ClientSubscriptionDto> = {},
-  props: { plansFromPriceCentavos?: number | null; recommendation?: string | null } = {},
+  props: { packagesFromPriceCentavos?: number | null; recommendation?: string | null } = {},
 ) {
   const onPlans = jest.fn();
   const data = { ...ended, ...view } as ClientSubscriptionDto;
@@ -37,7 +37,7 @@ function open(
           data={data}
           onBack={jest.fn()}
           onPlans={onPlans}
-          plansFromPriceCentavos={56_000}
+          packagesFromPriceCentavos={56_000}
           recommendation="2 clases por semana"
           subscription={data.subscription!}
           {...props}
@@ -110,7 +110,7 @@ describe("Mi plan once the plan ended", () => {
   });
 
   it("leaves out an unknown price and a plan no longer sold", async () => {
-    const { screen } = await open({}, { plansFromPriceCentavos: null, recommendation: null });
+    const { screen } = await open({}, { packagesFromPriceCentavos: null, recommendation: null });
 
     expect(screen.queryByText(/Paquetes/)).toBeNull();
     expect(screen.queryByText("Recomendado")).toBeNull();

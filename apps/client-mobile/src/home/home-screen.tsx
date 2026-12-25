@@ -59,6 +59,7 @@ import { HomeFullWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
 import { serverFailed, useHomeRefresh } from "./use-home-refresh";
+import { planInForce, usePackagesFromPrice } from "./use-packages-from-price";
 
 export function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
@@ -78,6 +79,7 @@ export function HomeScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
     useHomeRefresh(profile, subscription);
+  const packagesFromPriceCentavos = usePackagesFromPrice(loadedSubscription?.data);
   const passClass = useGuestClassState(
     loadedSubscription?.data,
     bookings,
@@ -99,9 +101,7 @@ export function HomeScreen() {
   // Audit 1.7.0, cause A: a Payment the server failed to read may be in
   // review, so without a Plan Inicio cannot offer to buy one. Out of reach,
   // the last answers saved still show (FIX-011).
-  const holdsPlan =
-    loadedSubscription?.data.status === "active" ||
-    loadedSubscription?.data.status === "expiring_soon";
+  const holdsPlan = planInForce(loadedSubscription?.data);
 
   if (
     loadedProfile === undefined ||
@@ -280,7 +280,7 @@ export function HomeScreen() {
         )}
         <PurchasePlanCard
           onPurchase={() => navigation.navigate("Plans")}
-          plansFromPriceCentavos={studioRules?.plansFromPriceCentavos}
+          packagesFromPriceCentavos={packagesFromPriceCentavos}
         />
       </>
     ) : null;
@@ -351,7 +351,7 @@ export function HomeScreen() {
         first={view.previousPlan === undefined}
         inviteHost={stage.kind === "buy" ? view.inactiveInvite?.hostFirstName : undefined}
         offline={offline}
-        plansFromPriceCentavos={studioRules?.plansFromPriceCentavos}
+        packagesFromPriceCentavos={packagesFromPriceCentavos}
         profile={loadedProfile.data}
         promotions={promotionsShown ? promotionsBlock : null}
         refreshControl={refreshControl}

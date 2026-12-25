@@ -28,7 +28,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { type BookingListParams, bookingList } from "../booking/booking-list";
 import { guestClassAhead, useGuestClassState, withHeldGuestClass } from "../home/guest-class";
-import { currentPlan, planRecommendation } from "../plans/plan-catalog";
+import { currentPlan, packagesFromPrice, planRecommendation } from "../plans/plan-catalog";
 import { EndedPlan } from "./ended-plan";
 import { freezeCardState } from "./freeze-card-state";
 import { miPlanCase } from "./mi-plan-case";
@@ -69,8 +69,9 @@ export function SubscriptionScreen() {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
-  // C12u: the Plan's recommendation comes from the catalog, matched by name.
-  const plans = useListPlans({ fetcher });
+  // C12u: the Plan's recommendation comes from the catalog, matched by name,
+  // and «Paquetes desde» is her own price there.
+  const plans = useListPlans({ fetcher, query: { refetchOnMount: "always" } });
   const [withdrawnToast, setWithdrawnToast] = useState(false);
   // E14: the reason a withdrawal did not go through, kept after the card goes away.
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
@@ -148,9 +149,9 @@ export function SubscriptionScreen() {
     );
   }
 
-  const recommendation = planRecommendation(
-    currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
-  );
+  const catalog = plans.data?.status === 200 ? plans.data.data : [];
+  const packagesFromPriceCentavos = packagesFromPrice(catalog);
+  const recommendation = planRecommendation(currentPlan(data, catalog) ?? undefined);
   const today = boliviaCivilDate(new Date());
   if (status !== "expired") {
     const { main, more } = planInForce({
@@ -166,7 +167,7 @@ export function SubscriptionScreen() {
         setFreezeNotice(notice ?? null);
         void view.refetch();
       },
-      plansFromPriceCentavos: studioRules?.plansFromPriceCentavos,
+      packagesFromPriceCentavos,
       shown: miPlanCase({
         // Unread, nothing says it was used either.
         booked: guestClass === "booked" || guestClass === "unread",
@@ -204,7 +205,7 @@ export function SubscriptionScreen() {
       data={data}
       onBack={back}
       onPlans={() => navigation.navigate("Plans")}
-      plansFromPriceCentavos={studioRules?.plansFromPriceCentavos}
+      packagesFromPriceCentavos={packagesFromPriceCentavos}
       recommendation={recommendation}
       refreshControl={refreshControl}
       subscription={subscription}

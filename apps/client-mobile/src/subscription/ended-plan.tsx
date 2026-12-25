@@ -36,7 +36,7 @@ export function EndedPlan({
   data,
   onBack,
   onPlans,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
   recommendation,
   refreshControl,
   subscription,
@@ -45,7 +45,7 @@ export function EndedPlan({
   onBack: () => void;
   onPlans: () => void;
   /** Without it, no price is said. */
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
   /** Null once the plan is no longer sold. */
   recommendation: string | null;
   refreshControl?: ReactElement<RefreshControlProps>;
@@ -72,9 +72,9 @@ export function EndedPlan({
   // The server keeps the pass's older name.
   const name = subscription.guestPass ? "Clase de invitada" : subscription.planName;
   const from =
-    plansFromPriceCentavos == null
+    packagesFromPriceCentavos == null
       ? null
-      : ["Paquetes", `desde ${formatBolivianos(plansFromPriceCentavos)}.`];
+      : ["Paquetes", `desde ${formatBolivianos(packagesFromPriceCentavos)}.`];
   const priceVariant = tablet ? "cuerpo-19" : "cuerpo-17";
   const rows: [string, string][] = [
     voidedOn == null
