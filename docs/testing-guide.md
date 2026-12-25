@@ -14433,7 +14433,9 @@ U. **Coordinator Inicio and contacts (E-K02 to E-K08, C16, K06T to K08T).**
      «Venció el …»). Tiles: Pausas and Días libres «Por aprobar» with
      a count, Fallas de equipos «Abiertas», Clases de hoy with the Branch tag,
      and «Facturas por subir» full width; no Bs amount. At 320 wide, or with
-     the largest type, a tag that does not fit goes under its icon. All clear: «Nadie para
+     the largest type, a tag that does not fit goes under its icon. With the
+     largest type at 360 and at 320 wide the five tab names read whole, as do
+     the Nutritionist's and the Client app's. All clear: «Nadie para
      contactar» and tiles at 0. On an iPad a centred 560 column.
    - Para contactar («‹ Inicio», «N clientas»): one line per row with a
      chevron and no WhatsApp button; empty «Nadie para contactar» with

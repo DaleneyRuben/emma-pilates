@@ -56,6 +56,19 @@ describe("FloatingTabBar", () => {
     for (const title of titles) expect(screen.getByText(title)).toBeOnTheScreen();
   });
 
+  it("keeps every name whole with the largest type on a narrow phone", async () => {
+    const window = { fontScale: 2, height: 640, scale: 3, width: 320 };
+    Dimensions.set({ screen: window, window });
+    const screen = await render(<FloatingTabBar {...props()} />);
+
+    const caps = titles.map(
+      (title) => screen.getByText(title).props.maxFontSizeMultiplier as number,
+    );
+    expect(new Set(caps).size).toBe(1);
+    expect(caps[0]).toBeGreaterThanOrEqual(1.2);
+    expect(caps[0]).toBeLessThan(1.27);
+  });
+
   it("puts the open tab's icon in a filled disc with a white tint", async () => {
     const screen = await render(<FloatingTabBar {...props(1)} />);
 
