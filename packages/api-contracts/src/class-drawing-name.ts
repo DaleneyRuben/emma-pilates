@@ -21,7 +21,13 @@ export function knownClass(name: string): KnownClass | undefined {
   return knownWords.find(([word]) => words.includes(word))?.[1];
 }
 
-const generalNames = ["general1", "general2", "general3", "general4", "general5"] as const;
+const generalNames = [
+  "general1",
+  "general2",
+  "general3",
+  "general4",
+  "general5",
+] as const;
 
 export type ClassDrawingName = KnownClass | (typeof generalNames)[number];
 
@@ -35,6 +41,7 @@ export function classDrawingName(classType: string): ClassDrawingName {
   const known = knownClass(classType);
   if (known !== undefined) return known;
   let sum = 0;
-  for (const letter of classType.trim().toLowerCase()) sum += letter.charCodeAt(0);
+  for (const letter of classType.trim().toLowerCase())
+    sum += letter.charCodeAt(0);
   return generalNames[sum % generalNames.length]!;
 }
