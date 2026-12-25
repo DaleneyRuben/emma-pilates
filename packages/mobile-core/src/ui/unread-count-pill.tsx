@@ -11,13 +11,10 @@ export function unreadCountLabel(count: number): string {
 /** The unread count in rosa profundo, never Error red (follow-up 73), in `pastilla`. */
 export function UnreadCountPill({
   count,
-  inverted = false,
   ring = false,
   testID,
 }: {
   count: number;
-  /** White with an ink count and no ring, on the open tab's 600 pill (E-K01). */
-  inverted?: boolean;
   /** The 2 px white ring the Perfil tab badge draws over the icon. */
   ring?: boolean;
   testID?: string;
@@ -28,10 +25,10 @@ export function UnreadCountPill({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.pill, ring && styles.ring, inverted && styles.inverted]}
+      style={[styles.pill, ring && styles.ring]}
       testID={testID}
     >
-      <Text tone={inverted ? "ink" : "onDark"} variant="pastilla">
+      <Text tone="onDark" variant="pastilla">
         {unreadCountLabel(count)}
       </Text>
     </View>
@@ -39,7 +36,6 @@ export function UnreadCountPill({
 }
 
 const styles = StyleSheet.create({
-  inverted: { backgroundColor: colors.card },
   pill: {
     alignItems: "center",
     backgroundColor: colors.primary,

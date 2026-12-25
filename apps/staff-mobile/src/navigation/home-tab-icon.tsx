@@ -12,7 +12,7 @@ export function ContactsHomeTabIcon({ color, focused }: { color: string; focused
     <View>
       <StaffTabIcon color={color} focused={focused} name="home" />
       <View pointerEvents="none" style={styles.badge}>
-        <UnreadCountPill count={count} inverted={focused} testID="contact-list-count" />
+        <UnreadCountPill count={count} testID="contact-list-count" />
       </View>
     </View>
   );
