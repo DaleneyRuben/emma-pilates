@@ -84,13 +84,20 @@ export function useExplainDifference({
   const save = async (reason: DifferenceReason, detail: string | null) => {
     setSaving(reason);
     setFailed(false);
+    const lost = sentAnswers.current.get(close.id);
+    const again = lost !== undefined && same(lost, { detail, reason });
     const outcome = await attempt({ detail, reason }).catch((): Outcome => "failed");
     if (outcome === "failed") {
       setFailed(true);
     } else {
       sentAnswers.current.delete(close.id);
       if (outcome === "answered-by-other") await onAnsweredByOther();
-      else onSaved(outcome);
+      else {
+        onSaved(outcome);
+        // Sent again, the server repeats its first reply: someone may have
+        // corrected it since.
+        if (again) void onReread(close.id);
+      }
     }
     setSaving(null);
   };

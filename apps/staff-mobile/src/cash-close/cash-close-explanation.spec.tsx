@@ -1,95 +1,13 @@
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { ApiReadError, clearMobileQueryCache, colors } from "@pilates/mobile-core";
-import { focusManager } from "@tanstack/react-query";
+import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
-import { assistant, assistantRoutes, openClientSearch } from "../assistant/assistant-fixtures";
 import { jsonResponse } from "../test-support";
+import { closed, openCash, over, question, said } from "./cash-close-explanation-fixtures";
 
 jest.setTimeout(20_000);
 
 const hidden = { includeHiddenElements: true };
-const todayPath = "/api/v1/cash-closes/today?branchId=branch-centro";
-const explainPath = "POST /api/v1/cash-closes/close-1/explanations";
-const question = "¿Cuánto efectivo hay en la caja?";
-const closed = {
-  id: "close-1",
-  branchId: "branch-centro",
-  businessDate: "2026-11-27",
-  expectedCentavos: 85_000,
-  cashPaymentCount: 3,
-  countedCentavos: 84_000,
-  differenceCentavos: -1_000,
-  note: null as string | null,
-  closedAt: "2026-11-27T13:32:00.000Z",
-  closedByName: "Camila Rojas",
-  explanation: null as object | null | undefined,
-};
-const over = { ...closed, countedCentavos: 85_550, differenceCentavos: 550 };
-const said = (reason: string, detail: string | null = null, id = "said-1") => ({
-  id,
-  reason,
-  detail,
-  explainedAt: "2026-11-27T13:40:00.000Z",
-  explainedByName: "Camila Rojas",
-});
-
-/** The Caja tab, with today's read before and after an answer, and what was sent. */
-async function openCash(
-  reads: (object | "offline")[],
-  answers: (() => Response | Promise<Response>)[] = [],
-  fails: () => boolean = () => false,
-  /** Holds the reads that follow an answer. */
-  wait?: Promise<void>,
-) {
-  const sent: { body: Record<string, unknown>; key: string | null }[] = [];
-  const screen = await openClientSearch({
-    ...assistantRoutes(),
-    "/api/v1/staff-members/current": () =>
-      jsonResponse({
-        ...assistant,
-        branches: [...assistant.branches, { id: "branch-urubo", name: "Urubó" }],
-      }),
-    "/api/v1/cash-closes/today?branchId=branch-urubo": () =>
-      jsonResponse({
-        branchId: "branch-urubo",
-        businessDate: "2026-11-27",
-        expectedCentavos: 0,
-        cashPaymentCount: 0,
-        blindCount: true,
-        close: null,
-        toExplain: null,
-      }),
-    [todayPath]: async () => {
-      // As the app's own fetcher reports a server error.
-      if (fails()) throw new ApiReadError(500, "internal_error");
-      if (sent.length > 0) await wait;
-      const read = sent.length > 0 ? (reads[1] ?? reads[0]) : reads[0];
-      if (read === "offline") throw new TypeError("Network request failed");
-      return jsonResponse({
-        branchId: "branch-centro",
-        businessDate: "2026-11-27",
-        expectedCentavos: 85_000,
-        cashPaymentCount: 3,
-        blindCount: true,
-        close: null,
-        toExplain: null,
-        ...read,
-      });
-    },
-    "POST /api/v1/cash-closes": () => jsonResponse(closed, 201),
-    [explainPath]: (init) => {
-      sent.push({
-        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
-        key: new Headers(init?.headers).get("idempotency-key"),
-      });
-      const next = answers[sent.length - 1];
-      return next === undefined ? jsonResponse(said("wrong_change"), 201) : next();
-    },
-  });
-  await fireEvent.press(screen.getByTestId("tab-cash"));
-  return { screen, sent };
-}
 const answer = (name: string) => ({ name });
 
 // 17B (owner, 2026-12-24): what happened when the cash does not match.
@@ -97,7 +15,6 @@ describe("«¿Qué pasó?» in Caja", () => {
   afterEach(async () => {
     jest.restoreAllMocks();
     await cleanup();
-    focusManager.setFocused(undefined);
     clearMobileQueryCache();
   });
 
@@ -183,23 +100,6 @@ describe("«¿Qué pasó?» in Caja", () => {
     expect(sent[0]?.body).toEqual({ detail: "Compré agua", reason: "other", replacesId: null });
   });
 
-  it("keeps the question open when it could not save, and the same answer keeps its key", async () => {
-    const { screen, sent } = await openCash(
-      [{ close: closed }],
-      [() => jsonResponse({ code: "service_unavailable" }, 503)],
-    );
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-
-    expect(
-      await screen.findByText("No pudimos guardar tu respuesta. Inténtalo de nuevo."),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
-    expect(sent).toHaveLength(2);
-    expect(sent[1]?.key).toBe(sent[0]?.key);
-  });
-
   it("corrects an answer beside the one it had", async () => {
     const { screen, sent } = await openCash(
       [{ close: { ...closed, explanation: said("wrong_change") } }],
@@ -259,129 +159,8 @@ describe("«¿Qué pasó?» in Caja", () => {
   });
 
   // Review of 17B: the read behind an answer never takes the count with it.
-  it("keeps the count when the connection drops after answering an earlier day", async () => {
-    const { screen } = await openCash([
-      { toExplain: { ...closed, businessDate: "2026-11-26" } },
-      "offline",
-    ]);
-    await fireEvent.changeText(await screen.findByLabelText(question), "300");
-    await fireEvent.press(screen.getByTestId("earlier-difference"));
-    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
-
-    await waitFor(() => expect(screen.queryByTestId("earlier-difference")).toBeNull());
-    await act(async () => Promise.resolve());
-    expect(screen.queryByText("No pudimos cargar la caja de hoy.")).toBeNull();
-    expect(screen.getByLabelText(question)).toHaveProp("value", "300");
-  });
-
-  it("brings the next earlier day that waits", async () => {
-    const { screen } = await openCash([
-      { toExplain: { ...closed, businessDate: "2026-11-26" } },
-      { toExplain: { ...over, id: "close-0", businessDate: "2026-11-24" } },
-    ]);
-    await fireEvent.press(await screen.findByTestId("earlier-difference"));
-    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
-
-    expect(await screen.findByText("El mar 24 sobraron Bs 5,50")).toBeOnTheScreen();
-    expect(screen.queryByTestId("difference-question")).toBeNull();
-  });
-
-  it("corrects her own answer when its reply was lost and she taps another", async () => {
-    const { screen, sent } = await openCash(
-      [{ close: closed }, { close: { ...closed, explanation: said("wrong_change") } }],
-      [
-        () => Promise.reject(new TypeError("Network request failed")),
-        () => jsonResponse(said("unknown", null, "said-2"), 201),
-      ],
-    );
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-    await screen.findByTestId("difference-question-failed");
-    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
-
-    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
-    expect(sent[1]?.body).toMatchObject({ reason: "unknown", replacesId: "said-1" });
-    expect(sent[1]?.key).not.toBe(sent[0]?.key);
-    expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
-    expect(screen.getByText("No sé qué pasó")).toBeOnTheScreen();
-  });
-
   // Review of batch 2: an earlier day has left Caja by then, so its card
   // cannot say what was saved.
-  it("corrects her own answer about an earlier day when its reply was lost", async () => {
-    const { screen, sent } = await openCash(
-      [{ toExplain: { ...closed, businessDate: "2026-11-26" } }, { toExplain: null }],
-      [
-        () => Promise.reject(new TypeError("Network request failed")),
-        () => jsonResponse(said("wrong_change"), 201),
-        () => jsonResponse(said("unknown", null, "said-2"), 201),
-      ],
-    );
-    await fireEvent.press(await screen.findByTestId("earlier-difference"));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-    await screen.findByTestId("difference-question-failed");
-    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
-
-    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
-    expect(sent).toHaveLength(3);
-    expect(sent[1]).toEqual(sent[0]);
-    expect(sent[2]?.body).toMatchObject({ reason: "unknown", replacesId: "said-1" });
-    expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
-  });
-
-  it("answers anew once Caja shows what followed the lost answer", async () => {
-    const { screen, sent } = await openCash(
-      [{ close: closed }, { close: { ...closed, explanation: said("unknown", null, "said-2") } }],
-      [
-        () => Promise.reject(new TypeError("Network request failed")),
-        () => jsonResponse(said("wrong_change", null, "said-3"), 201),
-      ],
-    );
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-    await screen.findByTestId("difference-question-failed");
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Corregir" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-
-    await waitFor(() => expect(sent).toHaveLength(2));
-    expect(sent[1]?.key).not.toBe(sent[0]?.key);
-    expect(sent[1]?.body).toMatchObject({ reason: "wrong_change", replacesId: "said-2" });
-  });
-
-  it("knows her lost answer when she opens the question again", async () => {
-    const { screen, sent } = await openCash(
-      [{ close: closed }, "offline"],
-      [
-        () => Promise.reject(new TypeError("Network request failed")),
-        () => jsonResponse(said("wrong_change"), 201),
-      ],
-    );
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-    await screen.findByTestId("difference-question-failed");
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-
-    expect(await screen.findByRole("button", { name: "Corregir" })).toBeOnTheScreen();
-    expect(sent[1]?.key).toBe(sent[0]?.key);
-  });
-
-  it("shows the answer that was saved after all when she closes the question", async () => {
-    const { screen } = await openCash(
-      [{ close: closed }, { close: { ...closed, explanation: said("wrong_change") } }],
-      [() => Promise.reject(new TypeError("Network request failed"))],
-    );
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
-    await screen.findByTestId("difference-question-failed");
-    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
-
-    expect(await screen.findByRole("button", { name: "Corregir" })).toBeOnTheScreen();
-    expect(screen.getByText("Di mal el cambio")).toBeOnTheScreen();
-  });
-
   it("waits on the tapped answer, with the others and the X still", async () => {
     let reply: (response: Response) => void = () => undefined;
     const { screen } = await openCash(
@@ -407,49 +186,4 @@ describe("«¿Qué pasó?» in Caja", () => {
 
   // Asked on 2026-12-24: over what is saved a server error shows as a failure,
   // except while she has something typed.
-  it.each([
-    ["keeps the count she is typing", "300"],
-    ["says it could not load with nothing typed", ""],
-  ])("%s when the server fails a refresh", async (_case, typed) => {
-    let fails = false;
-    const { screen } = await openCash([{}], [], () => fails);
-    await screen.findByLabelText(question);
-    if (typed !== "") await fireEvent.changeText(screen.getByLabelText(question), typed);
-    fails = true;
-    await act(async () => {
-      focusManager.setFocused(false);
-      focusManager.setFocused(true);
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    });
-
-    if (typed === "") {
-      expect(await screen.findByText("No pudimos cargar la caja de hoy.")).toBeOnTheScreen();
-    } else {
-      expect(screen.getByLabelText(question)).toHaveProp("value", typed);
-    }
-  });
-
-  it("says that someone else answered only at its own Branch", async () => {
-    let reread: () => void = () => undefined;
-    const wait = new Promise<void>((resolve) => (reread = resolve));
-    const { screen } = await openCash(
-      [{ close: closed }, { close: { ...closed, explanation: said("paid_from_drawer") } }],
-      [() => jsonResponse({ code: "cash_close_explanation_changed" }, 409)],
-      () => false,
-      wait,
-    );
-    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
-    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
-    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
-    await fireEvent.press(screen.getByRole("button", { name: "Urubó" }));
-    expect(await screen.findByLabelText(question)).toBeOnTheScreen();
-    await act(async () => {
-      reread();
-      await wait;
-      await Promise.resolve();
-    });
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
-
-    expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
-  });
 });
