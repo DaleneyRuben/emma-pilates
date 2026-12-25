@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react-native";
-import { StyleSheet, type TextStyle } from "react-native";
+import { Platform, StyleSheet, type TextStyle } from "react-native";
 
 import { Text, type TextLayoutStyle } from "./text";
 
@@ -63,6 +63,42 @@ describe("Text", () => {
       marginTop: 4,
       textAlign: "center",
       textDecorationLine: "line-through",
+    });
+  });
+
+  describe("a title in the display face on Android, which cuts what leaves its lines", () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it("gives the «p» and the «g» room without moving what follows", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const screen = await render(
+        <>
+          <Text variant="titulo-36">por cada amiga</Text>
+          <Text style={{ marginBottom: 12, paddingBottom: 2 }} variant="titulo-36">
+            Elige tu plan
+          </Text>
+          <Text style={{ marginVertical: 10 }} variant="titulo-36">
+            Pago
+          </Text>
+        </>,
+      );
+
+      expect(screen.getByText("por cada amiga")).toHaveStyle({
+        lineHeight: 37,
+        marginBottom: -3,
+        paddingBottom: 3,
+      });
+      expect(screen.getByText("Elige tu plan")).toHaveStyle({ marginBottom: 9, paddingBottom: 5 });
+      expect(screen.getByText("Pago")).toHaveStyle({ marginBottom: 7, paddingBottom: 3 });
+    });
+
+    it("leaves the other faces, and iOS, as they are", async () => {
+      const ios = await render(<Text variant="titulo-36">amiga</Text>);
+      expect(styleOf(ios.getByText("amiga"))).not.toHaveProperty("paddingBottom");
+
+      jest.replaceProperty(Platform, "OS", "android");
+      const android = await render(<Text variant="titulo-lista">Mi plan</Text>);
+      expect(styleOf(android.getByText("Mi plan"))).not.toHaveProperty("paddingBottom");
     });
   });
 

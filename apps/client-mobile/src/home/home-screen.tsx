@@ -45,6 +45,7 @@ import {
   ShortcutSection,
   ShortcutTile,
   ShortcutTiles,
+  tilesFit,
   WithoutPlanShortcuts,
 } from "./home-shortcuts";
 import { homeStageCase } from "./home-stage-case";
@@ -76,7 +77,7 @@ export function HomeScreen() {
   const { pending: paymentPending, standing } = payment;
   const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
-  const { width: windowWidth } = useWindowDimensions();
+  const { fontScale, width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
     useHomeRefresh(profile, subscription);
   const packagesFromPriceCentavos = usePackagesFromPrice(loadedSubscription?.data);
@@ -191,7 +192,7 @@ export function HomeScreen() {
   // 19A: her only class already leads the page, so a tablet does not list it again.
   const booked = bookings.data?.status === 200 ? bookings.data.data : [];
   const listed = booked.filter(({ kind }) => kind === "booking").length > 1;
-  const tilesStacked = iPadPairs && listed;
+  const tilesStacked = (iPadPairs && listed) || !tilesFit({ fontScale, width: windowWidth });
   const leadBlock =
     ahead !== null && aheadLeads ? (
       <PlanToStartCard
