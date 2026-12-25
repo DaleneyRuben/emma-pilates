@@ -48,6 +48,9 @@ export type MobileBiometrics = {
   enabledNotice: boolean;
   /** Offered right after a password sign-in, until enabled or dismissed. */
   offer: boolean;
+  /** Its sheet is drawn, or still sliding away. */
+  offerOnScreen: boolean;
+  setOfferOnScreen: (onScreen: boolean) => void;
   disable: () => Promise<void>;
   dismissEnabledNotice: () => void;
   /** «Ahora no»: never offered again on this phone. */
@@ -95,6 +98,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
   const [signOutNotice, setSignOutNotice] = useState<string | null>(null);
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
   const [biometricOffer, setBiometricOffer] = useState(false);
+  const [offerOnScreen, setOfferOnScreen] = useState(false);
   const [enabledNotice, setEnabledNotice] = useState(false);
   const [autoPrompt, setAutoPrompt] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
@@ -316,6 +320,8 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     enabled: biometricsEnabled,
     enabledNotice,
     offer: biometricOffer,
+    offerOnScreen,
+    setOfferOnScreen,
     unlockError,
     useAnotherAccount,
   };
@@ -351,6 +357,11 @@ export function useOptionalMobileIdentity(): MobileIdentity | undefined {
  */
 export function useBiometricOfferOpen(): boolean {
   return useContext(MobileIdentityContext)?.biometrics.offer ?? false;
+}
+
+/** Whether its sheet has not left the screen yet: a sheet that follows it at once waits. */
+export function useBiometricOfferOnScreen(): boolean {
+  return useContext(MobileIdentityContext)?.biometrics.offerOnScreen ?? false;
 }
 
 export function useMobileIdentity(): MobileIdentity {

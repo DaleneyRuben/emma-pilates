@@ -80,12 +80,13 @@ function SignInThenHome({ contextual = false }: { contextual?: boolean }) {
   );
 }
 
-const launch = (contextual = false) =>
+const launch = ({ contextual = false, staff = false } = {}) =>
   render(
     <MobileQueryProvider>
       <MobileIdentityProvider manager={manager}>
         <PushNotificationsProvider
           fetcher={fetcher}
+          offerAfterBiometrics={staff}
           installationId={() => Promise.resolve("installation-1")}
           onOpen={jest.fn()}
           permissionReason="Te avisamos de lo que pase en el estudio."
@@ -106,17 +107,20 @@ async function signInAndAnswerTheOffer(screen: Awaited<ReturnType<typeof launch>
   await waitFor(() => expect(platform.getPermissionStatus).toHaveBeenCalled());
   expect(await screen.findByRole("header", { name: "¿Entrar con Face ID?" })).toBeOnTheScreen();
   expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
+  const left = screen.getByTestId("biometric-offer-sheet-modal").props.onDismiss as () => void;
   await act(async () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
   });
   expect(screen.queryByRole("header", { name: "¿Entrar con Face ID?" })).toBeNull();
+  // iOS says so once the sheet's slide ends.
+  return left;
 }
 
 // Testing session (#5, Staff): iOS presents one modal at a time, so the
 // notification sheet opened under the Face ID offer left the app frozen
-// once «Ahora no» closed it. Follow-up 340 (decision 1): on that first
-// landing the Face ID offer comes first and the notification offer waits
-// until she opens the app again, so two offers never follow each other.
+// once «Ahora no» closed it. Follow-up 340 (decision 1): in the Client app
+// the notification offer waits until she opens the app again. In the Staff
+// app it follows the Face ID offer in the same launch (owner, 2026-12-25).
 describe("the notification offer after a password sign-in", () => {
   afterEach(async () => {
     await cleanup();
@@ -144,8 +148,18 @@ describe("the notification offer after a password sign-in", () => {
     await waitFor(() => expect(next.getByTestId("push-permission-sheet")).toBeOnTheScreen());
   });
 
+  it("follows «¿Entrar con Face ID?» in the same launch in the Staff app", async () => {
+    const screen = await launch({ staff: true });
+    const left = await signInAndAnswerTheOffer(screen);
+
+    // Never while the first sheet is still leaving: iOS shows one at a time.
+    expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
+    await act(async () => left());
+    expect(screen.getByTestId("push-permission-sheet")).toBeOnTheScreen();
+  });
+
   it("still asks when she taps something that needs notifications", async () => {
-    const screen = await launch(true);
+    const screen = await launch({ contextual: true });
     await signInAndAnswerTheOffer(screen);
 
     await act(async () => {

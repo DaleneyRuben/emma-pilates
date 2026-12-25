@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { Pressable } from "react-native";
+import { AppState, Pressable } from "react-native";
 
 import { clearMobileQueryCache, MobileQueryProvider } from "../query/provider";
 import { PushNotificationsProvider, usePushNotifications } from "./push-notifications";
@@ -142,8 +142,92 @@ describe("PushNotificationsProvider", () => {
     const { fetcher, platform } = await renderProvider();
 
     await waitFor(() => expect(calls(fetcher, "/devices/current")).toHaveLength(1));
+    (platform.getPushToken as jest.Mock).mockResolvedValue("ExponentPushToken[new]");
     await act(async () => platform.listeners.token.forEach((listener) => listener()));
     await waitFor(() => expect(calls(fetcher, "/devices/current")).toHaveLength(2));
+  });
+
+  // iPhone test of 1.7.0: about ten PUTs in the thirty seconds after her yes.
+  describe("each time the app is active again", () => {
+    const listeners: ((state: string) => void)[] = [];
+    const becomeActive = () => listeners.forEach((listener) => listener("active"));
+    beforeEach(() => {
+      listeners.length = 0;
+      jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+        listeners.push(listener as (state: string) => void);
+        return { remove: jest.fn() };
+      });
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it("sends the registration once while nothing changed", async () => {
+      const { fetcher } = await renderProvider();
+      await waitFor(() => expect(calls(fetcher, "/devices/current")).toHaveLength(1));
+
+      for (let time = 0; time < 5; time += 1) await act(async () => becomeActive());
+
+      expect(calls(fetcher, "/devices/current")).toHaveLength(1);
+    });
+
+    it("sends one registration while a slow server answers the first", async () => {
+      const fetcher = createFetcher();
+      const answer = fetcher.getMockImplementation()!;
+      let release: () => void = () => undefined;
+      const slow = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      fetcher.mockImplementation(async (input, init) => {
+        if (String(input).endsWith("/devices/current")) await slow;
+        return answer(input, init);
+      });
+      const platform = fakePlatform("undetermined");
+      const { screen } = await renderProvider({ fetcher, platform });
+      await act(async () => {
+        fireEvent.press(screen.getByRole("button", { name: "Reservar" }));
+      });
+      await act(async () => {
+        fireEvent.press(screen.getByRole("button", { name: "Activar notificaciones" }));
+      });
+      for (let time = 0; time < 5; time += 1) await act(async () => becomeActive());
+      await act(async () => release());
+
+      expect(calls(fetcher, "/devices/current")).toHaveLength(1);
+    });
+
+    it("tries again after a registration that failed", async () => {
+      const fetcher = createFetcher();
+      const answer = fetcher.getMockImplementation()!;
+      let broken = true;
+      fetcher.mockImplementation((input, init) =>
+        broken && String(input).endsWith("/devices/current")
+          ? Promise.reject(new Error("offline"))
+          : answer(input, init),
+      );
+      await renderProvider({ fetcher });
+      await waitFor(() => expect(calls(fetcher, "/devices/current")).toHaveLength(1));
+      broken = false;
+
+      await act(async () => becomeActive());
+
+      await waitFor(() => expect(calls(fetcher, "/devices/current")).toHaveLength(2));
+    });
+
+    it("tells the server when she turned the permission off in Settings", async () => {
+      const platform = fakePlatform();
+      const { fetcher } = await renderProvider({ platform });
+      await waitFor(() => expect(calls(fetcher, "/devices/current")).toHaveLength(1));
+      (platform.getPermissionStatus as jest.Mock).mockResolvedValue("denied");
+
+      await act(async () => becomeActive());
+
+      const sent = () =>
+        fetcher.mock.calls.filter(([input]) => String(input).includes("/devices/current"));
+      await waitFor(() => expect(sent()).toHaveLength(2));
+      await act(async () => becomeActive());
+      expect(sent()).toHaveLength(2);
+    });
   });
 
   it("registers nothing while the Administrator sees the app as someone else (FUT-001)", async () => {

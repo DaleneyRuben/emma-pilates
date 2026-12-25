@@ -8,12 +8,12 @@ import { Text } from "../ui/text";
 
 const session = { accountId: "account-1", role: "client" as const };
 
-const manager = () =>
+const manager = (enable: () => Promise<boolean> = jest.fn()) =>
   ({
     canUseBiometrics: () => true,
     declineBiometricOffer: jest.fn().mockResolvedValue(undefined),
     disableBiometrics: jest.fn(),
-    enableBiometrics: jest.fn(),
+    enableBiometrics: jest.fn(enable),
     endLocally: jest.fn(),
     getCredential: jest.fn().mockResolvedValue(null),
     hasBiometricSession: jest.fn().mockResolvedValue(false),
@@ -61,9 +61,9 @@ describe("when «¿Entrar con Face ID?» opens", () => {
     jest.restoreAllMocks();
   });
 
-  async function signIn() {
+  async function signIn(sessions = manager()) {
     const screen = await render(
-      <MobileIdentityProvider manager={manager()}>
+      <MobileIdentityProvider manager={sessions}>
         <SignIn />
         <BiometricOffer />
       </MobileIdentityProvider>,
@@ -103,5 +103,64 @@ describe("when «¿Entrar con Face ID?» opens", () => {
       jest.advanceTimersByTime(500);
     });
     expect(screen.getByRole("header", offerTitle)).toBeOnTheScreen();
+  });
+
+  // iPhone test of 1.7.0: on a slow phone the system asked after 1.5 s, over the sheet.
+  it("gives way to «Save Password?» when it comes just after the sheet", async () => {
+    const screen = await signIn();
+    await act(async () => jest.advanceTimersByTime(1_500));
+    expect(screen.getByRole("header", offerTitle)).toBeOnTheScreen();
+
+    await act(async () => {
+      jest.advanceTimersByTime(800);
+      changeState("inactive");
+    });
+    expect(screen.queryByRole("header", offerTitle)).toBeNull();
+
+    await act(async () => {
+      changeState("active");
+      jest.advanceTimersByTime(1_500);
+    });
+    expect(screen.getByRole("header", offerTitle)).toBeOnTheScreen();
+  });
+
+  it("stays when she leaves the app later on", async () => {
+    const screen = await signIn();
+    await act(async () => jest.advanceTimersByTime(1_500));
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+      changeState("inactive");
+    });
+    expect(screen.getByRole("header", offerTitle)).toBeOnTheScreen();
+  });
+
+  it("stays while Face ID itself makes the app inactive, and asks the server once", async () => {
+    let finish: (enabled: boolean) => void = () => undefined;
+    const sessions = manager(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const screen = await signIn(sessions);
+    await act(async () => jest.advanceTimersByTime(1_500));
+    const button = screen.getByRole("button", { name: "Usar Face ID" });
+    // Two quick taps, before the button is drawn busy.
+    await act(async () => {
+      const { onClick } = button.props as { onClick: (event: unknown) => void };
+      onClick({ stopPropagation: () => undefined });
+      onClick({ stopPropagation: () => undefined });
+    });
+    expect(sessions.enableBiometrics).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Usar Face ID" })).toBeBusy();
+
+    await act(async () => changeState("inactive"));
+    expect(screen.getByRole("header", offerTitle)).toBeOnTheScreen();
+
+    await act(async () => {
+      changeState("active");
+      finish(false);
+    });
+    expect(screen.queryByRole("header", offerTitle)).toBeNull();
   });
 });
