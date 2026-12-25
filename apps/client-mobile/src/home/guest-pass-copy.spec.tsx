@@ -205,7 +205,7 @@ describe("Guest Pass copy", () => {
     });
 
     // Review of PR 455: a spent pass reads as C04k6, before she taps too.
-    expectNeutralReason(screen, "Ya usaste tu pase de invitada.");
+    expectNeutralReason(screen, "Ya usaste tu clase de invitada.");
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });

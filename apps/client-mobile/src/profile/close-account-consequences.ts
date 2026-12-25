@@ -1,3 +1,4 @@
+import { shownPlanName } from "../booking/booked-subscription";
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
 
@@ -63,7 +64,9 @@ const planLine = (subscription: ClosureInputs["subscription"]): string[] => {
       : left === 1
         ? " y pierdes la clase que te queda"
         : ` y pierdes las ${left} clases que te quedan`;
-  return [`Tu plan ${current.planName} termina hoy${queued}. No se devuelve dinero${forfeited}.`];
+  return [
+    `Tu plan ${shownPlanName(current.planName)} termina hoy${queued}. No se devuelve dinero${forfeited}.`,
+  ];
 };
 
 // What BE-007 G3–G6 do to this Client, drawn from data the app already loads

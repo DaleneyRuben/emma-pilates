@@ -45,10 +45,10 @@ describe("Client Session detail after a refused Booking", () => {
     ["booking_during_freeze", "Tu plan está en pausa ese día.", "Elegir otro día"],
     [
       "guest_pass_last_place",
-      "Un pase de invitada no puede tomar el último lugar.",
+      "Una clase de invitada no puede tomar el último lugar.",
       "Elegir otra clase",
     ],
-    ["guest_pass_already_used", "Ya usaste tu pase de invitada.", "Comprar un plan"],
+    ["guest_pass_already_used", "Ya usaste tu clase de invitada.", "Comprar un plan"],
     ["active_booking_exists", "Ya tienes una reserva en esta clase.", "Ver mi reserva"],
     ["no_eligible_subscription", "No te quedan clases en tu plan.", "Comprar un plan"],
   ])("says %s once and offers one next step", async (code, reason, action) => {

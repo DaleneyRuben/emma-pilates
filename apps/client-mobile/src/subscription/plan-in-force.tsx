@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { shownPlanName } from "../booking/booked-subscription";
 import { balancedText } from "../home/balanced-text";
 import { formatCivilDate } from "../home/home-format";
 import { FreezeCard } from "./freeze-card";
@@ -199,7 +200,12 @@ export function planInForce({
         {previousPlan === undefined ? null : (
           <View style={styles.details}>
             <DetailRows
-              rows={[[previousPlan.planName, `Venció el ${formatCivilDate(previousPlan.endsOn)}`]]}
+              rows={[
+                [
+                  shownPlanName(previousPlan.planName),
+                  `Venció el ${formatCivilDate(previousPlan.endsOn)}`,
+                ],
+              ]}
               title="Último plan"
             />
           </View>

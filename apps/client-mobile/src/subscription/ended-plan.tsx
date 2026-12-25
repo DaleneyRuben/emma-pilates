@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { shownPlanName } from "../booking/booked-subscription";
 import { formatCivilDate } from "../home/home-format";
 import { planCount } from "../home/plan-classes";
 import { endedPlanLayout } from "./ended-plan-layout";
@@ -69,8 +70,7 @@ export function EndedPlan({
   });
   const { founderRenewalDeadline, voidedOn } = data;
   const { left, of } = planCount(subscription, "expired");
-  // The server keeps the pass's older name.
-  const name = subscription.guestPass ? "Clase de invitada" : subscription.planName;
+  const name = shownPlanName(subscription.planName);
   const from =
     packagesFromPriceCentavos == null
       ? null

@@ -127,7 +127,7 @@ describe("the booking toasts on a Plan bought over a Guest Pass", () => {
     const screen = await bookOnThePlanBoughtOverAGuestPass();
 
     expect(screen.getByText("Te quedan 33 clases")).toBeOnTheScreen(); // Round 2 (C05g)
-    expect(screen.queryByText(/Usaste tu pase de invitada/)).toBeNull();
+    expect(screen.queryByText(/Usaste tu clase de invitada/)).toBeNull();
   });
 
   // Audit 5-01: Inicio and Mi plan count the extra classes, so the toasts do too.
@@ -155,6 +155,6 @@ describe("the booking toasts on a Plan bought over a Guest Pass", () => {
 
     await waitFor(() => expect(screen.getByText("Reserva cancelada")).toBeOnTheScreen());
     expect(screen.getByText("La clase volvió a tu plan · Te quedan 34 clases")).toBeOnTheScreen();
-    expect(screen.queryByText("Tu pase de invitada vuelve a estar disponible.")).toBeNull();
+    expect(screen.queryByText("Tu clase de invitada vuelve a estar disponible.")).toBeNull();
   });
 });

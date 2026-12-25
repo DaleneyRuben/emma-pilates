@@ -40,7 +40,7 @@ describe("the studio's rules for a guest", () => {
     await waitFor(() =>
       expect(screen.getByText("Si cancelas después, la pierdes")).toBeOnTheScreen(),
     );
-    expect(screen.getByText("Así podrás reservar otra clase con tu pase.")).toBeOnTheScreen();
+    expect(screen.getByText("Así podrás reservar otra clase.")).toBeOnTheScreen();
     expect(screen.getByLabelText("Si faltas, pierdes tu clase de invitada")).toBeOnTheScreen();
     expect(screen.getByText("Cuando compres tu plan, verás aquí sus reglas")).toBeOnTheScreen();
     for (const gone of [

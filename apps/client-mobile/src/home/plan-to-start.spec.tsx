@@ -134,6 +134,17 @@ describe("a paid Plan that starts later", () => {
     expect(ended.getByText(`Venció el ${formatCivilDate(endsOn)}`)).toBeOnTheScreen();
   });
 
+  it("names a guest class that ended before it as the rest of the app does", async () => {
+    const endsOn = addCivilDays(today, -2);
+    const screen = await openHome(
+      toStart(soon, { previousPlan: { planName: "Pase de invitada", endsOn } }),
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Mi plan" }));
+    const ended = within(await screen.findByTestId("detail-rows-Último plan"));
+    expect(ended.getByText("Clase de invitada")).toBeOnTheScreen();
+  });
+
   it("gives way to her first booked class, with its day beside the ring", async () => {
     const screen = await openHome(toStart(soon), {
       "/api/v1/bookings": () => jsonResponse([booked]),
