@@ -1,5 +1,6 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
+  getListPlansQueryKey,
   getListUpcomingBookingsQueryKey,
   useGetCurrentClientSubscription,
   useListPlans,
@@ -65,7 +66,11 @@ export function SubscriptionScreen() {
     },
   });
   const guestClass = useGuestClassState(loaded, bookings, view.dataUpdatedAt);
-  const queryKeys = [getGetCurrentClientSubscriptionQueryKey(), getListUpcomingBookingsQueryKey()];
+  const queryKeys = [
+    getGetCurrentClientSubscriptionQueryKey(),
+    getListUpcomingBookingsQueryKey(),
+    getListPlansQueryKey(),
+  ];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);

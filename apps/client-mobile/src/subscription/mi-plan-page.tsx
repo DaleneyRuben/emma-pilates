@@ -100,6 +100,7 @@ export function MiPlanPage({
     <Screen branch={branch} decoration={branch ? "rama" : undefined} style={styles.screen}>
       <ScreenTopBar backLabel={backLabel} onBack={onBack} />
       <FootScrollView
+        testID="mi-plan-scroll"
         contentContainerStyle={[styles.content, lying && top === undefined && styles.contentLying]}
         refreshControl={refreshControl}
       >

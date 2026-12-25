@@ -144,6 +144,19 @@ describe("Mi plan, round 2", () => {
     expect(screen.queryByText(/Puedes pagar en el estudio/)).toBeNull();
   });
 
+  it("reads the price again on a pull", async () => {
+    const plans = [single];
+    const screen = await openMiPlan(expired, plans);
+    await screen.findByTestId("subscription-purchase");
+    expect(screen.queryByText(/Paquetes desde/)).toBeNull();
+
+    plans.push(plan({}));
+    const [refreshControl] = screen.getByTestId("mi-plan-scroll").children;
+    await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+    expect(await screen.findByText("Paquetes desde Bs 560.")).toBeOnTheScreen();
+  });
+
   it("leaves the end out of Detalles while the guest card says it (C12k)", async () => {
     const screen = await openMiPlan(guestPass(null));
 
