@@ -30,4 +30,4 @@ Copy, order, colours, drawings, the phone's own screens, the studio's promotion 
 
 ## How it was applied
 
-`lineas-y-textos.cjs`, in the same pass as [370](./370-soft-lines-only-between-rows.md): 37,029 texts changed. `revisar-lineas-y-textos.cjs` finds no Crimson Pro and no size out of the table.
+`lineas-y-textos.cjs`, in the same pass as [370](./370-soft-lines-only-between-rows.md): 37,054 texts changed. `revisar-lineas-y-textos.cjs` finds no Crimson Pro and no size out of the table.

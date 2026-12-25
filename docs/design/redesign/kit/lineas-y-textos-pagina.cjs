@@ -24,7 +24,7 @@ module.exports = ({ name, folder, sin, casos }) => {
   const DAYS = '[data-c="tira-de-dias"],[data-c="fecha-de-inicio"],[data-c="calendario"],[data-c="tarjeta-calendario"],[data-c="semana"],[data-c="mes"]';
   const MOMENT = /^(Elige|tu plan$|próximo$|plan$|Muy pronto|abrimos|Emma Pilates$|Studio$|¡?Pago|confirmado|Tu pago está|en revisión$|Revisa tu correo|El correo no llegó|Bienvenida|a Emma$|Pilates Studio|Gana una clase|por cada amiga)/;
   // A small caption in capitals over a group of rows becomes a section title.
-  const GROUP = /^(Más adelante|Pagado|Comprobante|Por revisar|Ya revisados|Contactos|Esta semana · (clases por día|evaluaciones)|Horarios semanales|Cómo funciona|Datos de la factura|Desglose|El equipo|Frecuentes|Todos los países|(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d+ (oct|nov|dic))/;
+  const GROUP = /^(Más adelante|Elige una sucursal|Planes disponibles|¿Otra evaluación|Pagado|Comprobante|Por revisar|Ya revisados|Contactos|Esta semana · (clases por día|evaluaciones)|Horarios semanales|Cómo funciona|Datos de la factura|Desglose|El equipo|Frecuentes|Todos los países|(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d+ (oct|nov|dic))/;
   const texts = nodes.filter((el) => own(el) && box(el).width > 0).map((el) => {
     const s = cs(el); return { el, t: copy(el), fam: s.fontFamily.split(',')[0].replace(/["']/g, ''), size: parseFloat(s.fontSize), w: +s.fontWeight, upper: s.textTransform === 'uppercase' };
   }).filter((x) => /^(Fira Sans|Crimson Pro|Oranienbaum)$/.test(x.fam));
@@ -75,7 +75,7 @@ module.exports = ({ name, folder, sin, casos }) => {
       if (web && inside('[data-c="menu-lateral"]') && !number) return 'marca';
       if (/^\d{1,2}$/.test(t) && (inside(DAYS) || DAY.test(copy(el.parentElement)))) return 'boton';
       if (/^\d\d?:\d\d(\s·|$)/.test(t)) return b >= 26 ? 'horaTarjeta' : 'horaLista';
-      if (/^[−+-]?\s?Bs/.test(t) && b < 24) return 'valor';
+      if (/^[−+-]?\s?Bs/.test(t) && (b < 24 || inside('[data-c="fila"]'))) return 'valor';
       if (b === 18 && /^Confirma tu correo/.test(t)) return 'valor'; // the subject of the e-mail she received, drawn small
       return 'seccion';
     }
