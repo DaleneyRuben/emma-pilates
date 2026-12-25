@@ -41,6 +41,7 @@ module.exports = ({ name, folder, sin, casos }) => {
     if (!large) return [x.size, 1];
     const fits = (f) => Math.abs(x.size / f - Math.round(x.size / f)) < 0.04 && known[x.fam].includes(Math.round(x.size / f));
     if (x.size === 63) return [50, 1.25];
+    if (adapted && x.fam === 'Oranienbaum') return [Math.round(x.size), 1];
     const f = (x.fam === 'Fira Sans' ? [main, ...FACTORS, 1] : x.fam === 'Crimson Pro' && x.size === 42 ? [1.5] : [1.15, 1.25, 1.1, 1.2, 1.45, 1.3, 1.04, 1]).find(fits);
     if (!f && adapted) return [Math.round(x.size), 1];
     if (!f) { raros.push(`${x.fam} ${x.size}`); return [x.size, 1]; }
@@ -66,7 +67,7 @@ module.exports = ({ name, folder, sin, casos }) => {
       if (/^\d\d?:\d\d$/.test(t) && b === 54) return 'horaGrande';
       if (b === 33 && web) return 'titulo';
       if (number || b === 38 && !/^(Bienvenida|Pilates)/.test(t) || (web && b === 42) || /^\d+ de \d+$/.test(t)) return 'cifra';
-      if (!web && MOMENT.test(t) && !/^\d/.test(t)) return b >= (tablet ? 50 : 37) ? 'momento' : tablet && b >= 40 ? 'momentoChico' : 'titulo';
+      if (!web && MOMENT.test(t) && !/^\d/.test(t)) return b >= (tablet ? 50 : width < 340 ? 99 : 37) ? 'momento' : tablet && b >= 40 ? 'momentoChico' : 'titulo';
       return 'titulo';
     }
     if (fam === 'Crimson Pro') {
