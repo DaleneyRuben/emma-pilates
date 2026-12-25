@@ -20,6 +20,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useScrollBar } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
 /** The room kept between a focused field and the sheet's edges. */
@@ -72,6 +73,7 @@ export function KeyboardSheetScroll({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }>) {
+  const scrollBar = useScrollBar();
   const scroller = useRef<ScrollView>(null);
   const offset = useRef(0);
   const height = useRef(0);
@@ -110,6 +112,7 @@ export function KeyboardSheetScroll({
     <RevealFocusedField.Provider value={revealSoon}>
       <ScrollView
         bounces={false}
+        showsVerticalScrollIndicator={scrollBar}
         contentContainerStyle={contentContainerStyle}
         keyboardShouldPersistTaps="handled"
         onLayout={(event: LayoutChangeEvent) => {

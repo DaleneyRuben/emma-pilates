@@ -4,6 +4,7 @@ import { Dimensions, type ScrollView, StyleSheet, type ViewStyle } from "react-n
 
 import { FootScrollView } from "./foot-scroll";
 import { FormScrollView } from "./form-scroll-view";
+import { KeyboardSheetScroll } from "./keyboard-sheet";
 import { BandScrollView, InsideTabBar, Screen } from "./screen";
 import { FadeScrollView } from "./scroll-fade";
 
@@ -74,10 +75,11 @@ describe("The scroll bar", () => {
         <FadeScrollView testID="fade" />
         <BandScrollView testID="band" />
         <FormScrollView testID="form" />
+        <KeyboardSheetScroll testID="sheet" />
       </Screen>,
     );
 
-    for (const id of ["foot", "fade", "band", "form-scroll"]) {
+    for (const id of ["foot", "fade", "band", "form-scroll", "sheet"]) {
       expect(screen.getByTestId(id).props["showsVerticalScrollIndicator"]).toBe(shown);
     }
   });
