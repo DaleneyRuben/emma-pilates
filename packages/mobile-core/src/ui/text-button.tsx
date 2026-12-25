@@ -84,7 +84,6 @@ export function TextButton({
         <Chevron
           flush={trailingChevron === "flush"}
           size={16}
-
           tone={tone === "ink" ? "link" : "onRose"}
         />
       ) : null}

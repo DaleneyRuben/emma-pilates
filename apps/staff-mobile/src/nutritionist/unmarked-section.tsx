@@ -80,12 +80,7 @@ function UnmarkedRow({
           {meta}
         </Text>
       </View>
-      <Chevron
-        flush={!selected}
-        size={16}
-
-        tone={selected ? "onDark" : "primary"}
-      />
+      <Chevron flush={!selected} size={16} tone={selected ? "onDark" : "primary"} />
     </Pressable>
   );
 }

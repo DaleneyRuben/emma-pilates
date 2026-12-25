@@ -31,7 +31,7 @@ export function MistakeRow({ onPress, testID }: { onPress: () => void; testID?: 
       </Text>
       <View style={styles.action}>
         <Text variant="compacto-600">{action}</Text>
-        <Chevron flush size={18} />
+        <Chevron flush size={18} strokeWidth={1.8} />
       </View>
     </Pressable>
   );

@@ -39,7 +39,7 @@ export function Chevron({
   /** Last in a row between lines: the tip, not its transparent box, ends with the line (344u). */
   flush?: boolean;
   size?: number;
-  /** Every row arrow of the boards is 1.7 (follow-up 375); only the phone's country is thicker. */
+  /** The boards' row arrows are 1.7 (follow-up 375); a mistake row and the phone's country are 1.8. */
   strokeWidth?: number;
   testID?: string;
   tone?: keyof typeof tones;
