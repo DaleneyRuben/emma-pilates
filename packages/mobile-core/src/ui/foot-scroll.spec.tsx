@@ -2,11 +2,14 @@ import { render } from "@testing-library/react-native";
 import { createRef } from "react";
 import { Dimensions, type ScrollView, StyleSheet, type ViewStyle } from "react-native";
 
+import { bolivia } from "../account/phone-number";
+import { CountryPicker } from "./country-picker";
 import { FootScrollView } from "./foot-scroll";
 import { FormScrollView } from "./form-scroll-view";
 import { KeyboardSheetScroll } from "./keyboard-sheet";
 import { BandScrollView, InsideTabBar, Screen } from "./screen";
 import { FadeScrollView } from "./scroll-fade";
+import { ZoomableView } from "./zoomable-view";
 
 const clearance = 132;
 
@@ -66,6 +69,8 @@ describe("The scroll bar", () => {
 
   it.each([
     [390, true],
+    [767, true],
+    [768, false],
     [1280, false],
   ] as const)("at %i points wide shows: %s", async (width, shown) => {
     jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 800, scale: 2, width });
@@ -76,11 +81,25 @@ describe("The scroll bar", () => {
         <BandScrollView testID="band" />
         <FormScrollView testID="form" />
         <KeyboardSheetScroll testID="sheet" />
+        <ZoomableView scroll={{ contentContainerStyle: {}, testID: "zoom" }} testID="zoomable">
+          {null}
+        </ZoomableView>
       </Screen>,
     );
 
-    for (const id of ["foot", "fade", "band", "form-scroll", "sheet"]) {
+    for (const id of ["foot", "fade", "band", "form-scroll", "sheet", "zoom"]) {
       expect(screen.getByTestId(id).props["showsVerticalScrollIndicator"]).toBe(shown);
     }
+  });
+
+  it("is off in a tablet's list of countries too", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 800, scale: 2, width: 1280 });
+    const screen = await render(
+      <CountryPicker onClose={jest.fn()} onPick={jest.fn()} selected={bolivia} visible />,
+    );
+
+    expect(screen.getByTestId("country-list").props["showsVerticalScrollIndicator"]).toBe(false);
   });
 });

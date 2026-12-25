@@ -94,6 +94,7 @@ function CountryList({
     <FlatList
       data={countryItems(query, selected)}
       showsVerticalScrollIndicator={scrollBar}
+      testID="country-list"
       initialNumToRender={20}
       keyExtractor={(item) => item.key}
       keyboardShouldPersistTaps="handled"
