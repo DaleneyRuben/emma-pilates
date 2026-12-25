@@ -1,3 +1,5 @@
+import { type ClassDrawingName, classDrawingName, knownClass } from "@pilates/api-contracts";
+
 import classSenior from "../../assets/ill/clase-60.png";
 import classBarre from "../../assets/ill/clase-barre.png";
 import guestClass from "../../assets/ill/clase-de-invitada.png";
@@ -85,56 +87,22 @@ export const illustrationAspect = {
   side: 600 / 417,
 } as const;
 
-type KnownClass = "barre" | "mat" | "prenatal" | "reformer" | "senior";
-
-/**
- * The studio's five classes, by a whole word of the name, so that neither
- * «Matinal» nor «Matías» is Mat. In this order: a «Mat Prenatal» is Prenatal.
- */
-const knownWords: readonly [string, KnownClass][] = [
-  ["prenatal", "prenatal"],
-  ["60+", "senior"],
-  ["barre", "barre"],
-  ["reformer", "reformer"],
-  ["mat", "mat"],
-];
-
-function knownClass(name: string): KnownClass | undefined {
-  const words = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .split(/[^a-z0-9+]+/);
-  return knownWords.find(([word]) => words.includes(word))?.[1];
-}
-
-const classDrawings: Record<KnownClass, number> = {
+const classDrawings: Record<ClassDrawingName, number> = {
   barre: classBarre,
+  general1: classGeneral1,
+  general2: classGeneral2,
+  general3: classGeneral3,
+  general4: classGeneral4,
+  general5: classGeneral5,
   mat: classMat,
   prenatal: classPrenatal,
   reformer: classReformer,
   senior: classSenior,
 };
 
-const generalDrawings = [
-  classGeneral1,
-  classGeneral2,
-  classGeneral3,
-  classGeneral4,
-  classGeneral5,
-] as const;
-
-/**
- * The drawing of a class in its disc. A class outside the five takes a general
- * one, by the sum of its name's character codes: the same on every screen and
- * every phone. By the name because the history and the bookings carry no id.
- */
+/** The drawing of a class in its disc; see `classDrawingName`. */
 export function classThumbnail(classType: string): number {
-  const known = knownClass(classType);
-  if (known !== undefined) return classDrawings[known];
-  let sum = 0;
-  for (const letter of classType.trim().toLowerCase()) sum += letter.charCodeAt(0);
-  return generalDrawings[sum % generalDrawings.length]!;
+  return classDrawings[classDrawingName(classType)];
 }
 
 /** A class type's white drawing for the main card; the side stretch for any but Mat and Reformer. */

@@ -30,9 +30,12 @@ export function EmptyState({
     >
       {bare ? null : (
         <img
-          src="/ilustraciones/estiramiento.png"
+          src="/ilustraciones/vacia-general.png"
+          srcSet="/ilustraciones/vacia-general@2x.png 2x, /ilustraciones/vacia-general@3x.png 3x"
           alt=""
-          className="mb-2 size-[148px] rounded-full bg-superficie object-cover"
+          width={240}
+          height={168}
+          className="mb-2 h-[168px] w-[240px] max-w-none"
         />
       )}
       {title === undefined ? null : (

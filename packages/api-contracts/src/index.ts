@@ -6,3 +6,4 @@ export * from "./cancelled-class-words";
 export * from "./unfinished-purchase-words";
 export * from "./contact-words";
 export * from "./first-class-words";
+export * from "./class-drawing-name";
