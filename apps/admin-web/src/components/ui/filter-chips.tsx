@@ -77,14 +77,16 @@ export function FilterChips<Value extends string>({
       ? option.label
       : `${option.label} · ${option.count}`,
   );
-  const { ref, hidden, measure } = useHiddenSides(texts.join());
+  const content = texts.join();
+  const { ref, hidden, measure } = useHiddenSides(content);
   const router = useRouter({ warn: false }) as AnyRouter | null;
   useLayoutEffect(() => {
     showChosen(ref.current);
     // Choosing changes the address, and the router then puts every row that
     // slides back where it was.
     return router?.subscribe("onRendered", () => showChosen(ref.current));
-  }, [ref, value, router]);
+    // A count that arrives later widens the chips before the chosen one.
+  }, [ref, value, router, content]);
   const side =
     hidden.before && hidden.after
       ? "both"

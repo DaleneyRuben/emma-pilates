@@ -70,4 +70,36 @@ describe("FilterChips (FIX-091)", () => {
     width.mockRestore();
     content.mockRestore();
   });
+
+  it("keeps the chosen chip whole when the counts arrive after it", () => {
+    let chipRight = 200;
+    const place = jest
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const [left, right] =
+          this.getAttribute("aria-pressed") === "true"
+            ? [chipRight - 80, chipRight]
+            : [0, 300];
+        return { left, right } as DOMRect;
+      });
+    const chips = (
+      all: readonly { value: "new"; label: string; count?: number }[],
+    ) => (
+      <FilterChips
+        label="Filtrar"
+        value="new"
+        options={all}
+        onChange={() => {}}
+      />
+    );
+    const { rerender } = render(chips([{ value: "new", label: "Nuevos" }]));
+    const row = screen.getByRole("group", { name: "Filtrar" });
+    expect(row.scrollLeft).toBe(0);
+
+    chipRight = 290;
+    rerender(chips([{ value: "new", label: "Nuevos", count: 12 }]));
+
+    expect(row.scrollLeft).toBe(38);
+    place.mockRestore();
+  });
 });
