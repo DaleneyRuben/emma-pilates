@@ -1,12 +1,17 @@
-import { illustrationAspect, type TextVariant } from "@pilates/mobile-core";
+import {
+  illustrationAspect,
+  maxTextScale,
+  textMeasures,
+  type TextVariant,
+} from "@pilates/mobile-core";
 
 type Window = {
   fontScale: number;
   /** The room the tab bar and the fade over it take at the screen's foot. */
-  foot?: number;
+  foot: number;
   height: number;
   /** The status bar's height. */
-  top?: number;
+  top: number;
   width: number;
 };
 
@@ -53,27 +58,29 @@ const archIn = (middle: number, width: number): Box => ({
   width,
 });
 
-/** The guest's greeting over the arch, and what stands under it, at the usual type size. */
-const guestWords = { greeting: 113, one: 92, two: 129 };
+const guestTitle = textMeasures("titulo-pagina").lineHeight;
+/** «Te invitó Lucía» over the title and «Úsala antes del…» under it. */
+const guestLines = textMeasures("valor").lineHeight + textMeasures("cuerpo").lineHeight;
+/** The greeting over the arch: the header's paddings, its round buttons and her name. */
+const greeting = 76 + guestTitle;
+/** From this width on, «Tu clase gratis de invitada» takes one line. */
+const oneLineTitle = 389;
 /** Under this width the woman no longer reads: the page scrolls instead. */
 const narrowestArch = 88;
 
 /** The widest arch that leaves the whole button above the tab bar (follow-up 376). */
-function archRoom({ fontScale, foot, height, top, width }: Required<Window>, gaps: number) {
-  const twoLines = width < 380 || fontScale > 1;
-  const words = twoLines ? guestWords.two : guestWords.one;
-  // The title grows to 1.25 times; the lines around it and the button's label, all the way.
-  const title = (twoLines ? 74 : 37) * (Math.min(fontScale, 1.25) - 1);
-  const rest = 63 * (fontScale - 1);
-  const room =
-    height - top - foot - guestWords.greeting - words - title - rest - stageButton - gaps;
+function archRoom({ fontScale, foot, height, top, width }: Window, gaps: number) {
+  const title = guestTitle * (width < oneLineTitle || fontScale > 1 ? 2 : 1);
+  // What larger type adds: the title grows to 1.25 times; the other lines and the button's label, to `maxTextScale`.
+  const larger =
+    title * (Math.min(fontScale, 1.25) - 1) +
+    (guestLines + textMeasures("valor").lineHeight) * (Math.min(fontScale, maxTextScale) - 1);
+  const words = guestLines + 12 + title + larger;
+  const room = height - top - foot - greeting - words - stageButton - gaps;
   return Math.max(narrowestArch, Math.floor(room / archRatio));
 }
 
-function phoneLayout(
-  { fontScale, foot = 0, height, top = 0, width }: Window,
-  content: StageContent,
-) {
+function phoneLayout({ fontScale, foot, height, top, width }: Window, content: StageContent) {
   const { guest = false, promotion = false, words = 0 } = content;
   const narrow = width < 360;
   const short = narrow || height < 740;

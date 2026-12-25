@@ -147,6 +147,16 @@ describe("Inicio's big drawing", () => {
     },
   );
 
+  // Follow-up 376: alone, the board's arch would be 190 wide and push her button under the tab bar.
+  it("leaves the tab bar its room under the guest's button on an iPhone SE", async () => {
+    const screen = await openHome([375, 667], {
+      "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
+    });
+    const card = within(await screen.findByTestId("home-guest-pass-card"));
+    const arch = StyleSheet.flatten(card.getByTestId("home-arch", hidden).props.style);
+    expect(arch.width).toBeLessThan(180);
+  });
+
   it("offers a Plan once her free class is over (C02f2)", async () => {
     const screen = await openHome(phone, {
       "/api/v1/clients/current/subscription": () =>

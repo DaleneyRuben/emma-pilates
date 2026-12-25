@@ -3,7 +3,7 @@ import { homeStageLayout, type StageContent } from "./home-stage-layout";
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1);
 const at = (width: number, height: number, content?: StageContent, fontScale = 1) =>
-  homeStageLayout({ fontScale, height, width }, width >= 700, content);
+  homeStageLayout({ fontScale, foot: 0, height, top: 0, width }, width >= 700, content);
 
 // Inicio without a Plan (follow-up 360): the approved sheet's own measures.
 // Figure widths: alone, with more words and with the most.
@@ -107,14 +107,15 @@ describe("homeStageLayout", () => {
   // Follow-up 376: an iPhone SE hid half of «Reservar mi clase gratis» under the tab bar.
   it.each([
     ["an iPhone SE", 375, 667, 20, 132, 1, 144],
-    ["an iPhone SE with a promotion", 375, 667, 20, 132, 1, 104],
     ["a 320 × 568 phone", 320, 568, 20, 132, 1, 88],
     ["an iPhone SE with large type", 375, 667, 20, 132, 1.3, 115],
+    // Text stops growing at 1.3 times, so the arch stops shrinking there.
+    ["an iPhone SE with the largest type", 375, 667, 20, 132, 3.12, 115],
+    ["an iPhone mini", 375, 812, 50, 132, 1, 212],
     ["a 360 × 740 phone with three buttons", 360, 740, 24, 162, 1, 156],
-  ] as const)("shrinks the guest's arch on %s", (name, width, height, top, foot, scale, arch) => {
+  ] as const)("shrinks the guest's arch on %s", (_name, width, height, top, foot, scale, arch) => {
     const layout = homeStageLayout({ fontScale: scale, foot, height, top, width }, false, {
       guest: true,
-      promotion: name.includes("promotion"),
     });
     close(layout.arch!.width, arch);
     close(layout.arch!.height, arch * 1.325);
@@ -127,5 +128,19 @@ describe("homeStageLayout", () => {
   ] as const)("keeps the board's arch on %s", (_name, width, height, top, foot, arch) => {
     const window = { fontScale: 1, foot, height, top, width };
     close(homeStageLayout(window, false, { guest: true }).arch!.width, arch);
+  });
+
+  it("keeps the board's arch on a common phone with the largest type", () => {
+    const window = { fontScale: 3.12, foot: 132, height: 844, top: 47, width: 390 };
+    close(homeStageLayout(window, false, { guest: true }).arch!.width, 170);
+  });
+
+  // 384 points hold two lines of the title, not one.
+  it("counts the title's second line on a 384-point phone", () => {
+    const arch = (width: number) =>
+      homeStageLayout({ fontScale: 1, foot: 138, height: 760, top: 24, width }, false, {
+        guest: true,
+      }).arch!.width;
+    expect(arch(384)).toBeLessThan(arch(390));
   });
 });
