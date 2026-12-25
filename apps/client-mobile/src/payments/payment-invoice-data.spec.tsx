@@ -5,6 +5,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
 import { jsonResponse, routeFetcher } from "../test-support";
+import { forgetReceipt } from "./kept-receipt";
 import { baseRoutes, intent, openPlanDetail, payment, receiptBytes } from "./purchase-test-support";
 
 jest.setTimeout(30_000);
@@ -115,6 +116,8 @@ describe("Client payment invoice row", () => {
 
   afterEach(async () => {
     await cleanup();
+    // A photo still on its way up is kept when it ends: not for the next test.
+    await forgetReceipt();
     clearMobileQueryCache();
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReset();
     jest.mocked(FileSystem.readAsStringAsync).mockReset();

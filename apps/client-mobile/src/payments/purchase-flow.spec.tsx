@@ -7,6 +7,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { encodeBase64 } from "@pilates/mobile-core";
+import { forgetReceipt } from "./kept-receipt";
 import {
   baseRoutes,
   instructions,
@@ -22,6 +23,8 @@ jest.setTimeout(30_000);
 describe("Client purchase flow", () => {
   afterEach(async () => {
     await cleanup();
+    // A photo still on its way up is kept when it ends: not for the next test.
+    await forgetReceipt();
     clearMobileQueryCache();
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReset();
     jest.mocked(FileSystem.readAsStringAsync).mockReset();

@@ -6,6 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { AppState } from "react-native";
 
 import { jsonResponse, routeFetcher } from "../test-support";
+import { forgetReceipt } from "./kept-receipt";
 import { baseRoutes, intent, openPlanDetail, receiptBytes } from "./purchase-test-support";
 
 jest.setTimeout(30_000);
@@ -15,6 +16,8 @@ jest.setTimeout(30_000);
 describe("the receipt the Client just picked", () => {
   afterEach(async () => {
     await cleanup();
+    // A photo still on its way up is kept when it ends: not for the next test.
+    await forgetReceipt();
     clearMobileQueryCache();
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReset();
     jest.mocked(ImageManipulator.manipulateAsync).mockReset();
