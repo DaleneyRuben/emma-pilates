@@ -108,13 +108,22 @@ describe("the drawings' files", () => {
     }
   });
 
-  // Follow-up 373: each new drawing comes at three densities.
-  it.each(["inicio", "elige-tu-plan", "pago-en-revision-tableta", "vacia-general", "clase-mat"])(
-    "has %s at twice and three times its size",
-    (name) => {
-      const width = fileWidth(`${name}.png`);
-      expect(fileWidth(`${name}@2x.png`)).toBe(width * 2);
-      expect(fileWidth(`${name}@3x.png`)).toBe(width * 3);
-    },
-  );
+  // Follow-up 373: one sharp file besides the plain one keeps the app light. A
+  // drawing wide enough for a tablet is sharp on a phone at twice its size.
+  it.each([
+    ["inicio", 2],
+    ["elige-tu-plan", 2],
+    ["invita-a-una-amiga", 2],
+    ["clase-de-invitada", 2],
+    ["pago-confirmado", 2],
+    ["pago-en-revision-tableta", 2],
+    ["plan-vencido", 3],
+    ["pago-en-revision", 3],
+    ["vacia-general", 3],
+    ["vacia-historial", 3],
+    ["clase-mat", 2],
+    ["clase-mat", 3],
+  ])("has %s at %i times its size", (name, scale) => {
+    expect(fileWidth(`${name}@${scale}x.png`)).toBe(fileWidth(`${name}.png`) * scale);
+  });
 });
