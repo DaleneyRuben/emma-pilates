@@ -3,6 +3,7 @@ import {
   colors,
   Glyph,
   type GlyphName,
+  maxTextScale,
   SectionTitle,
   spacing,
   surfaces,
@@ -59,12 +60,24 @@ export function ShortcutRows({ children }: PropsWithChildren) {
   );
 }
 
+/** «nutricional», the tiles' longest word, in `compacto-600`. */
+const longestTileWord = 71;
+
+/** Whether two tiles side by side hold their words whole on a phone of this width. */
+export function tilesFit({ fontScale, width }: { fontScale: number; width: number }) {
+  // The screen's margins, the gap, and in each tile its padding, disc and gap.
+  const tile = (width - 2 * spacing.lg - spacing.smLg) / 2;
+  const label = tile - 2 * spacing.md - 40 - spacing.smLg;
+  return label >= longestTileWord * Math.min(fontScale, maxTextScale);
+}
+
 export function ShortcutTiles({
   children,
   stacked = false,
 }: PropsWithChildren<{ stacked?: boolean }>) {
   return (
-    // 02T: in the tablet's right column the tiles stand one under the other.
+    // 02T: in the tablet's right column the tiles stand one under the other, and
+    // so on a phone where a word would break (tester 5-18).
     <View style={[styles.tiles, stacked && styles.stacked]} testID="shortcut-tiles">
       {children}
     </View>
