@@ -61,10 +61,7 @@ describe("1.7.0 surfaces", () => {
   it("flattens white cards onto Marfil with a line above and below", () => {
     expect(surfaces.card).toEqual({
       backgroundColor: "transparent",
-      borderBottomWidth: 1,
-      borderColor: "#DABDB8",
       borderRadius: 0,
-      borderTopWidth: 1,
     });
   });
 

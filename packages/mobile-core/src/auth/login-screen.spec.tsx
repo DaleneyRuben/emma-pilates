@@ -78,8 +78,6 @@ describe("LoginScreen", () => {
 
     expect(screen.getByTestId("login-before-submit")).toHaveStyle({ height: 2 });
     expect(screen.getByTestId("login-register")).toHaveStyle({
-      borderTopColor: "#DABDB8",
-      borderTopWidth: 1,
       paddingTop: 4,
     });
   });

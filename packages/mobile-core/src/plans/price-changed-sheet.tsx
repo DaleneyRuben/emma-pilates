@@ -6,7 +6,7 @@ import { PrimaryButton } from "../ui/primary-button";
 import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
 import { TextButton } from "../ui/text-button";
-import { colors, spacing, surfaces } from "../ui/tokens";
+import { spacing, surfaces } from "../ui/tokens";
 import type { PriceChange } from "./price-change";
 
 function reasonLine({ listPriceCentavos, reason, shownCentavos }: PriceChange): string {
@@ -59,7 +59,6 @@ export function PriceChangedSheet({
                 {formatMoney(change.shownCentavos)}
               </Text>
             </View>
-            <View style={styles.hairline} />
             <View style={styles.row}>
               <Text style={styles.label} variant="titulo-fila">
                 Ahora
@@ -90,7 +89,6 @@ export function PriceChangedSheet({
 const styles = StyleSheet.create({
   actions: { gap: spacing.xs },
   amounts: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
   row: {
     alignItems: "center",

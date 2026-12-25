@@ -156,3 +156,9 @@ export type TextTone = keyof typeof textTones;
 
 /** Text grows with the phone's text size up to 1.3 times (rule 9). */
 export const maxTextScale = 1.3;
+
+/** A style's measures, for a layout that keeps room for its words. */
+export const textMeasures = (variant: TextVariant) => {
+  const { fontSize, lineHeight } = textVariants[variant];
+  return { fontSize, lineHeight };
+};

@@ -17,8 +17,6 @@ describe("CardFooter", () => {
 
     expect(screen.getByTestId("card-footer")).toHaveStyle({
       alignItems: "center",
-      borderTopColor: "#DABDB8",
-      borderTopWidth: 1,
       flexDirection: "row",
       gap: 12,
       justifyContent: "space-between",

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { type DimensionValue, StyleSheet, View } from "react-native";
 
+import { RowLines } from "./row-lines";
 import { colors, radii, spacing, surfaces } from "./tokens";
 
 /**
@@ -43,18 +44,26 @@ export function BoneRow() {
 }
 
 /**
- * A white card of rows with the system's hairlines between them; `row` draws
+ * The rows of a list, a soft line between them; `row` draws
  * a board's own row instead of the thumbnail row.
  */
-export function BoneList({ row, rows = 4 }: { row?: () => ReactNode; rows?: number }) {
+export function BoneList({
+  inset = 48 + spacing.smLg,
+  row,
+  rows = 4,
+}: {
+  /** Where the row's lines start; the thumbnail row's own by default. */
+  inset?: number;
+  row?: () => ReactNode;
+  rows?: number;
+}) {
   return (
     <View style={styles.card} testID="skeleton-list">
-      {Array.from({ length: rows }, (_, index) => (
-        <View key={index}>
-          {index > 0 ? <View style={styles.hairline} /> : null}
-          {row === undefined ? <BoneRow /> : row()}
-        </View>
-      ))}
+      <RowLines inset={inset}>
+        {Array.from({ length: rows }, (_, index) => (
+          <View key={index}>{row === undefined ? <BoneRow /> : row()}</View>
+        ))}
+      </RowLines>
     </View>
   );
 }
@@ -93,7 +102,6 @@ export function BoneFacts({ rows = 3 }: { rows?: number }) {
     <View style={styles.card} testID="skeleton-facts">
       {Array.from({ length: rows }, (_, index) => (
         <View key={index}>
-          {index > 0 ? <View style={styles.hairline} /> : null}
           <View style={styles.fact}>
             <Bone height={12} width="34%" />
             <Bone height={12} width="22%" />
@@ -112,7 +120,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   field: { gap: spacing.smd },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   lines: { flex: 1, gap: 7 },
   mainCard: {
     backgroundColor: colors.emphasis,

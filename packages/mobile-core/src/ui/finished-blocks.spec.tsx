@@ -11,7 +11,7 @@ import {
 } from "../index";
 import { IconRow } from "./icon-row";
 import { ListRow } from "./redesign-pieces";
-import { joinedCard, surfaces, underCard } from "./tokens";
+import { surfaces } from "./tokens";
 
 const hidden = { includeHiddenElements: true };
 const flat = (node: { props: { style?: unknown } }): ViewStyle =>
@@ -23,8 +23,8 @@ const sides = ({ padding, paddingHorizontal, paddingLeft, paddingRight }: ViewSt
   paddingRight ?? paddingHorizontal ?? padding ?? 0,
 ];
 
-// Follow-up 344u (owner, 2026-12-22): what stays between lines starts and ends
-// with them, a block with wide controls has no lines, two near lines are one.
+// Follow-ups 344u and 370 (owner, 2026-12-25): rows start and end with the
+// content; only two rows of one list have a line between them.
 describe("finished blocks", () => {
   const open = jest.fn();
   const rows: [string, ReactElement][] = [
@@ -45,7 +45,7 @@ describe("finished blocks", () => {
     ],
   ];
 
-  it.each(rows)("starts and ends %s with its lines, the arrow's tip included", async (_, row) => {
+  it.each(rows)("starts and ends %s with the content, the arrow's tip included", async (_, row) => {
     const screen = await render(row);
 
     expect(sides(flat(screen.getByTestId("row")))).toEqual([0, 0]);
@@ -66,11 +66,9 @@ describe("finished blocks", () => {
     expect(sides(flat(screen.getByTestId("chosen")))).toEqual([16, 16]);
   });
 
-  it("names the block without lines and the two ways to join near lines", () => {
+  it("gives no block of rows an outline of its own (follow-up 370)", () => {
     expect(surfaces.controls).toEqual({ backgroundColor: "transparent", paddingTop: 6 });
-    expect(joinedCard()).toEqual({ borderTopWidth: 0, marginTop: -10 });
-    expect(joinedCard(14)).toEqual({ borderTopWidth: 0, marginTop: -14 });
-    expect(underCard).toEqual({ borderTopWidth: 0 });
+    expect(surfaces.card).toEqual({ backgroundColor: "transparent", borderRadius: 0 });
   });
 
   it("draws the invoice's choices and fields without lines or side padding", async () => {

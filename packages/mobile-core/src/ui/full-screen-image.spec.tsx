@@ -89,7 +89,6 @@ describe("FullScreenImage", () => {
     const card = screen.getByTestId("full-screen-image-card");
     expect(card).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
       maxWidth: 480,
       paddingHorizontal: 0,

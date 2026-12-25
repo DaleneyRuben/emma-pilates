@@ -118,7 +118,6 @@ describe("ClassHistoryList", () => {
     expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 20 });
     expect(heading.parent).toHaveStyle({
       backgroundColor: "#FAF7F2",
-      borderColor: "#DABDB8",
       paddingVertical: 14,
     });
     expect(screen.getByText("2 clases")).toHaveStyle({
@@ -162,7 +161,6 @@ describe("ClassHistoryList", () => {
       expect(flat(row)).not.toHaveProperty("paddingHorizontal");
     }
     // The last row of a group has no rule under it.
-    expect(flat(rows[1])).toMatchObject({ borderBottomColor: "#DABDB8", borderBottomWidth: 1 });
     expect(flat(rows[2])).not.toHaveProperty("borderBottomWidth");
 
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);

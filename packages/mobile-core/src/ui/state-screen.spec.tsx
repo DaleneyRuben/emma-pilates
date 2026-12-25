@@ -122,7 +122,6 @@ describe("StateScreen", () => {
 
     expect(screen.getByTestId("card")).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
       paddingBottom: 8,
     });

@@ -7,6 +7,7 @@ import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
 import { colors, spacing } from "../ui/tokens";
 import { SecondaryButton } from "./auth-parts";
+import { RowLines } from "../ui/row-lines";
 import { formatCountdown } from "./countdown";
 
 export type CheckEmailSheetKind = "cancel" | "options" | null;
@@ -104,16 +105,16 @@ export function CheckEmailSheet({
             </View>
           ) : null}
           <View style={styles.options} testID="check-email-options">
-            <OptionRow
-              disabled={waiting}
-              icon="mail"
-              label={waiting ? `Reenviar en ${formatCountdown(waitSeconds)}` : "Reenviar correo"}
-              onPress={onResend}
-            />
-            <View style={styles.hairline} testID="check-email-options-divider" />
-            <OptionRow icon="pencil" label="Cambiar correo" onPress={onCorrect} />
-            <View style={styles.hairline} />
-            <OptionRow icon="cross" label="Cancelar registro" onPress={onAskCancel} />
+            <RowLines inset={36 + spacing.md} testID="check-email-options-divider">
+              <OptionRow
+                disabled={waiting}
+                icon="mail"
+                label={waiting ? `Reenviar en ${formatCountdown(waitSeconds)}` : "Reenviar correo"}
+                onPress={onResend}
+              />
+              <OptionRow icon="pencil" label="Cambiar correo" onPress={onCorrect} />
+              <OptionRow icon="cross" label="Cancelar registro" onPress={onAskCancel} />
+            </RowLines>
           </View>
         </>
       )}
@@ -124,7 +125,6 @@ export function CheckEmailSheet({
 const styles = StyleSheet.create({
   actions: { marginTop: spacing.md },
   heading: { gap: 6 },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   option: {
     alignItems: "center",
     flexDirection: "row",

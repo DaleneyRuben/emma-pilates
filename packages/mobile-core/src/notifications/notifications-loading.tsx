@@ -30,7 +30,7 @@ export function NotificationsLoading() {
             <View testID="notifications-loading-title">
               <Bone height={18} width={110} />
             </View>
-            <BoneList row={NotificationBoneRow} rows={rows} />
+            <BoneList inset={40 + spacing.md} row={NotificationBoneRow} rows={rows} />
           </View>
         ))}
       </LoadingState>

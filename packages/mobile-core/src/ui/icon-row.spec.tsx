@@ -97,8 +97,9 @@ describe("IconRowGroup", () => {
     });
     const hairlines = screen.getAllByTestId("icon-row-hairline");
     expect(hairlines).toHaveLength(2);
-    expect(hairlines[0]).toHaveStyle({ backgroundColor: "#DABDB8", height: 1 });
-    expect(StyleSheet.flatten(hairlines[0].props.style)).not.toHaveProperty("marginLeft");
+    expect(hairlines[0]).toHaveStyle({ backgroundColor: "#EADAD6", height: 1 });
+    // From where the words start, past the icon (follow-up 370).
+    expect(hairlines[0]).toHaveStyle({ marginLeft: 32 });
   });
 
   // Verification n.º 44 (follow-up 256 § 2): «Cerrar sesión» is the Error last
@@ -121,7 +122,7 @@ describe("IconRowGroup", () => {
 // group draws the glyph alone in Texto tenue, opt-in so the Staff app keeps
 // its rows until its own pass.
 describe("IconRowGroup plain", () => {
-  it("draws each glyph without a disc and runs the hairline from side to side", async () => {
+  it("draws each glyph without a disc and starts the line at the words", async () => {
     const screen = await render(
       <IconRowGroup plain>
         <IconRow icon="pin" label="Sucursal" value="Achumani" />
@@ -132,8 +133,7 @@ describe("IconRowGroup plain", () => {
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
     expect(screen.getByTestId("glyph-pin", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByTestId("glyph-logout", hidden)).toHaveProp("stroke", "#4A4A4A");
-    const hairline = screen.getByTestId("icon-row-hairline");
-    expect(StyleSheet.flatten(hairline.props.style)).not.toHaveProperty("marginLeft");
+    expect(screen.getByTestId("icon-row-hairline")).toHaveStyle({ height: 1, marginLeft: 32 });
   });
 });
 

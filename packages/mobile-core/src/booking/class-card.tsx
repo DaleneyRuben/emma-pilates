@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "../ui/chevron";
@@ -6,6 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
+import { RowLines } from "../ui/row-lines";
 import { colors, figureOnRose, radii, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
@@ -203,7 +204,10 @@ export function NextClassHero({
   );
 }
 
-/** Rows of classes on one white card with 100 dividers. */
+/** The drawing and the gap: a class row's words start here. */
+export const classRowInset = 48 + spacing.smLg;
+
+/** Rows of classes, a soft line between them (follow-up 370). */
 export function ClassList({
   children,
   testID = "class-list",
@@ -211,15 +215,11 @@ export function ClassList({
   children: ReactNode;
   testID?: string;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={styles.list} testID={testID}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.divider} testID="class-list-divider" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines inset={classRowInset} testID="class-list-divider">
+        {children}
+      </RowLines>
     </View>
   );
 }
@@ -376,7 +376,6 @@ export function CancelledFold({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  divider: { backgroundColor: colors.hairline, height: 1 },
   fold: { gap: spacing.sm },
   foldLine: {
     alignItems: "center",

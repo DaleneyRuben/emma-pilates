@@ -131,6 +131,7 @@ export * from "./ui/offline-banner";
 export * from "./ui/outlined-button";
 export * from "./ui/photo-upload-ring";
 export * from "./ui/picker-check";
+export * from "./ui/row-lines";
 export * from "./ui/screen";
 export * from "./ui/foot-scroll";
 export * from "./ui/scroll-fade";
