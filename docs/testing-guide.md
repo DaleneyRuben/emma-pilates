@@ -14408,7 +14408,7 @@ S. **Sueldos and Pagar sueldo (E-D30 to E-D36f).** Sueldos: «‹ Inicio», with
    dashed), «Cambiar monto» opens «Monto» with «Usar este monto» (0 says
    «Escribe un monto mayor a cero.»), «Fecha del pago · Cambiar», «Evaluaciones
    · 13 hechas · 1 faltó» / «Clases · 10 dictadas · 1 a mitad · 2 canceladas»,
-   and the button «Adjunta el comprobante» until the receipt is attached, then
+   and the active button «Adjuntar comprobante» until the receipt is attached, then
    **Marcar como pagado**. A trainer with a class still without attendance
    gets the «Falta que … tome asistencia…» message and stays. The detail
    («‹ Pagar sueldo») shows no Bs 0 «canceladas» rows. The QR has no
@@ -16340,7 +16340,7 @@ F. **A link that could not be checked.** On a phone without a connection open a 
 ## Test 300: the woman of the logo and the class drawings (2026-12-25)
 
 A. **Nine screens.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. Each shows the woman of the logo with soft colour. No text covers her, no edge of the drawing shows, and only the empty lists still have the branch in the corner. Repeat on a small phone, with large type and on a tablet, upright and on its side.
-B. **Elige tu plan.** The plans stand on a light sheet over the drawing. A plan with a badge is pink and a second one is sand; every word is dark grey and the badge is white on deep pink.
+B. **Elige tu plan.** The plans stand on a light sheet over the drawing. A plan with a badge is pink; right under a pink one, a second plan with a badge is white and only its badge marks it; every word is dark grey and the badge is white on deep pink.
 C. **Class drawings.** Mat, Reformer (the machine alone), Barre, Prenatal and 60+ have their own drawing in a light disc with no border, in both apps and in the web. Any other type takes one of five general drawings, the same one in the apps and in the web.
 D. **Unchanged.** The pink cards and the header of Perfil keep their drawings.
 E. **Web.** An empty list, a search with no result and a page that does not exist show the new drawing.
