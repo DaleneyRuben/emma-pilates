@@ -6,9 +6,15 @@ import { useInDetailPanel } from "./detail-panel-context";
 import { StatePill } from "./exception-pill";
 import { LineIcon } from "./line-icon";
 import { ScreenFrameContext } from "./screen";
-import { type TabletColumnWidth, tabletPageMargin, useWideScreen } from "./tablet-layout";
+import {
+  type TabletColumnWidth,
+  tabletPageMargin,
+  useIsTablet,
+  useWideScreen,
+} from "./tablet-layout";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
+import type { TextVariant } from "./type-scale";
 
 type Bleed = { left: number; top: number };
 
@@ -56,7 +62,7 @@ function useBandBleed() {
  * screen adds the back control on its own row above the title: a white disc
  * and the previous screen's name (`backLabel`). A tab's root screen omits
  * `onBack`. Phone and tablet draw it alike (lote 6). Title `titulo-pagina`,
- * eyebrow `etiqueta` on a white capsule, subtitle `compacto`.
+ * eyebrow `etiqueta` on a white capsule, subtitle `cuerpo`.
  */
 export function ScreenHeader({
   action,
@@ -74,6 +80,7 @@ export function ScreenHeader({
   title,
   titleAccessory,
   titleLabel,
+  titleVariant,
 }: {
   /** A control at the end of the back button's row, such as «Marcar leídas». */
   action?: ReactNode;
@@ -98,7 +105,7 @@ export function ScreenHeader({
   onBack?: () => void;
   /** One line under the title, in `compacto`. */
   subtitle?: string;
-  /** On a tablet page, the centred width the band's content keeps (02T: 720). */
+  /** On a tablet, the centred width the band's content keeps, that of what is under it (02T: 720; staff 10A). */
   tabletWidth?: TabletColumnWidth;
   testID?: string;
   /** Omitted only when the screen draws its own large title right below. */
@@ -107,11 +114,14 @@ export function ScreenHeader({
   titleAccessory?: ReactNode;
   /** What a screen reader says for the title, when it differs from it. */
   titleLabel?: string;
+  /** A larger greeting than `titulo-pagina`, which grows less with the phone's text size. */
+  titleVariant?: TextVariant;
 }) {
   const { band, bleed, onLayout } = useBandBleed();
   // Beside its list (decision 7) a detail has no way back: the list is right there.
   const onBack = useInDetailPanel() ? undefined : givenBack;
   const wide = useWideScreen();
+  const tablet = useIsTablet();
   // Follow-up 289: a tablet's root screen keeps its action (the filters of
   // Reservar) at the end of the title's row; the back row is the same everywhere.
   const actionInTitle =
@@ -124,7 +134,9 @@ export function ScreenHeader({
   const backButton =
     onBack === undefined ? null : (
       <Pressable
-        accessibilityLabel={backLabel === undefined ? "Volver" : `Volver a ${backLabel}`}
+        accessibilityLabel={
+          backLabel === undefined || backLabel === "Volver" ? "Volver" : `Volver a ${backLabel}`
+        }
         accessibilityRole="button"
         hitSlop={spacing.xs}
         onPress={onBack}
@@ -171,7 +183,7 @@ export function ScreenHeader({
             <Text variant="etiqueta">{eyebrow}</Text>
           ) : (
             <View style={styles.capsule} testID={`${testID}-eyebrow-capsule`}>
-              <Text variant="etiqueta">{eyebrow}</Text>
+              <Text variant="etiqueta-chica">{eyebrow}</Text>
             </View>
           )}
           {action !== undefined && !showRow ? <View style={styles.action}>{action}</View> : null}
@@ -186,8 +198,9 @@ export function ScreenHeader({
             <Text
               accessibilityLabel={titleLabel ?? title}
               accessibilityRole="header"
+              maxFontSizeMultiplier={titleVariant === undefined ? undefined : 1.1}
               style={styles.title}
-              variant="titulo-pagina"
+              variant={titleVariant ?? "titulo-pagina"}
             >
               {title}
             </Text>
@@ -196,7 +209,7 @@ export function ScreenHeader({
           {actionInTitle ? <View style={styles.action}>{action}</View> : null}
         </View>
       )}
-      {subtitle === undefined ? null : <Text variant="compacto">{subtitle}</Text>}
+      {subtitle === undefined ? null : <Text variant="cuerpo">{subtitle}</Text>}
       {children}
     </>
   );
@@ -215,7 +228,7 @@ export function ScreenHeader({
       ]}
       testID={testID}
     >
-      {wide && tabletWidth !== undefined ? (
+      {tablet && tabletWidth !== undefined ? (
         <View style={[styles.content, { maxWidth: tabletWidth }]} testID={`${testID}-content`}>
           {content}
         </View>

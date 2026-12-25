@@ -2,9 +2,9 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
   createRoute,
   createRouter,
-  lazyRouteComponent,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { lazyPage } from "./lazy-page";
 import type { SessionExpiry } from "../api/session-expiry";
 import {
   catalogStatusSearchSchema,
@@ -27,17 +27,14 @@ import { authenticatedRoute, publicRoutes, rootRoute } from "./root-routes";
 const homeRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/",
-  component: lazyRouteComponent(
-    () => import("../home/home-route"),
-    "HomeRoute",
-  ),
+  component: lazyPage(() => import("../home/home-route"), "HomeRoute"),
 });
 
 const scheduleRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/horario",
   validateSearch: optionalSearch(scheduleSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../schedule/schedule-route"),
     "ScheduleRoute",
   ),
@@ -47,7 +44,7 @@ const branchesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/ajustes/sucursales",
   validateSearch: optionalSearch(catalogStatusSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../catalog/branches/branches-route"),
     "BranchesRoute",
   ),
@@ -57,7 +54,7 @@ const classTypesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/ajustes/tipos-de-clase",
   validateSearch: optionalSearch(catalogStatusSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../catalog/class-types/class-types-route"),
     "ClassTypesRoute",
   ),
@@ -67,7 +64,7 @@ const plansRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/ajustes/planes",
   validateSearch: optionalSearch(planSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../catalog/plans/plans-route"),
     "PlansRoute",
   ),
@@ -76,7 +73,7 @@ const plansRoute = createRoute({
 const simulatorRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/informes/simulador",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../simulator/simulator-route"),
     "SimulatorRoute",
   ),
@@ -86,7 +83,7 @@ const simulatorRoute = createRoute({
 const studioRulesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/ajustes/reglas-del-estudio",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../studio-rules/studio-rules-route"),
     "StudioRulesRoute",
   ),
@@ -96,7 +93,7 @@ const studioRulesRoute = createRoute({
 const studioQrRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/ajustes/qr-del-estudio",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../studio-qr/studio-qr-route"),
     "StudioQrRoute",
   ),
@@ -106,10 +103,7 @@ const studioQrRoute = createRoute({
 const moreRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/mas",
-  component: lazyRouteComponent(
-    () => import("../shell/more/more-page"),
-    "MorePage",
-  ),
+  component: lazyPage(() => import("../shell/more/more-page"), "MorePage"),
 });
 
 const pageRoutes = [

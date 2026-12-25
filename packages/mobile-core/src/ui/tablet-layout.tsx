@@ -32,8 +32,8 @@ export function useWideScreen(): boolean {
   return useContext(WideScreensContext) && tablet;
 }
 
-/** The centred column widths of the tablet boards (README «Client app on tablet»). */
-export type TabletColumnWidth = 480 | 520 | 560 | 640 | 720;
+/** The centred column widths of the tablet boards (README «Client app on tablet»); 1080 is a lying Inicio's greeting. */
+export type TabletColumnWidth = 480 | 520 | 560 | 640 | 720 | 1080;
 
 /**
  * A single-purpose screen's centred column on a tablet page (`WideScreens`).
@@ -111,7 +111,13 @@ export function TabletColumns({
     leftWidth === undefined ? { flex: ratio[0], minWidth: 0 } : { width: leftWidth };
   return (
     <View style={[styles.columns, { gap }]} testID={testID}>
-      <View style={[leftStyle, { gap: stackGap }]} testID={`${testID}-left`}>
+      {/* A view that goes from 300 pt to a share keeps the 300 as its start in
+          React Native and squeezes the other column, so it starts afresh. */}
+      <View
+        key={leftWidth === undefined ? "share" : "fixed"}
+        style={[leftStyle, { gap: stackGap }]}
+        testID={`${testID}-left`}
+      >
         {left}
       </View>
       <View style={[{ flex: ratio[1], minWidth: 0 }, { gap: stackGap }]} testID={`${testID}-right`}>
@@ -168,16 +174,22 @@ export const splitListWidth = 392;
 export function SplitPanels({
   detail,
   list,
+  ruled = false,
   testID = "split-panels",
 }: {
   detail: ReactNode;
   list: ReactNode;
+  /** Reservar's line over both panels (03T, 04T). */
+  ruled?: boolean;
   testID?: string;
 }) {
   // A tablet page's 40 pt margins stop at the panels, which reach the edges.
   const wide = useWideScreen();
   return (
-    <View style={[styles.split, wide && styles.splitWide]} testID={testID}>
+    <View
+      style={[styles.split, wide && styles.splitWide, ruled && styles.splitRuled]}
+      testID={testID}
+    >
       <View style={styles.list} testID={`${testID}-list`}>
         {list}
       </View>
@@ -200,5 +212,6 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row" },
   split: { flex: 1, flexDirection: "row" },
+  splitRuled: { borderTopColor: colors.borderSoft, borderTopWidth: 1 },
   splitWide: { marginHorizontal: -tabletPageMargin },
 });

@@ -33,6 +33,7 @@ import { HomeScreen } from "./home/home-screen";
 import { ClientPushNotifications } from "./notifications/client-push-notifications";
 import { useForgetReceiptAtSignOut } from "./payments/kept-receipt";
 import { PaymentScreen } from "./payments/payment-screen";
+import { InviteesScreen } from "./payments/invitees-screen";
 import { ReferralsScreen } from "./payments/referrals-screen";
 import { RegularizePaymentScreen } from "./payments/regularize-payment-screen";
 import { PaymentStatusScreen } from "./payments/payment-status-screen";
@@ -102,6 +103,7 @@ const shortcutScreens = {
   EvaluationAvailability: EvaluationAvailabilityScreen,
   BookEvaluation: BookEvaluationScreen,
   Referrals: ReferralsScreen,
+  Invitees: InviteesScreen,
   // FIX-044: «Mis facturas» opens from Perfil and from its notification.
   MyInvoices: MyInvoicesScreen,
   InvoiceDetail: InvoiceDetailScreen,
@@ -217,10 +219,12 @@ const AuthenticatedClientNavigation = createStaticNavigation(ClientTabs);
 function SignedInEmailChangeLink({
   api,
   onDone,
+  opened,
   token,
 }: {
   api: MobileNavigationProps["authenticationApi"];
   onDone: () => void;
+  opened?: object;
   token: string;
 }) {
   const queryClient = useQueryClient();
@@ -236,6 +240,7 @@ function SignedInEmailChangeLink({
         }
         onDone();
       }}
+      opened={opened}
       token={token}
     />
   );
@@ -266,12 +271,12 @@ function ClientScreens({
   role,
   signOutNotice,
 }: MobileNavigationProps) {
-  const [handledLink, setHandledLink] = useState<string | null>(null);
+  // The intent, not its token: the same link opened again is tried again (1-57).
+  const [handledLink, setHandledLink] = useState<typeof authenticationIntent>(null);
   const invite = useInviteCodeSources();
   useForgetReceiptAtSignOut({ locked: biometricLock !== undefined, signedIn: role === "client" });
   const emailChangeToken =
-    authenticationIntent?.type === "confirm-email-change" &&
-    authenticationIntent.token !== handledLink
+    authenticationIntent?.type === "confirm-email-change" && authenticationIntent !== handledLink
       ? authenticationIntent.token
       : null;
 
@@ -297,7 +302,8 @@ function ClientScreens({
                 ) : (
                   <SignedInEmailChangeLink
                     api={authenticationApi}
-                    onDone={() => setHandledLink(emailChangeToken)}
+                    onDone={() => setHandledLink(authenticationIntent)}
+                    opened={authenticationIntent ?? undefined}
                     token={emailChangeToken}
                   />
                 )
@@ -313,7 +319,8 @@ function ClientScreens({
     return (
       <EmailChangeLinkScreen
         api={authenticationApi}
-        onDone={() => setHandledLink(emailChangeToken)}
+        onDone={() => setHandledLink(authenticationIntent)}
+        opened={authenticationIntent ?? undefined}
         token={emailChangeToken}
       />
     );

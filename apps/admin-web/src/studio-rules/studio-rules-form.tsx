@@ -22,7 +22,10 @@ import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import { NeutralNotice } from "../components/ui/neutral-notice";
-import { formatCancellationWindow } from "./studio-rules-format";
+import {
+  formatCancellationWindow,
+  freeClassesLabel,
+} from "./studio-rules-format";
 import {
   openingMovesQueryOptions,
   useStudioSettingsChange,
@@ -33,7 +36,12 @@ const percent = () => wholeNumberField(0, 100, "Un porcentaje entre 0 y 100.");
 const settingsSchema = z.object({
   minimumBookings: wholeNumberField(1, 20, "Entre 1 y 20 reservas."),
   bookingWindowDays: wholeNumberField(1, 30, "Entre 1 y 30 días."),
-  taxRatePercent: percent(),
+  invitesPerHostPerMonth: wholeNumberField(1, 10, "Entre 1 y 10 clases."),
+  // At 100 % nothing would be left to cover the costs with (6-08).
+  taxRatePercent: percent().refine(
+    (rate) => rate < 100,
+    "El impuesto tiene que ser menor que 100.",
+  ),
   renewalTargetMonths1To6Percent: percent(),
   renewalTargetMonths7To12Percent: percent(),
   renewalTargetFromMonth13Percent: percent(),
@@ -60,6 +68,7 @@ const failureMessage = (error: unknown): string => {
 const valuesOf = (settings: StudioSettingsDto): SettingsInput => ({
   minimumBookings: String(settings.minimumBookings),
   bookingWindowDays: String(settings.bookingWindowDays),
+  invitesPerHostPerMonth: String(settings.invitesPerHostPerMonth),
   taxRatePercent: String(settings.taxRatePercent),
   renewalTargetMonths1To6Percent: String(
     settings.renewalTargetMonths1To6Percent,
@@ -190,6 +199,11 @@ export function StudioRulesForm({
             label: "Días adelante que una clienta puede reservar",
             helper:
               "Contando hoy. Las apps solo dejan reservar dentro de esos días.",
+          })}
+          {renderField({
+            name: "invitesPerHostPerMonth",
+            label: freeClassesLabel,
+            helper: "Una por amiga.",
           })}
         </div>
         <div>

@@ -90,7 +90,8 @@ export function SessionDetailScreen({
       : undefined;
   const firstBooking = useIsFirstBooking(ownBookingId);
   const subscription = useGetCurrentClientSubscription({ fetcher });
-  const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const payment = usePaymentStanding(fetcher);
+  const { pending: paymentPending, standing } = payment;
   const resendReceipt = useResendReceipt();
   const actions = useSessionActions(
     navigation,
@@ -155,10 +156,17 @@ export function SessionDetailScreen({
   }
 
   const detail = session.data.data;
+  // Audit 1.7.0, cause A: a Plan or a Payment that could not be read is not
+  // «no Plan», which sent a Client with one to buy another.
+  const planFailed = subscription.isError && subscription.data?.status !== 200;
+  const retryPlan = () => {
+    if (planFailed) void subscription.refetch();
+    if (payment.failed) void payment.query.refetch();
+  };
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
   const cover = classCover(view, detail.startsAt);
-  const { classDay, guestClass, hasAllowance, hasPlan, usesNote } = cover;
-  const frozenOnClassDay = cover.frozen;
+  const { classDay, guestClass, hasAllowance, hasPlan, pausedUntil, usesNote } = cover;
+  const frozenOnClassDay = pausedUntil !== null;
   const full = forcedFull || detail.availableSeats === 0;
   // Joining inside the window is refused (the server answers 403), so the
   // offer stays hidden until the window length is known and still open.
@@ -232,7 +240,14 @@ export function SessionDetailScreen({
           />
         ) : null}
         {detail.classType.description.length === 0 ? null : (
-          <View style={styles.aboutCard} testID="session-about">
+          <View
+            style={[
+              styles.aboutCard,
+              // C04p: under the notice it needs its own line; under the facts, theirs does.
+              pause !== undefined && !firstBooking && styles.aboutAfterNotice,
+            ]}
+            testID="session-about"
+          >
             <Text accessibilityRole="header" variant="titulo-fila">
               Sobre la clase
             </Text>
@@ -280,11 +295,8 @@ export function SessionDetailScreen({
             />
           ) : beforePlan ? (
             <BlockedFooter reason={planStartsLine(ahead.startsOn)} />
-          ) : frozenOnClassDay && view?.freeze != null ? (
-            <FrozenBookingFooter
-              endsOn={view.freeze.endsOn}
-              onOtherDay={() => navigation.goBack()}
-            />
+          ) : pausedUntil !== null ? (
+            <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
           ) : full ? (
             <WaitlistFooter
               canLeave={actions.canLeaveWaitlist}
@@ -308,8 +320,10 @@ export function SessionDetailScreen({
                 </Text>
               )}
             </>
-          ) : paymentPending ? (
-            // The reason waits for the Payment, so «Necesitas un plan» never
+          ) : planFailed || (!hasPlan && payment.failed) ? (
+            <QueryFailure label="No pudimos cargar tu plan." onRetry={retryPlan} variant="flush" />
+          ) : paymentPending || view === null ? (
+            // The reason waits for the Plan and the Payment, so «Necesitas un plan» never
             // flashes for a Client whose receipt is in review.
             <PrimaryButton disabled label="Reservar esta clase" />
           ) : (
@@ -333,6 +347,7 @@ export function SessionDetailScreen({
 
 const styles = StyleSheet.create({
   // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
+  aboutAfterNotice: { borderTopWidth: 1 },
   aboutCard: {
     ...surfaces.card,
     // C04 (1.7.0): flush, with the facts' last line as the one between them.

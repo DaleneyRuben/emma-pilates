@@ -90,10 +90,10 @@ describe("a paid Plan that starts later", () => {
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Mi plan" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     const hero = within(screen.getByTestId("subscription-hero"));
-    expect(hero.getByText("Por empezar")).toBeOnTheScreen();
-    expect(hero.getByText("clases restantes")).toBeOnTheScreen();
+    expect(hero.getByText("Mi plan · Por empezar")).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "8 clases restantes de 8" })).toBeOnTheScreen();
     expect(hero.getByText(`Empieza el ${formatCivilDate(soon)}`)).toBeOnTheScreen();
     const details = within(screen.getByTestId("detail-rows-Detalles"));
     expect(details.getByText("Empieza")).toBeOnTheScreen();
@@ -115,7 +115,7 @@ describe("a paid Plan that starts later", () => {
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Mi plan" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     expect(within(screen.getByTestId("subscription-to-start")).getByText(opens)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
   });
@@ -132,6 +132,17 @@ describe("a paid Plan that starts later", () => {
     const ended = within(screen.getByTestId("detail-rows-Último plan"));
     expect(ended.getByText("4 clases")).toBeOnTheScreen();
     expect(ended.getByText(`Venció el ${formatCivilDate(endsOn)}`)).toBeOnTheScreen();
+  });
+
+  it("names a guest class that ended before it as the rest of the app does", async () => {
+    const endsOn = addCivilDays(today, -2);
+    const screen = await openHome(
+      toStart(soon, { previousPlan: { planName: "Pase de invitada", endsOn } }),
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Mi plan" }));
+    const ended = within(await screen.findByTestId("detail-rows-Último plan"));
+    expect(ended.getByText("Clase de invitada")).toBeOnTheScreen();
   });
 
   it("gives way to her first booked class, with its day beside the ring", async () => {

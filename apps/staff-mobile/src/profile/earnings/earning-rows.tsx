@@ -14,10 +14,12 @@ export function EarningRows({
   label,
   lines,
   onOpen,
+  onOpenPaid,
 }: {
   label: string;
   lines: EarningLine[];
   onOpen: (statementId: string) => void;
+  onOpenPaid?: () => void;
 }) {
   return (
     <RowCard label={label}>
@@ -27,7 +29,7 @@ export function EarningRows({
           .join(", ");
         const content = (
           <>
-            <View style={[styles.dot, line.quiet === true && styles.quietDot]} />
+            <View style={[styles.dot, line.dot !== undefined && { backgroundColor: line.dot }]} />
             <View style={styles.body}>
               <Text variant="titulo-fila">{line.label}</Text>
               {line.detail === null ? null : <Text variant="secundario">{line.detail}</Text>}
@@ -36,7 +38,13 @@ export function EarningRows({
           </>
         );
         const { statementId } = line;
-        if (statementId === null) {
+        const open =
+          statementId !== null
+            ? () => onOpen(statementId)
+            : line.opensPaid
+              ? onOpenPaid
+              : undefined;
+        if (open === undefined) {
           return (
             <View
               accessibilityLabel={name}
@@ -54,7 +62,7 @@ export function EarningRows({
             accessibilityLabel={name}
             accessibilityRole="button"
             key={line.key}
-            onPress={() => onOpen(statementId)}
+            onPress={open}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             testID="earning-row"
           >
@@ -137,7 +145,6 @@ const styles = StyleSheet.create({
   monthTitle: { flex: 1 },
   monthTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   pressed: { backgroundColor: colors.surfaceSubtle },
-  quietDot: { backgroundColor: colors.skeleton },
   row: {
     alignItems: "center",
     flexDirection: "row",

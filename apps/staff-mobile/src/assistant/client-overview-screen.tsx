@@ -7,9 +7,7 @@ import {
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   bookingClosedUntil,
-  bookingOpensOn,
   bookingWindowDays,
   ClientFace,
   FootScrollView,
@@ -45,7 +43,7 @@ import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
-import { canBookFor } from "./bookable-classes";
+import { canBookFor, planBackOn, planOpensOn } from "./bookable-classes";
 import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
@@ -169,16 +167,26 @@ export function ClientOverviewScreen({
   // Boards E1-ficha: until the first class of a Plan that starts later enters
   // the booking window, her file says from which day she can book.
   const ahead = planToStart(data.subscription);
-  const opensOn =
-    ahead === null ? null : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
-  const notOpenYet = opensOn !== null && opensOn > boliviaCivilDate(new Date());
+  const opensOn = planOpensOn(data.subscription, bookingWindowDays(studioRules), new Date());
+  // A pause's row already says to reception when she is back (audit 2-26).
+  const backOn = planBackOn(data.subscription);
+  const opensNote = backOn === null ? opensOn : pauses.manages ? backOn : null;
   // Owner, 2026-12-23: nobody books for her before the studio opens booking.
   const closed = bookingClosedUntil(studioRules) !== null;
-  const canBook = canBookFor(data.subscription) && !notOpenYet && !closed;
+  const canBook = canBookFor(data.subscription) && opensOn === null && !closed;
+  const opensLine = closed
+    ? canBookFor(data.subscription)
+      ? "Todavía no puede reservar."
+      : null
+    : opensNote === null
+      ? null
+      : `Puede reservar desde el ${formatListDate(opensNote)}.`;
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
-  const canBuy = futurePlan === null;
+  // Nor while a QR payment waits for administration (audit 5-02, decision P23).
+  const inReview = data.pendingPayment ?? null;
+  const canBuy = futurePlan === null && inReview === null;
   const pending = client.accountStatus === "pending";
   const cash = {
     label: "Registrar pago",
@@ -187,8 +195,7 @@ export function ClientOverviewScreen({
   };
   const contactTarget = { clientId: client.id, name: client.name, phone: client.phone ?? null };
   // E-C10b: with no plan the Coordinator's solid action is «Registrar pago».
-  const noPlanSale =
-    coordinator && subscription === null && data.pendingPayment === undefined && canBuy;
+  const noPlanSale = coordinator && subscription === null && canBuy;
   const book = {
     label: "Reservar clase",
     onPress: () => navigation.navigate("BrowseSessions", context),
@@ -196,8 +203,8 @@ export function ClientOverviewScreen({
   };
 
   // 344u: what stands right over a block says whose line is between the two.
-  const saleCard = canBuy && !coordinator && data.pendingPayment === undefined;
-  const linesOver = subscription === null ? !saleCard : pauses.shown;
+  const saleCard = canBuy && !coordinator;
+  const linesOver = subscription === null ? !saleCard : pauses.shown || inReview !== null;
   const pair = !coordinator && subscription !== null && (canBook || canBuy);
   const rowsJoined =
     salesEnd === "line" || (salesEnd === "none" && (coordinator || (linesOver && !pair)));
@@ -256,35 +263,27 @@ export function ClientOverviewScreen({
             reopened={reopened}
           />
         ) : null}
-        {subscription === null && data.pendingPayment !== undefined ? (
-          // E-C10a: a QR payment waiting for administration; no cash action,
-          // the API would refuse a second payment.
-          <StateCard
-            display
-            icon="document"
-            note={`${data.pendingPayment.planName} · lo confirma administración`}
-            testID="client-payment-in-review"
-            title="Pago por confirmar"
-          />
-        ) : subscription === null ? (
-          // E-C10 draws the state alone; a pending Account (E-C12) and the
-          // Coordinator's file (E-C10b) keep their sentence.
-          <StateCard
-            action={canBuy && !coordinator ? cash : undefined}
-            display
-            icon="money"
-            testID="client-no-plan"
-            note={
-              pending
-                ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
-                : coordinator
-                  ? closed
-                    ? "Registra un pago para activar un plan."
-                    : "Registra un pago para activar un plan y poder reservarle clases."
-                  : undefined
-            }
-            title="Sin plan activo"
-          />
+        {subscription === null ? (
+          inReview === null ? (
+            // E-C10 draws the state alone; a pending Account (E-C12) and the
+            // Coordinator's file (E-C10b) keep their sentence.
+            <StateCard
+              action={canBuy && !coordinator ? cash : undefined}
+              display
+              icon="money"
+              testID="client-no-plan"
+              note={
+                pending
+                  ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
+                  : coordinator
+                    ? closed
+                      ? "Registra un pago para activar un plan."
+                      : "Registra un pago para activar un plan y poder reservarle clases."
+                    : undefined
+              }
+              title="Sin plan activo"
+            />
+          ) : null
         ) : (
           <>
             <ClientPlanCard
@@ -300,22 +299,22 @@ export function ClientOverviewScreen({
               }
               pauses={pauses}
             />
-            {closed ? (
-              canBookFor(data.subscription) ? (
-                <NoticeRow
-                  icon="info"
-                  message="Todavía no puede reservar."
-                  testID="client-plan-opens"
-                />
-              ) : null
-            ) : notOpenYet ? (
-              <NoticeRow
-                icon="info"
-                message={`Puede reservar desde el ${formatListDate(opensOn)}.`}
-                testID="client-plan-opens"
-              />
-            ) : null}
+            {opensLine === null ? null : (
+              <NoticeRow icon="info" message={opensLine} testID="client-plan-opens" />
+            )}
           </>
+        )}
+        {inReview === null ? null : (
+          // E-C10a: a QR payment waiting for administration, under her plan
+          // when she has one; the API would refuse a second payment.
+          <StateCard
+            display
+            icon="document"
+            joined={subscription !== null && pauses.shown && opensLine === null}
+            note={`${inReview.planName} · lo confirma administración`}
+            testID="client-payment-in-review"
+            title="Pago por confirmar"
+          />
         )}
         {coordinator ? (
           <>

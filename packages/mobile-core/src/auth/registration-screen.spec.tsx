@@ -4,6 +4,7 @@ import { Keyboard } from "react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
+import { colors } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
   return {
@@ -93,9 +94,12 @@ describe("Client registration (01)", () => {
     const api = createApiMock();
     const screen = await openRegistration(api);
 
-    expect(screen.queryByLabelText("Código de referido")).not.toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
-    await fireEvent.changeText(screen.getByLabelText("Código de referido"), " EMMA-2026 ");
+    expect(screen.queryByLabelText("Código de tu amiga (opcional)")).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
+    await fireEvent.changeText(
+      screen.getByLabelText("Código de tu amiga (opcional)"),
+      " EMMA-2026 ",
+    );
     await fillForm(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
@@ -120,8 +124,8 @@ describe("Client registration (01)", () => {
     });
     const screen = await openRegistration(api);
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
-    await fireEvent.changeText(screen.getByLabelText("Código de referido"), "NADIE");
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
+    await fireEvent.changeText(screen.getByLabelText("Código de tu amiga (opcional)"), "NADIE");
     await fillForm(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
@@ -186,9 +190,9 @@ describe("Client registration (01) acquisition channel", () => {
   it("draws no hint under the open code field (C01b3)", async () => {
     const screen = await openRegistration(createApiMock());
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
 
-    expect(screen.getByLabelText("Código de referido")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Código de tu amiga (opcional)")).toBeOnTheScreen();
     expect(screen.queryByText("De una amiga o de tu instructora.")).toBeNull();
   });
 });
@@ -223,6 +227,8 @@ describe("Client registration (01) under the device or network limit", () => {
         name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
+    // Audit 2-94 (P20): waiting is not an error.
+    expect(screen.getByRole("alert")).toHaveStyle({ color: colors.text });
     expect(screen.getByText("Podrás intentarlo en 14:56.")).toBeOnTheScreen();
     expect(
       screen.getByTestId("wait-notice-clock", { includeHiddenElements: true }),

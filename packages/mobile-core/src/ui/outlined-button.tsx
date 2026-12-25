@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from "react-native";
 
 import { ButtonLabel } from "./button-label";
 import type { GlyphName } from "./glyph";
-import { colors, radii, spacing } from "./tokens";
+import { brand, colors, radii, spacing } from "./tokens";
 
 /**
  * The secondary action of the cards and confirmation sheets: white with a
@@ -12,6 +12,8 @@ import { colors, radii, spacing } from "./tokens";
  * card, its words in `boton-chico` (E-C12a).
  */
 export function OutlinedButton({
+  accessibilityLabel,
+  bare = false,
   busy = false,
   disabled = false,
   icon,
@@ -22,31 +24,39 @@ export function OutlinedButton({
   tight = false,
   tone = "primary",
 }: {
+  /** What a screen reader says when the words need a name («WhatsApp a Carla Mendoza»). */
+  accessibilityLabel?: string;
+  /** No white fill, straight on the ground (C29). */
+  bare?: boolean;
   busy?: boolean;
   disabled?: boolean;
   /** A line icon before the words, as the kit's `btn` draws it (follow-up 332). */
   icon?: GlyphName;
   label: string;
   onPress: () => void;
-  /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
-  size?: "compact" | "regular";
+  /** «medium»: 48 pt, radius 16, with the `boton-chico` label (E-D36). «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
+  size?: "compact" | "medium" | "regular";
   testID?: string;
   /** Two side by side (E-D36 «acciones-qr»): 8 pt inside the outline, so the words keep one line. */
   tight?: boolean;
-  tone?: "primary" | "error";
+  /** «rose» is the 56 pt one in Rosa profundo that ends a page (follow-up 361). */
+  tone?: "primary" | "error" | "rose";
 }) {
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={onPress}
       style={[
         styles.outlined,
+        bare && styles.bare,
         size === "compact" && styles.compact,
+        size === "medium" && styles.medium,
         tight && styles.tight,
         tone === "error" && styles.destructivo,
+        tone === "rose" && styles.rose,
         disabled && !busy && styles.outlinedDisabled,
       ]}
       testID={testID}
@@ -56,8 +66,10 @@ export function OutlinedButton({
         icon={icon}
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.text}
-        tone={tone === "error" && !disabled ? "destructivo" : "ink"}
-        variant={size === "compact" ? "boton-chico" : "boton-contorno"}
+        tone={disabled || tone === "primary" ? "ink" : tone === "error" ? "destructivo" : "link"}
+        variant={
+          tone === "rose" ? "boton-17" : size === "regular" ? "boton-contorno" : "boton-chico"
+        }
       />
     </Pressable>
   );
@@ -77,8 +89,11 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 18,
   },
+  bare: { backgroundColor: "transparent" },
   compact: { minHeight: 44, paddingHorizontal: 16 },
+  medium: { borderRadius: 16, minHeight: 48, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
+  rose: { borderColor: brand.rosaProfundo, minHeight: 56 },
   tight: { paddingHorizontal: spacing.sm },
   outlinedDisabled: {
     borderColor: colors.borderStrong,

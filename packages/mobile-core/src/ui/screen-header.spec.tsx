@@ -67,7 +67,7 @@ describe("ScreenHeader", () => {
     expect(holder.shadowOpacity).toBeUndefined();
     expect(holder.paddingHorizontal).toBeUndefined();
     expect(screen.getByText("3 sin leer")).toHaveStyle({
-      ...textVariants.compacto,
+      ...textVariants.cuerpo,
       color: "#4A4A4A",
     });
   });
@@ -155,7 +155,7 @@ describe("ScreenHeader", () => {
       />,
     );
 
-    expect(screen.getByText("Instructora · Jueves 19")).toHaveStyle(textVariants.etiqueta);
+    expect(screen.getByText("Instructora · Jueves 19")).toHaveStyle(textVariants["etiqueta-chica"]);
     expect(screen.getByText("Instructora · Jueves 19").parent).toHaveStyle({
       backgroundColor: "#FFFDFA",
     });
@@ -182,7 +182,7 @@ describe("ScreenHeader's tablet width", () => {
     });
   });
 
-  it("adds nothing on a phone or outside a tablet page", async () => {
+  it("adds nothing on a phone, and centres it on the staff app's tablets too (10A)", async () => {
     const phone = await render(header, { wrapper: WideScreens });
     expect(phone.queryByTestId("screen-header-content")).toBeNull();
 
@@ -190,7 +190,7 @@ describe("ScreenHeader's tablet width", () => {
       .spyOn(Dimensions, "get")
       .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
     const staff = await render(header);
-    expect(staff.queryByTestId("screen-header-content")).toBeNull();
+    expect(staff.getByTestId("screen-header-content")).toHaveStyle({ maxWidth: 720 });
   });
 });
 
@@ -243,5 +243,16 @@ describe("ScreenTopBar", () => {
     expect(screen.getByRole("header", { name: "Mi crédito" })).toHaveStyle(
       textVariants["titulo-pagina"],
     );
+  });
+});
+
+// Follow-up 360: Inicio's greeting over its big drawing.
+describe("ScreenHeader titleVariant", () => {
+  it("draws the title in it, and lets it grow only to 1.1", async () => {
+    const screen = await render(<ScreenHeader title="Hola, Gilian" titleVariant="titulo-60" />);
+
+    const title = screen.getByRole("header", { name: "Hola, Gilian" });
+    expect(title).toHaveStyle(textVariants["titulo-60"]);
+    expect(title).toHaveProp("maxFontSizeMultiplier", 1.1);
   });
 });

@@ -99,7 +99,7 @@ export function PauseDatesFields({
             </SummaryRow>
           </SummaryRows>
           <p className="tipo-secundario text-texto">
-            Lo cambia la administradora.
+            Lo cambia Administración.
           </p>
         </div>
       ) : (

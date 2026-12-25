@@ -18,11 +18,14 @@ import {
 
 jest.setTimeout(20_000);
 
-async function openSalaries(rows: typeof allRows, openReviews = 0) {
+async function openSalaries(rows: typeof allRows, openReviews: number | "failed" = 0) {
   const fetcher = routeFetcher(
     homeRoutes({
       [staffPayPath]: () => jsonResponse(staffPay(rows)),
-      [attendanceReviewsPath]: () => jsonResponse(attendanceReviews(openReviews)),
+      [attendanceReviewsPath]: () =>
+        openReviews === "failed"
+          ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+          : jsonResponse(attendanceReviews(openReviews)),
     }),
   );
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
@@ -39,6 +42,14 @@ describe("Sueldos del personal", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Audit 2-144 (common cause A): the reviews that hold a salary back may exist.
+  it("says the attendance to review did not load", async () => {
+    const screen = await openSalaries(allRows, "failed");
+
+    expect(await screen.findByText("No pudimos cargar las asistencias.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
   it("leads with what is left to pay and lists each person by standing (E-D31)", async () => {

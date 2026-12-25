@@ -13,6 +13,8 @@ type TextButtonProps = {
   disabledReason?: string;
   label: string;
   onPress: () => void;
+  /** «large» for the 16 pt link under a solid button (follow-up 360). */
+  size?: "large" | "regular";
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /** How a label that wraps lines up (tester NEW-A: right in a card's action row). */
@@ -23,6 +25,8 @@ type TextButtonProps = {
    * instead of ink.
    */
   tone?: "destructivo" | "ink" | "onDark" | "onRose";
+  /** Off for a moment, while a photo uploads, it keeps its colour (C22c). */
+  keepsInk?: boolean;
   /** A › after the words, as «Editar código ›» on a rose card (344p). */
   trailingChevron?: boolean | "flush";
 };
@@ -43,8 +47,10 @@ const linkTones = {
 export function TextButton({
   disabled = false,
   disabledReason,
+  keepsInk = false,
   label,
   onPress,
+  size = "regular",
   style,
   testID,
   textAlign,
@@ -67,8 +73,10 @@ export function TextButton({
       {/* Tester OBS18: an off link keeps the one ink but loses its underline. */}
       <Text
         style={textAlign === undefined ? undefined : { textAlign }}
-        tone={disabled ? "ink" : linkTones[tone]}
-        variant={disabled ? "boton-chico" : "enlace"}
+        tone={disabled && !keepsInk ? "ink" : linkTones[tone]}
+        variant={
+          disabled && !keepsInk ? "boton-chico" : size === "large" ? "boton-contorno" : "enlace"
+        }
       >
         {reason ?? label}
       </Text>

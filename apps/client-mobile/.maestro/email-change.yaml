@@ -24,6 +24,7 @@ env:
 - inputText: ${NEW_EMAIL}
 - tapOn: "Editar perfil"
 - takeScreenshot: client-email-1-editado
+- runFlow: subflows/reach-save-button.yaml
 - tapOn: "Guardar cambios"
 - extendedWaitUntil:
     visible: "Revisa tu correo nuevo"

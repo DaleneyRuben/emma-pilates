@@ -56,7 +56,7 @@ describe("the guest's Inicio", () => {
     expect(card.getByRole("button", { name: "Reservar mi clase gratis" })).toHaveStyle({
       backgroundColor: "#93615D",
       borderRadius: 18,
-      minHeight: 52,
+      minHeight: 54,
     });
 
     await fireEvent.press(card.getByRole("button", { name: "Reservar mi clase gratis" }));

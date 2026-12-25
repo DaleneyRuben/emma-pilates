@@ -22,7 +22,7 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "D01T · Inicio de la administradora · Hoy"
+   "title": "D01T · Inicio de la administradora · con pendientes · iPad vertical"
   },
   "E-D02aT-pagos-con-revision.dc.html": {
    "x": 1828,
@@ -78,7 +78,7 @@
    "y": 2194,
    "w": 834,
    "h": 1194,
-   "title": "P02T · Registrar pago · efectivo"
+   "title": "P02T · Registrar pago · al entrar no hay nada marcado"
   },
   "E-P02aT-registrar-pago-pago-en-revision.dc.html": {
    "x": 11882,
@@ -134,7 +134,7 @@
    "y": 2194,
    "w": 834,
    "h": 1194,
-   "title": "F06T · Notificaciones · con avisos sin leer (estirado)"
+   "title": "F06T · Notificaciones · con avisos sin leer (columna de 560)"
   },
   "E-A04T-recuperar-contrasena.dc.html": {
    "x": 0,
@@ -225,7 +225,7 @@
    "y": 4088,
    "w": 834,
    "h": 1194,
-   "title": "D01T2 · Hoy · administradora, estirado (mosaicos en dos filas, como el código)"
+   "title": "D01T2 · Inicio de la administradora · todo lleno, con los montos más largos"
   },
   "E-D02T-pagos-pendientes.dc.html": {
    "x": 11882,
@@ -531,8 +531,8 @@
   "E-S01T2-hoy-android.dc.html": {
    "x": 50270,
    "y": 4088,
-   "w": 834,
-   "h": 1194,
+   "w": 800,
+   "h": 1280,
    "title": "S01T2 · Hoy · asistente en tablet Android (barra de pestañas de Android)"
   },
   "E-D02bT-pagos-revisados.dc.html": {
@@ -617,7 +617,7 @@
    "y": 5482,
    "w": 834,
    "h": 1194,
-   "title": "N01aT · Mi agenda · cita en curso con «Vino / No vino»"
+   "title": "N01aT · Mi agenda · cita en curso con «Asistió / Faltó»"
   },
   "E-N12T-mi-agenda-no-vino.dc.html": {
    "x": 10054,
@@ -666,7 +666,7 @@
    "y": 6756,
    "w": 834,
    "h": 1194,
-   "title": "S07T · Caja · cerrada (Esperado · Contaste · Faltan)"
+   "title": "S07T · Caja · cerrada sin responder qué pasó · iPad vertical"
   },
   "E-H12T-clase.dc.html": {
    "x": 5484,
@@ -806,7 +806,7 @@
    "y": 9304,
    "w": 834,
    "h": 1194,
-   "title": "P09T · Registrar pago (coordinadora) · efectivo"
+   "title": "P09T · Registrar pago (coordinadora) · al entrar no hay nada marcado"
   },
   "E-P09aT-registrar-pago-qr-coordinadora.dc.html": {
    "x": 1828,
@@ -869,7 +869,7 @@
    "y": 9304,
    "w": 834,
    "h": 1194,
-   "title": "D01fT · Inicio · caja cerrada con diferencia en una sucursal"
+   "title": "D01fT · Inicio de la administradora · la caja no cuadra en una sucursal · iPad vertical"
   },
   "E-D09bT-congelamiento-decidido.dc.html": {
    "x": 10054,
@@ -1156,14 +1156,14 @@
    "y": 20496,
    "w": 1194,
    "h": 834,
-   "title": "M01rT · Mis pagos · instructora diaria (columna de 560) · iPad horizontal"
+   "title": "M01rTH · Mis pagos · instructora diaria (columna de 560) · iPad horizontal"
   },
   "E-M01rT2-mis-pagos-diario-android.dc.html": {
    "x": 2188,
    "y": 20496,
-   "w": 834,
-   "h": 1194,
-   "title": "M01rT · Mis pagos · instructora diaria (columna de 560) · tablet Android"
+   "w": 800,
+   "h": 1280,
+   "title": "M01rT2 · Mis pagos · instructora diaria (columna de 560) · tablet Android"
   },
   "E-M01pT-mis-pagos-semanal.dc.html": {
    "x": 0,
@@ -1177,14 +1177,14 @@
    "y": 21830,
    "w": 1194,
    "h": 834,
-   "title": "M01pT · Mis pagos · instructora semanal (columna de 560) · iPad horizontal"
+   "title": "M01pTH · Mis pagos · instructora semanal (columna de 560) · iPad horizontal"
   },
   "E-M01pT2-mis-pagos-semanal-android.dc.html": {
    "x": 2188,
    "y": 21830,
-   "w": 834,
-   "h": 1194,
-   "title": "M01pT · Mis pagos · instructora semanal (columna de 560) · tablet Android"
+   "w": 800,
+   "h": 1280,
+   "title": "M01pT2 · Mis pagos · instructora semanal (columna de 560) · tablet Android"
   },
   "E-M01qT-mis-pagos-quincena-falta-asistencia.dc.html": {
    "x": 0,
@@ -1198,14 +1198,14 @@
    "y": 23164,
    "w": 1194,
    "h": 834,
-   "title": "M01qT · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · iPad horizontal"
+   "title": "M01qTH · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · iPad horizontal"
   },
   "E-M01qT2-mis-pagos-quincena-falta-asistencia-android.dc.html": {
    "x": 2188,
    "y": 23164,
-   "w": 834,
-   "h": 1194,
-   "title": "M01qT · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · tablet Android"
+   "w": 800,
+   "h": 1280,
+   "title": "M01qT2 · Mis pagos · quincena cerrada, falta 1 asistencia (opción A, columna de 560) · tablet Android"
   },
   "E-M03pT-mis-pagos-nutricionista-por-evaluacion.dc.html": {
    "x": 0,
@@ -1338,42 +1338,42 @@
    "y": 32502,
    "w": 834,
    "h": 1194,
-   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (estirado) · iPad vertical"
+   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (columna de 560) · iPad vertical"
   },
   "E-F06pTH-notificaciones-asistencia-quincena-horizontal.dc.html": {
    "x": 914,
    "y": 32502,
    "w": 1194,
    "h": 834,
-   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (estirado) · iPad horizontal"
+   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (columna de 560) · iPad horizontal"
   },
   "E-F06pT2-notificaciones-asistencia-quincena-android.dc.html": {
    "x": 2188,
    "y": 32502,
    "w": 834,
    "h": 1194,
-   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (estirado) · tablet Android"
+   "title": "F06pT · Notificaciones · instructora: la asistencia que frena su quincena (columna de 560) · tablet Android"
   },
   "E-F07pT-notificaciones-sueldos-por-pagar.dc.html": {
    "x": 0,
    "y": 33836,
    "w": 834,
    "h": 1194,
-   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · iPad vertical"
+   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (columna de 560) · iPad vertical"
   },
   "E-F07pTH-notificaciones-sueldos-por-pagar-horizontal.dc.html": {
    "x": 914,
    "y": 33836,
    "w": 1194,
    "h": 834,
-   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · iPad horizontal"
+   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (columna de 560) · iPad horizontal"
   },
   "E-F07pT2-notificaciones-sueldos-por-pagar-android.dc.html": {
    "x": 2188,
    "y": 33836,
    "w": 834,
    "h": 1194,
-   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (estirado) · tablet Android"
+   "title": "F07pT · Notificaciones (administradora) · sueldos por pagar según el período de cada persona (columna de 560) · tablet Android"
   },
   "E-A14gT-iniciar-sesion-contrasena-del-telefono.dc.html": {
    "x": 0,
@@ -1500,6 +1500,657 @@
    "w": 834,
    "h": 1194,
    "title": "D36fT · QR de cobro del personal · guardado en Fotos · tablet Android"
+  },
+  "NP-hoy-T.dc.html": {
+   "x": 0,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · como hoy, coordinación solo lee · tablet"
+  },
+  "NP-boton-T.dc.html": {
+   "x": 914,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · terminada, con «Borrar nota» · tablet"
+  },
+  "NP-pregunta-T.dc.html": {
+   "x": 1828,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · ¿Borrar esta nota? · tablet"
+  },
+  "NP-borrada-T.dc.html": {
+   "x": 2742,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · «Nota borrada» · tablet"
+  },
+  "NP-hoy-TH.dc.html": {
+   "x": 0,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · como hoy, coordinación solo lee · tablet horizontal"
+  },
+  "NP-boton-TH.dc.html": {
+   "x": 1274,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · terminada, con «Borrar nota» · tablet horizontal"
+  },
+  "NP-pregunta-TH.dc.html": {
+   "x": 2548,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · ¿Borrar esta nota? · tablet horizontal"
+  },
+  "NP-borrada-TH.dc.html": {
+   "x": 3822,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · «Nota borrada» · tablet horizontal"
+  },
+  "EP-semana-T.dc.html": {
+   "x": 0,
+   "y": 44034,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas de una semana · tablet"
+  },
+  "EP-mes-T.dc.html": {
+   "x": 914,
+   "y": 44034,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas del mes · tablet"
+  },
+  "EP-semana-T2.dc.html": {
+   "x": 0,
+   "y": 45428,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas de una semana · tablet Android"
+  },
+  "EP-mes-T2.dc.html": {
+   "x": 914,
+   "y": 45428,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas del mes · tablet Android"
+  },
+  "EP-semana-TH.dc.html": {
+   "x": 0,
+   "y": 46822,
+   "w": 1194,
+   "h": 834,
+   "title": "EP · evaluaciones pagadas de una semana · tablet horizontal"
+  },
+  "EP-mes-TH.dc.html": {
+   "x": 1274,
+   "y": 46822,
+   "w": 1194,
+   "h": 834,
+   "title": "EP · evaluaciones pagadas del mes · tablet horizontal"
+  },
+  "E-C08bT-ficha-pago-en-revision.dc.html": {
+   "x": 0,
+   "y": 47900,
+   "w": 834,
+   "h": 1194,
+   "title": "C08bT · Ficha a pantalla completa · con plan y un pago por QR en revisión (estirada)"
+  },
+  "E-C14dT-ficha-coordinadora-pago-en-revision.dc.html": {
+   "x": 914,
+   "y": 47900,
+   "w": 834,
+   "h": 1194,
+   "title": "C14dT · Buscar clienta · coordinadora, con plan y un pago por QR en revisión"
+  },
+  "E-R05aT-detalle-sin-clases-pago-en-revision.dc.html": {
+   "x": 1828,
+   "y": 47900,
+   "w": 834,
+   "h": 1194,
+   "title": "R05aT · Detalle de clase · sin clases disponibles, con un pago en revisión"
+  },
+  "E-H12fT-reservar-a-lucia-rechazada.dc.html": {
+   "x": 2742,
+   "y": 47900,
+   "w": 834,
+   "h": 1194,
+   "title": "H12fT · Clase · «Reservar a Lucía» rechazado (pago sin regularizar)"
+  },
+  "E-H09aT-falla-ya-resuelta.dc.html": {
+   "x": 3656,
+   "y": 47900,
+   "w": 834,
+   "h": 1194,
+   "title": "H09aT · Fallas de equipos · la falla ya estaba resuelta"
+  },
+  "E-H11aT-sin-fallas-resueltas.dc.html": {
+   "x": 4570,
+   "y": 47900,
+   "w": 834,
+   "h": 1194,
+   "title": "H11aT · Fallas de equipos · sin fallas resueltas (Norte)"
+  },
+  "E-H12eT-clase-llegada-no-quitada.dc.html": {
+   "x": 0,
+   "y": 49294,
+   "w": 834,
+   "h": 1194,
+   "title": "H12eT · Clase · no pudimos quitar la llegada"
+  },
+  "E-F06eT-notificaciones-no-marcadas.dc.html": {
+   "x": 914,
+   "y": 49294,
+   "w": 834,
+   "h": 1194,
+   "title": "F06eT · Notificaciones · no pudimos marcarlas como leídas (columna de 560)"
+  },
+  "E-M10c1T-lo-que-ganaste-bono-por-calcular.dc.html": {
+   "x": 1828,
+   "y": 49294,
+   "w": 834,
+   "h": 1194,
+   "title": "M10c1T · Lo que ganaste por mes · coordinadora: un mes anterior con el bono por calcular (columna de 560)"
+  },
+  "E-D01gT-inicio-lectura-fallida.dc.html": {
+   "x": 2742,
+   "y": 49294,
+   "w": 834,
+   "h": 1194,
+   "title": "D01gT · Inicio de la administradora · no cargó un dato · iPad vertical"
+  },
+  "E-K06bT-inicio-coordinadora-lectura-fallida.dc.html": {
+   "x": 3656,
+   "y": 49294,
+   "w": 834,
+   "h": 1194,
+   "title": "K06bT · Inicio coordinadora · una lectura falló"
+  },
+  "E-D32dT-pagar-sueldo-sin-qr.dc.html": {
+   "x": 4570,
+   "y": 49294,
+   "w": 834,
+   "h": 1194,
+   "title": "D32dT · Pagar sueldo · sin QR (dato de este tablero: Gabriela no subió su QR)"
+  },
+  "E-C20eT-ficha-pausa-en-dos-planes.dc.html": {
+   "x": 0,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "C20eT · Ficha · una pausa por salud en dos planes"
+  },
+  "E-C21cT-pausa-por-salud-en-dos-planes.dc.html": {
+   "x": 914,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "C21cT · Pausa por salud · en dos planes"
+  },
+  "E-C23fT-terminar-la-pausa-en-dos-planes.dc.html": {
+   "x": 1828,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "C23fT · ¿Terminar la pausa hoy? · en dos planes"
+  },
+  "E-D45aT-pausas-una-en-dos-planes.dc.html": {
+   "x": 2742,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "D45aT · Pausas · una por salud en dos planes"
+  },
+  "E-D01TH-hoy-horizontal.dc.html": {
+   "x": 0,
+   "y": 52562,
+   "w": 1194,
+   "h": 834,
+   "title": "D01TH · Inicio de la administradora · con pendientes · iPad horizontal"
+  },
+  "E-D01T3-hoy-android.dc.html": {
+   "x": 1274,
+   "y": 52562,
+   "w": 800,
+   "h": 1280,
+   "title": "D01T3 · Inicio de la administradora · con pendientes · tablet Android"
+  },
+  "E-D01aT-inicio-todo-al-dia.dc.html": {
+   "x": 2154,
+   "y": 52562,
+   "w": 834,
+   "h": 1194,
+   "title": "D01aT · Inicio de la administradora · todo al día · iPad vertical"
+  },
+  "E-D01aTH-inicio-todo-al-dia-horizontal.dc.html": {
+   "x": 3068,
+   "y": 52562,
+   "w": 1194,
+   "h": 834,
+   "title": "D01aTH · Inicio de la administradora · todo al día · iPad horizontal"
+  },
+  "E-D01aT2-inicio-todo-al-dia-android.dc.html": {
+   "x": 4342,
+   "y": 52562,
+   "w": 800,
+   "h": 1280,
+   "title": "D01aT2 · Inicio de la administradora · todo al día · tablet Android"
+  },
+  "E-D01fTH-inicio-caja-con-diferencia-horizontal.dc.html": {
+   "x": 5222,
+   "y": 52562,
+   "w": 1194,
+   "h": 834,
+   "title": "D01fTH · Inicio de la administradora · la caja no cuadra en una sucursal · iPad horizontal"
+  },
+  "E-D01fT2-inicio-caja-con-diferencia-android.dc.html": {
+   "x": 6496,
+   "y": 52562,
+   "w": 800,
+   "h": 1280,
+   "title": "D01fT2 · Inicio de la administradora · la caja no cuadra en una sucursal · tablet Android"
+  },
+  "E-D01gTH-inicio-lectura-fallida-horizontal.dc.html": {
+   "x": 7376,
+   "y": 52562,
+   "w": 1194,
+   "h": 834,
+   "title": "D01gTH · Inicio de la administradora · no cargó un dato · iPad horizontal"
+  },
+  "E-D01gT2-inicio-lectura-fallida-android.dc.html": {
+   "x": 0,
+   "y": 54042,
+   "w": 800,
+   "h": 1280,
+   "title": "D01gT2 · Inicio de la administradora · no cargó un dato · tablet Android"
+  },
+  "E-D01hT-inicio-sin-pagos-falta-algo.dc.html": {
+   "x": 880,
+   "y": 54042,
+   "w": 834,
+   "h": 1194,
+   "title": "D01hT · Inicio de la administradora · sin pagos por confirmar, pero falta otra cosa · iPad vertical"
+  },
+  "E-D01hTH-inicio-sin-pagos-falta-algo-horizontal.dc.html": {
+   "x": 1794,
+   "y": 54042,
+   "w": 1194,
+   "h": 834,
+   "title": "D01hTH · Inicio de la administradora · sin pagos por confirmar, pero falta otra cosa · iPad horizontal"
+  },
+  "E-D01hT2-inicio-sin-pagos-falta-algo-android.dc.html": {
+   "x": 3068,
+   "y": 54042,
+   "w": 800,
+   "h": 1280,
+   "title": "D01hT2 · Inicio de la administradora · sin pagos por confirmar, pero falta otra cosa · tablet Android"
+  },
+  "E-D01jT-inicio-cargando.dc.html": {
+   "x": 3948,
+   "y": 54042,
+   "w": 834,
+   "h": 1194,
+   "title": "D01jT · Inicio de la administradora · cargando · iPad vertical"
+  },
+  "E-D01jTH-inicio-cargando-horizontal.dc.html": {
+   "x": 4862,
+   "y": 54042,
+   "w": 1194,
+   "h": 834,
+   "title": "D01jTH · Inicio de la administradora · cargando · iPad horizontal"
+  },
+  "E-D01jT2-inicio-cargando-android.dc.html": {
+   "x": 6136,
+   "y": 54042,
+   "w": 800,
+   "h": 1280,
+   "title": "D01jT2 · Inicio de la administradora · cargando · tablet Android"
+  },
+  "E-D01lT-inicio-sin-conexion.dc.html": {
+   "x": 7016,
+   "y": 54042,
+   "w": 834,
+   "h": 1194,
+   "title": "D01lT · Inicio de la administradora · sin conexión, con lo último guardado · iPad vertical"
+  },
+  "E-D01lTH-inicio-sin-conexion-horizontal.dc.html": {
+   "x": 0,
+   "y": 55522,
+   "w": 1194,
+   "h": 834,
+   "title": "D01lTH · Inicio de la administradora · sin conexión, con lo último guardado · iPad horizontal"
+  },
+  "E-D01lT2-inicio-sin-conexion-android.dc.html": {
+   "x": 1274,
+   "y": 55522,
+   "w": 800,
+   "h": 1280,
+   "title": "D01lT2 · Inicio de la administradora · sin conexión, con lo último guardado · tablet Android"
+  },
+  "E-K06T2-inicio-coordinadora-android.dc.html": {
+   "x": 2154,
+   "y": 55522,
+   "w": 800,
+   "h": 1280,
+   "title": "K06T2 · Inicio coordinadora · «Para contactar» y mosaicos · tablet Android"
+  },
+  "E-K06TH-inicio-coordinadora-horizontal.dc.html": {
+   "x": 3034,
+   "y": 55522,
+   "w": 1194,
+   "h": 834,
+   "title": "K06TH · Inicio coordinadora · «Para contactar» y mosaicos · iPad horizontal"
+  },
+  "E-K06aT2-inicio-coordinadora-al-dia-android.dc.html": {
+   "x": 4308,
+   "y": 55522,
+   "w": 800,
+   "h": 1280,
+   "title": "K06aT2 · Inicio coordinadora · todo al día · tablet Android"
+  },
+  "E-K06aTH-inicio-coordinadora-al-dia-horizontal.dc.html": {
+   "x": 5188,
+   "y": 55522,
+   "w": 1194,
+   "h": 834,
+   "title": "K06aTH · Inicio coordinadora · todo al día · iPad horizontal"
+  },
+  "E-K06bT2-inicio-coordinadora-lectura-fallida-android.dc.html": {
+   "x": 6462,
+   "y": 55522,
+   "w": 800,
+   "h": 1280,
+   "title": "K06bT2 · Inicio coordinadora · una lectura falló · tablet Android"
+  },
+  "E-K06bTH-inicio-coordinadora-lectura-fallida-horizontal.dc.html": {
+   "x": 7342,
+   "y": 55522,
+   "w": 1194,
+   "h": 834,
+   "title": "K06bTH · Inicio coordinadora · una lectura falló · iPad horizontal"
+  },
+  "E-I01T2-mi-agenda-android.dc.html": {
+   "x": 0,
+   "y": 57002,
+   "w": 800,
+   "h": 1280,
+   "title": "I01T2 · Mi agenda · hoy con próxima clase (columna de 560) · tablet Android"
+  },
+  "E-I01TH-mi-agenda-horizontal.dc.html": {
+   "x": 880,
+   "y": 57002,
+   "w": 1194,
+   "h": 834,
+   "title": "I01TH · Mi agenda · hoy con próxima clase (columna de 560) · iPad horizontal"
+  },
+  "E-N01T2-mi-agenda-android.dc.html": {
+   "x": 2154,
+   "y": 57002,
+   "w": 800,
+   "h": 1280,
+   "title": "N01T2 · Mi agenda · próxima cita y después · tablet Android"
+  },
+  "E-N01TH-mi-agenda-horizontal.dc.html": {
+   "x": 3034,
+   "y": 57002,
+   "w": 1194,
+   "h": 834,
+   "title": "N01TH · Mi agenda · próxima cita y después · iPad horizontal"
+  },
+  "E-N01aT2-mi-agenda-en-curso-android.dc.html": {
+   "x": 4308,
+   "y": 57002,
+   "w": 800,
+   "h": 1280,
+   "title": "N01aT2 · Mi agenda · cita en curso con «Asistió / Faltó» · tablet Android"
+  },
+  "E-N01aTH-mi-agenda-en-curso-horizontal.dc.html": {
+   "x": 5188,
+   "y": 57002,
+   "w": 1194,
+   "h": 834,
+   "title": "N01aTH · Mi agenda · cita en curso con «Asistió / Faltó» · iPad horizontal"
+  },
+  "E-I01cT-mi-agenda-letra-grande.dc.html": {
+   "x": 6462,
+   "y": 57002,
+   "w": 834,
+   "h": 1194,
+   "title": "I01cT · Mi agenda · nombre largo y letra grande · iPad vertical"
+  },
+  "E-I01cTH-mi-agenda-letra-grande-horizontal.dc.html": {
+   "x": 7376,
+   "y": 57002,
+   "w": 1194,
+   "h": 834,
+   "title": "I01cTH · Mi agenda · nombre largo y letra grande · iPad horizontal"
+  },
+  "E-I01cT2-mi-agenda-letra-grande-android.dc.html": {
+   "x": 0,
+   "y": 58482,
+   "w": 800,
+   "h": 1280,
+   "title": "I01cT2 · Mi agenda · nombre largo y letra grande · tablet Android"
+  },
+  "E-S01TH-hoy-horizontal.dc.html": {
+   "x": 880,
+   "y": 58482,
+   "w": 1194,
+   "h": 834,
+   "title": "S01TH · Hoy · próxima clase, pendientes y más tarde · iPad horizontal"
+  },
+  "E-S05T2-cerrar-caja-android.dc.html": {
+   "x": 2154,
+   "y": 58482,
+   "w": 800,
+   "h": 1280,
+   "title": "S05T2 · Caja · conteo con diferencia · tablet Android"
+  },
+  "E-S05TH-cerrar-caja-horizontal.dc.html": {
+   "x": 3034,
+   "y": 58482,
+   "w": 1194,
+   "h": 834,
+   "title": "S05TH · Caja · conteo con diferencia · iPad horizontal"
+  },
+  "E-A12T2-cargando-android.dc.html": {
+   "x": 4308,
+   "y": 58482,
+   "w": 800,
+   "h": 1280,
+   "title": "A12T2 · Cargando · igual en toda la app (Mi agenda) · tablet Android"
+  },
+  "E-A12TH-cargando-horizontal.dc.html": {
+   "x": 5188,
+   "y": 58482,
+   "w": 1194,
+   "h": 834,
+   "title": "A12TH · Cargando · igual en toda la app (Mi agenda) · iPad horizontal"
+  },
+  "E-P02T2-registrar-pago-android.dc.html": {
+   "x": 6462,
+   "y": 58482,
+   "w": 800,
+   "h": 1280,
+   "title": "P02T2 · Registrar pago · al entrar no hay nada marcado · tablet Android"
+  },
+  "E-P02TH-registrar-pago-horizontal.dc.html": {
+   "x": 7342,
+   "y": 58482,
+   "w": 1194,
+   "h": 834,
+   "title": "P02TH · Registrar pago · al entrar no hay nada marcado · iPad horizontal"
+  },
+  "E-P02aT2-registrar-pago-pago-en-revision-android.dc.html": {
+   "x": 0,
+   "y": 59962,
+   "w": 800,
+   "h": 1280,
+   "title": "P02aT2 · Registrar pago · efectivo cerrado por un pago en revisión · tablet Android"
+  },
+  "E-P02aTH-registrar-pago-pago-en-revision-horizontal.dc.html": {
+   "x": 880,
+   "y": 59962,
+   "w": 1194,
+   "h": 834,
+   "title": "P02aTH · Registrar pago · efectivo cerrado por un pago en revisión · iPad horizontal"
+  },
+  "E-P09T2-registrar-pago-coordinadora-android.dc.html": {
+   "x": 2154,
+   "y": 59962,
+   "w": 800,
+   "h": 1280,
+   "title": "P09T2 · Registrar pago (coordinadora) · al entrar no hay nada marcado · tablet Android"
+  },
+  "E-P09TH-registrar-pago-coordinadora-horizontal.dc.html": {
+   "x": 3034,
+   "y": 59962,
+   "w": 1194,
+   "h": 834,
+   "title": "P09TH · Registrar pago (coordinadora) · al entrar no hay nada marcado · iPad horizontal"
+  },
+  "E-P09aT2-registrar-pago-qr-coordinadora-android.dc.html": {
+   "x": 4308,
+   "y": 59962,
+   "w": 800,
+   "h": 1280,
+   "title": "P09aT2 · Registrar pago (coordinadora) · QR · tablet Android"
+  },
+  "E-P09aTH-registrar-pago-qr-coordinadora-horizontal.dc.html": {
+   "x": 5188,
+   "y": 59962,
+   "w": 1194,
+   "h": 834,
+   "title": "P09aTH · Registrar pago (coordinadora) · QR · iPad horizontal"
+  },
+  "E-S07TH-caja-cerrada-horizontal.dc.html": {
+   "x": 6462,
+   "y": 59962,
+   "w": 1194,
+   "h": 834,
+   "title": "S07TH · Caja · cerrada sin responder qué pasó · iPad horizontal"
+  },
+  "E-S07T2-caja-cerrada-android.dc.html": {
+   "x": 7736,
+   "y": 59962,
+   "w": 800,
+   "h": 1280,
+   "title": "S07T2 · Caja · cerrada sin responder qué pasó · tablet Android"
+  },
+  "E-S07cT-caja-falta-dinero.dc.html": {
+   "x": 0,
+   "y": 61442,
+   "w": 834,
+   "h": 1194,
+   "title": "S07cT · Caja · falta dinero: ¿qué pasó? · iPad vertical"
+  },
+  "E-S07cTH-caja-falta-dinero-horizontal.dc.html": {
+   "x": 914,
+   "y": 61442,
+   "w": 1194,
+   "h": 834,
+   "title": "S07cTH · Caja · falta dinero: ¿qué pasó? · iPad horizontal"
+  },
+  "E-S07cT2-caja-falta-dinero-android.dc.html": {
+   "x": 2188,
+   "y": 61442,
+   "w": 800,
+   "h": 1280,
+   "title": "S07cT2 · Caja · falta dinero: ¿qué pasó? · tablet Android"
+  },
+  "E-S07dT-caja-sobra-dinero.dc.html": {
+   "x": 3068,
+   "y": 61442,
+   "w": 834,
+   "h": 1194,
+   "title": "S07dT · Caja · sobra dinero: ¿qué pasó? · iPad vertical"
+  },
+  "E-S07dTH-caja-sobra-dinero-horizontal.dc.html": {
+   "x": 3982,
+   "y": 61442,
+   "w": 1194,
+   "h": 834,
+   "title": "S07dTH · Caja · sobra dinero: ¿qué pasó? · iPad horizontal"
+  },
+  "E-S07dT2-caja-sobra-dinero-android.dc.html": {
+   "x": 5256,
+   "y": 61442,
+   "w": 800,
+   "h": 1280,
+   "title": "S07dT2 · Caja · sobra dinero: ¿qué pasó? · tablet Android"
+  },
+  "E-S07fT-caja-respondida.dc.html": {
+   "x": 6136,
+   "y": 61442,
+   "w": 834,
+   "h": 1194,
+   "title": "S07fT · Caja · respondida, con «Corregir» · iPad vertical"
+  },
+  "E-S07fTH-caja-respondida-horizontal.dc.html": {
+   "x": 7050,
+   "y": 61442,
+   "w": 1194,
+   "h": 834,
+   "title": "S07fTH · Caja · respondida, con «Corregir» · iPad horizontal"
+  },
+  "E-S07fT2-caja-respondida-android.dc.html": {
+   "x": 0,
+   "y": 62922,
+   "w": 800,
+   "h": 1280,
+   "title": "S07fT2 · Caja · respondida, con «Corregir» · tablet Android"
+  },
+  "E-S07lT-caja-cerrada-con-nota.dc.html": {
+   "x": 880,
+   "y": 62922,
+   "w": 834,
+   "h": 1194,
+   "title": "S07lT · Caja · había una nota antes de cerrar · iPad vertical"
+  },
+  "E-S07lTH-caja-cerrada-con-nota-horizontal.dc.html": {
+   "x": 1794,
+   "y": 62922,
+   "w": 1194,
+   "h": 834,
+   "title": "S07lTH · Caja · había una nota antes de cerrar · iPad horizontal"
+  },
+  "E-S07lT2-caja-cerrada-con-nota-android.dc.html": {
+   "x": 3068,
+   "y": 62922,
+   "w": 800,
+   "h": 1280,
+   "title": "S07lT2 · Caja · había una nota antes de cerrar · tablet Android"
+  },
+  "E-S05cT-caja-dia-siguiente.dc.html": {
+   "x": 3948,
+   "y": 62922,
+   "w": 834,
+   "h": 1194,
+   "title": "S05cT · Caja · al día siguiente, con la diferencia sin explicar · iPad vertical"
+  },
+  "E-S05cTH-caja-dia-siguiente-horizontal.dc.html": {
+   "x": 4862,
+   "y": 62922,
+   "w": 1194,
+   "h": 834,
+   "title": "S05cTH · Caja · al día siguiente, con la diferencia sin explicar · iPad horizontal"
+  },
+  "E-S05cT2-caja-dia-siguiente-android.dc.html": {
+   "x": 6136,
+   "y": 62922,
+   "w": 800,
+   "h": 1280,
+   "title": "S05cT2 · Caja · al día siguiente, con la diferencia sin explicar · tablet Android"
   }
  },
  "order": [
@@ -1713,7 +2364,100 @@
   "E-D36TH-qr-de-cobro-del-personal-horizontal.dc.html",
   "E-D36T2-qr-de-cobro-del-personal-android.dc.html",
   "E-D36fTH-qr-guardado-en-fotos-horizontal.dc.html",
-  "E-D36fT2-qr-guardado-en-fotos-android.dc.html"
+  "E-D36fT2-qr-guardado-en-fotos-android.dc.html",
+  "NP-hoy-T.dc.html",
+  "NP-boton-T.dc.html",
+  "NP-pregunta-T.dc.html",
+  "NP-borrada-T.dc.html",
+  "NP-hoy-TH.dc.html",
+  "NP-boton-TH.dc.html",
+  "NP-pregunta-TH.dc.html",
+  "NP-borrada-TH.dc.html",
+  "EP-semana-T.dc.html",
+  "EP-mes-T.dc.html",
+  "EP-semana-T2.dc.html",
+  "EP-mes-T2.dc.html",
+  "EP-semana-TH.dc.html",
+  "EP-mes-TH.dc.html",
+  "E-C08bT-ficha-pago-en-revision.dc.html",
+  "E-C14dT-ficha-coordinadora-pago-en-revision.dc.html",
+  "E-R05aT-detalle-sin-clases-pago-en-revision.dc.html",
+  "E-H12fT-reservar-a-lucia-rechazada.dc.html",
+  "E-H09aT-falla-ya-resuelta.dc.html",
+  "E-H11aT-sin-fallas-resueltas.dc.html",
+  "E-H12eT-clase-llegada-no-quitada.dc.html",
+  "E-F06eT-notificaciones-no-marcadas.dc.html",
+  "E-M10c1T-lo-que-ganaste-bono-por-calcular.dc.html",
+  "E-D01gT-inicio-lectura-fallida.dc.html",
+  "E-K06bT-inicio-coordinadora-lectura-fallida.dc.html",
+  "E-D32dT-pagar-sueldo-sin-qr.dc.html",
+  "E-C20eT-ficha-pausa-en-dos-planes.dc.html",
+  "E-C21cT-pausa-por-salud-en-dos-planes.dc.html",
+  "E-C23fT-terminar-la-pausa-en-dos-planes.dc.html",
+  "E-D45aT-pausas-una-en-dos-planes.dc.html",
+  "E-D01TH-hoy-horizontal.dc.html",
+  "E-D01T3-hoy-android.dc.html",
+  "E-D01aT-inicio-todo-al-dia.dc.html",
+  "E-D01aTH-inicio-todo-al-dia-horizontal.dc.html",
+  "E-D01aT2-inicio-todo-al-dia-android.dc.html",
+  "E-D01fTH-inicio-caja-con-diferencia-horizontal.dc.html",
+  "E-D01fT2-inicio-caja-con-diferencia-android.dc.html",
+  "E-D01gTH-inicio-lectura-fallida-horizontal.dc.html",
+  "E-D01gT2-inicio-lectura-fallida-android.dc.html",
+  "E-D01hT-inicio-sin-pagos-falta-algo.dc.html",
+  "E-D01hTH-inicio-sin-pagos-falta-algo-horizontal.dc.html",
+  "E-D01hT2-inicio-sin-pagos-falta-algo-android.dc.html",
+  "E-D01jT-inicio-cargando.dc.html",
+  "E-D01jTH-inicio-cargando-horizontal.dc.html",
+  "E-D01jT2-inicio-cargando-android.dc.html",
+  "E-D01lT-inicio-sin-conexion.dc.html",
+  "E-D01lTH-inicio-sin-conexion-horizontal.dc.html",
+  "E-D01lT2-inicio-sin-conexion-android.dc.html",
+  "E-K06T2-inicio-coordinadora-android.dc.html",
+  "E-K06TH-inicio-coordinadora-horizontal.dc.html",
+  "E-K06aT2-inicio-coordinadora-al-dia-android.dc.html",
+  "E-K06aTH-inicio-coordinadora-al-dia-horizontal.dc.html",
+  "E-K06bT2-inicio-coordinadora-lectura-fallida-android.dc.html",
+  "E-K06bTH-inicio-coordinadora-lectura-fallida-horizontal.dc.html",
+  "E-I01T2-mi-agenda-android.dc.html",
+  "E-I01TH-mi-agenda-horizontal.dc.html",
+  "E-N01T2-mi-agenda-android.dc.html",
+  "E-N01TH-mi-agenda-horizontal.dc.html",
+  "E-N01aT2-mi-agenda-en-curso-android.dc.html",
+  "E-N01aTH-mi-agenda-en-curso-horizontal.dc.html",
+  "E-I01cT-mi-agenda-letra-grande.dc.html",
+  "E-I01cTH-mi-agenda-letra-grande-horizontal.dc.html",
+  "E-I01cT2-mi-agenda-letra-grande-android.dc.html",
+  "E-S01TH-hoy-horizontal.dc.html",
+  "E-S05T2-cerrar-caja-android.dc.html",
+  "E-S05TH-cerrar-caja-horizontal.dc.html",
+  "E-A12T2-cargando-android.dc.html",
+  "E-A12TH-cargando-horizontal.dc.html",
+  "E-P02T2-registrar-pago-android.dc.html",
+  "E-P02TH-registrar-pago-horizontal.dc.html",
+  "E-P02aT2-registrar-pago-pago-en-revision-android.dc.html",
+  "E-P02aTH-registrar-pago-pago-en-revision-horizontal.dc.html",
+  "E-P09T2-registrar-pago-coordinadora-android.dc.html",
+  "E-P09TH-registrar-pago-coordinadora-horizontal.dc.html",
+  "E-P09aT2-registrar-pago-qr-coordinadora-android.dc.html",
+  "E-P09aTH-registrar-pago-qr-coordinadora-horizontal.dc.html",
+  "E-S07TH-caja-cerrada-horizontal.dc.html",
+  "E-S07T2-caja-cerrada-android.dc.html",
+  "E-S07cT-caja-falta-dinero.dc.html",
+  "E-S07cTH-caja-falta-dinero-horizontal.dc.html",
+  "E-S07cT2-caja-falta-dinero-android.dc.html",
+  "E-S07dT-caja-sobra-dinero.dc.html",
+  "E-S07dTH-caja-sobra-dinero-horizontal.dc.html",
+  "E-S07dT2-caja-sobra-dinero-android.dc.html",
+  "E-S07fT-caja-respondida.dc.html",
+  "E-S07fTH-caja-respondida-horizontal.dc.html",
+  "E-S07fT2-caja-respondida-android.dc.html",
+  "E-S07lT-caja-cerrada-con-nota.dc.html",
+  "E-S07lTH-caja-cerrada-con-nota-horizontal.dc.html",
+  "E-S07lT2-caja-cerrada-con-nota-android.dc.html",
+  "E-S05cT-caja-dia-siguiente.dc.html",
+  "E-S05cTH-caja-dia-siguiente-horizontal.dc.html",
+  "E-S05cT2-caja-dia-siguiente-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1757,6 +2501,13 @@
    "text": "Visor de factura y QR de cobro en tablet, con fondo claro (341 y 341a)",
    "kind": "title1",
    "maxW": 6484
+  },
+  "n-staff-362": {
+   "x": 0,
+   "y": 52282,
+   "text": "Staff 1.7.0 · tableros nuevos (seguimiento 362)",
+   "kind": "title1",
+   "maxW": 6000
   }
  },
  "designSystems": []

@@ -249,11 +249,13 @@ export async function openLucia(routes: Parameters<typeof routeFetcher>[0]) {
   // take longer than waitFor's 1 s default (flaky on main, 2026-12-16).
   await waitFor(
     () => {
-      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+      ).toBeOnTheScreen();
     },
     { timeout: 5000 },
   );
-  await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
+  await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }));
   await waitFor(() => {
     expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
   });

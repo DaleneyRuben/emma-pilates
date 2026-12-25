@@ -14,7 +14,14 @@ import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
  * `compacto`, then a block between lines of rows (keys `compacto`, values
  * `compacto-600`) split by 100 hairlines.
  */
-export function FreezeReviewCard({ freeze }: { freeze: FreezeReviewDto }) {
+export function FreezeReviewCard({
+  freeze,
+  refusalReasonShown = true,
+}: {
+  freeze: FreezeReviewDto;
+  /** False where the notice under the card already says it (E-D09b4). */
+  refusalReasonShown?: boolean;
+}) {
   const planEnd = freezePlanEndRow(freeze);
   const facts = [
     { label: "Plan", value: freeze.planName },
@@ -23,7 +30,7 @@ export function FreezeReviewCard({ freeze }: { freeze: FreezeReviewDto }) {
   const reasons = [
     { label: "Motivo", value: freeze.reason },
     // FIX-091 stores why a freeze was refused; E9 says it on a refused one.
-    ...(freeze.state === "refused" && freeze.refusalReason
+    ...(refusalReasonShown && freeze.state === "refused" && freeze.refusalReason
       ? [{ label: "Motivo del rechazo", value: freeze.refusalReason }]
       : []),
   ];

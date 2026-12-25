@@ -3,6 +3,7 @@ import { formatDeadline, formatMoney, type PurchaseIntentDto } from "@pilates/ap
 import { ChangePlanSheet, useChangePlan } from "../payments/change-plan";
 import { useKeptReceipt } from "../payments/kept-receipt";
 import { HomeNotice } from "./home-notice";
+import { HomeStage } from "./home-stage";
 
 /**
  * I2-inicio-falta, I2-inicio-renueva: the purchase she started and did not
@@ -15,6 +16,7 @@ export function HomeOpenPurchase({
   onOpenPayment,
   onOpenStatus,
   purchase,
+  staged = false,
 }: {
   hasActivePlan: boolean;
   /** Its purchase is closed: «Elige tu plan». */
@@ -22,13 +24,21 @@ export function HomeOpenPurchase({
   onOpenPayment: () => void;
   onOpenStatus: () => void;
   purchase: PurchaseIntentDto;
+  /** Without a Plan, under Inicio's big drawing (C02x2). */
+  staged?: boolean;
 }) {
   const kept = useKeptReceipt(purchase.id);
   const change = useChangePlan();
   const hasPhoto = kept.uri !== null;
   const send = { label: "Enviar comprobante", onPress: onOpenPayment, testID: "home-send-receipt" };
+  const second = {
+    label: "Elegir otro plan",
+    onPress: () => change.ask(purchase),
+    testID: "home-change-plan",
+  };
+  const amount = formatMoney(purchase.amountDueCentavos);
   const card = {
-    corner: formatMoney(purchase.amountDueCentavos),
+    corner: amount,
     eyebrow: "Te falta enviar tu comprobante",
     lines: [
       ...(hasPhoto ? ["Tu foto ya está lista."] : []),
@@ -41,15 +51,17 @@ export function HomeOpenPurchase({
   if (hasActivePlan) return <HomeNotice {...card} link={send} />;
   return (
     <>
-      <HomeNotice
-        {...card}
-        action={{ ...send, icon: "upload" }}
-        second={{
-          label: "Elegir otro plan",
-          onPress: () => change.ask(purchase),
-          testID: "home-change-plan",
-        }}
-      />
+      {staged ? (
+        <HomeStage
+          action={{ ...send, icon: "upload" }}
+          lines={[`${purchase.planName} · ${amount}`, ...card.lines]}
+          second={second}
+          testID={card.testID}
+          title={card.eyebrow}
+        />
+      ) : (
+        <HomeNotice {...card} action={{ ...send, icon: "upload" }} second={second} />
+      )}
       <ChangePlanSheet
         change={change}
         hasPhoto={hasPhoto}

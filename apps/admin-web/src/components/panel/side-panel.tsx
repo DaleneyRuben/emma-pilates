@@ -26,6 +26,7 @@ export function SidePanel({
   title,
   description,
   stays = false,
+  receipt = false,
   children,
 }: {
   open: boolean;
@@ -34,6 +35,8 @@ export function SidePanel({
   description?: ReactNode;
   /** What it shows cannot be read again: the scrim and Esc leave it open. */
   stays?: boolean;
+  /** 720 px on the laptop, with a receipt at its left (1A). */
+  receipt?: boolean;
   children: ReactNode;
 }) {
   const narrow = useIsNarrowViewport();
@@ -49,12 +52,20 @@ export function SidePanel({
             ? { "aria-describedby": undefined }
             : {})}
           hideClose={narrow}
-          className="overflow-y-auto"
+          className={cn(
+            "overflow-y-auto",
+            receipt && !narrow && "w-[720px] pl-[378px]",
+          )}
           {...(stays ? { onEscapeKeyDown: keep, onInteractOutside: keep } : {})}
           onOpenAutoFocus={(event) => {
             const panel = event.currentTarget;
             if (!(panel instanceof HTMLElement)) return;
-            if (panel.querySelector("input, select, textarea")) return;
+            // A form opens on its first field; one that only reads, on its title.
+            const fields = panel.querySelectorAll("input, select, textarea");
+            if (
+              [...fields].some((f) => f.closest("fieldset[disabled]") === null)
+            )
+              return;
             event.preventDefault();
             panel
               .querySelector<HTMLElement>("[data-slot=sheet-title]")
@@ -101,7 +112,7 @@ export function SidePanelFooter({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
+        "flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-2.5 md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
         // A form in the column has no gap of its own.
         inColumn ? "[form>&]:mt-3.5" : "md:px-6 md:pb-6",
       )}

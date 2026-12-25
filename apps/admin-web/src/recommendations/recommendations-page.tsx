@@ -1,225 +1,174 @@
-import { StatusPill } from "../components/ui/status-pill";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { LoadingCards } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
 import { EmptyCard } from "../components/ui/empty-card";
-import { FilterChips } from "../components/ui/filter-chips";
+import { IconDisc } from "../components/ui/icon-disc";
+import { Check, Clock, Users, X, type Icon } from "../components/ui/icons";
 import { InlineError } from "../components/ui/inline-error";
 import { TextLink } from "../components/ui/text-link";
-import type { RecommendationDto } from "@pilates/api-contracts";
 import { monthKpisQueryOptions } from "../indicators/indicator-queries";
-import { narrativeQueryOptions } from "../indicators/narrative-queries";
+import type { MonthWords } from "../indicators/month-words";
+import { openFindings, settledFindings } from "./month-findings";
+import type { RecommendationGroup } from "./recommendation-groups";
 import {
   dismissRecommendationRequest,
   recommendationsQueryOptions,
   recomputeRecommendationsRequest,
 } from "./recommendation-queries";
 
-const stateLabel: Record<RecommendationDto["state"], string> = {
-  new: "Nueva",
-  seen: "Vista",
-  dismissed: "Descartada",
-  resolved: "Resuelta",
-};
-
-const weekdays = [
-  "",
-  "lunes",
-  "martes",
-  "miércoles",
-  "jueves",
-  "viernes",
-  "sábado",
-  "domingo",
-];
-
-// Walkthrough finding 107: who a finding is about. A Client's name opens
-// her file in Clientes, as Comentarios does (FIX-063).
-function Subject({ item }: { item: RecommendationDto }) {
-  if (item.rule === "inactive_client" && item.clientName != null) {
-    return (
-      <TextLink asChild inline className="self-start">
-        <Link
-          to="/clientas"
-          search={{
-            q: item.clientName,
-            cliente: item.clientId ?? item.subject,
-          }}
-        >
-          {item.clientName}
-        </Link>
-      </TextLink>
-    );
-  }
-  if (item.rule === "weak_schedule" && item.trainerName != null) {
-    const day = weekdays[item.weekday ?? 0] ?? "";
-    return (
-      <p className="tipo-titulo-fila text-texto">
-        {day === "" ? item.trainerName : `${item.trainerName} · ${day}`}
-      </p>
-    );
-  }
-  return null;
-}
-
-function Finding({
-  item,
-  readOnly,
-  onDismiss,
-  pending,
+function Row({
+  icon: RowIcon,
+  title,
+  note,
+  children,
 }: {
-  item: RecommendationDto;
-  readOnly: boolean;
-  onDismiss: (id: string) => void;
-  pending: boolean;
+  icon: Icon;
+  title: string;
+  note: string;
+  children?: ReactNode;
 }) {
   return (
-    <li className="flex flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie px-[18px] py-4">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <Subject item={item} />
-        <p className="tipo-compacto text-texto">{item.detail}</p>
+    <li className="flex flex-wrap items-start gap-x-3 gap-y-2.5 p-4 text-texto min-[700px]:flex-nowrap min-[700px]:items-center min-[700px]:gap-[18px] min-[700px]:px-5 min-[700px]:py-3.5">
+      <IconDisc>
+        <RowIcon size={20} aria-hidden="true" />
+      </IconDisc>
+      <div className="min-w-0 flex-[1_1_200px] wrap-break-word">
+        <p className="tipo-frase">{title}</p>
+        <p className="tipo-cuerpo">{note}</p>
       </div>
-      <div className="mt-auto flex items-center justify-between gap-3">
-        <StatusPill tone={item.state === "new" ? "accion" : "neutral"}>
-          {stateLabel[item.state]}
-        </StatusPill>
-        {/* A resolved finding that holds again comes back unless discarded. */}
-        {readOnly || item.state === "dismissed" ? null : (
-          <TextLink disabled={pending} onClick={() => onDismiss(item.id)}>
-            Descartar
-          </TextLink>
-        )}
-      </div>
+      {children === undefined ? null : (
+        <div className="flex items-center gap-5 max-[699px]:ml-[52px]">
+          {children}
+        </div>
+      )}
     </li>
   );
 }
 
-type Kind = "schedule" | "clients" | "settled";
+const listClass =
+  "divide-y divide-borde rounded-tarjeta border border-borde bg-superficie";
 
-const settled = (item: RecommendationDto) =>
-  item.state === "dismissed" || item.state === "resolved";
-
-const kindOf = (item: RecommendationDto): Kind =>
-  settled(item)
-    ? "settled"
-    : item.rule === "inactive_client"
-      ? "clients"
-      : "schedule";
-
-const kinds: readonly Kind[] = ["schedule", "clients", "settled"];
-
-// FIX-091 (W6 B): one type at a time, chosen with chips. Until a chip is
-// chosen the first type with something in it shows.
-function FindingsByKind({
-  recommendations,
+function OpenRow({
+  group,
   readOnly,
   pending,
   onDismiss,
 }: {
-  recommendations: readonly RecommendationDto[];
+  group: RecommendationGroup;
   readOnly: boolean;
   pending: boolean;
-  onDismiss: (id: string) => void;
+  onDismiss: (ids: readonly string[]) => void;
 }) {
-  const [chosen, setChosen] = useState<Kind | undefined>(undefined);
-  const count = (kind: Kind) =>
-    recommendations.filter((item) => kindOf(item) === kind).length;
-  const shownKind =
-    chosen ?? kinds.find((kind) => count(kind) > 0) ?? "schedule";
-  const shown = recommendations.filter((item) => kindOf(item) === shownKind);
+  const { link } = group;
   return (
-    <>
-      <FilterChips
-        label="Tipo de recomendación"
-        value={shownKind}
-        options={[
-          { value: "schedule", label: "Horario", count: count("schedule") },
-          { value: "clients", label: "Clientas", count: count("clients") },
-          { value: "settled", label: "Resueltas" },
-        ]}
-        onChange={(kind) => setChosen(kind)}
-      />
-      {shown.length === 0 ? (
-        <EmptyCard>Nada pendiente en este grupo.</EmptyCard>
-      ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          {shown.map((item) => (
-            <Finding
-              key={item.id}
-              item={item}
-              readOnly={readOnly}
-              pending={pending}
-              onDismiss={onDismiss}
-            />
-          ))}
-        </ul>
+    <Row
+      icon={group.kind === "schedule" ? Clock : Users}
+      title={group.title}
+      note={group.note}
+    >
+      <Button asChild variant="neutral" size="sm">
+        <Link to={link.to} search={"search" in link ? link.search : undefined}>
+          {link.label}
+        </Link>
+      </Button>
+      {readOnly ? null : (
+        <TextLink
+          disabled={pending}
+          aria-label={`Descartar: ${group.title}`}
+          onClick={() => onDismiss(group.ids)}
+        >
+          Descartar
+        </TextLink>
       )}
-    </>
+    </Row>
   );
 }
 
+/** Settles every finding of a row; the ones that fail stay on the list. */
+const dismissAll = async (ids: readonly string[]) => {
+  const outcomes = await Promise.allSettled(
+    ids.map((id) => dismissRecommendationRequest(id)),
+  );
+  const failed = outcomes.find((outcome) => outcome.status === "rejected");
+  if (failed !== undefined) throw failed.reason;
+};
+
 /**
- * AW44 inside Informes › El mes (follow-up 232: «El mes also carries the
- * recommendations»), for the month the page shows.
+ * AW44 inside Informes › El mes (9F): «Qué puedes hacer», for the month the
+ * page shows. One row per Trainer and one for the Clients to write to.
  */
 export function RecommendationsSection({
   month,
+  words,
   readOnly = false,
 }: {
   month: string;
+  words: MonthWords;
   readOnly?: boolean;
 }) {
   const queryClient = useQueryClient();
   const query = useQuery(recommendationsQueryOptions(month));
+  const [showsSettled, setShowsSettled] = useState(false);
   const refresh = () =>
     queryClient.invalidateQueries({
       queryKey: recommendationsQueryOptions(month).queryKey,
     });
-  // Recalcular refreshes the month's facts first, so the tiles and the month
-  // report read them again with the findings.
+  // «Actualizar» refreshes the month's facts first, so its figures are read
+  // again with the findings.
   const recompute = useMutation({
     mutationFn: () => recomputeRecommendationsRequest(month),
     onSuccess: () =>
       Promise.all([
         refresh(),
         queryClient.invalidateQueries({
-          queryKey: narrativeQueryOptions(month).queryKey,
-        }),
-        queryClient.invalidateQueries({
           queryKey: monthKpisQueryOptions(month).queryKey,
         }),
       ]),
   });
-  const dismiss = useMutation({
-    mutationFn: dismissRecommendationRequest,
-    onSuccess: refresh,
-  });
+  const dismiss = useMutation({ mutationFn: dismissAll, onSettled: refresh });
+  const all = query.data?.recommendations ?? [];
+  const settled = settledFindings(all);
+  const open = openFindings(all);
+  const settledShown = showsSettled && settled.length > 0;
 
   return (
     <section
       aria-labelledby="recomendaciones-del-mes"
-      className="flex flex-col gap-3"
+      className="mt-2 flex flex-col gap-3.5"
     >
-      <div className="flex min-h-[68px] items-center justify-between gap-2.5 rounded-tarjeta border border-borde bg-superficie py-1.5 pr-1.5 pl-[18px]">
-        <h2 id="recomendaciones-del-mes" className="tipo-etiqueta text-texto">
-          Recomendaciones del mes
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-[22px] gap-y-2.5">
+        <h2
+          id="recomendaciones-del-mes"
+          className="tipo-titulo-seccion text-texto"
+        >
+          Qué puedes hacer
         </h2>
-        {readOnly ? null : (
-          <Button
-            variant="neutral"
-            size="sm"
-            busy={recompute.isPending}
-            onClick={() => recompute.mutate()}
-          >
-            Recalcular
-          </Button>
-        )}
+        <div className="flex items-center gap-[22px]">
+          {settled.length === 0 ? null : (
+            <TextLink onClick={() => setShowsSettled(!settledShown)}>
+              {settledShown ? "Pendientes" : "Resueltas"}
+            </TextLink>
+          )}
+          {readOnly ? null : (
+            <Button
+              variant="neutral"
+              size="sm"
+              busy={recompute.isPending}
+              onClick={() => recompute.mutate()}
+            >
+              Actualizar
+            </Button>
+          )}
+        </div>
       </div>
       {recompute.isError ? (
-        <InlineError>No pudimos recalcular las recomendaciones.</InlineError>
+        <InlineError>No pudimos actualizar las recomendaciones.</InlineError>
+      ) : null}
+      {dismiss.isError ? (
+        <InlineError>No pudimos descartar la recomendación.</InlineError>
       ) : null}
       {query.isError ? (
         <QueryFailure
@@ -230,17 +179,32 @@ export function RecommendationsSection({
           }}
         />
       ) : query.data === undefined ? (
-        <LoadingCards count={4}>Cargando las recomendaciones…</LoadingCards>
-      ) : query.data.recommendations.length === 0 ? (
-        <EmptyCard>Nada que revisar este mes.</EmptyCard>
+        <LoadingCards count={2}>Cargando las recomendaciones…</LoadingCards>
+      ) : settledShown ? (
+        <ul className={listClass}>
+          {settled.map(({ key, dismissed, title, note }) => (
+            <Row
+              key={key}
+              icon={dismissed ? X : Check}
+              title={title}
+              note={note}
+            />
+          ))}
+        </ul>
+      ) : open.length === 0 ? (
+        <EmptyCard>{`Nada que revisar ${words.when}.`}</EmptyCard>
       ) : (
-        <FindingsByKind
-          key={month}
-          recommendations={query.data.recommendations}
-          readOnly={readOnly}
-          pending={dismiss.isPending}
-          onDismiss={(id) => dismiss.mutate(id)}
-        />
+        <ul className={listClass}>
+          {open.map((group) => (
+            <OpenRow
+              key={group.key}
+              group={group}
+              readOnly={readOnly}
+              pending={dismiss.isPending}
+              onDismiss={(ids) => dismiss.mutate(ids)}
+            />
+          ))}
+        </ul>
       )}
     </section>
   );

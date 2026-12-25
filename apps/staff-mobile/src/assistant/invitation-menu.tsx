@@ -23,7 +23,7 @@ function MenuRow({ detail, disabled = false, label, onPress, tone }: Option) {
       style={({ pressed }) => [styles.row, disabled && styles.disabled, pressed && styles.pressed]}
     >
       <View style={styles.disc}>
-        <Glyph color={colors.text} name={error ? "cross" : "message"} size={18} strokeWidth={1.5} />
+        <Glyph color={colors.text} name={error ? "cross" : "message"} size={20} strokeWidth={1.7} />
       </View>
       <View style={styles.body}>
         <Text variant="titulo-fila">{label}</Text>
@@ -62,6 +62,7 @@ export function InvitationMenu({
           label="Cambiar correo"
           onPress={onChangeEmail}
         />
+        <View style={styles.hairline} testID="invitation-menu-hairline" />
         <MenuRow
           detail={cancellable ? undefined : "Ya tiene pagos o reservas"}
           disabled={!cancellable}
@@ -83,11 +84,10 @@ const styles = StyleSheet.create({
   },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", width: 24 },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.mdLg,
     minHeight: 64,

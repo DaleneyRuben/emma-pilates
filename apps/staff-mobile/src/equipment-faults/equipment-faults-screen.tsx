@@ -30,7 +30,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
-import { useCashBranches } from "../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { BranchField } from "../ui/branch-field";
 import { bodyScroll } from "../ui/card-pieces";
 import { EquipmentFaultScreen } from "./equipment-fault-screen";
@@ -85,7 +85,7 @@ export function EquipmentFaultsScreen({
   const resolved = useFaultPage(branch?.id ?? null, "resolved");
   const keys = [getListEquipmentIssuesQueryKey()];
   useRefetchOnFocus(keys);
-  const refreshControl = usePullToRefresh(keys);
+  const refreshControl = usePullToRefresh([...keys, ...cashBranchesQueryKeys()]);
   const dismiss = () => navigation.setParams({ resolved: undefined });
   const notice = useStickyNotice(route?.params?.resolved, dismiss);
   const header = <BackBar onBack={() => navigation.goBack()} title="Fallas de equipos" />;
@@ -145,20 +145,21 @@ export function EquipmentFaultsScreen({
       <SegmentedTabs
         onSelect={setStatus}
         options={[
-          { key: "open", label: `Abiertas · ${open.data?.totalItems ?? 0}` },
+          {
+            key: "open",
+            label: open.data === undefined ? "Abiertas" : `Abiertas · ${open.data.totalItems}`,
+          },
           { key: "resolved", label: "Resueltas" },
         ]}
         selected={status}
       />
       {items.length === 0 ? (
-        status === "open" ? (
-          <EmptyState
-            icon="check"
-            illustration={illustrations.side}
-            title="No hay fallas abiertas"
-            variant="card"
-          />
-        ) : null
+        <EmptyState
+          icon="check"
+          illustration={illustrations.side}
+          title={status === "open" ? "No hay fallas abiertas" : "Sin fallas resueltas"}
+          variant="card"
+        />
       ) : (
         <View style={styles.list} testID="equipment-faults-list">
           {items.map((issue, index) => (
@@ -223,7 +224,7 @@ export function EquipmentFaultsScreen({
 }
 
 const styles = StyleSheet.create({
-  branch: { paddingVertical: spacing.sm },
+  branch: { paddingVertical: spacing.xs },
   divider: { backgroundColor: colors.hairline, height: 1 },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },

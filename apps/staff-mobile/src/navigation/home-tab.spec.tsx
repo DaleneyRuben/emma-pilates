@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
 import App from "../../App";
 import { contactAlert, staffMember } from "../test-support/usability-fixtures";
@@ -46,6 +46,11 @@ describe("the Inicio tab", () => {
     expect(
       within(tab).getByTestId("contact-list-count", { includeHiddenElements: true }).parent,
     ).toHaveStyle({ alignItems: "flex-start", width: 48 });
+    // Device round 5-17: white over the white bar, the count lost its circle.
+    expect(tab).toBeSelected();
+    expect(
+      within(tab).getByTestId("contact-list-count", { includeHiddenElements: true }),
+    ).toHaveStyle({ backgroundColor: colors.primary });
   });
 
   it("pushes Para contactar over the Coordinator's Inicio", async () => {

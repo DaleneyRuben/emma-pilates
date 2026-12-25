@@ -21,8 +21,8 @@ const bookingRejections: Record<string, string> = {
   // Booking ADR-0022: the studio has not opened booking.
   booking_not_open: bookingNoticeLine,
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
-  guest_pass_last_place: "Un pase de invitada no puede tomar el último lugar.",
-  guest_pass_already_used: "Ya usaste tu pase de invitada.",
+  guest_pass_last_place: "Una clase de invitada no puede tomar el último lugar.",
+  guest_pass_already_used: "Ya usaste tu clase de invitada.",
   // Session detail (04) raises these. Reprogramar raises booking_overlap too
   // and used to show its generic line for it.
   booking_overlap: "Ya tienes una reserva a esa hora.",

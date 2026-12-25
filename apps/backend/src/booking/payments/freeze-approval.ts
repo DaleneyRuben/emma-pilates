@@ -10,6 +10,9 @@ import {
 import { boliviaDate } from '../../time/bolivia-time';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
+import { carryPausesAhead } from './carry-pauses-ahead';
+import { moveSalesPastPauses } from './move-sales-past-pauses';
+import type { ApprovedFreeze } from './decide-freeze';
 import { decideFreezeRequest } from './freeze';
 import {
   bookingsInsideFreeze,
@@ -117,7 +120,6 @@ const writeAudit = (
     .then(() => id);
 };
 
-// Answers how many Bookings it cancelled.
 // The row moves from REQUESTED only here, and only when the count is one.
 // A second approval finds nothing to update, so it cannot extend again.
 export const approveFreeze = async (
@@ -128,7 +130,7 @@ export const approveFreeze = async (
     decidedAt: Date;
     recordNotification: NotificationRecorder;
   },
-): Promise<number> => {
+): Promise<ApprovedFreeze> => {
   const row = await transaction.freeze.findUniqueOrThrow({
     where: { id: input.freezeId },
     select: {
@@ -237,19 +239,39 @@ export const approveFreeze = async (
     );
   }
   await writeFreezeMoves(transaction, input.freezeId, following.moves);
+  const gained = await carryPausesAhead(transaction, {
+    clientId: row.clientId,
+    actor: {
+      accountId: input.decidedByAccountId,
+      role: StaffRole.ADMINISTRATOR,
+      impersonationId: null,
+    },
+    now: input.decidedAt,
+  });
+  await moveSalesPastPauses(transaction, {
+    clientId: row.clientId,
+    gained,
+    cause: { freezeId: input.freezeId },
+    now: input.decidedAt,
+  });
+  const { endsOn: planEndsOn } =
+    await transaction.subscription.findUniqueOrThrow({
+      where: { id: row.subscriptionId },
+      select: { endsOn: true },
+    });
   // Last, so the seats she leaves are offered with everything in place.
-  const sessions = new Set(
-    following.uncovered.map((item) =>
-      following.loaded.sessionOf.get(item.bookingId)!,
-    ),
-  );
+  const left = await transaction.booking.findMany({
+    where: { id: { in: bookings.map(({ bookingId }) => bookingId) } },
+    select: { sessionId: true },
+  });
+  const sessions = new Set(left.map(({ sessionId }) => sessionId));
   for (const sessionId of sessions) {
     await promoteWaitlistInTransaction(transaction, sessionId, {
       now: () => input.decidedAt,
       recordNotification: input.recordNotification,
     });
   }
-  return cancelledBookings;
+  return { cancelled: cancelledBookings, planEndsOn };
 };
 
 export const refuseFreeze = async (

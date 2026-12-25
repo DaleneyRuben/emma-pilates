@@ -27,6 +27,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
         lastClassOn: null,
+        coveredSince: startsOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(true);
@@ -38,6 +39,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-07T00:00:00.000Z'),
         lastClassOn: null,
+        coveredSince: startsOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);
@@ -46,6 +48,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
         lastClassOn: new Date('2026-10-02T00:00:00.000Z'),
+        coveredSince: startsOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);
@@ -54,6 +57,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
         lastClassOn: null,
+        coveredSince: startsOn,
         hasUpcomingBooking: true,
       }),
     ).toBe(false);
@@ -65,6 +69,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-10T00:00:00.000Z'),
         lastClassOn: new Date('2026-10-03T00:00:00.000Z'),
+        coveredSince: startsOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(true);
@@ -78,6 +83,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-09T00:00:00.000Z'),
         lastClassOn,
+        coveredSince: startsOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(true);
@@ -86,6 +92,7 @@ describe('first-90-days contact alerts', () => {
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
         lastClassOn,
+        coveredSince: startsOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);
@@ -132,13 +139,14 @@ describe('first-90-days contact alerts', () => {
     ).toBe(false);
   });
 
-  it('does not open alerts after the first 90 days', () => {
+  it('opens no alert after the first 90 days without a plan', () => {
     const after = new Date('2026-12-31T00:00:00.000Z');
     expect(
       shouldOpenNoBooking7Days({
         startsOn,
         today: after,
         lastClassOn: null,
+        coveredSince: null,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);

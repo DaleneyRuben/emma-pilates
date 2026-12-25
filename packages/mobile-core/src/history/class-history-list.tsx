@@ -19,6 +19,8 @@ import {
 } from "./class-history-groups";
 
 type ClassHistoryListProps = {
+  /** Off, a tablet draws the phone's list stretched, as the staff app does (E-R10T). */
+  monthCards?: boolean;
   /** Newest first, as the API lists them. */
   entries: ClassHistoryEntryDto[];
   /** «Has asistido a» on the Client's own history (07), «Ha asistido a» on S22. */
@@ -65,7 +67,12 @@ function HistoryRow({
  * <mes>» summary as the 600 hero, then each month's serif title above its
  * white card, the classes divided by hairlines.
  */
-export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistoryListProps) {
+export function ClassHistoryList({
+  entries,
+  lead,
+  monthCards = true,
+  refreshControl,
+}: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
@@ -84,7 +91,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
         <Text tone="onRose" variant="compacto">
           {lead}
         </Text>
-        <Text tone="onRose" variant="titulo-seccion">
+        <Text style={wide ? styles.wideCount : styles.count} tone="onRose" variant="titulo-seccion">
           {summarizeClassHistory(entries)}
         </Text>
       </View>
@@ -95,7 +102,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
       ) : null}
       {groupClassHistoryByMonth(entries).map((group) => {
         const count = monthCountLabel(group.entries);
-        if (wide) {
+        if (wide && monthCards) {
           return (
             <View key={group.heading} style={styles.wideGroup} testID="class-history-month">
               <View style={styles.wideHeader}>
@@ -138,7 +145,7 @@ const styles = StyleSheet.create({
   // 07T: a class card is padded 12 all round.
   // 344q: a card in the tablet grid is closed, like the plan card.
   card: { ...surfaces.outlined, flex: 1, padding: spacing.md },
-  content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  content: { gap: spacing.lg, paddingBottom: spacing.xxl },
   group: { ...surfaces.card, overflow: "hidden" },
   row: {
     alignItems: "center",
@@ -156,6 +163,9 @@ const styles = StyleSheet.create({
     top: 2,
     width: 150,
   },
+  // C05d, 07T: the count wraps before the drawing.
+  count: { maxWidth: 210 },
+  wideCount: { maxWidth: 420 },
   summary: {
     ...surfaces.emphasis,
     gap: spacing.xs,
@@ -167,10 +177,11 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lgXl,
   },
   wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
-  wideGroup: { gap: spacing.smLg },
+  wideGroup: { gap: spacing.md },
   // 07T: the month's strip stands as a crema card above the class cards (audit CD-21).
   wideHeader: {
     ...surfaces.card,
+    borderBottomWidth: 0,
     alignItems: "center",
     backgroundColor: brand.crema,
     flexDirection: "row",

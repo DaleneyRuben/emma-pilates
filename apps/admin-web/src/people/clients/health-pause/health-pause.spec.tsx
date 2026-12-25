@@ -126,7 +126,7 @@ describe("giving a health pause", () => {
     });
     expect(
       await within(dialog).findByText(
-        "Hay un pago por regularizar. Lo resuelve la administradora.",
+        "Hay un pago por regularizar. Lo resuelve Administración.",
       ),
     ).toBeVisible();
     expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();

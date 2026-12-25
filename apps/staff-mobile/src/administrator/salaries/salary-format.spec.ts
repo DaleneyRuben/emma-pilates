@@ -251,7 +251,7 @@ describe("salary format", () => {
         }),
         today,
       ),
-    ).toEqual({ text: "1–15 dic · falta 1 asistencia", icon: "clock" });
+    ).toEqual({ text: "1–15 dic · falta 1 asistencia", icon: "info" });
     // Final round 2, finding 4: a class in review is not a missing Attendance;
     // the phone says what the web says («Asistencia en revisión»).
     const inReview = (lines: ReturnType<typeof line>[]) =>
@@ -271,7 +271,7 @@ describe("salary format", () => {
         line("attendance_pending", "lun 7 dic · 08:00", 0),
         line("attendance_in_review", "mar 8 dic · 19:00", 0),
       ]),
-    ).toEqual({ text: "Semana 7–13 dic · falta 1 asistencia", icon: "clock" });
+    ).toEqual({ text: "Semana 7–13 dic · falta 1 asistencia", icon: "info" });
     expect(
       salarySubtitle(labelled("Martes 15 dic", { standing: "paid", paidOn: "2026-12-16" }), today),
     ).toEqual({ text: "Martes 15 dic · pagado el 16 dic", icon: "check" });

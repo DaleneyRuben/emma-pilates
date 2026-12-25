@@ -42,14 +42,14 @@ const finance = (
   }),
 ];
 
-describe("AW16 Finanzas on a desktop browser", () => {
+describe("AW16 Meta del mes on a desktop browser", () => {
   useMockServer();
   beforeEach(() => {
     reads.length = 0;
     server.use(...signedInHandlers());
   });
 
-  it("keeps the report as the page and opens Finanzas from its tab", async () => {
+  it("keeps the report as the page and opens Meta del mes from its tab", async () => {
     server.use(...finance());
     const { user, router } = renderAdmin("/informes/dinero");
     expect(
@@ -59,48 +59,32 @@ describe("AW16 Finanzas on a desktop browser", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.getByRole("tab", { name: "Reporte", selected: true }),
+      screen.getByRole("tab", { name: "Entró y salió", selected: true }),
     ).toBeVisible();
 
-    await user.click(screen.getByRole("tab", { name: "Finanzas" }));
+    await user.click(screen.getByRole("tab", { name: "Meta del mes" }));
 
-    const income = await screen.findByRole("region", {
-      name: "Ingresos en caja",
-    });
+    const income = await screen.findByRole("region", { name: "Entró" });
+    expect(
+      await within(income).findByText("Pagos confirmados este mes."),
+    ).toBeVisible();
     expect(within(income).getByText("Bs 2.280")).toBeVisible();
-    expect(
-      within(income).getByText("Pagos confirmados en el mes"),
-    ).toBeVisible();
-    expect(
-      within(screen.getByRole("region", { name: "Impuesto" })).getByText(
-        "Bs 364,80",
-      ),
-    ).toBeVisible();
-    expect(
-      within(screen.getByRole("region", { name: "Impuesto" })).getByText(
-        "16 % de los ingresos en caja",
-      ),
-    ).toBeVisible();
-    expect(
-      within(screen.getByRole("region", { name: "Resultado" })).getByText(
-        "−Bs 28.704,80",
-      ),
-    ).toBeVisible();
-    const result = screen.getByRole("region", { name: "Resultado" });
-    expect(
-      within(result).getByText(
-        "Ingresos menos impuesto y costos del mes, pagados y por pagar",
-      ),
-    ).toBeVisible();
-    expect(within(result).getByText("Por pagar Bs 22.120")).toBeVisible();
-    const goal = screen.getByRole("region", { name: "Punto de equilibrio" });
-    expect(within(goal).getByText("Bs 36.452,38")).toBeVisible();
-    expect(
-      within(goal).getByText("Costos del mes más el impuesto"),
-    ).toBeVisible();
-    expect(
-      within(goal).getByText("Te faltan Bs 34.172,38 por cobrar"),
-    ).toBeVisible();
+    const goal = screen.getByRole("region", { name: "Necesitas" });
+    expect(goal).toHaveTextContent("Bs 36.452,38");
+    expect(goal).toHaveTextContent("Costos Bs 30.620 · Impuesto Bs 5.832,38");
+    const missing = screen.getByRole("region", { name: "Te falta cobrar" });
+    expect(missing).toHaveTextContent("Bs 34.172,38para pagar todo lo de");
+    expect(screen.queryByRole("region", { name: "Resultado" })).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", { name: "Ver detalle para mi contador" }),
+    );
+    const rowOf = (name: string) => screen.getByText(name).parentElement;
+    expect(rowOf("Punto de equilibrio")).toHaveTextContent("Bs 36.452,38");
+    expect(rowOf("Impuesto de lo cobrado")).toHaveTextContent(
+      "Bs 364,8016 % de Bs 2.280.",
+    );
+    expect(rowOf("Resultado de hoy")).toHaveTextContent("−Bs 28.704,80");
     expect(router.state.location.search).toEqual(
       expect.objectContaining({ vista: "finanzas" }),
     );
@@ -114,7 +98,7 @@ describe("AW16 Finanzas on a desktop browser", () => {
       "/informes/dinero?vista=finanzas&month=2026-10",
     );
     const table = await screen.findByRole("table", {
-      name: "Costos de octubre",
+      name: "Lo que cuesta octubre",
     });
     const rows = within(table)
       .getAllByRole("row")
@@ -123,11 +107,11 @@ describe("AW16 Finanzas on a desktop browser", () => {
       );
     expect(rows).toEqual([
       "Costo | Pagado | Por pagar",
-      "Internet | Bs 0 | Bs 250",
+      "Internet | — | Bs 250",
       "Alquiler | Bs 8.500 | —",
-      "Sueldos de septiembre · recepción y coordinación | Bs 0 | Bs 12.125",
-      "Instructoras | Bs 0 | Bs 9.295",
-      "Nutricionista | Bs 0 | Bs 450",
+      "Sueldos de septiembre · recepción y coordinación | — | Bs 12.125",
+      "Instructoras | — | Bs 9.295",
+      "Nutricionista | — | Bs 450",
       "Total | Bs 8.500 | Bs 22.120",
     ]);
     // The opening budget is kept, and no longer shown.
@@ -146,19 +130,29 @@ describe("AW16 Finanzas on a desktop browser", () => {
       ...finance((month) =>
         jsonResponse({
           ...seededMonthResult(month),
+          // Bs 40.000 in; Bs 6.400 of tax and Bs 30.620 of costs.
+          cashIncomeCentavos: 4_000_000,
+          taxCentavos: 640_000,
+          resultCentavos: 298_000,
           breakEvenProgress: { missingCentavos: 0 },
         }),
       ),
     );
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
-    expect(await screen.findByText("Llegaste a la meta del mes")).toBeVisible();
+    const left = await screen.findByRole("region", { name: "Te queda" });
+    expect(left).toHaveTextContent(
+      "Bs 2.980después de los costos y el impuesto.",
+    );
+    expect(
+      screen.queryByRole("region", { name: "Te falta cobrar" }),
+    ).toBeNull();
   });
 
   it("has no goal while the month has no cost of the studio's own", async () => {
     server.use(...finance((month) => jsonResponse(emptyMonthResult(month))));
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
     const goal = await screen.findByRole("region", {
-      name: "Punto de equilibrio",
+      name: "Necesitas",
     });
     expect(
       within(goal).getByText(
@@ -166,6 +160,9 @@ describe("AW16 Finanzas on a desktop browser", () => {
       ),
     ).toBeVisible();
     expect(goal).not.toHaveTextContent("Bs");
+    expect(
+      screen.getByRole("region", { name: "Te falta cobrar" }).textContent,
+    ).toBe("Te falta cobrar—");
     expect(screen.queryByRole("button", { name: /presupuesto/ })).toBeNull();
   });
 
@@ -174,7 +171,7 @@ describe("AW16 Finanzas on a desktop browser", () => {
     const { user, router } = renderAdmin(
       "/informes/dinero?vista=finanzas&month=2026-10",
     );
-    await screen.findByRole("region", { name: "Ingresos en caja" });
+    await screen.findByRole("region", { name: "Entró" });
 
     await user.click(screen.getByRole("button", { name: "Mes anterior" }));
 
@@ -189,13 +186,13 @@ describe("AW16 Finanzas on a desktop browser", () => {
     renderAdmin("/informes/dinero?vista=finanzas");
 
     expect(
-      await screen.findByText("No pudimos cargar las finanzas."),
+      await screen.findByText("No pudimos cargar el dinero."),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeEnabled();
   });
 });
 
-describe("AW16 Finanzas on a narrow browser", () => {
+describe("AW16 Meta del mes on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
@@ -205,11 +202,13 @@ describe("AW16 Finanzas on a narrow browser", () => {
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
 
     const table = await screen.findByRole("table", {
-      name: "Costos de octubre",
+      name: "Lo que cuesta octubre",
     });
-    expect(within(table).getByText("Pagado Bs 8.500")).toBeVisible();
     expect(
-      within(table).getByText("Pagado Bs 0 · por pagar Bs 250"),
-    ).toBeVisible();
+      within(table).getByText("Alquiler").parentElement?.textContent,
+    ).toMatch(/^AlquilerPagado Bs\s8\.500\s*$/);
+    expect(within(table).getByText("Total").parentElement).toHaveTextContent(
+      "Pagado Bs 8.500 · Por pagar Bs 22.120",
+    );
   });
 });

@@ -203,7 +203,7 @@ export function CancelBookingFacts({
       />
       <SheetFact
         icon="undo"
-        text={guest ? "Podrás reservar otra clase con tu pase" : "La clase vuelve a tu plan"}
+        text={guest ? "Podrás reservar otra clase" : "La clase vuelve a tu plan"}
       />
     </View>
   );
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   // Kit `linked`: the link under the texts, 58 pt in (the 48 pt drawing + 10).
   rowLink: {

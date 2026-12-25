@@ -50,35 +50,48 @@ describe("Sueldos por aprobar: what an approval answers", () => {
 
   // BE-GAPS, BE-NUTRI-PAY: approval waits for attendance, worded per Role.
   it.each([
-    [{}, "Emma tiene clases sin asistencia. Vuelve a calcular cuando la tome."],
     [
+      "pay_statement_attendance_pending",
+      {},
+      "Emma tiene clases sin asistencia. Vuelve a calcular cuando la tome.",
+    ],
+    [
+      "pay_statement_attendance_in_review",
+      {},
+      "Resuelve las asistencias en revisión antes de pagar este sueldo.",
+    ],
+    [
+      "pay_statement_attendance_pending",
       { unmarkedEvaluations: 1 },
       "Emma tiene evaluaciones sin marcar. Vuelve a calcular cuando las marque.",
     ],
-  ])("says attendance is still missing (%j)", async (extra, message) => {
-    server.use(
-      ...salaryReceiptHandlers(),
-      http.get(apiUrl(statementsPath), () =>
-        jsonResponse([{ ...statement, ...extra }]),
-      ),
-      http.post(apiUrl(`${statementsPath}/statement-1/approve`), () =>
-        problemResponse(409, "pay_statement_attendance_pending"),
-      ),
-    );
-    const { user } = renderAdmin(
-      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
-    );
+  ])(
+    "says attendance is still missing (%s, %j)",
+    async (code, extra, message) => {
+      server.use(
+        ...salaryReceiptHandlers(),
+        http.get(apiUrl(statementsPath), () =>
+          jsonResponse([{ ...statement, ...extra }]),
+        ),
+        http.post(apiUrl(`${statementsPath}/statement-1/approve`), () =>
+          problemResponse(409, code),
+        ),
+      );
+      const { user } = renderAdmin(
+        "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+      );
 
-    await user.click(
-      await screen.findByRole("button", { name: "Aprobar Bs 297" }),
-    );
-    const confirming = await screen.findByRole("alertdialog");
-    await attachSalaryReceipt(user, confirming);
-    await user.click(
-      within(confirming).getByRole("button", { name: "Aprobar Bs 297" }),
-    );
-    expect(await screen.findByText(message)).toBeInTheDocument();
-  });
+      await user.click(
+        await screen.findByRole("button", { name: "Aprobar Bs 297" }),
+      );
+      const confirming = await screen.findByRole("alertdialog");
+      await attachSalaryReceipt(user, confirming);
+      await user.click(
+        within(confirming).getByRole("button", { name: "Aprobar Bs 297" }),
+      );
+      expect(await screen.findByText(message)).toBeInTheDocument();
+    },
+  );
 
   // The notice says it is in Pagados, so what was read there is old.
   it("reads Pagados and Personal again after approving", async () => {

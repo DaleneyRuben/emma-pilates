@@ -224,6 +224,21 @@ describe('Notification store', () => {
     await expect(
       store.markRead({ notificationId: newest.id, accountId, readAt }),
     ).resolves.toBe(1);
+    // 5-08: the phone keeps the notice after she read it in the app. Tapping
+    // it opens its screen, and the hour she read it stays.
+    await expect(
+      store.markRead({
+        notificationId: newest.id,
+        accountId,
+        readAt: new Date('2026-09-22T12:00:00.000Z'),
+      }),
+    ).resolves.toBe(1);
+    await expect(
+      prisma.notification.findUniqueOrThrow({
+        where: { id: newest.id },
+        select: { readAt: true },
+      }),
+    ).resolves.toEqual({ readAt });
     await expect(
       store.markRead({
         notificationId: newest.id,

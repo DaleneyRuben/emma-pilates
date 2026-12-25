@@ -99,7 +99,8 @@ export function ClientSalesCard({
   const now = new Date();
 
   return (
-    <View style={styles.block}>
+    <View>
+      {/* The title brings its own 12 to the list (E-C15). */}
       <SectionTitle>Ventas</SectionTitle>
       <View style={styles.card} testID="client-sales">
         {items.map((sale, index) => (
@@ -144,7 +145,6 @@ export function ClientSalesCard({
 
 const styles = StyleSheet.create({
   after: { marginTop: spacing.xs },
-  block: { gap: spacing.sm },
   card: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },

@@ -33,7 +33,7 @@ import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 
 export type SalaryPayoutQrParams = { staffMemberId: string; name: string };
 
-const box = 260;
+const box = 236;
 const failed = "No pudimos avisar el problema. Inténtalo de nuevo.";
 
 /**
@@ -93,6 +93,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
     <ScreenHeader
       backLabel={backLabel}
       eyebrow="QR de cobro"
+      eyebrowBare
       onBack={() => navigation.goBack()}
       title={name}
     />
@@ -129,12 +130,20 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                 : `Avisaste que tiene un problema: «${problem.reason}»`
             }
           />
+        ) : image.data === undefined && image.isError ? (
+          <View style={styles.card} testID="salary-qr-block">
+            <QueryFailure
+              label="No pudimos cargar el QR."
+              onRetry={() => void image.refetch()}
+              variant="inCard"
+            />
+          </View>
         ) : (
           <View style={styles.card} testID="salary-qr-block">
             <View style={styles.qrBox}>
               {image.data === undefined ? (
                 <View style={[styles.placeholder, { width: box, height: box }]}>
-                  {image.isError ? null : <ActivityIndicator color={colors.primary} />}
+                  <ActivityIndicator color={colors.primary} />
                 </View>
               ) : (
                 <Image
@@ -161,10 +170,10 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
               <View style={styles.action}>
                 <OutlinedButton
                   disabled={image.data === undefined}
-                  icon="image"
+                  icon="download"
                   label="Guardar en fotos"
                   onPress={keep.save}
-                  size="compact"
+                  size="medium"
                   testID="salary-qr-save"
                   tight
                 />
@@ -175,7 +184,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                   icon="share"
                   label="Compartir"
                   onPress={keep.share}
-                  size="compact"
+                  size="medium"
                   testID="salary-qr-share"
                   tight
                 />
@@ -198,14 +207,18 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
         busy={busy}
         confirmLabel={`Avisar a ${firstName(name)}`}
         confirmTestID="salary-qr-problem-confirm"
-        note={failure ?? undefined}
         onConfirm={() => void report()}
-        onDismiss={() => setAsking(false)}
+        onDismiss={() => {
+          setAsking(false);
+          setFailure(null);
+          setReason("");
+        }}
         title="¿Qué problema tiene?"
         tone="primary"
         visible={asking}
       >
         <FormField
+          error={failure ?? undefined}
           label="Problema"
           maxLength={140}
           onChangeText={setReason}

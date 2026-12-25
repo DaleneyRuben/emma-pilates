@@ -31,7 +31,7 @@ import {
   tabBarNoticeGap,
   useNoticeOverTabBar,
 } from "./floating-tab-bar";
-import { Ground, type GroundDecoration } from "./ground";
+import { Ground, type GroundBranch, type GroundDecoration } from "./ground";
 import {
   createNoticeStore,
   LiftedNotices,
@@ -124,11 +124,13 @@ function keepsEdge(edges: SafeAreaViewProps["edges"], edge: "bottom" | "top"): b
 }
 
 export type ScreenProps = SafeAreaViewProps & {
+  /** Where the branch stands, for a screen whose own drawing needs the room. */
+  branch?: GroundBranch;
   /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
 };
 
-export function Screen({ children, decoration, edges, style, ...props }: ScreenProps) {
+export function Screen({ branch, children, decoration, edges, style, ...props }: ScreenProps) {
   const insideTabBar = useContext(InsideTabBarContext);
   const tabRoot = useContext(TabRootContext);
   // A screen inside another one (the iPad's client file beside the search)
@@ -196,7 +198,9 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         ]}
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
-        {parent === null ? <Ground decoration={decoration ?? (tabRoot ? "rama" : "none")} /> : null}
+        {parent === null ? (
+          <Ground branch={branch} decoration={decoration ?? (tabRoot ? "rama" : "none")} />
+        ) : null}
         <NoticesContext.Provider value={notices}>
           <OuterNoticesContext.Provider value={nested ? notices : null}>
             {children}

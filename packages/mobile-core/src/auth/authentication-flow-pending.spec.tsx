@@ -178,7 +178,7 @@ describe("AuthenticationFlow pending registration across launches", () => {
       });
     });
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar registro" }));
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar registro" }));
 
@@ -217,7 +217,7 @@ describe("AuthenticationFlow pending registration across launches", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Iniciar sesión" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Volver a Iniciar sesión" }));
     await screen.findByLabelText("Contraseña");
     await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
     await fireEvent.changeText(screen.getByLabelText("Contraseña"), "password");

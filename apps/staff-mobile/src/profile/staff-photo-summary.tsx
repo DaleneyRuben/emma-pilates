@@ -183,9 +183,10 @@ export function StaffPhotoSummary({
 }
 
 const styles = StyleSheet.create({
-  block: { gap: spacing.md },
+  // The link's own 8 pt make the 8 over it and the 18 between two (E-F01a).
+  block: { gap: spacing.xs },
   body: { flex: 1, gap: spacing.xxs },
-  buttons: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  buttons: { alignItems: "center", flexDirection: "row", gap: 2 },
   capsule: {
     alignItems: "center",
     backgroundColor: colors.card,

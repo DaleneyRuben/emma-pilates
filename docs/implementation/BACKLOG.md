@@ -1424,6 +1424,8 @@ Decisions (blanket approval, 2026-10-23), taken before the code:
   lock screen does not name the class): sound on, lock-screen title
   «Recordatorio», body «Tienes una clase próxima. Abre la app para ver el
   detalle.». The existing push dispatch transport is unchanged.
+  Replaced by 11C (owner, 2026-12-24): new words, and the lock screen shows
+  them whole.
 - The expiry reminder stays one per Subscription
   (`subscription-expiring:{subscriptionId}`). It matches an active
   Subscription whose `ends_on` is today through three Bolivia days ahead,
@@ -1993,7 +1995,7 @@ after that. The UI strings are the owner's Spanish words.
 | ------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | AFT-005 | P1       | Runbook   | The owner sets the four new details by hand with SQL until the web redesign exists: recommended weekly classes, plan badge, branch Maps link, WhatsApp numbers ([plan-and-branch-details.md](../runbooks/plan-and-branch-details.md), in #442) | done   |
 | AFT-006 | P2       | Admin web | Build the admin-web redesign screen by screen from `design/web/` («opción 3», boards W1–W6), with fields for the four details so the SQL is no longer needed                                                                                   | later  |
-| AFT-007 | P2       | Admin web | Until then the current web stays untouched. Its «Tope semanal» now sets the recommendation (3 or 4 sets it, «Sin tope» keeps it), as the runbook says                                                                                          | later  |
+| AFT-007 | P2       | Admin web | Until then the current web stays untouched. Its «Tope semanal» now sets the recommendation (3 or 4 sets it, «Sin tope» keeps it), as the runbook says. Overtaken: the field is gone, «Clases recomendadas por semana» replaced it                                                                                          | closed  |
 
 ### C. Staff app usability (decisions: staff-usability session, 2026-12-05)
 
@@ -2040,8 +2042,10 @@ after that. The UI strings are the owner's Spanish words.
 
 | ID      | Priority | Surface    | Work item                                                             | Status   |
 | ------- | -------- | ---------- | --------------------------------------------------------------------- | -------- |
-| AFT-023 | P3       | Client app | A guest pass only for clients with an active paid plan (item #22)     | later    |
+| AFT-023 | P3       | Client app | A guest pass only for clients with an active paid plan (item #22). In force: [booking ADR-0021](../../booking/docs/adr/0021-an-invitation-waits-for-the-hosts-plan.md), Test 198 D     | done    |
 | AFT-024 | P3       | Client app | «Novedades»                                                           | deferred |
+| AFT-059 | P3       | Both apps  | A brief notice on a screen without tabs stands 16 pt over the edge, on an iPhone against the system's bar (audit 5-11, «Nota borrada»). The boards do not agree: 34 in `E-F13b`, `E-F14g`, `E-M09a` and `NP-borrada`, 40 in `E-D10` and `E-D10c`, 24 in `E-D21` and `E-D21d`. Proposed: 34 on every iPhone, and the four other boards corrected. The height comes from `useNoticeBottom` in `packages/mobile-core/src/ui/screen.tsx`, shared by both apps. After 1.7.0 (2026-12-24) | ready    |
+| AFT-060 | P3       | Client app, Staff app | On a screen 320 pt wide with the largest letter, the names under the tabs are cut: «Inici..», «Reserv…», «Mis reserv…», «Per…» (audit 5-10, Android). In the Client app the same letter reads whole at the usual width. In the Staff app the Coordinator (five tabs) and the Nutritionist («Disponibilidad») are cut at 360 already (audit 5-21, Android); the other roles read whole. Done in 1.7.0 (2026-12-25), with no new drawing: the names of a bar grow only as far as all of them read whole, the same for every tab, and stay as they are at the normal size (`tabLabelScale`) | done     |
 | AFT-025 | P3       | Client app | Catering benefit card in Mi plan (BKM-016), waiting on its definition | blocked  |
 
 ### G. Next: flexible staff pay (owner, 2026-12-10)

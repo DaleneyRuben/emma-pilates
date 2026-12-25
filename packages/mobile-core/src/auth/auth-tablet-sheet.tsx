@@ -1,4 +1,4 @@
-import { useContext, type PropsWithChildren, type ReactNode } from "react";
+import { useContext, type PropsWithChildren, type ReactNode, type RefObject } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Polyline } from "react-native-svg";
@@ -29,6 +29,7 @@ export function TabletAuthScreen({
   eyebrow,
   footer,
   revealEndWithKeyboard = false,
+  revealOpened,
   revealTopOn = null,
   title,
   topBar,
@@ -41,6 +42,8 @@ export function TabletAuthScreen({
   footer?: ReactNode;
   /** Scroll to the end above the keyboard while the last field has it (C01b3, #6). */
   revealEndWithKeyboard?: boolean;
+  /** A block that just opened and must show (12A). */
+  revealOpened?: RefObject<View | null>;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
   revealTopOn?: string | null;
   title?: string;
@@ -59,6 +62,7 @@ export function TabletAuthScreen({
         contentContainerStyle={styles.content}
         fade={false}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealOpened={revealOpened}
         revealTopOn={revealTopOn}
       >
         <View style={styles.hero} testID="tablet-auth-hero">
@@ -91,11 +95,7 @@ export function TabletAuthScreen({
           testID="authentication-panel"
         >
           {badge === undefined ? null : <OutcomeDisc {...badge} surface="card" />}
-          {eyebrow === undefined ? null : (
-            <View style={styles.eyebrow}>
-              <Text variant="etiqueta">{eyebrow}</Text>
-            </View>
-          )}
+          {eyebrow === undefined ? null : <Text variant="etiqueta">{eyebrow}</Text>}
           {heading === undefined ? null : (
             <Text accessibilityRole="header" variant="titulo-pagina">
               {heading}
@@ -138,14 +138,6 @@ const styles = StyleSheet.create({
     width: 36,
   },
   content: { flexGrow: 1 },
-  eyebrow: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.primaryTint,
-    borderRadius: radii.pill,
-    justifyContent: "center",
-    minHeight: 26,
-    paddingHorizontal: spacing.md,
-  },
   hero: {
     alignItems: "center",
     flexGrow: 1,
@@ -165,8 +157,9 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radii.band,
     gap: spacing.mdLg,
     maxWidth: 560,
-    paddingHorizontal: tabletPageMargin,
-    paddingTop: spacing.xxl,
+    // 01Tb, 01Tc, 01Tm.
+    paddingHorizontal: 40,
+    paddingTop: 34,
     width: "100%",
   },
 });

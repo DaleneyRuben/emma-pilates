@@ -10,5 +10,22 @@ export interface ReferralsDto {
   referralCode: string;
   /** Whether her code gives a friend a Guest Pass now: only while she has a paid Plan, in force or yet to start (not a Courtesy Access nor her own Guest Pass); before its first day the pass waits. A friend who verifies her email while it is false gets no pass. */
   codeActive: boolean;
+  /**
+   * How many free classes she may give this calendar month (La Paz), as Studio Settings say today (1.7.0). She may share her code with as many friends as she wants. Read it only while codeActive is true.
+   * @minimum 0
+   */
+  monthlyInviteLimit?: number;
+  /**
+   * How many free classes she gave this month: a friend with a Guest Pass or whose class still waits. A friend who bought first got none. It can be above monthlyInviteLimit after the studio lowers it (1.7.0).
+   * @minimum 0
+   */
+  monthlyFreeClassesGiven?: number;
+  /**
+   * How many of them are left, never below 0. At 0 a friend who registers with her code today gets no free class (1.7.0).
+   * @minimum 0
+   */
+  monthlyInvitesLeft?: number;
+  /** The first day of the next month, when she may give a free class again. Only when monthlyInvitesLeft is 0 (1.7.0). */
+  nextInviteOn?: string;
   referrals: ReferredClientDto[];
 }

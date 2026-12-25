@@ -29,10 +29,11 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
-import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
+import { fewPlacesOrBooked, fullLabel, isFull, sessionCapacity } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -210,7 +211,7 @@ export function CancelClassScreen() {
       </View>
       {sessions.isPending ? (
         <LoadingState label="Cargando clases" />
-      ) : sessions.isError ? (
+      ) : readFailed(sessions) ? (
         <QueryFailure
           label="No pudimos cargar las clases."
           onRetry={() => void sessions.refetch()}
@@ -250,15 +251,16 @@ export function CancelClassScreen() {
             <TodayHero
               // Rule 13: the class's white drawing on the right of the card.
               classType={next.classTypeName}
-              accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
+              accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}, ${next.trainerName}, ${sessionCapacity(next).label}`}
               // E-D12a: one branch is in the filters already, «Daniela Ortiz».
               detail={
                 allBranches ? `${branchNameOf(next)} · ${next.trainerName}` : next.trainerName
               }
               detailIcon={allBranches ? "pin" : "person"}
               now={now}
+              smallFigure
               onPress={() => openSession(next)}
-              places={isFull(next) ? fullLabel : capacityLine(next)}
+              places={isFull(next) ? fullLabel : fewPlacesOrBooked(next)}
               placesChevron
               selected={split && next.id === panel.chosenId}
               startsAt={next.startsAt}
@@ -274,7 +276,7 @@ export function CancelClassScreen() {
               const branchName = allBranches ? session.branchName : branch.name;
               return (
                 <SessionRow
-                  accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}${allBranches ? ` · ${branchName}` : ""}`}
+                  accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}${allBranches ? ` · ${branchName}` : ""}, ${session.trainerName}, ${sessionCapacity(session).label}`}
                   key={session.id}
                   onPress={() => openSession(session)}
                   seats={session}
@@ -295,6 +297,7 @@ export function CancelClassScreen() {
   );
   const dateSheet = (
     <OtherDateSheet
+      columns={4}
       dates={later}
       onClose={() => setChoosingDate(false)}
       onSelect={(date) => {
@@ -315,7 +318,12 @@ export function CancelClassScreen() {
             <DetailPanel onClose={panel.close}>
               <CancelSessionScreen
                 key={chosen.id}
-                route={{ params: { session: { ...chosen, branchName: branchNameOf(chosen) } } }}
+                route={{
+                  params: {
+                    besideList: allBranches ? "every-branch" : "one-branch",
+                    session: { ...chosen, branchName: branchNameOf(chosen) },
+                  },
+                }}
               />
             </DetailPanel>
           }
@@ -338,7 +346,8 @@ const styles = StyleSheet.create({
     ...surfaces.outlined,
     gap: spacing.smLg,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.mdLg,
+    paddingBottom: spacing.md,
+    paddingTop: spacing.xs,
   },
   list: { ...bodyScroll.content, paddingTop: 0 },
   screen: { gap: spacing.smLg, paddingHorizontal: spacing.lg },

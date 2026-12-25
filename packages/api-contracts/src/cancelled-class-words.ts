@@ -4,8 +4,8 @@ import type { UnreachedClientDto } from "./generated/models";
 const firstName = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? name;
 
-// «Carla», «Carla y Rosa», «Carla, Rosa y Julia»; «e» before an «i» sound.
-const joinNames = (names: string[]): string => {
+/** «Carla, Rosa e Inés»: «y» turns into «e» before the same sound. */
+export const joinNames = (names: string[]): string => {
   const last = names.at(-1) ?? "";
   if (names.length < 2) return last;
   const and = /^(i|í|hi(?!e))/i.test(last) ? "e" : "y";

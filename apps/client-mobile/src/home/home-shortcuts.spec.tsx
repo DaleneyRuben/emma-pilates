@@ -1,4 +1,5 @@
 import { cleanup, render, waitFor } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -106,6 +107,26 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 10 });
   });
 
+  // Tester 5-18: at 320 pt two tiles side by side broke «Evaluación nutricional»
+  // inside its words; they stand one under the other, as on the tablet (02T).
+  it.each([
+    [320, 1, "column"],
+    [360, 1, "row"],
+    [360, 1.3, "column"],
+    [390, 1.3, "row"],
+  ] as const)(
+    "at %i pt and type %f sets the tiles in a %s",
+    async (width, fontScale, direction) => {
+      const size = jest
+        .spyOn(Dimensions, "get")
+        .mockReturnValue({ fontScale, height: 700, scale: 2, width });
+      const screen = await openHome(active);
+
+      expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: direction });
+      size.mockRestore();
+    },
+  );
+
   // Follow-up 294 §2 (C02b): without a Plan she may look at everything, so
   // both rows are ordinary white rows with a chevron and no lock.
   it("opens the schedule from an ordinary row without a Plan (C02b)", async () => {
@@ -122,8 +143,8 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)).toHaveLength(2);
-    // Audit CB-16 (C02b fila): gap 10, padding 10/0, min-height 48, a 16 pt chevron.
-    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 10 });
+    // Follow-up 360 (C02b fila): gap 12, padding 8/0, min-height 58, a 16 pt chevron.
+    expect(row).toHaveStyle({ gap: 12, minHeight: 58, paddingVertical: 8 });
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)[0]).toHaveProp("width", 16);
     expect(screen.queryByText("Agenda tu cita")).toBeNull();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
@@ -165,7 +186,7 @@ describe("LockedShortcutRow", () => {
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
       gap: 10,
       minHeight: 48,
-      paddingVertical: 10,
+      paddingVertical: 12,
     });
     expect(screen.getByTestId("shortcut-lock", hidden)).toHaveProp("width", 18);
   });

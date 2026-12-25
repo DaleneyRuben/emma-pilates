@@ -87,14 +87,14 @@ describe("«Avísame cuando empiece la preventa»", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Activar notificaciones" }));
 
     await waitFor(() => expect(screen.queryByRole("button", { name: ask })).toBeNull());
-    expect(screen.getByText("Te avisaremos")).toBeOnTheScreen();
+    expect(screen.getByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen();
   });
 
   it("asks for her mobile first when she has none, keeping the request if she closes it", async () => {
     const { screen, calls } = await openHome({ profile: { ...withPhone, phone: null } });
     // Inicio's own mobile prompt opens on its own; she puts it off.
     await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
-    await fireEvent.press(screen.getByRole("link", { name: "Ver lo que viene" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
 
     await fireEvent.press(await screen.findByRole("button", { name: ask }));
 
@@ -120,7 +120,7 @@ describe("«Avísame cuando empiece la preventa»", () => {
     jest.replaceProperty(Platform, "OS", "android");
     const { screen } = await openHome({ profile: { ...withPhone, phone: null } });
     await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
-    await fireEvent.press(screen.getByRole("link", { name: "Ver lo que viene" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
     await fireEvent.press(await screen.findByRole("button", { name: ask }));
     expect(await screen.findByText("Agrega tu celular")).toBeOnTheScreen();
 
@@ -134,7 +134,9 @@ describe("«Avísame cuando empiece la preventa»", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: ask }));
 
-    await waitFor(() => expect(screen.getByText("Te avisaremos")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.getByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen(),
+    );
     expect(calls).toEqual(["presale-interest"]);
     expect(screen.queryByText(offerTitle)).toBeNull();
   });
@@ -142,9 +144,9 @@ describe("«Avísame cuando empiece la preventa»", () => {
   it("shows «Te avisaremos» without the button once she has asked", async () => {
     const { screen } = await openHome({ asked: true });
 
-    expect(await screen.findByText("Te avisaremos")).toBeOnTheScreen();
+    expect(await screen.findByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: ask })).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Ver lo que viene" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
     expect(await screen.findByText("Te avisaremos cuando empiece la preventa.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: ask })).toBeNull();
   });

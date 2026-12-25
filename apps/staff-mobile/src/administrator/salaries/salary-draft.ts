@@ -1,7 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-/** What the Administrator chose on Pagar sueldo before paying. */
-export type SalaryDraft = { amount: number; paidOn: string; receiptAssetId: string | null };
+/**
+ * What the Administrator chose on Pagar sueldo before paying; `amount` is null
+ * while it is the statement's own total, which can still change (audit 2-148).
+ */
+export type SalaryDraft = { amount: number | null; paidOn: string; receiptAssetId: string | null };
 
 // Review of #439: on a tablet Pagar sueldo first stands in Sueldos' panel and
 // opening her lines or QR pushes a second Pagar sueldo. Both read one draft per

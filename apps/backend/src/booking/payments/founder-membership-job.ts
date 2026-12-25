@@ -5,8 +5,10 @@ import {
   AuditActorKind,
   AuditOutcome,
   FounderMembershipStatus,
+  PaymentKind,
   PaymentMethod,
   PaymentState,
+  PurchaseIntentState,
 } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
@@ -23,7 +25,7 @@ import {
   founderGapPaymentSelect,
 } from './founder-plan-history';
 import { pausesMadeTheGap } from './founder-gap-by-pauses';
-import { discountLostNotice } from './founder-notices';
+import { discountLostKey, discountLostNotice } from './founder-notices';
 import { remindDiscountDeadline } from './remind-discount-deadline';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
@@ -71,7 +73,6 @@ const realEnd = (
       purchaseIntent: { createdAt: Date } | null;
     } | null;
   }[],
-  pendingStarts: NextStart[],
   today: Date,
 ): {
   latestRealEnd: Date | null;
@@ -91,8 +92,8 @@ const realEnd = (
         : latest,
     null,
   );
-  const next = earliest([
-    ...subscriptions
+  const next = earliest(
+    subscriptions
       .filter(
         (subscription) => subscription.startsOn.getTime() > today.getTime(),
       )
@@ -101,8 +102,7 @@ const realEnd = (
         soldAt: soldAt(subscription.payment),
         confirmedAt: subscription.payment?.decidedAt ?? null,
       })),
-    ...pendingStarts,
-  ]);
+  );
   return {
     latestRealEnd,
     nextStart: next?.startsOn ?? null,
@@ -172,7 +172,10 @@ export const createFounderMembershipJob = (
                   },
                 },
                 payments: {
-                  where: { state: PaymentState.PENDING },
+                  where: {
+                    state: PaymentState.PENDING,
+                    kind: PaymentKind.PLAN,
+                  },
                   select: {
                     id: true,
                     purchaseIntentId: true,
@@ -180,6 +183,13 @@ export const createFounderMembershipJob = (
                     createdAt: true,
                     purchaseIntent: { select: { createdAt: true } },
                   },
+                },
+                purchaseIntents: {
+                  where: {
+                    state: PurchaseIntentState.OPEN,
+                    expiresAt: { gt: instant },
+                  },
+                  select: { id: true, startsOn: true, createdAt: true },
                 },
               },
             },
@@ -205,13 +215,22 @@ export const createFounderMembershipJob = (
                         : 0,
                   })),
               ),
-              await Promise.all(
-                row.client.payments.map(async (payment) => ({
-                  startsOn: await saleStartForGap(prisma, payment),
-                  soldAt: soldAt(payment),
-                })),
-              ),
               today,
+            );
+            const undecided = await Promise.all(
+              [
+                ...row.client.payments,
+                ...row.client.purchaseIntents.map((intent) => ({
+                  ...intent,
+                  purchaseIntentId: intent.id,
+                  purchaseIntent: null,
+                })),
+              ].map(async (sale) => ({
+                startsOn: civil(await saleStartForGap(prisma, sale)),
+                soldOn: boliviaDate(
+                  sale.purchaseIntent?.createdAt ?? sale.createdAt,
+                ),
+              })),
             );
             return {
               id: row.id,
@@ -223,6 +242,7 @@ export const createFounderMembershipJob = (
               nextStart: ends.nextStart === null ? null : civil(ends.nextStart),
               nextSoldOn: ends.nextSoldOn,
               nextConfirmedAt: ends.nextConfirmedAt,
+              undecided,
             };
           }),
         );
@@ -238,7 +258,7 @@ export const createFounderMembershipJob = (
         prisma,
         recordNotification,
         rules,
-        { now: instant, today, occurredAt },
+        { today, occurredAt },
       ),
       markLost: (input) =>
         prisma.$transaction(async (transaction) => {
@@ -268,7 +288,7 @@ export const createFounderMembershipJob = (
             accountId: input.accountId,
             category: 'reminder',
             type: 'founder_membership_lost',
-            businessEventKey: `founder-membership-lost:${input.id}`,
+            businessEventKey: discountLostKey(input.id, input.occurredAt),
             ...discountLostNotice(rules),
             destination: { type: 'subscription', id: null },
             occurredAt,

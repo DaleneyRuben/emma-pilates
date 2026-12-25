@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 52,
+    minHeight: 60,
     paddingVertical: spacing.md,
   },
   rowLabel: { flex: 1 },

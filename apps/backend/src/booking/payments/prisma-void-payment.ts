@@ -16,8 +16,17 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
+import {
+  handBackCarriedPauses,
+  settleHandedBackEnds,
+} from './hand-back-pauses';
+import {
+  cancelClassesLeftOutside,
+  endPausesOfVoidedPlan,
+} from './end-pauses-with-voided-plan';
+import { givePaidDaysBack, readPaidDays } from './paid-days-of-client';
 import {
   recoverFounderLostByCut,
   restorePlansCutBySale,
@@ -91,7 +100,12 @@ export const createPrismaVoidPayment = (
       actor: input.actor,
       now: input.now,
     };
-    await endPausesOfVoidedPlan(transaction, recordNotification, voided);
+    const paidDays = await readPaidDays(transaction, payment.clientId);
+    // Before her pauses end with the plan: those it took from another go back.
+    const sale = { ...voided, paymentId: payment.id };
+    await handBackCarriedPauses(transaction, sale, 'before');
+    const ended = await endPausesOfVoidedPlan(transaction, voided);
+    await handBackCarriedPauses(transaction, sale, 'after');
     const endsOn = addCivilDays(boliviaDate(input.now), -1);
     await transaction.payment.update({
       where: { id: payment.id },
@@ -102,15 +116,26 @@ export const createPrismaVoidPayment = (
         voidReason: input.reason,
       },
     });
+    await settleResolvedNotices(
+      transaction,
+      ['sale_mistake_reported'],
+      input.now,
+    );
     await transaction.subscription.update({
       where: { id: payment.subscription.id },
       data: { endsOn, endedByVoid: true },
     });
     // First: what follows asks which plans she still has.
-    const cutPlans = await restorePlansCutBySale(transaction, {
-      ...voided,
-      paymentId: payment.id,
-    });
+    const cutPlans = await restorePlansCutBySale(transaction, sale);
+    const moved = await givePaidDaysBack(
+      transaction,
+      { ...voided, voiding: payment.id },
+      paidDays,
+    );
+    await settleHandedBackEnds(transaction, voided);
+    if (ended || moved) {
+      await cancelClassesLeftOutside(transaction, recordNotification, voided);
+    }
     await returnMovedClasses(transaction, {
       clientId: payment.clientId,
       paymentId: payment.id,
@@ -207,9 +232,12 @@ export const createPrismaVoidPayment = (
         category: 'subscription_payment',
         type: 'purchase_voided',
         businessEventKey: `payment-voided:${payment.id}`,
-        // BG-2 (board C19): one short line.
+        // BG-2 (board C19): one short line; her classes only when one went.
         title: 'Compra anulada',
-        message: `Anulamos tu ${payment.planNameSnapshot} y tus reservas desde hoy.`,
+        message:
+          future.length === 0
+            ? `Anulamos tu ${payment.planNameSnapshot}.`
+            : `Anulamos tu ${payment.planNameSnapshot} y tus reservas desde hoy.`,
         destination: { type: 'subscription', id: null },
         occurredAt: input.now,
       });

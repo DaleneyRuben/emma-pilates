@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { MapPin, Search } from "../components/ui/icons";
 import { useState } from "react";
@@ -11,6 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "../components/ui/sheet";
+import { reportBranchesQueryOptions } from "../report/report-queries";
 import { AccountCell } from "./account/account-cell";
 import { BranchSelector } from "./branch/branch-selector";
 import { roundPillClass } from "./pill";
@@ -44,6 +46,35 @@ function PhoneSearch() {
   );
 }
 
+/**
+ * What a page that is not one Branch's covers: the whole studio, or the
+ * Branch its own filter chose (RW-informes-dinero-sucursal, W11).
+ */
+function Coverage({ ownFilter }: { ownFilter: boolean }) {
+  const chosen = useRouterState({
+    select: ({ location }) => {
+      const { branch, vista } = location.search as Record<string, unknown>;
+      return ownFilter && vista !== "finanzas" && typeof branch === "string"
+        ? branch
+        : "all";
+    },
+  });
+  const branches = useQuery({
+    ...reportBranchesQueryOptions(),
+    enabled: chosen !== "all",
+  });
+  const name = branches.data?.find((branch) => branch.id === chosen)?.name;
+  const covered = chosen === "all" ? "Todo el estudio" : name;
+  // Its name is still loading, or could not be read.
+  if (covered === undefined) return null;
+  return (
+    <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
+      <MapPin size={16} aria-hidden="true" />
+      {covered}
+    </span>
+  );
+}
+
 // The page's first line (345). Laptop: the search on the left; on the right
 // the Branch, or «Todo el estudio» on a page that is not one Branch's
 // (follow-up 233). Phone: the studio's name, the Branch where it counts and
@@ -69,7 +100,7 @@ export function TopBar() {
     }
     return (
       <header className="flex min-h-11 items-center gap-2.5">
-        <span className="min-w-0 flex-1 tipo-titulo-bloque whitespace-nowrap">
+        <span className="min-w-0 flex-1 tipo-titulo-bloque">
           Emma Pilates Studio
         </span>
         {wholeStudio ? null : <BranchSelector compact />}
@@ -82,10 +113,7 @@ export function TopBar() {
     <header className="flex min-h-11 items-center justify-between gap-3">
       <GlobalSearch />
       {wholeStudio ? (
-        <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
-          <MapPin size={16} aria-hidden="true" />
-          Todo el estudio
-        </span>
+        <Coverage ownFilter={item?.ownBranchFilter === true} />
       ) : (
         <BranchSelector />
       )}

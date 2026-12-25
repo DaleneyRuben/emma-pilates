@@ -10,7 +10,8 @@ import {
 import { useNavigation } from "@react-navigation/native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { seeWhatsComing, useNoVisiblePlan } from "../presale/coming-soon";
+import { allClassTypes, type BrowseState } from "./use-browse-sessions";
+import { scheduleComingSoon, seeWhatsComing, useNoVisiblePlan } from "../presale/coming-soon";
 
 const weekdayFormatter = new Intl.DateTimeFormat("es-BO", { timeZone: "UTC", weekday: "long" });
 
@@ -61,10 +62,27 @@ function useNextDayWithClassType({
 }
 
 /**
+ * Follow-up 338 (C03s, 03Ts): no Plan is visible yet and nothing is on the
+ * schedule, so there are no Class Types to filter and no class to choose.
+ */
+export function useScheduleComingSoon(state: BrowseState): boolean {
+  const noPlan = useNoVisiblePlan() === true;
+  return (
+    noPlan &&
+    !state.loading &&
+    !state.failed &&
+    state.pause === null &&
+    state.classTypeId === allClassTypes &&
+    state.visibleSessions.length === 0
+  );
+}
+
+/**
  * 03's two empty states, each with its action (walkthrough n.º 6, option A).
  * Round 2 (C03b, C03c, C03l–C03o, 03Tc): the title is the one sentence.
  */
 export function BrowseEmptyState({
+  beside = false,
   branchId,
   classTypeName,
   classTypeId,
@@ -74,6 +92,8 @@ export function BrowseEmptyState({
   selectedDate,
   today,
 }: {
+  /** On a tablet, beside the class panel. */
+  beside?: boolean;
   branchId: string | undefined;
   /** The chosen Class Type, or undefined for «Todas». */
   classTypeName: string | undefined;
@@ -119,14 +139,16 @@ export function BrowseEmptyState({
   // Follow-up 338b (C03s, 03Ts): before any Plan is visible there is no
   // schedule to look through; the coming-soon page says what is on the way.
   if (comingSoon) {
+    const seePlans = () => navigation.navigate("Plans");
+    // 03Ts: the panel beside the days says it; here only the way on.
+    if (beside) return <OutlinedButton label={seeWhatsComing} onPress={seePlans} />;
     return (
       <StateScreen
         illustration={illustrations.side}
         testID="browse-empty"
-        title="El horario llega muy pronto."
-      >
-        <OutlinedButton label={seeWhatsComing} onPress={() => navigation.navigate("Plans")} />
-      </StateScreen>
+        outlinedAction={{ label: seeWhatsComing, onPress: seePlans }}
+        title={scheduleComingSoon}
+      />
     );
   }
 

@@ -24,7 +24,7 @@ export function RuleRow({ children, icon, title, detail }: Rule & { children?: R
           accessibilityLabel={detail === undefined ? title : `${title}. ${detail}`}
           style={styles.words}
         >
-          <Text variant="titulo-fila">{title}</Text>
+          <Text variant="titulo-regla">{title}</Text>
           {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
         </View>
         {children}

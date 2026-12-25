@@ -8,6 +8,7 @@ import {
 } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { useIsTablet } from "./tablet-layout";
 import { spacing } from "./tokens";
 
 /** The boards' width of a notice on a tablet (E-C20T, E-K08T). */
@@ -60,19 +61,26 @@ export function NoticeLayer({ children }: { children: ReactNode }) {
   // Every render hands over the notice as it reads now.
   useLayoutEffect(() => outer?.put(id, children));
   useLayoutEffect(() => () => outer?.remove(id), [id, outer]);
-  return outer === null ? children : null;
+  const tablet = useIsTablet();
+  if (outer !== null) return null;
+  // 05Tj: on a tablet's own screen too, 460 wide and centred, never side to side.
+  return tablet ? <CentredNotice>{children}</CentredNotice> : children;
+}
+
+function CentredNotice({ children }: { children: ReactNode }) {
+  return (
+    <View pointerEvents="box-none" style={styles.layer} testID="notice-layer">
+      <View pointerEvents="box-none" style={styles.column} testID="notice-column">
+        {children}
+      </View>
+    </View>
+  );
 }
 
 /** The outer screen's last child: its panels' notices, centred over its foot. */
 export function LiftedNotices({ store }: { store: NoticeStore }) {
   const lifted = useSyncExternalStore(store.subscribe, store.get);
-  return lifted.map(({ id, notice }) => (
-    <View key={id} pointerEvents="box-none" style={styles.layer} testID="notice-layer">
-      <View pointerEvents="box-none" style={styles.column} testID="notice-column">
-        {notice}
-      </View>
-    </View>
-  ));
+  return lifted.map(({ id, notice }) => <CentredNotice key={id}>{notice}</CentredNotice>);
 }
 
 // The notice keeps 16 at each side of whatever holds it.

@@ -112,6 +112,44 @@ describe("a salary's details", () => {
     expect(lines.getAllByText("Bs 50")).toHaveLength(9);
   });
 
+  // Audit 2-151: it kept loading for ever.
+  it("offers to retry when the salary could not be read", async () => {
+    let fail = false;
+    const screen = await openSofia({
+      ...detailRoutes(),
+      [staffPayPath]: () =>
+        fail
+          ? jsonResponse({ code: "internal", status: 500 }, 500)
+          : jsonResponse(staffPay(allRows)),
+    });
+    fail = true;
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
+
+    expect(await screen.findByText("No pudimos cargar el sueldo.")).toBeOnTheScreen();
+    fail = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByTestId("salary-lines")).toBeOnTheScreen();
+  });
+
+  // Audit 2-153: an empty white box said nothing.
+  it("offers to retry when the QR's image does not load", async () => {
+    let fail = true;
+    const screen = await openSofia({
+      ...detailRoutes(),
+      [`${imageUrl}?variant=readable`]: () =>
+        fail ? jsonResponse({ code: "internal", status: 500 }, 500) : jpeg(),
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "QR de cobro, Ver" }));
+
+    expect(await screen.findByText("No pudimos cargar el QR.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("salary-qr-save")).toBeNull();
+    fail = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByLabelText("QR de cobro de Sofía Mercado")).toBeOnTheScreen();
+  });
+
   it("shows her QR large and reports a problem with it", async () => {
     const reports: unknown[] = [];
     const screen = await openSofia(detailRoutes(reports));

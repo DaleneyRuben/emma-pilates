@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 import { sellForCash } from "./support/api";
 import { signIn } from "./support/session";
 
@@ -9,6 +9,7 @@ import { signIn } from "./support/session";
 // issued PDF marks it «Emitida» with who uploaded it.
 test("exports the unbilled sales and uploads a cash sale's invoice", async ({
   page,
+  browser,
 }) => {
   // Renata holds no Plan and no transfer. A pending Payment or a Plan
   // still in use blocks a cash sale, and every fixture Client has one.
@@ -37,6 +38,28 @@ test("exports the unbilled sales and uploads a cash sale's invoice", async ({
   await row.getByRole("button", { name: "Acciones de Renata Soliz" }).click();
   await page.getByRole("menuitem", { name: "Subir factura" }).click();
   const panel = page.getByRole("region", { name: "Factura" });
+  const drag = "Arrastra aquí la factura o elige un archivo";
+  await expect(panel.getByText(drag)).toBeVisible();
+
+  // A phone has nothing to drag, so it only asks to choose a file.
+  const phone = await browser.newContext({
+    ...devices["Pixel 7"],
+    baseURL: new URL(page.url()).origin,
+    storageState: await page.context().storageState(),
+  });
+  const touch = await phone.newPage();
+  await touch.goto("/dinero/pagos?status=all&invoice=unissued");
+  // Its rows have no «⋯» menu: the Client's name opens a sheet.
+  await touch
+    .getByRole("button", { name: "Renata Soliz", exact: true })
+    .click();
+  await touch.getByText("Subir factura", { exact: true }).click();
+  await expect(
+    touch.getByText("Elige un archivo", { exact: true }),
+  ).toBeVisible();
+  await expect(touch.getByText(drag)).toBeHidden();
+  await phone.close();
+
   await panel.getByLabel("Archivo de la factura").setInputFiles({
     name: "factura-000123.pdf",
     mimeType: "application/pdf",

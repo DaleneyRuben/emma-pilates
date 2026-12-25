@@ -90,9 +90,9 @@ describe('the notices around her first class (PostgreSQL)', () => {
 
       await remind(at(7, 19));
 
-      await expect(titlesOf(client)).resolves.toEqual([
-        'Mañana es tu primera clase: 10:00',
-        'Recordatorio',
+      expect((await titlesOf(client)).sort()).toEqual([
+        'Nos vemos mañana a las 19:00',
+        '¡Mañana es tu primera clase!',
       ]);
     });
 
@@ -106,7 +106,9 @@ describe('the notices around her first class (PostgreSQL)', () => {
       await remind(at(7, 10));
 
       for (const client of [attended, unmarked]) {
-        await expect(titlesOf(client)).resolves.toEqual(['Recordatorio']);
+        await expect(titlesOf(client)).resolves.toEqual([
+          'Nos vemos mañana a las 09:00',
+        ]);
       }
     });
 
@@ -130,7 +132,7 @@ describe('the notices around her first class (PostgreSQL)', () => {
 
       for (const client of [missed, cancelled]) {
         await expect(titlesOf(client)).resolves.toEqual([
-          'Mañana es tu primera clase: 09:00',
+          '¡Mañana es tu primera clase!',
         ]);
       }
     });

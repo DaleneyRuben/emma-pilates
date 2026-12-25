@@ -6,6 +6,7 @@ import { BookingAccessDeniedError } from '../../src/booking/commands/create-book
 import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalog-repository';
 import { PaymentRuleError } from '../../src/booking/payments/payment-errors';
 import { createPrismaCourtesyAccess } from '../../src/booking/payments/prisma-courtesy-access';
+import { addCivilDays } from '../../src/time/bolivia-time';
 import {
   fixtures,
   now,
@@ -247,6 +248,49 @@ describe('Courtesy Access (REL-011)', () => {
         ),
       ),
     ).resolves.toBe('subscription_not_expired');
+  });
+
+  // Audit finding 4-33.
+  it('ends the day before a Plan in force with no classes left', async () => {
+    const admin = await administrator();
+    const client = await world.newClient('Sin clases');
+    const first = await access().grant(
+      { clientId: client.clientId, endsOn },
+      admin,
+      randomUUID(),
+    );
+    await world.prisma.subscription.update({
+      where: { id: first.subscriptionId! },
+      data: {
+        startsOn: addCivilDays(today, -5),
+        remainingClassAllowance: 0,
+      },
+    });
+
+    const second = await access().grant(
+      { clientId: client.clientId, endsOn: addCivilDays(endsOn, 5) },
+      admin,
+      randomUUID(),
+    );
+
+    await expect(
+      world.prisma.subscription.findMany({
+        where: { clientId: client.clientId },
+        orderBy: { startsOn: 'asc' },
+        select: { id: true, startsOn: true, endsOn: true },
+      }),
+    ).resolves.toEqual([
+      {
+        id: first.subscriptionId,
+        startsOn: addCivilDays(today, -5),
+        endsOn: addCivilDays(today, -1),
+      },
+      {
+        id: second.subscriptionId,
+        startsOn: today,
+        endsOn: addCivilDays(endsOn, 5),
+      },
+    ]);
   });
 
   it('keeps the tester Plan out of every catalog and every purchase', async () => {

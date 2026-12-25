@@ -1,11 +1,20 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { approvedOctober, draftNovember, openMyPay, pinPayDay } from "./staff-pay-test-support";
 
 jest.setTimeout(20_000);
+
+type Node = ReturnType<Awaited<ReturnType<typeof openMyPay>>["getByTestId"]>;
+
+/** The style of the scroll's content `node` stands in. */
+function columnStyle(node: Node) {
+  let at: Node | null = node;
+  while (at !== null && at.props.contentContainerStyle === undefined) at = at.parent;
+  return at?.props.contentContainerStyle;
+}
 
 // Boards E-M01T and E-M06T: Mis pagos beside the chosen statement on a tablet.
 describe("Staff Mis pagos on a tablet", () => {
@@ -31,7 +40,64 @@ describe("Staff Mis pagos on a tablet", () => {
     const list = within(screen.getByTestId("list-detail-list"));
     expect(list.getByText("Historial")).toBeOnTheScreen();
     expect(list.queryByTestId("pay-summary")).toBeNull();
+    // 10A leaves the title over the list as it was.
+    expect(list.queryByTestId("root-header-content")).toBeNull();
     expect(screen.queryByTestId("pay-summary")).toBeNull();
+  });
+
+  // Audit 2-201 (E-M01pT to E-M01rT): a running quincena keeps its card in the one column.
+  it("keeps one column while a quincena runs", async () => {
+    const running = { ...draftNovember, periodStart: "2026-11-16", periodEnd: "2026-12-01" };
+    const screen = await openMyPay({
+      statements: () => jsonResponse([running, approvedOctober]),
+    });
+
+    expect(await screen.findByTestId("pay-summary")).toBeOnTheScreen();
+    expect(screen.queryByTestId("list-detail")).toBeNull();
+    // 10A: the title keeps the column's edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
+    // Tester 5-25: the scroll's own margins left the card 16 pt inside that title.
+    expect(StyleSheet.flatten(columnStyle(screen.getByTestId("pay-summary")))).toMatchObject({
+      maxWidth: 560,
+      paddingHorizontal: 0,
+    });
+  });
+
+  it("gives the empty Mis pagos the edges of its title", async () => {
+    const screen = await openMyPay({
+      payments: () => jsonResponse([]),
+      statements: () => jsonResponse([]),
+    });
+
+    const title = await screen.findByText("Todavía no tienes pagos");
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
+    expect(StyleSheet.flatten(columnStyle(title))).toMatchObject({
+      maxWidth: 560,
+      paddingHorizontal: 0,
+    });
+  });
+
+  // The month that waits for her attendance keeps its card and its button in sight.
+  it("keeps one column while an earlier month is held and this one runs", async () => {
+    const running = {
+      ...draftNovember,
+      id: "statement-december",
+      month: "2026-12-01",
+      periodStart: "2026-12-01",
+      periodEnd: "2027-01-01",
+      approvableOn: "2027-01-01",
+    };
+    const heldNovember = {
+      ...draftNovember,
+      approvableOn: "2026-12-01",
+      classesWithoutAttendance: 1,
+      missingAttendance: [{ day: "sáb 28 nov", time: "19:00", classType: "Reformer" }],
+    };
+    jest.setSystemTime(new Date("2026-12-02T15:00:00.000Z"));
+    const screen = await openMyPay({ statements: () => jsonResponse([running, heldNovember]) });
+
+    expect(await screen.findByRole("button", { name: "Guardar asistencia" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("list-detail")).toBeNull();
   });
 
   // E-M01dT: with nothing open the last payment stands in one 560 column, and

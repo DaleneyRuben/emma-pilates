@@ -113,10 +113,11 @@ describe("Pagar un sueldo", () => {
       borderTopWidth: 0,
       marginTop: -10,
     });
-    // E-D32: the button itself says what it waits for; no helper under it.
-    const button = screen.getByRole("button", { name: "Marcar como pagado" });
-    expect(button).toBeDisabled();
-    expect(within(button).getByText("Adjunta el comprobante")).toBeOnTheScreen();
+    // Audit 2-150 (E-D32p, follow-up 339a): the button takes her to the receipt.
+    expect(screen.queryByRole("button", { name: "Marcar como pagado" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Adjuntar comprobante" }));
+    expect(await screen.findByTestId("salary-receipt-uploading")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Marcar como pagado" })).toBeDisabled();
     expect(screen.queryByText("Adjunta el comprobante para marcarlo como pagado.")).toBeNull();
   });
 
@@ -132,7 +133,7 @@ describe("Pagar un sueldo", () => {
     expect(screen.getByText("QR de cobro")).toBeOnTheScreen();
   });
 
-  it("marks a QR with a problem on the hero and hides a missing one (E-D32c, E-D32d)", async () => {
+  it("marks a QR with a problem or a missing one on the hero (E-D32c, E-D32d)", async () => {
     const flagged = { ...sofia, payoutQr: "flagged" };
     const screen = await openSofia(
       homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay([flagged])) }),
@@ -146,7 +147,8 @@ describe("Pagar un sueldo", () => {
     const again = await openSofia(
       homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay([none])) }),
     );
-    expect(again.queryByRole("button", { name: /^QR de cobro: / })).toBeNull();
+    expect(again.getByRole("button", { name: "QR de cobro: Sin QR" })).toBeOnTheScreen();
+    expect(again.getByTestId("pay-salary-qr-tile")).toHaveStyle({ borderStyle: "dashed" });
     expect(again.getByLabelText("QR de cobro, Sin subir")).toBeOnTheScreen();
   });
 
@@ -168,6 +170,37 @@ describe("Pagar un sueldo", () => {
       ).toBeOnTheScreen(),
     );
     expect(screen.getByLabelText("Por pagar · 3 · Bs 5.270")).toBeOnTheScreen();
+  });
+
+  // Audit 2-148: attendance corrected while the screen is open changes the total.
+  it("follows the salary when its total changes, and sends no amount of its own", async () => {
+    let total = 45_000;
+    const { bodies, routes } = payRoutes(paid);
+    const screen = await openSofia({
+      ...routes,
+      [staffPayPath]: () =>
+        jsonResponse(
+          staffPay(
+            allRows.map((row) =>
+              row === sofia
+                ? { ...sofia, statement: { ...sofia.statement, totalCentavos: total } }
+                : row,
+            ),
+          ),
+        ),
+    });
+    total = 50_000;
+    // Opening the lines reads the salary again under Pagar sueldo.
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
+    await screen.findByTestId("salary-lines");
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
+    expect(
+      await within(screen.getByTestId("pay-salary-block")).findByText("Bs 500"),
+    ).toBeOnTheScreen();
+
+    await attachReceipt(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+    await waitFor(() => expect(bodies).toEqual([{ receiptImageAssetId: "asset-receipt" }]));
   });
 
   it("pays another amount on an earlier day", async () => {

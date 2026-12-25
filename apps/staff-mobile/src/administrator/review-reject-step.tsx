@@ -4,14 +4,14 @@ import {
   ClientFace,
   colors,
   fieldTextProps,
-  OutlinedButton,
   radii,
   spacing,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
+import { RejectButton } from "./reject-button";
 
 import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
@@ -41,6 +41,7 @@ export function ReviewRejectStep({
 }) {
   const [reason, setReason] = useState<RejectReason | null>(null);
   const [message, setMessage] = useState("");
+  const actions = useRef<View>(null);
   const trimmed = message.trim();
   const amount = formatMoney(payment.amountDueCentavos);
   const choose = (option: RejectReason) => {
@@ -51,7 +52,7 @@ export function ReviewRejectStep({
   };
   const field = fieldTextProps(message);
   return (
-    <ClippedFormScrollView>
+    <ClippedFormScrollView revealAboveKeyboard={actions} testID="review-reject">
       <RowCard>
         <PersonRow
           amount={amount}
@@ -96,16 +97,14 @@ export function ReviewRejectStep({
         />
         <Text variant="secundario">La clienta verá este mensaje.</Text>
       </View>
-      <ActionBlock>
+      <ActionBlock ref={actions} testID="review-reject-actions">
         {failureRow}
-        {/* Decision 10: a destructive action is an outline in Destructivo. */}
-        <OutlinedButton
+        <RejectButton
           busy={submitting}
-          disabled={trimmed === ""}
           label="Confirmar rechazo"
           onPress={() => onReject(trimmed)}
+          ready={trimmed !== ""}
           testID="review-reject-confirm"
-          tone="error"
         />
       </ActionBlock>
     </ClippedFormScrollView>
@@ -115,15 +114,15 @@ export function ReviewRejectStep({
 const styles = StyleSheet.create({
   card: { ...surfaces.controls, gap: spacing.smLg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  // E-D05: the message box, 112 high; 2 pt rosa profundo once it holds a message.
+  // E-D05: the message box, 112 high; an ink border, 2 pt once it holds a message.
   message: {
     backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
+    borderColor: colors.text,
     borderRadius: radii.inset,
     borderWidth: 1,
     minHeight: 112,
     padding: spacing.mdLg,
     textAlignVertical: "top",
   },
-  messageFilled: { borderColor: colors.primary, borderWidth: 2 },
+  messageFilled: { borderWidth: 2 },
 });

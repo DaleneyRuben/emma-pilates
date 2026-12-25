@@ -88,21 +88,24 @@ export function InactiveInviteNotice({ hostFirstName }: { hostFirstName: string 
  */
 export function PurchasePlanCard({
   onPurchase,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
 }: {
   onPurchase: () => void;
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
 }) {
   const fromPrice =
-    plansFromPriceCentavos === null || plansFromPriceCentavos === undefined
+    packagesFromPriceCentavos === null || packagesFromPriceCentavos === undefined
       ? undefined
-      : `Desde ${formatBolivianos(plansFromPriceCentavos)}`;
+      : `Desde ${formatBolivianos(packagesFromPriceCentavos)}`;
   return (
     <View style={styles.capped} testID="home-purchase-card">
       <MainCard
         compact
+        // With no price to show the row stays, so the drawing is never cut.
+        emptyFooter
         figure={{ bottom: 50, right: -44, source: illustrations.sideWhite, width: 170 }}
         pill={fromPrice}
+        testID="home-purchase-main"
         textWidth={214}
         title="Elige tu plan y empieza a moverte"
       />

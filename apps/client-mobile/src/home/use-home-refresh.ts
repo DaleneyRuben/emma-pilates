@@ -6,12 +6,14 @@ import {
   getGetCurrentPaymentQueryKey,
   getGetCurrentPurchaseIntentQueryKey,
   getListEvaluationsQueryKey,
+  getListPlansQueryKey,
   getListPromotionsQueryKey,
   getListUpcomingBookingsQueryKey,
   type getCurrentClientProfileResponse,
   type getCurrentClientSubscriptionResponse,
 } from "@pilates/api-contracts";
 import {
+  failedToConnect,
   useConnectionLost,
   useIsOnline,
   useOwnOfflineNotice,
@@ -23,6 +25,10 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
 import { useRetryCachedHome } from "./retry-cached-home";
+
+/** The server answered badly and nothing was read before; out of reach is «Sin conexión». */
+export const serverFailed = (query: { data: unknown; error: unknown; isError: boolean }) =>
+  query.isError && query.data === undefined && !failedToConnect(query.error);
 
 /**
  * How Inicio stays current: every query it reads refetches on focus and on
@@ -44,6 +50,7 @@ export function useHomeRefresh(
     getListEvaluationsQueryKey({ scope: "upcoming" }),
     getGetCurrentClientReferralsQueryKey(),
     getListPromotionsQueryKey(),
+    getListPlansQueryKey(),
     getListUpcomingBookingsQueryKey(),
   ];
   useRefetchOnFocus(queryKeys);

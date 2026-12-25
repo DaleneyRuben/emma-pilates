@@ -75,7 +75,7 @@ test("lists a closed account under Cuenta cerrada, exports, and withdraws it", a
   const allCsv = readFileSync(await allFile.path(), "utf8");
   // Earlier journeys may have sold Mariana a Plan: her state varies.
   expect(allCsv).toMatch(
-    /\r\nMariana Peña,(Activo|Sin plan|Expirado),mariana@example\.com,/,
+    /\r\nMariana Peña,(Activo|Sin plan|Vencido),mariana@example\.com,/,
   );
   expect(allCsv).not.toContain("Valeria Quiroga");
 

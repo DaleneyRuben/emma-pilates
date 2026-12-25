@@ -101,7 +101,7 @@ describe("Client Home", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Mi plan, / }));
 
     await waitFor(() => {
-      expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+      expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen();
     });
   });
 
@@ -179,6 +179,7 @@ describe("Client Home", () => {
       "/api/v1/clients/current": () => jsonResponse(profile),
       "/api/v1/clients/current/subscription": () =>
         jsonResponse({ status: "none", subscription: null }),
+      "/api/v1/plans": () => jsonResponse([{ classAllowance: 8, priceCentavos: 56_000 }]),
     });
     const screen = await render(<App runtime={createRuntime(fetcher)} />);
 
@@ -188,7 +189,7 @@ describe("Client Home", () => {
     // Redesign C02b: the owner's title, the price as the white label, and
     // «Comprar un plan» as the one solid button under the card.
     expect(screen.getByText("Elige tu plan y empieza a moverte")).toBeOnTheScreen();
-    expect(screen.getByText("Desde Bs 560")).toBeOnTheScreen();
+    expect(await screen.findByText("Desde Bs 560")).toBeOnTheScreen();
     // iPad tester: C02b and 02Tb draw no «Mat y Reformer» line under the title.
     expect(screen.queryByText("Mat y Reformer · paga por QR o en el estudio")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
@@ -329,6 +330,8 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
     });
+    // Audit 5-03: promotions are not saved, so offline there is nothing to wait for.
+    expect(screen.queryByLabelText("Cargando promociones")).toBeNull();
     offline = false;
     await act(async () => {
       onlineManager.setOnline(true);

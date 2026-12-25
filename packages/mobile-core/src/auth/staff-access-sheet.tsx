@@ -66,7 +66,9 @@ export function StaffAccessSheet({
             </>
           )}
           {children}
-          {actions === undefined ? null : <View style={styles.actions}>{actions}</View>}
+          {actions === undefined ? null : (
+            <View style={[styles.actions, badge === undefined && styles.afterForm]}>{actions}</View>
+          )}
         </View>
       </FormScrollView>
     </Screen>
@@ -78,6 +80,8 @@ const sheetEdges = ["top", "left", "right"] as const;
 
 const styles = StyleSheet.create({
   actions: { gap: spacing.sm, marginTop: spacing.xs },
+  // E-A06: 30 between the last field and the button, the sheet's gap in it.
+  afterForm: { marginTop: spacing.lg },
   centered: { textAlign: "center" },
   content: { flexGrow: 1 },
   disc: { alignSelf: "center" },

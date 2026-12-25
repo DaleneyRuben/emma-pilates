@@ -50,7 +50,7 @@ describe("Nueva clienta form", () => {
     expect(screen.getByLabelText("Nombre")).toHaveStyle({
       backgroundColor: "#FFFDFA",
       borderColor: "#4A4A4A",
-      borderWidth: 1.5,
+      borderWidth: 1,
     });
     expect(screen.queryByPlaceholderText("correo@ejemplo.com")).toBeNull();
     // E-C05: no «Ej.: …» hint.

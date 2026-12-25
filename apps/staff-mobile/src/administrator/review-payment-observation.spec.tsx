@@ -156,6 +156,68 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(screen.queryByTestId("observe-sheet")).toBeNull();
   });
 
+  // Audit 2-40: the sheet covers the screen, so what failed is said in it.
+  it("says in the open sheet that it was not recorded", async () => {
+    const { row, screen } = await openReview(reviewOf({}), {
+      "POST /api/v1/administrator/payments/payment-1/observe": () =>
+        jsonResponse({ code: "internal_error", status: 500 }, 500),
+    });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("review-observe"));
+    await fireEvent.changeText(await screen.findByTestId("observe-reason"), "No llegó.");
+    await fireEvent.press(screen.getByTestId("observe-confirm"));
+
+    expect(
+      await within(screen.getByTestId("observe-sheet")).findByText(
+        "No pudimos registrar la decisión. Inténtalo de nuevo.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId("review-failure-notice")).toHaveLength(1);
+  });
+
+  // Audit 2-35: trying again could never work; the payment shows as it stands.
+  it("shows the decision somebody else took first", async () => {
+    let decided = false;
+    const { row, screen } = await openReview(reviewOf({ state: "pending", decidedAt: null }), {
+      "/api/v1/administrator/payments/payment-1": () =>
+        jsonResponse(
+          decided
+            ? reviewOf({ state: "rejected", rejectionReason: "El monto no coincide." })
+            : reviewOf({ state: "pending", decidedAt: null }),
+        ),
+      "POST /api/v1/administrator/payments/payment-1/confirm": () => {
+        decided = true;
+        return jsonResponse({ code: "payment_confirmation_conflict", status: 409 }, 409);
+      },
+    });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("review-confirm"));
+
+    expect(await screen.findByRole("header", { name: "Pago de Valeria" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("review-confirm")).toBeNull();
+    expect(screen.queryByText("No pudimos registrar la decisión. Inténtalo de nuevo.")).toBeNull();
+  });
+
+  // The same over «Nuevo comprobante», whose refusal has its own code.
+  it("shows the new receipt somebody else approved first", async () => {
+    const waiting = { paused: true, regularizationPending: true, observeReason: "No llegó." };
+    let decided = false;
+    const { row, screen } = await openReview(reviewOf(waiting), {
+      "/api/v1/administrator/payments/payment-1": () =>
+        jsonResponse(decided ? reviewOf({}) : reviewOf(waiting)),
+      "POST /api/v1/administrator/payments/payment-1/regularization/approve": () => {
+        decided = true;
+        return jsonResponse({ code: "regularization_not_pending", status: 409 }, 409);
+      },
+    });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("review-confirm"));
+
+    await waitFor(() => expect(decided).toBe(true));
+    await waitFor(() => expect(screen.queryByTestId("review-confirm")).toBeNull());
+    expect(screen.queryByText("No pudimos registrar la decisión. Inténtalo de nuevo.")).toBeNull();
+  });
+
   it("shows who observed it and why while it is on hold, and offers no second observation", async () => {
     const { row, screen } = await openReview(
       reviewOf({
@@ -200,7 +262,10 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(
       within(screen.getByTestId("review-voided-by")).getByText("Anulado por Emma Rojas"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Se vendió el plan equivocado; se rehace la venta.")).toBeOnTheScreen();
+    // Audit 2-33: whole, since nothing else shows it.
+    expect(screen.getByText("Se vendió el plan equivocado; se rehace la venta.")).not.toHaveProp(
+      "numberOfLines",
+    );
     expect(screen.queryByTestId("review-observe")).toBeNull();
   });
 
@@ -217,7 +282,10 @@ describe("El dinero no llegó (Observar pago)", () => {
       { "POST /api/v1/administrator/payments/payment-1/regularization/approve": approve },
       { ...valeria, regularization: true },
     );
-    expect(within(row).getByText("Nuevo comprobante")).toBeOnTheScreen();
+    // Audit 2-32 (E-D02e): under the text, so it cuts neither the plan nor the time.
+    expect(
+      within(screen.getByTestId("pending-payment-payment-1-foot")).getByText("Nuevo comprobante"),
+    ).toBeOnTheScreen();
     await fireEvent.press(row);
 
     await fireEvent.press(await screen.findByTestId("review-confirm"));
@@ -239,7 +307,13 @@ describe("El dinero no llegó (Observar pago)", () => {
     await fireEvent.press(await screen.findByRole("radio", { name: "Otro motivo" }));
     // E-D05 (344u): the reasons and the message have no lines.
     expect(screen.getByTestId("review-reject-options")).not.toHaveStyle({ borderTopWidth: 1 });
+    // Audit 2-39: filled at 40 % until there is a message, then the outline.
+    expect(screen.getByTestId("review-reject-confirm")).toHaveStyle({
+      backgroundColor: "#93615D",
+      opacity: 0.4,
+    });
     await fireEvent.changeText(screen.getByTestId("review-reject-reason"), "El monto no coincide.");
+    expect(screen.getByTestId("review-reject-confirm")).toHaveStyle({ borderColor: "#A04640" });
     await fireEvent.press(screen.getByTestId("review-reject-confirm"));
 
     await waitFor(() => expect(reject).toHaveBeenCalled());

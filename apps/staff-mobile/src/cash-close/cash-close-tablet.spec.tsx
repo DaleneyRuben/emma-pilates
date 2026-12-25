@@ -15,8 +15,8 @@ const today = {
   close: null,
 };
 
-// E-S05T: the header spans the screen at the 16 pt gutter; only the count sits
-// in the centred 520 pt column.
+// E-S05T, 10A: the count sits in the centred 520 pt column and the header
+// keeps its edges.
 describe("Cerrar caja on the Assistant's tablet", () => {
   beforeEach(() => {
     jest
@@ -30,7 +30,7 @@ describe("Cerrar caja on the Assistant's tablet", () => {
     jest.restoreAllMocks();
   });
 
-  it("keeps the header out of the centred column", async () => {
+  it("gives the header the edges of the centred column", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "/api/v1/cash-closes/today?branchId=branch-centro": () => jsonResponse(today),
@@ -43,8 +43,10 @@ describe("Cerrar caja on the Assistant's tablet", () => {
     const header = screen
       .getAllByTestId("root-header")
       .find((node) => within(node).queryAllByText("Cerrar caja").length > 0);
-    expect(header).toBeDefined();
-    expect(insideCenteredColumn(header!)).toBe(false);
+    expect(within(header!).getByTestId("root-header-content")).toHaveStyle({
+      alignSelf: "center",
+      maxWidth: 520,
+    });
   });
 
   // E-S07T: the closed day in S07's words, centred at 520, with no button.

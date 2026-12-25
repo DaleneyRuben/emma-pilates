@@ -143,6 +143,35 @@ describe('updateStudioSettings', () => {
     ).resolves.toMatchObject({ bookingWindowDays: 7, minimumBookings: 3 });
   });
 
+  it('changes how many friends a month, and keeps it when a form leaves it out', async () => {
+    const deps = dependencies();
+
+    const saved = await updateStudioSettings(
+      {
+        expectedVersion: 1,
+        values: { ...editable, invitesPerHostPerMonth: 3 },
+      },
+      deps,
+    );
+    expect(saved).toEqual({
+      ...current,
+      version: 2,
+      invitesPerHostPerMonth: 3,
+    });
+    expect(deps.saveVersion).toHaveBeenCalledWith(
+      saved,
+      { previousInvitesPerHostPerMonth: 1, invitesPerHostPerMonth: 3 },
+      expect.anything(),
+    );
+
+    await expect(
+      updateStudioSettings(
+        { expectedVersion: 1, values: { ...editable, minimumBookings: 3 } },
+        deps,
+      ),
+    ).resolves.toMatchObject({ invitesPerHostPerMonth: 1, minimumBookings: 3 });
+  });
+
   it('writes no version when nothing changed', async () => {
     const deps = dependencies();
 
@@ -169,6 +198,8 @@ describe('updateStudioSettings', () => {
     ['minimumBookings', 2.5],
     ['taxRatePercent', -1],
     ['taxRatePercent', 101],
+    // Audit finding 6-08: at 100 the break-even point has no answer.
+    ['taxRatePercent', 100],
     ['renewalTargetMonths1To6Percent', 101],
     ['renewalTargetMonths7To12Percent', -5],
     ['renewalTargetFromMonth13Percent', 50.5],
@@ -177,6 +208,9 @@ describe('updateStudioSettings', () => {
     ['bookingWindowDays', 0],
     ['bookingWindowDays', 31],
     ['bookingWindowDays', 7.5],
+    ['invitesPerHostPerMonth', 0],
+    ['invitesPerHostPerMonth', 11],
+    ['invitesPerHostPerMonth', 1.5],
   ])('refuses %s = %p', async (field, value) => {
     const deps = dependencies();
 

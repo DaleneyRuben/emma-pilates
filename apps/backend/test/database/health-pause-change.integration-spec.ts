@@ -228,7 +228,8 @@ describe('changing and ending a health pause', () => {
     });
     await expect(world.noticesOf(client.accountId)).resolves.toEqual([
       'Tu plan estará en pausa del 1 oct al 20 oct.',
-      'Tu plan ya no tendrá pausa.',
+      // Audit finding 4-23: the one it had covered is hers again.
+      'Vuelve tu pausa del 5 al 11 oct.',
     ]);
   });
 
@@ -358,5 +359,41 @@ describe('changing and ending a health pause', () => {
     expect(results.sort()).toEqual(['health_pause_changed', 'resolved']);
     const [plan] = await world.plansOf(client.clientId);
     expect(['2026-10-25', '2026-10-26']).toContain(plan.slice(13, 23));
+  });
+
+  // Audit finding 4-23: a normal pause cut short gets its days back too.
+  it('names the pause that is whole again when it is removed', async () => {
+    const client = await world.newClient('Vuelve entera');
+    const plan = await world.sell(client.clientId, '2026-09-01', '2026-11-29');
+    await world.freeze(plan, 'APPROVED', '2026-09-18', '2026-10-02');
+    const { id } = await world.grant(
+      client.clientId,
+      '2026-09-25',
+      '2026-10-05',
+    );
+
+    await end(id, 1);
+
+    await expect(world.noticesOf(client.accountId)).resolves.toEqual([
+      'Tu plan está en pausa hasta el 5 oct.',
+      'Vuelve tu pausa del 18 sep al 2 oct.',
+    ]);
+  });
+
+  it('says there is no pause left when none comes back', async () => {
+    const client = await world.newClient('No vuelve ninguna');
+    await world.sell(client.clientId, '2026-09-01', '2026-10-10');
+    const { id } = await world.grant(
+      client.clientId,
+      '2026-09-25',
+      '2026-10-05',
+    );
+
+    await end(id, 1);
+
+    await expect(world.noticesOf(client.accountId)).resolves.toEqual([
+      'Tu plan estará en pausa del 25 sep al 5 oct.',
+      'Tu plan ya no tendrá pausa.',
+    ]);
   });
 });

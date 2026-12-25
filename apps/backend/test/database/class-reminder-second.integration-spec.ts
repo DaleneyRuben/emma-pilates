@@ -4,6 +4,7 @@ import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-d
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { acrossStoreReviewWall } from '../../src/database/store-review-scope';
+import { createPrismaPushDeliveries } from '../../src/notifications/push/prisma-push-deliveries';
 import { createClassReminderJob } from '../../src/booking/class-reminders/class-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import { boliviaInstant } from '../../src/time/bolivia-time';
@@ -140,8 +141,8 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(booking.id)).resolves.toEqual([
       [
-        `Mañana: ${classType.name} a las 07:00`,
-        'Puedes cancelar sin perder la clase hasta las 04:30.',
+        'Nos vemos mañana a las 07:00',
+        `${classType.name}. Cancelación hasta las 04:30.`,
       ],
     ]);
   });
@@ -156,8 +157,8 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(booking.id)).resolves.toEqual([
       [
-        `Hoy: ${classType.name} a las 10:00`,
-        'Puedes cancelar sin perder la clase hasta las 07:30.',
+        'Nos vemos a las 10:00',
+        `${classType.name}. Cancelación hasta las 07:30.`,
       ],
     ]);
   });
@@ -169,10 +170,34 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(booking.id)).resolves.toEqual([
       [
-        `Hoy: ${classType.name} a las 18:00`,
-        'Puedes cancelar sin perder tu clase de invitada hasta las 15:30.',
+        'Nos vemos a las 18:00',
+        `${classType.name}. Cancelación hasta las 15:30.`,
       ],
     ]);
+  });
+
+  it('lets the push of each one live only while its words are true', async () => {
+    const expiryOf = async (bookingId: string) => {
+      const businessEventKey = `class-reminder-hour:${bookingId}`;
+      const { accountId } = await prisma.notification.findFirstOrThrow({
+        where: { businessEventKey },
+      });
+      return (
+        await createPrismaPushDeliveries(prisma).findNotification({
+          accountId,
+          businessEventKey,
+        })
+      )?.expiresAt;
+    };
+    const tomorrow = await book(at(17, 8), { checked: false });
+    const today = await book(at(18, 19));
+
+    await run(at(16, 20));
+    await run(at(18, 16));
+
+    // «Nos vemos mañana a las 08:00» is false from midnight on.
+    await expect(expiryOf(tomorrow.booking.id)).resolves.toEqual(at(17, 0));
+    await expect(expiryOf(today.booking.id)).resolves.toEqual(at(18, 19));
   });
 
   it('says nothing to whoever booked after it was due', async () => {
@@ -218,8 +243,8 @@ describe('the second class reminder (PostgreSQL)', () => {
     await run(at(12, 17));
     const sent = [
       [
-        `Hoy: ${classType.name} a las 20:00`,
-        'Puedes cancelar sin perder la clase hasta las 17:30.',
+        'Nos vemos a las 20:00',
+        `${classType.name}. Cancelación hasta las 17:30.`,
       ],
     ];
     await expect(reminders(booking.id)).resolves.toEqual(sent);
@@ -250,7 +275,7 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(early.booking.id)).resolves.toHaveLength(1);
     await expect(reminders(late.booking.id)).resolves.toEqual([
-      [`Hoy: ${classType.name} a las 19:00`, expect.any(String)],
+      ['Nos vemos a las 19:00', expect.any(String)],
     ]);
   });
 });

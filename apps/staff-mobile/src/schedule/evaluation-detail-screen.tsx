@@ -145,6 +145,6 @@ function EvaluationDetail({
 const styles = StyleSheet.create({
   eyebrow: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   screen: { paddingHorizontal: spacing.lg },
-  stack: { gap: spacing.lg },
+  stack: { gap: spacing.md },
   when: { flex: 1, minWidth: 0 },
 });

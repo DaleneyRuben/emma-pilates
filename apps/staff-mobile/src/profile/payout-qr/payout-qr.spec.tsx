@@ -152,6 +152,40 @@ describe("Mi QR de cobro", () => {
     expect(screen.queryByText(/Vale hasta|Vence|Venció/)).toBeNull();
   });
 
+  // Audit 2-195: an empty white box said nothing.
+  it("offers to retry when her QR's image does not load", async () => {
+    let fail = true;
+    const screen = await openProfile(
+      routeFetcher(
+        routes(saved, {
+          [`${imageUrl}?variant=readable`]: () =>
+            fail ? jsonResponse({ code: "internal", status: 500 }, 500) : qrBytes(),
+        }),
+      ),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro" }));
+
+    expect(await screen.findByText("No pudimos cargar tu QR.")).toBeOnTheScreen();
+    fail = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByLabelText("Tu QR de cobro")).toBeOnTheScreen();
+  });
+
+  // Audit 2-164: no value at the end reads as a QR in order.
+  it("marks the Perfil row when her QR could not be read", async () => {
+    const screen = await openProfile(
+      routeFetcher(
+        routes(saved, {
+          "/api/v1/staff-members/current/payout-qr": () =>
+            jsonResponse({ code: "internal", status: 500 }, 500),
+        }),
+      ),
+    );
+
+    expect(await screen.findByRole("button", { name: "Tu QR de cobro, —" })).toBeOnTheScreen();
+  });
+
   // E-M09b: the QR big in a white card on the rosa 50 ground.
   it("opens her QR big in a white card on the rosa 50 ground (E-M09b)", async () => {
     const screen = await openProfile(routeFetcher(routes(saved)));
@@ -161,7 +195,7 @@ describe("Mi QR de cobro", () => {
 
     expect(await screen.findByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
     });
   });
 

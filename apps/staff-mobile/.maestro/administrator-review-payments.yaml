@@ -11,73 +11,28 @@ env:
       SEED: pending-transfers
 - runFlow: subflows/login.yaml
 - runFlow: subflows/park-dev-gear.yaml
-# E-D01: the payments to confirm open from the home's «Por confirmar» block.
-- extendedWaitUntil:
-    visible:
-      id: "administrator-home-to-confirm"
-    timeout: 30000
-- tapOn:
-    id: "administrator-home-to-confirm"
-- extendedWaitUntil:
-    visible:
-      id: "pending-payment-${output.confirmId}"
-    timeout: 30000
-- takeScreenshot: staff-review-1-pending
-- tapOn:
-    id: "pending-payment-${output.confirmId}"
-- extendedWaitUntil:
-    visible:
+- runFlow:
+    file: subflows/open-pending-payment.yaml
+    env:
+      PAYMENT_ID: ${output.confirmId}
+- takeScreenshot: staff-review-1-detail
+# Pinned on a phone; beside the queue on a tablet they end the content.
+- scrollUntilVisible:
+    element:
       id: "review-confirm"
-    timeout: 15000
-- takeScreenshot: staff-review-2-detail
-# The actions sit under the receipt, below the fold on a phone.
-- swipe:
-    start: "50%,70%"
-    end: "50%,30%"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: staff-review-2-actions
 - tapOn:
     id: "review-confirm"
 # E-D39: deciding one opens the next in place, Sofía's.
 - extendedWaitUntil:
     visible: "Confirmar pago de Sofía"
     timeout: 15000
-- extendedWaitUntil:
-    visible:
-      id: "review-reject"
-    timeout: 15000
-- swipe:
-    start: "50%,70%"
-    end: "50%,30%"
-- tapOn:
-    id: "review-reject"
-- extendedWaitUntil:
-    visible:
-      id: "review-reject-reason"
-    timeout: 10000
-- tapOn:
-    id: "review-reject-reason"
-- waitForAnimationToEnd
-- inputText: "El monto no coincide con la transferencia."
-# The iPad keyboard has its own «Hide keyboard» key; the phone has none, and
-# Maestro's hideKeyboard taps the receipt there.
-- tapOn:
-    text: "Hide keyboard"
-    optional: true
-- waitForAnimationToEnd
-# On the phone the form scrolls above the keyboard: swipe inside the visible
-# part until «Confirmar rechazo» rises into view.
-- repeat:
-    times: 3
-    while:
-      notVisible:
-        id: "review-reject-confirm"
-    commands:
-      - swipe:
-          start: "50%,55%"
-          end: "50%,20%"
-      - waitForAnimationToEnd
-- takeScreenshot: staff-review-3-reason
-- tapOn:
-    id: "review-reject-confirm"
+- runFlow:
+    file: subflows/reject-payment.yaml
+    env:
+      SHOT: staff-review-3-reason
 # E-D39a: the queue ends on Pagos, all clear, and «Listo» goes to Inicio.
 - extendedWaitUntil:
     visible: "Todo al día"

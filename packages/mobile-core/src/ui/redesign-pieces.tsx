@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { Chevron } from "./chevron";
@@ -74,7 +74,7 @@ export function PlanRing({
   );
 }
 
-/** A class type's drawing in a 48 pt disc (rule 16); a type outside the three uses the side stretch. */
+/** A class type's drawing in a 48 pt disc (rule 16); see `classThumbnail`. */
 export function ClassThumb({
   classType,
   muted = false,
@@ -83,15 +83,11 @@ export function ClassThumb({
   /** Item 11: a class she missed, at 45 % and greyed. */
   muted?: boolean;
 }) {
-  const { height, source, width } = classThumbnail(classType);
   return (
     <View style={[styles.thumb, muted && styles.thumbMuted]} testID="class-thumb">
       <Image
-        source={source}
-        style={[
-          styles.thumbFigure,
-          { height, marginLeft: -width / 2, marginTop: -height / 2, width },
-        ]}
+        source={classThumbnail(classType)}
+        style={styles.thumbFigure}
         testID="class-thumb-figure"
       />
     </View>
@@ -107,6 +103,7 @@ export function ListRow({
   detail,
   lead,
   onPress,
+  rowStyle,
   state,
   stateTone = "outline",
   testID = "list-row",
@@ -115,6 +112,7 @@ export function ListRow({
   detail?: string;
   lead?: ReactNode;
   onPress?: () => void;
+  rowStyle?: StyleProp<ViewStyle>;
   state?: string;
   stateTone?: StatePillTone;
   testID?: string;
@@ -133,7 +131,7 @@ export function ListRow({
   );
   if (onPress === undefined) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View style={[styles.row, rowStyle]} testID={testID}>
         {content}
       </View>
     );
@@ -142,7 +140,7 @@ export function ListRow({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, rowStyle, pressed && styles.pressed]}
       testID={testID}
     >
       {content}
@@ -240,5 +238,14 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     width: 48,
   },
-  thumbFigure: { left: "50%", position: "absolute", resizeMode: "contain", top: "50%" },
+  // From the middle, so it fills the disc under its border too.
+  thumbFigure: {
+    height: 48,
+    left: "50%",
+    marginLeft: -24,
+    marginTop: -24,
+    position: "absolute",
+    top: "50%",
+    width: 48,
+  },
 });

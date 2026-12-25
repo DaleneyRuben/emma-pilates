@@ -4,139 +4,126 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
+  Chevron,
   QueryFailure,
-  referralInviteLink,
-  Screen,
-  ScreenTopBar,
-  SectionTitle,
-  spacing,
-  surfaces,
-  TabletColumns,
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
+  useStudioRules,
   useTransientNotice,
-  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { Share, StyleSheet, View } from "react-native";
+import { Pressable, Share, StyleSheet } from "react-native";
 
-import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useBackLabel } from "../ui/back-label";
+import { InviteCodeCard } from "./invite-code-card";
+import { monthLine, shareMessage } from "./invite-copy";
+import { InviteFrame, useInviteLayout } from "./invite-frame";
 import { InviteLoading } from "./payment-loading";
-import { InactiveReferralCodeCard, ReferralCodeCard } from "./referral-code-card";
-import { HowItWorks, ReferredList } from "./referral-parts";
 
 const noticeMilliseconds = 3000;
 
-/** The invite link a friend opens (walkthrough n.º 13). */
-export const inviteLink = referralInviteLink;
-
-// C16g: the system's own share sheet carries the text and the link.
-const shareMessage = (code: string): string =>
-  `Únete a Emma Pilates Studio con mi código ${code}: tu primera clase es gratis. ${inviteLink(code)}`;
-
+/** «Invita a una amiga» (follow-up 356): two friends, what she wins, her code. */
 export function ReferralsScreen() {
-  const navigation = useNavigation<{ goBack: () => void; navigate: (route: "Plans") => void }>();
+  const navigation = useNavigation<{
+    goBack: () => void;
+    navigate: (route: "Invitees" | "Plans") => void;
+  }>();
   const fetcher = useClientFetcher();
-  const queryOptions = { fetcher, query: { refetchOnMount: "always" } } as const;
-  const referrals = useGetCurrentClientReferrals(queryOptions);
+  const layout = useInviteLayout();
+  const referrals = useGetCurrentClientReferrals({
+    fetcher,
+    query: { refetchOnMount: "always" },
+  });
+  const studioLimit = useStudioRules(fetcher)?.invitesPerHostPerMonth;
   const queryKeys = [getGetCurrentClientReferralsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const [notice, setNotice] = useState<string | undefined>();
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
-
-  const backLabel = useBackLabel();
-  const header = (
-    <>
-      <ScreenTopBar
-        backLabel={backLabel}
-        fullBleed
-        onBack={() => navigation.goBack()}
-        title="Invita a una amiga"
-      />
-    </>
-  );
+  const frame = { backLabel: useBackLabel(), layout, onBack: () => navigation.goBack() };
 
   if (referrals.isPending) {
     return (
-      <Screen style={styles.screen}>
-        {header}
+      <InviteFrame {...frame}>
         <InviteLoading />
-      </Screen>
+      </InviteFrame>
     );
   }
   if (referrals.isError || referrals.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
-        {header}
+      <InviteFrame {...frame}>
         <QueryFailure
           label="No pudimos cargar tus invitaciones."
           onRetry={() => void referrals.refetch()}
         />
-      </Screen>
+      </InviteFrame>
     );
   }
 
   // An API from before walkthrough n.º 22 sends no `codeActive`: share as before.
   const { codeActive = true, referralCode, referrals: referred } = referrals.data.data;
-  const share = () => void Share.share({ message: shareMessage(referralCode) });
+  const line = monthLine(referrals.data.data, studioLimit);
 
   return (
-    <Screen style={styles.screen}>
-      {header}
-      <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
-        {/* 16T: the code and how it works beside «Tus invitadas» on a tablet. */}
-        <TabletColumns
-          left={
-            <>
-              {codeActive ? (
-                <ReferralCodeCard
-                  code={referralCode}
-                  fetcher={fetcher}
-                  onChanged={() => {
-                    setNotice("Código actualizado");
-                    void referrals.refetch();
-                  }}
-                  onCopied={() => setNotice("Código copiado")}
-                  onShare={share}
-                />
-              ) : (
-                <InactiveReferralCodeCard
-                  code={referralCode}
-                  onPurchase={() => navigation.navigate("Plans")}
-                />
-              )}
-              <HowItWorks />
-            </>
+    <InviteFrame
+      {...frame}
+      notice={
+        toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />
+      }
+      refreshControl={refreshControl}
+    >
+      <InviteCodeCard
+        active={codeActive}
+        code={referralCode}
+        fetcher={fetcher}
+        layout={layout}
+        onChanged={() => {
+          setNotice("Código actualizado");
+          void referrals.refetch();
+        }}
+        onCopied={() => setNotice("Código copiado")}
+        onPurchase={() => navigation.navigate("Plans")}
+        onShare={() => void Share.share({ message: shareMessage(referralCode) })}
+      />
+      {line === null ? null : (
+        <Text
+          accessibilityLabel={line.join(" ")}
+          style={styles.month}
+          testID="invite-month"
+          variant="cuerpo"
+        >
+          {/* One short sentence fits a phone's line; the others take one each. */}
+          {line.join(layout.column === undefined && line.join(" ").length > 40 ? "\n" : " ")}
+        </Text>
+      )}
+      {/* C16h: without a paid Plan and nobody invited, no «Tus invitadas». */}
+      {!codeActive && referred.length === 0 ? null : (
+        <Pressable
+          accessibilityLabel={
+            referred.length === 0 ? "Tus invitadas" : `Tus invitadas, ${referred.length}`
           }
-          right={
-            // C16h: without a paid Plan and nobody invited, no «Tus invitadas».
-            !codeActive && referred.length === 0 ? null : (
-              <View>
-                <SectionTitle>Tus invitadas</SectionTitle>
-                {referred.length === 0 ? (
-                  // Rosa Emma C16b: the quiet line between lines; sharing is above.
-                  <View style={styles.emptyCard} testID="referrals-empty">
-                    <Text variant="cuerpo">Aún no invitaste a nadie.</Text>
-                  </View>
-                ) : (
-                  <ReferredList referred={referred} />
-                )}
-              </View>
-            )
-          }
-        />
-      </FootScrollView>
-      {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
-    </Screen>
+          accessibilityRole="button"
+          onPress={() => navigation.navigate("Invitees")}
+          style={({ pressed }) => [styles.invitees, pressed && styles.pressed]}
+          testID="invitees-row"
+        >
+          <Text style={styles.inviteesLabel} variant="titulo-regla">
+            Tus invitadas
+          </Text>
+          {referred.length === 0 ? null : <Text variant="titulo-regla">{referred.length}</Text>}
+          <Chevron size={18} />
+        </Pressable>
+      )}
+    </InviteFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  emptyCard: { ...surfaces.card, paddingVertical: spacing.mdLg },
-  screen: { gap: spacing.lg },
+  invitees: { alignItems: "center", flexDirection: "row", gap: 8, minHeight: 44 },
+  inviteesLabel: { flex: 1 },
+  month: { marginTop: 10, textAlign: "center" },
+  pressed: { opacity: 0.7 },
 });

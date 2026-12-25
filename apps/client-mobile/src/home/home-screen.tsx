@@ -10,14 +10,12 @@ import {
   BandScrollView,
   boliviaCivilDate,
   bookingClosedUntil,
-  NoticeRow,
   planToStart,
   QueryFailure,
   Screen,
   ScreenHeader,
   spacing,
   TabletColumn,
-  TabletColumns,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
@@ -28,11 +26,16 @@ import { useClientFetcher } from "../client-fetcher";
 import { useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
+import { HomeBlocks } from "./home-blocks";
 import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
+import type { HomeNavigation } from "./home-navigation";
+import { HomeOfflineNotice } from "./home-offline-notice";
 import { HomeOpenPurchase } from "./home-open-purchase";
-import { HomeLoading } from "./home-loading";
+import { firstBookingDay } from "./home-booking-day";
+import { LoadingHome } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
+import { useGuestClassState } from "./guest-class";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
 import { bookingOpensForPlan, PlanToStartCard } from "./plan-to-start-card";
@@ -42,39 +45,22 @@ import {
   ShortcutSection,
   ShortcutTile,
   ShortcutTiles,
+  tilesFit,
   WithoutPlanShortcuts,
 } from "./home-shortcuts";
+import { homeStageCase } from "./home-stage-case";
+import { HomeStagePage } from "./home-stage-page";
 import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
 import { HomeStandingNotice } from "./home-standing-notice";
-import { ComingSoonShortcuts, PresaleHomeCard } from "../presale/presale-request";
-import { bookingList, type BookingListParams } from "../booking/booking-list";
+import { ComingSoonShortcuts } from "../presale/presale-request";
+import { bookingList } from "../booking/booking-list";
 import { HomeFullWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
-import { useHomeRefresh } from "./use-home-refresh";
-
-type HomeNavigation = {
-  navigate: {
-    (screen: "Booking", params: BookingListParams): void;
-    (screen: "Payment", params: { purchaseIntentId: string }): void;
-    (screen: "Plans", params: { purchaseClosed: true }): void;
-    (
-      screen:
-        | "Bookings"
-        | "Plans"
-        | "PaymentStatus"
-        | "RegularizePayment"
-        | "Subscription"
-        | "EvaluationAvailability"
-        | "Notifications"
-        | "ProfileTab"
-        | "Referrals",
-    ): void;
-    (screen: "ProfileTab", params: { screen: "Studio" | "StudioRules"; initial: false }): void;
-  };
-};
+import { serverFailed, useHomeRefresh } from "./use-home-refresh";
+import { planInForce, usePackagesFromPrice } from "./use-packages-from-price";
 
 export function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
@@ -87,31 +73,46 @@ export function HomeScreen() {
   const promotions = useListPromotions(queryOptions);
   const bookings = useListUpcomingBookings(queryOptions);
   const studioRules = useStudioRules(fetcher);
-  const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const payment = usePaymentStanding(fetcher);
+  const { pending: paymentPending, standing } = payment;
   const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
-  const { width: windowWidth } = useWindowDimensions();
+  const { fontScale, width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
     useHomeRefresh(profile, subscription);
+  const packagesFromPriceCentavos = usePackagesFromPrice(loadedSubscription?.data);
+  const passClass = useGuestClassState(
+    loadedSubscription?.data,
+    bookings,
+    subscription.dataUpdatedAt,
+  );
+
+  const retry = () => {
+    refetchHome();
+    if (payment.failed) void payment.query.refetch();
+  };
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
   const purchasePending = paymentPending || openPurchase.query.isLoading;
   if (profile.isPending || subscription.isPending || purchasePending) {
-    return (
-      // Owner decision 9 (C02i): the title and the shape of Inicio.
-      <Screen>
-        <ScreenHeader title="Inicio" />
-        <HomeLoading />
-      </Screen>
-    );
+    return <LoadingHome />;
   }
 
-  if (loadedProfile === undefined || loadedSubscription === undefined) {
+  // Audit 1.7.0, cause A: a Payment the server failed to read may be in
+  // review, so without a Plan Inicio cannot offer to buy one. Out of reach,
+  // the last answers saved still show (FIX-011).
+  const holdsPlan = planInForce(loadedSubscription?.data);
+
+  if (
+    loadedProfile === undefined ||
+    loadedSubscription === undefined ||
+    (serverFailed(payment.query) && !holdsPlan)
+  ) {
     return (
       <Screen>
         <ScreenHeader title="Inicio" />
-        <QueryFailure label="No pudimos cargar tu inicio." onRetry={refetchHome} />
+        <QueryFailure label="No pudimos cargar tu inicio." onRetry={retry} />
       </Screen>
     );
   }
@@ -136,15 +137,21 @@ export function HomeScreen() {
     studioRules?.plansFromPriceCentavos === null && !hasActivePlan && nothingBought;
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
+  const guestClass = guestPass ? passClass : "settled";
+  if (guestClass === "loading") return <LoadingHome />;
   // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
   // offers no booking and no plan row, as without a Plan.
   const bookable = hasActivePlan && pause === undefined;
   const nextClass =
-    hasActivePlan && bookings.data?.status === 200
+    // A list that may miss her free class does not name the next one either.
+    hasActivePlan && guestClass !== "unread" && bookings.data?.status === 200
       ? nextBookedClass(bookings.data.data)
       : undefined;
+  // Audit 1.7.0, cause A: without them her next class only disappeared.
+  const bookingsUnread = (hasActivePlan && serverFailed(bookings)) || guestClass === "unread";
   const today = boliviaCivilDate(new Date());
-  const ranOut = view.classesRanOut === true && nothingBought && nextClass === undefined;
+  const ranOut =
+    view.classesRanOut === true && nothingBought && nextClass === undefined && !bookingsUnread;
   // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
   // its day leads Inicio, where the next class would.
   const ahead = pause === undefined ? planToStart(view) : null;
@@ -152,7 +159,10 @@ export function HomeScreen() {
   // offers none, and says she will be told.
   const closed = bookingClosedUntil(studioRules) !== null;
   const aheadOpensOn = ahead === null ? null : bookingOpensForPlan(ahead.startsOn, studioRules);
-  const aheadLeads = ahead !== null && nextClass === undefined;
+  const aheadOpen = aheadOpensOn !== null && aheadOpensOn <= today;
+  const aheadLeads = ahead !== null && nextClass === undefined && !bookingsUnread;
+  const bookingDay = firstBookingDay(view, studioRules, today);
+  const backOn = bookingDay === null || bookingDay === today ? undefined : bookingDay;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(upcomingEvaluations),
@@ -169,24 +179,47 @@ export function HomeScreen() {
   } as const;
 
   const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
-  const promotionsShown = promotions.isPending || promotionCount > 0;
+  // Audit 5-03: offline the first read is paused, so nothing is on its way.
+  const promotionsShown = promotions.isLoading || promotionCount > 0;
+  // 02T: on a tablet the next class sits beside the Plan and the button, then
+  // the promotion, then «Tus próximas clases» beside the shortcuts.
+  const pairedOnTablet =
+    wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
+  // Board 02T Android (800 pt, audit row 31): one 720 column where only the
+  // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
+  const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
+  const iPadPairs = pairedOnTablet && !narrowPair;
+  // 19A: her only class already leads the page, so a tablet does not list it again.
+  const booked = bookings.data?.status === 200 ? bookings.data.data : [];
+  const listed = booked.filter(({ kind }) => kind === "booking").length > 1;
+  const tilesStacked = (iPadPairs && listed) || !tilesFit({ fontScale, width: windowWidth });
   const leadBlock =
     ahead !== null && aheadLeads ? (
       <PlanToStartCard
         first={view.previousPlan === undefined}
         onBook={() => navigation.navigate("Booking", bookingList())}
         onDetail={() => navigation.navigate("Subscription")}
-        open={aheadOpensOn !== null && aheadOpensOn <= today}
+        open={aheadOpen}
         opensOn={aheadOpensOn}
         plan={ahead}
       />
-    ) : nextClass === undefined ? null : (
+    ) : nextClass === undefined ? (
+      bookingsUnread ? (
+        <QueryFailure
+          label="No pudimos cargar tus reservas."
+          onRetry={() => void bookings.refetch()}
+          variant="card"
+        />
+      ) : null
+    ) : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
       <View style={styles.underPromotion}>
         <NextClassCard
           booking={nextClass}
-          // C02p: beside the promotions strip the phone's card is the compact one.
-          compact={!wide && promotionCount > 0}
+          // C02p: beside the promotions strip the phone's card is the compact one;
+          // 02T Android draws it always.
+          compact={wide ? !iPadPairs : promotionCount > 0}
+          wide={iPadPairs}
           onPress={() => navigation.navigate("Bookings")}
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
@@ -194,23 +227,27 @@ export function HomeScreen() {
             pause !== undefined ||
             !nothingBought ||
             freezeNotice !== null ||
-            view.subscription?.guestPass !== undefined
+            (guestPass && guestClass !== "booked")
           }
         />
       </View>
     );
   const promotionsBlock = (
     <PromotionsCarousel
-      loading={promotions.isPending}
+      loading={promotions.isLoading}
       onImageMissing={() => void promotions.refetch()}
       promotions={promotions.data?.status === 200 ? promotions.data.data : []}
     />
   );
   const bookBlock =
-    bookable && !closed && !aheadLeads && view.subscription?.guestPass === undefined ? (
+    bookable &&
+    !closed &&
+    !aheadLeads &&
+    view.subscription?.guestPass === undefined &&
+    (ranOut || bookingDay !== null) ? (
       <HomeBookButton
         another={nextClass !== undefined}
-        onBook={() => navigation.navigate("Booking", bookingList())}
+        onBook={() => navigation.navigate("Booking", bookingList(backOn))}
         onRenew={() => navigation.navigate("Plans")}
         ranOut={ranOut}
         // A rejected receipt's block holds the solid action (C8 C).
@@ -237,27 +274,30 @@ export function HomeScreen() {
           subscription={view.subscription!}
         />
       ) : null
-    ) : planOnTheWay ? (
-      <PresaleHomeCard onSeeWhatsComing={() => navigation.navigate("Plans")} />
     ) : nothingBought ? (
       <>
-        {view?.inactiveInvite === undefined ? null : (
+        {view.inactiveInvite === undefined ? null : (
           <InactiveInviteNotice hostFirstName={view.inactiveInvite.hostFirstName} />
         )}
         <PurchasePlanCard
           onPurchase={() => navigation.navigate("Plans")}
-          plansFromPriceCentavos={studioRules?.plansFromPriceCentavos}
+          packagesFromPriceCentavos={packagesFromPriceCentavos}
         />
       </>
     ) : null;
-  // 02T: on a tablet the next class sits beside the Plan and the button, then
-  // the promotion, then «Tus próximas clases» beside the shortcuts.
-  const pairedOnTablet =
-    wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
-  // Board 02T Android (800 pt, audit row 31): one 720 column where only the
-  // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
-  const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
-  const iPadPairs = pairedOnTablet && !narrowPair;
+
+  // Follow-up 360: one big drawing while there is nothing to show of a Plan.
+  const stage = homeStageCase({
+    ahead:
+      ahead !== null && aheadLeads ? { open: aheadOpen, opensOn: aheadOpensOn, plan: ahead } : null,
+    hasActivePlan,
+    planOnTheWay,
+    purchase,
+    quiet:
+      pause === undefined && freezeNotice === null && nextClass === undefined && !bookingsUnread,
+    standing,
+    view,
+  });
 
   const shortcutsBlock = planOnTheWay ? (
     <ComingSoonShortcuts
@@ -274,10 +314,10 @@ export function HomeScreen() {
           />
         </ShortcutRows>
       ) : bookable ? (
-        <ShortcutTiles stacked={iPadPairs}>
-          <ShortcutTile {...evaluationTile} stacked={iPadPairs} />
+        <ShortcutTiles stacked={tilesStacked}>
+          <ShortcutTile {...evaluationTile} stacked={tilesStacked} />
           {/* Boards I1-inicio: no invitation here until her Plan starts. */}
-          {ahead === null ? <ShortcutTile {...referralTile} stacked={iPadPairs} /> : null}
+          {ahead === null ? <ShortcutTile {...referralTile} stacked={tilesStacked} /> : null}
         </ShortcutTiles>
       ) : (
         <WithoutPlanShortcuts
@@ -303,6 +343,25 @@ export function HomeScreen() {
     </ShortcutSection>
   );
 
+  const offline = offlineNotice ? <HomeOfflineNotice /> : null;
+
+  if (stage !== null) {
+    return (
+      <HomeStagePage
+        closed={closed}
+        first={view.previousPlan === undefined}
+        inviteHost={stage.kind === "buy" ? view.inactiveInvite?.hostFirstName : undefined}
+        offline={offline}
+        packagesFromPriceCentavos={packagesFromPriceCentavos}
+        profile={loadedProfile.data}
+        promotions={promotionsShown ? promotionsBlock : null}
+        refreshControl={refreshControl}
+        shortcuts={shortcutsBlock}
+        stage={stage}
+      />
+    );
+  }
+
   return (
     <Screen style={styles.screen}>
       <BandScrollView
@@ -323,13 +382,7 @@ export function HomeScreen() {
           phoneGap={promotionsShown ? spacing.smLg : spacing.md}
           width={iPadPairs ? "full" : 720}
         >
-          {offlineNotice ? (
-            <NoticeRow
-              icon="wifi"
-              message="Sin conexión. Mostrando lo último guardado."
-              testID="home-offline-notice"
-            />
-          ) : null}
+          {offline}
           <HomeFullWidth.Provider value={iPadPairs}>
             <HomeStandingNotice
               closed={closed}
@@ -359,63 +412,23 @@ export function HomeScreen() {
               />
             )}
           </HomeFullWidth.Provider>
-          {narrowPair ? (
-            <>
-              <TabletColumns left={leadBlock} right={planBlock} testID="home-pair" />
-              {bookBlock}
-              {promotionsBlock}
-              <HomeUpcomingList
-                bookings={bookings.data?.status === 200 ? bookings.data.data : []}
-                onOpen={() => navigation.navigate("Bookings")}
-              />
-              {shortcutsBlock}
-            </>
-          ) : pairedOnTablet ? (
-            <>
-              <TabletColumns
-                gap={spacing.xl}
-                left={leadBlock}
-                ratio={iPadRatio}
-                right={
-                  <>
-                    {planBlock}
-                    {bookBlock}
-                  </>
-                }
-                stackGap={spacing.md}
-              />
-              {promotionsBlock}
-              <TabletColumns
-                gap={spacing.xl}
-                left={
-                  <HomeUpcomingList
-                    bookings={bookings.data?.status === 200 ? bookings.data.data : []}
-                    onOpen={() => navigation.navigate("Bookings")}
-                  />
-                }
-                ratio={iPadRatio}
-                right={shortcutsBlock}
-                stackGap={spacing.md}
-              />
-            </>
-          ) : guestPass ? (
-            // C02f: the guest card comes before any promotion.
-            <>
-              {leadBlock}
-              {planBlock}
-              {promotionsBlock}
-            </>
-          ) : (
-            // Redesign C02, C02p: the next class, the one solid button, the
-            // promotions strip, then the plan.
-            <>
-              {leadBlock}
-              {bookBlock}
-              {promotionsBlock}
-              {aheadLeads ? null : planBlock}
-            </>
-          )}
-          {pairedOnTablet || guestPass ? null : shortcutsBlock}
+          <HomeBlocks
+            book={bookBlock}
+            lead={leadBlock}
+            pair={narrowPair ? "narrow" : pairedOnTablet ? "wide" : undefined}
+            plan={aheadLeads || guestClass !== "settled" ? null : planBlock}
+            planFirst={guestPass}
+            promotions={promotionsBlock}
+            shortcuts={shortcutsBlock}
+            upcoming={
+              listed ? (
+                <HomeUpcomingList
+                  bookings={booked}
+                  onOpen={() => navigation.navigate("Bookings")}
+                />
+              ) : null
+            }
+          />
         </TabletColumn>
       </BandScrollView>
       <PhonePrompt client={loadedProfile.data} />
@@ -425,7 +438,6 @@ export function HomeScreen() {
 
 /** Under this width a tablet's Inicio is the 02T Android board's single column. */
 const narrowTabletWidth = 820;
-const iPadRatio = [1.15, 1] as const; // 02T: the iPad's two columns share the width 1.15 : 1.
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.

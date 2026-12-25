@@ -53,8 +53,8 @@ describe("Staff Mis pagos receipts", () => {
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     // E-M01d: «Ver comprobante» on the card, with no line naming the period.
     expect(summary.queryByText(/^Liquidación/)).toBeNull();
-    // 344p #3: the action sits under the rose card.
-    await fireEvent.press(screen.getByRole("button", { name: "Ver comprobante" }));
+    // Audit 2-188: a link inside the card.
+    await fireEvent.press(summary.getByRole("button", { name: "Ver comprobante" }));
 
     await waitFor(() => expect(asked).toContain("readable"));
     expect(

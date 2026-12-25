@@ -8,7 +8,6 @@ import {
   monthOfToday,
   openProfileRow,
   page,
-  spanishMonth,
   upcomingEvaluation,
 } from "./evaluation-test-support";
 
@@ -42,9 +41,7 @@ describe("Evaluation month copy (13, 14, 15)", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    expect(
-      await screen.findByText(`Ya usaste tu evaluación de ${spanishMonth(nextMonth)}.`),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("No hay horarios por ahora.")).toBeOnTheScreen();
   });
 
   it("says where to cancel on 14", async () => {
@@ -108,7 +105,7 @@ describe("Evaluation month copy (13, 14, 15)", () => {
     expect(screen.queryByText(/^Cancela hasta/)).toBeNull();
   });
 
-  it("names the freed month when the cancelled Evaluation is next month's", async () => {
+  it("says another can be booked when next month's Evaluation is cancelled", async () => {
     const nextMonth = monthOfToday(1);
     const startsAt = boliviaInstant(nextMonth, "10:00");
     const fetcher = routeFetcher(
@@ -122,8 +119,6 @@ describe("Evaluation month copy (13, 14, 15)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Cancelar evaluación" }));
     const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
 
-    expect(
-      sheet.getByText(`Podrás reservar otra evaluación para ${spanishMonth(nextMonth)}.`),
-    ).toBeOnTheScreen();
+    expect(sheet.getByText("Podrás reservar otra.")).toBeOnTheScreen();
   });
 });

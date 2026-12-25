@@ -101,10 +101,10 @@ describe("staff pay wording by period", () => {
   it("counts people, not payments, on the cards", () => {
     const rows = december().rows;
     expect(peopleIn(rows.filter((row) => row.standing === "to_pay"))).toBe(3);
-    expect(
-      paidNote([monicaPaid, danielaShortPaid, gabrielaPaid], "2026-12"),
-    ).toBe("3 personas · períodos de diciembre");
-    expect(paidNote([], "2026-12")).toBe("Nadie");
+    expect(paidNote([monicaPaid, danielaShortPaid, gabrielaPaid])).toBe(
+      "3 personas",
+    );
+    expect(paidNote([])).toBe("Nadie");
   });
 
   it("names who waits for Attendance and how many periods still run", () => {

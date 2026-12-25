@@ -144,8 +144,8 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       backgroundColor: "#EFE1DD",
       height: 36,
     });
-    // E-D24: one fact, then one line; no «Sales cuando quieras…».
-    expect(sheet.getAllByTestId("sheet-fact-disc")).toHaveLength(1);
+    // E-D24: two facts, each on its disc; no «Sales cuando quieras…».
+    expect(sheet.getAllByTestId("sheet-fact-disc")).toHaveLength(2);
     expect(
       sheet.getByText("Sus datos privados no se ven y lo que hagas queda a tu nombre."),
     ).toBeOnTheScreen();
@@ -164,7 +164,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(calls).toEqual([
       { method: "POST", path: "/api/v1/impersonations", body: { staffMemberId: "staff-2" } },
     ]);
-    expect(screen.getByText("Instructor · Quedan 28 min")).toBeOnTheScreen();
+    expect(screen.getByText("Instructor · Quedan 29 min")).toBeOnTheScreen();
     expect(screen.getByLabelText("Mi agenda")).toBeOnTheScreen();
     expect(screen.queryByRole("header", { name: "Inicio" })).not.toBeOnTheScreen();
 
@@ -218,7 +218,8 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     const screen = await render(<App runtime={runtime} />);
 
     await waitFor(() => expect(screen.getByText("Viendo como Diego Rojas")).toBeOnTheScreen());
-    expect(screen.getByText("Instructor · Quedan 0 min")).toBeOnTheScreen();
+    // Audit 2-117: the last minute reads as one, never as none.
+    expect(screen.getByText("Instructor · Queda 1 min")).toBeOnTheScreen();
 
     await waitFor(() => expect(screen.getByRole("header", { name: "Inicio" })).toBeOnTheScreen(), {
       timeout: 8_000,

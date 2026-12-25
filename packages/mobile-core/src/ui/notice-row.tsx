@@ -12,15 +12,18 @@ import { colors, radii, spacing } from "./tokens";
 export function NoticeRow({
   action,
   bordered = false,
+  centred = false,
   compact = false,
   danger = false,
   icon = "alert",
+  inkWords = false,
   message,
   soft = false,
   strong = false,
   style,
   testID,
   title,
+  top = false,
 }: {
   /** A link under the words, inside the strip (E-F01c «Reintentar», C19b «Abrir Ajustes»). */
   action?: { label: string; onPress: () => void; testID?: string };
@@ -30,38 +33,60 @@ export function NoticeRow({
    * alert glyph draws at 20 in Destructivo, any other glyph at 18 in ink.
    */
   bordered?: boolean;
+  /** In a button's place (follow-up 360): 54 pt high, the glyph and the words in the middle. */
+  centred?: boolean;
   /** With `bordered`, the words in `compacto` 14 instead of `cuerpo` (C22d). */
   compact?: boolean;
   /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
   danger?: boolean;
   /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
   icon?: GlyphName;
+  /** With `danger`, the words in Plomo beside the red glyph (C22d). */
+  inkWords?: boolean;
   message: string;
   /** On a white card or sheet: the rosa 50 fill instead of white (C01n, C10q3, C22d). */
   soft?: boolean;
-  /** The words in `compacto-600`, as the boards' bold one-line avisos (C03f, C04, C13). */
+  /** The words in `compacto-600` (15/500 with `bordered`, E-K06a), as the boards' bold one-line avisos (C03f, C04, C13). */
   strong?: boolean;
   /** Layout overrides from a board's own piece, such as C13's 44 pt `oferta`. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /** A bold first line over the words, in the same strip (C02j). */
   title?: string;
+  /** The glyph by the first line, as the soft strip always draws it (C01c4). */
+  top?: boolean;
 }) {
   // 1.7.0: only an alert or a refusal is brick; a clock, a tag or an info is Plomo.
   const redGlyph = danger || icon === "alert";
+  // E-N11, E-K06a: under a ruled strip's title the words drop to 14; alone and strong they are 15/500.
+  const wordsVariant =
+    bordered && !compact && title === undefined
+      ? strong
+        ? "titulo-regla"
+        : "cuerpo"
+      : strong
+        ? "compacto-600"
+        : "compacto";
   const words = (
     <Text
       accessibilityRole={danger ? "alert" : undefined}
-      style={styles.message}
-      tone={danger ? "destructivo" : undefined}
-      variant={bordered && !compact ? "cuerpo" : strong ? "compacto-600" : "compacto"}
+      style={centred ? styles.centredMessage : styles.message}
+      tone={danger && !inkWords ? "destructivo" : undefined}
+      variant={wordsVariant}
     >
       {message}
     </Text>
   );
   return (
     <View
-      style={[styles.row, bordered && styles.bordered, soft && styles.soft, style]}
+      style={[
+        styles.row,
+        bordered && styles.bordered,
+        soft && styles.soft,
+        top && styles.top,
+        centred && styles.centred,
+        style,
+      ]}
       testID={testID}
     >
       <Glyph
@@ -75,7 +100,10 @@ export function NoticeRow({
       ) : (
         <View style={styles.words}>
           {title === undefined ? null : (
-            <Text tone={danger ? "destructivo" : undefined} variant="compacto-600">
+            <Text
+              tone={danger && !inkWords ? "destructivo" : undefined}
+              variant={bordered ? "titulo-regla" : "compacto-600"}
+            >
               {title}
             </Text>
           )}
@@ -105,8 +133,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
+  centred: { alignItems: "center", justifyContent: "center", minHeight: 54 },
+  centredMessage: { flexShrink: 1 },
   message: { flex: 1 },
-  soft: { backgroundColor: colors.background },
+  soft: { alignItems: "flex-start", backgroundColor: colors.background },
+  top: { alignItems: "flex-start" },
   words: { flex: 1, gap: spacing.xxs },
   row: {
     alignItems: "flex-start",

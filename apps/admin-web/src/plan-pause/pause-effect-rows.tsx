@@ -14,7 +14,7 @@ export function PauseEffectRows({
   return effects.map(({ icon: Glyph, title, details }, row) => (
     <div
       key={`${row}-${title}`}
-      className="relative flex min-h-[68px] flex-col justify-center gap-px py-2.5 pl-[50px]"
+      className="relative flex min-h-[62px] flex-col justify-center gap-px py-2.5 pl-[50px]"
     >
       <dt className="tipo-titulo-fila text-texto">
         <IconDisc

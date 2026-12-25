@@ -2,8 +2,6 @@ import {
   FounderMembershipStatus,
   PaymentMethod,
   PaymentState,
-  ReferralState,
-  type Prisma,
   type PrismaClient,
 } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
@@ -13,7 +11,6 @@ import {
   clientNameSelect,
 } from '../client/client-photo-of';
 import { lapsedHold } from '../payments/founder-reservation';
-import { containsPattern } from '../search-pattern';
 import {
   listAdminEvaluations,
   type AdminEvaluationQuery,
@@ -22,10 +19,10 @@ import {
   requireAdministrator,
   requireOperations,
 } from './administration-errors';
+import { readWonRewards } from '../payments/won-reward';
+import { readReferralPage } from './referral-page';
 
 type Paging = { page: number; pageSize: number };
-
-const offset = ({ page, pageSize }: Paging) => (page - 1) * pageSize;
 
 // Courtesy Access never counts as income (booking ADR-0012), so the income
 // report leaves courtesy Payments out.
@@ -59,57 +56,13 @@ export const createPrismaOversight = (
     principal: AuthenticatedPrincipal,
   ) => {
     requireOperations(principal);
-    const ids =
-      query.query === undefined || query.query.trim() === ''
-        ? undefined
-        : (
-            await prisma.$queryRaw<{ id: string }[]>`
-              SELECT r.id
-              FROM booking.referrals r
-              JOIN booking.clients referrer ON referrer.id = r.referrer_client_id
-              JOIN booking.clients referred ON referred.id = r.referred_client_id
-              WHERE booking.search_text(referrer.name) LIKE booking.search_text(${containsPattern(query.query)})
-                 OR booking.search_text(referred.name) LIKE booking.search_text(${containsPattern(query.query)})`
-          ).map(({ id }) => id);
-    const where: Prisma.ReferralWhereInput =
-      ids === undefined ? {} : { id: { in: ids } };
-    const [rows, totalItems, byState] = await Promise.all([
-      prisma.referral.findMany({
-        where,
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-        skip: offset(query),
-        take: query.pageSize,
-        select: {
-          id: true,
-          state: true,
-          createdAt: true,
-          awardedAt: true,
-          referrerClientId: true,
-          referredClientId: true,
-          referrer: { select: { name: true } },
-          referred: { select: { name: true } },
-        },
-      }),
-      prisma.referral.count({ where }),
-      // AW26's subtitle counts the whole studio, whatever the search.
-      prisma.referral.groupBy({ by: ['state'], _count: { _all: true } }),
-    ]);
-    // "N referidas en total": every Referral of the referrer, not only
-    // the ones the search kept.
-    const referrerTotals = await prisma.referral.groupBy({
-      by: ['referrerClientId'],
-      where: {
-        referrerClientId: {
-          in: [...new Set(rows.map((row) => row.referrerClientId))],
-        },
-      },
-      _count: { _all: true },
-    });
+    const { rows, ...counts } = await readReferralPage(prisma, query);
     // FIX-060 (walkthrough finding 86): the friend's first confirmed Plan
     // purchase (a guest pass's courtesy is none) and her guest pass, which
-    // records the host's extra class (BKM-014).
+    // records the host's extra class (BKM-014). Without a pass it is found by
+    // the sale that won it (booking ADR-0021).
     const referredIds = rows.map((row) => row.referredClientId);
-    const [purchases, passes] = await Promise.all([
+    const [purchases, passes, won] = await Promise.all([
       prisma.payment.groupBy({
         by: ['clientId'],
         where: {
@@ -122,47 +75,58 @@ export const createPrismaOversight = (
       }),
       prisma.guestPass.findMany({
         where: { friendClientId: { in: referredIds }, deletedAt: null },
-        select: { friendClientId: true, rewardedAt: true, rewardOwed: true },
+        select: {
+          hostClientId: true,
+          friendClientId: true,
+          rewardedAt: true,
+          rewardOwed: true,
+        },
       }),
+      readWonRewards(prisma, referredIds),
     ]);
-    const inviteRewardOf = (friendClientId: string) => {
-      const pass = passes.find((row) => row.friendClientId === friendClientId);
-      if (pass?.rewardedAt) {
+    const inviteRewardOf = ({
+      referredClientId,
+      referrerClientId,
+    }: (typeof rows)[number]) => {
+      const pass = passes.find(
+        ({ friendClientId, hostClientId }) =>
+          friendClientId === referredClientId &&
+          hostClientId === referrerClientId,
+      );
+      const reward = won.get(referredClientId);
+      // The desk may have moved her code: the class is of another host then.
+      const hers = reward?.hostClientId === referrerClientId;
+      const grantedAt =
+        pass === undefined ? (hers ? reward.grantedAt : null) : pass.rewardedAt;
+      if (grantedAt) {
         return {
           inviteReward: 'granted' as const,
-          inviteRewardGrantedAt: pass.rewardedAt,
+          inviteRewardGrantedAt: grantedAt,
         };
       }
       return {
-        inviteReward: pass?.rewardOwed ? ('owed' as const) : ('none' as const),
+        inviteReward:
+          (pass?.rewardOwed ?? hers) ? ('owed' as const) : ('none' as const),
         inviteRewardGrantedAt: null,
       };
     };
-    const countOf = (state: ReferralState) =>
-      byState.find((group) => group.state === state)?._count._all ?? 0;
     return {
       items: rows.map((row) => ({
         referralId: row.id,
-        referrerName: row.referrer.name,
-        referrerReferralCount:
-          referrerTotals.find(
-            (group) => group.referrerClientId === row.referrerClientId,
-          )?._count._all ?? 0,
-        referredName: row.referred.name,
+        referrerName: row.referrerName,
+        referrerReferralCount: row.referrerReferralCount,
+        referredName: row.referredName,
         registeredAt: row.createdAt,
         awardedAt: row.awardedAt,
-        state:
-          row.state === 'AWARDED' ? ('awarded' as const) : ('pending' as const),
+        state: row.state,
         firstPurchaseAt:
           purchases.find((group) => group.clientId === row.referredClientId)
             ?._min.decidedAt ?? null,
-        ...inviteRewardOf(row.referredClientId),
+        ...inviteRewardOf(row),
       })),
       page: query.page,
       pageSize: query.pageSize,
-      totalItems,
-      awardedCount: countOf(ReferralState.AWARDED),
-      pendingCount: countOf(ReferralState.PENDING),
+      ...counts,
     };
   },
 

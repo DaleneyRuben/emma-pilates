@@ -59,6 +59,28 @@ describe('renderLinkFallbackPage', () => {
     },
   );
 
+  // 3B (owner, 2026-12-24): both stores weigh the same, so no button is filled.
+  it('shows the logo of the public site and only outlined buttons', () => {
+    const page = renderLinkFallbackPage({
+      identityKind: 'staff',
+      purpose: 'activate-account',
+      token: 'secret-1',
+      adminWebOrigin,
+    })!;
+
+    expect(page.match(/<img /g)).toHaveLength(1);
+    expect(page).toContain(
+      '<img src="https://app.emmapilatesstudio.com/imagenes/logo-correo.png" width="264" height="124" alt="Emma Pilates Studio"',
+    );
+    const buttons = page.match(/<a [^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(3);
+    for (const button of buttons) {
+      expect(button).toContain('border:1.5px solid #93615D');
+      expect(button).not.toContain('background');
+    }
+    expect(page).not.toMatch(/url\(|<link|<script|@import/);
+  });
+
   it('leaves out the browser option when the link has no token', () => {
     const page = renderLinkFallbackPage({
       identityKind: 'staff',

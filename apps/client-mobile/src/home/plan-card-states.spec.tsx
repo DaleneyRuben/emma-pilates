@@ -17,7 +17,7 @@ const spentGuestPass = {
   endsOn: "2026-11-16",
   extraClassesLine: null,
   extraClasses: 0,
-  guestPass: { usedClassStartsAt: "2026-11-16T20:00:00.000Z" },
+  guestPass: { usedClassStartsAt: "2026-09-25T20:00:00.000Z" },
 };
 const twelveClasses = {
   id: "subscription-12",
@@ -68,20 +68,23 @@ describe("Inicio and Mi plan plan cards", () => {
     const card = within(screen.getByTestId("home-guest-pass-card"));
     expect(card.getByText("Tu plan · 12 clases")).toBeOnTheScreen();
     expect(card.getByText("Empieza el mar 17 nov")).toBeOnTheScreen();
-    // C02f3: «Tu clase de invitada ya se usó.» carries the info glyph.
-    expect(card.getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();
-    expect(card.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
+    // C02f3 (follow-up 360): inside the arch, the line stands alone, with no glyph.
+    expect(card.getByText("Tu clase de invitada ya se usó.")).toBeOnTheScreen();
+    expect(card.getByTestId("home-arch", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText("Clase de invitada usada")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 
     await fireEvent.press(card.getByRole("button", { name: "Mi plan" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
 
-    expect(screen.getByText("Tu próximo plan empieza el mar 17 nov.")).toBeOnTheScreen();
-    // C12k3: the same line in Mi plan leads with the info glyph, never a check.
-    const guestLine = within(screen.getByTestId("subscription-guest-pass"));
-    expect(guestLine.getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();
-    expect(guestLine.queryByTestId("glyph-check", { includeHiddenElements: true })).toBeNull();
+    // C12k3 (follow-up 361): the Plan she bought takes the place of the spent class.
+    const head = within(screen.getByTestId("subscription-hero"));
+    expect(head.getByText("Mi plan · Por empezar")).toBeOnTheScreen();
+    expect(head.getByRole("header", { name: "12 clases" })).toBeOnTheScreen();
+    expect(head.getByText("Empieza el mar 17 nov")).toBeOnTheScreen();
+    expect(head.getByText("Tu clase de invitada ya se usó.")).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "12 clases restantes de 12" })).toBeOnTheScreen();
+    expect(screen.queryByText(/^Tu próximo plan empieza/)).toBeNull();
     expect(screen.queryByText("Tu plan vence el lun 16 nov.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
   });
@@ -110,14 +113,12 @@ describe("Inicio and Mi plan plan cards", () => {
     expect(card.getByText("Te quedan 13 clases")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Mi plan, 12 clases/ }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
 
     const hero = within(screen.getByTestId("subscription-hero"));
-    expect(hero.getByText("13")).toBeOnTheScreen();
-    // FIX-082 (Mi plan option A): the origin joins the card's one line.
-    expect(
-      hero.getByText("12 del plan + 1 de regalo (invitación) · vence el lun 30 nov"),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "13 clases restantes de 13" })).toBeOnTheScreen();
+    expect(hero.getByText("12 del plan + 1 de regalo (invitación)")).toBeOnTheScreen();
+    expect(hero.getByText("Vence el lun 30 nov")).toBeOnTheScreen();
   });
 
   it("names no deadline for a Guest Pass that expired unused", async () => {
@@ -131,7 +132,7 @@ describe("Inicio and Mi plan plan cards", () => {
 
     await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
 
     expect(screen.queryByText(/^Úsala antes del/)).toBeNull();
     expect(screen.queryByText("Tu clase gratis de invitada")).toBeNull();
@@ -146,7 +147,7 @@ describe("Inicio and Mi plan plan cards", () => {
         }),
     });
 
-    expectNeutralReason(screen, "Ya usaste tu pase de invitada.");
+    expectNeutralReason(screen, "Ya usaste tu clase de invitada.");
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 

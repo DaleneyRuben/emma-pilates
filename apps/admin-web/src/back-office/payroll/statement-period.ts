@@ -2,7 +2,13 @@ import {
   formatListDate,
   type PayStatementLineDto,
 } from "@pilates/api-contracts";
-import { addDays, addMonths, weekdayOf } from "../../lib/bolivia-time";
+import {
+  addDays,
+  addMonths,
+  formatLongDay,
+  weekdayOf,
+} from "../../lib/bolivia-time";
+import { attendanceInReviewMessage } from "./attendance-pending-message";
 import { formatPayPeriod } from "./pay-period-search";
 
 const isWeek = (start: string, last: string) =>
@@ -28,6 +34,11 @@ const firstDay = (start: string, last: string) =>
  */
 export function cardPeriodText(start: string, end: string): string {
   const last = addDays(end, -1);
+  if (last === start) {
+    // RW-sueldos-dia: «Lunes 23 de noviembre».
+    const day = formatLongDay(start);
+    return day.charAt(0).toLocaleUpperCase("es") + day.slice(1);
+  }
   if (isWeek(start, last)) {
     return `Semana del ${firstDay(start, last)} al ${formatListDate(last)}`;
   }
@@ -48,20 +59,30 @@ export function payPeriodName(start: string, end: string): string | null {
   return null;
 }
 
-export const isMissingAttendance = (line: PayStatementLineDto) =>
+const isMissingAttendance = (line: PayStatementLineDto) =>
   line.kind === "attendance_pending";
+
+const isInReview = (line: PayStatementLineDto) =>
+  line.kind === "attendance_in_review";
+
+/** The Bs 0 lines that hold a period: the notice names them instead. */
+export const holdsPeriod = (line: PayStatementLineDto) =>
+  isMissingAttendance(line) || isInReview(line);
 
 /**
  * Follow-up 339 (Option A): a period held by classes without their
  * Attendance says which, once, instead of offering «Aprobar». A line reads
  * «mar 15 dic · 19:00 · Achumani · Reformer · Falta tomar asistencia».
+ * 3-A6-02: one in review holds it too, once every Attendance is saved.
  */
 export function attendanceHold(lines: PayStatementLineDto[]): string | null {
   const missing = lines.filter(isMissingAttendance);
   const [only] = missing;
-  if (only === undefined) return null;
+  if (only === undefined) {
+    return lines.some(isInReview) ? attendanceInReviewMessage : null;
+  }
   if (missing.length > 1) {
-    return `Faltan guardar ${missing.length} asistencias: se aprueba cuando se guarden.`;
+    return `Falta guardar ${missing.length} asistencias: se aprueba cuando se guarden.`;
   }
   const [day, time, , classType] = only.detail.split(" · ");
   return day === undefined || time === undefined || classType === undefined

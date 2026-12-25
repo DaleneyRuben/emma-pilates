@@ -39,7 +39,9 @@ appId: ${APP_ID}
             - tapOn:
                 point: "36%,17%"
       - runFlow:
+          # The tap above closes the picker: without this, it would tap the app.
           when:
+            visible: "Cancel|Cancelar"
             notVisible: "Favorites|Favoritos"
           commands:
             - tapOn:

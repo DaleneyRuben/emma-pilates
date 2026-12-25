@@ -26,12 +26,12 @@ const tones = {
   link: colors.primary,
 } as const;
 
-/** The frames' row chevron (MOB-041): 19 pt, stroke 1.3, hidden from screen readers. */
+/** The frames' row chevron (MOB-041): 16 pt, stroke 1.7, hidden from screen readers. */
 export function Chevron({
   direction = "right",
   flush = false,
-  size = 19,
-  strokeWidth = 1.3,
+  size = 16,
+  strokeWidth = 1.7,
   testID = "chevron",
   tone = "primary",
 }: {

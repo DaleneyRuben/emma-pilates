@@ -30,6 +30,12 @@ export class MonthKpisDto {
   @ApiProperty() renewedClients!: number;
   @ApiProperty() renewalPercent!: number;
   @ApiProperty({
+    required: false,
+    description:
+      'How many Plans ended in the month, which renewalPercent divides by; 0 when none did (1.7.0)',
+  })
+  renewalBase?: number;
+  @ApiProperty({
     description:
       'Classes cancelled for low demand (minimum not met or no booking)',
   })

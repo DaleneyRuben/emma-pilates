@@ -110,11 +110,12 @@ describe("NextEvaluationCard figure", () => {
 // 1.7.0 (344p #3): the hero holds information only, so its padding no longer
 // depends on the actions, and its blocks stay 6 pt apart.
 describe("NextEvaluationCard hero frame", () => {
-  it("keeps the actions out of the rose card", async () => {
+  it("keeps only a free one's «Cancelar ›» in the rose card", async () => {
     const withActions = await draw(included);
     const card = withActions.getByTestId("next-evaluation");
     expect(card).toHaveStyle({ gap: 6, paddingHorizontal: 20, paddingTop: 16 });
-    expect(within(card).queryByRole("button")).toBeNull();
+    expect(within(card).getAllByRole("button")).toHaveLength(1);
+    expect(within(card).getByText("Cancelar")).toHaveStyle({ color: "#6A4643", fontSize: 14 });
     await withActions.unmount();
 
     const without = await draw({ ...included, cancellable: false });
@@ -206,7 +207,7 @@ describe("NextEvaluationCard later appointment", () => {
     let disc = screen.getByText("GR").parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
     });

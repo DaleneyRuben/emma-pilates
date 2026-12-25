@@ -40,7 +40,7 @@ export function StatTile({
     <section
       aria-label={label}
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-tarjeta p-3.5",
+        "flex min-w-0 flex-col gap-1 rounded-tarjeta p-4",
         tones[tone],
       )}
     >

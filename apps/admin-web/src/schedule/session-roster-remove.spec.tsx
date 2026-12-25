@@ -157,10 +157,11 @@ describe("W1 the class panel's bookings", () => {
     await user.click(within(confirm).getByRole("button", { name: "Quitar" }));
 
     expect(
-      await within(confirm).findByText(
+      await within(panel).findByText(
         "La clase ya está dentro del plazo de cancelación: no se puede quitar esta reserva.",
       ),
     ).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("closes beside the week with the × and gives the focus back to its class", async () => {

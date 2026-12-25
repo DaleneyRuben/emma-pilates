@@ -169,7 +169,12 @@ export function NotificationGroup({
 }
 
 const styles = StyleSheet.create({
-  action: { alignSelf: "flex-start", marginLeft: iconSize + spacing.md, paddingVertical: 2 },
+  action: {
+    alignSelf: "flex-start",
+    marginLeft: iconSize + spacing.md,
+    justifyContent: "center",
+    minHeight: 44,
+  },
   body: { flex: 1, gap: 3 },
   divider: { backgroundColor: colors.hairline, height: 1 },
   dot: {
@@ -194,7 +199,7 @@ const styles = StyleSheet.create({
   // 344q (owner 2026-12-19): solid Rosa profundo = unread, #EFE1DD = read.
   iconRead: { backgroundColor: colors.secondaryTint },
   main: { flexDirection: "row", gap: spacing.md },
-  row: { gap: spacing.sm, minHeight: 60, paddingVertical: 14 },
+  row: { gap: spacing.sm, minHeight: 60, paddingVertical: spacing.md },
   title: { flex: 1 },
   when: { alignItems: "center", flexDirection: "row", flexShrink: 0, gap: spacing.smd },
 });

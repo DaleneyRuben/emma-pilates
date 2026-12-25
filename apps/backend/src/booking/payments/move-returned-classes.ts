@@ -5,6 +5,7 @@ import {
 } from '../../generated/prisma/client';
 import { boliviaInstant } from '../../time/bolivia-time';
 import { netAllowanceClasses } from '../commands/net-allowance';
+import type { ClassesThatMove } from './early-renewal';
 import {
   auditClassMove,
   type ClassMove,
@@ -23,12 +24,13 @@ type PlanChange = { from: string; to: string };
  * (owner, 2026-12-23, booking ADR-0023). It ends the day before the renewal
  * starts, so what it still holds passes to the new Plan as extra classes, on
  * top of the ones she bought. A class already booked from the new start on
- * passes with the class that pays for it.
+ * passes with the class that pays for it. Only those pass from a Guest Pass:
+ * its class is lost with it when she did not book it (ADR-0005).
  */
 export const moveReturnedClasses = async (
   transaction: Transaction,
   move: ClassMove,
-  plans: PlanChange & { startsOn: Date },
+  plans: PlanChange & { startsOn: Date; classes?: ClassesThatMove },
 ): Promise<void> => {
   const { from, to } = plans;
   const old = await transaction.subscription.findUniqueOrThrow({
@@ -62,16 +64,21 @@ export const moveReturnedClasses = async (
       ? []
       : [allowanceAdjustment.id],
   );
-  const extras =
-    Math.max(0, netAllowanceClasses(old.allowanceAdjustments)) +
-    spentExtras.length;
+  const unused =
+    plans.classes === 'booked'
+      ? { extras: 0, base: 0 }
+      : {
+          extras: Math.max(0, netAllowanceClasses(old.allowanceAdjustments)),
+          base: old.remainingClassAllowance,
+        };
+  const extras = unused.extras + spentExtras.length;
   const paidByBase = old.bookings
     .filter(
       ({ allowanceAdjustment }) =>
         allowanceAdjustment === null || allowanceAdjustment.deletedAt !== null,
     )
     .map(({ id }) => id);
-  const base = old.remainingClassAllowance + paidByBase.length;
+  const base = unused.base + paidByBase.length;
   if (base + extras === 0) return;
 
   await transaction.booking.updateMany({

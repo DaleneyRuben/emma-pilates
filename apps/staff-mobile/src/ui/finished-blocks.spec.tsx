@@ -3,7 +3,6 @@ import { render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { StyleSheet, type ViewStyle } from "react-native";
 
-import { AllClearCard } from "./all-clear-card";
 import { BranchCard } from "./branch-chips";
 import { RowCard } from "./card-pieces";
 import { ClassDayCards } from "./class-day-cards";
@@ -25,7 +24,6 @@ describe("finished Staff blocks", () => {
   const rows: [string, ReactElement][] = [
     ["a person row", <PersonRow key="1" name="Ana" onPress={open} testID="row" />],
     ["a plain row", <PlainRow icon="pin" key="2" label="Uno" onPress={open} testID="row" />],
-    ["the all clear", <AllClearCard key="3" message="Nada" onPress={open} testID="row" />],
     ["the mistake row", <MistakeRow key="4" onPress={open} testID="row" />],
   ];
 

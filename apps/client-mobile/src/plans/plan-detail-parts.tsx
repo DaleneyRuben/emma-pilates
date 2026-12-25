@@ -42,7 +42,7 @@ export function PlanIncludes({
   const recommendation = planRecommendation(plan);
   return (
     <View>
-      <SectionTitle>Qué incluye</SectionTitle>
+      <SectionTitle gap={spacing.sm}>Qué incluye</SectionTitle>
       {/* Redesign C09: icon and words, nothing to tap, compact rows without dividers. */}
       <View style={styles.includes} testID="plan-includes">
         {branches === null ? null : <Fact icon="calendar" text={branches} />}
@@ -115,7 +115,7 @@ export function PlanBreakdown({
   }
   return (
     <View>
-      <SectionTitle>Desglose</SectionTitle>
+      <SectionTitle gap={spacing.sm}>Desglose</SectionTitle>
       <View style={styles.group}>
         <BreakdownRow label="Precio del plan" value={formatBolivianos(list)} />
         <View style={styles.hairline} />
@@ -131,7 +131,7 @@ export function PlanBreakdown({
 }
 
 const styles = StyleSheet.create({
-  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 28 },
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 32 },
   factText: { flex: 1 },
   group: { ...surfaces.card, overflow: "hidden" },
   includes: { ...surfaces.card, paddingVertical: spacing.smd },

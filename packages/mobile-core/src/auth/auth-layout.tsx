@@ -1,4 +1,4 @@
-import type { PropsWithChildren, ReactNode } from "react";
+import type { PropsWithChildren, ReactNode, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { FooterPanel, footerEdges, footerScreen } from "../ui/footer-panel";
@@ -45,6 +45,7 @@ export function AuthenticationScreen({
   footer,
   form = false,
   revealEndWithKeyboard = false,
+  revealOpened,
   revealTopOn = null,
   staff = false,
   teamAccess = false,
@@ -69,6 +70,8 @@ export function AuthenticationScreen({
   form?: boolean;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
+  /** A block that just opened and must show (12A). */
+  revealOpened?: RefObject<View | null>;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
   revealTopOn?: string | null;
   /** The team boards (E-A05–A10) draw the outcome and its actions in the card. */
@@ -101,6 +104,7 @@ export function AuthenticationScreen({
         eyebrow={eyebrow}
         footer={footer}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealOpened={revealOpened}
         revealTopOn={revealTopOn}
         title={title}
         topBar={topBar}
@@ -131,6 +135,7 @@ export function AuthenticationScreen({
         contentContainerStyle={[styles.content, teamAccess && styles.contentFull]}
         footer={footer === undefined ? undefined : <FooterPanel>{footer}</FooterPanel>}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealOpened={revealOpened}
         revealTopOn={revealTopOn}
       >
         {topBar === undefined ? (
@@ -152,6 +157,7 @@ export function AuthenticationScreen({
           style={[
             bare || (badge === undefined && !staff) ? styles.barePanel : styles.panel,
             outcomeInCard && styles.panelOutcome,
+            outcomeInCard && topBar !== undefined && styles.panelSent,
             (outcomeOnBand || outcomeOnScreen) && styles.panelResult,
             teamAccess && styles.teamColumn,
           ]}
@@ -202,8 +208,8 @@ export const authStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  actions: { gap: spacing.md },
-  barePanel: { gap: spacing.mdLg, marginTop: spacing.xs },
+  actions: { gap: spacing.sm },
+  barePanel: { gap: spacing.md, marginTop: spacing.xs },
   bandBody: { gap: spacing.md, paddingBottom: spacing.xs, paddingTop: spacing.xl },
   // C21: `width:132px;align-self:flex-start;margin:-6px 0 2px -6px`.
   brandLogo: { alignSelf: "flex-start", marginBottom: 2, marginLeft: -6, marginTop: -6 },
@@ -229,6 +235,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.xxl - spacing.xs,
   },
+  // E-A05: 24 over the disc and 8 under the words.
+  panelSent: { paddingBottom: spacing.sm, paddingTop: spacing.xl },
   // Kit `resultado` (C01c, C20b): left-aligned between lines (344u), 18 over and 20 under, gap 10.
   panelResult: {
     alignItems: "flex-start",

@@ -1,68 +1,17 @@
-# Mariana has no Plan. The Assistant opens the cash sale and the 8-class Plan
-# shows the founder price (Bs 476) with the list price (Bs 560) struck through.
-# The price is drawn text: assertVisible matches the digits, and the
-# screenshot is the proof a person reads.
+# A Client who never paid gets the founder price at the desk: the Assistant's
+# cash sale shows the 8-class Plan at Bs 476 with the list price (Bs 560). The
+# flow invites its own Client (scripts/seed.js «unpaid-client»), so it needs
+# API_URL and founder places left.
 appId: ${APP_ID}
 env:
   EMAIL: camila.rojas@example.com
-  CLIENT: Mariana
 ---
-- launchApp:
-    appId: ${APP_ID}
-    clearKeychain: true
-- openLink: ${APP_LINK}
-- repeat:
-    times: 6
-    while:
-      notVisible:
-        id: "login-email"
-    commands:
-      - tapOn:
-          text: "Open"
-          optional: true
-      - tapOn:
-          text: "Continue"
-          optional: true
-      - tapOn:
-          text: "Close"
-          optional: true
-      - extendedWaitUntil:
-          visible:
-            id: "login-email"
-          timeout: 15000
-          optional: true
-- tapOn:
-    text: "Dismiss"
-    optional: true
-- tapOn:
-    id: "login-email"
-- waitForAnimationToEnd
-- inputText: ${EMAIL}
-- tapOn:
-    id: "login-password"
-- waitForAnimationToEnd
-- inputText: ${PASSWORD}
-- repeat:
-    times: 3
-    while:
-      visible:
-        id: "login-submit"
-    commands:
-      - tapOn:
-          id: "login-submit"
-      - extendedWaitUntil:
-          notVisible:
-            id: "login-submit"
-          timeout: 6000
-          optional: true
-- tapOn:
-    text: "Not Now"
-    optional: true
-- runFlow: subflows/dismiss-push-permission.yaml
+- runScript:
+    file: scripts/seed.js
+    env:
+      SEED: unpaid-client
+- runFlow: subflows/login.yaml
 - runFlow: subflows/park-dev-gear.yaml
-- tapOn:
-    text: "Close"
-    optional: true
 - extendedWaitUntil:
     visible:
       id: "client-search-input"
@@ -70,14 +19,13 @@ env:
 - tapOn:
     id: "client-search-input"
 - waitForAnimationToEnd
-- inputText: ${CLIENT}
+- inputText: ${output.clientName}
 - extendedWaitUntil:
     visible:
-      id: "client-result-.*"
+      id: "client-result-${output.clientId}"
     timeout: 15000
 - tapOn:
-    id: "client-result-.*"
-    index: 0
+    id: "client-result-${output.clientId}"
 - extendedWaitUntil:
     visible:
       id: "client-overview-cash-payment"
@@ -85,26 +33,23 @@ env:
 - takeScreenshot: fix227-cash-overview
 - tapOn:
     id: "client-overview-cash-payment"
+# The card's label carries the price (FIX-017); the list price is the one
+# struck through.
 - extendedWaitUntil:
-    visible: "Paquete de 8 clases.*"
+    visible: "Paquete de 8 clases, Bs 476, antes Bs 560"
     timeout: 20000
-# The card's accessibility label carries the price (FIX-017): «Paquete de 8
-# clases, Bs 476, antes Bs 560». The screenshot shows Bs 560 struck through.
 - takeScreenshot: fix227-cash-founder-price
-- tapOn: "Paquete de 8 clases.*"
-- extendedWaitUntil:
-    visible: "Registrar pago"
-    timeout: 15000
-- swipe:
-    start: "50%,70%"
-    end: "50%,25%"
-- swipe:
-    start: "50%,70%"
-    end: "50%,25%"
+- tapOn: "Paquete de 8 clases, Bs 476, antes Bs 560"
 - extendedWaitUntil:
     visible:
-      id: "cash-confirm"
+      id: "payment-method-cash"
     timeout: 15000
+- tapOn:
+    id: "payment-method-cash"
+- scrollUntilVisible:
+    element:
+      id: "cash-confirm"
+    direction: DOWN
 - takeScreenshot: fix227-cash-confirm
 - tapOn:
     id: "cash-confirm"

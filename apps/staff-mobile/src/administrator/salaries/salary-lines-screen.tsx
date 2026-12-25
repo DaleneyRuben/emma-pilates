@@ -2,6 +2,7 @@ import { formatMoney } from "@pilates/api-contracts";
 import {
   FootScrollView,
   LoadingState,
+  QueryFailure,
   Screen,
   ScreenHeader,
   spacing,
@@ -10,7 +11,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll, RowCard } from "../../ui/card-pieces";
+import { SoftNote, bodyScroll, RowCard } from "../../ui/card-pieces";
 import {
   salaryLineDetail,
   salaryLinesNote,
@@ -38,11 +39,16 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
       <ScreenHeader
         backLabel={backLabel}
         eyebrow={row?.statement.staffMemberName}
+        eyebrowBare
         onBack={() => navigation.goBack()}
         title={(row === undefined ? null : salaryLinesRow(row))?.label ?? "Detalle"}
       />
       {row === undefined ? (
-        <LoadingState label="Cargando el detalle" />
+        pay.isPending ? (
+          <LoadingState label="Cargando el detalle" />
+        ) : (
+          <QueryFailure label="No pudimos cargar el sueldo." onRetry={() => void pay.refetch()} />
+        )
       ) : (
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <RowCard testID="salary-lines">
@@ -57,7 +63,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
             ))}
           </RowCard>
           {salaryLinesNote(row) === null ? null : (
-            <Text variant="compacto">{salaryLinesNote(row)}</Text>
+            <SoftNote icon="info" message={salaryLinesNote(row) ?? ""} />
           )}
         </FootScrollView>
       )}

@@ -60,13 +60,16 @@ export const syncAttendanceReview = async (
     });
     return;
   }
+  // One notice per Session however often «Llegó» is toggled (PR #445
+  // follow-up): a reopened review is a duplicate the store skips.
+  const businessEventKey = `attendance-review-session:${sessionId}`;
   // AFT-035: toggling «Llegó» and «Deshacer» reopens the review the toggle
   // withdrew, never answered, instead of opening one more. Its notice went out
   // already; the store skips it for everyone but an Administrator who joined since.
   const withdrawn = await transaction.attendanceReview.findFirst({
     where: { sessionId, deletedAt: { not: null }, answer: null },
     orderBy: [{ deletedAt: 'desc' }, { id: 'desc' }],
-    select: { id: true },
+    select: { id: true, deletedAt: true },
   });
   if (withdrawn === null) {
     await transaction.attendanceReview.create({
@@ -77,6 +80,11 @@ export const syncAttendanceReview = async (
     await transaction.attendanceReview.update({
       where: { id: withdrawn.id },
       data: { deletedAt: null },
+    });
+    // Withdrawn, it stopped counting on the bell; it asks again.
+    await transaction.notification.updateMany({
+      where: { businessEventKey, readAt: { gte: withdrawn.deletedAt! } },
+      data: { readAt: null },
     });
   }
   const administrators = await transaction.account.findMany({
@@ -93,9 +101,7 @@ export const syncAttendanceReview = async (
       accountId: administrator.id,
       category: 'announcement',
       type: 'attendance_review',
-      // One notice per Session however often «Llegó» is toggled (PR #445
-      // follow-up): a reopened review is a duplicate the store skips.
-      businessEventKey: `attendance-review-session:${sessionId}`,
+      businessEventKey,
       title: 'Asistencia por revisar',
       message: `${session.trainer.name.split(' ')[0]} marcó asistencia y recepción no: ${session.classType.name}, ${listMoment(session.startsAt)}.`,
       destination: { type: 'attendance_review', id: sessionId },

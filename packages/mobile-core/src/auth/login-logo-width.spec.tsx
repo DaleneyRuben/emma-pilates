@@ -29,10 +29,10 @@ describe("the sign-in logo", () => {
     expect(logo(screen)).toHaveStyle({ width: 340 });
   });
 
-  it("keeps 380 pt on the client's tablet sign-in", async () => {
+  it("draws 340 pt on the client's tablet sign-in too (01T)", async () => {
     windowWidth(834);
     const screen = await render(<LoginScreen onSubmit={jest.fn()} />);
 
-    expect(logo(screen)).toHaveStyle({ width: 380 });
+    expect(logo(screen)).toHaveStyle({ width: 340 });
   });
 });

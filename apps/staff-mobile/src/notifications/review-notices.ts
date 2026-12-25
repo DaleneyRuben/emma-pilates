@@ -89,8 +89,9 @@ export function splitStaffNotices(items: readonly NotificationDto[]): {
   for (const item of items) {
     // E-F33: a health pause the Coordinator gave; there is nothing to decide, only to read.
     if (item.type === "client_plan_pause") (item.readAt ? decided : plain).push(item);
-    else if (salaryReviewTypes.has(item.type)) salaries.push(item);
-    else if (plainReviewTypes.has(item.type)) plain.push(item);
+    else if (salaryReviewTypes.has(item.type))
+      (item.resolved === true ? decided : salaries).push(item);
+    else if (plainReviewTypes.has(item.type)) (item.resolved === true ? decided : plain).push(item);
     else if (item.review === undefined || item.review === null) rest.push(item);
     else if (item.review.outcome === "pending") pending.push(item);
     else decided.push(item);
@@ -127,8 +128,9 @@ export function reviewLine(notification: NotificationDto, now: Date): NoticeLine
       : review.outcome === "approved"
         ? "confirmado"
         : verbs[review.outcome];
-  const by =
-    review.outcome === "withdrawn" ? verb : `${verb} por ${firstName(review.decidedByName)}`;
+  // One that expired on its own was decided by nobody (audit 2-176).
+  const decider = firstName(review.decidedByName);
+  const by = review.outcome === "withdrawn" || decider === "" ? verb : `${verb} por ${decider}`;
   const when =
     review.decidedAt === null ? null : inline(formatNotificationTime(review.decidedAt, now));
   return {

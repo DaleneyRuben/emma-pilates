@@ -1,5 +1,6 @@
 import { formatListDate, type ClientInvoiceDto } from "@pilates/api-contracts";
 import { StatePill } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 /** «jue 5 nov», the day she paid, in Bolivia (FIX-090's list date). */
 export const invoiceDate = (instant: string): string => formatListDate(instant);
@@ -20,8 +21,16 @@ export function InvoiceState({
   onDark?: boolean;
 }) {
   return (
-    <StatePill tone={onDark ? "white" : invoice.voided ? "danger" : "outline"}>
+    <StatePill
+      style={styles.centred}
+      tone={onDark ? "white" : invoice.voided ? "danger" : "outline"}
+    >
       {invoiceStateLabel(invoice)}
     </StatePill>
   );
 }
+
+const styles = StyleSheet.create({
+  // C17: in the middle of its row.
+  centred: { alignSelf: "center" },
+});

@@ -2,8 +2,9 @@
 # «Comprar un plan», the first Plan, the studio QR, a receipt from the photo
 # library, and the payment in review. Mariana has never bought a Plan, so
 # Home offers the purchase; once the receipt is sent, Inicio and the class
-# detail say the payment is in review instead (follow-up 246, C02c and C04e). Needs the worker (the receipt stays «processing»
-# until it rebuilds the image) and one image in the device's photo library
+# detail say the payment is in review instead (follow-up 246, C02c and C04e).
+# Needs the worker (the receipt stays «processing» until it rebuilds the
+# image) and one image in the device's photo library
 # (Test 19), as profile-photo.yaml does. Leaves Mariana's transfer pending.
 appId: ${APP_ID}
 env:
@@ -21,11 +22,11 @@ env:
       id: "plan-card-.*"
     timeout: 15000
 - takeScreenshot: client-purchase-1-plans
-# The first card is the «Clase suelta» anchor (C08c); index 1 is the first
-# Plan of the Mensual tab.
+# The first layer is the first Plan of the Mensual tab; the «Clase suelta» is
+# the last one (follow-up 357).
 - tapOn:
     id: "plan-card-.*"
-    index: 1
+    index: 0
 - extendedWaitUntil:
     visible:
       id: "plan-continue-to-payment"
@@ -38,22 +39,23 @@ env:
 - tapOn:
     id: "plan-continue-to-payment"
 - extendedWaitUntil:
-    visible: "Monto exacto a transferir"
+    visible: "Monto exacto"
     timeout: 20000
 - extendedWaitUntil:
     visible: "Código QR del estudio.*"
     timeout: 20000
 - takeScreenshot: client-purchase-3-qr
-# The receipt card sits under the QR, below the fold on a phone.
+# The receipt's layer sits under the QR, below the fold on a phone.
 - swipe:
     start: "50%,70%"
     end: "50%,30%"
 - tapOn:
     id: "payment-receipt"
 - runFlow: subflows/pick-first-photo.yaml
-# The row says it once the upload is ready and attached.
+# The row says it once the upload is ready and attached; her photo leads the
+# button to «Enviar comprobante» without saving the QR (follow-up 362).
 - extendedWaitUntil:
-    visible: "Comprobante listo"
+    visible: "Falta enviarlo"
     timeout: 90000
 - takeScreenshot: client-purchase-4-receipt
 - swipe:
@@ -61,6 +63,8 @@ env:
     end: "50%,30%"
 - tapOn:
     id: "payment-submit"
+# The first payment sent offers the notifications over the receipt screen.
+- runFlow: subflows/dismiss-push-permission.yaml
 - extendedWaitUntil:
     visible: "Suele tomar unos minutos en horario de atención."
     timeout: 20000

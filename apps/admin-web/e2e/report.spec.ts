@@ -39,11 +39,13 @@ test("reports the studio's money and narrows it to one Branch", async ({
   await expect(
     period.getByRole("button", { name: "Este mes" }),
   ).toHaveAttribute("aria-pressed", "true");
+  // R13: only a range of one month compares with the month before.
+  const comparison = page.getByRole("table", {
+    name: "Este mes y el anterior",
+  });
+  await expect(comparison).toBeVisible();
   await period.getByRole("button", { name: "Últimos 6 meses" }).click();
   await expect(page).toHaveURL(/from=\d{4}-\d{2}-01/);
-  await expect(
-    page.getByRole("table", { name: "Mes contra mes" }),
-  ).toBeVisible();
 
   const income = tile(page, "Entró");
   await expect(income.getByText(/Bs [\d.]+/).first()).toBeVisible();
@@ -53,25 +55,24 @@ test("reports the studio's money and narrows it to one Branch", async ({
   expect(ingresos).toBeGreaterThanOrEqual(78_000);
   expect(neto).toBe(ingresos - gastos);
   await expect(page.getByRole("figure", { name: "Mes por mes" })).toBeVisible();
-  const months = page.getByRole("table", { name: "Totales por mes" });
+  await expect(comparison).toHaveCount(0);
+  const months = page.getByRole("table", { name: "Mes por mes" });
   await expect(months).toBeVisible();
-  const categories = page.getByRole("table", { name: "Gastos por categoría" });
-  await expect(categories.getByText("Pagados en estas fechas")).toBeVisible();
+  const categories = page.getByRole("table", { name: "En qué se gastó" });
+  await expect(categories.getByRole("row", { name: /^Total/ })).toBeVisible();
 
   await page.getByRole("combobox", { name: "Sucursal" }).selectOption({
     label: "Centro",
   });
   await expect(
-    income.getByText("Pagos en efectivo cobrados en Centro"),
+    income.getByText("Pagos en efectivo cobrados en Centro."),
   ).toBeVisible();
   await expect(income.getByText("Bs 780")).toBeVisible();
   await expect(
-    tile(page, "Salió").getByText("Gastos registrados en Centro"),
+    tile(page, "Salió").getByText("Gastos registrados en Centro."),
   ).toBeVisible();
   await expect(
-    page.getByText(
-      "La nómina y los ingresos por QR se ven solo en «Todas las sucursales».",
-    ),
+    page.getByText("Sueldos y QR: solo en «Todas las sucursales»."),
   ).toBeVisible();
   await expect(categories.getByText(/Sueldos/)).toHaveCount(0);
   await expect(page.getByText(/· Sucursal Centro$/)).toBeVisible();
@@ -91,7 +92,24 @@ test("reports the studio's money and narrows it to one Branch", async ({
   await page.getByLabel("Desde").fill("2020-01-01");
   await page.getByLabel("Hasta").fill("2020-01-31");
   await expect(
-    page.getByText("Sin ingresos ni gastos en este rango."),
+    page.getByText("No entró ni salió dinero en estas fechas."),
   ).toBeVisible();
   await expect(page).toHaveURL(/from=2020-01-01&to=2020-01-31/);
+});
+
+// The row of periods slides on the phone: the chosen one is seen whole.
+test("slides the periods on the phone until the chosen one is whole", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "/informes/dinero");
+  const chip = (name: string) => page.getByRole("button", { name });
+  await expect(chip("Este mes")).toBeInViewport({ ratio: 1 });
+
+  // Pressed without the pointer: Playwright slides the row before it clicks.
+  await chip("Elegir fechas").evaluate((button: HTMLElement) => button.click());
+  await expect(chip("Elegir fechas")).toBeInViewport({ ratio: 1 });
+
+  await chip("Este mes").evaluate((button: HTMLElement) => button.click());
+  await expect(chip("Este mes")).toBeInViewport({ ratio: 1 });
 });

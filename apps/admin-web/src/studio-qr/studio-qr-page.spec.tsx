@@ -79,7 +79,9 @@ describe("Ajustes › QR del estudio", () => {
     );
 
     await heading();
-    expect(document.title).toBe("Ajustes · QR del estudio · Emma");
+    expect(document.title).toBe(
+      "Ajustes · QR del estudio · Emma Pilates Studio",
+    );
   });
 
   it("shows the QR the clients see and when it was uploaded", async () => {
@@ -105,7 +107,7 @@ describe("Ajustes › QR del estudio", () => {
     renderAdmin("/ajustes/qr-del-estudio");
 
     expect(
-      await screen.findByText("Es el QR de prueba del servidor"),
+      await screen.findByText("Es un QR de prueba: sube el del estudio"),
     ).toBeInTheDocument();
   });
 
@@ -137,7 +139,7 @@ describe("Ajustes › QR del estudio", () => {
     await user.upload(fileInput(), imageFile("qr.png"));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Ese archivo no es una imagen que podamos usar. Elige un JPG, PNG o WEBP.",
+      "Ese archivo no es una imagen que podamos usar. Elige un JPG, PNG o WebP.",
     );
     expect(screen.getByText("Actualizado el jue 15 oct")).toBeInTheDocument();
   });

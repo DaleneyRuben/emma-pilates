@@ -33,6 +33,7 @@ export function AmountAndDateFields() {
             <FormControl>
               <CivilDateInput
                 {...field}
+                align="end"
                 max={boliviaToday()}
                 maxReason="La fecha no puede ser posterior a hoy."
               />

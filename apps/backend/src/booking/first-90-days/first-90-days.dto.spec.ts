@@ -6,6 +6,7 @@ const item = {
   photo: null,
   phone: null,
   startedOn: new Date('2026-09-01T00:00:00.000Z'),
+  isNew: true,
   planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
   classesLeft: 3,
   promotionsRefused: false,

@@ -2,25 +2,34 @@ import {
   getGetTodayCashCloseQueryKey,
   useGetTodayCashClose,
   type CashCloseDto,
+  type CashCloseExplanationDto,
+  type CashTodayDto,
   formatTitleDate,
+  getTodayCashClose,
 } from "@pilates/api-contracts";
 import { LoadingState, NoticeRow, QueryFailure, Screen, spacing } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { CenteredCard } from "../assistant/assistant-layout";
 import { bodyScroll, taskEdges } from "../ui/card-pieces";
 import { BranchCard, useCashBranches } from "../ui/branch-chips";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { RootHeader } from "../ui/root-header";
 import { useIsStackRoot } from "../ui/use-is-stack-root";
+import { asksExplanation, earlierDifference } from "./cash-close-explanation";
 import { CashCloseForm } from "./cash-close-form";
+import { summaryDifference } from "./cash-close-format";
 import { CashCloseFrame } from "./cash-close-frame";
 import { CashCloseNoCash } from "./cash-close-no-cash";
 import { CashCloseSummary } from "./cash-close-summary";
+import { DifferenceQuestionSheet } from "./difference-question-sheet";
+import { EarlierDifferenceCard } from "./earlier-difference-card";
+import type { SentAnswers } from "./use-explain-difference";
 
 // S25: the Assistant's (or the Administrator's) daily Cash Close (BKO-003).
 export function CashCloseScreen() {
@@ -35,7 +44,17 @@ export function CashCloseScreen() {
     { branchId },
     { fetcher, query: { enabled: branchId !== "", refetchOnMount: "always" } },
   );
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    branchId: string;
+    info: boolean;
+    message: string;
+  } | null>(null);
+  // 17B: the close «¿Qué pasó?» asks about, today's or an earlier day's.
+  // Held here: an earlier day leaves Caja as soon as its answer is saved.
+  const [asked, setAsked] = useState<{ close: CashCloseDto; earlier: boolean } | null>(null);
+  const sentAnswers = useRef<SentAnswers>(new Map());
+  // The Branch whose count she is typing: a refresh that fails leaves it be.
+  const [typingAt, setTypingAt] = useState<string | null>(null);
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
   // AFT-018: the keyboard's avoidance measures from the body's top, under the band.
@@ -44,15 +63,64 @@ export function CashCloseScreen() {
   const blind = day?.blindCount === true;
 
   const refresh = async (close: CashCloseDto | null, failure: string | null) => {
-    setNotice(failure);
+    setNotice(failure === null ? null : { branchId, info: false, message: failure });
     if (close !== null && day !== undefined) {
       queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
         ...today.data,
         data: { ...day, close },
       });
+      if (asksExplanation(close)) setAsked({ close, earlier: false });
       return;
     }
     await queryClient.invalidateQueries({ queryKey: getGetTodayCashCloseQueryKey({ branchId }) });
+  };
+
+  const askedClose =
+    asked === null
+      ? undefined
+      : ([day?.close, day?.toExplain].find((close) => close?.id === asked.close.id) ?? asked.close);
+  // Reads Caja again on the side: a read that fails changes nothing, so the
+  // count being typed under the question is never lost to it.
+  const reread = async (): Promise<CashTodayDto | null> => {
+    try {
+      const response = await getTodayCashClose({ branchId }, undefined, fetcher);
+      const status: number = response.status;
+      if (status !== 200) return null;
+      queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), response);
+      return response.data;
+    } catch {
+      return null;
+    }
+  };
+  const answered = (explanation: CashCloseExplanationDto) => {
+    setAsked(null);
+    setNotice(null);
+    if (day === undefined) return;
+    queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
+      ...today.data,
+      data:
+        asked?.earlier === false && day.close
+          ? { ...day, close: { ...day.close, explanation } }
+          : { ...day, toExplain: day.toExplain?.id === asked?.close.id ? null : day.toExplain },
+    });
+    // An earlier day may still wait behind the one just answered.
+    if (asked?.earlier === true) void reread();
+  };
+  const answeredByOther = async () => {
+    setAsked(null);
+    await reread();
+    setNotice({ branchId, info: true, message: "Otra persona ya respondió." });
+  };
+  // The answer whose reply was lost may be saved: undefined when Caja could
+  // not be read, null when it has left Caja, as an earlier day does once answered.
+  const savedAnswer = async (id: string) => {
+    const read = await reread();
+    if (read === null) return undefined;
+    return [read.close, read.toExplain].find((one) => one?.id === id) ?? null;
+  };
+  const ask = (close: CashCloseDto) => {
+    setNotice(null);
+    setAsked({ close, earlier: close.id !== day?.close?.id });
   };
 
   // E-S04: the Branch chips lead the body on their own white card.
@@ -61,6 +129,7 @@ export function CashCloseScreen() {
       label="Sucursal"
       onSelect={(id) => {
         setNotice(null);
+        setAsked(null);
         setCountAnyway(false);
         branches.select(id);
       }}
@@ -69,6 +138,28 @@ export function CashCloseScreen() {
       testIDPrefix="cash-close-branch"
     />
   );
+  const noticeRow =
+    // Said only at the Branch it is about, even when its read ends later.
+    notice?.branchId !== branchId ? null : (
+      <View accessibilityLabel={notice.message} accessibilityRole="alert">
+        <NoticeRow
+          bordered
+          compact={notice.info}
+          icon={notice.info ? "info" : "alert"}
+          message={notice.message}
+        />
+      </View>
+    );
+  // Over the count of a day still open (17B).
+  const openLead = (
+    <>
+      {lead}
+      {noticeRow}
+      {day?.toExplain ? (
+        <EarlierDifferenceCard close={day.toExplain} onPress={ask} today={day.businessDate} />
+      ) : null}
+    </>
+  );
   const plain = (content: ReactNode) => (
     <CashCloseFrame root={root}>
       {lead}
@@ -76,14 +167,15 @@ export function CashCloseScreen() {
     </CashCloseFrame>
   );
 
+  const typing = day !== undefined && typingAt === branchId;
   let body;
-  if (branches.isError) {
+  if (branches.isError && !typing) {
     body = plain(
       <QueryFailure label="No pudimos cargar la caja de hoy." onRetry={() => branches.refetch()} />,
     );
   } else if (branches.isPending || branches.branch === null || today.isPending) {
     body = plain(<LoadingState label="Cargando la caja de hoy" />);
-  } else if (today.isError || day === undefined) {
+  } else if (day === undefined || (readFailed(today) && !typing)) {
     body = plain(
       <QueryFailure
         label="No pudimos cargar la caja de hoy."
@@ -97,14 +189,11 @@ export function CashCloseScreen() {
     body = (
       <CashCloseSummary
         close={day.close}
+        onExplain={ask}
         lead={
           <>
             {lead}
-            {notice === null ? null : (
-              <View accessibilityLabel={notice} accessibilityRole="alert">
-                <NoticeRow bordered message={notice} />
-              </View>
-            )}
+            {noticeRow}
           </>
         }
         root={root}
@@ -117,7 +206,7 @@ export function CashCloseScreen() {
         branch={branches.branch}
         fetcher={fetcher}
         key={branchId}
-        lead={lead}
+        lead={openLead}
         onClosed={refresh}
         onHasCash={() => setCountAnyway(true)}
         root={root}
@@ -132,8 +221,9 @@ export function CashCloseScreen() {
         fetcher={fetcher}
         keyboardOffset={bandBottom}
         key={branchId}
-        lead={lead}
+        lead={openLead}
         onClosed={refresh}
+        onTyping={setTypingAt}
         onNoCash={
           !blind && day.cashPaymentCount === 0 && countAnyway
             ? () => setCountAnyway(false)
@@ -161,7 +251,7 @@ export function CashCloseScreen() {
       edges={root ? undefined : taskEdges}
       style={[styles.screen, !root && bodyScroll.taskScreen]}
     >
-      {/* E-S05T: the header spans the screen at the gutter; the count is centred. */}
+      {/* E-S05T, 10A: the header keeps the edges of the centred count. */}
       <View
         onLayout={(event) => {
           const { height, y } = event.nativeEvent.layout;
@@ -170,14 +260,37 @@ export function CashCloseScreen() {
         testID="cash-close-band"
       >
         {root ? (
-          <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
+          <RootHeader eyebrow={where} label="Cerrar caja" tabletWidth={520} title={title} />
         ) : (
-          <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
+          <BackBar
+            back="Pagos"
+            onBack={() => navigation.goBack()}
+            subtitle={where}
+            tabletWidth={520}
+            title={title}
+          />
         )}
       </View>
       <CenteredCard maxWidth={520} style={styles.column}>
         {body}
       </CenteredCard>
+      {day === undefined || !askedClose ? null : (
+        <DifferenceQuestionSheet
+          close={askedClose}
+          fetcher={fetcher}
+          key={askedClose.id}
+          onAnsweredByOther={answeredByOther}
+          onClose={() => setAsked(null)}
+          onReread={savedAnswer}
+          onSaved={answered}
+          sentAnswers={sentAnswers}
+          title={
+            asked?.earlier === true
+              ? earlierDifference(askedClose, day.businessDate)
+              : summaryDifference(askedClose.differenceCentavos)
+          }
+        />
+      )}
     </Screen>
   );
 }

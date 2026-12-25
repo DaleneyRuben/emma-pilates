@@ -14,7 +14,7 @@ export const chipStyles = StyleSheet.create({
   box: {
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   boxSelected: {
     backgroundColor: colors.primary,
@@ -23,7 +23,7 @@ export const chipStyles = StyleSheet.create({
 });
 
 /**
- * A 38 pt chip whose touch target reaches 44 pt; «radio» for one answer of a
+ * A 44 pt chip (C03, 344j); «radio» for one answer of a
  * group, «tab» for one list of a screen. Its label is `pastilla` (kit `chips`, audit row 21), selected or not.
  */
 export function Chip({
@@ -34,7 +34,6 @@ export function Chip({
   onPress,
   role = "button",
   selected,
-  size = "regular",
   testID,
 }: {
   accessibilityLabel?: string;
@@ -46,8 +45,6 @@ export function Chip({
   onPress: () => void;
   role?: "button" | "radio" | "tab";
   selected: boolean;
-  /** «compact»: 36 high, as Reservar's type filter; the same label. */
-  size?: "compact" | "regular";
   testID?: string;
 }) {
   return (
@@ -58,14 +55,13 @@ export function Chip({
         role === "radio" ? { checked: selected, disabled } : { disabled, selected }
       }
       disabled={disabled}
-      hitSlop={{ bottom: 3, left: 0, right: 0, top: 3 }}
       onLayout={onLayout}
       onPress={onPress}
       style={[
         styles.chip,
-        size === "compact" && styles.compact,
         chipStyles.box,
         selected && chipStyles.boxSelected,
+        disabled && !selected && styles.locked,
       ]}
       testID={testID}
     >
@@ -77,12 +73,13 @@ export function Chip({
 }
 
 const styles = StyleSheet.create({
-  compact: { minHeight: 36 },
+  // C01b5 (follow-up 349): an answer the code already gave leaves the rest dashed.
+  locked: { borderColor: colors.borderStrong, borderStyle: "dashed" },
   chip: {
     alignItems: "center",
     borderRadius: radii.pill,
     justifyContent: "center",
-    minHeight: 38,
+    minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
 });

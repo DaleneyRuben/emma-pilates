@@ -8,7 +8,6 @@ import {
   weekdayOf,
 } from "../lib/bolivia-time";
 import { ClassDrawing } from "../components/ui/class-drawing";
-import { EmptyState } from "../components/ui/empty-state";
 import { ChevronRight, X } from "../components/ui/icons";
 import { StatusPill } from "../components/ui/status-pill";
 import { cn } from "../lib/cn";
@@ -174,16 +173,20 @@ export function DayList({
               {`${name.charAt(0).toLocaleUpperCase("es")}${name.slice(1)} ${Number(day.slice(8))}`}
               {day === today ? " · Hoy" : null}
             </h2>
-            {standing === 0 ? null : (
+            {standing === 0 && ofDay.length > 0 ? null : (
               <span className="tipo-compacto-500">
-                {standing === 1 ? "1 clase" : `${standing} clases`}
+                {standing === 0
+                  ? "Sin clases"
+                  : standing === 1
+                    ? "1 clase"
+                    : `${standing} clases`}
               </span>
             )}
           </div>
           {ofDay.length === 0 ? (
-            <div className="rounded-tarjeta border border-borde bg-superficie">
-              <EmptyState bare>Sin clases este día.</EmptyState>
-            </div>
+            <p className="rounded-tarjeta border border-borde bg-superficie p-4 tipo-compacto">
+              Sin clases este día.
+            </p>
           ) : (
             <ul className="flex flex-col divide-y divide-borde border-y border-borde">
               {ofDay.map((session) => (

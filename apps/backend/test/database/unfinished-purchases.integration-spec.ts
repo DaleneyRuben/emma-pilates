@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createPrismaCourtesyAccess } from '../../src/booking/payments/prisma-courtesy-access';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { boliviaDate } from '../../src/time/bolivia-time';
 import { hour, plan } from './payment-lifecycle-test-support';
@@ -115,6 +116,26 @@ describe('Unfinished purchases (PostgreSQL)', () => {
 
     await expect(studio.namesAt(studio.later(day + 2 * hour))).resolves.toEqual(
       [],
+    );
+  });
+
+  // Audit finding 4-32: Courtesy Access charges her nothing.
+  it('keeps her after Courtesy Access', async () => {
+    const purchase = await studio.begin('Con cortesía');
+    await studio.world.commands(studio.later(day)).expirePurchaseIntents();
+    await createPrismaCourtesyAccess(studio.world.prisma, {
+      now: () => studio.later(day + hour),
+    }).grant(
+      {
+        clientId: purchase.client.clientId,
+        endsOn: boliviaDate(studio.later(9 * day)),
+      },
+      studio.administrator,
+      randomUUID(),
+    );
+
+    await expect(studio.namesAt(studio.later(day + 2 * hour))).resolves.toEqual(
+      ['Con cortesía'],
     );
   });
 

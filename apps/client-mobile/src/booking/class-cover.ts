@@ -2,6 +2,7 @@ import type { ClientSubscriptionDto } from "@pilates/api-contracts";
 import { boliviaCivilDate } from "@pilates/mobile-core";
 
 import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
+import { pausedDays, pauseOn } from "./paused-days";
 import { usesLine } from "./session-detail-copy";
 
 /** What a class would use of hers: her Plan, the next one or her Guest Pass. */
@@ -21,11 +22,9 @@ export const classCover = (view: ClientSubscriptionDto | null, startsAt: string)
   return {
     classDay,
     // Walkthrough finding 53 (owner 2026-11-08): the server refuses a Booking
-    // or a waitlist entry inside an approved Freeze, so say it before the tap.
-    frozen:
-      view?.freeze?.state === "approved" &&
-      classDay >= view.freeze.startsOn &&
-      classDay <= view.freeze.endsOn,
+    // or a waitlist entry inside an approved Freeze, so say it before the tap,
+    // with the last day of the one that holds the class.
+    pausedUntil: pauseOn(classDay, pausedDays(view, classDay))?.endsOn ?? null,
     // C04z4, C04k6: the class falls on her Guest Pass, before any Plan bought over it.
     guestClass:
       view !== null &&

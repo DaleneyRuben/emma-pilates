@@ -1,5 +1,6 @@
 import { approvePayStatement, formatMoney, type StaffPayRowDto } from "@pilates/api-contracts";
 import {
+  NoticeRow,
   boliviaCivilDate,
   DetailPanel,
   FootScrollView,
@@ -21,7 +22,7 @@ import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
-import { bodyScroll, RowCard, SoftNote } from "../../ui/card-pieces";
+import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import { PaySalaryChanges, PaySalaryHero } from "./pay-salary-hero";
 import { ChangeRow, LinkRow, ValueLinkRow } from "./pay-salary-rows";
@@ -80,11 +81,12 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const statement = row.statement;
   const name = statement.staffMemberName;
   const [draft, changeDraft] = useSalaryDraft(statement.id, {
-    amount: statement.totalCentavos,
+    amount: null,
     paidOn: today,
     receiptAssetId: null,
   });
-  const { amount, paidOn, receiptAssetId } = draft;
+  const { paidOn, receiptAssetId } = draft;
+  const amount = draft.amount ?? statement.totalCentavos;
   const [sheet, setSheet] = useState<"amount" | "date" | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -193,24 +195,28 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
       {[receipt.failure, failure].map((message) =>
         message === null ? null : (
           <View accessibilityRole="alert" key={message}>
-            <SoftNote message={message} />
+            <NoticeRow danger message={message} />
           </View>
         ),
       )}
-      {/* E-D32 «pie de acción»: the button says what it waits for (E-D32i/j: not while uploading). */}
+      {/* E-D32 «pie de acción»: the receipt first, then the payment (off while it uploads, E-D32i/j). */}
       <View style={bodyScroll.end}>
-        <PrimaryButton
-          busy={submitting}
-          disabled={!ready}
-          disabledReason={
-            receiptAssetId === null && receipt.uploading === null
-              ? "Adjunta el comprobante"
-              : undefined
-          }
-          label="Marcar como pagado"
-          onPress={() => void pay()}
-          testID="pay-salary-submit"
-        />
+        {receiptAssetId === null && receipt.uploading === null ? (
+          // Follow-up 339a (E-D32p to E-D32r): it takes her to the receipt, never off.
+          <PrimaryButton
+            label="Adjuntar comprobante"
+            onPress={receipt.start}
+            testID="pay-salary-attach"
+          />
+        ) : (
+          <PrimaryButton
+            busy={submitting}
+            disabled={!ready}
+            label="Marcar como pagado"
+            onPress={() => void pay()}
+            testID="pay-salary-submit"
+          />
+        )}
       </View>
     </FootScrollView>
   );
@@ -221,7 +227,8 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           centavos={amount}
           onClose={() => setSheet(null)}
           onSave={(centavos) => {
-            changeDraft({ amount: centavos });
+            // The same total is no change of hers: it keeps following the salary.
+            changeDraft({ amount: centavos === statement.totalCentavos ? null : centavos });
             setSheet(null);
           }}
           visible

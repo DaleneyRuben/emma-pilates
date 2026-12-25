@@ -19,12 +19,14 @@ export type IconRowProps = {
   /** «error» for «Cerrar sesión», the Error last row (follow-up 256 § 2): the
    * same ink and weight, without a chevron; its words say what it does. */
   tone?: "default" | "error";
+  /** A shorter row with no padding of its own (C14: 40; 14T: 44). */
+  height?: number;
   /** A `compacto` value on the right, such as «Activadas». */
   value?: string;
 };
 
 /**
- * A fact as a row instead of a paragraph (follow-up 225 §3): an 18 pt line
+ * A fact as a row instead of a paragraph (follow-up 225 §3): a 20 pt line
  * glyph alone (FIX-089), or in a disc where a board draws one (`disc`), the label in `titulo-fila`, an
  * optional `compacto` value and chevron (follow-up 285). Put rows in an
  * `IconRowGroup`.
@@ -32,6 +34,7 @@ export type IconRowProps = {
 export function IconRow({
   chevron = false,
   disc = false,
+  height,
   icon,
   label,
   onPress,
@@ -44,10 +47,10 @@ export function IconRow({
     <>
       {disc ? (
         <View style={styles.disc} testID="icon-row-disc">
-          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+          <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
         </View>
       ) : (
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       )}
       <Text style={[styles.label, value === undefined && styles.labelAlone]} variant="titulo-fila">
         {label}
@@ -62,7 +65,10 @@ export function IconRow({
   );
   if (onPress === undefined) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View
+        style={[styles.row, height !== undefined && { minHeight: height, paddingVertical: 0 }]}
+        testID={testID}
+      >
         {content}
       </View>
     );

@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
+import { colors } from "../ui/tokens";
 import { AuthenticationFlow } from "./authentication-flow";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
@@ -72,6 +73,8 @@ describe("Recuperar contraseña (20, S18)", () => {
         name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
+    // Audit 2-94 (P20): waiting is not an error.
+    expect(screen.getByRole("alert")).toHaveStyle({ color: colors.text });
     expect(screen.getByText("Podrás pedirlo en 0:52.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeDisabled();
     // C20l, E-A04b: no body link under the button.

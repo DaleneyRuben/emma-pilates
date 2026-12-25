@@ -138,7 +138,7 @@ What it makes, skipping whatever already exists:
 2. **Branch** «Achumani», Avenida Manuel Victor Garcia Lanza Nro 80.
 3. **Class Types** «Reformer», «Mat Pilates», and «Cadillac», 8 places each.
 4. **Plans**: the eight of [decisions](../decisiones-emma-pilates.md) §2.1,
-   in that order, with the weekly caps of the 60- and 90-day Plans.
+   in that order, with the recommended weekly classes of the 60- and 90-day Plans.
 5. **Staff**, invited like «Nuevo miembro», each with an Activation Link
    email: `emmapilatesstudio+instructora1@gmail.com` and `+instructora2`
    (Trainers), `+asistente` (Assistant), `+coordinadora` (Coordinator, every

@@ -81,6 +81,23 @@ describe("saving and sharing a payout QR", () => {
     expect(MediaLibrary.saveToLibraryAsync).toHaveBeenCalledWith(file);
   });
 
+  // Audit 2-155: «¿Qué problema tiene?» opens clean after it is closed.
+  it("forgets a failed report when its sheet is closed", async () => {
+    const screen = await openQr();
+
+    await fireEvent.press(screen.getByTestId("salary-qr-problem"));
+    await fireEvent.changeText(await screen.findByTestId("salary-qr-problem-reason"), "Borroso");
+    await fireEvent.press(screen.getByTestId("salary-qr-problem-confirm"));
+    const words = "No pudimos avisar el problema. Inténtalo de nuevo.";
+    expect(await screen.findByText(words)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getAllByRole("button", { name: "Cerrar" })[0]!);
+    await fireEvent.press(screen.getByTestId("salary-qr-problem"));
+
+    expect(await screen.findByTestId("salary-qr-problem-reason")).toHaveProp("value", "");
+    expect(screen.queryByText(words)).toBeNull();
+  });
+
   it("says why the QR was not saved when adding photos is not allowed", async () => {
     jest.mocked(MediaLibrary.requestPermissionsAsync).mockResolvedValueOnce({
       granted: false,

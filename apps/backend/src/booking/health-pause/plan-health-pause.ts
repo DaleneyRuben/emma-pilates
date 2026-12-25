@@ -5,6 +5,7 @@ import {
   openDaysIn,
   type ClosedDays,
 } from '../studio-closures/closed-days';
+import { beyondAbsorbed } from './absorbed-days';
 import {
   daysFrom,
   movedByFreezes,
@@ -83,6 +84,11 @@ export type HealthPauseFacts = {
   freezeMoves?: readonly FreezeMoveFact[];
   /** Days the studio closed and gave back: no pause gives them again. */
   closedDays?: ClosedDays;
+  /**
+   * Days of the pause being changed that a renewal cut off its plan: they
+   * neither lengthen it nor move what comes after it.
+   */
+  absorbed?: { planId: string; days: number };
 };
 
 export type HealthPauseReturn = {
@@ -100,7 +106,11 @@ export type HealthPauseOutcome = {
   subscriptionId: string;
   days: number;
   planEndsOnBefore: Date;
+  /** Only when the plan before it moves its start. */
+  planStartsOn?: Date;
   planEndsOn: Date;
+  /** Her last plan's end without the pauses further ahead it now reaches. */
+  endsOnBeforeAhead?: Date;
   canBookFrom: Date;
   returned: HealthPauseReturn[];
   movedPlans: (HealthPauseDates & { id: string })[];
@@ -344,7 +354,10 @@ export const planHealthPause = (
   }
 
   const days = pausedDays(dates);
-  const added = openDaysIn(dates, closed) - unusedDays(target.id);
+  const added = beyondAbsorbed(
+    openDaysIn(dates, closed) - unusedDays(target.id),
+    facts.absorbed?.planId === target.id ? facts.absorbed.days : 0,
+  );
   const planEndsOn = addOpenDays(target.endsOn, added, closed);
   const alreadyLost = (planId: string): number =>
     facts.withdrawnFreezeDays?.get(planId) ?? 0;

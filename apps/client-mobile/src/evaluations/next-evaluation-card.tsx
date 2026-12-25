@@ -1,5 +1,6 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
+  Chevron,
   boliviaCivilDate,
   colors,
   illustrationAspect,
@@ -112,6 +113,9 @@ export function NextEvaluationCard({
   // White on the 600 hero; ink on a later appointment's white card.
   const tone = secondary ? "ink" : "onRose";
   const moveLink = state.canMove && !secondary;
+  // C13d: a free appointment only cancels, from inside the card (344p keeps the «… ›» links there).
+  const cancelInside =
+    !secondary && !moving && state.canCancel && !state.canMove && !state.needsReceipt;
   const actions = showActions ? (
     <View style={secondary ? styles.cardActions : styles.actions}>
       {state.needsReceipt ? (
@@ -178,7 +182,11 @@ export function NextEvaluationCard({
             style={[styles.initials, secondary && styles.initialsOnCard]}
             testID="evaluation-initials"
           >
-            <Text allowFontScaling={false} tone={tone} variant="pastilla">
+            <Text
+              allowFontScaling={false}
+              tone={tone}
+              variant={secondary ? "pastilla" : "boton-chico"}
+            >
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
@@ -190,8 +198,21 @@ export function NextEvaluationCard({
           {appointmentPayment(evaluation)}
         </Text>
         {secondary ? actions : null}
+        {cancelInside ? (
+          <Pressable
+            accessibilityLabel="Cancelar evaluación"
+            accessibilityRole="button"
+            onPress={onCancel}
+            style={({ pressed }) => [styles.insideLink, pressed && styles.pressed]}
+          >
+            <Text tone="onRose" variant="boton-chico">
+              Cancelar
+            </Text>
+            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+          </Pressable>
+        ) : null}
       </View>
-      {secondary ? null : actions}
+      {secondary || cancelInside ? null : actions}
       {/* C13d, C13f, C15: the deadline on the kit's aviso strip with its clock;
           while she moves it, the line under the turnos says it (C13v, C13w). */}
       {state.line === null || moving ? null : (
@@ -245,15 +266,23 @@ const styles = StyleSheet.create({
     width: 30,
   },
   initialsOnCard: {
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.background,
     borderColor: colors.borderSoft,
     borderWidth: 1,
+  },
+  insideLink: {
+    alignItems: "center",
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    gap: spacing.xxs,
+    marginTop: spacing.xs,
+    minHeight: 44,
   },
   link: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
   person: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   personText: { flex: 1 },
   pressed: { opacity: 0.85 },
-  releasedCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.lg },
+  releasedCard: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
   // 344s: «Elegir turno» as wide as the cards; without it, the line between flush lines (C13g2).
   releasedAction: { gap: spacing.md },
   releasedLine: { ...surfaces.card, paddingVertical: spacing.mdLg },

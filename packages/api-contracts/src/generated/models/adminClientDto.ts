@@ -57,6 +57,13 @@ export interface AdminClientDto {
    */
   planEndsOn: string | null;
   /**
+   * When subscriptionStatus is `expired`, the name of the Plan that ended last; null otherwise (1.7.0)
+   * @nullable
+   */
+  lastPlanName?: string | null;
+  /** She bought an Evaluation: its sale is confirmed and not voided (1.7.0) */
+  hasPaidEvaluation?: boolean;
+  /**
    * The live Fundadora place’s number, if any
    * @minimum 1
    * @nullable

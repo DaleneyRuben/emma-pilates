@@ -52,7 +52,15 @@ describe("Nutritionist agenda rows", () => {
       color: "#4A4A4A",
       fontSize: 14,
     });
-    expect(screen.getByLabelText("09:00 Valeria Áñez")).toBeOnTheScreen();
+    // A screen reader hears the length, the day and the kind too, in the card and the rows.
+    expect(
+      screen.getByLabelText(
+        `09:00, 45 min, Valeria Áñez, ${formatListDate(inDays(2))} · Primera evaluación`,
+      ),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Próxima cita, Hoy · 23:00, Carla Prueba, Seguimiento · 45 min"),
+    ).toBeOnTheScreen();
     // Today's card says «Hoy»; the payment word and the cancel are gone (§5, 2.5).
     expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 22 });
     expect(screen.getByText("Hoy · Seguimiento")).toBeOnTheScreen();

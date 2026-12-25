@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { runsOperations } from '../staff-access';
 import { earliestStartFor, healthPauseRoleOf } from './earliest-start';
@@ -66,7 +67,10 @@ export const createHealthPauses = (
       principal: AuthenticatedPrincipal,
     ) => {
       requireOperations(principal);
-      return previews.end(command);
+      return previews.end(command, {
+        accountId: principal.accountId,
+        audit: auditActorOf(principal),
+      });
     },
   };
 };

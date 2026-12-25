@@ -5,9 +5,13 @@ import type { GlyphName } from "./glyph";
 import { colors, radii, spacing } from "./tokens";
 
 type PrimaryButtonProps = {
+  /** What a screen reader says when the words need a name («WhatsApp a Carla Mendoza»). */
+  accessibilityLabel?: string;
   /** A line icon before the words, such as «upload» (kit `btn`). */
   icon?: GlyphName;
   label: string;
+  /** The payment's larger line icon (follow-up 361). */
+  largeIcon?: boolean;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
   /** Why it cannot be pressed: while disabled the button says it as its label
@@ -15,9 +19,13 @@ type PrimaryButtonProps = {
   disabledReason?: string;
   /** A request it sent is in flight (follow-up 93). */
   busy?: boolean;
-  /** «compact» for the 48 pt action inside a card. */
-  size?: "compact" | "regular";
+  /** «compact» for the 48 pt action inside a card, «large» for the 56 pt one of «Invita a una amiga»,
+   * «stage» for the 54 pt one under Inicio's big drawing, «tall» for a tablet's 60. */
+  size?: "compact" | "large" | "regular" | "small" | "stage" | "tall";
   testID?: string;
+  /** 344q: beside another button, 8 pt at each side so its words stay on one line;
+   * «narrow» 4, where a phone of 360 points still breaks them (1-60). */
+  tight?: boolean | "narrow";
   /** «error» and «destructivo» are an action that ends something (cancel,
    * close, reject): an outline in Destructivo, never filled (owner decision 10).
    * «onDark» is the solid action on a 600 ground (C17v): white with an ink label. */
@@ -30,14 +38,17 @@ type PrimaryButtonProps = {
  * 2026-12-22); with a reason the reason is its label, never a loose line beside it.
  */
 export function PrimaryButton({
+  accessibilityLabel,
   icon,
   label,
+  largeIcon,
   onPress,
   disabled = false,
   disabledReason,
   busy = false,
   size = "regular",
   testID,
+  tight = false,
   tone = "primary",
 }: PrimaryButtonProps) {
   // Busy keeps the fill: a disabled look would read as unavailable, not as working.
@@ -48,7 +59,7 @@ export function PrimaryButton({
   return (
     <Pressable
       accessibilityHint={reason}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
@@ -58,6 +69,12 @@ export function PrimaryButton({
       style={[
         styles.button,
         size === "compact" && styles.compact,
+        size === "small" && styles.small,
+        size === "large" && styles.large,
+        size === "stage" && styles.stage,
+        size === "tall" && styles.tall,
+        tight !== false && styles.tight,
+        tight === "narrow" && styles.narrow,
         ending && styles.destructivo,
         greyed && styles.disabled,
       ]}
@@ -66,10 +83,13 @@ export function PrimaryButton({
       <ButtonLabel
         busy={busy}
         icon={icon}
+        largeIcon={largeIcon}
         label={reason ?? label}
         spinnerColor={ending ? colors.destructivo : colors.onPrimary}
         testID="primary-button-spinner"
         tone={ending ? "destructivo" : "button"}
+        // 344j: Bold 19 is the solid button's only; an outlined one is SemiBold 16.
+        variant={size === "small" ? "boton-solido-chico" : ending ? "boton-contorno" : "boton"}
       />
     </Pressable>
   );
@@ -92,9 +112,15 @@ const styles = StyleSheet.create({
   compact: {
     minHeight: 48,
   },
+  stage: { minHeight: 54 },
+  tall: { minHeight: 60 },
   destructivo: {
     backgroundColor: colors.card,
     borderColor: colors.destructivo,
   },
   disabled: { opacity: 0.4 },
+  large: { minHeight: 56 },
+  narrow: { paddingHorizontal: spacing.xs },
+  small: { minHeight: 44 },
+  tight: { paddingHorizontal: spacing.sm },
 });

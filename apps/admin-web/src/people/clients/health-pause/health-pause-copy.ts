@@ -50,7 +50,7 @@ export function blockedLine(
     case "health_pause_payment_observed":
       return role === "administrator"
         ? "Hay un pago por regularizar. Resuélvelo primero."
-        : "Hay un pago por regularizar. Lo resuelve la administradora.";
+        : "Hay un pago por regularizar. Lo resuelve Administración.";
   }
 }
 
@@ -80,7 +80,7 @@ type DateRules = Pick<
 const attendedLine = (day: string) =>
   `Vino a clase el ${formatListDate(day)}. Elige otro primer día.`;
 const tooEarlyLine = (day: string) =>
-  `Antes del ${formatListDate(day)}, solo la administradora puede empezarla.`;
+  `Antes del ${formatListDate(day)}, solo Administración puede empezarla.`;
 
 /** The first day the calendar offers, and why not one before it. */
 export function firstDayLimit({

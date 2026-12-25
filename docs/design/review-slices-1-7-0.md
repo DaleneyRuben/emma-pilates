@@ -386,7 +386,7 @@ The automated checker (`node docs/design/redesign/kit/revisar-1-7-0.cjs design`)
 - `C12g3-mi-plan-retiro-ya-no-en-revision.dc.html`
 - `C12g4-mi-plan-retiro-fallido.dc.html`
 - `C12h-mi-plan-no-se-puede-congelar.dc.html`
-- `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html`
+- `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html` (retirado en el follow-up 350)
 - `C12i-congelar-plan.dc.html`
 - `C12i1-congelar-plan-toca-el-primer-dia.dc.html`
 - `C12i2-congelar-plan-errores.dc.html`
@@ -400,7 +400,7 @@ The automated checker (`node docs/design/redesign/kit/revisar-1-7-0.cjs design`)
 - `C12j-congelar-plan-bloqueado.dc.html`
 - `C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html`
 - `C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html`
-- `C12j4-congelar-plan-plazo-terminado.dc.html`
+- `C12j4-congelar-plan-plazo-terminado.dc.html` (retirado en el follow-up 350)
 - `C12k-mi-plan-clase-de-invitada.dc.html`
 - `C12k2-mi-plan-invitada-usada.dc.html`
 - `C12k3-mi-plan-invitada-usada-con-plan.dc.html`

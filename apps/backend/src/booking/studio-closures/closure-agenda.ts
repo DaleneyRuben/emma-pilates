@@ -15,7 +15,8 @@ const stillToStart = ({ startsOn, endsOn }: CivilRange, now: Date) => ({
   lt: boliviaInstant(endsOn, dayMinutes),
 });
 
-const sessionsWhere = (
+/** The classes the closure cancels. */
+export const sessionsWhere = (
   closure: BranchClosure,
   now: Date,
 ): Prisma.SessionWhereInput => ({

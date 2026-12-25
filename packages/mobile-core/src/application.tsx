@@ -33,6 +33,8 @@ import {
   getOrCreateInstallationIdentifier,
 } from "./config/runtime";
 import { createApiFetcher } from "./api/fetcher";
+import { failUnansweredReads } from "./api/read-failures";
+import { reportUnauthorizedAnswers } from "./api/session-watch";
 import { clearPersistedAccountCache } from "./query/persistence";
 import { clearMobileQueryCache, MobileQueryProvider } from "./query/provider";
 import { fontAssets } from "./ui/fonts";
@@ -127,10 +129,15 @@ export function createDefaultMobileRuntime({
   });
   // The session manager's credential: the active one first, so a biometric
   // unlock is used even before the plain copy is written.
-  const apiFetcher = createApiFetcher({
-    baseUrl: apiBaseUrl,
-    getCredential: sessionManager.getCredential,
-  });
+  const apiFetcher = failUnansweredReads(
+    reportUnauthorizedAnswers(
+      createApiFetcher({
+        baseUrl: apiBaseUrl,
+        getCredential: sessionManager.getCredential,
+      }),
+      () => void sessionManager.reportUnauthorized?.(),
+    ),
+  );
 
   return {
     allowedLinkHosts: getAllowedLinkHosts(apiBaseUrl),
@@ -158,6 +165,7 @@ function IdentityNavigation({
   authenticationApi,
   apiBaseUrl,
   apiFetcher,
+  identityKind,
   installationIdentifier,
   login,
   pendingRegistrationStore,
@@ -167,6 +175,7 @@ function IdentityNavigation({
   authenticationApi: AuthenticationApi;
   apiBaseUrl?: string;
   apiFetcher?: typeof globalThis.fetch;
+  identityKind: "client" | "staff";
   installationIdentifier?: () => Promise<string>;
   login: MobileRuntime["login"];
   pendingRegistrationStore?: PendingRegistrationStore;
@@ -256,7 +265,7 @@ function IdentityNavigation({
         role={identity.session?.role}
         signOutNotice={identity.signOutNotice}
       />
-      <BiometricOffer />
+      <BiometricOffer app={identityKind} />
     </>
   );
 }
@@ -295,6 +304,7 @@ export function MobileApplication({
                   authenticationApi={mobileRuntime.authenticationApi}
                   apiBaseUrl={mobileRuntime.apiBaseUrl}
                   apiFetcher={mobileRuntime.apiFetcher}
+                  identityKind={mobileRuntime.linkIdentityKind}
                   installationIdentifier={mobileRuntime.installationIdentifier}
                   login={mobileRuntime.login}
                   pendingRegistrationStore={mobileRuntime.pendingRegistrationStore}

@@ -19,19 +19,25 @@ export function LaterAppointmentCard({
   today: string;
 }) {
   const time = laterAppointmentTime(entry);
+  const length = `${entry.durationMinutes} min`;
+  const meta = laterAppointmentMeta(entry, today);
   return (
     <View style={[styles.card, joined && styles.joined]} testID="later-appointment">
-      <View accessibilityLabel={`${time} ${entry.clientName}`} accessible style={styles.cardBody}>
+      <View
+        accessibilityLabel={`${time}, ${length}, ${entry.clientName}, ${meta}`}
+        accessible
+        style={styles.cardBody}
+      >
         <View style={styles.timeColumn}>
           <Text numberOfLines={1} variant="hora-lista">
             {time}
           </Text>
-          <Text variant="secundario">{`${entry.durationMinutes} min`}</Text>
+          <Text variant="secundario">{length}</Text>
         </View>
         <View style={styles.who}>
           <Text variant="titulo-fila">{entry.clientName}</Text>
           <Text numberOfLines={1} variant="secundario">
-            {laterAppointmentMeta(entry, today)}
+            {meta}
           </Text>
         </View>
       </View>

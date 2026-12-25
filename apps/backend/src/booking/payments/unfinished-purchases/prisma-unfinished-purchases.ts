@@ -4,6 +4,7 @@ import {
   CreditLedgerActorKind,
   FounderMembershipStatus,
   PaymentKind,
+  PaymentMethod,
   PaymentState,
   PurchaseIntentState,
   type Prisma,
@@ -18,6 +19,7 @@ import {
 } from '../../administration/administration-errors';
 import { clientPhotoOf } from '../../client/client-photo-of';
 import { BookingAccessDeniedError } from '../../commands/create-booking';
+import { pausedOn } from '../../health-pause/paused-on';
 import { PaymentRuleError } from '../payment-errors';
 import { createSaleTransaction } from '../sale-transactions';
 import { releasePurchaseIntent } from './release-purchase-intent';
@@ -131,6 +133,8 @@ export const createPrismaUnfinishedPurchases = (
         where: {
           clientId: { in: clientIds },
           kind: PaymentKind.PLAN,
+          // Courtesy Access charges her nothing.
+          method: { not: PaymentMethod.COURTESY },
           state: { notIn: [PaymentState.REJECTED, PaymentState.VOIDED] },
         },
         _max: { submittedAt: true },
@@ -216,13 +220,7 @@ export const createPrismaUnfinishedPurchases = (
           client: {
             deletedAt: null,
             // Nobody writes to her while she is paused (booking ADR-0017).
-            healthPauses: {
-              none: {
-                deletedAt: null,
-                startsOn: { lte: today },
-                endsOn: { gte: today },
-              },
-            },
+            healthPauses: { none: pausedOn(today) },
           },
         },
         select: purchaseSelect,

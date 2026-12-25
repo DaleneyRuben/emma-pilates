@@ -15,7 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { bodyScroll } from "../../ui/card-pieces";
+import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { FootColumn, FootColumnScrollView } from "../../ui/foot-column";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 import { EarlierMonths, EarningRows } from "./earning-rows";
@@ -35,7 +35,10 @@ export type MonthEarningsParams = { month?: string };
 
 type EarningsNavigation = {
   goBack: () => void;
-  navigate: (screen: "PayStatement", params: { statementId: string }) => void;
+  navigate: {
+    (screen: "PaidEvaluations", params: { month: string }): void;
+    (screen: "PayStatement", params: { statementId: string }): void;
+  };
   replace: (screen: "MonthEarnings", params: MonthEarningsParams) => void;
 };
 
@@ -43,9 +46,15 @@ type EarningsNavigation = {
 function MonthMakeUp({
   earnings,
   onOpen,
+  onOpenPaid,
+  opensPaid,
+  prices,
 }: {
   earnings: OwnMonthEarningsDto;
   onOpen: (statementId: string) => void;
+  onOpenPaid: () => void;
+  opensPaid: boolean;
+  prices: ReturnType<typeof useMonthEarnings>["prices"];
 }) {
   const { concepts, evaluations, periods } = earnings;
   if (concepts !== null) {
@@ -62,8 +71,9 @@ function MonthMakeUp({
       {evaluations === null ? null : (
         <EarningRows
           label="Tus evaluaciones del mes"
-          lines={evaluationLines(evaluations)}
+          lines={evaluationLines(evaluations, prices, opensPaid)}
           onOpen={onOpen}
+          onOpenPaid={onOpenPaid}
         />
       )}
       {periods.length === 0 ? null : (
@@ -152,8 +162,22 @@ export function MonthEarningsScreen({
                 </Text>
               )}
             </EmphasisCard>
-            <MonthMakeUp earnings={loaded} onOpen={openStatement} />
-            {earnings.months.length === 0 ? null : (
+            <MonthMakeUp
+              earnings={loaded}
+              onOpen={openStatement}
+              onOpenPaid={() => navigation.navigate("PaidEvaluations", { month })}
+              opensPaid={earnings.opensPaid}
+              prices={earnings.prices}
+            />
+            {earnings.monthsFailed ? (
+              <RowCard label="Meses anteriores">
+                <QueryFailure
+                  label="No pudimos cargar lo que ganaste."
+                  onRetry={earnings.retry}
+                  variant="inCard"
+                />
+              </RowCard>
+            ) : earnings.months.length === 0 ? null : (
               <EarlierMonths
                 months={earnings.months}
                 onOpen={(earlier) =>

@@ -75,7 +75,7 @@ describe("«Cerrar días»", () => {
       screen.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual([
       "Se cancelan 11 clases19 reservas vuelven a su plan",
-      "41 planes ganan 3 díasEl plan que sigue también se mueve",
+      "41 planes ganan 3 díasEl próximo plan también se mueve",
       "Se cancela 1 evaluación de nutriciónPuede elegir otro día",
       "Avisamos a cada clientaDespués te decimos a quién escribirle",
     ]);

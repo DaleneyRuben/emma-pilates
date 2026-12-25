@@ -222,11 +222,13 @@ describe("AW03 Nueva clase on a desktop browser", () => {
     await user.type(within(panel).getByLabelText("Hora"), "07:15");
 
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
-    expect(
-      await within(panel).findByText(
-        "Se cruza con otra clase de esta sucursal o con otra clase de la instructora.",
+    await waitFor(() =>
+      expect(within(panel).getByLabelText("Hora")).toHaveAccessibleDescription(
+        expect.stringContaining(
+          "Se cruza con otra clase de esta sucursal o con otra clase de la instructora.",
+        ),
       ),
-    ).toBeInTheDocument();
+    );
 
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
     await waitFor(() =>

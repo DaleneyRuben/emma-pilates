@@ -66,7 +66,7 @@ export function ClassDayCards({
             onPress={() => setOpen((current) => !current)}
             style={({ pressed }) => [styles.fold, pressed && styles.pressed]}
           >
-            <Text style={styles.summary} variant="titulo-fila">
+            <Text style={styles.summary} tone="link" variant="titulo-fila">
               {summary}
             </Text>
             <Text variant="enlace">{open ? "Ocultar" : "Ver"}</Text>

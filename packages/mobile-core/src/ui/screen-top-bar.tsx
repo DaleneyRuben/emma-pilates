@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ScreenHeader } from "./screen-header";
+import type { TabletColumnWidth } from "./tablet-layout";
 
 /** The pushed screen's header: the shared EncabezadoA (FIX-089). */
 export function ScreenTopBar({
@@ -9,6 +10,7 @@ export function ScreenTopBar({
   backLabel,
   fullBleed = false,
   onBack,
+  tabletWidth,
   title,
 }: {
   action?: ReactNode;
@@ -18,7 +20,10 @@ export function ScreenTopBar({
   backLabel?: string;
   fullBleed?: boolean;
   onBack: () => void;
-  title: string;
+  /** On a tablet, the header in the same centred column as the screen (08Tm, 12Tv). */
+  tabletWidth?: TabletColumnWidth;
+  /** Omitted when the screen draws its own title under it (Mi plan). */
+  title?: string;
 }) {
   return (
     <ScreenHeader
@@ -28,6 +33,7 @@ export function ScreenTopBar({
       fullBleed={fullBleed}
       inset
       onBack={onBack}
+      tabletWidth={tabletWidth}
       testID="screen-top-bar"
       title={title}
     />

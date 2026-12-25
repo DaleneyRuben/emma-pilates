@@ -125,7 +125,9 @@ export function ViewAsScreen() {
             {people.map((member) => (
               <PersonRow
                 accessibilityLabel={member.name}
-                detail={`${staffRoleLabel(member.role, member.gender)} · ${branchesOf(member)}`}
+                detail={[staffRoleLabel(member.role, member.gender), branchesOf(member)]
+                  .filter(Boolean)
+                  .join(" · ")}
                 key={member.id}
                 name={member.name}
                 onPress={() => setConfirming(member)}
@@ -140,7 +142,6 @@ export function ViewAsScreen() {
         busy={busy}
         confirmLabel={`Ver como ${firstName}`}
         confirmTestID="view-as-confirm"
-        note="Sus datos privados no se ven y lo que hagas queda a tu nombre."
         onConfirm={() => void start()}
         onDismiss={() => setConfirming(null)}
         testID="view-as-sheet"
@@ -148,8 +149,13 @@ export function ViewAsScreen() {
         tone="primary"
         visible={confirming !== null}
       >
-        {/* E-D24: one fact on its 36 pt disc, then the one line. */}
+        {/* E-D24: two facts, each on its 36 pt disc. */}
         <SheetFact icon="clock" size="small" text="Durante 30 minutos verás sus clases" />
+        <SheetFact
+          icon="person"
+          size="small"
+          text="Sus datos privados no se ven y lo que hagas queda a tu nombre."
+        />
       </ConfirmationSheet>
     </Screen>
   );

@@ -2,8 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { Linking } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
-import App from "../../App";
-import { openProfile, readRoutes, mockTabletWindow } from "../profile/profile-test-support";
+import { openProfile, readRoutes } from "../profile/profile-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -85,6 +84,16 @@ describe("El estudio (follow-up 332)", () => {
     expect(second.getByRole("button", { name: "WhatsApp" })).toBeOnTheScreen();
   });
 
+  // 1-60: at 360 pt the words have 99.6 of the 103 they need, with 8 at each side.
+  it("leaves «Cómo llegar» the room of one line on a phone of 360 points", async () => {
+    const screen = await openStudio([achumani, sopocachi]);
+
+    const first = within(screen.getByTestId("branch-branch-achumani"));
+    expect(first.getByRole("button", { name: "Cómo llegar" })).toHaveStyle({
+      paddingHorizontal: 4,
+    });
+  });
+
   // C29, 29T: the Branch's disc holds the map pin, also without directions.
   it("marks a Branch with the map pin", async () => {
     const screen = await openStudio([{ ...achumani, mapsUrl: null }]);
@@ -129,13 +138,12 @@ describe("Cómo funciona el estudio, round 2", () => {
     for (const line of [
       "La clase vuelve a tu plan.",
       "Tu lugar pasa a la lista de espera.",
-      "No usa clases. Te avisamos si hay lugar.",
+      "Si hay lugar, te reservamos y te avisamos.",
       "Cada plan recomienda cuántas tomar.",
       "En planes de 90 días, hasta 15 días. Tu plan se alarga.",
       "Tolerancia: 10 min. Después se pierde.",
       "Avísale a la instructora.",
       "Reserva y cancela hasta 2 h 30 antes.",
-      "Una amiga al mes: clase de regalo.",
     ]) {
       expect(screen.getByText(line)).toBeOnTheScreen();
     }
@@ -151,6 +159,25 @@ describe("Cómo funciona el estudio, round 2", () => {
     // A rule with nothing to add is its title alone.
     expect(screen.getByLabelText("Si faltas, la clase se descuenta")).toBeOnTheScreen();
     expect(screen.getByLabelText("Medias antideslizantes obligatorias")).toBeOnTheScreen();
+  });
+
+  // R22: the studio sets how many free classes she gives a month.
+  it.each([
+    [1, "Con un plan, regalas 1 clase gratis por mes."],
+    [3, "Con un plan, regalas 3 clases gratis por mes."],
+  ])("says how many free classes a month she gives (%i)", async (invitesPerHostPerMonth, line) => {
+    const screen = await openRules({
+      "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, invitesPerHostPerMonth }),
+    });
+
+    expect(await screen.findByText(line)).toBeOnTheScreen();
+  });
+
+  it("names no number when the server sends none", async () => {
+    const screen = await openRules();
+
+    expect(screen.getByLabelText("Invita a una amiga")).toBeOnTheScreen();
+    expect(screen.queryByText(/por mes/)).toBeNull();
   });
 
   // Follow-up 347 (rule 28): the one place that offers a longer pause for her health.
@@ -214,9 +241,9 @@ describe("the welcome (follow-up 332, M0)", () => {
     );
     expect(screen.getByText("Hola, Sofía")).toBeOnTheScreen();
     expect(screen.getByText("Cancela hasta 2 h 30 antes")).toBeOnTheScreen();
-    // Round 2 (C27): «Son obligatorias.» alone; the phone keeps the lead line.
     expect(screen.getByText("Son obligatorias.")).toBeOnTheScreen();
-    expect(screen.getByText("Tres cosas para tu primera clase:")).toBeOnTheScreen();
+    // Follow-up 361: the path of steps needs no lead line, on a phone either.
+    expect(screen.queryByText("Tres cosas para tu primera clase:")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Empezar" }));
 
@@ -237,21 +264,6 @@ describe("the welcome (follow-up 332, M0)", () => {
       expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
     );
     await waitFor(() => expect(marked).toHaveBeenCalledTimes(1));
-  });
-
-  // Round 2 (27T): the tablet drops the lead line.
-  it("leaves out the lead line on a tablet", async () => {
-    mockTabletWindow();
-    const screen = await render(
-      <App runtime={createClientRuntime(routeFetcher(homeRoutes(false, jest.fn())))} />,
-    );
-
-    await waitFor(
-      () => expect(screen.getByText("Bienvenida a Emma Pilates Studio")).toBeOnTheScreen(),
-      { timeout: 10_000 },
-    );
-    expect(screen.queryByText("Tres cosas para tu primera clase:")).toBeNull();
-    expect(screen.getByText("Son obligatorias.")).toBeOnTheScreen();
   });
 
   it("writes the studio's Cancellation Window in its tip", async () => {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import {
   clearMobileQueryCache,
   createMemoryPushPlatform,
@@ -9,6 +9,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
 import { jsonResponse, routeFetcher } from "../test-support";
+import { forgetReceipt } from "./kept-receipt";
 import { baseRoutes, intent, openPlanDetail, payment, receiptBytes } from "./purchase-test-support";
 
 jest.setTimeout(30_000);
@@ -42,6 +43,8 @@ const receiptRoutes = () => ({
 describe("the transfer receipt on Pago por transferencia", () => {
   afterEach(async () => {
     await cleanup();
+    // A photo still on its way up is kept when it ends: not for the next test.
+    await forgetReceipt();
     clearMobileQueryCache();
   });
 
@@ -78,20 +81,21 @@ describe("the transfer receipt on Pago por transferencia", () => {
       await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
     );
 
-    expect(await screen.findByText("Subiendo comprobante")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Subiendo · \d+ %$/)).toBeOnTheScreen();
     // Round 2 (C10u): the button keeps its label and is just disabled.
     expect(screen.queryByText("Espera a que termine de subir")).toBeNull();
     expect(screen.getByText("Enviar comprobante")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
 
     finishPut();
-    expect(await screen.findByText("Comprobante listo")).toBeOnTheScreen();
+    expect(await screen.findByText("Falta enviarlo")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Ver comprobante en grande" }));
 
-    expect(await screen.findByText("Tu comprobante")).toBeOnTheScreen();
+    const view = within(await screen.findByTestId("full-screen-image"));
+    expect(view.getByText("Tu comprobante")).toBeOnTheScreen();
     // C10v: the receipt in a white card on the rosa 50 ground.
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
     });
     expect(screen.getByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(
@@ -99,7 +103,44 @@ describe("the transfer receipt on Pago por transferencia", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar comprobante" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
-    await waitFor(() => expect(screen.queryByText("Tu comprobante")).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId("full-screen-image-page")).toBeNull());
+  });
+
+  // Follow-up 361 (13C): the × stops the photo on its way up.
+  it("stops the upload with its ×, and never attaches that photo", async () => {
+    pickOneReceipt();
+    const attached = jest.fn();
+    let finishPut: () => void = () => undefined;
+    const putDone = new Promise<void>((resolve) => {
+      finishPut = resolve;
+    });
+    const routes = routeFetcher({
+      ...receiptRoutes(),
+      "POST /api/v1/purchase-intents/intent-1/receipt": () => {
+        attached();
+        return jsonResponse({ ...intent, receiptAttached: true });
+      },
+    });
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "PUT") await putDone;
+      return routes(input, init);
+    }) as ReturnType<typeof routeFetcher>;
+    const screen = await openPlanDetail(fetcher);
+    await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
+    );
+    await screen.findByText(/^Subiendo · \d+ %$/);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Quitar comprobante" }));
+
+    expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeEnabled();
+    finishPut();
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(attached).not.toHaveBeenCalled();
+    expect(screen.queryByText("Tu comprobante")).toBeNull();
+    expect(screen.queryByText(/No pudimos/)).toBeNull();
   });
 
   // Review: iOS presents one modal at a time, so «Cambiar comprobante»
@@ -117,7 +158,7 @@ describe("the transfer receipt on Pago por transferencia", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Cambiar comprobante" }));
 
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(picks);
-    await waitFor(() => expect(screen.queryByText("Tu comprobante")).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId("full-screen-image-page")).toBeNull());
     await waitFor(() =>
       expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(picks + 1),
     );

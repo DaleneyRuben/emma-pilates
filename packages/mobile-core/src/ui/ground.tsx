@@ -7,15 +7,31 @@ import { brand } from "./tokens";
 
 export type GroundDecoration = "none" | "plank" | "rama";
 
+/** The branch's width, and how far it stands from the top and the right edges. */
+export type GroundBranch = { right: number; top: number; width: number };
+
 /**
  * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
  * Arena blob bottom left, larger than before. Older note: rosa 50 with a soft Rubor blob in
  * the top-right and the bottom-left corners, kept away from small text
  * (rule 7), and a drawing top right. It fills its parent behind the content.
+ * `branch` moves the branch where a screen's own drawing needs the room
+ * (follow-ups 357 and 358).
  */
-export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration }) {
+export function Ground({
+  branch,
+  decoration = "rama",
+}: {
+  branch?: GroundBranch;
+  decoration?: GroundDecoration;
+}) {
   const tablet = useIsTablet();
   const scale = tablet ? 1.3 : 1;
+  const { right, top, width } = branch ?? {
+    right: -20 * scale,
+    top: 30 * scale,
+    width: 112 * scale,
+  };
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -37,7 +53,7 @@ export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration 
             <Stop offset="0.7" stopColor={brand.arena} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Ellipse cx={100} cy={0} fill="url(#top)" rx={74} ry={24} />
+        <Ellipse cx={100} cy={0} fill="url(#top)" rx={74} ry={24} testID="ground-top-blob" />
         <Ellipse cx={0} cy={100} fill="url(#bottom)" rx={84} ry={26} />
       </Svg>
       {decoration === "rama" ? (
@@ -45,12 +61,7 @@ export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration 
           source={illustrations.rama}
           style={[
             styles.decoration,
-            {
-              height: (112 * scale) / illustrationAspect.rama,
-              right: -20 * scale,
-              top: 30 * scale,
-              width: 112 * scale,
-            },
+            { height: width / illustrationAspect.rama, right, top, width },
             // Open question 19: the branch in the palette's outline #C8A09D.
             { tintColor: brand.outline },
           ]}

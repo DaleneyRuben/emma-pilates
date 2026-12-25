@@ -144,7 +144,7 @@ describe("«Primera clase» in the staff app", () => {
     expect(sheet.getByText("Vino el sáb 21 nov · Mat con Lorena Choque")).toBeOnTheScreen();
     expect(sheet.getByText("El mensaje ya va escrito")).toBeOnTheScreen();
     expect(sheet.getByText(message)).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
+    await fireEvent.press(sheet.getByRole("button", { name: /^WhatsApp a / }));
 
     expect(Linking.openURL).toHaveBeenCalledWith(
       `https://wa.me/59170000034?text=${encodeURIComponent(message)}`,

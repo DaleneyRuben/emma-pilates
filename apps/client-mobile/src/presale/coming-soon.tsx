@@ -1,18 +1,11 @@
-import {
-  FootScrollView,
-  NoticeRow,
-  PrimaryButton,
-  spacing,
-  TabletColumn,
-  Text,
-  useStudioRules,
-  useWideScreen,
-} from "@pilates/mobile-core";
+import { colors, Glyph, PrimaryButton, Text, useStudioRules } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { ProfileRowCard } from "../profile/profile-rows";
-import { RuleRow, type Rule } from "../studio/rule-row";
+import { LastLayer, LayerHead, layerStyle } from "../plans/layer";
+import { lightTone } from "../plans/layer-tones";
+import type { PlanLayout } from "../plans/plan-layout";
+import type { Rule } from "../studio/rule-row";
 
 /**
  * Follow-up 338b (owner 2026-12-17, Opción 2): the studio has no visible Plan
@@ -24,10 +17,10 @@ export function useNoVisiblePlan(): boolean | undefined {
   return rules === undefined ? undefined : rules.plansFromPriceCentavos === null;
 }
 
-/** C08m's title, in the screen's own header under «Inicio». */
-export const comingSoonTitle = "Muy pronto abrimos Emma Pilates Studio";
 export const askLabel = "Avísame cuando empiece la preventa";
 export const askedLine = "Te avisaremos cuando empiece la preventa.";
+/** C03s, 03Ts: Reservar while there is no schedule. */
+export const scheduleComingSoon = "El horario llega muy pronto.";
 export const seeWhatsComing = "Ver lo que viene";
 
 // C08m: «Esto es lo que vas a encontrar:», the owner's class types first.
@@ -42,45 +35,98 @@ const offer: readonly Rule[] = [
 ];
 
 /**
- * Elige tu plan while no Plan is visible (C08m, 08Tm), under the screen's
- * header with `comingSoonTitle`: what the studio offers
- * and «Avísame», or, once she asked, the neutral line in its place (C08m2).
- * Without `onAsk` the button is left out.
+ * Elige tu plan while no Plan is visible (C08m, 08Tm), under the friend and
+ * its own title: one layer for each thing the studio offers and, in the last
+ * one, «Avísame» or, once she asked, the neutral line in its place (C08m2).
  */
 export function ComingSoonWelcome({
   asked,
   busy = false,
+  layout,
   onAsk,
 }: {
   asked: boolean;
   busy?: boolean;
-  onAsk?: () => void;
+  layout: PlanLayout;
+  onAsk: () => void;
 }) {
-  const wide = useWideScreen();
+  const { largeType, tablet } = layout;
+  // On a phone the address breaks where the board does, not before «Dcoral».
+  const inLines = (detail: string) =>
+    tablet || largeType ? detail : detail.replace("esquina ", "esquina\n");
   return (
-    <FootScrollView contentContainerStyle={styles.content} testID="coming-soon">
-      <TabletColumn gap={spacing.smLg} width={720}>
-        <Text variant="cuerpo">Esto es lo que vas a encontrar:</Text>
-        <ProfileRowCard>
-          {offer.map((rule) => (
-            <RuleRow key={rule.title} {...rule} />
-          ))}
-        </ProfileRowCard>
-      </TabletColumn>
-      {/* C08m: the button sits at the phone's foot; 08Tm: right under the list. */}
-      {wide ? null : <View style={styles.spacer} />}
-      <TabletColumn width={720}>
-        {asked ? (
-          <NoticeRow icon="check" message={askedLine} testID="coming-soon-asked" />
-        ) : onAsk === undefined ? null : (
-          <PrimaryButton busy={busy} label={askLabel} onPress={onAsk} testID="coming-soon-ask" />
-        )}
-      </TabletColumn>
-    </FootScrollView>
+    <View testID="coming-soon">
+      <LayerHead layout={layout}>
+        <Text style={styles.intro} variant={tablet ? "cuerpo-18" : "cuerpo-grande"}>
+          Esto es lo que vas a encontrar:
+        </Text>
+      </LayerHead>
+      {offer.map(({ detail = "", icon, title }, place) => (
+        <View
+          accessibilityLabel={`${title}. ${detail}`}
+          accessible
+          key={title}
+          style={[layerStyle(layout, lightTone(place)), styles.row, !tablet && styles.rowPhone]}
+          testID="coming-soon-layer"
+        >
+          <View style={styles.disc}>
+            <Glyph color={colors.text} name={icon} size={tablet ? 24 : 20} strokeWidth={1.7} />
+          </View>
+          <View style={styles.words}>
+            <Text variant={tablet ? "capa-18-600" : "capa-15-600"}>{title}</Text>
+            <Text variant={tablet ? "capa-16" : "capa-14"}>{inLines(detail)}</Text>
+          </View>
+        </View>
+      ))}
+      <LastLayer layout={layout}>
+        <View style={styles.column}>
+          {asked ? (
+            <View accessible style={styles.asked} testID="coming-soon-asked">
+              <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
+              <Text style={styles.askedLine} variant="compacto">
+                {askedLine}
+              </Text>
+            </View>
+          ) : (
+            <PrimaryButton
+              busy={busy}
+              label={askLabel}
+              onPress={onAsk}
+              size="large"
+              testID="coming-soon-ask"
+              tight="narrow"
+            />
+          )}
+        </View>
+      </LastLayer>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, gap: spacing.smLg, paddingBottom: spacing.lg },
-  spacer: { flex: 1, minHeight: spacing.md },
+  asked: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    minHeight: 56,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  askedLine: { flexShrink: 1 },
+  column: { alignSelf: "center", maxWidth: 460, width: "100%" },
+  disc: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  intro: { marginBottom: 4, textAlign: "center" },
+  row: { alignItems: "center", flexDirection: "row", gap: 12 },
+  rowPhone: { minHeight: 0 },
+  words: { flex: 1, gap: 2 },
 });

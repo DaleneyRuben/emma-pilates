@@ -20,6 +20,8 @@ export interface ContactAlertItemDto {
   phone: string | null;
   /** Start Date of the first real Plan, Bolivia civil date */
   startedOn: string;
+  /** Still in her first 90 days: her reason goes after «Nueva». Older builds ignore it (1.7.0) */
+  isNew?: boolean;
   /**
    * End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.
    * @nullable

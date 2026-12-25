@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Dimensions, StyleSheet } from "react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { ApiReadError, clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import App from "../../../App";
 import { requestedFreeze } from "../freeze-fixtures";
@@ -128,128 +128,220 @@ const busyFaults = {
 // what waits for her, money first; «Cancelar una clase» stays in Horario.
 const hidden = { includeHiddenElements: true };
 
+const window = (width: number, fontScale = 1) =>
+  jest.spyOn(Dimensions, "get").mockReturnValue({ width, height: 844, scale: 2, fontScale });
+
+const nobodyToContact = {
+  "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+};
+
+const boxRows = (screen: Awaited<ReturnType<typeof openHome>>) =>
+  screen.getAllByTestId("administrator-home-row").map((row) =>
+    within(row)
+      .getAllByRole("button")
+      .map((box) => String(box.props.accessibilityLabel).split(",")[0]),
+  );
+
 describe("the Administrator's home", () => {
   afterEach(async () => {
+    jest.restoreAllMocks();
     await cleanup();
     clearMobileQueryCache();
   });
 
-  it("shows the payments to confirm and a tile per pending kind (E-D01)", async () => {
-    const screen = await openHome(busyRoutes, busyFaults);
-    // Redesign round 2 (E-D01): «Confirmar ›» on the main card, and each tile's icon on a disc.
+  // With the cash already read, a pull the server answers badly says so.
+  it("says a pull failed over the figures it had", async () => {
+    let failing = false;
+    const path = "/api/v1/cash-closes/today?branchId=branch-centro";
+    const screen = await openHome({
+      ...busyRoutes,
+      // As the app's own fetcher does with a 500 (`failUnansweredReads`).
+      [path]: (init) => {
+        if (failing) throw new ApiReadError(500, "internal_error");
+        return busyRoutes[path]!(init);
+      },
+    });
+    const cash = () => within(screen.getByTestId("cash-close-entry"));
+    await waitFor(() => expect(cash().queryByText("—")).toBeNull());
+    expect(screen.queryByText("No pudimos cargar lo de hoy.")).toBeNull();
+
+    failing = true;
+    // React Native's Jest mock leaves the refresh control as the scroll view's first child.
+    let scroll = screen.getByTestId("cash-close-entry").parent;
+    while (scroll !== null && scroll.props.refreshControl === undefined) scroll = scroll.parent;
+    const [refreshControl] = scroll?.children ?? [];
+    await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    expect(cash().queryByText("—")).toBeNull();
+  });
+
+  // Audit 2-01: a read that failed is unknown, never «Al día» nor «Bs 0».
+  it("shows no figure and offers «Reintentar» when a tile's read fails", async () => {
+    let failing = true;
+    const orFail = (path: string) => (init?: RequestInit) =>
+      failing
+        ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+        : busyRoutes[path]!(init);
+    const paths = [
+      "/api/v1/administrator/freezes",
+      "/api/v1/staff/invoices",
+      "/api/v1/cash-closes/today?branchId=branch-centro",
+      "/api/v1/administrator/days-off",
+      staffPayPath,
+      attendanceReviewsPath,
+    ];
+    const screen = await openHome(
+      { ...busyRoutes, ...Object.fromEntries(paths.map((path) => [path, orFail(path)])) },
+      busyFaults,
+    );
+
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    for (const id of ["salaries", "attendance", "days-off"]) {
+      expect(
+        within(screen.getByTestId(`administrator-home-${id}`)).getByText("—"),
+      ).toBeOnTheScreen();
+    }
+    expect(within(screen.getByTestId("cash-close-entry")).getByText("—")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("pending-payments-freezes")).getByText("—")).toBeOnTheScreen();
     expect(
-      await within(await screen.findByTestId("administrator-home-to-confirm")).findByText(
-        "Confirmar",
-      ),
+      within(screen.getByTestId("pending-payments-equipment-faults")).getByText("2"),
     ).toBeOnTheScreen();
-    expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(6);
-    // Audit SC-12 (E-D01 cifra-del-dia): padding 12/14, gap 4, a 36 pt disc with an 18 pt icon.
-    expect(screen.getAllByTestId("home-tile-disc", hidden)[0]).toHaveStyle({
-      backgroundColor: "#EFE1DD",
-      height: 36,
-      width: 36,
-    });
-    expect(screen.getByTestId("glyph-tool", hidden)).toHaveProp("width", 18);
-    // Redesign round 2 (E-D01, stat card §6): 16/14 padding, one 148 height per row.
-    expect(screen.getByTestId("pending-payments-equipment-faults")).toHaveStyle({
-      minHeight: 148,
-      paddingHorizontal: 14,
-      paddingVertical: 16,
-    });
+    expect(screen.queryByText("Esperado · sin cerrar")).toBeNull();
+    expect(
+      within(screen.getByTestId("pending-payments-invoices")).queryByText("Al día"),
+    ).toBeNull();
+
+    failing = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(
+      await within(screen.getByTestId("pending-payments-freezes")).findByText("2"),
+    ).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("No pudimos cargar lo de hoy.")).toBeNull());
+  });
+
+  it("shows the payments to confirm and a figure on every box that waits (8D)", async () => {
+    window(390);
+    const screen = await openHome(busyRoutes, busyFaults);
 
     const block = await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199" });
-    expect(within(block).getByText("Bs 1.199")).toBeOnTheScreen();
-    // Redesign round 2 (E-D01): the total stands alone, no «en total».
-    expect(within(block).queryByText("en total")).toBeNull();
-    expect(within(block).queryByText("Revisar")).toBeNull();
+    expect(within(block).getByText("Confirmar")).toBeOnTheScreen();
+    expect(within(block).getByText("Bs 1.199")).toHaveStyle({ fontSize: 40 });
+    for (const name of [
+      "Sueldos, Bs 5.720, 4 por pagar",
+      "Caja de hoy, Bs 860, Esperado · sin cerrar",
+      "Fallas, 2, Abiertas",
+      "Pausas, 2, Por revisar",
+      "Asistencia, 2, Por revisar",
+      "Días libres, 1, Por aprobar",
+      "Facturas, 1, Por subir",
+    ]) {
+      expect(await screen.findByRole("button", { name })).toBeOnTheScreen();
+    }
+    expect(screen.getByTestId("pending-payments-freezes")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      boxShadow: "0 10px 18px -14px rgba(147,97,93,0.9)",
+      minHeight: 96,
+    });
+    expect(screen.queryByText("Cancelar una clase")).toBeNull();
+  });
+
+  it("keeps the eight boxes in one order, two in a row on a phone", async () => {
+    window(390);
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    await screen.findByRole("button", { name: "Pausas, 2, Por revisar" });
+    expect(boxRows(screen)).toEqual([
+      ["Sueldos", "Caja de hoy"],
+      ["Fallas", "Pausas"],
+      ["Asistencia", "Días libres"],
+      ["Clientas", "Facturas"],
+    ]);
+  });
+
+  it("puts them four in a row under the payments on a tablet", async () => {
+    window(800);
+    const screen = await openHome(busyRoutes, busyFaults);
+
+    expect(await screen.findByRole("button", { name: "Fallas, 2, Abiertas" })).toHaveStyle({
+      minHeight: 112,
+    });
+    expect(boxRows(screen)).toEqual([
+      ["Sueldos", "Caja de hoy", "Fallas", "Pausas"],
+      ["Asistencia", "Días libres", "Clientas", "Facturas"],
+    ]);
+    expect(screen.getByTestId("administrator-home-to-confirm")).toHaveStyle({
+      flexDirection: "row",
+    });
+  });
+
+  it("says «Todo al día» only with the eight boxes up to date too", async () => {
+    window(390);
+    const screen = await openHome({ ...closedRoutes(60_000, 25_000), ...nobodyToContact });
+
     expect(
-      await screen.findByRole("button", { name: "Sueldos, Bs 5.720, 4 por pagar" }),
+      await screen.findByRole("button", { name: "Todo al día. No hay pagos por confirmar" }),
     ).toBeOnTheScreen();
-    expect(
-      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar, Esperado" }),
-    ).toBeOnTheScreen();
-    expect(
-      await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" }),
-    ).toBeOnTheScreen();
-    const freezes = await screen.findByRole("button", { name: "Pausas, 2, Por revisar" });
-    expect(
-      within(freezes).getByTestId("glyph-circlePause", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
-    // E-D01: the two new tiles carry their count only, no tag while something waits.
-    const attendance = await screen.findByRole("button", { name: "Asistencia por revisar, 2" });
-    // E-D01: the attendance tile's clipboard with a check.
-    expect(
-      within(attendance).getByTestId("glyph-clipboardCheck", { includeHiddenElements: true }),
-    ).toBeTruthy();
-    expect(
-      await screen.findByRole("button", { name: "Días libres por aprobar, 1" }),
-    ).toBeOnTheScreen();
-    expect(await screen.findByRole("button", { name: "Facturas por subir, 1" })).toBeOnTheScreen();
-    // Audit SC-09 (E-D01): every tile's figure in Lora 24, counts like amounts.
-    for (const tile of ["pending-payments-equipment-faults", "administrator-home-salaries"]) {
-      expect(within(screen.getByTestId(tile)).getByTestId("home-tile-figure")).toHaveStyle({
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 26,
+    for (const label of [
+      "Sueldos",
+      "Fallas",
+      "Pausas",
+      "Asistencia",
+      "Días libres",
+      "Clientas",
+      "Facturas",
+    ]) {
+      expect(screen.getByRole("button", { name: `${label}, Al día` })).toHaveStyle({
+        minHeight: 72,
       });
     }
-    // Test session: the count sat above the chevron; E-D01 centres it in the row.
-    expect(
-      StyleSheet.flatten(screen.getByTestId("pending-payments-invoices-pill").props.style),
-    ).toMatchObject({ alignSelf: "center" });
-    expect(screen.queryByText("Cancelar una clase")).toBeNull();
-    expect(screen.queryByText("Accesos")).toBeNull();
+    // Decision 5.10: every Branch closed and nothing missing.
+    expect(screen.getByRole("button", { name: "Caja de hoy, Cuadra" })).toBeOnTheScreen();
   });
 
-  it("says «Al día» on every tile with nothing pending (E-D02 in the new mould)", async () => {
-    const screen = await openHome(homeRoutes());
+  it("only says that no payment waits while something else does", async () => {
+    window(390);
+    const screen = await openHome(
+      { ...closedRoutes(60_000, 25_000), ...nobodyToContact },
+      busyFaults,
+    );
 
-    const allClear = await screen.findByTestId("administrator-home-all-clear");
-    expect(within(allClear).getByText("Todo al día")).toBeOnTheScreen();
-    expect(within(allClear).getByText("No hay pagos por confirmar")).toBeOnTheScreen();
-    expect(await screen.findByRole("button", { name: "Sueldos, Bs 0, Al día" })).toBeOnTheScreen();
-    expect(
-      await screen.findByRole("button", { name: "Fallas de equipos, 0, Al día" }),
-    ).toBeOnTheScreen();
-    expect(await screen.findByRole("button", { name: "Pausas, 0, Al día" })).toBeOnTheScreen();
-    // E-D01a: the new tiles say «Al día» too.
-    expect(
-      await screen.findByRole("button", { name: "Asistencia por revisar, 0, Al día" }),
-    ).toBeOnTheScreen();
-    expect(
-      await screen.findByRole("button", { name: "Días libres por aprobar, 0, Al día" }),
-    ).toBeOnTheScreen();
-    expect(
-      await screen.findByRole("button", { name: "Facturas por subir, Al día" }),
-    ).toBeOnTheScreen();
+    await screen.findByRole("button", { name: "Fallas, 2, Abiertas" });
+    expect(screen.getByRole("button", { name: "No hay pagos por confirmar" })).toBeOnTheScreen();
+    expect(screen.queryByText("Todo al día")).toBeNull();
+    // What is up to date stands low, on the ground.
+    const calm = screen.getByRole("button", { name: "Pausas, Al día" });
+    expect(calm).toHaveStyle({ minHeight: 58 });
+    expect(calm).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 
-  // Decision 5.10 (E-D01a, E-D01f, E-D01fT): once every Branch closed, the
-  // tile shows what was counted, and a difference instead of «Cuadra ✓».
-  it("reads every closed cash box as counted, «Cuadra ✓» (E-D01a)", async () => {
-    const screen = await openHome(closedRoutes(60_000, 25_000));
+  it("never says «Todo al día» over a count it could not read", async () => {
+    window(390);
+    const screen = await openHome({
+      ...closedRoutes(60_000, 25_000),
+      ...nobodyToContact,
+      "/api/v1/administrator/freezes": () => {
+        throw new ApiReadError(500, "internal_error");
+      },
+    });
 
-    expect(
-      await screen.findByRole("button", {
-        name: "Caja de hoy, Bs 850, Cuadra ✓, Contado · 2 sucursales",
-      }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Pausas, —" })).toBeOnTheScreen();
+    expect(screen.queryByText("Todo al día")).toBeNull();
   });
 
-  it("names the shortfall on the tag of a closed box with a difference (E-D01f)", async () => {
+  it("names a closed box's difference in red (E-D01f)", async () => {
+    window(390);
     const screen = await openHome(closedRoutes(58_000, 25_000));
 
     expect(
       await screen.findByRole("button", { name: "Caja de hoy, Bs 830, Faltan Bs 20" }),
     ).toBeOnTheScreen();
-    // E-D01f: the difference is a solid Destructivo tag with white words.
-    expect(screen.getByTestId("cash-close-entry-pill")).toHaveStyle({
-      backgroundColor: "#A04640",
-      borderColor: "#A04640",
-    });
-    expect(screen.getByText("Faltan Bs 20")).toHaveStyle({ color: "#FFFDFA" });
+    expect(screen.getByText("Faltan Bs 20")).toHaveStyle({ color: "#A04640" });
   });
 
   it("names the surplus too", async () => {
+    window(390);
     const screen = await openHome(closedRoutes(60_000, 25_500));
 
     expect(
@@ -258,44 +350,47 @@ describe("the Administrator's home", () => {
   });
 
   it("says how many branches differ on a tablet (E-D01fT)", async () => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    window(1194);
     const screen = await openHome(closedRoutes(58_000, 25_000));
 
     expect(
       await screen.findByRole("button", {
-        name: "Caja de hoy, Bs 830, Faltan Bs 20, 1 sucursal con diferencia",
+        name: "Caja de hoy, Bs 830, Faltan Bs 20 · 1 sucursal",
       }),
     ).toBeOnTheScreen();
-    jest.restoreAllMocks();
   });
 
-  // E-D01T: on a tablet the payments and Facturas lead the left column, the
-  // six tiles fill the right one.
-  it("lays the tablet out in two columns (E-D01T)", async () => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
-    const screen = await openHome(busyRoutes, busyFaults);
+  it("loads in its own shape", async () => {
+    window(390);
+    const never = new Promise<Response>(() => undefined);
+    const screen = await render(
+      <App
+        runtime={createStaffRuntime(
+          (path, init) =>
+            path === "/api/v1/administrator/payments/pending"
+              ? never
+              : routeFetcher(homeRoutes())(path, init),
+          "administrator",
+        )}
+      />,
+    );
 
-    const lead = within(await screen.findByTestId("administrator-home-lead"));
-    expect(lead.getByTestId("administrator-home-to-confirm")).toBeOnTheScreen();
-    expect(lead.getByTestId("pending-payments-invoices")).toBeOnTheScreen();
-    const tiles = within(screen.getByTestId("administrator-home-tiles"));
-    expect(tiles.getAllByTestId("home-tile-disc", hidden)).toHaveLength(6);
-    jest.restoreAllMocks();
+    expect(await screen.findByLabelText("Cargando lo de hoy")).toBeOnTheScreen();
+    expect(screen.getByTestId("home-hero-bone", hidden)).toBeOnTheScreen();
+    expect(screen.getAllByTestId("home-box-bone", hidden)).toHaveLength(8);
   });
 
   it("opens Asistencia por revisar and the pending days off from their tiles", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Asistencia por revisar, 2" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Asistencia, 2, Por revisar" }),
+    );
     expect(await screen.findByRole("header", { name: "Asistencia por revisar" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("back-bar"));
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Días libres por aprobar, 1" }),
+      await screen.findByRole("button", { name: "Días libres, 1, Por aprobar" }),
     );
     expect(await screen.findByRole("header", { name: "Días libres" })).toBeOnTheScreen();
     expect(await screen.findByText(/Pide días libres del/)).toBeOnTheScreen();
@@ -315,9 +410,7 @@ describe("the Administrator's home", () => {
   it("opens the faults on the Branch that has them", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Fallas, 2, Abiertas" }));
 
     expect(await screen.findByTestId("fault-issue-reformer")).toBeOnTheScreen();
   });
@@ -326,7 +419,7 @@ describe("the Administrator's home", () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Sin cerrar, Esperado" }),
+      await screen.findByRole("button", { name: "Caja de hoy, Bs 860, Esperado · sin cerrar" }),
     );
     expect(await screen.findByTestId("cash-close-branch-branch-centro")).toBeOnTheScreen();
 

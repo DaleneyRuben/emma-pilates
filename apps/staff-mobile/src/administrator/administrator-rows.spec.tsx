@@ -105,7 +105,12 @@ describe("Administrator rows", () => {
       fontSize: 14,
     });
     // Rosa Emma (E-D01): the total leads as the hero, so the row's own amount is read in its row.
-    const row = within(screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }));
+    const row = within(screen.getByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }));
+    // A screen reader hears the whole row, not only her name.
+    expect(screen.getByTestId("pending-payment-payment-1")).toHaveProp(
+      "accessibilityLabel",
+      "Confirmar pago de Carla Mendoza, Paquete de 8 clases, hace 20 min, Bs 560",
+    );
     // Audit SC-11 (E-D02a): the row's amount in Lora 18.
     expect(row.getByText("Bs 560")).toHaveStyle({
       fontFamily: "CrimsonPro_600SemiBold",
@@ -143,6 +148,12 @@ describe("Administrator rows", () => {
     expect(cards[1].getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(cards[1].getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
     expect(cards[1].getByText("0/12 reservas")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
+    // A screen reader hears the trainer and the bookings the row shows.
+    const labels = screen
+      .getAllByRole("button", { name: /^Reformer Pilates \d/ })
+      .map((card) => String(card.props.accessibilityLabel));
+    expect(labels[0]).toMatch(/, Emma Vargas, 6\/12 reservas, /);
+    expect(labels[1]).toMatch(/, Emma Vargas, 0\/12 reservas$/);
     expect(screen.queryByTestId("exception-pill")).toBeNull();
     expect(screen.getByTestId("class-list")).toBeOnTheScreen();
   });

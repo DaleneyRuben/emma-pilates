@@ -8,7 +8,7 @@ const hidden = { includeHiddenElements: true };
 
 // Follow-up 225 §3 and the system board's «05 · Filas con ícono».
 describe("IconRow", () => {
-  it("puts an 18 pt Rosa profundo glyph alone, no disc, before a titulo-fila label", async () => {
+  it("puts a 20 pt Rosa profundo glyph alone, no disc, before a titulo-fila label", async () => {
     const screen = await render(
       <IconRow icon="calendar" label="30 días desde la fecha de inicio" />,
     );
@@ -25,9 +25,9 @@ describe("IconRow", () => {
     expect(StyleSheet.flatten(label.parent?.props.style)).not.toHaveProperty("paddingHorizontal");
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
     const glyph = screen.getByTestId("glyph-calendar", hidden);
-    expect(glyph).toHaveProp("width", 18);
+    expect(glyph).toHaveProp("width", 20);
     expect(glyph).toHaveProp("stroke", "#4A4A4A");
-    expect(glyph).toHaveProp("strokeWidth", 1.5);
+    expect(glyph).toHaveProp("strokeWidth", 1.7);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByTestId("chevron", hidden)).toBeNull();
   });

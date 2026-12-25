@@ -7,7 +7,7 @@ import {
   type NotificationDto,
 } from "@pilates/api-contracts";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { EmptyState } from "../ui/empty-state";
@@ -98,15 +98,28 @@ export function NotificationsScreen({
   const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const markRead = useMarkNotificationRead({
-    fetcher,
-    mutation: { onSuccess: () => void invalidate() },
-  });
   const markAllRead = useMarkAllNotificationsRead({
     fetcher,
     mutation: { onSuccess: () => void invalidate() },
   });
+  const markAllFailed =
+    markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
+  const markRead = useMarkNotificationRead({
+    fetcher,
+    mutation: { onSuccess: () => void invalidate() },
+  });
   const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
+  const items =
+    notifications.data?.status === 200
+      ? notifications.data.data.items.filter((item) => !removal.isRemoved(item.id))
+      : [];
+  const unread = items.filter((item) => !item.readAt);
+  // With nothing left unread the failure is over: it must not return with the next notice.
+  const failureOver = markAllFailed && notifications.data?.status === 200 && unread.length === 0;
+  const { reset: forgetFailure } = markAllRead;
+  useEffect(() => {
+    if (failureOver) forgetFailure();
+  }, [failureOver, forgetFailure]);
 
   const header = (action?: ReactNode) => (
     <ScreenTopBar
@@ -141,8 +154,6 @@ export function NotificationsScreen({
     );
   }
 
-  const items = notifications.data.data.items.filter((item) => !removal.isRemoved(item.id));
-  const unread = items.filter((item) => !item.readAt);
   const earlier = items.filter((item) => Boolean(item.readAt));
   const currentTime = now();
 
@@ -207,6 +218,13 @@ export function NotificationsScreen({
         {/* 19T: a centred 640 pt column on a Client tablet page. */}
         <TabletColumn gap={spacing.md} width={640}>
           <DeniedNotice />
+          {markAllFailed ? (
+            <NoticeRow
+              danger
+              message="No pudimos marcarlas como leídas."
+              testID="mark-all-failed"
+            />
+          ) : null}
           {unread.length > 0 ? section(`Nuevas · ${unread.length}`, unread) : null}
           {earlier.length > 0 ? section("Anteriores", earlier) : null}
         </TabletColumn>
@@ -217,6 +235,6 @@ export function NotificationsScreen({
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xxl },
   screen: { gap: spacing.md },
 });

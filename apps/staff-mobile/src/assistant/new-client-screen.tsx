@@ -40,6 +40,7 @@ import { SelfRegisteredNotice } from "./self-registered-notice";
 type NewClientNavigation = {
   goBack: () => void;
   popToTop: () => void;
+  navigate: (tab: "ClientsTab", params: { screen: "ClientSearch" }) => void;
   // The form is done once the account exists, so the overview replaces it.
   replace: (screen: "ClientOverview", params: { clientId: string; reopened?: boolean }) => void;
 };
@@ -105,8 +106,9 @@ export function NewClientScreen() {
       // Tester 5b: the search beside her ficha no longer shows what found no one.
       workspace.resetSearch();
       workspace.show({ view: "overview", clientId, reopened });
-      // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
+      // Her file stands in Clientas, also when the form was opened from Hoy (audit 5-05).
       navigation.popToTop();
+      navigation.navigate("ClientsTab", { screen: "ClientSearch" });
       return;
     }
     navigation.replace("ClientOverview", { clientId, reopened });

@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   // The week is a closed card, its label inside (board N01, as I01; 344u).
   week: {
     ...surfaces.outlined,
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.mdLg,

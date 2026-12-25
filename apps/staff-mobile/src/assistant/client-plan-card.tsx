@@ -65,7 +65,7 @@ export function ClientPlanCard({
           {`Empieza el ${formatListDate(subscription.startsOn)}`}
         </Text>
       ) : null}
-      <Text tone="onRose" variant="cuerpo">
+      <Text tone="onRose" variant="compacto">
         {endsLine(subscription, active)}
       </Text>
       {subscription.extraClassesLine ? (
@@ -77,7 +77,7 @@ export function ClientPlanCard({
         <>
           <View style={styles.rule} testID="client-plan-next-rule" />
           {/* E-C09: which Plan is paid, with no sentence about selling. */}
-          <Text tone="onRose" variant="cuerpo">
+          <Text style={styles.next} tone="onRose" variant="compacto">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
           </Text>
         </>
@@ -87,13 +87,21 @@ export function ClientPlanCard({
 }
 
 const styles = StyleSheet.create({
+  // Board E-C09: 12 under the rule.
+  next: { marginTop: spacing.smd },
   card: {
     ...surfaces.emphasis,
     gap: spacing.smd,
     paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.lgXl,
+    paddingBottom: spacing.lgXl,
+    paddingTop: spacing.lg,
   },
-  count: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
+  count: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    marginTop: spacing.smd,
+  },
   plan: { flex: 1 },
   rule: { backgroundColor: colors.border, height: 1, marginTop: spacing.sm },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },

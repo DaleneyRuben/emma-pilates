@@ -89,6 +89,7 @@ describe('studio settings (e2e)', () => {
       plansFromPriceCentavos: 8_000,
       startDateLimitDays: 14,
       bookingWindowDays: 7,
+      invitesPerHostPerMonth: 2,
       openingDate: null,
       bookingOpen: true,
     });
@@ -122,6 +123,7 @@ describe('studio settings (e2e)', () => {
         plansFromPriceCentavos: 8000,
         startDateLimitDays: 14,
         bookingWindowDays: 7,
+        invitesPerHostPerMonth: 2,
         openingDate: null,
         bookingOpen: true,
       });
@@ -135,6 +137,7 @@ describe('studio settings (e2e)', () => {
       plansFromPriceCentavos: 8_000,
       startDateLimitDays: 14,
       bookingWindowDays: 7,
+      invitesPerHostPerMonth: 2,
       openingDate: '2027-01-18',
       bookingOpen: false,
     });
@@ -203,9 +206,24 @@ describe('studio settings (e2e)', () => {
     );
   });
 
+  // R22: how many friends a month, optional for the same reason.
+  it('passes the invitations a month on when the form sends them', async () => {
+    await request(app.getHttpServer())
+      .put(adminPath)
+      .set('authorization', bearer)
+      .send({ ...body, invitesPerHostPerMonth: 3 })
+      .expect(200);
+    const { expectedVersion, ...values } = body;
+    expect(operations.update).toHaveBeenCalledWith(
+      { expectedVersion, values: { ...values, invitesPerHostPerMonth: 3 } },
+      administrator,
+    );
+  });
+
   it.each([
     {},
     { ...body, bookingWindowDays: '7' },
+    { ...body, invitesPerHostPerMonth: '2' },
     { ...body, minimumBookings: '3' },
     { ...body, openingDate: 'mañana' },
     { ...body, cancellationWindowMinutes: 240 },

@@ -75,7 +75,7 @@ describe("Pausas por decidir", () => {
       within(views).getByRole("button", { name: "Decididas" }),
     ).toHaveAttribute("aria-pressed", "false");
     expect(compactCard(row).detail).toBe(
-      "sáb 21 al mar 24 nov · 4 díasVencería vie 12 feb",
+      "Trimestral 24 clasessáb 21 al mar 24 nov · 4 díasVencería vie 12 feb",
     );
     expect(
       within(row).queryByRole("button", { name: "Aprobar" }),

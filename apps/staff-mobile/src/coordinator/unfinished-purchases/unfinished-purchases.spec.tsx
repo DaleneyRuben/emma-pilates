@@ -131,7 +131,7 @@ describe("«Compras sin terminar» in the staff app", () => {
   it("opens from the Administrator's Inicio, which counts both lists", async () => {
     const { screen } = await openInicio("administrator", studio([brenda, gilian, jimena]));
 
-    const entry = await screen.findByRole("button", { name: "Para contactar, 4" });
+    const entry = await screen.findByRole("button", { name: "Clientas, 4, Para contactar" });
     await fireEvent.press(entry);
 
     expect(await screen.findByRole("tab", { name: "Seguimiento · 1" })).toBeOnTheScreen();
@@ -154,7 +154,7 @@ describe("«Compras sin terminar» in the staff app", () => {
       }),
     );
 
-    expect(await screen.findByRole("button", { name: "Para contactar, Al día" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Clientas, Al día" })).toBeOnTheScreen();
   });
 
   it("leads the Coordinator's Inicio, counts on her tab, and shows her the amounts", async () => {
@@ -185,11 +185,11 @@ describe("«Compras sin terminar» in the staff app", () => {
     expect(
       sheet.getByText(/^Subió la foto y falta enviarla\. Su compra se cierra/),
     ).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
+    await fireEvent.press(sheet.getByRole("button", { name: /^WhatsApp a / }));
 
     expect(Linking.openURL).toHaveBeenCalledWith(
       `https://wa.me/59170000021?text=${encodeURIComponent(
-        "Hola, Brenda. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?",
+        "Hola, Brenda. Falta enviar tu comprobante. Abre tu compra y toca “Enviar comprobante”. ¿Te ayudo?",
       )}`,
     );
     await comeBack();
@@ -222,7 +222,7 @@ describe("«Compras sin terminar» in the staff app", () => {
     });
     const sheet = await openSheet(screen, jimena);
     expect(sheet.getByText("Sin teléfono · Háblale en el estudio.")).toBeOnTheScreen();
-    expect(sheet.queryByRole("button", { name: "WhatsApp" })).toBeNull();
+    expect(sheet.queryByRole("button", { name: /^WhatsApp a / })).toBeNull();
     expect(sheet.queryByRole("button", { name: "Cerrar compra" })).toBeNull();
     await fireEvent.press(sheet.getByRole("button", { name: "Contactada" }));
 
@@ -237,7 +237,7 @@ describe("«Compras sin terminar» in the staff app", () => {
     const sheet = await openSheet(screen, gilian);
 
     expect(sheet.getByText(/Escríbele después de esa hora\.$/)).toBeOnTheScreen();
-    expect(sheet.queryByRole("button", { name: "WhatsApp" })).toBeNull();
+    expect(sheet.queryByRole("button", { name: /^WhatsApp a / })).toBeNull();
     expect(sheet.queryByRole("button", { name: "Contactada" })).toBeNull();
     expect(sheet.getByRole("button", { name: "Cerrar compra" })).toBeOnTheScreen();
   });

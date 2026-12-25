@@ -34,7 +34,7 @@ export function OptionBox({
   return (
     <label
       className={cn(
-        "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border border-texto bg-superficie px-3.5 py-2 tipo-cuerpo text-texto hover:bg-superficie-hundida has-focus-visible:shadow-foco",
+        "flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-texto bg-superficie px-3.5 py-2.5 tipo-cuerpo text-texto hover:bg-superficie-hundida has-focus-visible:shadow-foco",
         note !== undefined && "py-3",
         checked &&
           "border-primario shadow-[inset_0_0_0_1px_var(--color-primario)]",
@@ -52,8 +52,8 @@ export function OptionBox({
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-5 shrink-0 items-center justify-center border",
-          type === "radio" ? "rounded-full" : "rounded-[5px]",
+          "flex size-[22px] shrink-0 items-center justify-center border-[1.5px]",
+          type === "radio" ? "rounded-full" : "rounded-[6px]",
           checked
             ? "border-primario bg-primario text-sobre-primario"
             : "border-texto",

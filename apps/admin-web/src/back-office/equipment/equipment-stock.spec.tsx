@@ -195,9 +195,10 @@ describe("AW37 equipment kept by quantity", () => {
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "Solo hay 4 que se pueden usar.",
     );
+    // In place of the help under the count (RW-equipos-dano-errores).
     expect(
-      within(panel).getByText("De 4 que se pueden usar."),
-    ).toBeInTheDocument();
+      within(panel).queryByText("De 4 que se pueden usar."),
+    ).not.toBeInTheDocument();
   });
 
   it("writes damaged units off the total after asking", async () => {
@@ -218,6 +219,8 @@ describe("AW37 equipment kept by quantity", () => {
     const confirm = await screen.findByRole("alertdialog", {
       name: "¿Dar de baja 1 dañado de Balones?",
     });
+    // W30: one piece reads in the singular.
+    expect(confirm).toHaveTextContent("Sale del total de Balones");
     await user.click(
       within(confirm).getByRole("button", { name: "Dar de baja" }),
     );
@@ -246,7 +249,7 @@ describe("AW37 equipment kept by quantity", () => {
       name: "¿Marcar resuelta la falla de Balones?",
     });
     expect(
-      within(confirm).getByText("Vuelven a contar como que se pueden usar."),
+      within(confirm).getByText("Vuelve a contar como que se puede usar."),
     ).toBeInTheDocument();
     await user.click(
       within(confirm).getByRole("button", { name: "Marcar resuelta" }),
@@ -254,5 +257,26 @@ describe("AW37 equipment kept by quantity", () => {
     expect(
       await screen.findByText("Marcamos resuelta la falla de Balones."),
     ).toBeVisible();
+  });
+
+  it("asks in the plural for more than one piece (W30)", async () => {
+    const two = { ...flatBall, quantity: 2 };
+    server.use(...equipmentHandlers({ open: [two] }));
+    const { user } = renderAdmin("/estudio/equipos");
+    const damage = (await screen.findByText("Balones · 2 dañados")).closest(
+      "li",
+    ) as HTMLElement;
+    await user.click(
+      within(damage).getByRole("button", { name: "Dar de baja" }),
+    );
+    const writeOff = await screen.findByRole("alertdialog");
+    expect(writeOff).toHaveTextContent("Salen del total de Balones");
+    await user.keyboard("{Escape}");
+    await user.click(
+      within(damage).getByRole("button", { name: "Marcar resuelta" }),
+    );
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Vuelven a contar como que se pueden usar.",
+    );
   });
 });

@@ -15,6 +15,21 @@ async function submitLogin(onSubmit: jest.Mock) {
 }
 
 describe("LoginScreen", () => {
+  // 1-28: the server down or out of reach ended with nothing said.
+  it("says it could not sign in when the request gets no answer", async () => {
+    const failure = "No pudimos entrar. Revisa tu conexión.";
+    const onSubmit = jest.fn().mockRejectedValueOnce(new Error("Login failed with 500"));
+    const screen = await submitLogin(onSubmit);
+
+    expect(await screen.findByText(failure)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Correo electrónico")).toHaveProp("value", "ana@example.com");
+
+    onSubmit.mockResolvedValueOnce({ status: "rejected" });
+    await fireEvent.press(screen.getByRole("button", { name: "Iniciar sesión" }));
+    await waitFor(() => expect(screen.queryByText(failure)).toBeNull());
+    expect(screen.getByText("El correo o la contraseña no son correctos.")).toBeOnTheScreen();
+  });
+
   // Follow-up 288 A (owner 2026-11-21): the studio's logo names the screen,
   // «Emma Pilates Studio» to a screen reader, with no tagline.
   it("names Emma Pilates Studio with the logo, without the tagline", async () => {
@@ -22,6 +37,38 @@ describe("LoginScreen", () => {
 
     expect(screen.getByRole("image", { name: "Emma Pilates Studio" })).toBeOnTheScreen();
     expect(screen.queryByText("Movimiento · Equilibrio · Bienestar")).toBeNull();
+  });
+
+  // Audit 5-13: with the form raised on an iPad, a strip of the ground cut the
+  // white sheet in two. The white hangs from the form's end, wherever it is.
+  it("hangs the sheet's white from the end of the form", async () => {
+    const screen = await render(<LoginScreen onSubmit={jest.fn()} />);
+
+    const tail = screen.getByTestId("login-sheet-tail", { includeHiddenElements: true });
+    expect(tail).toHaveStyle({ height: 0 });
+    expect(tail.parent).toBe(screen.getByTestId("login-form"));
+    expect(tail.children[0]).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      maxWidth: 560,
+      position: "absolute",
+      top: 0,
+    });
+  });
+
+  it("keeps the ground whole while the phone asks for a face", async () => {
+    const screen = await render(
+      <LoginScreen
+        biometricLock={{
+          autoPrompt: true,
+          error: null,
+          onUnlock: () => new Promise(() => undefined),
+          onUseAnotherAccount: jest.fn(),
+        }}
+        onSubmit={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId("login-sheet-tail", { includeHiddenElements: true })).toBeNull();
   });
 
   // Audit row 34 (board C01): the button stands 30 pt under the fields, and a
@@ -101,7 +148,7 @@ describe("LoginScreen", () => {
       }),
     ).toBeOnTheScreen();
     // C01e: on the white sheet the alert fills rosa 50.
-    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FAF7F2" });
   });
 
   it("uses the server retry time and disables Login when throttled", async () => {

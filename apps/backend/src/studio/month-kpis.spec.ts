@@ -95,6 +95,46 @@ describe('month kpis', () => {
     expect(result.newClients).toBe(0);
   });
 
+  // Audit finding 3-A10-05: «0 %» of nobody is not «0 %» of four plans.
+  it.each([
+    [{ ending: 0, renewed: 0 }, 0, 0],
+    [{ ending: 4, renewed: 0 }, 4, 0],
+    [{ ending: 4, renewed: 1 }, 4, 25],
+  ])(
+    'says how many plans ended behind the renewal (%j)',
+    (planRenewals, renewalBase, renewalPercent) => {
+      expect(
+        monthKpis({
+          sessions: [],
+          clientMonths: [clientMonth('ana', { planDays: 30 })],
+          earlierActiveClientIds: [],
+          planRenewals,
+        }),
+      ).toMatchObject({ renewalBase, renewalPercent });
+    },
+  );
+
+  // 1.7.0, review of 9F: «todos los lugares» and «ningún lugar» are said of
+  // 100 and 0, so rounding never reaches them alone.
+  it.each([
+    [200, 200, 100],
+    [199, 200, 99],
+    [299, 300, 99],
+    [1, 300, 1],
+    [0, 300, 0],
+  ])(
+    'says all or none of the places only when it is so (%i of %i)',
+    (bookingsAtWindowClose, capacity, occupancyPercent) => {
+      expect(
+        monthKpis({
+          sessions: [session({ capacity, bookingsAtWindowClose })],
+          clientMonths: [],
+          earlierActiveClientIds: [],
+        }).occupancyPercent,
+      ).toBe(occupancyPercent);
+    },
+  );
+
   // Walkthrough finding 107: classes cancelled for low demand are an
   // indicator of their own; they never enter occupancy or held classes.
   it('counts the classes cancelled for the minimum apart from the held ones', () => {

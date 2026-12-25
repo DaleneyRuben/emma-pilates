@@ -17,7 +17,7 @@ import { FormField } from "../ui/form-field";
 import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
-import { tabletPageMargin, useIsTablet, useWideScreen } from "../ui/tablet-layout";
+import { useIsTablet, useWideScreen } from "../ui/tablet-layout";
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
@@ -28,8 +28,11 @@ const loginSchema = z.object({
   password: z.string().min(1, "Escribe tu contraseña."),
 });
 
-/** C01, E-A01: 250 pt on a phone; E-A14T 340 pt for the team's tablet, 01T 380 pt for the client's. */
-const logoWidths = { phone: 250, teamTablet: 340, clientTablet: 380 } as const;
+/**
+ * C01, E-A01: 250 pt on a phone, 200 over the unconfirmed address's taller
+ * sheet (C01e2); 340 pt on both tablets (E-A14T, 01T), 380 with no form (01Tf, 01Tw).
+ */
+const logoWidths = { phone: 250, phoneTall: 200, tablet: 340, tabletAlone: 380 } as const;
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
@@ -80,6 +83,7 @@ export function LoginScreen({
 }: LoginScreenProps) {
   // The address the last refusal was for.
   const [rejected, setRejected] = useState<string | null>(null);
+  const [unanswered, setUnanswered] = useState(false);
   // Until the launch's own prompt answers, only the logo shows (canvas Main, iOS-1).
   const [autoPrompting, setAutoPrompting] = useState(biometricLock?.autoPrompt === true);
   // A development build mounts effects twice; the phone takes one prompt at a time.
@@ -97,11 +101,20 @@ export function LoginScreen({
   // The sheet reaches the bottom edge and keeps the home indicator clear itself.
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const tablet = useIsTablet();
+  // The team's sheet is roomy on every tablet (E-A14T); the app has no `WideScreens`.
+  const roomy = wide || (tablet && teamAccess);
+  const unconfirmed =
+    rejected !== null &&
+    unconfirmedEmail !== null &&
+    onResendConfirmation !== undefined &&
+    rejected === unconfirmedEmail.trim().toLowerCase();
   const logoWidth = !tablet
-    ? logoWidths.phone
-    : teamAccess
-      ? logoWidths.teamTablet
-      : logoWidths.clientTablet;
+    ? unconfirmed
+      ? logoWidths.phoneTall
+      : logoWidths.phone
+    : teamAccess || biometricLock === undefined
+      ? logoWidths.tablet
+      : logoWidths.tabletAlone;
   const submitRow = useRef<View>(null);
   const [retryAfterSeconds, startRetryWait] = useCountdown();
   const {
@@ -114,9 +127,17 @@ export function LoginScreen({
   });
   const submitLogin = handleSubmit(async (values) => {
     setRejected(null);
+    setUnanswered(false);
     // Follow-up 340: the password stays as typed, so the phone can offer to
     // save it once she is in.
-    const result = await onSubmit(values);
+    let result: Awaited<ReturnType<typeof onSubmit>>;
+    try {
+      result = await onSubmit(values);
+    } catch {
+      // 1-28: no answer, or a server failure, ended with nothing said.
+      setUnanswered(true);
+      return;
+    }
 
     if (result?.status === "rejected") {
       setRejected(values.email.trim().toLowerCase());
@@ -132,17 +153,22 @@ export function LoginScreen({
       {/* White under the foot of the sheet, so dragging the form up past its
           end never shows the ground beneath it (lower than the sheet's top). */}
       <View pointerEvents="none" style={styles.underlay}>
-        <View style={styles.underlaySheet} />
+        {/* C01f: while the phone asks for a face, only the logo on the ground. */}
+        {autoPrompting ? null : <View style={styles.underlaySheet} />}
       </View>
       <FormScrollView
         contentContainerStyle={styles.content}
         fade={false}
+        footer={autoPrompting ? null : <SheetTail />}
         revealAboveKeyboard={submitRow}
         testID="login-form"
       >
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
-        <View style={styles.hero} testID="login-hero">
+        <View
+          style={[styles.hero, teamAccess && { gap: tablet ? 22 : spacing.lgXl }]}
+          testID="login-hero"
+        >
           <BrandLogoImage width={logoWidth} />
           {teamAccess ? <TeamAccessBadge /> : null}
         </View>
@@ -150,8 +176,13 @@ export function LoginScreen({
           <View
             style={[
               styles.sheet,
-              wide && styles.wideSheet,
-              { paddingBottom: (wide ? spacing.xxxl : spacing.xl) + bottomInset },
+              teamAccess && styles.teamSheet,
+              roomy && styles.wideSheet,
+              teamAccess && tablet && biometricLock !== undefined && styles.welcomeSheet,
+              {
+                paddingBottom:
+                  (teamAccess && tablet ? 52 : roomy ? spacing.xxxl : spacing.xl) + bottomInset,
+              },
             ]}
             testID="login-sheet"
           >
@@ -165,13 +196,14 @@ export function LoginScreen({
             )}
             {biometricLock === undefined ? (
               <>
-                {rejected === null ? null : unconfirmedEmail !== null &&
-                  onResendConfirmation !== undefined &&
-                  rejected === unconfirmedEmail.trim().toLowerCase() ? (
+                {rejected === null ? null : unconfirmed ? (
                   <UnconfirmedEmailCard email={unconfirmedEmail} onResend={onResendConfirmation} />
                 ) : (
                   <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
                 )}
+                {unanswered ? (
+                  <FormAlert surface="sheet">No pudimos entrar. Revisa tu conexión.</FormAlert>
+                ) : null}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
                     message={limitLogin}
@@ -258,6 +290,18 @@ export function LoginScreen({
   );
 }
 
+/**
+ * The sheet's white from the end of the form to the foot of the screen. While
+ * the form stands raised for the keyboard, the ground never cuts the sheet in two.
+ */
+function SheetTail() {
+  return (
+    <View pointerEvents="none" style={styles.tail} testID="login-sheet-tail">
+      <View style={styles.tailSheet} />
+    </View>
+  );
+}
+
 /** The sheet owns the bottom edge, so the Screen keeps only the others. */
 const sheetEdges = ["top", "left", "right"] as const;
 
@@ -265,6 +309,16 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1 },
   underlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "flex-end" },
   underlaySheet: { backgroundColor: colors.card, height: "25%", maxWidth: 560, width: "100%" },
+  // It takes no room of its own: what it draws hangs under it, past any screen's foot.
+  tail: { alignItems: "center", height: 0 },
+  tailSheet: {
+    backgroundColor: colors.card,
+    height: 2000,
+    maxWidth: 560,
+    position: "absolute",
+    top: 0,
+    width: "100%",
+  },
   // Redesign C01h: the logo stands on the screen's ground, with its blobs and branch.
   hero: {
     alignItems: "center",
@@ -276,7 +330,8 @@ const styles = StyleSheet.create({
   },
   // C01n, C01c2: the soft aviso on the white sheet, an ink check and ink words.
   notice: {
-    alignItems: "center",
+    // C01n: the check stands by the first line.
+    alignItems: "flex-start",
     backgroundColor: colors.surface,
     borderColor: colors.borderSoft,
     borderRadius: radii.cell,
@@ -308,5 +363,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     width: "100%",
   },
-  wideSheet: { paddingHorizontal: tabletPageMargin, paddingTop: spacing.xxl },
+  // E-A14.
+  teamSheet: { paddingTop: 26 },
+  // E-A15T.
+  welcomeSheet: { paddingHorizontal: 28, paddingTop: 30 },
+  wideSheet: { paddingHorizontal: 36, paddingTop: 34 },
 });

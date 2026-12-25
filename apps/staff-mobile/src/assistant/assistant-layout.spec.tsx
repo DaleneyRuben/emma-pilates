@@ -28,7 +28,7 @@ describe("TabletGrid on a tablet", () => {
 
     const rows = screen.getAllByTestId("grid-row");
     expect(rows).toHaveLength(2);
-    for (const row of rows) expect(row).toHaveStyle({ flexDirection: "row", gap: spacing.md });
+    for (const row of rows) expect(row).toHaveStyle({ flexDirection: "row", gap: spacing.lg });
     const cells = screen.getAllByTestId("grid-cell");
     // The odd last card keeps one column, beside an empty one.
     expect(cells).toHaveLength(4);

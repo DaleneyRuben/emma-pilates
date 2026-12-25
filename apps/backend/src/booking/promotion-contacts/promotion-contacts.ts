@@ -7,8 +7,9 @@ import {
 
 // BE-022: the Promotion Contacts ADR-0097 keeps for former Clients who agreed
 // to promotions and, since FIX-060 (walkthrough finding 85, the owner's
-// decision), every live Client whether or not she agreed, for the
-// Administrator and the Coordinator (their personal data, ADR-0054; ADR-0108).
+// decision), every live Client whether or not she agreed, but for who carries
+// the mark «No quiere promociones» (owner, 2026-12-24), for the Administrator
+// and the Coordinator (their personal data, ADR-0054; ADR-0108).
 export type PromotionContactKind = 'client' | 'former_client';
 
 export type PromotionContactRow = {

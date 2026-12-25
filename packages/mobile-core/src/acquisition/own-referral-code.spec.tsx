@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import * as Clipboard from "expo-clipboard";
 import type { ReactNode } from "react";
 
-import { EditReferralCode } from "./own-referral-code";
+import { EditReferralCode, ReferralCodeWaitLine } from "./own-referral-code";
 import { ShareableReferralCodeCard } from "./shareable-referral-code-card";
 
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(async () => true) }));
@@ -69,7 +69,6 @@ describe("own referral code (BKM-017)", () => {
     const screen = await render(
       <ShareableReferralCodeCard
         code="LUCIA"
-        emphasis
         fetcher={jest.fn().mockResolvedValue(new Response("{}", { status: 404 }))}
         onChanged={jest.fn()}
         onCopied={jest.fn()}
@@ -84,6 +83,48 @@ describe("own referral code (BKM-017)", () => {
       paddingHorizontal: 20,
       paddingTop: 20,
     });
+  });
+
+  // Audit 2-179: the button was off with no reason when the check failed.
+  it("says the check failed and checks again on request", async () => {
+    let broken = true;
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": (init, url) =>
+        broken ? json({}, 500) : availability(init, url),
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "nueva");
+
+    expect(await screen.findByText("Revisa tu conexión e inténtalo de nuevo.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar código" })).toBeDisabled();
+
+    broken = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("Disponible")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar código" })).toBeEnabled();
+  });
+
+  it("says the check failed while the phone is offline", async () => {
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": availability,
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await act(async () => onlineManager.setOnline(false));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "nueva");
+
+    expect(await screen.findByText("Revisa tu conexión e inténtalo de nuevo.")).toBeOnTheScreen();
+    await act(async () => onlineManager.setOnline(true));
+    expect(await screen.findByText("Disponible")).toBeOnTheScreen();
   });
 
   it("checks the new code live, confirms that the old one stops working, and saves it", async () => {
@@ -119,7 +160,9 @@ describe("own referral code (BKM-017)", () => {
     await act(async () => {
       jest.advanceTimersByTime(400);
     });
-    expect(await screen.findByText("Ya está en uso")).toBeOnTheScreen();
+    // 1-91 (C16d, follow-up 335): the error and the field in red.
+    expect(await screen.findByText("Ya está en uso")).toHaveStyle({ color: "#A04640" });
+    expect(field).toHaveStyle({ borderColor: "#A04640" });
     expect(screen.getByRole("button", { name: "Guardar código" })).toBeDisabled();
 
     await fireEvent.changeText(field, "lu pilates");
@@ -186,6 +229,44 @@ describe("own referral code (BKM-017)", () => {
     });
 
     expect(await screen.findByText("Podrás cambiarlo de nuevo el jue 3 dic")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
+    jest.useRealTimers();
+  });
+
+  const iconAndLine = (fetcher: typeof fetch) => (
+    <>
+      <EditReferralCode fetcher={fetcher} look="icon" onChanged={jest.fn()} />
+      <ReferralCodeWaitLine fetcher={fetcher} />
+    </>
+  );
+
+  // Follow-up 356: the client's card sets «Editar» beside the code and the day under the card.
+  it("draws «Editar» with a pencil, and the wait line apart from it", async () => {
+    const editable = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+    });
+    const screen = await render(iconAndLine(editable), { wrapper });
+
+    const edit = await screen.findByRole("button", { name: "Editar código" });
+    expect(edit).toHaveStyle({ minHeight: 44 });
+    expect(within(edit).getByText("Editar")).toBeOnTheScreen();
+    expect(
+      within(edit).getByTestId("glyph-pencil", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Podrás cambiarlo/)).toBeNull();
+    await fireEvent.press(edit);
+    expect(await screen.findByText("Editar tu código")).toBeOnTheScreen();
+  });
+
+  it("leaves only the day it can change again, once, inside the 30 days", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-24T12:00:00.000Z") });
+    const waiting = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: "2027-01-23T12:00:00.000Z" }),
+    });
+    const screen = await render(iconAndLine(waiting), { wrapper });
+    expect(await screen.findAllByText("Podrás cambiarlo de nuevo el sáb 23 ene")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
     jest.useRealTimers();
   });

@@ -19,7 +19,7 @@ const plurals: Record<string, string> = {
   day_off_requested: "pedidos de días libres",
   evaluation_booked: "evaluaciones agendadas",
   // E-F06d: the nutritionist learns who cancelled.
-  evaluation_cancelled: "evaluaciones canceladas por administración",
+  evaluation_cancelled: "evaluaciones canceladas",
   evaluation_rescheduled: "evaluaciones reprogramadas",
   equipment_issue_reported: "fallas de equipos",
   feedback_received: "comentarios",
@@ -36,7 +36,8 @@ const icons: Record<string, GlyphName> = {
   attendance_reminder: "clock",
   attendance_review: "clock",
   client_plan_pause: "circlePause",
-  day_off_approved: "sun",
+  // E-F06d draws the leaf.
+  day_off_approved: "leaf",
   day_off_rejected: "sun",
   day_off_requested: "sun",
   equipment_issue_reported: "tool",
@@ -47,6 +48,10 @@ const icons: Record<string, GlyphName> = {
   freeze_requested: "circlePause",
   payment_confirmed: "check",
   payment_submitted: "money",
+  salaries_due: "money",
+  // E-F06p, E-F07p.
+  salary_attendance_missing: "calendar",
+  salary_held: "money",
   salary_paid: "money",
   sale_mistake_reported: "money",
   session_assigned: "calendar",
@@ -56,8 +61,26 @@ const icons: Record<string, GlyphName> = {
 
 export const notificationIcon = (type: string): GlyphName => icons[type] ?? "bell";
 
-// «del 14 al 16 dic» / «del 30 nov al 2 dic» inside a day-off message.
-const dayOffRange = /\bdel (\d{1,2}(?: [a-zé]{3})? al \d{1,2} [a-zé]{3})\b/u;
+// The server writes «del lun 14 dic al mié 16 dic», or «el lun 14 dic» for one day.
+const dayOffRange =
+  /\bdel (?:[a-záé]{3} )?(\d{1,2})(?: ([a-z]{3}))? al (?:[a-záé]{3} )?(\d{1,2}) ([a-z]{3})\b/u;
+const oneDayOff = /\bel (?:[a-záé]{3} )?(\d{1,2} [a-z]{3})\b/u;
+
+/** «14 al 16 dic», «30 nov al 2 dic» or «14 dic»: no weekdays, the month once when shared. */
+function daysOff(message: string): string | undefined {
+  const range = dayOffRange.exec(message);
+  if (range === null) return oneDayOff.exec(message)?.[1];
+  const [, first, firstMonth, last, month] = range;
+  const start = firstMonth === undefined || firstMonth === month ? first : `${first} ${firstMonth}`;
+  return `${start} al ${last} ${month}`;
+}
+
+const titled = new Set([
+  "payout_qr_problem",
+  "salary_attendance_missing",
+  "salary_paid",
+  "salary_ready",
+]);
 
 /**
  * A lone notice's row: its message, except where a board titles it.
@@ -66,10 +89,17 @@ const dayOffRange = /\bdel (\d{1,2}(?: [a-zé]{3})? al \d{1,2} [a-zé]{3})\b/u;
  */
 export function singleNoticeLabel(notification: NotificationDto): string {
   const { message, title, type } = notification;
-  if (type === "day_off_approved" || type === "day_off_rejected") {
-    const days = dayOffRange.exec(message)?.[1];
+  // A payment's whole sentence is its title (audit 2-169).
+  if (message.trim() === "") return title;
+  // A refusal keeps its message: it carries the reason.
+  if (type === "day_off_approved") {
+    const days = daysOff(message);
     return days === undefined ? message : `${title} · ${days}`;
   }
+  // The class, the amount or the person stands in the title (audit 2-169, E-F06p).
+  // A payment sent before follow-up 339b says it whole in its message.
+  if (titled.has(type) && !message.startsWith("Te pagamos"))
+    return `${title.replace(/\.$/, "")}. ${message}`;
   if (type === "attendance_reminder" && !message.startsWith(title)) {
     return `${title} · ${message.replace(/\.$/, "")}`;
   }

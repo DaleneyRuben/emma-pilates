@@ -34,13 +34,15 @@ export function BranchCard({
         icon="pin"
         label="Cómo llegar"
         onPress={() => openLink(branch.mapsUrl as string)}
-        size={compact ? "compact" : "regular"}
+        tight={compact && "narrow"}
       />
     );
   const chats = branch.whatsappNumbers.map((number) => (
     <OutlinedButton
+      bare
       icon="chat"
       key={number.phone}
+      tight={compact}
       label={whatsappLabel(number.label, compact && branch.whatsappNumbers.length === 1)}
       onPress={() => openLink(whatsappUrl(number.phone))}
     />

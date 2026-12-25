@@ -40,6 +40,7 @@ export function PlainRow({
   accessibilityState,
   chevron = "right",
   detail,
+  detailWhole = false,
   dot,
   face,
   icon,
@@ -54,17 +55,18 @@ export function PlainRow({
   accessibilityState?: AccessibilityState;
   chevron?: "right" | "down" | "up" | "none";
   detail?: string;
+  /** A reason or invoice data nothing else shows: it wraps instead of «…» (audit 2-33). */
+  detailWhole?: boolean;
   /** The unread mark, by the chevron (E-F06); it also fills the icon's disc. */
   dot?: boolean;
   /** Follow-up 329: a person's disc in the icon's place, as «Confirmado por Paola Mendoza». */
   face?: ReactNode;
-  /** Redesign (kit `rows` with `icon`): the row's glyph on a 36 pt rosa 100 disc. */
+  /** Redesign (kit `rows` with `icon`): the row's glyph on a 40 pt rosa 100 disc. */
   icon?: GlyphName;
   indent?: boolean;
   label: string;
   /**
-   * Notificaciones (audit SE-06, E-F06): a 40 pt disc with a 20 pt glyph, and
-   * `compacto-600` for a notice's message (a group label keeps `titulo-fila`).
+   * Notificaciones (audit SE-06, E-F06): roomier rows, and `compacto-600` for a notice's message (a group label keeps `titulo-fila`).
    */
   notice?: "group" | "message";
   onPress?: () => void;
@@ -76,33 +78,30 @@ export function PlainRow({
       {face}
       {icon === undefined || face !== undefined ? null : (
         // Board E-F06 (audit E24): an unread notice's disc is filled rosa profundo.
-        <View
-          style={[
-            styles.disc,
-            notice !== undefined && styles.discNotice,
-            dot === true && styles.discUnread,
-          ]}
-          testID="plain-row-disc"
-        >
+        <View style={[styles.disc, dot === true && styles.discUnread]} testID="plain-row-disc">
           <Glyph
             color={dot === true ? colors.onPrimary : colors.text}
             name={icon}
-            size={notice === undefined ? 18 : 20}
+            size={20}
             strokeWidth={1.7}
           />
         </View>
       )}
       <View style={styles.body}>
         <Text variant={notice === "message" ? "compacto-600" : "titulo-fila"}>{label}</Text>
-        {/* List row §4: the detail truncates on one line. */}
+        {/* List row §4: the detail truncates on one line, unless nothing else shows it whole. */}
         {detail === undefined ? null : (
-          <Text ellipsizeMode="tail" numberOfLines={1} variant="secundario">
+          <Text
+            ellipsizeMode="tail"
+            numberOfLines={detailWhole ? undefined : 1}
+            variant="secundario"
+          >
             {detail}
           </Text>
         )}
       </View>
       {value === undefined ? null : (
-        <Text testID="plain-row-value" variant="compacto">
+        <Text testID="plain-row-value" variant="compacto-600">
           {value}
         </Text>
       )}
@@ -113,6 +112,13 @@ export function PlainRow({
       )}
     </>
   );
+  const rowStyle = [
+    styles.row,
+    notice !== undefined
+      ? styles.rowNotice
+      : icon === undefined && face === undefined && styles.rowPlain,
+    indent && styles.indent,
+  ];
   const a11yLabel = accessibilityLabel ?? [label, value].filter(Boolean).join(", ");
   // Inside a swipe (E-F15) the row screen readers focus offers its «Borrar».
   const removeAction = useRemoveAction();
@@ -122,7 +128,7 @@ export function PlainRow({
         {...removeAction}
         accessibilityLabel={a11yLabel}
         accessible
-        style={[styles.row, indent && styles.indent]}
+        style={rowStyle}
         testID={testID}
       >
         {content}
@@ -136,7 +142,7 @@ export function PlainRow({
       accessibilityRole="button"
       accessibilityState={accessibilityState}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, indent && styles.indent, pressed && styles.pressed]}
+      style={({ pressed }) => [rowStyle, pressed && styles.pressed]}
       testID={testID}
     >
       {content}
@@ -161,12 +167,11 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
-    borderRadius: 18,
-    height: 36,
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
-  discNotice: { borderRadius: 20, height: 40, width: 40 },
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1 },
@@ -177,8 +182,12 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 52,
-    paddingVertical: spacing.mdLg,
+    gap: spacing.smLg,
+    minHeight: 56,
+    paddingVertical: spacing.sm,
   },
+  // Notificaciones (E-F06): 12 around and between.
+  rowNotice: { gap: spacing.md, paddingVertical: spacing.md },
+  // With no disc or face (E-I17, E-H02): 48 high, 5 over and under two lines.
+  rowPlain: { minHeight: 48, paddingVertical: 5 },
 });

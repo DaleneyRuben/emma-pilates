@@ -24,9 +24,11 @@ export type BrandToastProps = {
        * title beside an 18 pt check and no ×; it leaves on a timer.
        */
       brief: true;
+      /** At the staff boards' size: a 20 pt check and a 16/500 title (E-P08a). */
+      large?: boolean;
       onClose?: undefined;
     }
-  | { brief?: false; onClose: () => void }
+  | { brief?: false; large?: undefined; onClose: () => void }
 );
 
 /**
@@ -49,12 +51,22 @@ function FloatingToast({ style, ...props }: ToastCardProps) {
   );
 }
 
-type ToastCardProps = Omit<BrandToastProps, "brief" | "inline" | "onClose"> & {
+type ToastCardProps = Omit<BrandToastProps, "brief" | "inline" | "large" | "onClose"> & {
   brief?: boolean;
+  large?: boolean;
   onClose?: () => void;
 };
 
-function ToastCard({ brief = false, note, onClose, style, testID, title }: ToastCardProps) {
+function ToastCard({
+  brief = false,
+  large = false,
+  note,
+  onClose,
+  style,
+  testID,
+  title,
+}: ToastCardProps) {
+  const small = brief && !large;
   return (
     <View
       accessibilityLiveRegion="polite"
@@ -65,11 +77,11 @@ function ToastCard({ brief = false, note, onClose, style, testID, title }: Toast
       <Glyph
         color={colors.white}
         name="check"
-        size={brief ? 18 : 20}
+        size={small ? 18 : 20}
         strokeWidth={brief ? 1.7 : 1.8}
       />
       <View style={styles.text}>
-        <Text tone="onDark" variant={brief ? "compacto-600" : "titulo-fila"}>
+        <Text tone="onDark" variant={small ? "compacto-600" : "titulo-fila"}>
           {title}
         </Text>
         {note === undefined ? null : (
@@ -114,7 +126,14 @@ export function useStickyNotice<T>(notice: T | undefined, dismiss: () => void): 
 
 const styles = StyleSheet.create({
   brief: { paddingRight: spacing.mdLg },
-  close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  // C05g4: the 44 pt target does not stretch a one-line notice.
+  close: {
+    alignItems: "center",
+    height: 44,
+    justifyContent: "center",
+    marginVertical: -spacing.smLg,
+    width: 44,
+  },
   inline: { bottom: 0, left: 0, position: "relative", right: 0 },
   text: { flex: 1, gap: spacing.xxs },
   toast: {

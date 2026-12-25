@@ -1,5 +1,5 @@
 import { CardStrip, cardStripFade, Chip, spacing, useChosenInView } from "@pilates/mobile-core";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 export type FilterOption = { id: string; label: string };
 
@@ -15,8 +15,10 @@ export function FilterChips({
   onSelect,
   options,
   role,
+  roomy = false,
   selected,
   testID,
+  wrap = false,
 }: {
   /** The side padding of the closed card the strip sits in, where it fades (344u). */
   cardInset?: number;
@@ -26,8 +28,12 @@ export function FilterChips({
   options: readonly FilterOption[];
   /** «tab» when the chips change the list on screen. */
   role?: "tab";
+  /** 12 between the chips, where they stand alone over the classes (E-R01). */
+  roomy?: boolean;
   selected: string;
   testID?: string;
+  /** The chips go on to a second line instead of a strip that slides (E-I10). */
+  wrap?: boolean;
 }) {
   // In a closed card the next chip shows past the fade.
   const { onChipLayout, strip } = useChosenInView(
@@ -51,13 +57,20 @@ export function FilterChips({
       </CardStrip>
     );
   }
+  if (wrap) {
+    return (
+      <View accessibilityLabel={label} style={[styles.chips, styles.wrapped]} testID={testID}>
+        {chips}
+      </View>
+    );
+  }
   return (
     <ScrollView
       {...strip}
       accessibilityLabel={label}
       accessibilityRole={role === "tab" ? "tablist" : undefined}
       horizontal
-      contentContainerStyle={styles.chips}
+      contentContainerStyle={[styles.chips, roomy && styles.roomy]}
       showsHorizontalScrollIndicator={false}
       style={styles.strip}
       testID={testID}
@@ -70,5 +83,7 @@ export function FilterChips({
 const styles = StyleSheet.create({
   // The chips' hit slop reaches past the strip's edge.
   chips: { gap: spacing.sm, paddingVertical: 3 },
+  roomy: { gap: spacing.md },
+  wrapped: { flexDirection: "row", flexWrap: "wrap" },
   strip: { flexGrow: 0, flexShrink: 0 },
 });

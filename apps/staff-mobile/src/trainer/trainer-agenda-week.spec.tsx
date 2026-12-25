@@ -142,6 +142,8 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     });
 
     await screen.findByTestId("agenda-split");
+    // 10A: beside a list the greeting stays at the screen's edge.
+    expect(screen.queryByTestId("root-header-content")).toBeNull();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
     expect(screen.getByTestId("agenda-session-session-next")).toHaveProp("accessibilityState", {
       selected: true,

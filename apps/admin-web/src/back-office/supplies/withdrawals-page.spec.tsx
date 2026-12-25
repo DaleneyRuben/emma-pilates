@@ -78,10 +78,12 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
     expect(
       screen.getByText("Prueba con otro mes o con todos los insumos."),
     ).toBeVisible();
-    expect(screen.getByText(formatMonth(boliviaMonth()))).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Mes siguiente" }),
-    ).toBeDisabled();
+    // RW-insumos-movimientos: the month is a filter like its neighbours.
+    const month = screen.getByLabelText("Mes");
+    expect(month).toHaveDisplayValue(formatMonth(boliviaMonth()));
+    expect(within(month).getAllByRole("option")[0]).toHaveTextContent(
+      formatMonth(boliviaMonth()),
+    );
     expect(reads[0]?.get("month")).toBe(boliviaMonth());
     expect(reads[0]?.get("branchId")).toBe(centro.id);
     expect(reads[0]?.has("supplyId")).toBe(false);
@@ -139,10 +141,12 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
     );
     await rowOf("Papel higiénico");
 
-    await user.click(screen.getByRole("button", { name: "Mes anterior" }));
-    expect(await screen.findByText("agosto de 2026")).toBeVisible();
-    expect(reads.at(-1)?.get("month")).toBe("2026-08");
-    await user.click(screen.getByRole("button", { name: "Mes siguiente" }));
+    await user.selectOptions(screen.getByLabelText("Mes"), "agosto de 2026");
+    await waitFor(() => expect(reads.at(-1)?.get("month")).toBe("2026-08"));
+    await user.selectOptions(
+      screen.getByLabelText("Mes"),
+      "septiembre de 2026",
+    );
 
     const filter = screen.getByLabelText("Insumo");
     expect(

@@ -2,7 +2,6 @@ import { useListContactAlerts } from "@pilates/api-contracts";
 import {
   FootScrollView,
   LoadingState,
-  QueryFailure,
   Screen,
   spacing,
   usePullToRefresh,
@@ -14,9 +13,12 @@ import { StyleSheet, View } from "react-native";
 import { faultsParams } from "../equipment-faults/equipment-faults-row";
 import type { EquipmentFaultsParams } from "../equipment-faults/equipment-faults-screen";
 import { useOwnRoleLabel } from "../profile/staff-labels";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
-import { HomeTile } from "../ui/home-tile";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
+import { HomeFailure } from "../ui/home-failure";
+import { countFigure, HomeTile } from "../ui/home-tile";
 import { RootHeader } from "../ui/root-header";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { sortContactAlerts } from "./contact-list-copy";
@@ -37,7 +39,8 @@ type HomeNavigation = {
 };
 
 // E-K06a: a tile with nothing waiting carries no tag.
-const tagWhen = (count: number, tag: string) => (count > 0 ? tag : undefined);
+const tagWhen = (count: number | undefined, tag: string) =>
+  count !== undefined && count > 0 ? tag : undefined;
 
 /**
  * E-K06/K06a (K06T/K06aT on a tablet, in a centred 560 column): the
@@ -55,23 +58,27 @@ export function CoordinatorHomeScreen() {
   const purchases = useUnfinishedPurchases();
   const purchaseContact = usePurchaseContact(purchases.items);
   const counts = useCoordinatorHomeCounts();
+  const branches = useCashBranches();
   const logging = useContactLogging();
   const firstClass = useFirstClass();
   const firstClassSheet = useFirstClassSheet(firstClass.items, logging);
   const queryKeys = coordinatorHomeQueryKeys();
   useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh(queryKeys);
-  const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
+  const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
+  const header = <RootHeader bell eyebrow={roleLabel} tabletWidth={560} title="Inicio" />;
 
   if (alerts.isPending || purchases.query.isPending || firstClass.query.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando lo de hoy" />
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <LoadingState label="Cargando lo de hoy" />
+        </View>
       </Screen>
     );
   }
-  const items = alerts.data?.status === 200 ? sortContactAlerts(alerts.data.data.items) : null;
+  const items = alerts.data?.status === 200 ? sortContactAlerts(alerts.data.data.items) : [];
+  const unread = [alerts, purchases.query, firstClass.query].filter(readFailed);
   const { daysOff, faults, firstDayOffId, freezes } = counts;
 
   return (
@@ -83,24 +90,25 @@ export function CoordinatorHomeScreen() {
         style={bodyScroll.scroll}
       >
         <View style={[styles.column, tablet && styles.tablet]} testID="coordinator-home-column">
-          {items === null ? (
-            <QueryFailure
-              label="No pudimos cargar la lista."
-              onRetry={() => void alerts.refetch()}
-            />
-          ) : (
-            <CoordinatorHomeContacts
-              firstClass={firstClass.items ?? []}
-              items={items}
-              logging={logging}
-              onOpenFirstClass={firstClassSheet.open}
-              onOpenPurchase={purchaseContact.open}
-              purchases={purchases.items ?? []}
-            />
-          )}
+          <CoordinatorHomeContacts
+            firstClass={firstClass.items ?? []}
+            items={items}
+            logging={logging}
+            onOpenFirstClass={firstClassSheet.open}
+            onOpenPurchase={purchaseContact.open}
+            onRetry={
+              unread.length === 0
+                ? undefined
+                : () => {
+                    for (const query of unread) void query.refetch();
+                  }
+            }
+            purchases={purchases.items ?? []}
+          />
+          {counts.failed ? <HomeFailure onRetry={branches.refetch} queryKeys={queryKeys} /> : null}
           <View style={styles.grid}>
             <HomeTile
-              figure={String(freezes)}
+              figure={countFigure(freezes)}
               icon="circlePause"
               label="Pausas"
               onPress={() => navigation.navigate("Freezes")}
@@ -108,7 +116,7 @@ export function CoordinatorHomeScreen() {
               testID="coordinator-home-freezes"
             />
             <HomeTile
-              figure={String(daysOff)}
+              figure={countFigure(daysOff)}
               icon="calendarX"
               label="Días libres"
               // There is no list of requests (no board): the first pending one opens.
@@ -123,7 +131,7 @@ export function CoordinatorHomeScreen() {
           </View>
           <View style={styles.grid}>
             <HomeTile
-              figure={String(faults)}
+              figure={countFigure(faults)}
               icon="tool"
               label="Fallas de equipos"
               onPress={() =>
@@ -133,7 +141,7 @@ export function CoordinatorHomeScreen() {
               testID="coordinator-home-faults"
             />
             <HomeTile
-              figure={String(counts.classes)}
+              figure={countFigure(counts.classes)}
               icon="clock"
               label="Clases de hoy"
               onPress={() => navigation.navigate("ScheduleTab")}
@@ -143,7 +151,7 @@ export function CoordinatorHomeScreen() {
           </View>
           <View style={styles.grid}>
             <HomeTile
-              figure={String(counts.invoices)}
+              figure={countFigure(counts.invoices)}
               icon="document"
               label="Facturas por subir"
               onPress={() => navigation.navigate("Invoices")}
@@ -162,6 +170,7 @@ export function CoordinatorHomeScreen() {
 const styles = StyleSheet.create({
   column: { gap: spacing.smLg },
   grid: { flexDirection: "row", gap: spacing.smLg },
+  fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
 });

@@ -7,7 +7,14 @@ import {
 } from './health-pause-blocker';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseEvent } from './health-pause-notices';
+import { changesOfItsDays, readSaleMoves } from './kept-days';
 import { loadHealthPauseFacts } from './load-health-pause';
+import {
+  pauseStateOf,
+  readWholePauses,
+  type WholePause,
+  type WholePauseState,
+} from './whole-health-pause';
 
 export type HealthPauseChangeLine = {
   kind: HealthPauseEvent;
@@ -22,7 +29,7 @@ export type HealthPauseChangeLine = {
 export type HealthPauseDetail = {
   id: string;
   version: number;
-  state: 'scheduled' | 'active' | 'ended' | 'removed';
+  state: WholePauseState;
   startsOn: Date;
   endsOn: Date;
   canBookFrom: Date;
@@ -31,7 +38,10 @@ export type HealthPauseDetail = {
   planEndsOnBefore: Date;
   planEndsOn: Date;
   note: string | null;
+  /** Not the sales that moved it to another plan and kept its days. */
   changes: HealthPauseChangeLine[];
+  /** Only when a renewal split it: the pause this row is a half of. */
+  wholePause?: WholePause;
 };
 
 export type ClientHealthPauses = {
@@ -55,6 +65,8 @@ const detailSelect = {
     orderBy: { changedAt: 'asc' },
     select: {
       kind: true,
+      startsOnBefore: true,
+      endsOnBefore: true,
       startsOnAfter: true,
       endsOnAfter: true,
       planEndsOnBefore: true,
@@ -64,15 +76,6 @@ const detailSelect = {
     },
   },
 } satisfies Prisma.HealthPauseSelect;
-
-const stateOf = (
-  row: { startsOn: Date; endsOn: Date; deletedAt: Date | null },
-  today: Date,
-): HealthPauseDetail['state'] => {
-  if (row.deletedAt !== null) return 'removed';
-  if (row.endsOn < today) return 'ended';
-  return row.startsOn > today ? 'scheduled' : 'active';
-};
 
 export const readClientHealthPauses = (
   prisma: PrismaClient,
@@ -117,6 +120,12 @@ export const readClientHealthPauses = (
               select: { id: true },
             });
       const today = boliviaDate(now);
+      const wholes = await readWholePauses(transaction, [clientId], today);
+      const moves = await readSaleMoves(
+        transaction,
+        clientId,
+        rows.map(({ id }) => id),
+      );
       return {
         blocker,
         observedPaymentId: observed?.id ?? null,
@@ -124,15 +133,16 @@ export const readClientHealthPauses = (
         pauses: rows.map((row) => ({
           id: row.id,
           version: row.version,
-          state: stateOf(row, today),
+          state: pauseStateOf(row, today),
           startsOn: row.startsOn,
           endsOn: row.endsOn,
           canBookFrom: addCivilDays(row.endsOn, 1),
           planName: row.subscription.planNameSnapshot,
           planEndsOnBefore: row.changes[0].planEndsOnBefore,
           planEndsOn: row.changes.at(-1)!.planEndsOnAfter,
-          note: row.note,
-          changes: row.changes.map((change) => ({
+          // A voided plan takes its pauses off with the note still written.
+          note: row.deletedAt === null ? row.note : null,
+          changes: changesOfItsDays(row, moves).map((change) => ({
             kind: change.kind as HealthPauseEvent,
             startsOn: change.startsOnAfter,
             endsOn: change.endsOnAfter,
@@ -140,6 +150,7 @@ export const readClientHealthPauses = (
             changedAt: change.changedAt,
             changedByName: change.changedByAccount.staffMember?.name ?? null,
           })),
+          ...(wholes.has(row.id) ? { wholePause: wholes.get(row.id) } : {}),
         })),
       };
     },

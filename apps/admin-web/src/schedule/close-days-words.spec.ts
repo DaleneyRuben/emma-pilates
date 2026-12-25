@@ -74,7 +74,7 @@ describe("«Qué va a pasar»", () => {
       ),
     ).toEqual([
       ["Se cancelan 11 clases", "19 reservas vuelven a su plan"],
-      ["41 planes ganan 3 días", "El plan que sigue también se mueve"],
+      ["41 planes ganan 3 días", "El próximo plan también se mueve"],
       ["Se cancela 1 evaluación de nutrición", "Puede elegir otro día"],
       ["Avisamos a cada clienta", "Después te decimos a quién escribirle"],
     ]);
@@ -105,7 +105,7 @@ describe("«Qué va a pasar»", () => {
       ),
     ).toEqual([
       ["Se cancela 1 clase", "1 reserva vuelve a su plan"],
-      ["1 plan gana 1 día", "El plan que sigue también se mueve"],
+      ["1 plan gana 1 día", "El próximo plan también se mueve"],
       ["Se cancelan 2 evaluaciones de nutrición", "Pueden elegir otro día"],
       ["Avisamos a cada clienta", "Después te decimos a quién escribirle"],
     ]);

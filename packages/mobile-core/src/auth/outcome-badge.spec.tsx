@@ -124,7 +124,6 @@ describe("The outcome badge (MOB-035)", () => {
     ["changed", "check", "Tu correo cambió"],
     ["expired", "clock", "Enlace vencido"],
     // Audit (C26d, C26e): the alert circle and the envelope.
-    ["invalid", "alert", "Enlace no válido"],
     ["email_unavailable", "mail", "Correo no disponible"],
   ] as const)("draws 22's %s outcome with its icon", async (status, icon, title) => {
     const completeEmailChange =
@@ -147,5 +146,16 @@ describe("The outcome badge (MOB-035)", () => {
     expect(screen.queryAllByRole("image", { name: "Emma Pilates Studio" })).toHaveLength(
       status === "changed" ? 1 : 0,
     );
+  });
+
+  // C26d (audit 1-67): the title and the button, no disc.
+  it("draws 22's invalid outcome as its title alone", async () => {
+    const completeEmailChange = jest.fn().mockResolvedValue({ status: "invalid" });
+    const screen = await render(
+      <EmailChangeLinkScreen api={{ completeEmailChange }} onDone={jest.fn()} token="t" />,
+    );
+
+    await screen.findByText("Enlace no válido");
+    expect(screen.queryByTestId("outcome-badge", hidden)).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ export function NoPlanNotice({ onPlans }: { onPlans: () => void }) {
           <Text variant="secundario">{note}</Text>
         </View>
       </View>
-      <PrimaryButton label="Ver planes" onPress={onPlans} size="compact" />
+      <PrimaryButton label="Ver planes" onPress={onPlans} size="small" />
     </View>
   );
 }

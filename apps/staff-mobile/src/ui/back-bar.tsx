@@ -1,4 +1,4 @@
-import { ScreenHeader } from "@pilates/mobile-core";
+import { ScreenHeader, type TabletColumnWidth } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 
 import { usePreviousScreenLabel } from "./previous-screen-label";
@@ -12,6 +12,7 @@ export function BackBar({
   back,
   onBack,
   subtitle,
+  tabletWidth,
   title,
   trailing,
 }: {
@@ -19,6 +20,8 @@ export function BackBar({
   /** Left out beside a list (decision 7), where the screen has no way back. */
   onBack?: () => void;
   subtitle?: string;
+  /** The width of the centred column under it on a tablet (10A). */
+  tabletWidth?: TabletColumnWidth;
   title?: string;
   trailing?: ReactNode;
 }) {
@@ -30,6 +33,7 @@ export function BackBar({
       backLabel={back ?? (onBack === undefined ? undefined : previous)}
       onBack={onBack}
       subtitle={subtitle}
+      tabletWidth={tabletWidth}
       testID="back-bar-block"
       title={title}
     />

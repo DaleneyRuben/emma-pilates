@@ -121,8 +121,8 @@ describe("Staff Perfil layout", () => {
       screen.getByTestId("profile-logout"),
     );
     expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
-    // The screen's 10 pt gap plus 14 makes the 24 pt above the card.
-    expect(screen.getByTestId("profile-logout")).toHaveStyle({ marginTop: 14 });
+    // E-F01a: the screen's 10 pt gap plus 10 makes the 20 pt above the card.
+    expect(screen.getByTestId("profile-logout")).toHaveStyle({ marginTop: 10 });
   });
 });
 

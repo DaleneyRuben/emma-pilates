@@ -85,10 +85,10 @@ export function ExpenseMonthTotals({
         </>
       )}
       <TextLink
-        className="-mb-2.5 self-start"
+        className="-mb-3.5 self-start"
         onClick={() => onShowEliminated(!showingEliminated)}
       >
-        {showingEliminated ? "Volver a los gastos" : "Ver gastos borrados"}
+        {showingEliminated ? "Volver a los gastos" : "Ver gastos eliminados"}
       </TextLink>
     </section>
   );

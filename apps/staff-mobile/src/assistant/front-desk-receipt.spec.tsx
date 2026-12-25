@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 
 import { FrontDeskReceiptCard } from "./front-desk-receipt-card";
 
@@ -15,17 +16,29 @@ describe("front-desk receipt", () => {
     expect(
       screen.queryByText("Fotografíalo o elígelo de la galería si llegó por WhatsApp"),
     ).toBeNull();
-    // FIX-089: the sources are secondary buttons, Crema with a Rosa profundo outline.
+    // FIX-089: the sources are secondary buttons, Crema with an ink outline (audit 2-81).
     for (const name of ["Fotografiar comprobante", "Elegir de la galería"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({
         backgroundColor: "#FFFDFA",
-        borderColor: "#93615D",
+        borderColor: "#4A4A4A",
         borderWidth: 1.5,
       });
     }
+    // Audit 2-81 (E-P05): one under the other on a phone.
+    expect(screen.getByTestId("front-desk-sources")).toHaveStyle({ flexDirection: "column" });
     await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
     await fireEvent.press(screen.getByRole("button", { name: "Elegir de la galería" }));
     expect(onChoose.mock.calls).toEqual([["camera"], ["library"]]);
+  });
+
+  it("sets them side by side on a tablet (E-P09aT)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await render(<FrontDeskReceiptCard onChoose={jest.fn()} receipt={null} />);
+
+    expect(screen.getByTestId("front-desk-sources")).toHaveStyle({ flexDirection: "row" });
+    jest.restoreAllMocks();
   });
 
   it("says the receipt is ready and lets her change it", async () => {

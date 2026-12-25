@@ -22,7 +22,7 @@ import {
   unmarkedEvaluationTitle,
 } from "./agenda-copy";
 import { EvaluationAttendance } from "./evaluation-attendance";
-import { clockTime } from "./nutritionist-format";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 /**
  * E5 B «Próxima cita grande» (owner 2026-11-19): the next appointment in the
@@ -47,35 +47,41 @@ export function NextAppointment({
   today: string;
   unmarked?: boolean;
 }) {
+  const tablet = useIsTablet();
   const href = appointmentWhatsAppHref(entry);
   const started = new Date(entry.startsAt).getTime() <= now;
+  // E-N13a: «Sin marcar» is the card's cacao label too, with no tag.
+  const eyebrow = unmarked ? "Sin marcar" : started ? "En curso" : "Próxima cita";
+  const title = unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today);
   return (
     <View style={styles.wrapper}>
-      <View style={styles.block} testID={unmarked ? "unmarked-evaluation" : "next-appointment"}>
+      <View
+        style={[styles.block, tablet && styles.blockTablet]}
+        testID={unmarked ? "unmarked-evaluation" : "next-appointment"}
+      >
         {/* Redesign E-N01: the white side drawing top right of the main card. */}
         <Image
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           resizeMode="contain"
           source={illustrations.sideWhite}
-          style={styles.figure}
+          style={[styles.figure, tablet && styles.figureTablet]}
           testID="next-appointment-figure"
         />
         <View
-          accessibilityLabel={`${clockTime(entry.startsAt)} ${entry.clientName}`}
+          accessibilityLabel={`${eyebrow}, ${title}, ${entry.clientName}, ${nextAppointmentDetail(entry)}`}
           accessible
           style={styles.body}
         >
-          {/* E-N13a: «Sin marcar» is the card's cacao label too, with no tag. */}
           <Text tone="onRose" variant="etiqueta">
-            {unmarked ? "Sin marcar" : started ? "En curso" : "Próxima cita"}
+            {eyebrow}
           </Text>
           <Text tone="onRose" variant="titulo-seccion">
-            {unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today)}
+            {title}
           </Text>
           <View style={styles.client}>
             <View style={styles.circle} testID="next-appointment-initials">
-              <Text allowFontScaling={false} tone="onRose" variant="pastilla">
+              <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
                 {initials(entry.clientName)}
               </Text>
             </View>
@@ -124,6 +130,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     padding: spacing.xlSm,
   },
+  // E-N01T.
+  blockTablet: { paddingHorizontal: spacing.xl, paddingVertical: 22 },
   body: { gap: spacing.sm },
   // 1.7.0 E-N01: cacao initials on a #EFE1DD disc.
   circle: {
@@ -143,6 +151,7 @@ const styles = StyleSheet.create({
     top: spacing.xs,
     width: 132,
   },
+  figureTablet: { height: 150 / illustrationAspect.side, width: 150 },
   who: { flex: 1, gap: spacing.xxs },
   wrapper: { gap: spacing.md },
 });

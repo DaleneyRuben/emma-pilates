@@ -10,14 +10,24 @@ type Cause = SessionCancellationSummaryDto["cause"];
 // in the Horario, muted, saying why. The block is narrow, so it carries a
 // short form; the panel and screen readers get the whole cause. FIX-084
 // (Horario A): the short form reads as a quiet note, «cancelada · mínimo».
-const causes: Record<Cause, { label: string; short: string }> = {
-  minimum_not_met: {
-    label: "Cancelada · mínimo no alcanzado",
-    short: "cancelada · mínimo",
-  },
-  studio: { label: "Cancelada por el estudio", short: "cancelada · estudio" },
-  schedule_paused: { label: "Serie en pausa", short: "serie en pausa" },
-};
+const causes: Record<Cause, { label: string; short: string; narrow: string }> =
+  {
+    minimum_not_met: {
+      label: "Cancelada · mínimo no alcanzado",
+      short: "cancelada · mínimo",
+      narrow: "mínimo",
+    },
+    studio: {
+      label: "Cancelada por el estudio",
+      short: "cancelada · estudio",
+      narrow: "estudio",
+    },
+    schedule_paused: {
+      label: "Serie en pausa",
+      short: "serie en pausa",
+      narrow: "en pausa",
+    },
+  };
 
 export const cancellationOf = (
   session: AdministratorSessionAvailabilityDto,
@@ -26,6 +36,9 @@ export const cancellationOf = (
 export const causeLabel = (cause: Cause): string => causes[cause].label;
 
 export const causeShortLabel = (cause: Cause): string => causes[cause].short;
+
+/** 4A: one or two words, where the week has a class open beside it. */
+export const causeNarrowLabel = (cause: Cause): string => causes[cause].narrow;
 
 /** The sentence the read-only panel opens with. */
 export function cancellationNote(

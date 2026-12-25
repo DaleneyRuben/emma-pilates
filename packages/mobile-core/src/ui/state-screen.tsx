@@ -3,6 +3,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { illustrationAspect } from "./illustrations";
+import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
@@ -43,6 +44,8 @@ export type StateScreenProps = {
   iconTone?: "destructivo" | "ink";
   /** A retry notice in an error state is red (design principles §7b). */
   noteTone?: "destructivo" | "ink";
+  /** The one step of a state whose board draws it in outline (C03s), as wide as the content. */
+  outlinedAction?: Action;
   primaryAction?: Action;
   testID?: string;
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
@@ -52,6 +55,8 @@ export type StateScreenProps = {
   tightResult?: boolean;
   /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
   title: string;
+  /** «Algo salió mal» is red whole (C02z, C02z2). */
+  titleTone?: "destructivo" | "ink";
   /** Kept for callers: every glyph is plain since FIX-089. */
   plainIcon?: boolean;
   /** Kept for callers: an error is said in words, never in colour (FIX-089). */
@@ -75,15 +80,18 @@ export function StateScreen({
   layout = "centred",
   note,
   noteTone = "ink",
+  outlinedAction,
   primaryAction,
   testID,
   testIDPrefix = "state-screen",
   textAction,
   tightResult = false,
   title,
+  titleTone = "ink",
 }: StateScreenProps) {
   const fills = layout === "centred" || layout === "middle";
-  const hasActions = primaryAction !== undefined || textAction !== undefined;
+  const hasButton = primaryAction !== undefined || outlinedAction !== undefined;
+  const hasActions = hasButton || textAction !== undefined;
   const wrapped = layout === "card" || fills;
   const block = (
     <View
@@ -95,7 +103,7 @@ export function StateScreen({
         layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
         // Its button is as wide as the screen's content (344u).
-        primaryAction !== undefined && styles.flush,
+        hasButton && styles.flush,
         primaryAction !== undefined &&
           (layout === "prompt" || layout === "result") &&
           styles.controls,
@@ -103,7 +111,10 @@ export function StateScreen({
       testID={wrapped ? undefined : testID}
     >
       {illustration === undefined ? null : (
-        <View style={figureStyle(figureSize)} testID={`${testIDPrefix}-illustration`}>
+        <View
+          style={[figureStyle(figureSize), styles.drawing]}
+          testID={`${testIDPrefix}-illustration`}
+        >
           <Image
             source={illustration}
             style={figureImageStyle(figureSize)}
@@ -125,6 +136,7 @@ export function StateScreen({
       <Text
         accessibilityRole="header"
         style={styles.centredText}
+        tone={titleTone}
         variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
       >
         {title}
@@ -138,6 +150,7 @@ export function StateScreen({
       {hasActions ? (
         <View style={styles.actions} testID={`${testIDPrefix}-actions`}>
           {primaryAction === undefined ? null : <PrimaryButton {...primaryAction} />}
+          {outlinedAction === undefined ? null : <OutlinedButton {...outlinedAction} />}
           {textAction === undefined ? null : <TextButton {...textAction} />}
         </View>
       ) : null}
@@ -204,6 +217,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   figureImage: { resizeMode: "contain" },
+  // C05b: 16 from the drawing to the title, 10 of them the block's gap.
+  drawing: { marginBottom: spacing.smd },
   flush: { alignSelf: "stretch", paddingHorizontal: 0 },
   inList: { alignSelf: "stretch" },
   // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row
@@ -216,7 +231,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xlLg + 2,
   },
   promptDisc: {
-    backgroundColor: colors.secondaryTint,
+    backgroundColor: colors.background,
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },

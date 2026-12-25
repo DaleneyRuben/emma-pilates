@@ -1,5 +1,6 @@
 import type { ClientPhotoRef } from '../client/client-photo-of';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { boliviaDate } from '../../time/bolivia-time';
 import { requireOperations } from '../administration/administration-errors';
 import {
   hasBookedSince,
@@ -14,6 +15,10 @@ export type OpenContactAlert = {
   photo: ClientPhotoRef;
   phone: string | null;
   startedOn: Date;
+  /** Her first 90 days count from here: paused days are left out. */
+  countsFrom?: Date;
+  /** The first day of the plans that cover her today without a gap. */
+  coveredSince: Date | null;
   // End Date of her latest real Plan, for the plan reasons' copy.
   planEndsOn: Date | null;
   /** Classes she can still book on what has not ended, extra ones too. */
@@ -30,6 +35,8 @@ export type ContactAlertItem = {
   photo: ClientPhotoRef;
   phone: string | null;
   startedOn: Date;
+  /** Still in her first 90 days. */
+  isNew: boolean;
   planEndsOn: Date | null;
   classesLeft: number;
   promotionsRefused: boolean;
@@ -44,12 +51,22 @@ const planReasons: ContactAlertReason[] = [
 const isPlanReason = (reason: ContactAlertReason): reason is PlanAlertReason =>
   planReasons.includes(reason);
 
+const isNew = (row: OpenContactAlert, today: Date): boolean =>
+  isWithinFirstNinetyDays(row.countsFrom ?? row.startedOn, today);
+
+// Of the first-90-days reasons, this one holds later too, on the plans it was
+// opened on.
+const stoppedComing = (row: OpenContactAlert): boolean =>
+  row.reason === 'no_booking_7_days' &&
+  row.coveredSince !== null &&
+  boliviaDate(row.openedAt) >= row.coveredSince;
+
 // A renewal or a voided sale answers a plan reason at once, before the next sweep withdraws it.
 const stillHolds = (row: OpenContactAlert, today: Date): boolean =>
   isPlanReason(row.reason)
     ? row.planEndsOn !== null &&
       planReasonHolds(row.reason, row.planEndsOn, today)
-    : isWithinFirstNinetyDays(row.startedOn, today);
+    : isNew(row, today) || stoppedComing(row);
 
 export const visibleContactAlerts = (
   rows: OpenContactAlert[],
@@ -68,14 +85,12 @@ export const visibleContactAlerts = (
       const byOpening = [...alerts].sort(
         (left, right) => left.openedAt.getTime() - right.openedAt.getTime(),
       );
-      // A booking answers the first-90-days reasons, never a plan's end
-      // (staff usability 4.1).
-      const early = byOpening.filter((row) => !isPlanReason(row.reason));
-      const booked =
-        early[0] !== undefined &&
-        hasBookedSince(early[0].openedAt, early[0].bookedAt);
+      // A booking answers the first-90-days reasons open by then, never a later
+      // one nor a plan's end (staff usability 4.1).
       const sorted = byOpening.filter(
-        (row) => isPlanReason(row.reason) || !booked,
+        (row) =>
+          isPlanReason(row.reason) ||
+          !hasBookedSince(row.openedAt, row.bookedAt),
       );
       const first = sorted[0];
       if (first === undefined) return [];
@@ -86,6 +101,7 @@ export const visibleContactAlerts = (
           photo: first.photo,
           phone: first.phone,
           startedOn: first.startedOn,
+          isNew: isNew(first, today),
           planEndsOn: first.planEndsOn,
           classesLeft: first.classesLeft,
           promotionsRefused: first.promotionsRefused,
@@ -104,6 +120,7 @@ export const visibleContactAlerts = (
       photo: item.photo,
       phone: item.phone,
       startedOn: item.startedOn,
+      isNew: item.isNew,
       planEndsOn: item.planEndsOn,
       classesLeft: item.classesLeft,
       promotionsRefused: item.promotionsRefused,

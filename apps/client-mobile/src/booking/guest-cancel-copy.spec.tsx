@@ -61,7 +61,7 @@ describe("Cancelling her guest class", () => {
     await fireEvent.press(within(hero).getByRole("button", { name: "Cancelar reserva" }));
 
     const facts = within(await screen.findByTestId("cancel-facts"));
-    expect(facts.getByText("Podrás reservar otra clase con tu pase")).toBeOnTheScreen();
+    expect(facts.getByText("Podrás reservar otra clase")).toBeOnTheScreen();
     expect(facts.queryByText("La clase vuelve a tu plan")).toBeNull();
   });
 

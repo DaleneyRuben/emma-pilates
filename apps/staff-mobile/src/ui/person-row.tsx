@@ -23,9 +23,9 @@ import { Pressable, StyleSheet, View } from "react-native";
 export function PersonRow({
   accessibilityLabel,
   amount,
-  amountTag,
   detail,
   detailIcon,
+  detailLines = 1,
   detailSecond,
   detailSecondIcon,
   detailSecondLines = 1,
@@ -42,11 +42,11 @@ export function PersonRow({
 }: {
   accessibilityLabel?: string;
   amount?: string;
-  /** Follow-up 331: a tag under the amount (S3, S4). */
-  amountTag?: ReactNode;
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
+  /** How many lines the quiet line may take: Facturas' NIT and plan need two (E-D16). */
+  detailLines?: number;
   /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
   detailSecond?: string;
   /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
@@ -92,7 +92,7 @@ export function PersonRow({
             )}
             <Text
               ellipsizeMode="tail"
-              numberOfLines={1}
+              numberOfLines={detailLines}
               style={styles.detailText}
               tone={tone}
               variant={detailStrong ? "compacto-600" : "secundario"}
@@ -131,17 +131,10 @@ export function PersonRow({
         )}
       </View>
       {trailing}
-      {amount === undefined ? null : amountTag === undefined ? (
+      {amount === undefined ? null : (
         <Text tone={tone} variant="titulo-lista">
           {amount}
         </Text>
-      ) : (
-        <View style={styles.amountColumn}>
-          <Text tone={tone} variant="titulo-lista">
-            {amount}
-          </Text>
-          {amountTag}
-        </View>
       )}
       {/* The open row needs no way in: its panel already shows it. */}
       {onPress === undefined || selected ? null : (
@@ -204,7 +197,6 @@ function GlyphLine({
 }
 
 const styles = StyleSheet.create({
-  amountColumn: { alignItems: "flex-end", gap: spacing.xs },
   body: { flex: 1 },
   detail: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xs },
   detailText: { flexShrink: 1 },
@@ -215,9 +207,9 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 64,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
   selected: { borderRadius: radii.chosenRow, paddingHorizontal: spacing.lg },
   square: { borderRadius: 0, paddingHorizontal: spacing.md },

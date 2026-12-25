@@ -64,6 +64,15 @@ export function LoadingRows({ rows }: { rows: number }) {
   );
 }
 
+/** The rows in a list's frame: closed on the laptop, flat on the phone. */
+export function LoadingList({ rows }: { rows: number }) {
+  return (
+    <div className="divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+      <LoadingRows rows={rows} />
+    </div>
+  );
+}
+
 export function LoadingArea({
   label,
   delayed,
@@ -85,13 +94,9 @@ export function LoadingArea({
       <div
         aria-hidden="true"
         data-slot="loading-rows"
-        className={cn(
-          children === undefined &&
-            "divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4",
-          delayed && "carga-demora",
-        )}
+        className={cn(delayed && "carga-demora")}
       >
-        {children ?? <LoadingRows rows={rows} />}
+        {children ?? <LoadingList rows={rows} />}
       </div>
     </div>
   );

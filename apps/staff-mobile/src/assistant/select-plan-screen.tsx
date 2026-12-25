@@ -162,16 +162,16 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
 
 const styles = StyleSheet.create({
   // 344q: a card in the tablet grid is closed, like the plan card.
-  card: { ...surfaces.outlined, paddingHorizontal: spacing.lg },
+  card: { ...surfaces.outlined, paddingHorizontal: spacing.mdLg },
   gapped: { gap: spacing.md },
   pressed: { opacity: 0.7 },
   prices: { alignItems: "flex-end" },
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 64,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
   screen: { paddingHorizontal: spacing.lg },

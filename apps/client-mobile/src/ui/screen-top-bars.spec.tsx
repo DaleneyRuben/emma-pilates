@@ -9,12 +9,9 @@ import { BookEvaluationScreen } from "../evaluations/book-evaluation-screen";
 import { EvaluationAvailabilityScreen } from "../evaluations/evaluation-availability-screen";
 import { PaymentScreen } from "../payments/payment-screen";
 import { PaymentStatusScreen } from "../payments/payment-status-screen";
-import { ReferralsScreen } from "../payments/referrals-screen";
 import { PlanDetailScreen } from "../plans/plan-detail-screen";
-import { PlansScreen } from "../plans/plans-screen";
 import { CloseAccountScreen } from "../profile/close-account-screen";
 import { EditProfileScreen } from "../profile/edit-profile-screen";
-import { SubscriptionScreen } from "../subscription/subscription-screen";
 import { jsonResponse } from "../test-support";
 
 jest.mock("@react-navigation/native", () => ({
@@ -57,18 +54,15 @@ const slot = {
   startsAt: "2026-10-05T13:00:00.000Z",
 };
 
-// EncabezadoA (FIX-089): each screen's own name, never the parent's, in the
+// 12 «Mi plan» draws its own header (follow-up 361). EncabezadoA (FIX-089): each screen's own name, never the parent's, in the
 // shared 30 pt Lora title under the back arrow.
 const screens: [string, ComponentType<never>, object, string][] = [
   ["04", SessionDetailScreen as ComponentType<never>, { sessionId: "session-1" }, "Clase"],
   ["06", RescheduleScreen as ComponentType<never>, { booking }, "Reprogramar clase"],
-  ["08", PlansScreen as ComponentType<never>, {}, "Elige tu plan"],
   ["09", PlanDetailScreen as ComponentType<never>, { planId: "plan-1" }, "Detalle del plan"],
   ["10", PaymentScreen as ComponentType<never>, {}, "Pago por transferencia"],
-  ["12", SubscriptionScreen as ComponentType<never>, {}, "Mi plan"],
   ["13", EvaluationAvailabilityScreen as ComponentType<never>, {}, "Evaluación nutricional"],
   ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu cita"],
-  ["16", ReferralsScreen as ComponentType<never>, {}, "Invita a una amiga"],
   ["22", EditProfileScreen as ComponentType<never>, {}, "Editar perfil"],
   ["24", CloseAccountScreen as ComponentType<never>, {}, "Cerrar mi cuenta"],
 ];

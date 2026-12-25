@@ -58,14 +58,15 @@ const projectOne = (
   classCapacity: number,
 ): MonthProjection => {
   const classes = Math.round(input.classesPerWeek * weeksInAMonth);
-  const students = Math.round(
-    studentsFor(input.studentsPerClass, scenario, classCapacity),
-  );
+  // Not rounded to whole Clients: Bajo and Alto are exactly 80 % and 120 %
+  // (owner's audit 1.7.0, W7). Only the money is, to the centavo.
+  const students = studentsFor(input.studentsPerClass, scenario, classCapacity);
   const revenueCentavos =
-    input.clientPricePerClassCentavos * students * classes * months;
+    Math.round(input.clientPricePerClassCentavos * students * classes) * months;
   const variableCostsCentavos =
-    trainerPayPerClassCentavos(input.trainerPay, students) * classes +
-    input.nutritionistCostCentavos;
+    Math.round(
+      trainerPayPerClassCentavos(input.trainerPay, students) * classes,
+    ) + input.nutritionistCostCentavos;
   const costCentavos =
     (input.fixedCostsCentavos + variableCostsCentavos) * months;
   const taxCentavos = Math.round(

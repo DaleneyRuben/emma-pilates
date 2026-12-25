@@ -46,6 +46,8 @@ describe("ClassHistoryList", () => {
       color: "#6A4643",
       fontFamily: "CrimsonPro_600SemiBold",
       fontSize: 26,
+      // 1-77: it wraps before the drawing.
+      maxWidth: 210,
     });
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#DABDB8",
@@ -81,6 +83,23 @@ describe("ClassHistoryList", () => {
     expect(screen.getByTestId("class-history-figure", { includeHiddenElements: true })).toHaveStyle(
       { right: -10, top: -4, width: 170 },
     );
+    jest.restoreAllMocks();
+  });
+
+  // Audit 2-140 (E-R10T): the staff app's tablet stretches the phone's list.
+  it("draws the phone's joined months on a tablet without month cards", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(
+      <WideScreens>
+        <ClassHistoryList entries={history} lead="Asistió a" monthCards={false} />
+      </WideScreens>,
+    );
+
+    expect(screen.queryByTestId("class-history-grid")).toBeNull();
+    expect(screen.getAllByTestId("class-history-card").length).toBeGreaterThan(0);
+    expect(screen.getByText("Agosto 2026")).toHaveStyle({ fontSize: 20 });
     jest.restoreAllMocks();
   });
 

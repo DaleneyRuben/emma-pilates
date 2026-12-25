@@ -93,8 +93,13 @@ describe("Pagos pendientes on a tablet", () => {
     });
     // Beside the list the review has no way back of its own.
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    // Audit 2-65: «Rechazar» does, to the review.
+    await fireEvent.press(detail().getByRole("button", { name: "Rechazar" }));
+    expect(detail().getByRole("header", { name: "Rechazar pago de Carla" })).toBeOnTheScreen();
+    await fireEvent.press(detail().getByRole("button", { name: "Volver" }));
+    expect(detail().getByRole("header", { name: "Confirmar pago de Carla" })).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Andrea Roca" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Andrea Roca/ }));
     await waitFor(() =>
       expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
     );

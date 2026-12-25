@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { actionsShown, typeOverActions } from "../ui/keyboard-test-support";
 
 jest.setTimeout(30_000);
 
@@ -48,14 +49,22 @@ const staffMember = (role: string) =>
     branches: [],
   });
 
-async function openComments(triageStatus = 200) {
+// What somebody else changed since the first read.
+let meanwhile: Partial<Record<keyof typeof comment, string>> = {};
+
+async function openComments(triageStatus = 200, pages?: (page: number) => Response) {
   const lists: string[] = [];
   const triaged: unknown[] = [];
   const routes = routeFetcher({
     "/api/v1/staff-members/current": () => staffMember("administrator"),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
-    [`/api/v1/administrator/feedback/${feedbackId}`]: () => jsonResponse(comment),
+    [`/api/v1/administrator/feedback/${feedbackId}`]: () =>
+      jsonResponse(
+        triaged.length > 0 && triageStatus === 200
+          ? { ...comment, status: "reviewed" }
+          : { ...comment, ...meanwhile },
+      ),
     [`POST /api/v1/administrator/feedback/${feedbackId}/triage`]: (init) => {
       triaged.push(JSON.parse(String(init?.body)));
       return triageStatus === 200
@@ -69,6 +78,9 @@ async function openComments(triageStatus = 200) {
     if (path.startsWith("/api/v1/administrator/feedback?")) {
       lists.push(path);
       if (path.includes("status=resolved")) return Promise.resolve(jsonResponse(pageOf([], 0)));
+      if (pages !== undefined) {
+        return Promise.resolve(pages(Number(/page=(\d+)/.exec(path)?.[1])));
+      }
       return Promise.resolve(
         jsonResponse(pageOf([comment], path.includes("type=problem") ? 4 : 19)),
       );
@@ -89,8 +101,18 @@ async function openComments(triageStatus = 200) {
 // triages comments from the Staff app, like the admin web.
 describe("Comentarios in the Staff app", () => {
   afterEach(async () => {
+    meanwhile = {};
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  it("shows «Guardar» over the keyboard while the note is written (5-09)", async () => {
+    const { screen } = await openComments();
+    await fireEvent.press(screen.getByText(comment.text));
+
+    const form = await screen.findByTestId("comment-form-scroll");
+    expect(await typeOverActions(form, "comment-footer")).toBe(actionsShown);
+    jest.restoreAllMocks();
   });
 
   it("lists the new comments with who sent them, from where, and the text", async () => {
@@ -172,6 +194,26 @@ describe("Comentarios in the Staff app", () => {
         { status: "reviewed", changeNote: "Arreglamos la lista en la 1.1.1." },
       ]),
     );
+    // Audit 2-184: reading the comment again does not take «Guardado.» away.
+    expect(await screen.findByText("Guardado.")).toBeOnTheScreen();
+    await act(async () => await new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(screen.getByText("Guardado.")).toBeOnTheScreen();
+  });
+
+  it("follows what somebody else saved while nothing was edited here", async () => {
+    const { screen, triaged } = await openComments();
+    await fireEvent.press(screen.getByRole("button", { name: /^Ana Pérez/ }));
+    expect(await screen.findByRole("tab", { name: "Nuevo" })).toBeSelected();
+    await fireEvent.press(screen.getAllByRole("button", { name: /^(Volver|Comentarios)/ }).at(-1)!);
+
+    meanwhile = { status: "resolved", changeNote: "Ya está en la 1.1.1." };
+    await fireEvent.press(await screen.findByRole("button", { name: /^Ana Pérez/ }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Resuelto" })).toBeSelected());
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(triaged).toEqual([{ status: "resolved", changeNote: "Ya está en la 1.1.1." }]),
+    );
   });
 
   // Audit SE-21 (E-F19): the sender's initials white on a 40 pt rosa 600 disc,
@@ -183,7 +225,7 @@ describe("Comentarios in the Staff app", () => {
 
     const sender = within(await screen.findByTestId("comment-sender"));
     expect(sender.queryByTestId("avatar-circle")).toBeNull();
-    expect(sender.getByText("AP")).toHaveStyle({ color: "#4A4A4A", fontSize: 12 });
+    expect(sender.getByText("AP")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
     expect(sender.getByTestId("comment-type")).toHaveStyle({
       backgroundColor: "#93615D",
       borderRadius: 8,
@@ -217,12 +259,36 @@ describe("Comentarios in the Staff app", () => {
   });
 
   // Review: past the first 50 the list offers the rest.
-  it("offers more comments when the tab holds more than it shows", async () => {
-    const { lists, screen } = await openComments();
+  // Audit 2-182: page by page, since the server answers 100 at most in one.
+  it("adds the next comments under the ones it shows, past the first 100", async () => {
+    const itemsOf = (page: number) =>
+      Array.from({ length: page === 3 ? 20 : 50 }, (_, index) => ({
+        ...comment,
+        id: `comment-${page}-${index}`,
+        text: `Comentario ${(page - 1) * 50 + index + 1}`,
+      }));
+    let fail = false;
+    const { lists, screen } = await openComments(200, (page) =>
+      fail && page === 3
+        ? jsonResponse({ code: "internal", status: 500 }, 500)
+        : jsonResponse(pageOf(itemsOf(page), 120)),
+    );
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver más comentarios" }));
+    expect(await screen.findByText("Comentario 100")).toBeOnTheScreen();
+    fail = true;
+    await fireEvent.press(screen.getByRole("button", { name: "Ver más comentarios" }));
 
-    await waitFor(() => expect(lists.some((path) => path.includes("pageSize=100"))).toBe(true));
+    // What was read stays; only the next page is asked for again.
+    expect(await screen.findByText("No pudimos cargar los comentarios.")).toBeOnTheScreen();
+    expect(screen.getByText("Comentario 1")).toBeOnTheScreen();
+    fail = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByText("Comentario 120")).toBeOnTheScreen();
+    expect(screen.getByText("Comentario 1")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ver más comentarios" })).toBeNull();
+    expect(lists.every((path) => path.includes("pageSize=50"))).toBe(true);
   });
 
   it("keeps Comentarios out of a Trainer's Perfil", async () => {

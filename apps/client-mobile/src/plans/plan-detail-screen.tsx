@@ -48,6 +48,7 @@ import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
 import { RenewalStartChooser } from "./renewal-start-chooser";
+import type { PlanDetailParams } from "./plan-detail-params";
 
 type PlanDetailNavigation = {
   goBack: () => void;
@@ -83,7 +84,7 @@ const problemCode = (data: unknown): string | null =>
     ? String((data as { code: unknown }).code)
     : null;
 
-export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
+export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
   const backLabel = useBackLabel();
   const wide = useWideScreen();
@@ -106,14 +107,17 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const today = boliviaCivilDate(new Date());
-  const [chosenStart, setChosenStart] = useState<string | undefined>(undefined);
-  const [nextStart, setNextStart] = useState<string | undefined>(undefined);
-  const price = usePriceChange();
+  const [chosenStart, setChosenStart] = useState(route.params.startsOn);
+  const [nextStart, setNextStart] = useState(route.params.startsOn);
+  const price = usePriceChange(route.params.priceChange);
   // I2-detalle-otra: another purchase is open; closed, this one goes on.
   const [shown, setShown] = useState(0);
   const openPurchase = useChangePlan();
 
-  if (plan.isPending) {
+  // Audit 1.7.0, cause A: unread, a renewal was offered from today.
+  const planFailed = subscription.isError && subscription.data === undefined;
+
+  if (plan.isPending || subscription.isLoading) {
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
@@ -127,7 +131,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     );
   }
 
-  if (plan.isError || plan.data.status !== 200) {
+  if (plan.isError || plan.data.status !== 200 || planFailed) {
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
@@ -136,7 +140,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           onBack={() => navigation.goBack()}
           title="Detalle del plan"
         />
-        <QueryFailure label="No pudimos cargar el plan." onRetry={() => void plan.refetch()} />
+        <QueryFailure
+          label="No pudimos cargar el plan."
+          onRetry={() => {
+            void plan.refetch();
+            if (planFailed) void subscription.refetch();
+          }}
+        />
       </Screen>
     );
   }
@@ -160,11 +170,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     price.dayChanged(quoted);
   };
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
-  // What stands over the total ends in a line, unless it is the danger notice.
-  const gap = wide ? spacing.lg : spacing.sm;
+  // What stands over the total ends in a line, unless it is the danger notice
+  // or the discount's loose sentence.
+  const gap = wide ? spacing.md : spacing.sm;
   const underLine =
     renewalStartsOn !== undefined ||
-    (!beforeGuestClass && (keepsDiscount !== null || opening !== null || firstStart !== null));
+    (!beforeGuestClass && (opening !== null || firstStart !== null));
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
   // since Credit is retired (PAY-005). The amount she saw goes with it, and
@@ -237,6 +248,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       >
         {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
+          stackGap={spacing.md}
           left={
             <>
               <PlanIncludes
@@ -268,24 +280,21 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
                 />
               )}
               {keepsDiscount === null ? null : (
-                <Rule
-                  joined={renewalStartsOn === undefined ? undefined : gap}
-                  text={`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
-                />
+                <Text
+                  // Owner, 2026-12-23 (idea 9): loose under the days, no lines.
+                  testID="keeps-discount"
+                  variant="cuerpo"
+                >
+                  {`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
+                </Text>
               )}
               {opening === null || renewalStartsOn !== undefined ? null : (
-                <Rule
-                  joined={keepsDiscount === null ? undefined : gap}
-                  text={`Abrimos el ${formatCivilDate(opening)}.`}
-                />
+                <Rule text={`Abrimos el ${formatCivilDate(opening)}.`} />
               )}
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
                 <NoticeRow danger message={bookedClassRule} />
               ) : (
-                <Rule
-                  joined={keepsDiscount === null && opening === null ? undefined : gap}
-                  text={bookedClassRule}
-                />
+                <Rule joined={opening === null ? undefined : gap} text={bookedClassRule} />
               )}
               <PlanBreakdown joined={underLine ? gap : undefined} plan={detail} />
               {error === null ? null : <NoticeRow danger message={error} />}
@@ -350,6 +359,6 @@ const styles = StyleSheet.create({
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
   rule: { ...surfaces.card, paddingVertical: spacing.md },
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
   toEdges: { marginHorizontal: -spacing.lg },
 });

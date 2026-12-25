@@ -60,7 +60,13 @@ export function ContactActions({
   onReach: (href: string) => void;
   whatsApp: string;
 }) {
-  const button = { icon: "whatsapp" as const, label: "WhatsApp", onPress: () => onReach(whatsApp) };
+  const button = {
+    // E-C14: a list has one of these per person.
+    accessibilityLabel: `WhatsApp a ${name}`,
+    icon: "whatsapp" as const,
+    label: "WhatsApp",
+    onPress: () => onReach(whatsApp),
+  };
   return (
     <View style={styles.actions} testID="contact-actions">
       <View style={styles.wide}>
@@ -73,7 +79,7 @@ export function ContactActions({
         style={({ pressed }) => [styles.call, pressed && styles.pressed]}
         testID="contact-call"
       >
-        <Glyph color={colors.primary} name="handset" size={22} strokeWidth={1.8} />
+        <Glyph color={colors.text} name="handset" size={22} strokeWidth={1.8} />
       </Pressable>
     </View>
   );
@@ -107,11 +113,11 @@ export function ContactSheetHeader({
 
 const styles = StyleSheet.create({
   actions: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  // E-K02 `boton-icono`: a 52 pt white disc with the 600 outline.
+  // E-K02 `boton-icono`: a 52 pt white disc with the ink outline.
   call: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    borderColor: colors.text,
     borderRadius: 26,
     borderWidth: 1.5,
     height: 52,

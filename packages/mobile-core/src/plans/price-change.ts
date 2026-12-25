@@ -29,10 +29,11 @@ export function priceChangeOf(body: unknown, shownCentavos: number): PriceChange
  * The price a payment screen shows and sends, and the change it must ask
  * about. The API creates nothing at a price she has not seen: `ask` opens «El
  * precio cambió», `settle` closes it and leaves the new price on the screen.
+ * `initial` is a change another screen met, so this one opens asking about it.
  */
-export function usePriceChange() {
+export function usePriceChange(initial: PriceChange | null = null) {
   const [price, setPrice] = useState<Price | null>(null);
-  const [change, setChange] = useState<PriceChange | null>(null);
+  const [change, setChange] = useState<PriceChange | null>(initial);
 
   return {
     /** What the screen loaded, at the price the API last named. */

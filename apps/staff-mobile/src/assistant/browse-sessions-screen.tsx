@@ -29,10 +29,11 @@ import { StyleSheet, View } from "react-native";
 
 import { backToClientFile, usePreviousRouteName } from "../ui/use-previous-route";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
-import { capacityLine, fullLabel, reservationsLabel } from "../ui/capacity-text";
+import { capacityLine, fewPlacesOrBooked, fullLabel, reservationsLabel } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -157,7 +158,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     return (
       <SessionRow
         key={session.id}
-        accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${exception ?? places}`}
+        accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${exception ?? capacityLine(session)}`}
         exception={exception}
         note={exception === undefined ? fewPlacesNote(session) : undefined}
         onPress={() => openSession(session)}
@@ -179,6 +180,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.filters}>
           <BranchField
+            capsule
             onSelect={setSelectedBranchId}
             options={branchList}
             selectedId={branch.id}
@@ -203,6 +205,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
             }
           />
           <FilterChips
+            roomy
             onSelect={setClassTypeId}
             options={[
               { id: allClassTypes, label: "Todas" },
@@ -214,7 +217,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
         </View>
         {sessions.isPending ? (
           <LoadingState label="Cargando clases" />
-        ) : sessions.isError ? (
+        ) : readFailed(sessions) ? (
           <QueryFailure
             label="No pudimos cargar las clases."
             onRetry={() => void sessions.refetch()}
@@ -254,12 +257,13 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
               <TodayHero
                 // Rule 13: the class's white drawing on the right of the card.
                 classType={next.classTypeName}
-                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? capacityLine(next)}`}
+                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${next.trainerName}, ${exceptionOf(next) ?? capacityLine(next)}`}
                 // E-R01: the branch is in the filters already.
                 detail={next.trainerName}
                 now={now}
                 onPress={() => openSession(next)}
-                places={exceptionOf(next) ?? capacityLine(next)}
+                places={exceptionOf(next) ?? fewPlacesOrBooked(next)}
+                placesAtFoot
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}
@@ -276,6 +280,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
         )}
       </FootScrollView>
       <OtherDateSheet
+        columns={4}
         dates={later}
         onClose={() => setChoosingDate(false)}
         onSelect={(date) => {

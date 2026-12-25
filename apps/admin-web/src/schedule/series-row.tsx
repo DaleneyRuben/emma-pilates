@@ -43,7 +43,7 @@ export function SeriesPauseNotice({
   const pause = activePause(schedule, boliviaToday());
   if (pause === null) return null;
   return (
-    <NeutralNotice icon="pause" still>
+    <NeutralNotice icon="clock" still>
       <strong className="tipo-boton-chico">Serie en pausa.</strong>{" "}
       {pauseNote(pause)}
     </NeutralNotice>
@@ -123,6 +123,7 @@ export function SeriesRow({
         open={ending}
         onOpenChange={setEnding}
         schedule={schedule}
+        session={session}
         branchId={branchId}
         earliest={earliest}
         defaultDate={defaultDate}

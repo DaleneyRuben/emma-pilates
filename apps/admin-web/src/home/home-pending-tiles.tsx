@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { QueryFailure } from "../components/page/query-failure";
 import { countFormat } from "../components/table/pagination";
 import { IconDisc } from "../components/ui/icon-disc";
 import {
@@ -32,14 +33,25 @@ const columns: Record<number, string> = {
   4: "md:grid-cols-4",
 };
 
-/** «Por resolver»: one tile for each waiting thing; the whole tile opens it. */
-export function PendingTiles({ rows }: { rows: readonly PendingRow[] }) {
+/**
+ * «Por resolver»: one tile for each waiting thing; the whole tile opens it.
+ * What could not be read is said under them, never as «Todo al día».
+ */
+export function PendingTiles({
+  rows,
+  failure,
+}: {
+  rows: readonly PendingRow[];
+  failure?: { error: unknown; retry: () => void };
+}) {
   return (
     <HomeSection title="Por resolver">
       {rows.length === 0 ? (
-        <NeutralNotice still icon="check">
-          Todo al día: nada espera tu respuesta.
-        </NeutralNotice>
+        failure === undefined ? (
+          <NeutralNotice still icon="check">
+            Todo al día: nada espera tu respuesta.
+          </NeutralNotice>
+        ) : null
       ) : (
         <ul
           className={cn(
@@ -64,13 +76,25 @@ export function PendingTiles({ rows }: { rows: readonly PendingRow[] }) {
                   <span className="mt-2.5 tipo-cifra-grande">
                     {countFormat.format(count)}
                   </span>{" "}
-                  <span className="tipo-compacto-500">{title}</span>{" "}
-                  <span className="tipo-secundario">{note}</span>
+                  <span className="tipo-compacto-500">{title}</span>
+                  {note === undefined ? null : (
+                    <>
+                      {" "}
+                      <span className="tipo-secundario">{note}</span>
+                    </>
+                  )}
                 </Link>
               </li>
             );
           })}
         </ul>
+      )}
+      {failure === undefined ? null : (
+        <QueryFailure
+          error={failure.error}
+          what="todo lo que espera tu respuesta"
+          onRetry={failure.retry}
+        />
       )}
     </HomeSection>
   );

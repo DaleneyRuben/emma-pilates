@@ -7,12 +7,14 @@ import * as ImageManipulator from "expo-image-manipulator";
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { encodeBase64 } from "@pilates/mobile-core";
+import { forgetReceipt } from "./kept-receipt";
 import {
   baseRoutes,
   instructions,
   intent,
   openPlanDetail,
   payment,
+  plan,
   receiptBytes,
 } from "./purchase-test-support";
 
@@ -21,6 +23,8 @@ jest.setTimeout(30_000);
 describe("Client purchase flow", () => {
   afterEach(async () => {
     await cleanup();
+    // A photo still on its way up is kept when it ends: not for the next test.
+    await forgetReceipt();
     clearMobileQueryCache();
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReset();
     jest.mocked(FileSystem.readAsStringAsync).mockReset();
@@ -47,7 +51,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     await waitFor(() => {
-      expect(screen.getByText("Pago por transferencia")).toBeOnTheScreen();
+      expect(screen.getByText("Monto exacto")).toBeOnTheScreen();
     });
     expect(created).toHaveBeenCalledWith(
       expect.objectContaining({ "idempotency-key": expect.any(String) }),
@@ -65,7 +69,9 @@ describe("Client purchase flow", () => {
     expect(instructionsRequested).not.toHaveBeenCalled();
     expect(screen.queryByText("Emma Pilates Studio")).toBeNull();
     expect(screen.queryByText(/Cuenta/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
+    // Follow-up 361: one solid button, which starts by saving the QR.
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Enviar comprobante" })).toBeNull();
   });
 
   it("uploads the chosen receipt, waits for verification, attaches it, and submits the transfer", async () => {
@@ -182,7 +188,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     // Walkthrough n.º 22: Inicio says the payment is in review, never «Comprar un plan».
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: "Ver estado del pago" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Ver estado del pago" })).toBeOnTheScreen();
     });
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
   });
@@ -204,7 +210,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     await waitFor(() => {
-      expect(screen.getByText("Pago por transferencia")).toBeOnTheScreen();
+      expect(screen.getByText("Monto exacto")).toBeOnTheScreen();
     });
     expect(purchased).not.toHaveBeenCalled();
   });
@@ -222,6 +228,43 @@ describe("Client purchase flow", () => {
     expect(
       await screen.findByText("Elige un inicio después de tu clase reservada."),
     ).toBeOnTheScreen();
+  });
+
+  // Audit 4-35 (ADR-0019): she never owes an amount she did not see.
+  it("asks about a price that changed before sending another receipt", async () => {
+    const sent: unknown[] = [];
+    const fetcher = routeFetcher({
+      ...baseRoutes(0),
+      "/api/v1/plans/plan-8": () => jsonResponse(plan),
+      "/api/v1/payments/current": () =>
+        jsonResponse({ ...payment, state: "rejected", amountDueCentavos: 47_600 }),
+      "POST /api/v1/purchase-intents": (init) => {
+        sent.push(JSON.parse(String(init?.body)));
+        return sent.length === 1
+          ? jsonResponse(
+              {
+                code: "price_changed",
+                amountDueCentavos: 56_000,
+                listPriceCentavos: 56_000,
+                reason: "founder_places_gone",
+              },
+              409,
+            )
+          : jsonResponse(intent, 201);
+      },
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Subir otro comprobante" }, { timeout: 10_000 }),
+    );
+
+    expect(await screen.findByText("El precio cambió")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("price-changed-confirm"));
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
+    expect(sent).toEqual([
+      expect.objectContaining({ expectedAmountCentavos: 47_600 }),
+      expect.objectContaining({ expectedAmountCentavos: 56_000 }),
+    ]);
   });
 
   it("explains a rejected transfer and offers a new receipt", async () => {

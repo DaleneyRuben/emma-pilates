@@ -61,7 +61,7 @@ export function useReceiptViewer() {
   const error = failed ? (
     // Right under the block of the payment, whose line it shares (344u).
     <View style={styles.error}>
-      <InlineError>No pudimos mostrar el comprobante.</InlineError>
+      <InlineError row>No pudimos mostrar el comprobante.</InlineError>
     </View>
   ) : null;
   const viewer = (

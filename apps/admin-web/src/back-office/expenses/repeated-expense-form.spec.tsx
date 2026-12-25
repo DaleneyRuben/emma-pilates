@@ -5,11 +5,19 @@ import { monthName } from "../../lib/bolivia-time";
 import {
   expensesPath,
   pendingExpensesHandler,
+  pendingExpensesPath,
   pendingRow,
   rent,
 } from "../../test/expense-fixtures";
-import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
+import { signedOutHandlers } from "../../test/session-handlers";
 import {
   cleaningRow,
   current,
@@ -67,6 +75,21 @@ describe("«Nuevo gasto» and «Editar gasto» with expenses that repeat", () =>
     await user.click(within(panel).getByRole("button", { name: save }));
     await screen.findByText(/registrado en Centro/);
     expect(sent).toMatchObject([{ repeatsMonthly: true }]);
+  });
+
+  // 6-10: the question is asked outside a mutation, so nobody noticed.
+  it("goes to Login when the session ended before saving", async () => {
+    const { user, panel } = await fillNew([]);
+    server.use(
+      ...signedOutHandlers(),
+      http.get(apiUrl(pendingExpensesPath), () =>
+        problemResponse(401, "authentication_required"),
+      ),
+    );
+    await user.click(within(panel).getByRole("button", { name: save }));
+    expect(
+      await screen.findByText("Tu sesión terminó. Vuelve a iniciar sesión."),
+    ).toBeVisible();
   });
 
   it("asks whether it is the one to pay, and counts it once", async () => {

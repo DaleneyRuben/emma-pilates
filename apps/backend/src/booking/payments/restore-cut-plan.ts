@@ -7,17 +7,13 @@ import {
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
-import {
-  addOpenDays,
-  openDaysIn,
-  type ClosedDays,
-} from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 import {
   findFounderToRecover,
   recoverFounderPlace,
 } from '../health-pause/recover-founder';
 import { cutSubscription } from './prisma-start-date-allocation';
+import { endAfterUsableDays, usableDaysIn } from './usable-days';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -31,7 +27,13 @@ type VoidedCut = {
 /** The dates the cut plans had before the void. */
 export type CutPlans = ReadonlyMap<string, { startsOn: Date; endsOn: Date }>;
 
-type Cut = { previousEndsOn: string; endsOn: string; expired: boolean };
+type Cut = {
+  previousEndsOn: string;
+  endsOn: string;
+  expired: boolean;
+  /** Missing in the cuts of 1.6.0 and before. */
+  usableDays?: number;
+};
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
@@ -42,20 +44,61 @@ const isCut = (value: unknown): value is Cut =>
   typeof (value as Cut).endsOn === 'string' &&
   typeof (value as Cut).expired === 'boolean';
 
-const daysCut = (cut: Cut, closedThen: ClosedDays): number =>
-  openDaysIn(
-    {
-      startsOn: addCivilDays(new Date(cut.endsOn), 1),
-      endsOn: new Date(cut.previousEndsOn),
+type CutPlan = { id: string; cut: Cut; usableDays: number };
+
+// A closure may cut the same plan again under the same sale, and a plan a
+// free access had cut may be cut again when that one is voided. What she had
+// is the most any of them found.
+const readCutPlans = async (
+  transaction: Transaction,
+  paymentId: string,
+): Promise<CutPlan[]> => {
+  const records = await transaction.auditRecord.findMany({
+    where: {
+      actionCode: 'subscription.ended_early',
+      targetType: 'subscription',
+      correlationId: paymentId,
     },
-    closedThen,
+    orderBy: { occurredAt: 'asc' },
+    select: { targetId: true, metadata: true, occurredAt: true },
+  });
+  const plans = new Map<string, CutPlan>();
+  for (const { targetId: id, metadata: cut, occurredAt } of records) {
+    if (id === null || !isCut(cut)) continue;
+    const usableDays =
+      cut.usableDays ??
+      (await usableDaysThen(transaction, id, cut, occurredAt));
+    const known = plans.get(id);
+    if (known === undefined || known.usableDays < usableDays) {
+      plans.set(id, { id, cut, usableDays });
+    }
+  }
+  return [...plans.values()];
+};
+
+const usableDaysThen = async (
+  transaction: Transaction,
+  id: string,
+  cut: Cut,
+  occurredAt: Date,
+): Promise<number> => {
+  const { startsOn } = await transaction.subscription.findUniqueOrThrow({
+    where: { id },
+    select: { startsOn: true },
+  });
+  return usableDaysIn(
+    transaction,
+    { id, startsOn, endsOn: new Date(cut.previousEndsOn) },
+    await readClosedDays(transaction, occurredAt),
   );
+};
 
 /**
  * A sale over a plan with no classes left, or over a courtesy, ends that one
  * the day before it starts (booking ADR-0005). Voiding the sale gives back
- * the days it cut (owner 2026-12-22): they are added to the end the plan has
- * now, so a pause granted since keeps its own days.
+ * the days it cut (owner 2026-12-22): the plan ends where it leaves her the
+ * days she could book before, with its pauses and the closed days of today.
+ * The pauses the sale took must be back on it by then.
  */
 export const restorePlansCutBySale = async (
   transaction: Transaction,
@@ -74,20 +117,14 @@ export const restorePlansCutBySale = async (
   });
   if (client === null) return asCut;
 
-  const cuts = await transaction.auditRecord.findMany({
-    where: {
-      actionCode: 'subscription.ended_early',
-      targetType: 'subscription',
-      correlationId: paymentId,
-    },
-    select: { targetId: true, metadata: true, occurredAt: true },
-  });
   const closedDays = await readClosedDays(transaction);
-  for (const { targetId, metadata, occurredAt } of cuts) {
-    if (targetId === null || !isCut(metadata)) continue;
+  for (const { id, cut, usableDays } of await readCutPlans(
+    transaction,
+    paymentId,
+  )) {
     const plan = await transaction.subscription.findFirst({
       where: {
-        id: targetId,
+        id,
         clientId,
         endedByVoid: false,
       },
@@ -96,15 +133,15 @@ export const restorePlansCutBySale = async (
     if (plan === null) continue;
     // A courtesy replaced it since: it stays ended, with its days back for
     // the day that courtesy is voided too.
-    const replaced =
-      !metadata.expired && plan.state === SubscriptionState.EXPIRED;
+    const replaced = !cut.expired && plan.state === SubscriptionState.EXPIRED;
     asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
-    // Days the studio closed since are not days the sale cut.
-    const cutDays = daysCut(
-      metadata,
-      await readClosedDays(transaction, occurredAt),
+    // One replaced may have got its days back since, from another sale voided.
+    const endsOn = await endAfterUsableDays(
+      transaction,
+      plan,
+      Math.max(usableDays, await usableDaysIn(transaction, plan, closedDays)),
+      closedDays,
     );
-    const endsOn = addOpenDays(plan.endsOn, cutDays, closedDays);
     await transaction.subscription.update({
       where: { id: plan.id },
       data: replaced
@@ -127,7 +164,7 @@ export const restorePlansCutBySale = async (
           clientId,
           previousEndsOn: civil(plan.endsOn),
           endsOn: civil(endsOn),
-          revived: metadata.expired,
+          revived: cut.expired,
           paymentId,
         },
       },

@@ -31,12 +31,14 @@ import { StyleSheet, View } from "react-native";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { ClassRosterPanel } from "./class-roster-screen";
+import { ReviewColumn } from "../administrator/review-pieces";
 import { EvaluationsDayList } from "./evaluations-day-list";
 import { useOwnRoleLabel } from "../profile/staff-labels";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { BranchField } from "../ui/branch-field";
-import { useCashBranches } from "../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { DayStrip } from "../ui/day-strip";
 import { PlainRow } from "../ui/plain-rows";
 import { RootHeader } from "../ui/root-header";
@@ -91,7 +93,7 @@ export function ScheduleScreen() {
   );
   const queryKeys = [getListSessionAvailabilityQueryKey()];
   useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh(queryKeys);
+  const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
   const several = branches.options.length > 1;
   const roleLabel = useOwnRoleLabel();
   const eyebrow = branch === null || several ? roleLabel : `${roleLabel} · ${branch.name}`;
@@ -176,15 +178,18 @@ export function ScheduleScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <FootScrollView
-          contentContainerStyle={bodyScroll.content}
-          refreshControl={refreshControl}
-          style={bodyScroll.scroll}
-        >
-          {selector}
-          {week}
-          <EvaluationsDayList branchId={branch.id} date={selectedDate} />
-        </FootScrollView>
+        {/* E-H14T: the day's evaluations in the 560 column. */}
+        <ReviewColumn>
+          <FootScrollView
+            contentContainerStyle={bodyScroll.content}
+            refreshControl={refreshControl}
+            style={bodyScroll.scroll}
+          >
+            {selector}
+            {week}
+            <EvaluationsDayList branchId={branch.id} date={selectedDate} />
+          </FootScrollView>
+        </ReviewColumn>
       </Screen>
     );
   }
@@ -212,20 +217,22 @@ export function ScheduleScreen() {
       {week}
       {sessions.isPending ? (
         <LoadingState label="Cargando clases" />
-      ) : sessions.isError || sessions.data.status !== 200 ? (
+      ) : sessions.data?.status !== 200 || readFailed(sessions) ? (
         <QueryFailure
           label="No pudimos cargar las clases."
           onRetry={() => void sessions.refetch()}
         />
       ) : list.length === 0 ? (
-        <StateScreen
-          // E-H05a: under the selector and rows the drawing's disc is 104 pt.
-          figureSize={selling ? 148 : 104}
-          icon="calendar"
-          illustration={illustrations.side}
-          layout="inList"
-          title="Este día no hay clases"
-        />
+        <View style={selling ? styles.emptyDay : styles.emptyDayUnderRows}>
+          <StateScreen
+            // E-H05a: under the selector and rows the drawing's disc is 104 pt.
+            figureSize={selling ? 148 : 104}
+            icon="calendar"
+            illustration={illustrations.side}
+            layout="inList"
+            title="Este día no hay clases"
+          />
+        </View>
       ) : (
         <>
           {next === undefined ? null : (
@@ -299,6 +306,10 @@ export function ScheduleScreen() {
 }
 
 const styles = StyleSheet.create({
+  // The state's own air is 24 over and under; the boards give 18 (E-H05) and,
+  // under the selector and rows, 4 (E-H05a).
+  emptyDay: { marginVertical: -6 },
+  emptyDayUnderRows: { marginVertical: -20 },
   end: { marginTop: spacing.xs },
   branch: { justifyContent: "center", minHeight: 44 },
   overCard: { borderBottomWidth: 0 },

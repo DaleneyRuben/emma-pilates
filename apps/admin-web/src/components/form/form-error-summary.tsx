@@ -1,30 +1,34 @@
 import { useContext } from "react";
-import { useFormState } from "react-hook-form";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { FormLabelsContext } from "./form-context";
-import { invalidFields, missingDataTitle, summaryLabels } from "./form-errors";
+import {
+  invalidFields,
+  isMissing,
+  missingDataTitle,
+  summaryLabels,
+} from "./form-errors";
 
 /**
  * FIX-089 (FormB): the red box at the top of a form that failed to save,
- * «Faltan N datos para guardar» over the missing fields' labels. Forms
- * outside React Hook Form pass the labels themselves.
+ * «Faltan N datos para guardar», counting only empty fields (W8): each one
+ * says under it what to write. Forms outside React Hook Form pass the count.
  */
 export function FormErrorSummaryBox({
-  labels,
+  count,
   announce = true,
 }: {
-  labels: readonly string[];
+  count: number;
   /** False where each field's own message is already an alert. */
   announce?: boolean;
 }) {
-  if (labels.length === 0) return null;
+  if (count === 0) return null;
   return (
     <div
       role={announce ? "alert" : undefined}
       data-slot="form-error-summary"
       className="marca-error-caja flex flex-col rounded-control bg-superficie py-2.5 pr-3 text-peligro inset-ring inset-ring-peligro"
     >
-      <p className="tipo-compacto-500">{missingDataTitle(labels.length)}</p>
-      <p className="tipo-compacto">{labels.join(" · ")}</p>
+      <p className="tipo-compacto-500">{missingDataTitle(count)}</p>
     </div>
   );
 }
@@ -47,15 +51,22 @@ const controlName = (path: string): string | undefined => {
 /** The summary of a `Form`, shown from its first save attempt on. */
 export function FormErrorSummary() {
   const { errors, submitCount } = useFormState();
+  const { getValues } = useFormContext();
+  // A field that got a value, though not a valid one, is no longer missing.
+  useWatch();
   const labels = useContext(FormLabelsContext);
   if (submitCount === 0) return null;
   return (
     <FormErrorSummaryBox
-      labels={summaryLabels(
-        invalidFields(errors),
-        labels?.current() ?? new Map<string, string>(),
-        controlName,
-      )}
+      count={
+        summaryLabels(
+          invalidFields(errors).filter(({ path }) =>
+            isMissing(getValues(path) as unknown),
+          ),
+          labels?.current() ?? new Map<string, string>(),
+          controlName,
+        ).length
+      }
     />
   );
 }

@@ -1,5 +1,7 @@
 # NUT-001 — Availability Block, Evaluation slot, and Evaluation proposal
 
+> Historical: it records what was approved then. For today's rules read [the owner's decisions](../decisiones-emma-pilates.md) and [booking ADR-0011](../../booking/docs/adr/0011-paid-evaluations.md).
+
 Status: **Approved 2026-09-22 under the blanket backlog-decision approval** —
 the user approved PAY-002's recommended options and delegated the remaining
 backlog decisions to the lead engineer on 2026-09-22. Every decision below that

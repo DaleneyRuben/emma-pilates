@@ -29,17 +29,11 @@ export const acquisitionChannelRequired = "Elige cómo nos conociste.";
 export function AcquisitionChannelField({
   error,
   label = "¿Cómo nos conociste?",
-  locked = false,
   onChange,
   value,
 }: {
   error?: string;
   label?: string;
-  /**
-   * A valid referral code chose the answer: the other chips are locked, since
-   * the server stores the code's channel anyway (#18).
-   */
-  locked?: boolean;
   onChange: (value: AcquisitionChannelChoice) => void;
   value: AcquisitionChannelChoice | null;
 }) {
@@ -49,7 +43,6 @@ export function AcquisitionChannelField({
       <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.options}>
         {acquisitionChannelOptions.map((option) => (
           <Chip
-            disabled={locked && option.value !== value}
             key={option.value}
             label={option.label}
             onPress={() => {
@@ -71,5 +64,5 @@ export function AcquisitionChannelField({
 
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
-  options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.smd },
 });

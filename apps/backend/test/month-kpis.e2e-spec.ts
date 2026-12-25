@@ -40,6 +40,7 @@ const counts = {
   activeClients: 2,
   newClients: 1,
   renewedClients: 1,
+  renewalBase: 8,
   renewalPercent: 50,
   minimumCancellations: 0,
 };

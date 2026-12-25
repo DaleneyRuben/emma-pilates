@@ -107,6 +107,58 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     jest.restoreAllMocks();
   });
 
+  // Audit 2-01: a read that failed is unknown, never 0 nor «Nadie para contactar».
+  it("says what did not load instead of counting it as nothing", async () => {
+    let failing = true;
+    const orFail = (route: Route) => (init?: RequestInit) =>
+      failing ? jsonResponse({ code: "internal_error", status: 500 }, 500) : route(init);
+    const screen = await openHome({
+      ...allClear,
+      "/api/v1/administrator/first-class": orFail(() =>
+        jsonResponse({ month: "2026-12", missed: [], came: [] }),
+      ),
+      "/api/v1/administrator/freezes": orFail(busy["/api/v1/administrator/freezes"]!),
+      "/api/v1/sessions": orFail(busy["/api/v1/sessions"]!),
+    });
+
+    expect(await screen.findByText("No pudimos cargar la lista.")).toBeOnTheScreen();
+    expect(screen.queryByText("Nadie para contactar")).toBeNull();
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    expect(tile(screen, "coordinator-home-freezes").getByText("—")).toBeOnTheScreen();
+    expect(tile(screen, "coordinator-home-classes").getByText("—")).toBeOnTheScreen();
+    expect(tile(screen, "coordinator-home-days-off").getByText("0")).toBeOnTheScreen();
+
+    failing = false;
+    for (const retry of screen.getAllByRole("button", { name: "Reintentar" })) {
+      await fireEvent.press(retry);
+    }
+    expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
+    expect(await tile(screen, "coordinator-home-freezes").findByText("1")).toBeOnTheScreen();
+  });
+
+  // Audit 2-01, seen on a phone: her classes hang from her profile, so pulling asks for it too.
+  it("counts her classes again once a pull reads the profile that failed", async () => {
+    let failing = true;
+    const screen = await openHome({
+      ...busy,
+      "/api/v1/staff-members/current": () =>
+        failing
+          ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+          : jsonResponse(staffMember("coordinator", "Carolina Rivas", [achumani])),
+    });
+    await screen.findByText("No pudimos cargar lo de hoy.");
+    expect(tile(screen, "coordinator-home-classes").getByText("—")).toBeOnTheScreen();
+
+    failing = false;
+    // React Native's Jest mock leaves the refresh control as the scroll view's first child.
+    const content = screen.getByTestId("coordinator-home-column").parent;
+    const [refreshControl] = content?.parent?.children ?? [];
+    await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+    expect(await tile(screen, "coordinator-home-classes").findByText("3")).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos cargar lo de hoy.")).toBeNull();
+  });
+
   it("leads with the first three to contact, the most urgent first", async () => {
     const screen = await openHome(busy, [reformerFault, balonesFault]);
 
@@ -222,5 +274,7 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     const screen = await openHome(busy);
 
     expect(await screen.findByTestId("coordinator-home-column")).toHaveStyle({ maxWidth: 560 });
+    // 10A: the title and the bell keep its edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
   });
 });

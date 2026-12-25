@@ -53,12 +53,6 @@ function requireDecision(response: { status: number; data: unknown }): void {
   }
 }
 
-function requireSuccessfulResponse({ status }: { status: number }): void {
-  if (status < 200 || status >= 300) {
-    throw new Error("The Administrator request could not be completed");
-  }
-}
-
 export function createAdministratorApi(fetcher: typeof globalThis.fetch): AdministratorApi {
   return {
     async cancelSession(sessionId) {
@@ -71,21 +65,19 @@ export function createAdministratorApi(fetcher: typeof globalThis.fetch): Admini
     },
     async confirmPayment(paymentId) {
       const response = await confirmPayment(paymentId, undefined, fetcher);
-      requireSuccessfulResponse(response);
+      requireDecision(response);
       return response.data as PaymentReviewDto;
     },
     // The receipt is a private, authenticated image (mobile-core loader).
     loadReceipt: (receiptUrl) => loadPrivateImageWithRatio(fetcher, receiptUrl),
     async observePayment(paymentId, reason) {
-      requireSuccessfulResponse(await observePayment(paymentId, { reason }, undefined, fetcher));
+      requireDecision(await observePayment(paymentId, { reason }, undefined, fetcher));
     },
     async approveRegularization(paymentId) {
-      requireSuccessfulResponse(await approvePaymentRegularization(paymentId, undefined, fetcher));
+      requireDecision(await approvePaymentRegularization(paymentId, undefined, fetcher));
     },
     async rejectRegularization(paymentId, reason) {
-      requireSuccessfulResponse(
-        await rejectPaymentRegularization(paymentId, { reason }, undefined, fetcher),
-      );
+      requireDecision(await rejectPaymentRegularization(paymentId, { reason }, undefined, fetcher));
     },
     async approveDaysOff(dayOffId) {
       requireDecision(await approveDaysOff(dayOffId, undefined, fetcher));
@@ -104,7 +96,7 @@ export function createAdministratorApi(fetcher: typeof globalThis.fetch): Admini
     },
     async rejectPayment(paymentId, reason) {
       const response = await rejectPayment(paymentId, { reason }, undefined, fetcher);
-      requireSuccessfulResponse(response);
+      requireDecision(response);
       return response.data as PaymentReviewDto;
     },
   };

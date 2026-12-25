@@ -152,7 +152,7 @@ export function PayPeriodPicker({
     );
   }
   return (
-    <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:justify-between">
+    <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-end md:justify-between">
       <Button
         variant="neutral"
         size="sm"
@@ -179,15 +179,23 @@ export function PayPeriodPicker({
                 value={shown.to}
                 rangeStart={shown.from}
                 align="end"
+                aria-invalid={shown.query === null}
+                aria-describedby={
+                  shown.query === null ? "pay-period-to-error" : undefined
+                }
                 onChange={(value) => setRange("to", value)}
               />
+              {shown.query === null ? (
+                <p
+                  id="pay-period-to-error"
+                  role="alert"
+                  className={fieldMessageClass}
+                >
+                  La fecha final no puede ser anterior a la inicial.
+                </p>
+              ) : null}
             </div>
           </div>
-          {shown.query === null ? (
-            <p role="alert" className={fieldMessageClass}>
-              La fecha final no puede ser anterior a la inicial.
-            </p>
-          ) : null}
         </div>
       )}
     </div>

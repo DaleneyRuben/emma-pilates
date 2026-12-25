@@ -14,6 +14,7 @@ export type PayConcept = {
 // Finding 105: the staff app's order and names (S29), so both read alike.
 const concepts: { kind: LineKind; label: string }[] = [
   { kind: "class", label: "Clases dictadas" },
+  { kind: "nobody_attended", label: "Nadie asistió" },
   { kind: "minimum_not_met", label: "Canceladas por mínimo" },
   { kind: "commission", label: "Comisiones de primer plan" },
   { kind: "base", label: "Base" },

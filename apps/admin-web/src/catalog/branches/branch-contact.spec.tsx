@@ -261,7 +261,11 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
       "   ",
     );
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
-    expect(within(panel).getByRole("alert")).toHaveTextContent("Número 1");
+    // Written, though not a number: the field says it, nothing is missing.
+    await waitFor(() =>
+      expect(within(panel).getByLabelText("Número 1")).toBeInvalid(),
+    );
+    expect(within(panel).queryByRole("alert")).toBeNull();
 
     await user.clear(within(panel).getByLabelText("Número 1"));
     await user.type(within(panel).getByLabelText("Número 1"), "+59169041516");

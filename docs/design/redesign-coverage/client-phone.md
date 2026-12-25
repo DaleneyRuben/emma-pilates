@@ -269,7 +269,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C12g3-mi-plan-retiro-ya-no-en-revision.dc.html` | C12g3 · Mi plan · no se pudo retirar: ya no está en revisión | 1 | Redibujado |
 | `C12g4-mi-plan-retiro-fallido.dc.html` | C12g4 · Mi plan · no se pudo retirar la solicitud | 1 | Redibujado |
 | `C12h-mi-plan-no-se-puede-congelar.dc.html` | C12h · Mi plan · congelar no disponible: el siguiente empieza al día siguiente | 1 | Redibujado |
-| `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html` | C12h2 · Mi plan · «Congelar plan» apagado por el fin del plan | 1 | Redibujado |
+| `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html` | C12h2 · Mi plan · «Congelar plan» apagado por el fin del plan | 1 | Retirado en el follow-up 350 |
 | `C12i-congelar-plan.dc.html` | C12i · Congelar plan · fechas elegidas (hasta el final) | 1 | Redibujado |
 | `C12i1-congelar-plan-toca-el-primer-dia.dc.html` | C12i1 · Congelar plan · calendario abierto, nada elegido | 1 | Redibujado |
 | `C12i2-congelar-plan-errores.dc.html` | C12i2 · Congelar plan · faltan 2 datos | 1 | Redibujado |
@@ -283,7 +283,7 @@ Generado por `docs/design/redesign/kit/coverage.cjs`; no se edita a mano. Carpet
 | `C12j-congelar-plan-bloqueado.dc.html` | C12j · Congelar plan · bloqueado: ya pidió un congelamiento | 1 | Redibujado |
 | `C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html` | C12j2 · Congelar plan · bloqueado: plan de menos de 90 días | 1 | Redibujado |
 | `C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html` | C12j3 · Congelar plan · bloqueado: el plan siguiente empieza al día siguiente | 1 | Redibujado |
-| `C12j4-congelar-plan-plazo-terminado.dc.html` | C12j4 · Congelar plan · bloqueado: el plazo para congelar terminó | 1 | Redibujado |
+| `C12j4-congelar-plan-plazo-terminado.dc.html` | C12j4 · Congelar plan · bloqueado: el plazo para congelar terminó | 1 | Retirado en el follow-up 350 |
 | `C12k-mi-plan-clase-de-invitada.dc.html` | C12k · Mi plan · clase gratis de invitada | 1 | Redibujado |
 | `C12k2-mi-plan-invitada-usada.dc.html` | C12k2 · Mi plan · clase de invitada usada, sin plan | 1 | Redibujado |
 | `C12k3-mi-plan-invitada-usada-con-plan.dc.html` | C12k3 · Mi plan · clase de invitada usada y un plan ya pagado | 1 | Redibujado |
@@ -654,7 +654,7 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-C-44 | Mi plan | Retiro rechazado: ya fue decidida (tarjeta de error blanca debajo de la tarjeta de congelamiento) | 4 | `C12g2-mi-plan-retiro-ya-decidido.dc.html` |
 | CP-C-45 | Mi plan | Retiro rechazado: ya no está en revisión | 4 | `C12g3-mi-plan-retiro-ya-no-en-revision.dc.html` |
 | CP-C-46 | Mi plan | Falló el retiro | 4 | `C12g4-mi-plan-retiro-fallido.dc.html` |
-| CP-C-47 | Mi plan | Fila «Congelar plan» apagada con el motivo del fin del plan | 4 | `C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html` |
+| CP-C-47 | Mi plan | Fila «Congelar plan» apagada con el motivo del fin del plan | 4 | Retirado en el follow-up 350 |
 | CP-C-48 | Congelar plan | Cargando | 4 | `C12o-congelar-plan-cargando.dc.html` |
 | CP-C-49 | Congelar plan | Error al cargar | 4 | `C12o2-congelar-plan-error.dc.html` |
 | CP-C-50 | Congelar plan | Calendario abierto, nada elegido, antes de cualquier intento de envío | 4 | `C12i1-congelar-plan-toca-el-primer-dia.dc.html` |
@@ -666,7 +666,7 @@ El texto y la ruta del código de cada estado están en `docs/design/missing-boa
 | CP-C-56 | Congelar plan | Último día tocado más allá de lo que permite un plan siguiente en cola | 4 | `C12i4-congelar-plan-plan-siguiente-en-cola.dc.html` |
 | CP-C-57 | Congelar plan | Bloqueado: plan de menos de 90 días (sin calendario, botón apagado) | 4 | `C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html` |
 | CP-C-58 | Congelar plan | Bloqueado: el plan siguiente empieza el día después de que termina este | 4 | `C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html` |
-| CP-C-59 | Congelar plan | Bloqueado: el plazo para congelar ya terminó | 4 | `C12j4-congelar-plan-plazo-terminado.dc.html` |
+| CP-C-59 | Congelar plan | Bloqueado: el plazo para congelar ya terminó | 4 | Retirado en el follow-up 350 |
 | CP-C-60 | Congelar plan | Solicitud rechazada sin que nada lo explique (alerta debajo de «Motivo») | 4 | `C12q-congelar-plan-rechazo-sin-explicacion.dc.html` |
 | CP-C-61 | Congelar plan | Solicitud rechazada: el plan no se puede congelar | 4 | `C12q2-congelar-plan-no-se-puede-congelar.dc.html` |
 | CP-C-62 | Congelar plan | Solicitud rechazada: fechas no válidas | 4 | `C12q3-congelar-plan-fechas-no-validas.dc.html` |

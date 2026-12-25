@@ -15,7 +15,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
@@ -24,9 +24,11 @@ import { useIsStackRoot } from "../ui/use-is-stack-root";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
 import { PayHistory } from "./pay-history";
+import type { PaidPeriod } from "./pay-history-entries";
 import { PayStatementScreen } from "./pay-statement-screen";
 import { useSamePeriodStatement } from "./use-same-period-statement";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
+import { periodKind } from "./pay-period-heading";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
 import { HeldPeriodNotice } from "./held-period-notice";
@@ -39,7 +41,11 @@ type PayNavigation = {
   goBack: () => void;
   navigate: (
     ...args:
-      ["AgendaTab"] | ["PayoutQr"] | ["MonthEarnings"] | ["PayStatement", { statementId: string }]
+      | ["AgendaTab"]
+      | ["PayoutQr"]
+      | ["MonthEarnings"]
+      | ["PayStatement", { statementId: string }]
+      | ["PaidEvaluations", PaidPeriod]
   ) => void;
 };
 
@@ -53,25 +59,35 @@ export function StaffPayScreen() {
   const pay = useOwnPay();
   // Audit E1 (decision 7, M01T/M06T): on a tablet the chosen statement stands beside Mis pagos.
   const panel = useListDetail((pay.loaded?.statements ?? []).map((statement) => statement.id));
-  // E-M01dT: only an open period opens beside the list by itself; otherwise
-  // one 560 column with the last payment until she taps a statement.
+  // E-M01T: only a Trainer's running month opens beside the list by itself.
+  // Every other board (E-M01pT to E-M01rT, E-M01dT) keeps one 560 column with
+  // the card, its aviso and «Guardar asistencia» until she taps a statement.
   const [tapped, setTapped] = useState(false);
   const [latest] = pay.loaded?.statements ?? [];
+  const role = useMobileIdentity().session?.role;
+  const summary =
+    pay.loaded === null ? null : paySummary(pay.loaded.statements, pay.loaded.payments);
   const running =
-    latest !== undefined && statementStatus(latest, pay.loaded?.payments ?? []).kind === "open";
+    role === "trainer" &&
+    latest !== undefined &&
+    periodKind(latest) === "month" &&
+    statementStatus(latest, pay.loaded?.payments ?? []).kind === "open" &&
+    // What is owed, or an earlier month a missing attendance holds, keeps its card.
+    summary?.statementId === latest.id;
   const split = tablet && panel.chosenId !== null && (running || tapped);
   // Tester iPad R-2b: a statement recreated under a new id keeps its row filled.
   const shownId =
     useSamePeriodStatement(pay.loaded?.statements, panel.chosenId)?.id ?? panel.chosenId;
   const tab = useIsStackRoot();
-  const role = useMobileIdentity().session?.role;
   // Only the Trainer and the Nutritionist have an agenda to go back to.
   const agenda = role === "trainer" || role === "nutritionist";
 
+  // 10A: over its one column the title keeps its edges; over the list beside a statement, the list's.
+  const headerWidth = split ? undefined : 560;
   const header = tab ? (
-    <RootHeader title="Mis pagos" />
+    <RootHeader tabletWidth={headerWidth} title="Mis pagos" />
   ) : (
-    <BackBar onBack={() => navigation.goBack()} title="Mis pagos" />
+    <BackBar onBack={() => navigation.goBack()} tabletWidth={headerWidth} title="Mis pagos" />
   );
   // «Mis pagos» ends in one list: her months and her QR share the lines of
   // the block over them (E-M01, 344u).
@@ -82,8 +98,8 @@ export function StaffPayScreen() {
       </IconRowGroup>
     ) : null;
   // Follow-up 339a (E-M01p, E-M02p, E-M03p): over her QR.
-  // The Assistant opens Mis pagos from Perfil and has no board for it.
-  const monthsRow = tab ? (
+  // «The Assistant gets the same entry» (339a), though she opens Mis pagos from Perfil.
+  const monthsRow = (
     <IconRowGroup style={joinedCard()} testID="pay-months-group">
       <ProfileRow
         icon="bars"
@@ -92,12 +108,14 @@ export function StaffPayScreen() {
         testID="pay-month-earnings"
       />
     </IconRowGroup>
-  ) : null;
+  );
   if (pay.pending) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando tus pagos" />
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <LoadingState label="Cargando tus pagos" />
+        </View>
       </Screen>
     );
   }
@@ -105,7 +123,9 @@ export function StaffPayScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <QueryFailure label="No pudimos cargar tus pagos." onRetry={pay.retry} />
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <QueryFailure label="No pudimos cargar tus pagos." onRetry={pay.retry} />
+        </View>
       </Screen>
     );
   }
@@ -137,7 +157,6 @@ export function StaffPayScreen() {
       </Screen>
     );
   }
-  const summary = paySummary(statements, payments);
   const others = otherPayments(statements, payments);
   const unpaid = latestUnpaidWork(statements, role);
   const list = (
@@ -167,6 +186,7 @@ export function StaffPayScreen() {
               panel.choose(statementId);
             } else navigation.navigate("PayStatement", { statementId });
           }}
+          onOpenWeek={(week) => navigation.navigate("PaidEvaluations", { week })}
           payments={payments}
           selectedId={split ? shownId : null}
           statements={statements}
@@ -219,6 +239,8 @@ export function StaffPayScreen() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  // The column takes its 560 whole, as the title over it (10A, tester 5-25).
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

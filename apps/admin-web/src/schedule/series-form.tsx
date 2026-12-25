@@ -141,7 +141,11 @@ export function SeriesForm({
       }
     } catch (error) {
       const problem = scheduleProblem(error);
-      if (problem.field === undefined || problem.field === "capacity") {
+      if (
+        problem.field === undefined ||
+        problem.field === "capacity" ||
+        problem.field === "classTypeId"
+      ) {
         onFailure(problem.message);
       } else {
         form.setError(
@@ -173,7 +177,18 @@ export function SeriesForm({
               <FormLabel>Instructora</FormLabel>
               <FormControl>
                 <Select {...field}>
-                  <TrainerOptions trainers={trainers.data ?? []} />
+                  <TrainerOptions
+                    trainers={trainers.data ?? []}
+                    current={
+                      session.trainerStaffMemberId ===
+                      schedule.trainerStaffMemberId
+                        ? {
+                            id: session.trainerStaffMemberId,
+                            name: session.trainerName,
+                          }
+                        : undefined
+                    }
+                  />
                 </Select>
               </FormControl>
               <FormMessage />
@@ -203,7 +218,7 @@ export function SeriesForm({
               <FormItem>
                 <FormLabel>Hora</FormLabel>
                 <FormControl>
-                  <CivilTimeInput {...field} />
+                  <CivilTimeInput bare {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

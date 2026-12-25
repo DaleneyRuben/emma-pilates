@@ -27,6 +27,7 @@ describe('foundation migration', () => {
 
     expect(result.rows.map(({ table_name: tableName }) => tableName)).toEqual([
       'back_office.attendance_reviews',
+      'back_office.cash_close_explanations',
       'back_office.cash_closes',
       'back_office.cost_budget_lines',
       'back_office.equipment',

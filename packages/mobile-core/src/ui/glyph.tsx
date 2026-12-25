@@ -1,5 +1,5 @@
 import type { StyleProp, ViewStyle } from "react-native";
-import { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
+import { Circle, Ellipse, Line, Path, Polyline, Rect } from "react-native-svg";
 
 import { LineIcon } from "./line-icon";
 import { colors } from "./tokens";
@@ -25,12 +25,7 @@ export const glyphShapes = {
   wifi: (
     <Path d="M4 9.5c4.7-4.3 11.3-4.3 16 0M7 13c3-2.6 7-2.6 10 0M10 16.3c1.2-1 2.8-1 4 0M12 19.3v.2" />
   ),
-  bell: (
-    <>
-      <Path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" />
-      <Path d="M10.5 18.5a2 2 0 0 0 3 0" />
-    </>
-  ),
+  bell: <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4" />,
   calendar: (
     <>
       <Rect height={15} rx={2.5} width={17} x={3.5} y={5.5} />
@@ -39,6 +34,15 @@ export const glyphShapes = {
       <Line x1={16} x2={16} y1={3.5} y2={7} />
     </>
   ),
+  // C28 «Sin límite de clases por semana»: the kit's calendar with its days.
+  calendarDots: (
+    <>
+      <Rect height={15} rx={3} width={16} x={4} y={5} />
+      <Path d="M4 10h16M8 14h2M12 14h2M16 14h0" />
+    </>
+  ),
+  // C28 «Cancela hasta…»: one arrow that turns back.
+  back: <Path d="M3 12a9 9 0 1 0 3-6.7M3 4v4.5h4.5" />,
   // E-D01: «Asistencia por revisar», a clipboard with a check.
   clipboardCheck: (
     <>
@@ -130,6 +134,10 @@ export const glyphShapes = {
   message: (
     <Path d="M6.5 5h11a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-6l-4.5 3.5v-3.5h-.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
   ),
+  // Kit `lapiz`: «Editar» beside a code.
+  pencil: (
+    <Path d="M4.5 19.5l1-4.2L16 4.8a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.7 18.5z" />
+  ),
   // 18's «Cambiar contraseña» row.
   password: (
     <>
@@ -169,29 +177,11 @@ export const glyphShapes = {
   ),
   // ADR-0112 on iOS: the offer and «Entrar con Face ID» (canvas iOS-3, iOS-4).
   faceId: (
-    <>
-      <Path d="M2.25 7.5v-3a2.25 2.25 0 0 1 2.25-2.25h3" />
-      <Path d="M16.5 2.25h3a2.25 2.25 0 0 1 2.25 2.25v3" />
-      <Path d="M21.75 16.5v3a2.25 2.25 0 0 1-2.25 2.25h-3" />
-      <Path d="M7.5 21.75h-3a2.25 2.25 0 0 1-2.25-2.25v-3" />
-      <Path d="M8.25 9v1.875M15.75 9v1.875" />
-      <Path d="M12 9v4.5h-1.125" />
-      <Path d="M8.625 16.125c1.875 1.875 4.875 1.875 6.75 0" />
-    </>
+    <Path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c1.8 1.4 4.2 1.4 6 0" />
   ),
-  // Biometric opt-in: the sign-in offer, Perfil's switch and the unlock (lucide).
+  // Biometric opt-in: the sign-in offer, Perfil's switch and the unlock.
   fingerprint: (
-    <>
-      <Path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
-      <Path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
-      <Path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
-      <Path d="M2 12a10 10 0 0 1 18-6" />
-      <Path d="M2 16h.01" />
-      <Path d="M21.8 16c.2-2 .131-5.354 0-6" />
-      <Path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
-      <Path d="M8.65 22c.21-.66.45-1.32.57-2" />
-      <Path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
-    </>
+    <Path d="M7 19c1-2 1.5-4 1.5-6.5a3.5 3.5 0 0 1 7 0c0 3-.5 5.5-1.5 7.5M12 12.5c0 3-.5 5.5-1.7 7.8M5 15.5c.4-1 .5-2 .5-3a6.5 6.5 0 0 1 13 0c0 1.5-.1 2.8-.3 4M8 6.2A6.5 6.5 0 0 1 16 6" />
   ),
   // A gift, for the free class a friend gives (walkthrough n.º 22, C02j).
   gift: (
@@ -256,6 +246,23 @@ export const glyphShapes = {
       <Path d="M6.5 9.5v5M17.5 9.5v5" />
     </>
   ),
+  // 8D (owner, 2026-12-24): «Caja de hoy» and «Clientas» on the Administrator's Inicio.
+  coins: (
+    <>
+      <Ellipse cx={12} cy={6.5} rx={7} ry={2.8} />
+      <Path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" />
+    </>
+  ),
+  people: (
+    <>
+      <Circle cx={9} cy={8.5} r={3} />
+      <Path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5M15.5 5.8a3 3 0 0 1 0 5.4M17 14.8c1.9.5 3.1 1.9 3.5 4.2" />
+    </>
+  ),
+  // 17B (owner, 2026-12-24): «Pagué algo con la caja».
+  bag: <Path d="M6 8.5h12l1 11.5H5zM9 8.5V7a3 3 0 0 1 6 0v1.5" />,
+  // Back to the answers, inside a sheet (17B).
+  chevronLeft: <Polyline points="15,5 8,12 15,19" />,
   // Kit `qr` (audit E18): «Tu QR de cobro».
   qr: (
     <>
@@ -310,6 +317,14 @@ export const glyphShapes = {
   pause: <Path d="M9 6v12M15 6v12" />,
   // Kit `upload`: an arrow over a flat line (C10, C10u2).
   upload: <Path d="M12 16V5M8 9l4-4 4 4M5 19h14" />,
+  /** «Guardar QR» on the payment (follow-up 361): an arrow into a tray. */
+  save: (
+    <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15" />
+  ),
+  /** «Ampliar» on the QR (follow-up 361). */
+  expand: <Path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  // E-D36 «Guardar en fotos».
+  download: <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" />,
   // Follow-up 332 («El estudio», «Cómo funciona el estudio», bienvenida).
   store: <Path d="M4 10l1.5-5h13L20 10M4 10v9h16v-9M4 10h16M10 19v-5h4v5" />,
   sock: (

@@ -69,7 +69,9 @@ describe("Buscar clienta layout (redesign option A)", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen(),
+      expect(
+        screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+      ).toBeOnTheScreen(),
     );
     expect(screen.queryByRole("button", { name: shortcutLabel })).toBeNull();
     const order = screen

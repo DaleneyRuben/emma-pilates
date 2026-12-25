@@ -37,7 +37,7 @@ describe("the Clientas CSV", () => {
     ).toBe(
       "﻿Nombre,Estado,Correo,Teléfono,Desde,Última clase,Pidió aviso,Promociones\r\n" +
         "Isabel Arce,Activo,isabel@example.com,+591 70011003,02/09/2026,19/11/2026,16/12/2026,\r\n" +
-        "Sofía Guzmán,Expirado,isabel@example.com,,02/09/2026,,,No quiere recibirlas\r\n" +
+        "Sofía Guzmán,Vencido,isabel@example.com,,02/09/2026,,,No quiere recibirlas\r\n" +
         "Mariana Peña,Sin plan,isabel@example.com,+591 70011003,02/09/2026,19/11/2026,16/12/2026,\r\n",
     );
   });

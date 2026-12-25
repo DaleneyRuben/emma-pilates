@@ -73,13 +73,15 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
       name: "Mat Pilates, 16:00, Daniela Ortiz, Cancelada · mínimo no alcanzado",
     });
     expect(asked?.get("includeCancelled")).toBe("true");
-    expect(minimum).toHaveTextContent("16:00Matcanceladamínimo");
+    expect(minimum).toHaveTextContent(
+      "16:00 MatDaniela Ortizcancelada · mínimo",
+    );
     expect(minimum).toHaveAttribute("data-cancelled");
     expect(
       screen.getByRole("button", {
         name: "Reformer Pilates, 18:30, Valeria Peña, Cancelada por el estudio",
       }),
-    ).toHaveTextContent("canceladaestudio");
+    ).toHaveTextContent("cancelada · estudio");
     expect(
       screen.getByRole("button", {
         name: "Reformer Pilates, 10:00, Valeria Peña, Serie en pausa",

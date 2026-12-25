@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { NavigationItem } from "../app/navigation";
 import { chipClass, selectedClass } from "../components/ui/chip";
 import {
@@ -21,6 +21,18 @@ const slidingRowClass =
 export function DestinationTabs() {
   const narrow = useIsNarrowViewport();
   const { destinations, place, countOf } = useRail();
+  const row = useRef<HTMLElement>(null);
+  const here = place?.tab.to;
+  // 6-16: the open page's chip is in sight, without moving the page itself.
+  useLayoutEffect(() => {
+    const strip = row.current;
+    const chip = strip?.querySelector<HTMLElement>("[aria-current=page]");
+    if (strip == null || chip == null) return;
+    strip.scrollLeft =
+      chip.offsetLeft -
+      strip.offsetLeft -
+      (strip.clientWidth - chip.offsetWidth) / 2;
+  }, [here, narrow]);
   if (place === undefined) return null;
   const phonePages = narrow ? place.destination.phonePages : undefined;
   const pages =
@@ -35,6 +47,7 @@ export function DestinationTabs() {
     <>
       {pages.length > 1 ? (
         <nav
+          ref={row}
           aria-label={`Páginas de ${place.destination.label}`}
           className={
             phonePages === "chips" ? slidingRowClass : segmentedBarClass

@@ -37,6 +37,8 @@ import {
   FootScrollView,
   TabletColumns,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -56,6 +58,7 @@ import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
+import { planClasses } from "../home/plan-classes";
 import { classesLeftNote, usedFreeClass } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
@@ -85,6 +88,7 @@ export function BookingsScreen({
 }: {
   route: { params?: { confirmed?: ConfirmedBooking; tab?: BookingsTab } };
 }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<BookingsNavigation>();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
@@ -274,7 +278,9 @@ export function BookingsScreen({
           bookings and waitlist places, one list in date order. */}
       {/* C05l: with only waitlist places there is no next booking, and the
           list stands without «Después». */}
-      {later.length === 0 || next === undefined ? null : <SectionTitle>Después</SectionTitle>}
+      {later.length === 0 || next === undefined ? null : (
+        <SectionTitle gap={0}>Después</SectionTitle>
+      )}
       {later.length === 0 ? null : (
         <ClassList testID="bookings-later">
           {later.map((item) => (
@@ -302,7 +308,7 @@ export function BookingsScreen({
     </ListScroll>
   );
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
           they sit at the end of the title's row, 340 pt wide (05T, 07T). */}
       <ScreenHeader testID="bookings-header" title="Mis reservas">
@@ -310,7 +316,7 @@ export function BookingsScreen({
       </ScreenHeader>
       {failure !== null ? (
         // C05i, C05o: the refusal on the white aviso strip, one Destructivo alert.
-        <NoticeRow danger message={failure} testID="bookings-failure" />
+        <NoticeRow danger message={failure} style={styles.failure} testID="bookings-failure" />
       ) : null}
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
@@ -318,15 +324,16 @@ export function BookingsScreen({
         // Review: the two columns scroll together, so a long list stays reachable.
         <FootScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
-                <SectionTitle>Próximas</SectionTitle>
+                <SectionTitle gap={0}>Próximas</SectionTitle>
                 {upcomingView}
               </>
             }
             right={
               <>
-                <SectionTitle>Historial</SectionTitle>
+                <SectionTitle gap={0}>Historial</SectionTitle>
                 <ClassHistoryTab onSeeAll={() => navigation.navigate("ClassHistory")} />
               </>
             }
@@ -378,7 +385,7 @@ export function BookingsScreen({
             isGuestPass(booked)
               ? usedFreeClass()
               : booked !== null
-                ? classesLeftNote(booked.remainingClassAllowance)
+                ? classesLeftNote(planClasses(booked).left)
                 : `${confirmed.classTypeName} · ${formatListDate(confirmed.startsAt)} · ${formatTimeRange(confirmed.startsAt, confirmed.endsAt)}`
           }
           onClose={dismissConfirmed}
@@ -391,10 +398,10 @@ export function BookingsScreen({
           // back (restoreBookedClass); a late one goes through the class detail.
           note={
             isGuestPass(freed)
-              ? "Tu pase de invitada vuelve a estar disponible."
+              ? "Tu clase de invitada vuelve a estar disponible."
               : freed === null
                 ? "La clase volvió a tu plan"
-                : `La clase volvió a tu plan · Te ${freed.remainingClassAllowance === 1 ? "queda 1 clase" : `quedan ${freed.remainingClassAllowance} clases`}`
+                : `La clase volvió a tu plan · ${classesLeftNote(planClasses(freed).left)}`
           }
           onClose={() => setCancelled(undefined)}
           title="Reserva cancelada"
@@ -408,9 +415,9 @@ export function BookingsScreen({
 }
 
 const styles = StyleSheet.create({
+  failure: { marginBottom: spacing.sm },
   wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
-  screen: { gap: spacing.md },
-  wideList: { gap: spacing.lg },
+  wideList: { gap: spacing.md },
 });

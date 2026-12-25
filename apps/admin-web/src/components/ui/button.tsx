@@ -75,6 +75,8 @@ type ButtonProps = ComponentProps<"button"> &
     asChild?: boolean;
     /** Follow-up 93: a request this button sent is in flight. */
     busy?: boolean;
+    /** Said beside the ring, where what is sent takes a while (W15). */
+    busyLabel?: string;
   };
 
 // Busy (follow-up 93): fill, border, and size stay; a 16 px ring in the
@@ -88,14 +90,15 @@ export function Button({
   size,
   asChild = false,
   type = "button",
-  busy = false,
+  busy,
+  busyLabel,
   disabled,
   children,
   onClick,
   ...props
 }: ButtonProps) {
   const Component = asChild ? Slot.Root : "button";
-  const working = busy && !asChild;
+  const working = busy === true && !asChild;
 
   return (
     <Component
@@ -111,7 +114,10 @@ export function Button({
       disabled={working ? false : disabled}
       aria-busy={working ? true : undefined}
       onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-        if (working) {
+        // The second click of a double one comes before the page draws the
+        // first one's request (6-05).
+        const repeated = busy !== undefined && event.detail > 1;
+        if (working || repeated) {
           event.preventDefault();
           return;
         }
@@ -119,7 +125,16 @@ export function Button({
       }}
       {...props}
     >
-      {working ? (
+      {working && busyLabel !== undefined ? (
+        <>
+          <span
+            data-slot="spinner"
+            aria-hidden="true"
+            className="size-[16px] shrink-0 animate-[spin_0.8s_linear_infinite] rounded-full border-2 border-current/35 border-t-current"
+          />
+          {busyLabel}
+        </>
+      ) : working ? (
         <>
           <span className="invisible inline-flex items-center gap-2">
             {children}

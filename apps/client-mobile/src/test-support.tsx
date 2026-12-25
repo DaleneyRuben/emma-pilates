@@ -1,5 +1,5 @@
 import type { render } from "@testing-library/react-native";
-import type { MobileRuntime } from "@pilates/mobile-core";
+import { failUnansweredReads, type MobileRuntime } from "@pilates/mobile-core";
 import { StyleSheet } from "react-native";
 import { noBiometrics } from "@pilates/mobile-core/testing";
 
@@ -46,7 +46,8 @@ export function createClientRuntime(
     allowedLinkHosts: ["links.emmapilates.test"],
     linkIdentityKind: "client" as const,
     apiBaseUrl: "https://api.test/api/v1",
-    apiFetcher: fetcher,
+    // As the app wires it: a read the server fails to answer throws.
+    apiFetcher: failUnansweredReads(fetcher),
     authenticationApi: {
       activateAccount: jest.fn(),
       cancelRegistration: jest.fn(),

@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   heroBare: { paddingBottom: spacing.lg },
   hour: { marginTop: spacing.smd },
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
-  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xl, justifyContent: "flex-end" },
+  links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xlSm, justifyContent: "flex-end" },
   lineText: { flexShrink: 1 },
   eyebrow: { flexShrink: 1 },
   top: {

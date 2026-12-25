@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import { openProfile, readRoutes } from "../profile/profile-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -80,5 +81,31 @@ describe("The invoice's download failure notice", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
 
     expect(screen.queryByText(failure)).toBeNull();
+  });
+
+  // 1-89: the viewer covers the screen, so a download there ended in silence.
+  it("shows inside the viewer when the download started there", async () => {
+    const screen = await openFailedInvoice();
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
+    const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
+    mockDownloadInvoice.mockRejectedValueOnce(new Error("offline"));
+    await fireEvent.press(viewer.getByRole("button", { name: "Descargar" }));
+    expect(await viewer.findByText(failure)).toBeOnTheScreen();
+
+    mockDownloadInvoice.mockResolvedValueOnce("downloads");
+    await fireEvent.press(viewer.getByRole("button", { name: "Descargar" }));
+    expect(await viewer.findByText("Guardada en Descargas")).toBeOnTheScreen();
+    expect(viewer.queryByText(failure)).toBeNull();
+  });
+
+  // 1-90 (C17c8): 16 at each side and over the tab bar, as every other notice.
+  it("floats the saved notice with its own margins on the phone", async () => {
+    const screen = await openFailedInvoice();
+    mockDownloadInvoice.mockResolvedValueOnce("downloads");
+    await fireEvent.press(screen.getByRole("button", { name: "Descargar" }));
+
+    const toast = await screen.findByTestId("invoice-toast");
+    expect(toast).toHaveStyle({ left: 16, right: 16 });
+    expect(StyleSheet.flatten(toast.props.style).bottom).toBeGreaterThanOrEqual(88);
   });
 });

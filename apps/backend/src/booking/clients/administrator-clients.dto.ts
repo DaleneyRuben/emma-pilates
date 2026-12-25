@@ -121,6 +121,20 @@ export class AdminClientDto {
   })
   planEndsOn!: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'When subscriptionStatus is `expired`, the name of the Plan that ended last; null otherwise (1.7.0)',
+  })
+  lastPlanName?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'She bought an Evaluation: its sale is confirmed and not voided (1.7.0)',
+  })
+  hasPaidEvaluation?: boolean;
+
   @ApiProperty({
     type: Number,
     nullable: true,

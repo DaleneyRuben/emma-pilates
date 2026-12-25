@@ -29,6 +29,7 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
+import { useTitleGap } from "../ui/title-gap";
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
 import { InvoicePanel } from "./invoice-panel";
@@ -70,7 +71,7 @@ function InvoiceRow({
       {/* Audit CH-23 (C17): the glyph on a 40 pt 100 disc. */}
       <View style={[styles.disc, selected && styles.discSelected]} testID="invoice-row-disc">
         <View testID="invoice-row-glyph">
-          <Glyph color={colors.text} name="document" size={18} strokeWidth={1.6} />
+          <Glyph color={colors.text} name="document" size={20} strokeWidth={1.7} />
         </View>
       </View>
       <View style={styles.text}>
@@ -88,6 +89,7 @@ function InvoiceRow({
 // FIX-044 (follow-up 248, K2/K3): every invoice she asked for, ready to
 // download or still being prepared; a voided sale's invoice stays, marked.
 export function MyInvoicesScreen() {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<InvoicesNavigation>();
   const fetcher = useClientFetcher();
   const list = useListCurrentClientInvoices({ fetcher, query: { refetchOnMount: "always" } });
@@ -107,7 +109,7 @@ export function MyInvoicesScreen() {
 
   if (list.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <MyInvoicesLoading />
       </Screen>
@@ -115,7 +117,7 @@ export function MyInvoicesScreen() {
   }
   if (list.isError || list.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <QueryFailure label="No pudimos cargar tus facturas." onRetry={() => void list.refetch()} />
       </Screen>
@@ -128,7 +130,7 @@ export function MyInvoicesScreen() {
   const profile = (
     <>
       <InvoiceProfileCard />
-      <SectionTitle>Tus facturas</SectionTitle>
+      <SectionTitle gap={0}>Tus facturas</SectionTitle>
     </>
   );
   const rows = (
@@ -162,7 +164,7 @@ export function MyInvoicesScreen() {
   );
 
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {header}
       {items.length === 0 ? (
         <FootScrollView contentContainerStyle={styles.emptyContent} refreshControl={refreshControl}>
@@ -197,8 +199,12 @@ export function MyInvoicesScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.smLg, paddingBottom: spacing.xl, paddingTop: spacing.xs },
-  emptyContent: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xl },
+  emptyContent: {
+    flexGrow: 1,
+    gap: spacing.smLg,
+    paddingBottom: spacing.xl,
+  },
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
@@ -216,9 +222,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
-  screen: { gap: spacing.md },
   selected: {
     backgroundColor: colors.primary,
     borderRadius: radii.chosenRow,

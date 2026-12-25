@@ -39,6 +39,20 @@ describe("describeAccountClosure", () => {
     ]);
   });
 
+  it("names a guest's class as the rest of the app does", () => {
+    expect(
+      describeAccountClosure({
+        ...nothing,
+        subscription: {
+          status: "active",
+          subscription: { planName: "Pase de invitada", remainingClassAllowance: 1 },
+        },
+      }).lines[0],
+    ).toBe(
+      "Tu plan Clase de invitada termina hoy. No se devuelve dinero y pierdes la clase que te queda.",
+    );
+  });
+
   it("uses the singular for one Booking, one class, and several Waitlists and Evaluations", () => {
     expect(
       describeAccountClosure({

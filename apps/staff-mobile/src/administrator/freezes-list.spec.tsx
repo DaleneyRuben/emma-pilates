@@ -64,7 +64,7 @@ describe("freezes list", () => {
 
   // Redesign round 2 (E-D08): the empty state is the drawing and its title only.
   it("shows the empty state without a note or an explanation", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Pausas, 0, Al día");
+    const screen = await openFreezes([], [approvedFreeze], "Pausas, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -117,7 +117,7 @@ describe("freezes list", () => {
   });
 
   it("keeps the decided section when nothing waits for review", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Pausas, 0, Al día");
+    const screen = await openFreezes([], [approvedFreeze], "Pausas, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -126,11 +126,14 @@ describe("freezes list", () => {
     expect(screen.getByText("Ana Rojas")).toBeOnTheScreen();
   });
 
-  it("still lists the pending requests when an older API has no decided list", async () => {
+  // Audit 2-163: a list that did not load is not an empty one.
+  it("says that the decided requests did not load, under the pending ones", async () => {
     const screen = await openFreezes([requestedFreeze], null, "Pausas, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
-    expect(screen.queryByText("Decididas")).toBeNull();
+    expect(await screen.findByText("Decididas")).toBeOnTheScreen();
+    expect(screen.getByText("No pudimos cargar las pausas.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands
@@ -147,6 +150,11 @@ describe("freezes list", () => {
     );
     expect(detail().getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    // Audit 2-65 (E-D11): «Rechazar» has its way back to the review beside the list too.
+    await fireEvent.press(detail().getByRole("button", { name: "Rechazar con un motivo" }));
+    expect(detail().getByRole("header", { name: "Rechazar pausa" })).toBeOnTheScreen();
+    await fireEvent.press(detail().getByRole("button", { name: "Volver a Revisar pausa" }));
+    expect(detail().getByRole("header", { name: "Revisar pausa" })).toBeOnTheScreen();
     expect(
       screen.getByRole("button", {
         name: `Revisar la pausa de ${requestedFreeze.clientName}`,

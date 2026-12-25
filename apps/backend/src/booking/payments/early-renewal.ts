@@ -13,13 +13,19 @@ export type RenewalSubscription = {
   courtesy: boolean;
 };
 
+/**
+ * What passes to the new Plan: all the old one still holds, or only the
+ * classes booked from the new start on (booking ADR-0023).
+ */
+export type ClassesThatMove = 'all' | 'booked';
+
 export type RenewalDecision = {
   startsOn: Date;
   chosen: boolean;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
   /** The Plan that ends early still holds classes, which pass to this one. */
-  classesMove?: true;
+  classesMove?: ClassesThatMove;
 };
 
 // booking ADR-0013: the next Plan of a Subscription that still holds classes
@@ -87,7 +93,7 @@ export const decideRenewal = (context: {
         chosen: false,
         subscriptionIdToEndEarly: context.current.id,
         endsOn: new Date(context.requested.getTime() - dayMilliseconds),
-        classesMove: true,
+        classesMove: 'all',
       };
     }
     return {

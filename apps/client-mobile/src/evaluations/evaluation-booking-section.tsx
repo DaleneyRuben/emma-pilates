@@ -85,11 +85,7 @@ export function EvaluationBookingSection({
         <TextButton label="Ver planes" onPress={onPlans} style={styles.link} />
       </View>
     ) : days.length === 0 ? (
-      <NoSlots
-        availability={availability}
-        plain={otherOne}
-        showUsed={moving === null && availability.months.some((m) => m.status === "used")}
-      />
+      <NoSlots plain={otherOne} />
     ) : quick ? (
       <>
         <NextSlots days={days} onPick={onPick} />
@@ -128,7 +124,7 @@ export function EvaluationBookingSection({
   return (
     <View style={styles.section}>
       {moving === null && !nutritionistApart ? <SoleNutritionist days={days} /> : null}
-      <SectionTitle>
+      <SectionTitle gap={0}>
         {moving !== null ? "Elige el nuevo horario" : "Reserva tu evaluación"}
       </SectionTitle>
       {moving !== null ? (
@@ -160,5 +156,5 @@ const styles = StyleSheet.create({
   inCard: { gap: spacing.xxs },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   more: { justifyContent: "center", minHeight: 32 },
-  section: { gap: spacing.md },
+  section: { gap: spacing.smLg },
 });

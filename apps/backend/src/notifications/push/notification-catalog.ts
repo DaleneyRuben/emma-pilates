@@ -9,6 +9,15 @@ export type PushPresentation = {
     'entry' | 'entry_first_sentence' | { title: string; body: string };
 };
 
+const scheduleChanged = {
+  title: 'Cambio en tu agenda',
+  body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
+};
+const receiptRejected = {
+  title: 'Comprobante rechazado',
+  body: 'Revisa tu pago en la app.',
+};
+
 const catalog: Record<string, PushPresentation> = {
   waitlist_promoted: { sound: true, lockScreen: 'entry' },
   session_cancelled: { sound: true, lockScreen: 'entry' },
@@ -31,20 +40,10 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Tienes una cita próxima. Abre la app para ver el detalle.',
     },
   },
-  class_reminder_day: {
-    sound: true,
-    lockScreen: {
-      title: 'Recordatorio',
-      body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
-    },
-  },
-  class_reminder_hour: {
-    sound: true,
-    lockScreen: {
-      title: 'Recordatorio',
-      body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
-    },
-  },
+  // 11C (owner, 2026-12-24): the class, its time and until when she can
+  // cancel, never her name. An Evaluation's reminder stays private.
+  class_reminder_day: { sound: true, lockScreen: 'entry' },
+  class_reminder_hour: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-12-23: her unfinished purchase, before it expires. Money stays
   // off the lock screen (ADR-0025).
   purchase_unfinished: {
@@ -54,13 +53,10 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Abre la app para verlo.',
     },
   },
-  evaluation_cancelled_by_studio: {
-    sound: true,
-    lockScreen: {
-      title: 'Cambio en tu agenda',
-      body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
-    },
-  },
+  evaluation_cancelled_by_studio: { sound: true, lockScreen: scheduleChanged },
+  // Owner, 2026-12-24: one names the Client and the other her Evaluation.
+  evaluation_rescheduled: { sound: false, lockScreen: scheduleChanged },
+  evaluation_reschedule_required: { sound: false, lockScreen: scheduleChanged },
   payment_submitted: { sound: true, lockScreen: 'entry' },
   freeze_requested: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-11-28: a new equipment fault, heard as a freeze request is.
@@ -91,6 +87,7 @@ const catalog: Record<string, PushPresentation> = {
   plan_paused: { sound: true, lockScreen: 'entry' },
   plan_pause_changed: { sound: true, lockScreen: 'entry' },
   plan_pause_ended: { sound: true, lockScreen: 'entry' },
+  founder_membership_lost: { sound: false, lockScreen: 'entry' },
   founder_membership_recovered: { sound: false, lockScreen: 'entry' },
   // The message names the Client (ADR-0025).
   client_plan_pause: {
@@ -109,13 +106,19 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Revisa tu plan en la app.',
     },
   },
-  payment_rejected: {
-    sound: true,
-    lockScreen: {
-      title: 'Comprobante rechazado',
-      body: 'Revisa tu pago en la app.',
-    },
+  payment_rejected: { sound: true, lockScreen: receiptRejected },
+  // Its message carries the rejection reason too.
+  payment_regularization_rejected: {
+    sound: false,
+    lockScreen: receiptRejected,
   },
+  payment_observed: {
+    sound: false,
+    lockScreen: { title: 'Revisa tu pago', body: 'Revisa tu pago en la app.' },
+  },
+  // Owner, 2026-12-24: a plan's name, never an amount.
+  payment_regularized: { sound: false, lockScreen: 'entry' },
+  purchase_voided: { sound: false, lockScreen: 'entry' },
   evaluation_booked: {
     sound: false,
     lockScreen: {

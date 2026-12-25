@@ -44,6 +44,17 @@ describe("NoticeRow", () => {
     expect(screen.queryByTestId("glyph-alert", hidden)).toBeNull();
   });
 
+  // C01c4 and E-K06a: only these strips draw the glyph by the first line.
+  it.each([{ soft: true }, { top: true }])(
+    "draws a ruled strip's glyph on top with %p",
+    async (props) => {
+      const screen = await render(
+        <NoticeRow bordered message="Dos líneas." testID="notice" {...props} />,
+      );
+      expect(screen.getByTestId("notice")).toHaveStyle({ alignItems: "flex-start" });
+    },
+  );
+
   it("draws the ruled kit aviso with a Destructivo alert and cuerpo ink words (E-D05, E-D14)", async () => {
     const screen = await render(
       <NoticeRow bordered message="Esto no se puede deshacer." testID="notice" />,
@@ -97,5 +108,28 @@ describe("NoticeRow", () => {
     const screen = await render(<NoticeRow icon="check" message="Listo." soft testID="notice" />);
 
     expect(screen.getByTestId("notice")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+  });
+});
+
+// Follow-up 360 (C02f4, C02m2): the notice that takes a button's place.
+describe("NoticeRow centred", () => {
+  it("is as high as the button, with its words in the middle", async () => {
+    const screen = await render(
+      <NoticeRow
+        centred
+        icon="info"
+        message="Te avisaremos cuando puedas reservar."
+        testID="notice"
+      />,
+    );
+
+    expect(screen.getByTestId("notice")).toHaveStyle({
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 54,
+    });
+    expect(screen.getByText("Te avisaremos cuando puedas reservar.")).toHaveStyle({
+      flexShrink: 1,
+    });
   });
 });

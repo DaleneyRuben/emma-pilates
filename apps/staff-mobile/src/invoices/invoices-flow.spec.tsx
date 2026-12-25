@@ -60,7 +60,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
 
     await openToConfirm(screen);
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Confirmar pago de Mariana Quiroga" }),
+      await screen.findByRole("button", { name: /^Confirmar pago de Mariana Quiroga/ }),
     );
 
     expect(await screen.findByText(line)).toBeOnTheScreen();
@@ -105,7 +105,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -114,7 +114,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     // Audit SC-15 (E-D19): the NIT row and the drop box draw the document page,
     // as the «Elegir factura» button does.
     expect(screen.getAllByTestId("glyph-document", { includeHiddenElements: true })).toHaveLength(
-      3,
+      2,
     );
     expect(screen.queryByTestId("glyph-receipt", { includeHiddenElements: true })).toBeNull();
 
@@ -153,7 +153,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
   // FIX-049: E5's third choice, «Elegir un PDF», from the phone's files.
   const openUpload = async (fetcher: Parameters<typeof createStaffRuntime>[0]) => {
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -203,7 +203,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -212,9 +212,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     await sheetClosed();
     await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
 
-    expect(
-      await screen.findByText("Este pago fue anulado y ya no recibe factura."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Este pago fue anulado y ya no recibe factura.")).toHaveStyle({
+      color: "#4A4A4A",
+    }); // Audit 2-109: how the payment stands, not a failure.
     await waitFor(() => expect(screen.getByText("Anulado")).toBeOnTheScreen());
     // E-D19 / E-D20 (owner decision 344n): the state is plain cacao words, with no box.
     expect(screen.getByText("Anulado")).toHaveStyle({ color: "#6A4643" });
@@ -289,7 +289,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -395,7 +395,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );

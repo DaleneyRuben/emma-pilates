@@ -2,15 +2,18 @@ import { useListAttendanceReviews } from "@pilates/api-contracts";
 import { colors, Glyph, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
+import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
 
-/** How many classes still wait for her answer (E-D41's «En revisión»). */
-export function useOpenAttendanceReviews(): number {
+/** How many classes still wait for her answer (E-D41's «En revisión»), or that it did not load. */
+export function useOpenAttendanceReviews() {
   const fetcher = useStaffFetcher();
   const reviews = useListAttendanceReviews({ fetcher });
-  return reviews.data?.status === 200
-    ? reviews.data.data.items.filter((review) => review.answer === null).length
-    : 0;
+  const count =
+    reviews.data?.status === 200
+      ? reviews.data.data.items.filter((review) => review.answer === null).length
+      : 0;
+  return { count, failed: readFailed(reviews), retry: () => void reviews.refetch() };
 }
 
 /**
@@ -23,7 +26,7 @@ export function SalariesReviewNotice({ count, onOpen }: { count: number; onOpen:
   return (
     <View accessibilityRole="alert" style={styles.notice} testID="salaries-review-notice">
       <Glyph color={colors.destructivo} name="alert" size={20} strokeWidth={1.7} />
-      <Text style={styles.words} variant="compacto-600">
+      <Text style={styles.words} variant="titulo-regla">
         {`Resuelve ${count} ${count === 1 ? "asistencia" : "asistencias"} antes de aprobar`}
       </Text>
       <TextButton label="Ver" onPress={onOpen} style={styles.link} />
@@ -42,7 +45,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.smLg,
   },
   words: { flex: 1 },
 });

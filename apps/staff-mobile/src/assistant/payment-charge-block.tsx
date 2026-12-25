@@ -48,7 +48,7 @@ export function PaymentChargeBlock({
       <View style={styles.who}>
         {clientPhoto === null ? (
           <View style={styles.circle}>
-            <Text allowFontScaling={false} tone="onRose" variant="pastilla">
+            <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
               {initials(clientName)}
             </Text>
           </View>
@@ -65,7 +65,7 @@ export function PaymentChargeBlock({
         ) : null}
       </View>
       <View style={styles.bottom}>
-        <View>
+        <View style={styles.charge}>
           <Text tone="onRose" variant="etiqueta">
             A cobrar
           </Text>
@@ -93,7 +93,7 @@ export function PaymentChargeBlock({
 const styles = StyleSheet.create({
   block: {
     ...surfaces.emphasis,
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.lgXl,
     paddingVertical: spacing.lg,
   },
@@ -104,6 +104,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
   },
+  charge: { gap: spacing.xs },
   // 1.7.0: cacao initials on a #EFE1DD disc, as on every rose card.
   circle: {
     alignItems: "center",
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.sm },
+  detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.xxs },
   detailLine: { textAlign: "right" },
   name: { flex: 1 },
   tag: { alignSelf: "center" },

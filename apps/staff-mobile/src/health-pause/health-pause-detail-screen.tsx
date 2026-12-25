@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  BrandToast,
   bookingClosedUntil,
   ConfirmationSheet,
   LoadingState,
@@ -14,6 +15,7 @@ import {
   QueryFailure,
   spacing,
   Text,
+  useMobileIdentity,
   useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -28,16 +30,19 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { FootColumnScrollView } from "../ui/foot-column";
 import { ValueRow } from "../ui/value-row";
+import { ErasePauseNote } from "./erase-pause-note";
 import { noteReaders } from "./health-pause-form";
 import {
   canEndPause,
   effectRows,
   endSheetCopy,
   pauseFacts,
+  planEndRows,
   pauseHeroLines,
   pauseRefusal,
 } from "./health-pause-copy";
 import {
+  EffectLine,
   EffectList,
   pauseActions,
   PauseError,
@@ -51,6 +56,7 @@ import {
   useClientHealthPauses,
   useLeavePause,
 } from "./use-health-pause";
+import { isSplit, wholePauses } from "./whole-pause";
 
 const endFailure = "No pudimos terminar la pausa.";
 
@@ -137,18 +143,32 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
 
 /**
  * E-C21 «Pausa por salud»: one pause, from her file or from Pausas. Once it
- * ended it is only read; until then it is changed, ended or removed here.
+ * ended it is only read, and administration can erase its note (NP-boton);
+ * until then it is changed, ended or removed here.
  */
-export function HealthPauseDetailScreen({ route }: { route: { params: HealthPauseDetailParams } }) {
+export function HealthPauseDetailScreen({
+  onErased,
+  route,
+}: {
+  /** Beside the list: its own notice gives way to «Nota borrada». */
+  onErased?: () => void;
+  route: { params: HealthPauseDetailParams };
+}) {
   const client = pausedClientOf(route.params);
   const { pauseId } = route.params;
   const navigation = useNavigation<PauseNavigation>();
   const besideList = useBesideList();
   const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
   const { list, query } = useClientHealthPauses(client.clientId);
-  const pause = list?.pauses.find(({ id }) => id === pauseId);
+  // Any row of a pause two plans share opens all of it (R20).
+  const pause = wholePauses(list?.pauses ?? []).find(({ ids }) => ids.includes(pauseId));
+  // The role seen: administration viewing the app as coordination only reads it.
+  const administrator = useMobileIdentity().session?.role === "administrator";
+  const [notice, setNotice] = useState(false);
   return (
-    <PauseStep>
+    <PauseStep
+      overlay={notice ? <BrandToast onClose={() => setNotice(false)} title="Nota borrada" /> : null}
+    >
       <BackBar
         back={
           !besideList && navigation.getState().routes.some(({ name }) => name === "Freezes")
@@ -171,24 +191,43 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
             testID="health-pause-hero"
           />
           <RowCard testID="health-pause-facts">
+            {isSplit(pause)
+              ? planEndRows(pause).map((row) => <EffectLine key={row.title} row={row} />)
+              : null}
             {pauseFacts(pause).map(([label, value]) => (
               <ValueRow compact key={label} label={label} value={value} />
             ))}
           </RowCard>
           {pause.note === null ? null : (
-            <RowCard label="Nota">
-              <View style={styles.note}>
-                <Text variant="cuerpo">{pause.note}</Text>
-                <Text variant="secundario">{noteReaders}</Text>
-              </View>
-            </RowCard>
+            <>
+              <RowCard label="Nota">
+                <View style={styles.note}>
+                  <Text variant="cuerpo">{pause.note}</Text>
+                  <Text variant="secundario">{noteReaders}</Text>
+                </View>
+              </RowCard>
+              {administrator && !canEndPause(pause) ? (
+                <ErasePauseNote
+                  onErased={() => {
+                    onErased?.();
+                    setNotice(true);
+                  }}
+                  clientId={client.clientId}
+                  pauseId={pause.id}
+                />
+              ) : null}
+            </>
           )}
           {canEndPause(pause) ? (
             <View style={pauseActions.block}>
-              <PrimaryButton
-                label="Cambiar pausa"
-                onPress={() => navigation.navigate("ChangeHealthPause", { ...client, pauseId })}
-              />
+              {isSplit(pause) ? null : (
+                <PrimaryButton
+                  label="Cambiar pausa"
+                  onPress={() =>
+                    navigation.navigate("ChangeHealthPause", { ...client, pauseId: pause.id })
+                  }
+                />
+              )}
               <EndPause client={client} pause={pause} />
             </View>
           ) : null}

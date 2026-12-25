@@ -4,11 +4,12 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import { boliviaDate } from '../../time/bolivia-time';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
 import type { AdjustmentAuthor } from './allowance-adjustments';
+import { hasEarlierPlanPayment } from './founder-plan-history';
 import { decideInviteReward } from './guest-pass';
 import { paidPlanWhere } from './host-paid-plan';
 import { tellInviteReward } from './invite-reward-notice';
 import { readRewardsWithoutPass } from './reward-without-pass';
-import { readWaitingInvitations } from './waiting-invitations';
+import { readWonRewards } from './won-reward';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -45,48 +46,40 @@ const findRewardSubscription = async (
   });
 };
 
-// She bought before her free class opened: with no pass to hold the reward,
-// it goes straight to the host's Plan, once for each friend.
-const grantRewardWithoutPass = async (
+/**
+ * A friend with no Guest Pass to hold the reward: it goes straight to the
+ * host's Plan, once for each friend. With no Plan to take it the host is told
+ * that her next one will, and the hourly job (`reward-hosts-without-pass.ts`)
+ * gives it then.
+ */
+export const grantRewardWithoutPass = async (
   transaction: Transaction,
   input: {
     friendClientId: string;
     author: AdjustmentAuthor;
     now: Date;
-    correlationId: string;
     recordNotification: NotificationRecorder;
   },
-): Promise<void> => {
-  const acquisition = await transaction.clientAcquisition.findFirst({
-    where: { clientId: input.friendClientId, deletedAt: null },
-    select: { referrerClientId: true },
-  });
-  const hostClientId = acquisition?.referrerClientId ?? null;
-  if (hostClientId === null) return;
-  const waiting = await readWaitingInvitations(transaction, hostClientId);
-  if (
-    !waiting.some(
-      ({ friendClientId }) => friendClientId === input.friendClientId,
-    )
-  ) {
-    return;
-  }
-  const earlier = await readRewardsWithoutPass(transaction, [
+): Promise<boolean> => {
+  const won = (await readWonRewards(transaction, [input.friendClientId])).get(
     input.friendClientId,
-  ]);
-  if (earlier.size > 0) return;
+  );
+  if (won === undefined || won.grantedAt !== null || won.saleId === null) {
+    return false;
+  }
+  const { hostClientId, saleId } = won;
   const plan = await findRewardSubscription(
     transaction,
     hostClientId,
     input.now,
   );
-  if (plan === null) return;
   await tellInviteReward(transaction, input.recordNotification, {
     hostClientId,
-    paymentId: input.correlationId,
-    subscriptionId: plan.id,
+    paymentId: saleId,
+    subscriptionId: plan?.id ?? null,
     occurredAt: input.now,
   });
+  if (plan === null) return false;
   await recordAllowanceAdjustment(transaction, {
     subscriptionId: plan.id,
     clientId: hostClientId,
@@ -94,8 +87,9 @@ const grantRewardWithoutPass = async (
     reason: 'invite_converted',
     author: input.author,
     now: input.now,
-    correlationId: input.correlationId,
+    correlationId: saleId,
   });
+  return true;
 };
 
 // BKM-014: when the friend buys her first real Plan, the host gets +1 class
@@ -122,7 +116,18 @@ export const grantInviteReward = async (
       rewardOwed: true,
     },
   });
-  if (pass === null) return grantRewardWithoutPass(transaction, input);
+  if (pass === null) {
+    await grantRewardWithoutPass(transaction, input);
+    return;
+  }
+  // A single class of hers wins nothing.
+  if (
+    !(await hasEarlierPlanPayment(transaction, {
+      clientId: input.friendClientId,
+    }))
+  ) {
+    return;
+  }
 
   // She bought before her pass opened and that sale was voided once the host
   // had used her class: it stays, and this sale earns no other.
@@ -185,8 +190,8 @@ export const grantInviteReward = async (
   });
 };
 
-// The class owed when she had no Subscription, collected by the next one she
-// activates. One pass at a time, oldest first.
+// The classes owed when she had no Subscription, collected by the next one she
+// activates, one for each friend.
 export const collectOwedInviteReward = async (
   transaction: Transaction,
   input: {
@@ -197,7 +202,7 @@ export const collectOwedInviteReward = async (
     correlationId: string;
   },
 ): Promise<void> => {
-  const owed = await transaction.guestPass.findFirst({
+  const owed = await transaction.guestPass.findMany({
     where: {
       hostClientId: input.hostClientId,
       rewardOwed: true,
@@ -207,7 +212,7 @@ export const collectOwedInviteReward = async (
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true },
   });
-  if (owed === null) return;
+  if (owed.length === 0) return;
   // The class is owed to her next real Subscription. Collecting it onto her
   // own Guest Pass would spend the reward on a class she cannot keep.
   const landsOnGuestPass = await transaction.guestPass.findFirst({
@@ -215,21 +220,23 @@ export const collectOwedInviteReward = async (
     select: { id: true },
   });
   if (landsOnGuestPass !== null) return;
-  await recordAllowanceAdjustment(transaction, {
-    subscriptionId: input.subscriptionId,
-    clientId: input.hostClientId,
-    classes: 1,
-    reason: 'invite_converted',
-    author: input.author,
-    now: input.now,
-    correlationId: input.correlationId,
-  });
-  await transaction.guestPass.updateMany({
-    where: { id: owed.id, rewardedAt: null, deletedAt: null },
-    data: {
-      rewardSubscriptionId: input.subscriptionId,
-      rewardedAt: input.now,
-      rewardOwed: false,
-    },
-  });
+  for (const { id } of owed) {
+    await recordAllowanceAdjustment(transaction, {
+      subscriptionId: input.subscriptionId,
+      clientId: input.hostClientId,
+      classes: 1,
+      reason: 'invite_converted',
+      author: input.author,
+      now: input.now,
+      correlationId: input.correlationId,
+    });
+    await transaction.guestPass.updateMany({
+      where: { id, rewardedAt: null, deletedAt: null },
+      data: {
+        rewardSubscriptionId: input.subscriptionId,
+        rewardedAt: input.now,
+        rewardOwed: false,
+      },
+    });
+  }
 };

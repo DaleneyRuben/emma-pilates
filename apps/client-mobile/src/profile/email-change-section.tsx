@@ -4,7 +4,7 @@ import {
   resendCurrentAccountEmailChange,
   useGetCurrentAccountEmailChange,
 } from "@pilates/api-contracts";
-import { InlineError, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
+import { colors, InlineError, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -32,10 +32,11 @@ export function EmailChangeSection() {
   const resend = async () => {
     setBusy(true);
     setNotice(null);
-    const response = await resendCurrentAccountEmailChange(undefined, fetcher);
+    // 1-58: a request that never arrives fails like a refused one (C22p3, C22p4).
+    const response = await resendCurrentAccountEmailChange(undefined, fetcher).catch(() => null);
     setBusy(false);
     setNotice(
-      response.status === 202
+      response?.status === 202
         ? { failed: false, text: "Te enviamos otro enlace." }
         : { failed: true, text: "No pudimos reenviar el correo. Inténtalo de nuevo." },
     );
@@ -44,9 +45,9 @@ export function EmailChangeSection() {
   const cancel = async () => {
     setBusy(true);
     setNotice(null);
-    const response = await cancelCurrentAccountEmailChange(undefined, fetcher);
+    const response = await cancelCurrentAccountEmailChange(undefined, fetcher).catch(() => null);
     setBusy(false);
-    if (response.status !== 204) {
+    if (response?.status !== 204) {
       setNotice({ failed: true, text: "No pudimos cancelar el cambio. Inténtalo de nuevo." });
       return;
     }
@@ -87,13 +88,16 @@ export function EmailChangeSection() {
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", gap: spacing.xlSm },
-  // C22b: the pending change on the soft 50 inset inside the fields' card.
+  actions: { flexDirection: "row", gap: spacing.xlSm, marginTop: -spacing.xs },
+  // C22b: the pending change on the Marfil inset inside the fields' card.
   card: {
-    ...surfaces.soft,
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    backgroundColor: colors.background,
+    borderColor: colors.borderSoft,
+    borderRadius: radii.cell,
+    borderWidth: 1,
+    gap: spacing.smd,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
-  link: { minHeight: 32, paddingHorizontal: 0 },
+  link: { minHeight: 44, paddingHorizontal: 0 },
 });

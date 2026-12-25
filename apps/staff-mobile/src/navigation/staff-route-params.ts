@@ -82,4 +82,10 @@ export type ReviewPaymentParams = { paymentId: string; queue?: boolean };
  * Cancelar clase: from «Cancelar una clase» with the chosen session, or from a
  * class roster (E-H12 «Cancelar esta clase») with only its id.
  */
-export type CancelSessionParams = { session: CancellableSession } | { sessionId: string };
+export type CancelSessionParams =
+  | {
+      /** On a tablet, beside the list whose filter names one Branch or shows them all. */
+      besideList?: "every-branch" | "one-branch";
+      session: CancellableSession;
+    }
+  | { sessionId: string };

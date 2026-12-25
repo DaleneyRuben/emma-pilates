@@ -182,16 +182,16 @@ const styles = StyleSheet.create({
     borderRadius: radii.cell,
     flexDirection: "row",
     gap: spacing.md,
-    marginHorizontal: -spacing.sm,
+    // The flags line up with the title; the chosen fill runs past them.
+    marginHorizontal: -spacing.md,
     minHeight: 48,
     paddingHorizontal: spacing.md,
   },
   // Rule 32: the chosen country is filled rosa profundo, its words white.
   rowSelected: { backgroundColor: colors.primary },
   section: {
-    paddingBottom: spacing.smd,
-    paddingHorizontal: spacing.xs,
-    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxs,
+    paddingTop: spacing.smLg,
   },
   searchInput: { flex: 1, minHeight: 50 },
   // Kit `field` with its icon: white, a 1 pt 400 rule, 52 pt tall.

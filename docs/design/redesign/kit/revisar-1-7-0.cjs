@@ -6,7 +6,8 @@
 //   rosa-texto   Rosa profundo #93615D on text that is not a link, a tab, a selection or a button
 //   cacao        text on Rosa empolvado #DABDB8 that is not rosa cacao #6A4643, or cacao anywhere else
 //   blanco       a white box (#FFFDFA or #FFFFFF) inside a Rosa empolvado card
-//   sombra       a box shadow other than an inset outline, outside the tab bar
+//   sombra       a box shadow other than an inset outline, outside the tab bar; the one exception is the box that waits in the
+//                Administrator's Inicio (E-D01*, E-D03), with its approved shadow and no other (drawing 8D, 2026-12-24)
 //   fondo        a background colour outside the 1.7.0 surfaces
 //   contraste    text under 4.5:1 (3:1 when large) or an icon under 3:1, unless it is disabled (opacity under 1)
 //   imagen       an image that does not load
@@ -29,7 +30,7 @@ const files = ['client/phone', 'client/tablet', 'staff/phone', 'staff/tablet']
   .flatMap((d) => fs.readdirSync(path.join(dir, d)).filter((f) => f.endsWith('.dc.html')).sort().map((f) => `${d}/${f}`));
 const VIEJO = ['#FEF6F2', '#F9F4F2', '#FFFBFB', '#F9E7DF', '#E7CCBF', '#DAB9AB', '#CDA697', '#B78380', '#9C6864', '#B68382', 'rgba(147,97,93', 'rgba(231,204,191', 'rgba(255,251,251', 'rgba(254,246,242', 'Lora', 'Work Sans'];
 
-const inPage = () => {
+const inPage = (adminHome) => {
   const hex = (c) => {
     const m = c.match(/rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/); if (!m) return { hex: c, a: 1 };
     const h = '#' + [m[1], m[2], m[3]].map((x) => Math.round(+x).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -58,6 +59,8 @@ const inPage = () => {
   const name = (el) => (el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40) || `<${el.tagName.toLowerCase()}>`;
   const INKS = ['#4A4A4A', '#93615D', '#6A4643', '#FFFFFF', '#FFFDFA', '#A04640'];
   const SURF = ['#FAF7F2', '#FFFDFA', '#EFE1DD', '#DABDB8', '#D8C9BB', '#C8A09D', '#4A4A4A', '#93615D', '#6A4643', '#A04640', '#1E1716', '#FFFFFF', '#000000'];
+  // 8D: the waiting box's own shadow, on its own boards only.
+  const waitingBox = (el, s) => adminHome && el.tagName === 'A' && s.borderTopLeftRadius === '18px' && s.boxShadow === 'rgba(147, 97, 93, 0.9) 0px 10px 18px -14px';
   const out = [];
   const add = (regla, el, detalle) => out.push({ regla, texto: name(el), detalle });
   const screen = document.querySelector('[data-c="pantalla"]') || document.body;
@@ -69,7 +72,7 @@ const inPage = () => {
     if (el.tagName === 'IMG' && (!el.complete || el.naturalWidth === 0) && el.getAttribute('src')) add('imagen', el, el.getAttribute('src'));
     const bgc = hex(s.backgroundColor);
     if (bgc.a > 0 && !SURF.includes(bgc.hex)) add('fondo', el, `${bgc.hex} a=${bgc.a}`);
-    if (s.boxShadow !== 'none' && !el.closest('[data-c="barra-de-pestanas"]') && s.boxShadow.split(/,(?![^(]*\))/).some((x) => !/inset/.test(x))) add('sombra', el, s.boxShadow.slice(0, 60));
+    if (s.boxShadow !== 'none' && !el.closest('[data-c="barra-de-pestanas"]') && s.boxShadow.split(/,(?![^(]*\))/).some((x) => !/inset/.test(x)) && !waitingBox(el, s)) add('sombra', el, s.boxShadow.slice(0, 60));
     if (bgc.a > 0 && ['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && insideRose(el) && !hidden(el)) add('blanco', el, `${bgc.hex} en ${insideRose(el).getAttribute('data-c') || insideRose(el).tagName.toLowerCase()} · ${el.getAttribute('data-c') || el.tagName.toLowerCase()}`);
     const edge = ['Top', 'Right', 'Bottom', 'Left'].find((k) => parseFloat(s[`border${k}Width`]) > 0 && ['#FFFDFA', '#FFFFFF'].includes(hex(s[`border${k}Color`]).hex));
     if (edge && bgc.hex !== hex(s[`border${edge}Color`]).hex && insideRose(el) && !hidden(el)) add('blanco', el, `borde ${hex(s[`border${edge}Color`]).hex} en ${insideRose(el).getAttribute('data-c') || 'rosa'}`);
@@ -128,11 +131,13 @@ const inPage = () => {
     // The boards' own web fonts load, so overflow is measured in the faces the boards use, not a wider fallback.
     for (let f; (f = queue.shift());) {
       const src = fs.readFileSync(path.join(dir, f), 'utf8');
-      const body = src.slice(src.indexOf('<helmet>'));
+      const adminHome = /\/E-D0(1|3)[^/]*$/.test(f);
+      const all = src.slice(src.indexOf('<helmet>'));
+      const body = adminHome ? all.replaceAll('box-shadow:rgba(147,97,93,0.9) 0 10px 18px -14px', '') : all;
       const found = VIEJO.filter((k) => body.replace(/linear-gradient\(120deg,[^)]*\)/g, '').includes(k)).map((k) => ({ regla: 'viejo', texto: k, detalle: '' }));
       await page.goto(`file://${path.join(dir, f)}`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(150);
-      const fails = [...found, ...(await page.evaluate(inPage))];
+      const fails = [...found, ...(await page.evaluate(inPage, adminHome))];
       if (fails.length) results[f] = fails;
     }
     await page.close();

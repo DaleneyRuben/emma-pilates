@@ -35,6 +35,7 @@ import type { SalariedMonthFacts } from './salaried-pay-facts';
 import { salaryPaidNotice } from './salary-notices';
 import { parsePayment } from './statement-payment';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { draftTrainerPeriods } from './trainer-period-drafts';
 import {
   redraftOpenTrainerStatement,
@@ -227,7 +228,8 @@ export const createPrismaPayStatements = (
         orderBy: { periodStart: 'desc' },
         select: statementSelect,
       });
-      return rows.map(toOwnView);
+      const today = boliviaDate(dependencies.now());
+      return rows.map((row) => toOwnView(row, today));
     },
 
     // Owner, 2026-11-28: the amount and the day can differ from the
@@ -330,6 +332,14 @@ export const createPrismaPayStatements = (
           },
           select: statementSelect,
         });
+        // One at a time from here on: the last two paid at once would each find
+        // the other still to pay, and the notice would stay.
+        await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('salary-notices'))`;
+        await settleResolvedNotices(
+          transaction,
+          ['salaries_due', 'salary_held'],
+          now,
+        );
         await recordBackOfficeAudit(transaction, actor, {
           actionCode: 'pay_statement.approved',
           targetType: 'pay_statement',

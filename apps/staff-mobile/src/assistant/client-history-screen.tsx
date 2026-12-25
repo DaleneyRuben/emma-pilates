@@ -59,7 +59,7 @@ export function ClientHistoryScreen({ route }: { route: { params: ClientContext 
           variant="plain"
         />
       ) : (
-        <ClassHistoryList entries={entries} lead="Asistió a" />
+        <ClassHistoryList entries={entries} lead="Asistió a" monthCards={false} />
       )}
     </Screen>
   );

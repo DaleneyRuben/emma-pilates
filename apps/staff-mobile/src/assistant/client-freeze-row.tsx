@@ -1,13 +1,10 @@
-import {
-  type ClientOverviewDto,
-  formatListDate,
-  type HealthPauseDto,
-} from "@pilates/api-contracts";
+import { type ClientOverviewDto, formatListDate } from "@pilates/api-contracts";
 import { boliviaCivilDate, bookingClosedUntil, useStudioRules } from "@pilates/mobile-core";
 
 import { freezeRange } from "../administrator/freeze-format";
 import { canBookFromLine, canEndPause } from "../health-pause/health-pause-copy";
 import { useClientHealthPauses } from "../health-pause/use-health-pause";
+import { type WholePause, wholePauses } from "../health-pause/whole-pause";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { RowCard } from "../ui/card-pieces";
@@ -59,7 +56,11 @@ export function useClientPauses(
   const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
   const lines = freezeLines(freeze, today, closedUntil);
   // Oldest first: the one that runs, or the next to start.
-  const health = manages ? (list?.pauses.filter(canEndPause) ?? []).reverse() : [];
+  const health = manages
+    ? wholePauses(list?.pauses ?? [])
+        .filter(canEndPause)
+        .reverse()
+    : [];
   const waiting = manages && query.isPending && lines !== null;
   return {
     canGive: manages && !waiting && health.length === 0,
@@ -79,12 +80,13 @@ export function ClientFreezeRow({
   onOpen,
   pauses,
 }: {
-  onOpen: (pause: HealthPauseDto) => void;
+  onOpen: (pause: WholePause) => void;
   pauses: ReturnType<typeof useClientPauses>;
 }) {
   const { freeze, health, known, lines, manages, shown, today } = pauses;
   if (!shown) return null;
-  const isHealth = health.some(({ id }) => id === freeze?.id);
+  const isFreeze = ({ ids }: WholePause) => freeze != null && ids.includes(freeze.id);
+  const isHealth = health.some(isFreeze);
   const note = !manages
     ? lines?.note
     : !known
@@ -111,7 +113,7 @@ export function ClientFreezeRow({
           key={pause.id}
           label={pausedTitle(pause, today)}
           onPress={() => onOpen(pause)}
-          testID={pause.id === freeze?.id ? "client-freeze-row" : `client-pause-${pause.id}`}
+          testID={isFreeze(pause) ? "client-freeze-row" : `client-pause-${pause.id}`}
         />
       ))}
     </RowCard>

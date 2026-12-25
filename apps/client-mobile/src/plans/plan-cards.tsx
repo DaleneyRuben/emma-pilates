@@ -1,18 +1,9 @@
 import type { PlanDto } from "@pilates/api-contracts";
-import {
-  Chevron,
-  colors,
-  describePlanCardLabel,
-  Glyph,
-  ListRow,
-  radii,
-  shadows,
-  spacing,
-  surfaces,
-  Text,
-} from "@pilates/mobile-core";
+import { Chevron, colors, describePlanCardLabel, radii, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { arrowPlace, lastLayerStyle, TappableLayer } from "./layer";
+import type { LayerTone } from "./layer-tones";
 import {
   type DurationKey,
   type DurationTab,
@@ -21,39 +12,72 @@ import {
   pricePerClass,
 } from "./plan-catalog";
 import { formatBolivianos } from "./plan-format";
+import type { PlanLayout } from "./plan-layout";
+
+/** How far a tapped layer's arrow moves on, and what its words fade to. */
+const pressedArrow = { transform: [{ translateX: 4 }] };
+const pressedWords = { opacity: 0.7 };
+/** Classes, prices and durations grow this far; the smaller lines, up to 1.3. */
+const figureScale = 1.25;
 
 /**
- * C08c's anchor above the tabs: «¿Solo quieres probar?» and the Clase suelta
- * with its price and days from the Plan itself; it opens like any Plan.
+ * The last layer, on the ground's own colour: «¿Solo quieres probar?» and the
+ * Clase suelta with its price and days from the Plan itself; it opens like any Plan.
  */
-export function SingleClassAnchor({ onPress, plan }: { onPress: () => void; plan: PlanDto }) {
+export function SingleClassLayer({
+  layout,
+  onPress,
+  plan,
+}: {
+  layout: PlanLayout;
+  onPress: () => void;
+  plan: PlanDto;
+}) {
+  const { tablet } = layout;
   return (
-    <View style={styles.anchor}>
-      <ListRow
-        detail={`Clase suelta · ${formatBolivianos(plan.priceCentavos)} · ${plan.durationDays} días`}
-        lead={
-          <View style={styles.disc}>
-            <Glyph color={colors.text} name="calendar" size={20} strokeWidth={1.7} />
+    <TappableLayer
+      layout={layout}
+      onPress={onPress}
+      style={lastLayerStyle(layout)}
+      testID={`plan-card-${plan.id}`}
+      tone="ground"
+    >
+      {(pressed) => (
+        <>
+          <View style={[styles.room, pressed && pressedWords]}>
+            <Text variant={tablet ? "capa-18-600" : "capa-16-600"}>¿Solo quieres probar?</Text>
+            <Text variant={tablet ? "capa-16" : "capa-14"}>
+              {`Clase suelta · ${formatBolivianos(plan.priceCentavos)} · ${plan.durationDays} días`}
+            </Text>
           </View>
-        }
-        onPress={onPress}
-        testID={`plan-card-${plan.id}`}
-        title="¿Solo quieres probar?"
-      />
-    </View>
+          <View
+            style={[
+              arrowPlace(layout),
+              tablet ? styles.lastArrowTablet : styles.lastArrow,
+              pressed && pressedArrow,
+            ]}
+          >
+            <Chevron size={tablet ? 20 : 18} />
+          </View>
+        </>
+      )}
+    </TappableLayer>
   );
 }
 
-/** C08c's Mensual, Bimestral and Trimestral: a white pill track, the chosen one 600. */
+/** Mensual, Bimestral and Trimestral: a white pill track, the chosen one 600. */
 export function PlanDurationTabs({
+  layout,
   onSelect,
   selected,
   tabs,
 }: {
+  layout: PlanLayout;
   onSelect: (key: DurationKey) => void;
   selected: DurationKey;
   tabs: readonly DurationTab[];
 }) {
+  const { largeType, tablet } = layout;
   return (
     <View accessibilityRole="tablist" style={styles.track} testID="plan-duration-tabs">
       {tabs.map((tab) => {
@@ -63,12 +87,25 @@ export function PlanDurationTabs({
             accessibilityLabel={tab.label}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
+            // The track is 48 tall and so is what a finger reaches.
+            hitSlop={{ bottom: 4, top: 4 }}
             key={tab.key}
             onPress={() => onSelect(tab.key)}
-            style={[styles.segment, isSelected && styles.segmentSelected]}
+            style={[
+              styles.segment,
+              tablet && styles.segmentTablet,
+              // Larger words share the track by their own width, so none is cut at 320 pt.
+              largeType && styles.segmentLargeType,
+              isSelected && styles.segmentSelected,
+            ]}
             testID={`plan-tab-${tab.key}`}
           >
-            <Text tone={isSelected ? "onDark" : "ink"} variant="boton-chico">
+            <Text
+              maxFontSizeMultiplier={figureScale}
+              numberOfLines={1}
+              tone={isSelected ? "button" : "ink"}
+              variant={tablet ? "duracion-17" : "duracion-15"}
+            >
               {tab.label}
             </Text>
           </Pressable>
@@ -79,123 +116,180 @@ export function PlanDurationTabs({
 }
 
 /**
- * C08c's Plan card: its classes and the recommendation on the left; the struck list
- * price, the price and the price per class on the right; a chevron. A closed
- * Rosa empolvado tile in cacao; the badged one is flat, with its band on top
- * of a 2 pt Plomo frame (1.7.0 C08).
+ * A Plan's layer (follow-up 357): its badge, its classes and the price on one
+ * line, the recommendation and the price per class on the next, and an arrow.
+ * With large type each of them takes a line of its own.
  */
-export function PlanOfferCard({ onPress, plan }: { onPress: () => void; plan: PlanDto }) {
+export function PlanLayer({
+  layout,
+  onPress,
+  plan,
+  tone,
+}: {
+  layout: PlanLayout;
+  onPress: () => void;
+  plan: PlanDto;
+  tone: LayerTone;
+}) {
+  const { compact, largeType, narrow, tablet } = layout;
   const badge = plan.badge?.trim() ? plan.badge.trim() : null;
   const terms = planCardTerms(plan);
-  const tone = badge === null ? "onRose" : "ink";
-  const body = (
-    <View style={styles.body}>
-      <View style={styles.names}>
-        <Text tone={tone} variant="titulo-fila">
-          {planCardTitle(plan)}
+  const deep = tone === "deep";
+  const words = deep ? "button" : "ink";
+  const small = tablet ? "capa-16" : "capa-14";
+  // Under 375 pt the arrow ends the price's line; elsewhere it stands beside both.
+  const arrowInLine = compact && !largeType;
+  const arrow = <Chevron size={tablet ? 20 : 18} tone={deep ? "onDark" : "primary"} />;
+
+  const classes = (
+    <Text
+      maxFontSizeMultiplier={figureScale}
+      numberOfLines={1}
+      style={styles.whole}
+      tone={words}
+      variant={tablet ? "clases-42" : narrow ? "clases-31" : "clases-34"}
+    >
+      {planCardTitle(plan)}
+    </Text>
+  );
+  const price = (faded: boolean) => (
+    <View style={[styles.price, !largeType && styles.priceAtEnd, faded && pressedWords]}>
+      {plan.listPriceCentavos === undefined ? null : (
+        <Text strike tone={words} variant={small}>
+          {formatBolivianos(plan.listPriceCentavos)}
         </Text>
-        {terms === null ? null : (
-          <Text tone={tone} variant="secundario">
-            {terms}
-          </Text>
-        )}
-      </View>
-      <View style={styles.prices}>
-        <View style={styles.priceLine}>
-          {plan.listPriceCentavos === undefined ? null : (
-            <Text strike tone={tone} variant="secundario">
-              {formatBolivianos(plan.listPriceCentavos)}
-            </Text>
-          )}
-          <Text tone={tone} variant="titulo-lista">
-            {formatBolivianos(plan.priceCentavos)}
-          </Text>
-        </View>
-        <Text tone={tone} variant="compacto-600">
-          {pricePerClass(plan)}
-        </Text>
-      </View>
-      <Chevron size={16} strokeWidth={1.7} tone={badge === null ? "onRose" : "muted"} />
+      )}
+      <Text
+        maxFontSizeMultiplier={figureScale}
+        tone={words}
+        variant={tablet ? "precio-29" : "precio-24"}
+      >
+        {formatBolivianos(plan.priceCentavos)}
+      </Text>
     </View>
   );
+  const recommended =
+    terms === null ? null : (
+      <Text style={styles.shrink} tone={words} variant={small}>
+        {terms}
+      </Text>
+    );
+  const perClass = (
+    <Text style={styles.whole} tone={words} variant={small}>
+      {pricePerClass(plan)}
+    </Text>
+  );
+  const room = compact && !largeType ? undefined : tablet ? styles.roomTablet : styles.room;
+
   return (
-    <Pressable
+    <TappableLayer
       accessibilityLabel={describePlanCardLabel(plan)}
-      accessibilityRole="button"
+      layout={layout}
       onPress={onPress}
-      style={({ pressed }) => [
-        badge === null ? styles.card : styles.cardBadged,
-        pressed && styles.pressed,
-      ]}
       testID={`plan-card-${plan.id}`}
+      tone={tone}
     >
-      {badge === null ? null : (
-        <View style={styles.band} testID={`plan-badge-${plan.id}`}>
-          <Glyph color={colors.white} name="heart" size={15} strokeWidth={1.7} />
-          <Text tone="onDark" variant="etiqueta">
-            {badge}
-          </Text>
-        </View>
-      )}
-      {body}
-    </Pressable>
+      {(pressed) => {
+        // The arrow does not fade: where it shares a line, the words fade one by one.
+        const inLine = arrowInLine && pressed;
+        return (
+          <>
+            <View
+              style={[
+                { gap: tablet ? 5 : largeType ? 4 : 3 },
+                !arrowInLine && pressed && pressedWords,
+              ]}
+            >
+              {badge === null ? null : (
+                <View style={inLine && pressedWords}>
+                  <Text
+                    testID={`plan-badge-${plan.id}`}
+                    tone={deep ? "button" : "onRose"}
+                    variant={tablet ? "capa-16-600" : "capa-14-600"}
+                  >
+                    {badge}
+                  </Text>
+                </View>
+              )}
+              {largeType ? (
+                <View style={[styles.stack, room]}>
+                  {classes}
+                  <View style={styles.priceRow}>{price(false)}</View>
+                  {perClass}
+                  {recommended}
+                </View>
+              ) : (
+                <>
+                  <View style={[styles.line, room]}>
+                    {inLine ? <View style={[styles.whole, pressedWords]}>{classes}</View> : classes}
+                    {price(inLine)}
+                    {arrowInLine ? (
+                      <View
+                        style={[
+                          styles.lineArrow,
+                          { marginLeft: narrow ? -4 : -2 },
+                          pressed && pressedArrow,
+                        ]}
+                      >
+                        {arrow}
+                      </View>
+                    ) : null}
+                  </View>
+                  <View style={[styles.line, room, inLine && pressedWords]}>
+                    {recommended ?? <View />}
+                    {perClass}
+                  </View>
+                </>
+              )}
+            </View>
+            {arrowInLine ? null : (
+              <View style={[arrowPlace(layout), pressed && pressedArrow]}>{arrow}</View>
+            )}
+          </>
+        );
+      }}
+    </TappableLayer>
   );
 }
 
 const styles = StyleSheet.create({
-  anchor: { ...surfaces.card, overflow: "hidden" },
-  band: {
-    alignItems: "center",
-    backgroundColor: colors.primary,
+  // The arrow's middle, 42 and 52 under the layer's top, beside both lines.
+  lastArrow: { bottom: undefined, top: 33 },
+  lastArrowTablet: { bottom: undefined, top: 42 },
+  line: { alignItems: "baseline", flexDirection: "row", gap: 8, justifyContent: "space-between" },
+  lineArrow: { alignSelf: "center", marginRight: -4 },
+  price: {
+    alignItems: "baseline",
+    columnGap: 7,
+    flex: 1,
     flexDirection: "row",
-    gap: spacing.smd,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.smd,
+    flexWrap: "wrap",
   },
-  body: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.smLg,
-    minHeight: 64,
-    paddingLeft: spacing.mdLg,
-    paddingRight: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  card: { ...surfaces.medio, overflow: "hidden" },
-  // 1.7.0 C08: a 2 pt Plomo frame marks the badged Plan, flat like the rest.
-  cardBadged: {
-    ...surfaces.card,
-    overflow: "hidden",
-    borderBottomWidth: 2,
-    borderColor: colors.text,
-    borderTopWidth: 2,
-    borderWidth: 2,
-  },
-  disc: {
-    alignItems: "center",
-    backgroundColor: colors.secondaryTint,
-    borderRadius: 20,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
-  },
-  names: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  pressed: { opacity: 0.7 },
-  priceLine: { alignItems: "baseline", flexDirection: "row", gap: spacing.smd },
-  prices: { alignItems: "flex-end", gap: spacing.xxs },
+  priceAtEnd: { justifyContent: "flex-end" },
+  priceRow: { flexDirection: "row" },
+  // The arrow's room at the end of the lines.
+  room: { marginRight: 24 },
+  roomTablet: { marginRight: 16 },
   segment: {
     alignItems: "center",
     borderRadius: radii.pill,
-    flex: 1,
+    flexBasis: 0,
+    flexGrow: 1,
     justifyContent: "center",
-    minHeight: 44,
+    minHeight: 40,
   },
+  segmentLargeType: { flexBasis: "auto" },
   segmentSelected: { backgroundColor: colors.primary },
+  segmentTablet: { minHeight: 46 },
+  shrink: { flexShrink: 1 },
+  stack: { alignItems: "flex-start", gap: 4 },
   track: {
-    ...shadows.disc,
     backgroundColor: colors.card,
     borderRadius: radii.pill,
     flexDirection: "row",
-    padding: spacing.xs,
+    // 4 pt wider than the words on each side, so the chosen pill lines up with them.
+    marginHorizontal: -4,
+    padding: 4,
   },
+  whole: { flexShrink: 0 },
 });

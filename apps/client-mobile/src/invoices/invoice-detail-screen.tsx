@@ -196,6 +196,11 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     }
   };
 
+  const failedNotice = failed ? (
+    <View accessibilityRole="alert">
+      <NoticeRow danger message="No pudimos descargar la factura. Inténtalo de nuevo." />
+    </View>
+  ) : null;
   const downloadButton = (
     <PrimaryButton busy={busy} label="Descargar" onPress={() => void download()} />
   );
@@ -208,7 +213,16 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
           {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
               primary button on its light ground. */}
           <Preview
-            footer={downloadButton}
+            // 1-89: the viewer covers the screen, so it says how the download ended.
+            footer={
+              <View style={styles.actions}>
+                {failedNotice}
+                {saved === null ? null : (
+                  <BrandToast inline onClose={() => setSaved(null)} title={saved} />
+                )}
+                {downloadButton}
+              </View>
+            }
             invoice={invoice}
             // Tester item 5: the failure notice belongs to the last try.
             onOpen={() => setFailed(false)}
@@ -218,22 +232,12 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
         {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
             follow the data card in the content, with no panel of their own. */}
         <View style={styles.actions} testID="invoice-actions">
-          {failed ? (
-            <View accessibilityRole="alert">
-              <NoticeRow danger message="No pudimos descargar la factura. Inténtalo de nuevo." />
-            </View>
-          ) : null}
+          {failedNotice}
           {downloadButton}
         </View>
       </FormScrollView>
       {saved === null ? null : (
-        <BrandToast
-          onClose={() => setSaved(null)}
-          // From the panel it stands on the whole screen, over the tab bar.
-          style={inPanel ? undefined : styles.toast}
-          testID="invoice-toast"
-          title={saved}
-        />
+        <BrandToast onClose={() => setSaved(null)} testID="invoice-toast" title={saved} />
       )}
     </Screen>
   );
@@ -258,7 +262,7 @@ const styles = StyleSheet.create({
   // C17c4: the photo small and whole, 150 × 200 on rosa 100 with a 200 rule.
   photo: {
     alignSelf: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderColor: colors.borderSoft,
     borderRadius: 10,
     borderWidth: 1,
@@ -267,5 +271,4 @@ const styles = StyleSheet.create({
   },
   previewCard: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { gap: spacing.md },
-  toast: { bottom: spacing.xl * 4, left: 0, position: "absolute", right: 0 },
 });

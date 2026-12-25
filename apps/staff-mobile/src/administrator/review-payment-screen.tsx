@@ -26,6 +26,7 @@ import {
 } from "./payment-queue";
 import { type PaymentDecided, PaymentReview } from "./payment-review";
 import type { PaymentsNotice } from "./pending-payments-screen";
+import { ReviewColumn } from "./review-pieces";
 
 type ReviewNavigation = {
   getState: () => { routes: readonly { name: string }[] } | undefined;
@@ -117,16 +118,18 @@ export function ReviewPaymentScreen({
     return (
       <Screen style={styles.screen}>
         <ScreenHeader backLabel={back} onBack={go} testID="back-bar-block" />
-        <ClippedFormScrollView>
-          <PaymentInvoiceStep
-            onLater={go}
-            onUpload={() => {
-              go();
-              navigation.navigate("Invoice", { paymentId: payment.id });
-            }}
-            payment={payment}
-          />
-        </ClippedFormScrollView>
+        <ReviewColumn>
+          <ClippedFormScrollView>
+            <PaymentInvoiceStep
+              onLater={go}
+              onUpload={() => {
+                go();
+                navigation.navigate("Invoice", { paymentId: payment.id });
+              }}
+              payment={payment}
+            />
+          </ClippedFormScrollView>
+        </ReviewColumn>
       </Screen>
     );
   }

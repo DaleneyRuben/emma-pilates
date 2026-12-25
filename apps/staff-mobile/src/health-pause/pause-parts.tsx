@@ -31,8 +31,9 @@ export function PauseHero({
   testID?: string;
 }) {
   const fetcher = useStaffFetcher();
+  const tablet = useIsTablet();
   return (
-    <View style={styles.hero} testID={testID}>
+    <View style={[styles.hero, tablet && styles.heroTablet]} testID={testID}>
       <View style={styles.identity}>
         <ClientFace fetcher={fetcher} name={name} onEmphasis photo={photo} size={40} />
         <Text style={styles.name} tone="onRose" variant="cifra">
@@ -143,6 +144,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lgXl,
   },
+  // E-D09T.
+  heroTablet: { paddingBottom: 22, paddingHorizontal: 22, paddingTop: spacing.xlSm },
   // 12 pt to the first line, 6 between the lines.
   identity: {
     alignItems: "center",

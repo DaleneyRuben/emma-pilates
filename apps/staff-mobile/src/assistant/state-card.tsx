@@ -2,6 +2,7 @@ import {
   colors,
   Glyph,
   type GlyphName,
+  joinedCard,
   PrimaryButton,
   spacing,
   surfaces,
@@ -24,6 +25,7 @@ export function StateCard({
   display = false,
   fields = false,
   icon,
+  joined = false,
   note,
   testID,
   title,
@@ -35,6 +37,8 @@ export function StateCard({
   /** Its children are a field and its buttons. */
   fields?: boolean;
   icon: GlyphName;
+  /** Right under another block of rows: one line between the two (344u). */
+  joined?: boolean;
   note?: string;
   testID?: string;
   title: string;
@@ -47,6 +51,7 @@ export function StateCard({
         display && styles.displayCard,
         action !== undefined && styles.closed,
         fields && styles.fields,
+        joined && joinedCard(),
       ]}
       testID={testID}
     >

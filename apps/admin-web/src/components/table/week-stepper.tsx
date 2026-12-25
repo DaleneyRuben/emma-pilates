@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "../ui/icons";
 import {
   addDays,
@@ -22,10 +23,13 @@ export function WeekStepper({
   monday,
   today,
   onChange,
+  aside,
 }: {
   monday: string;
   today: string;
   onChange: (monday: string) => void;
+  /** At the end of the row, on the laptop. */
+  aside?: ReactNode;
 }) {
   const phone = useIsNarrowViewport();
   const current = weekStartOf(today);
@@ -76,6 +80,7 @@ export function WeekStepper({
       {previous}
       {next}
       <p className="tipo-titulo-bloque text-texto">{formatWeekRange(monday)}</p>
+      {aside}
     </div>
   );
 }

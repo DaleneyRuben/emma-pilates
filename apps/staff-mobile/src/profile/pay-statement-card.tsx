@@ -45,10 +45,12 @@ export function PaymentStrip({
     >
       <ReceiptThumbnail url={receiptUrl} />
       <View style={styles.stripBody}>
-        <Text variant="titulo-fila">{title}</Text>
+        <Text tone="link" variant="titulo-fila">
+          {title}
+        </Text>
         <Text variant="enlace-secundario">Ver comprobante</Text>
       </View>
-      <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+      <Chevron flush size={16} strokeWidth={1.5} tone="primary" />
     </Pressable>
   );
 }
@@ -60,11 +62,11 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 60,
     paddingVertical: spacing.md,
   },
-  stripBody: { flex: 1, gap: 2 },
+  stripBody: { flex: 1, gap: 1 },
   stripIcon: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,

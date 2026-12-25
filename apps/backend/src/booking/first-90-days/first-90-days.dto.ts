@@ -45,6 +45,12 @@ export class ContactAlertItemDto {
   startedOn!: string;
 
   @ApiPropertyOptional({
+    description:
+      'Still in her first 90 days: her reason goes after «Nueva». Older builds ignore it (1.7.0)',
+  })
+  isNew?: boolean;
+
+  @ApiPropertyOptional({
     type: String,
     format: 'date',
     nullable: true,
@@ -93,6 +99,7 @@ export const toContactAlertItemDto = (
   photo: item.photo,
   phone: item.phone,
   startedOn: civil(item.startedOn),
+  isNew: item.isNew,
   planEndsOn: item.planEndsOn === null ? null : civil(item.planEndsOn),
   classesLeft: item.classesLeft,
   promotionsRefused: item.promotionsRefused,

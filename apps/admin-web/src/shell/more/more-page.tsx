@@ -66,7 +66,7 @@ export function MorePage() {
                       {page.label}
                     </span>
                     {count === undefined ? null : (
-                      <CountTag value={count.value} />
+                      <CountTag value={count.value} squared />
                     )}
                     <ChevronRight size={16} aria-hidden="true" />
                   </Link>

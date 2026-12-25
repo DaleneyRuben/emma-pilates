@@ -152,6 +152,15 @@ describe("the Administrator's review and feedback notices", () => {
     );
   });
 
+  // Audit 2-176: a payment that expired on its own was decided by nobody.
+  it("leaves «por» out when nobody decided it", () => {
+    const refused = freeze("approved");
+    const review = { ...refused.review!, outcome: "rejected" as const, decidedByName: null };
+    expect(reviewLine({ ...refused, review }, now).title).toBe(
+      "Pausa de Lucía Fernández rechazada · hace 2 días",
+    );
+  });
+
   it("shows the freeze range across months without weekdays", () => {
     const pending = freeze("pending");
     const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };
@@ -199,6 +208,20 @@ describe("the Administrator's review and feedback notices", () => {
       title: "Andrea Suárez · 1–15 dic",
       detail: "Sueldo sin revisar · falta 1 asistencia",
     });
+  });
+
+  it("moves what is already settled under the decided ones (audit 2-175)", () => {
+    const plain = (id: string, type: string, resolved?: boolean) =>
+      ({ ...base, id, type, title: "t", message: "m", resolved }) as NotificationDto;
+    const split = splitStaffNotices([
+      plain("a", "salaries_due", true),
+      plain("b", "day_off_requested", true),
+      plain("c", "attendance_review", false),
+      plain("d", "salary_held"),
+    ]);
+
+    expect(split.pending.map((item) => item.id)).toEqual(["d", "c"]);
+    expect(split.decided.map((item) => item.id)).toEqual(["a", "b"]);
   });
 
   it("says who wrote a comment and how it begins", () => {

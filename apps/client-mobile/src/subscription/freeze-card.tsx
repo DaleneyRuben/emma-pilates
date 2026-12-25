@@ -4,42 +4,27 @@ import {
   Chevron,
   colors,
   ConfirmationSheet,
-  Glyph,
   InlineError,
   radii,
   spacing,
-  surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import type { FreezeCardState } from "./freeze-card-state";
 import { dayMonth, freezeRange, freezeSummary, type MovedNextPlan } from "./freeze-window";
-import { NextPlanLine } from "./subscription-actions";
-
-type CardState = "requested" | "approved" | "running" | "refused";
+import { IconDisc, NextPlanLine } from "./subscription-actions";
 
 // Round 2 C12c–f: the tag alone, without a «· …» tail; a running Freeze has
 // none, since its title already says «En pausa hasta …» (C12e).
-const tags: Record<CardState, string | null> = {
+const tags: Record<FreezeCardState, string | null> = {
   requested: "En revisión",
   approved: "Aprobada",
   running: null,
   refused: "No aprobada",
 };
-
-/**
- * Which card a Freeze shows today: none once an approved Freeze is over or
- * after she withdrew it (Mi plan then offers Pausar plan again).
- */
-export function freezeCardState(freeze: ClientFreezeDto, today: string): CardState | null {
-  if (freeze.state === "requested") return "requested";
-  if (freeze.state === "refused") return "refused";
-  if (freeze.state !== "approved") return null;
-  if (today < freeze.startsOn) return "approved";
-  return today <= freeze.endsOn ? "running" : null;
-}
 
 /** Where the pause takes her next plan: only the server knows what it moves. */
 function nextPlanOf({
@@ -51,8 +36,8 @@ function nextPlanOf({
 }
 
 /**
- * Walkthrough findings 51 and 53 (follow-up 259 A, Rosa Emma C12c–f): the
- * Freeze between lines with its icon on a disc, its state, dates, days and plan end.
+ * Walkthrough findings 51 and 53 (C12c–f; follow-up 361): the Freeze as a row
+ * of Mi plan's list, with its state, dates, days and plan end.
  * A request in review can be withdrawn (owner, 2026-11-08).
  */
 export function FreezeCard({
@@ -67,7 +52,7 @@ export function FreezeCard({
   onWithdrawn: (withdrawn: boolean, notice?: string) => void;
   /** The plan's stored end: already moved once a Freeze is approved. */
   planEndsOn: string;
-  state: CardState;
+  state: FreezeCardState;
 }) {
   const fetcher = useClientFetcher();
   const [confirming, setConfirming] = useState(false);
@@ -145,60 +130,50 @@ export function FreezeCard({
   }[state] satisfies { title: string; rows: string[][]; note: string | null };
 
   return (
-    <View style={styles.block}>
-      {/* FIX-082 (Mi plan option A): one row; its detail opens on tap. */}
-      <View style={styles.card} testID="freeze-card">
-        <Pressable
-          accessibilityLabel={tag === null ? content.title : `${content.title}. ${tag}`}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen((shown) => !shown)}
-          style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
-        >
-          <View style={styles.disc}>
-            <Glyph color={colors.text} name="circlePause" size={18} strokeWidth={1.7} />
-          </View>
-          <View style={styles.summaryBody}>
-            <Text variant="titulo-fila">{content.title}</Text>
-            {tag === null ? null : <Text variant="secundario">{tag}</Text>}
-          </View>
-          <Chevron
-            flush
-            direction={open ? "up" : "right"}
-            size={18}
-            strokeWidth={1.7}
-            tone="muted"
-          />
-        </Pressable>
-        {open ? (
-          <View>
-            {content.rows.map(([label, value]) => (
-              <View key={label} style={[styles.row, styles.rowRule]}>
-                <Text style={styles.rowLabel} variant="cuerpo">
-                  {label}
-                </Text>
-                <Text style={styles.rowValue} variant="titulo-fila">
-                  {value}
-                </Text>
-              </View>
-            ))}
-            {nextPlan === null ? null : (
-              <NextPlanLine asked={state === "requested"} nextPlan={nextPlan} />
-            )}
-            {content.note === null ? null : (
-              <Text style={styles.detailNote} variant="secundario">
-                {content.note}
+    <View testID="freeze-card">
+      {/* One row of Mi plan's list (follow-up 361); its detail opens on tap. */}
+      <Pressable
+        accessibilityLabel={tag === null ? content.title : `${content.title}. ${tag}`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((shown) => !shown)}
+        style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
+      >
+        <IconDisc icon="circlePause" />
+        <View style={styles.summaryBody}>
+          <Text variant="titulo-fila">{content.title}</Text>
+          {tag === null ? null : <Text variant="secundario">{tag}</Text>}
+        </View>
+        <Chevron flush direction={open ? "up" : "down"} size={18} strokeWidth={1.7} tone="muted" />
+      </Pressable>
+      {open ? (
+        <View>
+          {content.rows.map(([label, value]) => (
+            <View key={label} style={styles.row}>
+              <Text style={styles.rowLabel} variant="compacto">
+                {label}
               </Text>
-            )}
-          </View>
-        ) : null}
-      </View>
-      {/* Owner 2026-11-08: a discreet link under the card, not a button;
-          Rosa Emma C12c sets it on a white capsule. */}
+              <Text style={styles.rowValue} variant="compacto-600">
+                {value}
+              </Text>
+            </View>
+          ))}
+          {nextPlan === null ? null : (
+            <NextPlanLine asked={state === "requested"} nextPlan={nextPlan} />
+          )}
+          {content.note === null ? null : (
+            <Text style={styles.detailNote} variant="secundario">
+              {content.note}
+            </Text>
+          )}
+        </View>
+      ) : null}
+      {/* Owner 2026-11-08: a discreet link on a white capsule, not a button;
+          C12c3 keeps it with the row closed. */}
       {state === "requested" ? (
         <Pressable
           accessibilityRole="button"
-          hitSlop={spacing.md}
+          hitSlop={spacing.xs}
           onPress={() => setConfirming(true)}
           style={styles.withdraw}
         >
@@ -206,9 +181,8 @@ export function FreezeCard({
         </Pressable>
       ) : null}
       {error === null ? null : (
-        // On white, never straight on the 100 screen (follow-up 285, rule 3).
-        <View style={styles.errorCard}>
-          <InlineError>{error}</InlineError>
+        <View style={styles.error}>
+          <InlineError row>{error}</InlineError>
         </View>
       )}
       <ConfirmationSheet
@@ -225,41 +199,31 @@ export function FreezeCard({
 }
 
 const styles = StyleSheet.create({
-  block: { gap: spacing.md },
-  card: { ...surfaces.card, overflow: "hidden" },
   detailNote: {
     borderTopColor: colors.hairline,
     borderTopWidth: 1,
     paddingBottom: spacing.md,
     paddingTop: spacing.smLg,
   },
-  // Redesign C12c: the icon on a 36 pt 100 disc.
-  disc: {
-    alignItems: "center",
-    backgroundColor: colors.secondaryTint,
-    borderRadius: 18,
-    height: 36,
-    justifyContent: "center",
-    width: 36,
-  },
-  errorCard: { ...surfaces.card, paddingVertical: spacing.md },
+  error: { borderTopColor: colors.hairline, borderTopWidth: 1, paddingVertical: spacing.md },
   pressed: { opacity: 0.7 },
   row: {
-    alignItems: "center",
+    alignItems: "baseline",
+    borderTopColor: colors.hairline,
+    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
-  rowLabel: { flex: 1 },
-  rowRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  rowValue: { flexShrink: 1, textAlign: "right" },
+  rowLabel: { flexShrink: 0 },
+  rowValue: { flex: 1, textAlign: "right" },
   summary: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   summaryBody: { flex: 1, gap: spacing.xxs },
   withdraw: {
@@ -268,6 +232,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radii.pill,
     justifyContent: "center",
+    marginBottom: spacing.mdLg,
+    marginTop: spacing.xs,
     minHeight: 44,
     paddingHorizontal: spacing.lgXl,
   },

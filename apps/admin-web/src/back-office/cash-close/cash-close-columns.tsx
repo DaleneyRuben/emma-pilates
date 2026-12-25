@@ -8,7 +8,8 @@ import type { ComponentProps } from "react";
 import { boliviaParts } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";
 import { formatBolivianos } from "../../lib/money";
-import { DayStatus } from "./cash-day-status";
+import { dayNote, isUnexplained } from "./cash-day-note";
+import { DayStatus, UnexplainedPill } from "./cash-day-status";
 
 const columns = createColumnHelper<CashDayDto>();
 
@@ -48,7 +49,7 @@ const closedBy = (day: CashDayDto) =>
     ? "—"
     : `${day.close.closedByName} · ${boliviaParts(day.close.closedAt).time}`;
 
-// AW151: a short drawer on the Error tint, a surplus on Advertencia.
+// AW151 (17B): a drawer that is short or over is in the red of an error.
 export const cashDayRowProps = (day: CashDayDto): ComponentProps<"tr"> => {
   const difference = day.close?.differenceCentavos ?? 0;
   if (difference === 0) return {};
@@ -97,7 +98,7 @@ export const cashDayColumns = [
       <span
         className={cn(
           "tipo-compacto-500 tabular",
-          (row.original.close?.differenceCentavos ?? 0) < 0 && "text-peligro",
+          (row.original.close?.differenceCentavos ?? 0) !== 0 && "text-peligro",
         )}
       >
         {getValue()}
@@ -110,18 +111,24 @@ export const cashDayColumns = [
     meta: figure,
   }),
   columns.accessor(closedBy, { id: "closedBy", header: "Cerró" }),
-  columns.accessor((day) => day.close?.note ?? "—", {
+  columns.accessor((day) => dayNote(day) ?? "—", {
     id: "note",
     header: "Nota",
-    cell: ({ getValue }) => <span className="break-words">{getValue()}</span>,
+    cell: ({ row, getValue }) =>
+      isUnexplained(row.original) ? (
+        <UnexplainedPill />
+      ) : (
+        <span className="break-words">{getValue()}</span>
+      ),
   }),
 ];
 
 /** RW-caja on the phone, and on a laptop too narrow for eight columns. */
 export const cashDayCard = (day: CashDayDto): RowCard => {
+  const note = dayNote(day);
   const after = [
     ...(day.close === null ? [] : [closedBy(day)]),
-    ...(day.close?.note ? [day.close.note] : []),
+    ...(note === null ? [] : [note]),
     ...(adjustment(day) === "—" ? [] : [`ajuste ${adjustment(day)}`]),
   ];
   return {
@@ -138,6 +145,7 @@ export const cashDayCard = (day: CashDayDto): RowCard => {
       ...(after.length === 0 ? [] : [after.join(" · ")]),
     ],
     tagBeside: true,
-    status: () => <DayStatus day={day} />,
+    status: () =>
+      isUnexplained(day) ? <UnexplainedPill /> : <DayStatus day={day} />,
   };
 };

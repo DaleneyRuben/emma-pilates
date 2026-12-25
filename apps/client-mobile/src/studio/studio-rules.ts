@@ -4,6 +4,7 @@ import { formatCancellationWindow, useStudioRules } from "@pilates/mobile-core";
 import { holdsPaidPlan, isGuestPass } from "../booking/booked-subscription";
 
 import type { Rule } from "./rule-row";
+import type { WelcomeDrawingName } from "./welcome-drawings";
 
 // Follow-up 332 (M1, M0, M2): the studio's rules in the owner's words.
 // ADR-0016: a late cancellation is allowed and deducts the class.
@@ -54,22 +55,32 @@ export function useIsGuest(fetcher: typeof globalThis.fetch): boolean {
 }
 
 /** What an on-time cancel keeps: the class for a plan, another class for a pass. */
-const keptByGuest = "Así podrás reservar otra clase con tu pase.";
+const keptByGuest = "Así podrás reservar otra clase.";
 
 const cancelRule = (window: string, detail: string): Rule => ({
-  icon: "refresh",
+  icon: "back",
   title: `Cancela hasta ${window} antes`,
   detail,
 });
 
-/** M0: three things for the first class (C27b: a guest keeps another class). */
-export function welcomeTips(window: string | null, guest = false): readonly Rule[] {
+/** A step of the welcome's path, with its drawing. */
+export type WelcomeStep = { detail: string; drawing: WelcomeDrawingName; title: string };
+
+/** M0 (follow-up 361): the steps to the first class; C27b: a guest keeps another class. */
+export function welcomeSteps(window: string | null, guest = false): readonly WelcomeStep[] {
+  const { arrive, socks } = firstClassTips;
   return [
-    firstClassTips.socks,
-    firstClassTips.arrive,
+    { detail: socks.detail, drawing: "socks", title: socks.title },
+    { detail: arrive.detail, drawing: "clock", title: arrive.title },
     ...(window === null
       ? []
-      : [cancelRule(window, guest ? keptByGuest : "Así la clase vuelve a tu plan.")]),
+      : [
+          {
+            detail: guest ? "Así podrás reservar otra clase." : "Así la clase vuelve a tu plan.",
+            drawing: "calendar" as const,
+            title: `Cancela hasta ${window} antes`,
+          },
+        ]),
   ];
 }
 
@@ -77,7 +88,11 @@ export function welcomeTips(window: string | null, guest = false): readonly Rule
 type RuleSection = { title: string; rules: readonly Rule[]; note?: string };
 
 /** M1: every rule, by section; C28b speaks of a guest's pass. */
-export function studioRuleSections(window: string | null, guest = false): readonly RuleSection[] {
+export function studioRuleSections(
+  window: string | null,
+  guest = false,
+  freeClassesPerMonth?: number,
+): readonly RuleSection[] {
   return [
     {
       title: "Tus reservas",
@@ -99,7 +114,7 @@ export function studioRuleSections(window: string | null, guest = false): readon
         {
           icon: "list",
           title: "Clase llena: únete a la lista de espera",
-          detail: "No usa clases. Te avisamos si hay lugar.",
+          detail: "Si hay lugar, te reservamos y te avisamos.",
         },
       ],
     },
@@ -109,7 +124,7 @@ export function studioRuleSections(window: string | null, guest = false): readon
           title: "Tu plan",
           rules: [
             {
-              icon: "calendar",
+              icon: "calendarDots",
               title: "Sin límite de clases por semana",
               detail: "Cada plan recomienda cuántas tomar.",
             },
@@ -152,7 +167,12 @@ export function studioRuleSections(window: string | null, guest = false): readon
         {
           icon: "gift",
           title: "Invita a una amiga",
-          detail: "Una amiga al mes: clase de regalo.",
+          // R22: the studio sets the number; an older API sends none.
+          ...(freeClassesPerMonth === undefined
+            ? {}
+            : {
+                detail: `Con un plan, regalas ${freeClassesPerMonth === 1 ? "1 clase" : `${freeClassesPerMonth} clases`} gratis por mes.`,
+              }),
         },
       ],
     },

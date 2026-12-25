@@ -113,7 +113,7 @@ describe('own earnings by month', () => {
   });
 
   it('lists the earlier months with their totals, newest first', () => {
-    expect(earlierMonths(daniela, day('2026-12-01'))).toEqual([
+    expect(earlierMonths(daniela, day('2026-12-01'), today)).toEqual([
       {
         month: day('2026-11-01'),
         totalCentavos: 195_000 + 6_500,
@@ -121,6 +121,7 @@ describe('own earnings by month', () => {
         lastPaidOn: day('2026-12-07'),
         baseCentavos: null,
         bonusesCentavos: null,
+        bonusDecidedOn: null,
         statementId: null,
         paidByMonth: false,
       },
@@ -191,7 +192,7 @@ describe('own earnings by month', () => {
         lines: [{ kind: 'BASE', detail: 'Base', amountCentavos: 350_000 }],
       }),
     ];
-    expect(earlierMonths(paula, day('2026-12-01'))).toMatchObject([
+    expect(earlierMonths(paula, day('2026-12-01'), today)).toMatchObject([
       { statementId: '2026-11-01..2026-12-01', baseCentavos: 350_000 },
     ]);
   });
@@ -213,10 +214,10 @@ describe('own earnings by month', () => {
         ],
       }),
     ];
-    expect(earlierMonths(gabriela, day('2026-12-01'))).toMatchObject([
+    expect(earlierMonths(gabriela, day('2026-12-01'), today)).toMatchObject([
       { paidByMonth: true },
     ]);
-    expect(earlierMonths(daniela, day('2026-12-01'))).toMatchObject([
+    expect(earlierMonths(daniela, day('2026-12-01'), today)).toMatchObject([
       { paidByMonth: false },
     ]);
   });
@@ -261,5 +262,26 @@ describe('own earnings by month', () => {
         pendingCentavos: 5_000,
       },
     });
+  });
+
+  // Audit finding 2-200: «Falta 1 asistencia», as Mis pagos says.
+  it('counts the classes whose Attendance holds a period', () => {
+    const held = statement({
+      from: '2026-12-07',
+      until: '2026-12-14',
+      lines: [
+        {
+          kind: 'ATTENDANCE_PENDING',
+          detail: 'mar 8 dic · 10:00 · Centro · Reformer',
+          amountCentavos: 0,
+        },
+      ],
+    });
+    expect(monthEarnings([held], day('2026-12-01'), today).periods).toEqual([
+      expect.objectContaining({
+        standing: 'in_review',
+        classesWithoutAttendance: 1,
+      }),
+    ]);
   });
 });

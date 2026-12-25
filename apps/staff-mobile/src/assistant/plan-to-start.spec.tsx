@@ -83,6 +83,24 @@ describe("a Client whose paid Plan starts later", () => {
     expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
   });
 
+  // Audit 2-26: her plan begins in pause, so its first days are not hers to book.
+  it("says once the day she is back when her Plan begins in pause", async () => {
+    const paused = toStart(soon);
+    const endsOn = addCivilDays(soon, 13);
+    const freeze = { endsOn, id: "freeze-1", startsOn: soon, state: "approved" };
+    const screen = await openLucia({
+      ...assistantRoutes(),
+      [luciaPath]: () =>
+        jsonResponse({ ...paused, subscription: { ...paused.subscription, freeze } }),
+    });
+
+    const row = await screen.findByTestId("client-freeze-row");
+    const back = `Puede reservar desde el ${formatListDate(addCivilDays(endsOn, 1))}`;
+    expect(within(row).getByText(back)).toBeOnTheScreen();
+    expect(screen.getAllByText(/^Puede reservar desde/)).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Reservar clase" })).toBeNull();
+  });
+
   it.each([
     [soon, true],
     [far, false],
@@ -96,7 +114,11 @@ describe("a Client whose paid Plan starts later", () => {
     await fireEvent.press(await screen.findByTestId("tab-clients", {}, { timeout: 10_000 }));
     await fireEvent.changeText(await screen.findByTestId("client-search-input"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }, { timeout: 5000 }),
+      await screen.findByRole(
+        "button",
+        { name: /^Ver clienta Lucía Fernández/ },
+        { timeout: 5000 },
+      ),
     );
 
     await waitFor(() => expect(screen.getByText("Por empezar")).toBeOnTheScreen());

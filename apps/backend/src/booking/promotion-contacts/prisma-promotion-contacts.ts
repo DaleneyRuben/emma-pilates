@@ -35,7 +35,8 @@ const filterCondition = ({
 
 // FIX-060 (walkthrough finding 85): former Clients' Promotion Contacts and
 // every live Client of the directory, whatever her Promotions Consent says,
-// read with her current name, email, and phone, as one list.
+// read with her current name, email, and phone, as one list. Who carries the
+// mark «No quiere promociones» stays out of it (owner, 2026-12-24).
 const contacts = Prisma.sql`(
   SELECT id, 'former_client' AS kind, name, email, phone, consented_at AS since
   FROM booking.promotion_contacts
@@ -47,6 +48,7 @@ const contacts = Prisma.sql`(
   JOIN system.accounts account
     ON account.client_id = client.id AND account.deleted_at IS NULL
   WHERE client.deleted_at IS NULL AND NOT account.store_review
+    AND client.promotions_refused_at IS NULL
 ) AS contacts`;
 
 type ContactRecord = {

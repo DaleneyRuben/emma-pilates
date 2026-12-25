@@ -160,8 +160,10 @@ describe("Client Home quick actions and notification destinations", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByHintText("Agenda tu cita del mes")).toBeOnTheScreen();
+      expect(screen.getByHintText("Agenda tu cita")).toBeOnTheScreen();
     });
+    // R22: her friends' free classes of the month may be gone, so it promises none.
+    expect(screen.getByHintText("Comparte tu código")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Evaluación nutricional" }));
     await waitFor(() => {

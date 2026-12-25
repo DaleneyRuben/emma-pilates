@@ -33,7 +33,7 @@ type FaultNavigation = {
   goBack: () => void;
   popTo: (
     screen: "EquipmentFaults",
-    params: { branchId: string; resolved: string },
+    params: { branchId: string; resolved?: string },
     options: { merge: boolean },
   ) => void;
 };
@@ -77,12 +77,20 @@ export function EquipmentFaultScreen({
     setFailed(false);
     try {
       const response = await resolveEquipmentIssue(issue.id, undefined, fetcher);
-      if (response.status !== 200) throw new Error("resolve_failed");
+      const code = (response.data as { code?: unknown } | null)?.code;
+      // Somebody else resolved it first: it is no longer open, so back to the list without it.
+      const already = code === "equipment_issue_resolved";
+      if (response.status !== 200 && !already) throw new Error("resolve_failed");
       await queryClient.invalidateQueries({ queryKey: getListEquipmentIssuesQueryKey() });
       setAsking(false);
       navigation.popTo(
         "EquipmentFaults",
-        { branchId, resolved: `Marcamos resuelta la falla ${faultOf(issue)}.` },
+        {
+          branchId,
+          resolved: already
+            ? "Esta falla ya estaba resuelta."
+            : `Marcamos resuelta la falla ${faultOf(issue)}.`,
+        },
         { merge: true },
       );
     } catch {

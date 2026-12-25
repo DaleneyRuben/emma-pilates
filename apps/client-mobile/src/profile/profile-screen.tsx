@@ -30,6 +30,8 @@ import {
   useWideScreen,
   FootScrollView,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -39,6 +41,7 @@ import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { formatCivilDate } from "../home/home-format";
 import { planCount } from "../home/plan-classes";
 import { planToStartLabel, startsOnLine } from "../home/plan-to-start-card";
+import { endsSoon } from "../subscription/mi-plan-case";
 import { heldPlanLabel, pausedPlanLabel } from "../subscription/pause-copy";
 import { ProfileIdentity } from "./profile-identity";
 import { ProfileLoading } from "./profile-loading";
@@ -66,6 +69,7 @@ type ProfileNavigation = {
 export type ProfileParams = { passwordChanged?: true };
 
 export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<ProfileNavigation>();
   const dismissPasswordChanged = () => navigation.setParams({ passwordChanged: undefined });
   const passwordChanged = useStickyNotice(route.params?.passwordChanged, dismissPasswordChanged);
@@ -92,7 +96,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   if (profile.isPending) {
     return (
-      <Screen decoration="plank" style={styles.screen}>
+      <Screen decoration="plank" style={titleGap}>
         {header}
         <ProfileLoading />
       </Screen>
@@ -101,7 +105,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   if (profile.isError || profile.data.status !== 200) {
     return (
-      <Screen decoration="plank" style={styles.screen}>
+      <Screen decoration="plank" style={titleGap}>
         {header}
         <QueryFailure label="No pudimos cargar tu perfil." onRetry={() => void profile.refetch()} />
       </Screen>
@@ -124,7 +128,9 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   const held = status !== "expired" && view?.pause != null;
   const today = boliviaCivilDate(new Date());
   // Follow-up 347, rule 46: a running pause takes the place of «Por vencer», as on Mi plan.
-  const paused = status === "expiring_soon" && isFrozen(today, approvedFreeze(view, today));
+  // Follow-up 361: «Por vencer» from five days before the end, as on Mi plan.
+  const ending = ringPlan !== undefined && status !== "expired" && endsSoon(ringPlan.endsOn, today);
+  const paused = ending && isFrozen(today, approvedFreeze(view, today));
   const voidedOn = status === "expired" ? (view?.voidedOn ?? undefined) : undefined;
   // Board I1-perfil: a paid Plan whose first day is still ahead.
   const ahead = planToStart(view);
@@ -137,9 +143,11 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
         ? pausedPlanLabel
         : voidedOn !== undefined
           ? "Anulada"
-          : status === "expiring_soon" || status === "expired"
-            ? planPill[status]
-            : undefined;
+          : status === "expired"
+            ? planPill.expired
+            : ending
+              ? planPill.expiring_soon
+              : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -164,7 +172,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   return (
     // Redesign C18: Perfil carries the plank drawing top right.
-    <Screen decoration="plank" style={styles.screen}>
+    <Screen decoration="plank" style={titleGap}>
       {header}
       <FootScrollView contentContainerStyle={styles.content}>
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit
@@ -182,7 +190,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 wide={wide}
               />
               {ringPlan === undefined ? (
-                <ProfileRowCard>
+                <ProfileRowCard closed>
                   <ProfileRow
                     icon="card"
                     label="Plan actual"
@@ -205,7 +213,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                   of={planCount(ringPlan, status).of}
                   onPress={() => navigation.navigate("Subscription")}
                   state={planState}
-                  stateTone={held || voidedOn !== undefined ? "soft" : "outline"}
+                  stateTone="outline"
                   testID="profile-plan"
                 />
               )}
@@ -316,7 +324,6 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
 // C18: the Plan's state as Mi plan names it.
 const planPill = {
-  active: "Activo",
   expiring_soon: "Por vencer",
   expired: "Plan vencido",
 } as const;
@@ -324,5 +331,4 @@ const planPill = {
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   pressed: { opacity: 0.7 },
-  screen: { gap: spacing.md },
 });

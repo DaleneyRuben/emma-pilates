@@ -108,7 +108,7 @@ describe("Mis facturas", () => {
     ).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 20, height: 40, width: 40 });
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
-    ).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 10 });
+    ).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 12 });
 
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov, Bs 502, Lista/ }),
@@ -317,7 +317,7 @@ describe("Mis facturas", () => {
     ).toBeOnTheScreen();
     expect(
       within(detail).getByTestId("empty-state-disc", { includeHiddenElements: true }),
-    ).toHaveStyle({ backgroundColor: "#EFE1DD", borderColor: "#DABDB8" });
+    ).toHaveStyle({ backgroundColor: "#FAF7F2", borderColor: "#DABDB8" });
     expect(within(detail).getByText("Elige una factura")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",
       fontSize: 16,

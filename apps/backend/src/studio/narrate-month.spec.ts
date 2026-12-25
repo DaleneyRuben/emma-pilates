@@ -1,6 +1,6 @@
 import type { MonthKpiCounts } from './month-kpis';
 import type { RecommendationFinding } from './recommend-from-facts';
-import { answerQuestion, narrateMonth } from './narrate-month';
+import { narrateMonth } from './narrate-month';
 
 const counts = (overrides: Partial<MonthKpiCounts> = {}): MonthKpiCounts => ({
   sessionsHeld: 20,
@@ -11,6 +11,7 @@ const counts = (overrides: Partial<MonthKpiCounts> = {}): MonthKpiCounts => ({
   activeClients: 8,
   newClients: 1,
   renewedClients: 4,
+  renewalBase: 8,
   renewalPercent: 50,
   minimumCancellations: 0,
   ...overrides,
@@ -55,6 +56,20 @@ describe('narrate month', () => {
     expect(result.paragraphs.join(' ')).toContain('50 %');
     expect(result.paragraphs.length).toBeGreaterThanOrEqual(2);
     expect(result.paragraphs.length).toBeLessThanOrEqual(4);
+  });
+
+  // Audit finding 3-A10-05: a month where no plan ended has no renewal to tell.
+  it('leaves the renewal out when no plan ended', () => {
+    const month = '2026-10';
+    const told = (kpis: MonthKpiCounts) =>
+      narrateMonth({ month, kpis, recommendations: [] }).paragraphs.join(' ');
+
+    expect(told(counts({ renewalBase: 0, renewalPercent: 0 }))).not.toContain(
+      'renovación',
+    );
+    expect(told(counts({ renewalBase: 4, renewalPercent: 0 }))).toContain(
+      'La renovación del mes fue del 0 %.',
+    );
   });
 
   it('splits each schedule detail into the action and the fact behind it', () => {
@@ -155,81 +170,6 @@ describe('narrate month', () => {
     expect(text).not.toContain(subject);
     expect(text).not.toContain('ana@example.com');
     expect(result.paragraphs[0]).toContain('enero de 2026');
-  });
-});
-
-describe('answer question', () => {
-  const aggregates = counts();
-
-  it('answers occupancy from a normalized substring', () => {
-    const result = answerQuestion('¿Cuál es la ocupación?', aggregates);
-
-    expect(result.refused).toBe(false);
-    expect(result.answer).toContain('59');
-    expect(result.answer).toContain('ocupación');
-  });
-
-  it('answers active clients from an accented question', () => {
-    const result = answerQuestion('¿Cuántas clientas activas hay?', aggregates);
-
-    expect(result.refused).toBe(false);
-    expect(result.answer).toContain('8');
-  });
-
-  it('refuses a question that names a person', () => {
-    const result = answerQuestion('¿Cómo le fue a Ana Mendoza?', aggregates);
-
-    expect(result).toEqual({
-      refused: true,
-      answer:
-        'Solo puedo responder sobre los indicadores del mes. Pregunta por la ocupación, las clientas activas o las clases canceladas.',
-    });
-  });
-
-  // Walkthrough finding 107 (e).
-  it('answers why so many classes were cancelled from the minimum count', () => {
-    const result = answerQuestion(
-      '¿Por qué hubo tantas clases canceladas?',
-      counts({ sessionsHeld: 35, minimumCancellations: 54 }),
-    );
-
-    expect(result).toEqual({
-      refused: false,
-      answer:
-        'Se cancelaron 54 clases por no llegar al mínimo de reservas, y se dictaron 35.',
-    });
-  });
-
-  it('answers a single cancellation and none in their own words', () => {
-    expect(
-      answerQuestion(
-        'cancelaciones',
-        counts({ sessionsHeld: 1, minimumCancellations: 1 }),
-      ).answer,
-    ).toBe(
-      'Se canceló 1 clase por no llegar al mínimo de reservas, y se dictó 1.',
-    );
-    expect(answerQuestion('¿Se canceló alguna?', counts()).answer).toBe(
-      'Ninguna clase se canceló por no llegar al mínimo de reservas.',
-    );
-  });
-
-  it('does not answer a client cancellation with the minimum count', () => {
-    expect(
-      answerQuestion('¿Cuántas clientas cancelaron sus reservas?', counts())
-        .refused,
-    ).toBe(true);
-  });
-
-  it('says no class was held beside the cancellations', () => {
-    expect(
-      answerQuestion(
-        'clases canceladas',
-        counts({ sessionsHeld: 0, minimumCancellations: 4 }),
-      ).answer,
-    ).toBe(
-      'Se cancelaron 4 clases por no llegar al mínimo de reservas, y no se dictó ninguna.',
-    );
   });
 
   it('mentions the minimum cancellations in the month report', () => {

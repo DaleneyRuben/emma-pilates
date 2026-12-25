@@ -8,7 +8,7 @@ import { PaymentRuleError } from '../payments/payment-errors';
 import { withSaleIdempotency } from '../payments/sale-idempotency';
 import { createSaleTransaction } from '../payments/sale-transactions';
 import { holderOf } from '../sessions/class-notices';
-import { daysOf, type CivilRange } from './closed-days';
+import { daysOf, noClosedDays, type CivilRange } from './closed-days';
 import {
   countAgenda,
   evaluationsToCancel,
@@ -207,7 +207,7 @@ const closeDays = async (
   const { closedAlready } = await readOpenBranch(transaction, command);
   const plans = command.addsDays
     ? await decideClosureOfPlans(transaction, command, now)
-    : { daysToAdd: 0, clients: [] };
+    : { daysToAdd: 0, clients: [], closedBefore: noClosedDays };
   if (closedAlready && plans.daysToAdd === 0) {
     throw new StudioClosureError('studio_closure_already_closed');
   }
@@ -233,7 +233,13 @@ const closeDays = async (
     people,
     { dependencies, principal, now },
   );
-  await writeClosureOfPlans(transaction, closure.id, plans, now);
+  await writeClosureOfPlans(
+    transaction,
+    closure.id,
+    plans,
+    auditActorOf(principal),
+    now,
+  );
   await addGainedDays(transaction, people, plans);
 
   const told = people.all();

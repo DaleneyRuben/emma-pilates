@@ -46,7 +46,15 @@ export function PersonAvatar({
       <Text
         allowFontScaling={false}
         tone="ink"
-        variant={serif ? "titulo-lista" : size >= largeDisc ? "destacado" : "pastilla"}
+        variant={
+          serif
+            ? "titulo-lista"
+            : size >= largeDisc
+              ? "destacado"
+              : size >= 30
+                ? "boton-chico"
+                : "pastilla"
+        }
       >
         {initials(name)}
       </Text>

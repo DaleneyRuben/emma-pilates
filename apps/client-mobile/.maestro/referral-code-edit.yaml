@@ -17,7 +17,7 @@ env:
     direction: DOWN
 - tapOn: "Invita a una amiga"
 - extendedWaitUntil:
-    visible: "Tu código"
+    visible: "Copiar código"
     timeout: 15000
 - tapOn: "Copiar código"
 - extendedWaitUntil:
@@ -42,20 +42,17 @@ env:
     visible: "Disponible"
     timeout: 8000
 - takeScreenshot: bkm017-client-3-disponible
-# iOS: XCUITest cannot tap through the open keyboard. On Android
-# hideKeyboard presses Back, which closes the sheet.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - hideKeyboard
-# Android: Maestro's first tap can land while the keyboard closes.
+# No hideKeyboard: its swipe on iOS and Back on Android close the sheet. The
+# first tap can only close the keyboard, so tap until the sheet asks.
 - repeat:
-    times: 2
+    times: 3
     while:
-      visible: "Guardar código"
+      notVisible: ".*dejará de funcionar.*"
     commands:
-      - tapOn: "Guardar código"
+      - tapOn:
+          text: "Guardar código"
+          optional: true
+      - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: ".*dejará de funcionar.*"
     timeout: 5000
@@ -66,3 +63,15 @@ env:
     timeout: 10000
 - assertVisible: "Podrás cambiarlo de nuevo el .*"
 - takeScreenshot: bkm017-client-5-actualizado
+# Follow-up 356: who she invited has its own screen.
+- scrollUntilVisible:
+    element:
+      id: "invitees-row"
+    direction: DOWN
+- tapOn:
+    id: "invitees-row"
+- extendedWaitUntil:
+    visible:
+      id: "invitees-column"
+    timeout: 10000
+- takeScreenshot: bkm017-client-6-invitadas

@@ -1,6 +1,7 @@
-import { useReadSaleMistakeReport } from "@pilates/api-contracts";
+import { useGetAssistantClientOverview, useReadSaleMistakeReport } from "@pilates/api-contracts";
 import {
   bookingClosedUntil,
+  bookingWindowDays,
   BrandToast,
   PrimaryButton,
   useStudioRules,
@@ -16,6 +17,7 @@ import { useStaffRole } from "../staff-role";
 import { MistakeReported, MistakeRow } from "../ui/mistake-row";
 import { ValueRow } from "../ui/value-row";
 import { useAssistantWorkspace } from "./assistant-workspace";
+import { canBookFor, planOpensOn } from "./bookable-classes";
 import type { ClientContext } from "./client-overview-screen";
 import { SaleMistakeSheet } from "./sale-mistake-sheet";
 import { SaleResultFrame } from "./sale-result-frame";
@@ -66,7 +68,17 @@ export function PaymentDone({
   const name = firstName(client.clientName);
   const cash = kind === "cash";
   // Before the studio opens booking there is no class to book for her.
-  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
+  const studioRules = useStudioRules(fetcher);
+  const closed = bookingClosedUntil(studioRules) !== null;
+  // As on her file: a Plan that starts later may have no class to book yet.
+  const file = useGetAssistantClientOverview(client.clientId, {
+    fetcher,
+    query: { enabled: scheduled, refetchOnMount: "always" },
+  });
+  const plan = file.data?.status === 200 ? file.data.data.subscription : undefined;
+  const bookable =
+    !scheduled ||
+    (canBookFor(plan) && planOpensOn(plan, bookingWindowDays(studioRules), new Date()) === null);
   const starts = scheduled && startsOn !== undefined ? startsOn : undefined;
 
   if (!cash && role === "administrator") {
@@ -104,14 +116,19 @@ export function PaymentDone({
   };
 
   const rows = [
-    <ValueRow key="plan" label="Plan" value={classes} />,
-    ...(starts === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={starts} />]),
+    <ValueRow compact key="plan" label="Plan" value={classes} />,
+    ...(starts === undefined
+      ? []
+      : [<ValueRow compact key="starts" label="Empieza" value={starts} />]),
     <ValueRow
+      compact
       key="amount"
       label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
       value={amount}
     />,
-    ...(cash && endsOn !== undefined ? [<ValueRow key="ends" label="Vence" value={endsOn} />] : []),
+    ...(cash && endsOn !== undefined
+      ? [<ValueRow compact key="ends" label="Vence" value={endsOn} />]
+      : []),
   ];
   const note = cash
     ? scheduled
@@ -124,7 +141,7 @@ export function PaymentDone({
     <SaleResultFrame
       actions={
         <>
-          {cash && !closed ? (
+          {cash && !closed && bookable ? (
             <PrimaryButton
               label={`Reservar clase para ${name}`}
               onPress={book}

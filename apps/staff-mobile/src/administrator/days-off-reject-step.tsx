@@ -1,9 +1,10 @@
 import type { DayOffDto } from "@pilates/api-contracts";
-import { FormField, OutlinedButton, surfaces } from "@pilates/mobile-core";
-import { useState } from "react";
+import { FormField, surfaces } from "@pilates/mobile-core";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { RejectButton } from "./reject-button";
 
-import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
+import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PersonRow } from "../ui/person-row";
 import { daysOffCount, daysOffRange } from "./days-off-format";
@@ -26,9 +27,10 @@ export function DaysOffRejectStep({
   onReject: (reason: string) => void;
 }) {
   const [reason, setReason] = useState("");
+  const actions = useRef<View>(null);
   const trimmed = reason.trim();
   return (
-    <ClippedFormScrollView contentContainerStyle={bodyScroll.content}>
+    <ClippedFormScrollView revealAboveKeyboard={actions} testID="days-off-reject">
       <RowCard>
         <PersonRow
           amount={daysOffCount(dayOff)}
@@ -42,17 +44,17 @@ export function DaysOffRejectStep({
           label={`Motivo para ${firstNameOf(dayOff.nutritionistName)}`}
           multiline
           onChangeText={setReason}
+          style={styles.message}
           value={reason}
         />
       </View>
-      <ActionBlock>
+      <ActionBlock ref={actions} testID="days-off-reject-actions">
         <FailureNotice message={failure} />
-        <OutlinedButton
+        <RejectButton
           busy={busy}
-          disabled={trimmed === ""}
           label="Rechazar el pedido"
           onPress={() => onReject(trimmed)}
-          tone="error"
+          ready={trimmed !== ""}
         />
       </ActionBlock>
     </ClippedFormScrollView>
@@ -60,5 +62,7 @@ export function DaysOffRejectStep({
 }
 
 const styles = StyleSheet.create({
+  // E-D11, E-D44a.
+  message: { minHeight: 112, textAlignVertical: "top" },
   card: surfaces.controls,
 });

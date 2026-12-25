@@ -130,7 +130,7 @@ const readFindings = async (
   prisma: PrismaClient,
   month: Date,
   today: Date,
-): Promise<RecommendationFinding[]> => {
+): Promise<{ findings: RecommendationFinding[]; booked: string[] }> => {
   const sessions = await prisma.$queryRaw<FactSessionRow[]>`
     SELECT trainer_staff_member_id, session_date, bookings_at_window_close
     FROM studio.session_facts
@@ -151,7 +151,7 @@ const readFindings = async (
     WHERE deleted_at IS NULL
       AND month = ${month}::date
   `;
-  return recommendFromFacts({
+  const findings = recommendFromFacts({
     sessions: [
       ...sessions.map((row) => ({
         trainerStaffMemberId: row.trainer_staff_member_id,
@@ -177,6 +177,13 @@ const readFindings = async (
     month,
     today,
   });
+  const booked = clientMonths
+    .filter(
+      (row) =>
+        Number(row.classes_booked) > 0 || Number(row.classes_attended) > 0,
+    )
+    .map((row) => row.client_id);
+  return { findings, booked };
 };
 
 export const recomputeRecommendations = async (
@@ -184,7 +191,8 @@ export const recomputeRecommendations = async (
   input: { month: Date; today: Date },
 ): Promise<{ written: number }> => {
   const month = monthStart(input.month);
-  const findings = await readFindings(prisma, month, input.today);
+  const { findings, booked } = await readFindings(prisma, month, input.today);
+  const monthIsOver = monthKey(month) < monthKey(input.today);
   const now = new Date();
   await prisma.$transaction(async (transaction) => {
     for (const finding of findings) {
@@ -225,7 +233,9 @@ export const recomputeRecommendations = async (
       `;
     }
     // A finding the facts no longer support (she booked, the schedule
-    // filled) is resolved, so the month's list stays true.
+    // filled) is resolved, so the month's list stays true. Inactive Clients
+    // are only looked for in the current month: once it is over, theirs are
+    // resolved when the facts say they booked, never for not being found.
     const found = findings.map(
       (finding) => `${finding.rule}|${finding.subject}`,
     );
@@ -236,6 +246,11 @@ export const recomputeRecommendations = async (
         AND period = ${month}::date
         AND state IN ('new', 'seen')
         AND NOT (rule || '|' || subject = ANY(${found}::text[]))
+        AND (
+          rule <> 'inactive_client'
+          OR NOT ${monthIsOver}::boolean
+          OR subject = ANY(${booked}::text[])
+        )
     `;
   });
   return { written: findings.length };

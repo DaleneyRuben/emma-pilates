@@ -24,6 +24,7 @@ import {
   requireAssignable,
   scheduleTransaction,
 } from './schedule-writes';
+import { tellSessionMoved } from './tell-session-moved';
 
 const minuteMs = 60 * 1_000;
 
@@ -241,6 +242,16 @@ export const createPrismaSessionExceptions = (
           await promoteWaitlistInTransaction(transaction, session.id, {
             now: () => now,
             recordNotification: record,
+          });
+        }
+        if (startChanged) {
+          await tellSessionMoved(transaction, record, {
+            sessionId: session.id,
+            classTypeName: session.classType.name,
+            startsAt,
+            tellTrainer: !trainerChanged,
+            businessEventKey: `session-rescheduled:${eventKey}`,
+            now,
           });
         }
         await transaction.auditRecord.create({

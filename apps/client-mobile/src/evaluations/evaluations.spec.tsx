@@ -16,7 +16,6 @@ import {
   page,
   secondDay,
   slot,
-  spanishMonth,
   upcomingEvaluation,
 } from "./evaluation-test-support";
 
@@ -199,7 +198,6 @@ describe("Client Evaluations", () => {
     const used = boliviaInstant(firstDay, "09:00");
     const thisMonth = monthOfToday(0);
     const nextMonth = monthOfToday(1);
-    const nextMonthName = spanishMonth(nextMonth);
     const fetcher = routeFetcher(
       baseRoutes({
         "/api/v1/evaluation-slots": () =>
@@ -224,11 +222,10 @@ describe("Client Evaluations", () => {
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
     await waitFor(() => {
-      expect(screen.getByText("Ya usaste tu evaluación de este mes.")).toBeOnTheScreen();
+      expect(screen.getByText("No hay horarios por ahora.")).toBeOnTheScreen();
     });
-    expect(
-      screen.getByText(`Podrás agendar otra desde el 1 de ${nextMonthName}.`),
-    ).toBeOnTheScreen();
+    // R1 (audit 1-82): no monthly limit is named.
+    expect(screen.queryByText(/Podrás agendar/)).toBeNull();
     // C13u (round 2): no «Tu última evaluación» card.
     expect(screen.queryByText("Tu última evaluación")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Turno/ })).toBeNull();
@@ -318,7 +315,7 @@ describe("Client Evaluations", () => {
     expect(sheet.getByText("¿Cancelar esta evaluación?")).toBeOnTheScreen();
     // C13x (round 2): no note about the freed turno.
     expect(sheet.queryByText(/queda libre/)).toBeNull();
-    expect(sheet.getByText("Podrás reservar otra evaluación para este mes.")).toBeOnTheScreen();
+    expect(sheet.getByText("Podrás reservar otra.")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
 
     await waitFor(() => {

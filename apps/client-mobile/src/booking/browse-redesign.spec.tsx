@@ -181,13 +181,13 @@ describe("Client Reservar, palette B", () => {
     const strip = within(screen.getByTestId("browse-class-type-strip"));
     expect(strip.getByRole("button", { name: "Todas" })).toHaveStyle({
       backgroundColor: "#93615D",
-      minHeight: 38,
+      minHeight: 44,
     });
     expect(strip.getByText("Todas")).toHaveStyle({ color: "#FFFDFA" });
     expect(strip.getByRole("button", { name: "Mat Pilates" })).toHaveStyle({
       backgroundColor: "#FFFDFA",
       borderColor: "#C8A09D",
-      borderWidth: 1.5,
+      borderWidth: 1,
     });
     expect(strip.getByText("Mat Pilates")).toHaveStyle({ color: "#4A4A4A" });
   });

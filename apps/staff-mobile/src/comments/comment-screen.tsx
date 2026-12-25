@@ -25,7 +25,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -48,6 +48,15 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   const [status, setStatus] = useState<TriageFeedbackDtoStatus>(comment.status);
   const [note, setNote] = useState(comment.changeNote ?? "");
   const [saved, setSaved] = useState(false);
+  // What the server said last. A field nobody touched here follows it, or
+  // «Guardar» would write back what someone else already changed.
+  const [known, setKnown] = useState({ status: comment.status, note: comment.changeNote ?? "" });
+  const latest = { status: comment.status, note: comment.changeNote ?? "" };
+  if (latest.status !== known.status || latest.note !== known.note) {
+    setKnown(latest);
+    if (status === known.status) setStatus(latest.status);
+    if (note === known.note) setNote(latest.note);
+  }
   const triage = useTriageAdminFeedback({
     fetcher,
     mutation: {
@@ -64,8 +73,9 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   });
   const failed = triage.isError || (triage.data !== undefined && triage.data.status !== 200);
 
+  const actions = useRef<View>(null);
   const footer = (
-    <View style={bodyScroll.end} testID="comment-footer">
+    <View ref={actions} style={bodyScroll.end} testID="comment-footer">
       <PrimaryButton
         busy={triage.isPending}
         label="Guardar"
@@ -80,7 +90,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   );
 
   return (
-    <ClippedFormScrollView>
+    <ClippedFormScrollView revealAboveKeyboard={actions} testID="comment-form">
       {children}
       <View style={styles.status} testID="comment-status">
         <Text variant="etiqueta">Estado</Text>
@@ -159,7 +169,7 @@ export function CommentScreen({
   return (
     <Screen style={styles.screen}>
       {header}
-      <Triage comment={row} key={`${row.id}-${row.status}`}>
+      <Triage comment={row} key={row.id}>
         {/* Audit SE-21 (E-F19): her initials on the filled 40 pt disc, as in the list. */}
         <View style={[styles.card, styles.sender]} testID="comment-sender">
           <PersonAvatar name={row.senderName} photoUri={null} size={40} />
@@ -207,7 +217,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },
-  status: { ...surfaces.controls, gap: spacing.smd },
+  status: { ...surfaces.controls, gap: spacing.md },
   type: {
     backgroundColor: colors.primary,
     borderRadius: radii.control,

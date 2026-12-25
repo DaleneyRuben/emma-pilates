@@ -59,12 +59,25 @@ const words: Record<string, Words> = {
 const capitalized = (text: string) =>
   text.charAt(0).toLocaleUpperCase("es") + text.slice(1);
 
-// «Noviembre y los meses anteriores se siguen pagando con Bs 2.800.»
+// «Noviembre y los meses anteriores se siguen pagando con Bs 2.800.», or only
+// «Noviembre: Bs 2.800.» when an earlier month had another amount (R12, W24).
 function keptLine(data: StaffSalariesDto, from: string): string | null {
   const before = addMonths(from, -1);
   const kept = salaryOn(data.history, before);
   if (kept === undefined) return null;
   const amount = formatBolivianos(kept.amountCentavos);
+  if (
+    data.history.some(
+      (salary) =>
+        salary.effectiveFrom < kept.effectiveFrom &&
+        salary.amountCentavos !== kept.amountCentavos,
+    )
+  ) {
+    const line = `${capitalized(monthName(before))}: ${amount}`;
+    return data.kind === "per_evaluation"
+      ? `${line} por evaluación.`
+      : `${line}.`;
+  }
   return data.kind === "per_evaluation"
     ? `Las evaluaciones de ${monthName(before)} y de antes se siguen pagando a ${amount}.`
     : `${capitalized(monthName(before))} y los meses anteriores se siguen pagando con ${amount}.`;
@@ -225,10 +238,10 @@ function SalaryBody({
             {data.history.map((salary) => (
               <li
                 key={salary.effectiveFrom}
-                className="flex items-center gap-2.5 py-2"
+                className="flex items-center gap-2.5 py-1.5"
               >
                 <IconDisc>
-                  <Banknote size={18} aria-hidden="true" />
+                  <Banknote size={20} aria-hidden="true" />
                 </IconDisc>
                 <span className="flex flex-col">
                   <span className="tipo-titulo-fila">

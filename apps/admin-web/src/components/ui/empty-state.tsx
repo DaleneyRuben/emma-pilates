@@ -23,7 +23,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 text-center md:px-6 text-texto",
+        "flex flex-col items-center gap-2.5 text-center md:px-6 text-texto",
         bare ? "py-8" : "py-8 md:py-10",
         className,
       )}
@@ -32,7 +32,7 @@ export function EmptyState({
         <img
           src="/ilustraciones/estiramiento.png"
           alt=""
-          className="mb-2 size-[148px] rounded-full bg-superficie object-contain p-2.5"
+          className="mb-2 size-[148px] rounded-full bg-superficie object-cover"
         />
       )}
       {title === undefined ? null : (

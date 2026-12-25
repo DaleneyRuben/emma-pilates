@@ -1,95 +1,40 @@
-import {
-  FreezeState,
-  Prisma,
-  type PrismaClient,
-} from '../../generated/prisma/client';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { decideHealthPause, planDatesAfter } from './decide-health-pause';
 import {
   describeHealthPause,
-  type HealthPauseDecision,
+  type HealthPausePreview,
 } from './describe-health-pause';
 import {
   requireStartWithinReach,
   type HealthPauseRole,
 } from './earliest-start';
+import { halvesToEnd } from './end-health-pause';
 import { HealthPauseError } from './health-pause-errors';
+import { liveHalves } from './pause-halves';
 import type { HealthPauseDates } from './plan-health-pause';
-import { decideHealthPauseRemoval } from './remove-health-pause';
-import { loadHealthPause, type StoredHealthPause } from './stored-health-pause';
+import { decideDates, decideEnd } from './preview-decisions';
+import { rehearseEnding } from './rehearse-ending';
+import type { Actor } from './settle-health-pause';
+import { loadHealthPause, pausedDays } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
-const decideDates = async (
-  transaction: Transaction,
-  input: {
-    action: 'grant' | 'change' | 'end';
-    clientId: string;
-    dates: HealthPauseDates;
-    current: StoredHealthPause | null;
-    now: Date;
-  },
-): Promise<HealthPauseDecision> => {
-  const { loaded, outcome } = await decideHealthPause(transaction, input);
-  const { facts } = loaded;
-  const already = new Set(
-    (input.current?.freezeEffects ?? []).map((effect) => effect.freezeId),
-  );
-  return {
-    ...input,
-    loaded,
-    subscriptionId: outcome.subscriptionId,
-    planDates: planDatesAfter(loaded, outcome),
-    saleStarts: new Map([
-      ...facts.sales.map((sale) => [sale.id, sale.startsOn] as const),
-      ...outcome.movedSales.map((sale) => [sale.id, sale.startsOn] as const),
-    ]),
-    returns: outcome.returned,
-    freezes: outcome.freezes
-      .filter((effect) => !already.has(effect.id))
-      .map((effect) => {
-        const freeze = facts.freezes.find((item) => item.id === effect.id)!;
-        return {
-          startsOn: freeze.startsOn,
-          endsOn: freeze.endsOn,
-          effect:
-            effect.effect === 'shortened'
-              ? ('shortened' as const)
-              : freeze.state === 'requested'
-                ? ('request_withdrawn' as const)
-                : ('removed' as const),
-          endsOnAfter: effect.effect === 'shortened' ? effect.endsOn : null,
-        };
-      }),
-  };
-};
-
-const decideRemoval = async (
-  transaction: Transaction,
-  current: StoredHealthPause,
+// A half that begins today has no day to keep, but the pause began with the
+// half before it: ending it ends a pause, and does not take one off.
+const fromItsFirstDay = (
+  preview: HealthPausePreview,
+  startsOn: Date,
   now: Date,
-): Promise<HealthPauseDecision> => {
-  const { loaded, freezes, planDates, sales, returns } =
-    await decideHealthPauseRemoval(transaction, current, now);
+): HealthPausePreview => {
+  if (startsOn >= preview.startsOn) return preview;
+  const today = boliviaDate(now);
+  const dates = { startsOn, endsOn: addCivilDays(today, -1) };
   return {
-    action: 'remove',
-    clientId: current.clientId,
-    now,
-    dates: current,
-    current,
-    subscriptionId: current.subscriptionId,
-    loaded,
-    planDates,
-    saleStarts: new Map(sales.map((sale) => [sale.id, sale.startsOn])),
-    returns,
-    freezes: freezes
-      .filter((effect) => effect.stateBefore === FreezeState.APPROVED)
-      .map((effect) => ({
-        startsOn: effect.freeze.startsOn,
-        endsOn: effect.endsOnBefore,
-        effect: 'restored' as const,
-        endsOnAfter: effect.endsOnBefore,
-      })),
+    ...preview,
+    action: 'end',
+    ...dates,
+    days: pausedDays(dates),
+    canBookFrom: today,
   };
 };
 
@@ -167,29 +112,30 @@ export const createHealthPausePreviews = (
           }),
         );
       }),
-    end: (command: { id: string }) =>
-      reading(async (transaction) => {
-        const current = await requirePause(transaction, command.id);
-        const instant = now();
-        const today = boliviaDate(instant);
-        if (current.endsOn < today) {
+    end: async (command: { id: string }, actor: Actor) => {
+      const instant = now();
+      const { startsOn, alone } = await reading(async (transaction) => {
+        const pause = await requirePause(transaction, command.id);
+        const [first] = await liveHalves(transaction, pause);
+        const halves = await halvesToEnd(transaction, pause, instant);
+        if (halves.length === 0) {
           throw new HealthPauseError('health_pause_already_ended');
         }
-        return describeHealthPause(
-          transaction,
-          current.startsOn < today
-            ? await decideDates(transaction, {
-                action: 'end',
-                clientId: current.clientId,
-                dates: {
-                  startsOn: current.startsOn,
-                  endsOn: addCivilDays(today, -1),
-                },
-                current,
-                now: instant,
-              })
-            : await decideRemoval(transaction, current, instant),
-        );
-      }),
+        if (halves.length > 1) return { startsOn: first.startsOn };
+        const current = await requirePause(transaction, halves[0]);
+        return {
+          startsOn: first.startsOn,
+          alone: await describeHealthPause(
+            transaction,
+            await decideEnd(transaction, current, instant),
+          ),
+        };
+      });
+      return fromItsFirstDay(
+        alone ?? (await rehearseEnding(prisma, command, actor, instant)),
+        startsOn,
+        instant,
+      );
+    },
   };
 };

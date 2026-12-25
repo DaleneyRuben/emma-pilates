@@ -7,18 +7,12 @@ import { StaffTabIcon } from "./staff-tab-icon";
 // E-K06: the Coordinator's «Inicio» carries how many Clients wait for a
 // contact, the badge «Para contactar» had while it was a tab.
 export function ContactsHomeTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  const count = useContactCount();
+  const { count = 0 } = useContactCount();
   return (
     <View>
       <StaffTabIcon color={color} focused={focused} name="home" />
       <View pointerEvents="none" style={styles.badge}>
-        {/* Board E-K06: a white ring on the bar, a 600 one on the open tab. */}
-        <UnreadCountPill
-          count={count}
-          inverted={focused}
-          ring={!focused}
-          testID="contact-list-count"
-        />
+        <UnreadCountPill count={count} testID="contact-list-count" />
       </View>
     </View>
   );

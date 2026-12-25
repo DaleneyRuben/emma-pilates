@@ -18,11 +18,13 @@ import {
   useStickyNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { PauseDetailPanel } from "../health-pause/pause-detail-panel";
+import { wholeReviews } from "../health-pause/whole-pause";
 import type { HealthPauseDetailParams } from "../navigation/staff-route-params";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { freezeDecidedDetail } from "./freeze-format";
@@ -64,7 +66,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands beside the list.
   const tablet = useIsTablet();
   const toDecide = requested.data?.status === 200 ? requested.data.data : [];
-  const done = decided.data?.status === 200 ? decided.data.data : [];
+  const done = decided.data?.status === 200 ? wholeReviews(decided.data.data) : [];
   const listed = [...toDecide, ...done].map((freeze) => freeze.id);
   const panel = useListDetail(listed);
   // A removed health pause leaves the list for good, so the panel lets it go too.
@@ -109,19 +111,20 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   }
 
   const freezes = toDecide;
-  // An older API has no decided list: the section is simply left out.
   const decidedFreezes = done;
   const list = (
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       {/* Redesign round 2 (E-D07, E-D08): no explanation, the list says itself. */}
       {freezes.length === 0 ? (
-        <StateScreen
-          figureSize={104}
-          icon="hourglass"
-          illustration={illustrations.side}
-          layout="inList"
-          title="No hay solicitudes por revisar"
-        />
+        <View style={styles.empty}>
+          <StateScreen
+            figureSize={104}
+            icon="hourglass"
+            illustration={illustrations.side}
+            layout="inList"
+            title="No hay solicitudes por revisar"
+          />
+        </View>
       ) : (
         <RowCard label={`Por revisar · ${freezes.length}`}>
           {freezes.map((freeze) => (
@@ -136,7 +139,15 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
           ))}
         </RowCard>
       )}
-      {decidedFreezes.length === 0 ? null : (
+      {readFailed(decided) ? (
+        <RowCard label="Decididas">
+          <QueryFailure
+            label="No pudimos cargar las pausas."
+            onRetry={() => void decided.refetch()}
+            variant="inCard"
+          />
+        </RowCard>
+      ) : decidedFreezes.length === 0 ? null : (
         <RowCard label="Decididas">
           {decidedFreezes.map((freeze) => (
             <FreezeRow
@@ -167,7 +178,12 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
                 />
               </DetailPanel>
             ) : (
-              <PauseDetailPanel key={panel.chosenId} onClose={panel.close} params={chosenHealth} />
+              <PauseDetailPanel
+                key={panel.chosenId}
+                onClose={panel.close}
+                onErased={forgetNotice}
+                params={chosenHealth}
+              />
             )
           }
           list={
@@ -191,5 +207,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
 }
 
 const styles = StyleSheet.create({
+  // E-D08: 8 over and under it, where the state's own air is 24.
+  empty: { marginVertical: -16 },
   screen: { paddingHorizontal: spacing.lg },
 });

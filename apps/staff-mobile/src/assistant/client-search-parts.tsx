@@ -89,8 +89,8 @@ export function NewClientLink({
       ]}
       testID="client-search-new-client"
     >
-      <PlusIcon size={small ? 18 : 20} />
-      <Text variant={small ? "boton-chico" : "boton"}>{newClientLabel}</Text>
+      <PlusIcon size={18} />
+      <Text variant={small ? "boton-chico" : "boton-contorno"}>{newClientLabel}</Text>
     </Pressable>
   );
 }
@@ -113,7 +113,8 @@ export function ClientSearchShortcuts({
   onInvoices,
   onNewClient,
 }: {
-  invoiceCount: number;
+  /** How many wait, «—» when unknown; undefined with none. */
+  invoiceCount: string | undefined;
   /** Omitted for the Coordinator, whose «Facturas por subir» is on Inicio (E-C04). */
   onInvoices?: () => void;
   onNewClient: () => void;
@@ -141,7 +142,9 @@ export function ClientSearchShortcuts({
           <View style={styles.hairline} />
           <Pressable
             accessibilityLabel={
-              invoiceCount > 0 ? `Facturas por subir, ${invoiceCount}` : "Facturas por subir"
+              invoiceCount === undefined
+                ? "Facturas por subir"
+                : `Facturas por subir, ${invoiceCount}`
             }
             accessibilityRole="button"
             onPress={onInvoices}
@@ -155,11 +158,11 @@ export function ClientSearchShortcuts({
               Facturas por subir
             </Text>
             {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
-            {invoiceCount > 0 ? (
+            {invoiceCount === undefined ? null : (
               <StatePill style={styles.count} testID="client-search-invoice-count">
-                {String(invoiceCount)}
+                {invoiceCount}
               </StatePill>
-            ) : null}
+            )}
             <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         </>
@@ -175,7 +178,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
   // focus rings it in 600 (E-S03). Its example stands upright (audit E12, kit `field`).
   return (
     <View style={[styles.field, (focused || text !== "") && styles.fieldActive]}>
-      <LineIcon color={colors.text} size={20} strokeWidth={1.7}>
+      <LineIcon color={colors.text} size={18} strokeWidth={1.7}>
         <Circle cx={11} cy={11} r={6.5} />
         <Path d="M16 16l4 4" />
       </LineIcon>
@@ -202,7 +205,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
           onPress={() => setText("")}
           style={styles.clear}
         >
-          <Glyph color={colors.textMuted} name="cross" size={16} strokeWidth={1.6} />
+          <Glyph color={colors.textMuted} name="cross" size={20} strokeWidth={1.6} />
         </Pressable>
       )}
     </View>
@@ -234,10 +237,16 @@ export function ClientSearchResults({
   }
   if (results.isError || results.data.status !== 200) {
     return (
-      <>
+      // Scrolled, so the button stands right under the failure (E-C01b), never behind the bar.
+      <Scroll
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+        testID="client-search-failure"
+      >
         <QueryFailure label="No pudimos buscar clientas." onRetry={() => void results.refetch()} />
         {newClientLink}
-      </>
+      </Scroll>
     );
   }
   const clients = results.data.data;
@@ -266,9 +275,20 @@ export function ClientSearchResults({
       <IconRowGroup>
         {clients.map((client) => {
           const [contact, email] = contactLines(client.phone, client.email);
+          const tag =
+            client.accountStatus === "pending"
+              ? "Pendiente"
+              : client.pausedUntil
+                ? // E-C20c: whichever pause it is.
+                  "En pausa"
+                : client.planStartsOn
+                  ? planToStartLabel
+                  : undefined;
           return (
             <PersonRow
-              accessibilityLabel={`Ver clienta ${client.name}`}
+              accessibilityLabel={[`Ver clienta ${client.name}`, contact, email, tag]
+                .filter(Boolean)
+                .join(", ")}
               detail={contact}
               detailSecond={email}
               face={
@@ -280,14 +300,9 @@ export function ClientSearchResults({
               selected={client.id === selectedId}
               testID={`client-result-${client.id}`}
               trailing={
-                client.accountStatus === "pending" ? (
-                  <ExceptionPill style={styles.tag}>Pendiente</ExceptionPill>
-                ) : client.pausedUntil ? (
-                  // E-C20c: whichever pause it is.
-                  <ExceptionPill style={styles.tag}>En pausa</ExceptionPill>
-                ) : client.planStartsOn ? (
-                  <ExceptionPill style={styles.tag}>{planToStartLabel}</ExceptionPill>
-                ) : undefined
+                tag === undefined ? undefined : (
+                  <ExceptionPill style={styles.tag}>{tag}</ExceptionPill>
+                )
               }
             />
           );

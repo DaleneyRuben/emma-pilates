@@ -28,11 +28,11 @@ export function EvaluationReceiptSheet({
     <FormSheet onClose={onClose} testID="evaluation-receipt-sheet" visible={evaluation !== null}>
       <SheetHeading>Sube tu comprobante</SheetHeading>
       <View>
-        <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
+        <SectionTitle gap={8}>1 · Paga con el QR del estudio</SectionTitle>
         <TransferQrCard fetcher={fetcher} />
       </View>
       <View>
-        <SectionTitle>2 · Sube tu comprobante</SectionTitle>
+        <SectionTitle gap={8}>2 · Sube tu comprobante</SectionTitle>
         <View style={styles.group}>
           <ReceiptRow
             onAttach={onAttach}

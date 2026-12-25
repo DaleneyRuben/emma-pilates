@@ -71,9 +71,10 @@ describe("the Coordinator's sale form", () => {
     const paid = jest.fn();
     const screen = await openCoordinatorSale(paid);
 
-    await waitFor(() =>
-      expect(screen.getByText("Sucursal donde recibes el efectivo")).toBeOnTheScreen(),
-    );
+    // 15A: the Branch is the sale's until she says it is cash.
+    expect(await screen.findByText("Sucursal de la venta")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
+    expect(screen.getByText("Sucursal donde recibes el efectivo")).toBeOnTheScreen();
     expect(screen.getByText("Datos de su última compra.")).toBeOnTheScreen();
     expect(screen.queryByText(/Confírmalos con la clienta/)).toBeNull();
     const block = within(screen.getByTestId("payment-charge-block"));

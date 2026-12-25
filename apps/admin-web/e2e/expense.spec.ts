@@ -50,14 +50,14 @@ test("records an Expense at Centro with an inline category", async ({
   await expect(page.getByRole("row", { name: /Mantenimiento/ })).toHaveCount(0);
 });
 
-// Finding 104: «Eliminar gasto» moves the row to «Ver gastos borrados»
+// Finding 104: «Eliminar gasto» moves the row to «Ver gastos eliminados»
 // (FIX-091), marked, and the report stops counting it. The «Editar» action
 // names the row it opens.
 test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
   page,
 }) => {
   const report = "/informes/dinero?from=2026-09-01&to=2026-09-30";
-  const categories = page.getByRole("table", { name: "Gastos por categoría" });
+  const categories = page.getByRole("table", { name: "En qué se gastó" });
   await signIn(page, september);
   await page.getByRole("button", { name: "Nuevo gasto" }).click();
   const create = page.getByRole("dialog", { name: "Nuevo gasto" });
@@ -65,6 +65,10 @@ test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
   if (await adder.isVisible()) await adder.click();
   await create.getByLabel("Nombre de la categoría").fill("Luz");
   await create.getByLabel("Nombre de la categoría").press("Enter");
+  // Without its category the form does not send: it waits for the new one.
+  await expect(create.getByRole("combobox", { name: "Categoría" })).toHaveValue(
+    /[0-9a-f-]{36}/,
+  );
   await create.getByLabel("Monto").fill("350");
   await create.getByLabel("Fecha").fill("2026-09-03");
   await create.getByRole("button", { name: "Guardar" }).click();
@@ -86,9 +90,9 @@ test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
     page.getByText("Eliminamos el gasto de Bs 350 en Luz."),
   ).toBeVisible();
   await expect(page.getByRole("row", { name: /Luz/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Ver gastos borrados" }).click();
+  await page.getByRole("button", { name: "Ver gastos eliminados" }).click();
   await expect(
-    page.getByText("Gastos borrados de septiembre de 2026"),
+    page.getByText("Gastos eliminados de septiembre de 2026"),
   ).toBeVisible();
   const row = page.getByRole("row", { name: /Luz/ });
   await expect(row.getByText("Eliminado", { exact: true })).toBeVisible();

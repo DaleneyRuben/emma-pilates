@@ -6,6 +6,8 @@ import {
   type SessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import {
+  colors,
+  radii,
   boliviaCivilDate,
   civilDateRange,
   ClassRow,
@@ -32,6 +34,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
+import { bookingRefusalOf } from "./booking-refusals";
 import { BackBar } from "../ui/back-bar";
 import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
@@ -56,7 +59,9 @@ async function loadSameDayAlternatives(
     undefined,
     fetcher,
   );
-  return (response.status === 200 ? response.data : [])
+  // A failed read is an error, never a day with no other classes.
+  if (response.status !== 200) throw new Error("same_day_classes_failed");
+  return response.data
     .filter(
       (session) =>
         session.id !== booking.sessionId &&
@@ -121,7 +126,7 @@ export function AssistantRescheduleScreen({
       setFailure(
         code === "booking_access_denied"
           ? "Solo puedes reprogramar entre tus sucursales."
-          : "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
+          : (bookingRefusalOf(error) ?? "No pudimos reprogramar la reserva. Inténtalo de nuevo."),
       );
     } finally {
       setSubmitting(false);
@@ -186,7 +191,7 @@ export function AssistantRescheduleScreen({
         ) : null}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         {offered ? (
-          <View style={bodyScroll.endTight} testID="reschedule-actions">
+          <View style={bodyScroll.end} testID="reschedule-actions">
             {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
             <PrimaryButton
               busy={submitting}
@@ -244,6 +249,8 @@ const styles = StyleSheet.create({
   // The booking she leaves: a soft 50 inset, not a card to tap.
   current: {
     ...surfaces.soft,
+    backgroundColor: colors.background,
+    borderRadius: radii.card,
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,

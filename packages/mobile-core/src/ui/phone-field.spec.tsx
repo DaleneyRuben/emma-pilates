@@ -82,7 +82,7 @@ describe("PhoneField", () => {
         height: 5,
         width: 36,
       });
-      expect(screen.getByText("Frecuentes")).toHaveStyle({ paddingHorizontal: 4 });
+      expect(screen.getByText("Frecuentes")).toHaveStyle({ paddingBottom: 2, paddingTop: 10 });
       expect(screen.getByRole("header", { name: "Elige el país" })).toHaveStyle({
         paddingRight: 40,
       });

@@ -50,38 +50,34 @@ async function openMiPlan(subscription: unknown) {
   return screen;
 }
 
-// FIX-082 (design audit 2026-11-18, Mi plan option A): a light plan card like
-// Inicio's, «Renovar mi plan» right under it with the discount, the Freeze as
-// one row, and the end said once.
-describe("Mi plan, option A", () => {
+// Owner, 2026-12-24 (option 7B, follow-up 361): one ring, one solid button and
+// the rest as rows. FIX-082: the end said once.
+describe("Mi plan, one ring and one button", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
   });
 
-  // FIX-089: «Activo» is a normal state, said in words without a dot.
-  // Redesign C12 (owner decision 344n): a plain label, and the cacao ring says what is left of how many.
-  it("draws the plan as the main card with its ring, «Activo» and one detail line", async () => {
+  it("names the plan over its ring, with where the extra classes come from", async () => {
     const screen = await openMiPlan(view());
 
-    const hero = screen.getByTestId("subscription-hero");
-    expect(hero).toHaveStyle({ backgroundColor: "#DABDB8", borderRadius: 24 });
-    const card = within(hero);
-    expect(card.getByText("Trimestral 24 clases")).toBeOnTheScreen();
-    expect(card.getByText("Activo")).toHaveStyle({
+    const head = within(screen.getByTestId("subscription-hero"));
+    expect(head.getByRole("header", { name: "Trimestral 24 clases" })).toHaveStyle({
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 34,
+      textAlign: "center",
+    });
+    expect(head.getByText("Mi plan · Activo")).toHaveStyle({
       color: "#6A4643",
-      fontFamily: "FiraSans_600SemiBold",
       textTransform: "uppercase",
     });
-    expect(card.queryByTestId("subscription-status-dot")).toBeNull();
-    expect(card.getByText("25")).toHaveStyle({ color: "#6A4643", fontSize: 26 });
-    expect(card.getByText("de 25")).toBeOnTheScreen();
-    expect(card.getByText("clases restantes")).toBeOnTheScreen();
-    expect(
-      card.getByText(`24 del plan + 1 de regalo (campaña) · vence el ${formatCivilDate(endsOn)}`),
-    ).toBeOnTheScreen();
+    expect(head.getByText("24 del plan + 1 de regalo (campaña)")).toBeOnTheScreen();
+    expect(head.getByText(`Vence el ${formatCivilDate(endsOn)}`)).toBeOnTheScreen();
+    const ring = within(screen.getByRole("image", { name: "25 clases restantes de 25" }));
+    expect(ring.getByText("25")).toHaveStyle({ fontSize: 80 });
+    expect(ring.getByText("clases restantes")).toBeOnTheScreen();
+    expect(ring.getByText("de 25")).toBeOnTheScreen();
     expect(screen.queryByText("Clases extra: 1 · Campaña")).toBeNull();
-    expect(screen.queryByRole("progressbar", hidden)).toBeNull();
     // Redesign, rule 1: the back control names Inicio, where she came from.
     expect(screen.getByRole("button", { name: "Volver a Inicio" })).toBeOnTheScreen();
   });
@@ -98,48 +94,31 @@ describe("Mi plan, option A", () => {
     });
 
     expect(
-      screen.getByText(
-        `24 del plan + 2 de regalo (1 de invitación, 1 de campaña) · vence el ${formatCivilDate(endsOn)}`,
-      ),
+      screen.getByText("24 del plan + 2 de regalo (1 de invitación, 1 de campaña)"),
     ).toBeOnTheScreen();
   });
 
-  it("puts «Renovar mi plan» right under the card with the discount line", async () => {
+  it("books as the one solid button and renews from the list, with the discount", async () => {
     const screen = await openMiPlan(view());
 
-    expectButtonBlock(screen.getByTestId("subscription-renew"));
-    expect(screen.getByRole("button", { name: "Renovar mi plan" })).toHaveStyle({
+    const action = screen.getByTestId("subscription-action");
+    expectButtonBlock(action);
+    expect(within(action).getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
+    const rows = within(screen.getByTestId("subscription-rows"));
+    expect(rows.getAllByRole("button").map((row) => row.props.accessibilityLabel)).toEqual([
+      "Renovar mi plan",
+      "Pausar plan",
+    ]);
     expect(
-      screen.getByText(
+      rows.getByText(
         `Renueva antes del ${formatCivilDate(addCivilDays(endsOn, 8))} y mantienes tu 15 % de descuento.`,
       ),
     ).toBeOnTheScreen();
-    expect(screen.queryByTestId("glyph-refresh", hidden)).toBeNull();
-  });
 
-  // Item 10 (owner, Android tablet): the line runs up to the white plank, not a fixed 240 pt,
-  // so «vence el mar 26 ene» stays on one line on a wide card.
-  it("lets the count reach the plank instead of a fixed width", async () => {
-    const screen = await openMiPlan(view());
-
-    const count = screen.getByTestId("subscription-hero-count");
-    expect(count).not.toHaveStyle({ maxWidth: 240 });
-    // The plank's 118 pt, less its 22 pt past the edge and the card's 20 pt padding.
-    expect(count).toHaveStyle({ paddingRight: 76 });
-  });
-
-  it("says the end once, in the card and the details", async () => {
-    const screen = await openMiPlan(view({ status: "expiring_soon" }));
-
-    expect(screen.queryByText(/^Tu plan vence el/)).toBeNull();
-    // Redesign C12n: on the main card the exception is a plain label.
-    const hero = within(screen.getByTestId("subscription-hero"));
-    expect(hero.getByText("Por vencer")).toHaveStyle({
-      color: "#6A4643",
-      fontFamily: "FiraSans_600SemiBold",
-    });
+    await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
+    await waitFor(() => expect(screen.getByTestId("browse-day-strip")).toBeOnTheScreen());
   });
 
   it("shows the Freeze as one row that opens its detail", async () => {

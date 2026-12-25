@@ -1,19 +1,26 @@
 # Critical journey: the Promotions carousel, Home shortcuts, Mi plan, and
-# notification destinations. Needs the two Promotions of Test 33 published
-# (or pass -e PROMOTION_1=... -e PROMOTION_2=... with the headlines on screen).
+# notification destinations. Needs the two Promotions seed.mjs publishes (or
+# pass -e PROMOTION_1=... -e PROMOTION_2=... with the headlines on screen). The
+# flow seeds the two notifications itself (scripts/seed.js
+# «studio-cancellations»), so it needs API_URL.
 appId: ${APP_ID}
 env:
   EMAIL: lucia@example.com
   PROMOTION_1: ${PROMOTION_1 || "Nueva sala de Reformer en Urubó"}
   PROMOTION_2: ${PROMOTION_2 || "Clases de Barre los sábados"}
 ---
+- runScript:
+    file: scripts/seed.js
+    env:
+      SEED: studio-cancellations
 - runFlow: subflows/login.yaml
 - extendedWaitUntil:
     visible: ".*${PROMOTION_1}.*"
     timeout: 30000
 # FIX-082 (Inicio option A): the promotion leads Inicio with no section label,
-# and «Reservar una clase» is the solid button under it.
-- assertVisible: "Reservar una clase"
+# and the solid button under it books: «Reservar una clase», or «otra» once
+# she has one ahead.
+- assertVisible: "Reservar (una|otra) clase"
 # The development tools' gear covers the viewer's «Cerrar».
 - runFlow: subflows/park-dev-gear.yaml
 # Follow-up 319: the card spans the column; its label starts «Promoción · 1 de N».
@@ -74,7 +81,7 @@ env:
 - tapOn:
     text: "Invita a una amiga"
 - extendedWaitUntil:
-    visible: "Cómo funciona"
+    visible: "Gana una clase por cada amiga"
     timeout: 15000
 - takeScreenshot: client-home-2-referidos
 - tapOn: "Volver.*"
@@ -119,10 +126,13 @@ env:
 - tapOn: "Volver.*"
 - extendedWaitUntil:
     visible:
-      text: ".*Tu clase de .* fue cancelada.*"
+      text: "Clase cancelada: .*La clase volvió a tu plan.*"
     timeout: 10000
+- assertVisible: "Reservar otra clase"
+- assertVisible: "Elegir otro horario"
+# The row itself, not its link, opens Mis reservas.
 - tapOn:
-    text: ".*Tu clase de .* fue cancelada.*"
+    text: "Clase cancelada: .*La clase volvió a tu plan.*"
 - extendedWaitUntil:
     visible: "Próximas"
     timeout: 10000

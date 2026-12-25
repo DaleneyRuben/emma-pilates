@@ -33,6 +33,27 @@ describe("Button busy state (follow-up 93)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("sends once on a double click, before the request is drawn (6-05)", async () => {
+    const user = userEvent.setup();
+    const onClick = jest.fn();
+    const onSubmit = jest.fn((event: SubmitEvent) => event.preventDefault());
+    render(
+      <form onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
+        <Button busy={false} onClick={onClick}>
+          Cancelar clase
+        </Button>
+        <Button type="submit" busy={false}>
+          Guardar
+        </Button>
+      </form>,
+    );
+
+    await user.dblClick(screen.getByRole("button", { name: "Cancelar clase" }));
+    await user.dblClick(screen.getByRole("button", { name: "Guardar" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("shows no spinner and works normally when not busy", async () => {
     const user = userEvent.setup();
     const onClick = jest.fn();
@@ -43,5 +64,19 @@ describe("Button busy state (follow-up 93)", () => {
     expect(button.querySelector("[data-slot=spinner]")).toBeNull();
     await user.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a button that says what it sends (W15)", () => {
+  it("draws the ring and the words while it is busy", () => {
+    render(
+      <Button busy busyLabel="Subiendo el QR…">
+        Subir un QR nuevo
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Subiendo el QR…" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button.querySelector("[data-slot=spinner]")).not.toBeNull();
+    expect(screen.queryByText("Subir un QR nuevo")).toBeNull();
   });
 });

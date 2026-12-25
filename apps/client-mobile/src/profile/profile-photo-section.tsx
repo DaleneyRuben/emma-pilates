@@ -106,8 +106,9 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       return;
     }
     setState({ status: "removing" });
-    const response = await removeCurrentClientPhoto(undefined, fetcher);
-    if (response.status !== 204) {
+    // 1-58: a request that never arrives fails like a refused one (C22f).
+    const response = await removeCurrentClientPhoto(undefined, fetcher).catch(() => null);
+    if (response?.status !== 204) {
       setState({ status: "removal-failed" });
       return;
     }
@@ -123,6 +124,7 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       <View style={styles.actions}>
         <TextButton
           disabled={busy}
+          keepsInk
           label="Cambiar foto"
           onPress={() => void change()}
           style={styles.link}
@@ -130,6 +132,7 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
         {!removable ? null : (
           <TextButton
             disabled={busy}
+            keepsInk
             label="Quitar foto"
             onPress={() => void remove()}
             style={styles.link}
@@ -138,12 +141,13 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       </View>
       {state.status === "upload-failed" ? (
         <>
-          {/* C22d: the soft full-width strip, a Destructivo alert and red words (§7b). */}
+          {/* C22d: the soft full-width strip, a Destructivo alert and Plomo words. */}
           <View style={styles.stretch}>
             <NoticeRow
               bordered
               compact
               danger
+              inkWords
               message={uploadFailed}
               soft
               style={styles.stretch}
@@ -175,7 +179,8 @@ const styles = StyleSheet.create({
   section: {
     ...surfaces.card,
     alignItems: "center",
-    gap: spacing.smLg,
-    paddingVertical: spacing.lgXl,
+    gap: spacing.smd,
+    paddingBottom: spacing.md,
+    paddingTop: spacing.lg,
   },
 });

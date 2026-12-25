@@ -17,7 +17,9 @@ import { useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
+import { unknownFigure } from "../ui/home-tile";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -30,15 +32,22 @@ type InvoicesNavigation = {
 
 type Filter = "pending" | "uploaded";
 
-/** The pending count for the «Facturas por subir» entry rows. */
-export function usePendingInvoiceCount(): number {
+/** The pending count for the «Facturas por subir» entry rows; undefined until it is known. */
+export function usePendingInvoices(): { count: number | undefined; failed: boolean } {
   const fetcher = useStaffFetcher();
   const list = useListStaffInvoices(
     { filter: "pending" },
     { fetcher, query: { refetchOnMount: "always" } },
   );
-  return list.data?.status === 200 ? list.data.data.items.length : 0;
+  return {
+    count: list.data?.status === 200 ? list.data.data.items.length : undefined,
+    failed: readFailed(list),
+  };
 }
+
+/** The entry rows' figure: how many wait, nothing with none, «—» when the read failed. */
+export const waitingFigure = ({ count = 0, failed }: ReturnType<typeof usePendingInvoices>) =>
+  failed ? unknownFigure : count > 0 ? String(count) : undefined;
 
 const detailOf = (invoice: StaffInvoiceDto, filter: Filter) =>
   filter === "pending" || invoice.file === null
@@ -53,7 +62,7 @@ export function InvoicesScreen() {
   const [filter, setFilter] = useState<Filter>("pending");
   const list = useListStaffInvoices({ filter }, { fetcher, query: { refetchOnMount: "always" } });
   const items = list.data?.status === 200 ? list.data.data.items : [];
-  const pendingCount = usePendingInvoiceCount();
+  const { count: pendingCount } = usePendingInvoices();
   // Audit E1 (decision 7, D16T): on a tablet the chosen invoice stands beside the list.
   const tablet = useIsTablet();
   const panel = useListDetail(
@@ -67,7 +76,10 @@ export function InvoicesScreen() {
       accessibilityLabel="Facturas"
       onSelect={setFilter}
       options={[
-        { key: "pending", label: `Por subir · ${pendingCount}` },
+        {
+          key: "pending",
+          label: pendingCount === undefined ? "Por subir" : `Por subir · ${pendingCount}`,
+        },
         { key: "uploaded", label: "Subidas" },
       ]}
       selected={filter}
@@ -99,6 +111,7 @@ export function InvoicesScreen() {
             accessibilityLabel={`${invoice.clientName}, ${detailOf(invoice, filter)}`}
             amount={formatMoney(invoice.amountDueCentavos)}
             detail={detailOf(invoice, filter)}
+            detailLines={2}
             key={invoice.paymentId}
             name={invoice.clientName}
             onPress={() =>

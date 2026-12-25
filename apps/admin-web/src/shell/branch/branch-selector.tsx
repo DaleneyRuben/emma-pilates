@@ -128,7 +128,7 @@ function BranchRows({
               className={cn(
                 "flex min-h-12 items-center gap-2.5 rounded-[16px] p-3 text-left hover:bg-superficie-hundida focus-visible:shadow-foco",
                 selected &&
-                  "bg-primario text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido",
+                  "m-1 bg-primario text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido",
               )}
             >
               <IconDisc className="text-texto">

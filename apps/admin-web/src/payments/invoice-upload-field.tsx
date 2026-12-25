@@ -6,6 +6,7 @@ import {
   UploadFailure,
   uploadFailureMessage,
 } from "../api/upload-image";
+import { DropHint } from "../components/form/drop-hint";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { cn } from "../lib/cn";
@@ -40,10 +41,13 @@ export function InvoiceUploadField({
   paymentId,
   clientName,
   onUploaded,
+  onConflict,
 }: {
   paymentId: string;
   clientName: string;
   onUploaded: () => void;
+  /** The payment changed meanwhile, so it takes no invoice now. */
+  onConflict: () => void;
 }) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -53,7 +57,17 @@ export function InvoiceUploadField({
   const firstName = clientName.split(" ")[0];
 
   const send = (file: File, imageAssetId?: string) =>
-    upload.mutate({ file, imageAssetId }, { onSuccess: onUploaded });
+    upload.mutate(
+      { file, imageAssetId },
+      {
+        onSuccess: onUploaded,
+        onError: (error) => {
+          if (!isConflict(error)) return;
+          onConflict();
+          setChosen(null);
+        },
+      },
+    );
 
   const choose = (file: File | undefined) => {
     if (file === undefined) return;
@@ -102,11 +116,14 @@ export function InvoiceUploadField({
         <div
           onDragOver={(event) => event.preventDefault()}
           onDrop={onDrop}
-          className={cn(dropClass, refusal !== null && "border-peligro")}
+          className={cn(
+            dropClass,
+            (refusal !== null || upload.isError) && "border-peligro",
+          )}
         >
           <Upload size={26} aria-hidden="true" />
           <span className="tipo-compacto-500">
-            Arrastra aquí la factura o elige un archivo
+            <DropHint mouse="Arrastra aquí la factura o elige un archivo" />
           </span>
           <span className="tipo-secundario">PDF, JPG o PNG, hasta 10 MB</span>
           <Button
@@ -138,25 +155,25 @@ export function InvoiceUploadField({
       {upload.isError ? (
         <>
           <InlineError>{failureMessage(upload.error)}</InlineError>
-          <div className="flex flex-wrap gap-2.5">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                upload.reset();
-                setChosen(null);
-              }}
-            >
-              Elegir otro archivo
-            </Button>
-            {chosen === null || isConflict(upload.error) ? null : (
+          {chosen === null ? null : (
+            <div className="flex flex-wrap gap-2.5">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  upload.reset();
+                  setChosen(null);
+                }}
+              >
+                Elegir otro archivo
+              </Button>
               <Button onClick={() => send(chosen, assetOf(upload.error))}>
                 Reintentar
               </Button>
-            )}
-          </div>
+            </div>
+          )}
         </>
       ) : null}
-      {upload.isPending || upload.isError ? null : (
+      {upload.isPending || upload.isError || refusal !== null ? null : (
         <p className="tipo-secundario text-texto">
           {`Al subirla, el pago queda como factura emitida y ${firstName} la ve en su app.`}
         </p>

@@ -124,7 +124,7 @@ describe("Mis reservas on a tablet", () => {
     expect(later.queryAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(0);
     expect(
       StyleSheet.flatten(screen.getByTestId("bookings-scroll").props.contentContainerStyle),
-    ).toMatchObject({ gap: 16 });
+    ).toMatchObject({ gap: 12 });
   });
 
   // 05T: her last classes as compact rows with «Asististe», then the link.

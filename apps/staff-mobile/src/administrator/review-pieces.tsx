@@ -5,6 +5,7 @@ import {
   StatePill,
   surfaces,
   Text,
+  useInDetailPanel,
   useIsTablet,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
@@ -18,7 +19,9 @@ import { StyleSheet, View } from "react-native";
 
 /** D41T/D43T/D44T: the body in a centred 560 column; the header stays at the gutter. */
 export function ReviewColumn({ children }: { children: ReactNode }) {
-  const tablet = useIsTablet();
+  // Beside its list the body fills the panel.
+  const inPanel = useInDetailPanel();
+  const tablet = useIsTablet() && !inPanel;
   return (
     <View style={[styles.column, tablet && styles.tablet]} testID="review-column">
       {children}
@@ -56,11 +59,14 @@ export function DataCard({
 /** D44/D43: the 600 hero, an optional face beside the Lora name, one white line. */
 export function PersonHero({
   face,
+  large = false,
   line,
   name,
   testID,
 }: {
   face?: ReactNode;
+  /** E-D43: a name alone is 28 with its line at 15; beside a face (E-D44), 26 and 14. */
+  large?: boolean;
   line: string;
   name?: string;
   testID: string;
@@ -70,12 +76,12 @@ export function PersonHero({
       {name === undefined ? null : (
         <View style={styles.identity}>
           {face}
-          <Text style={styles.name} tone="onRose" variant="cifra">
+          <Text style={styles.name} tone="onRose" variant={large ? "codigo-28" : "cifra"}>
             {name}
           </Text>
         </View>
       )}
-      <Text tone="onRose" variant="compacto">
+      <Text tone="onRose" variant={large ? "cuerpo" : "compacto"}>
         {line}
       </Text>
     </View>

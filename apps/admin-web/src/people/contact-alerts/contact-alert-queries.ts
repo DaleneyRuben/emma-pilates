@@ -24,12 +24,6 @@ export const contactAlertListQueryOptions = () =>
     refetchInterval: contactListsInterval,
   });
 
-export const contactAlertCountQueryOptions = () =>
-  queryOptions({
-    ...contactAlertListQueryOptions(),
-    select: (page) => page.totalItems,
-  });
-
 /** «Anotar contacto»: what happened, and a note. It takes her off the list. */
 export function useLogContact(clientId: string) {
   const queryClient = useQueryClient();

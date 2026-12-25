@@ -1,9 +1,12 @@
-# Run from apps/staff-mobile with the app served and the API and the worker
-# up on a freshly rebuilt fixtures database (not one the Client suite has
-# used: seed.mjs buys Plans for Mariana and Sofía). Seed first, then run:
+# Run the whole suite on one device, on a freshly rebuilt fixtures database
+# (not one the Client suite has used: seed.mjs buys Plans for Mariana and
+# Sofía) with the API and the worker up, with
+#   apps/staff-mobile/.maestro/scripts/run-flows.mjs staff
+# (its header has the arguments). By hand, from apps/staff-mobile with the app
+# served: seed first, then run:
 #   API_URL=http://127.0.0.1:3100 node .maestro/seed.mjs
 #   maestro test -e APP_ID=host.exp.Exponent -e APP_LINK=exp://127.0.0.1:8082 \
-#     -e PASSWORD=emma-local-2026 -e API_URL=http://127.0.0.1:3100 .maestro
+#     -e PASSWORD=... -e API_URL=http://127.0.0.1:3100 .maestro
 # Test 19 lists what each flow needs beyond the fixtures.
 flows:
   - "*.yaml"

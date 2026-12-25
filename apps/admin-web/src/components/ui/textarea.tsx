@@ -9,7 +9,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
       className={cn(
         fieldClass,
         fieldStateClass,
-        "min-h-[96px] py-3",
+        "min-h-[112px] p-3.5",
         className,
       )}
       {...props}

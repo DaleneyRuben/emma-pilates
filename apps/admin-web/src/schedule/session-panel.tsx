@@ -6,13 +6,15 @@ import type {
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 
-import { useContext, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Fragment, useContext, useState, type ReactNode } from "react";
 import { PageNameContext } from "../components/page/page-name-context";
 import {
   DetailColumn,
   type DetailHead,
 } from "../components/panel/detail-column";
 import { SidePanel } from "../components/panel/side-panel";
+import { useMovableContent } from "../components/panel/use-movable-content";
 import { User } from "../components/ui/icons";
 import { StatusPill } from "../components/ui/status-pill";
 import type { Branch } from "../shell/branch/branch-context";
@@ -84,6 +86,7 @@ type PanelView = {
 export function SessionPanel({
   session,
   beside,
+  column,
   branch,
   unreached,
   onClose,
@@ -92,6 +95,8 @@ export function SessionPanel({
 }: {
   session: Session;
   beside: boolean;
+  /** Its place in the week's grid, while the week is drawn. */
+  column: HTMLElement | null;
   branch: Branch;
   /** Whom to write to, once this class was cancelled here (idea 7). */
   unreached: readonly UnreachedClientDto[] | undefined;
@@ -195,36 +200,43 @@ export function SessionPanel({
   // 345, P5: closing the booking goes back to its class, not to the week.
   const close = booking ? () => setBooking(false) : onClose;
 
-  if (beside) {
-    return (
+  const shown =
+    cancellation !== null ? "cancelled" : booking ? "booking" : "class";
+  const { kept, slot } = useMovableContent(view.content, shown, beside);
+
+  const frame = !beside ? (
+    <SidePanel
+      // Cancelling it starts the new screen at its top, on its title.
+      key={cancellation === null ? "class" : "cancelled"}
+      open
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+      title={view.title}
+      description={view.description}
+    >
+      {view.tag}
+      {slot}
+    </SidePanel>
+  ) : column === null ? null : (
+    createPortal(
       <DetailColumn
         // A new view takes the focus to its title.
-        key={
-          booking ? "booking" : cancellation === null ? "class" : "cancelled"
-        }
+        key={shown}
         title={view.title}
         head={view.head}
         onClose={close}
       >
-        {view.content}
-      </DetailColumn>
-    );
-  }
+        {slot}
+      </DetailColumn>,
+      column,
+    )
+  );
+  // One tree for both frames, so `kept` is never drawn again (3-A12-03).
   return (
-    <PageNameContext value={booking ? name : pageName}>
-      <SidePanel
-        // Cancelling it starts the new screen at its top, on its title.
-        key={cancellation === null ? "class" : "cancelled"}
-        open
-        onOpenChange={(open) => {
-          if (!open) close();
-        }}
-        title={view.title}
-        description={view.description}
-      >
-        {view.tag}
-        {view.content}
-      </SidePanel>
+    <PageNameContext value={booking && !beside ? name : pageName}>
+      <Fragment key="frame">{frame}</Fragment>
+      <Fragment key="content">{kept}</Fragment>
     </PageNameContext>
   );
 }

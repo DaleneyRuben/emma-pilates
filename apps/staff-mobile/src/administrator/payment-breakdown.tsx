@@ -39,7 +39,7 @@ export function PaymentBreakdown({
         onPress={() => setOpen((current) => !current)}
         style={styles.toggle}
       >
-        <Text style={styles.label} variant="compacto-600">
+        <Text style={styles.label} variant="titulo-fila">
           Ver desglose
         </Text>
         <Chevron direction={open ? "up" : "down"} flush size={16} />

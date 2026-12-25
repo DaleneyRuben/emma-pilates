@@ -107,6 +107,39 @@ describe("Cancelar una clase on a tablet", () => {
     });
   });
 
+  // Audit 2-119: with every Branch in the list, the panel says which one it cancels in.
+  it("names the Branch in the panel when the list shows them all", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const later = {
+      ...session,
+      id: "session-2",
+      startsAt: new Date(startsAt.getTime() + 60 * minute).toISOString(),
+    };
+    const branch = (id: string, name: string) => ({ address: "Calle Ayacucho 245", id, name });
+    const sessionsPath = (query: string) =>
+      `/api/v1/sessions?${query}from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100&includeCancelled=true`;
+    const fetcher = routeFetcher(
+      routes(() => [session, later], {
+        "/api/v1/branches": () =>
+          jsonResponse([branch("branch-centro", "Centro"), branch("branch-sur", "Achumani")]),
+        [sessionsPath("").replace("/v1/", "/v1/administrator/")]: () =>
+          jsonResponse([session, later].map((one) => ({ ...one, branchName: "Centro" }))),
+      }),
+    );
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar una clase" }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Sucursal/ }));
+    await fireEvent.press(await screen.findByText("Todas las sucursales"));
+
+    await fireEvent.press(await screen.findByTestId("cancel-class-card-session-2"));
+
+    const detail = within(await screen.findByTestId("list-detail-detail"));
+    expect(await detail.findByText("Emma Vargas · Centro")).toBeOnTheScreen();
+  });
+
   // Review of #437: the cancelled class stays in the panel with «Clase
   // cancelada»; the next class's red button never takes its place.
   it("keeps a cancelled class and its confirmation in the panel", async () => {

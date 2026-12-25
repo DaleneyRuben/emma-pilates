@@ -69,6 +69,7 @@ describe("Cash payment invoice data", () => {
     // E-P03: the prefilled note is one short sentence.
     expect(screen.getByText("Datos de su última compra.")).toBeOnTheScreen();
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 
     await waitFor(() => {
@@ -90,6 +91,7 @@ describe("Cash payment invoice data", () => {
     expect(screen.getByRole("switch", { name: "Pide factura" })).not.toBeChecked();
     expect(screen.queryByLabelText("NIT o CI")).toBeNull();
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 
     await waitFor(() => {
@@ -106,6 +108,7 @@ describe("Cash payment invoice data", () => {
   it("waits for the NIT or CI and the name once «Pide factura» is on", async () => {
     const { screen, paid } = await openConfirmation(null);
 
+    await fireEvent.press(await screen.findByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("switch", { name: "Pide factura" }));
 
     expect(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" })).toBeDisabled();

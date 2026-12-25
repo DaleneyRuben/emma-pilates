@@ -335,6 +335,23 @@ describe('loadClientSubscription', () => {
       });
     });
 
+    // Audit finding 2-26: reception and she read the pause it begins with.
+    it('says the pause it already has', async () => {
+      const freeze = {
+        id: 'pause-1',
+        state: 'approved' as const,
+        startsOn: '2026-10-07',
+        endsOn: '2026-10-20',
+      };
+      const readFreeze = jest.fn().mockResolvedValue(freeze);
+      await expect(load({ readFreeze })).resolves.toMatchObject({
+        startsLater: true,
+        freeze,
+        canRequestFreeze: false,
+      });
+      expect(readFreeze).toHaveBeenCalledWith(toStart.id);
+    });
+
     it('reports it between a Plan that ended and the next one', async () => {
       await expect(
         load({

@@ -21,6 +21,7 @@ async function openPayments(pending: unknown[]) {
       runtime={createStaffRuntime(
         routeFetcher({
           "/api/v1/staff-members/current": () => jsonResponse(administrator),
+          "/api/v1/staff/invoices": () => jsonResponse({ items: [] }),
           "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
           "/api/v1/administrator/payments/pending": () => jsonResponse(pending),
         }),
@@ -40,13 +41,13 @@ describe("Pagos pendientes, one line a day (FIX-083, Ronda 2 pick A)", () => {
     clearMobileQueryCache();
   });
 
-  it("says «Todo al día» in one small card instead of the big empty state", async () => {
+  it("says no payment waits in one small card instead of the big empty state", async () => {
     const screen = await openPayments([]);
 
-    // E-D02 in the E-D01 mould: the home keeps the one small card.
+    // 8D: something else still waits (the cash is open), so it is not «Todo al día».
     const card = screen.getByTestId("administrator-home-all-clear");
     expect(card).toHaveProp("accessible", true);
-    expect(within(card).getByText("Todo al día")).toBeOnTheScreen();
+    expect(screen.queryByText("Todo al día")).toBeNull();
     expect(within(card).getByText("No hay pagos por confirmar")).toBeOnTheScreen();
     expect(screen.queryByText("Ver el horario")).toBeNull();
     expect(screen.queryByTestId("state-screen-disc")).toBeNull();
@@ -56,11 +57,11 @@ describe("Pagos pendientes, one line a day (FIX-083, Ronda 2 pick A)", () => {
     const screen = await openPayments([]);
 
     expect(screen.queryByTestId("icon-row-disc")).toBeNull();
-    expect(screen.getByRole("button", { name: "Facturas por subir, Al día" })).toBeOnTheScreen();
-    // Board E-D01 (audit E19): Sueldos the bill, Caja de hoy the padlock, Fallas the wrench.
+    expect(screen.getByRole("button", { name: "Facturas, Al día" })).toBeOnTheScreen();
+    // Board E-D01 (audit E19): Sueldos the bill, Caja de hoy the coins, Fallas the wrench.
     for (const [tile, glyph] of [
       ["administrator-home-salaries", "glyph-money"],
-      ["cash-close-entry", "glyph-lock"],
+      ["cash-close-entry", "glyph-coins"],
     ]) {
       expect(
         within(screen.getByTestId(tile!)).getByTestId(glyph!, { includeHiddenElements: true }),

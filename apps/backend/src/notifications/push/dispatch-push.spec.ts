@@ -19,6 +19,7 @@ const notification = {
   message: '¡Tienes un cupo para Reformer!',
   destinationType: 'booking',
   destinationId: 'booking-1',
+  expiresAt: null,
 };
 const delivery = (n: number) => ({
   deliveryId: `delivery-${n}`,
@@ -83,6 +84,36 @@ describe('dispatchPush', () => {
       outcome: 'stale',
     });
     expect(deps.prepareDeliveries).not.toHaveBeenCalled();
+  });
+
+  // 11C: «Nos vemos mañana» must not reach a phone the next day.
+  describe('an entry that expires', () => {
+    const expiring = (expiresAt: Date) =>
+      dependencies({
+        findNotification: jest
+          .fn()
+          .mockResolvedValue({ ...notification, expiresAt }),
+      });
+
+    it('is kept for the phone only until then, in seconds', async () => {
+      const deps = expiring(new Date(at.getTime() + 90_900));
+
+      await dispatchPush(job, deps);
+
+      expect(deps.send).toHaveBeenCalledWith([
+        expect.objectContaining({ ttl: 90 }),
+      ]);
+    });
+
+    it('is not sent once that moment has come', async () => {
+      const deps = expiring(at);
+
+      await expect(dispatchPush(job, deps)).resolves.toEqual({
+        outcome: 'stale',
+      });
+      expect(deps.prepareDeliveries).not.toHaveBeenCalled();
+      expect(deps.send).not.toHaveBeenCalled();
+    });
   });
 
   it('does nothing when the Account has no device to reach', async () => {

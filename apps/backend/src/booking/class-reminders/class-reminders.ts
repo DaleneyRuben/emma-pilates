@@ -1,7 +1,4 @@
-import {
-  lateCancellationCost,
-  type BookedClassHolder,
-} from '../sessions/class-notices';
+import type { BookedClassHolder } from '../sessions/class-notices';
 import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
 import {
   addCivilDays,
@@ -86,44 +83,44 @@ type ReminderFacts = ClassReminderBooking & {
   cancellationWindowMinutes: number;
 };
 
-const secondReminderMessage = (facts: ReminderFacts): string => {
+const cancellationAdvice = (facts: ReminderFacts): string => {
   const { startsAt, occurredAt, cancellationWindowMinutes, holder } = facts;
   if (
     isInsideCancellationWindow(startsAt, occurredAt, cancellationWindowMinutes)
   ) {
-    return lateCancellationCost(holder);
+    return holder === 'guest_pass'
+      ? 'Si cancelas ahora, pierdes tu clase de invitada.'
+      : 'Si cancelas ahora, se descuenta.';
   }
   const limit = new Date(
     startsAt.getTime() - cancellationWindowMinutes * minuteMilliseconds,
   );
-  const kept = holder === 'guest_pass' ? 'tu clase de invitada' : 'la clase';
-  return `Puedes cancelar sin perder ${kept} hasta las ${clockOf(limit)}.`;
+  return `Cancelación hasta las ${clockOf(limit)}.`;
 };
 
+// 11C (owner, 2026-12-24): a greeting with the time, which the lock screen
+// shows whole. Only the day before is named.
 const classReminderCopy = (
   facts: ReminderFacts,
 ): { title: string; message: string } => {
   const isTomorrow =
     addCivilDays(boliviaDate(facts.occurredAt), 1).getTime() ===
     boliviaDate(facts.startsAt).getTime();
-  const day = isTomorrow ? 'Mañana' : 'Hoy';
   const time = clockOf(facts.startsAt);
-  if (facts.kind === 'hour') {
-    return {
-      title: `${day}: ${facts.classTypeName} a las ${time}`,
-      message: secondReminderMessage(facts),
-    };
-  }
   // Idea 5 (owner, 2026-12-23): what to bring, while she packs her bag.
-  if (facts.isFirstClass && isTomorrow) {
+  if (facts.kind === 'day' && facts.isFirstClass && isTomorrow) {
     return {
-      title: `Mañana es tu primera clase: ${time}`,
-      message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
+      title: '¡Mañana es tu primera clase!',
+      message: `A las ${time}. Trae medias antideslizantes.`,
     };
   }
+  const className = `${facts.classTypeName}.`;
   return {
-    title: 'Recordatorio',
-    message: `${day} tienes ${facts.classTypeName} a las ${time}.`,
+    title: `Nos vemos ${isTomorrow ? 'mañana ' : ''}a las ${time}`,
+    message:
+      facts.kind === 'hour'
+        ? `${className} ${cancellationAdvice(facts)}`
+        : className,
   };
 };
 

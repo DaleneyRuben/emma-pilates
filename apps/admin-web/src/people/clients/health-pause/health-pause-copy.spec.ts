@@ -47,7 +47,7 @@ describe("the days of a health pause (347)", () => {
   it("sends the Coordinator to the Administrator before her limit", () => {
     const limited = { ...rules, earliestStartsOn: "2026-11-26" };
     expect(firstDayProblem("2026-11-25", limited, undefined)).toBe(
-      "Antes del jue 26 nov, solo la administradora puede empezarla.",
+      "Antes del jue 26 nov, solo Administración puede empezarla.",
     );
     // A pause already given keeps the first day it has.
     expect(firstDayProblem("2026-11-25", limited, "2026-11-25")).toBeNull();
@@ -85,7 +85,7 @@ describe("the words of a health pause (347)", () => {
       "Hay un pago por regularizar. Resuélvelo primero.",
     );
     expect(blockedLine("health_pause_payment_observed", "coordinator")).toBe(
-      "Hay un pago por regularizar. Lo resuelve la administradora.",
+      "Hay un pago por regularizar. Lo resuelve Administración.",
     );
   });
 

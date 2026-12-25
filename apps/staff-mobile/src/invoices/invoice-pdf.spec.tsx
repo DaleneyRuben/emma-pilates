@@ -77,7 +77,7 @@ describe("A PDF invoice in the Staff app", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );

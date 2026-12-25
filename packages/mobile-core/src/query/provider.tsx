@@ -8,9 +8,9 @@ import { OfflineBanner } from "../ui/offline-banner";
 import { createMobileQueryClient } from "./client";
 import {
   createMobilePersister,
+  keepsPersistableAnswer,
   persistedCacheMaxAgeMilliseconds,
   persistedCacheVersion,
-  shouldPersistQuery,
 } from "./persistence";
 
 const queryClient = createMobileQueryClient();
@@ -67,10 +67,7 @@ export function MobileQueryProvider({ accountId, children }: MobileQueryProvider
         : {
             buster: persistedCacheVersion,
             dehydrateOptions: {
-              shouldDehydrateQuery: (query: {
-                queryKey: readonly unknown[];
-                state: { status: string };
-              }) => query.state.status === "success" && shouldPersistQuery(query.queryKey),
+              shouldDehydrateQuery: keepsPersistableAnswer,
             },
             maxAge: persistedCacheMaxAgeMilliseconds,
             persister: createMobilePersister(accountId),

@@ -5,13 +5,17 @@ import type { EmailChangeCompletionResultDto } from "@pilates/api-contracts";
 import type { AppRole } from "../auth/session-manager";
 
 import { AuthenticationScreen, authStyles } from "../auth/auth-layout";
+import { linkRefused } from "../auth/authentication-api";
 import { Text } from "../ui/text";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { PrimaryButton } from "../ui/primary-button";
+import { TextButton } from "../ui/text-button";
 
-type Outcome = EmailChangeCompletionResultDto["status"];
+type Answer = EmailChangeCompletionResultDto["status"];
+/** `unanswered`: no answer came, so the change may be done or not. */
+type Outcome = Answer | "unanswered";
 
-type Shown = { badge: OutcomeBadgeProps; title: string; body?: string };
+type Shown = { badge?: OutcomeBadgeProps; title: string; body?: string };
 
 /**
  * OQ-9 (a): the button names the person's own home (E-A10 «Ir a mi agenda»);
@@ -34,7 +38,14 @@ export function homeButtonLabel(role: AppRole | undefined): string {
   }
 }
 
+// 1-57: C01k2's words, as when the registration link gets no answer.
+const unanswered: Shown = {
+  badge: { icon: "mail", tone: "primary" },
+  title: "No pudimos verificar tu enlace",
+  body: "Revisa tu conexión.",
+};
 const copy: Record<Outcome, Shown> = {
+  unanswered,
   changed: {
     badge: { icon: "check", tone: "success" },
     title: "Tu correo cambió",
@@ -47,7 +58,6 @@ const copy: Record<Outcome, Shown> = {
   },
   // C26d: the title says it all.
   invalid: {
-    badge: { icon: "alert", tone: "primary" },
     title: "Enlace no válido",
   },
   email_unavailable: {
@@ -59,6 +69,7 @@ const copy: Record<Outcome, Shown> = {
 
 // FIX-039 (DES-012): a Staff Member's change was asked by the studio.
 const staffCopy: Record<Outcome, Shown> = {
+  unanswered,
   changed: {
     badge: { icon: "check", tone: "success" },
     title: "Correo confirmado",
@@ -91,32 +102,53 @@ export function EmailChangeLinkScreen({
   audience = "client",
   doneLabel = "Continuar",
   onDone,
+  opened,
   token,
 }: {
-  api: { completeEmailChange: (token: string) => Promise<{ status: Outcome }> };
+  api: { completeEmailChange: (token: string) => Promise<{ status: Answer }> };
   /** «staff» when the studio asked for the change (FIX-039). */
   audience?: "client" | "staff";
   /** The button's words: {@link homeButtonLabel} of whoever is signed in. */
   doneLabel?: string;
+  /** `changed` is true too when a try got no answer: the change may be done. */
   onDone: (changed: boolean) => void;
+  /** The tapped link: a new object each time it is opened, with the same token. */
+  opened?: object;
   token: string;
 }) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [lastOpened, setLastOpened] = useState(opened);
+  const retry = () => {
+    setOutcome(null);
+    setAttempt((current) => current + 1);
+  };
+
+  // Opened again: ask again only when the last try got no answer.
+  if (opened !== lastOpened) {
+    setLastOpened(opened);
+    if (outcome === "unanswered") retry();
+  }
 
   useEffect(() => {
     let active = true;
     api
       .completeEmailChange(token)
       .then((result) => {
+        // A link whose answer was lost is answered «changed» again (1-57).
         if (active) setOutcome(result.status);
       })
-      .catch(() => {
-        if (active) setOutcome("invalid");
+      .catch((error: unknown) => {
+        if (linkRefused(error)) {
+          if (active) setOutcome("invalid");
+          return;
+        }
+        if (active) setOutcome("unanswered");
       });
     return () => {
       active = false;
     };
-  }, [api, token]);
+  }, [api, attempt, token]);
 
   const shown: Shown =
     outcome === null ? confirming : (audience === "staff" ? staffCopy : copy)[outcome];
@@ -126,7 +158,16 @@ export function EmailChangeLinkScreen({
   return (
     <AuthenticationScreen
       actions={
-        outcome === null ? undefined : (
+        outcome === null ? undefined : outcome === "unanswered" ? (
+          <>
+            <PrimaryButton label="Reintentar" onPress={retry} />
+            <TextButton
+              label={doneLabel}
+              onPress={() => onDone(true)}
+              style={staff ? undefined : authStyles.link}
+            />
+          </>
+        ) : (
           <PrimaryButton label={doneLabel} onPress={() => onDone(outcome === "changed")} />
         )
       }

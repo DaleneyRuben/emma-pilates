@@ -67,7 +67,7 @@ export function RescheduleOption({
         </Text>
       </View>
       <View style={[styles.radio, selected && styles.radioOn]} testID="reschedule-radio">
-        {selected ? <Glyph color={colors.primary} name="check" size={14} strokeWidth={2} /> : null}
+        {selected ? <Glyph color={colors.text} name="check" size={14} strokeWidth={2} /> : null}
       </View>
     </Pressable>
   );
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   radio: {
     alignItems: "center",
-    borderColor: colors.border,
+    borderColor: colors.primary,
     borderRadius: radii.pill,
     borderWidth: 1.5,
     height: 24,
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   rowOn: {
     backgroundColor: colors.primary,

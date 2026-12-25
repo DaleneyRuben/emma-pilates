@@ -40,8 +40,8 @@ async function openMiPlan() {
   return screen;
 }
 
-function windowWidth(width: number) {
-  jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width });
+function windowWidth(width: number, height = 1194) {
+  jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height, scale: 2, width });
 }
 
 // Follow-up 289: 12T Mi plan and Pausar plan on a tablet.
@@ -52,20 +52,32 @@ describe("Mi plan on a tablet", () => {
     jest.restoreAllMocks();
   });
 
-  it("sets the plan and renewing beside the details and «Tu plan» (12T)", async () => {
-    windowWidth(834);
+  it("sets the ring and its button beside the rows and the details when it lies (12T)", async () => {
+    windowWidth(1194, 834);
     const screen = await openMiPlan();
 
-    const left = screen.getByTestId("tablet-columns-left");
-    expect(left).toHaveStyle({ flex: 1 });
-    expect(within(left).getByTestId("subscription-hero")).toBeOnTheScreen();
-    expect(within(left).getByTestId("subscription-renew")).toBeOnTheScreen();
-    const right = screen.getByTestId("tablet-columns-right");
-    expect(within(right).getByText("Detalles")).toBeOnTheScreen();
-    expect(within(right).getByText("Tu plan")).toBeOnTheScreen();
+    const main = within(screen.getByTestId("mi-plan-main"));
+    expect(main.getByRole("header", { name: "Trimestral 36 clases" })).toHaveStyle({
+      fontSize: 46,
+    });
+    expect(main.getByText("30")).toHaveStyle({ fontSize: 104 });
+    expect(main.getByRole("button", { name: "Reservar una clase" })).toBeOnTheScreen();
+    const more = within(screen.getByTestId("mi-plan-more"));
+    expect(more.getByText("Detalles")).toBeOnTheScreen();
+    expect(more.getByRole("button", { name: "Renovar mi plan" })).toBeOnTheScreen();
+  });
+
+  it("keeps one centred column of 520 pt upright", async () => {
+    windowWidth(800, 1280);
+    const screen = await openMiPlan();
+
+    expect(screen.queryByTestId("mi-plan-columns")).toBeNull();
+    const column = screen.getByTestId("mi-plan-column");
+    expect(column).toHaveStyle({ alignSelf: "center", maxWidth: 520 });
+    expect(within(column).getByText("Detalles")).toBeOnTheScreen();
 
     // Pausar plan: the form in 560 pt, its button as wide (344u).
-    await fireEvent.press(within(right).getByRole("button", { name: /^Pausar plan/ }));
+    await fireEvent.press(within(column).getByRole("button", { name: /^Pausar plan/ }));
     await waitFor(() => expect(screen.getByTestId("freeze-footer")).toBeOnTheScreen());
     const [form] = screen.getAllByTestId("tablet-column");
     const footer = screen.getByTestId("freeze-footer-column");
@@ -79,7 +91,8 @@ describe("Mi plan on a tablet", () => {
     windowWidth(390);
     const screen = await openMiPlan();
 
-    expect(screen.queryByTestId("tablet-columns")).toBeNull();
+    expect(screen.queryByTestId("mi-plan-columns")).toBeNull();
+    expect(screen.getByTestId("mi-plan-column")).not.toHaveStyle({ maxWidth: 520 });
     await fireEvent.press(screen.getByRole("button", { name: /^Pausar plan/ }));
     await waitFor(() => expect(screen.getByTestId("freeze-footer")).toBeOnTheScreen());
     expect(screen.queryByTestId("tablet-column")).toBeNull();

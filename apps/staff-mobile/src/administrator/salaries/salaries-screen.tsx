@@ -25,7 +25,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AllClearCard } from "../../ui/all-clear-card";
 import { BackBar } from "../../ui/back-bar";
-import { bodyScroll, RowCard } from "../../ui/card-pieces";
+import { totalCard, bodyScroll, RowCard } from "../../ui/card-pieces";
 import { PersonRow } from "../../ui/person-row";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import { PaySalaryScreen } from "./pay-salary-screen";
@@ -138,8 +138,15 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
     >
+      {openReviews.failed ? (
+        <QueryFailure
+          label="No pudimos cargar las asistencias."
+          onRetry={openReviews.retry}
+          variant="card"
+        />
+      ) : null}
       <SalariesReviewNotice
-        count={openReviews}
+        count={openReviews.count}
         onOpen={() => navigation.navigate("AttendanceReviews")}
       />
       {toPay.count === 0 ? (
@@ -150,7 +157,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
             accessibilityLabel={`Por pagar · ${toPay.count} · ${formatMoney(toPay.totalCentavos)}`}
             accessible
           >
-            <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
+            <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`} style={totalCard}>
               <Text tone="onRose" variant="cifra-grande">
                 {formatMoney(toPay.totalCentavos)}
               </Text>

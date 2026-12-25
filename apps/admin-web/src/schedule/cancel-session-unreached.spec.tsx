@@ -106,7 +106,7 @@ describe("Clase cancelada: the clients whose phone gets no notice", () => {
       within(panel).getByText("10 de 10 al cancelarse"),
     ).toBeInTheDocument();
     expect(within(panel).getByText("🇧🇴 +591 70077007")).toBeInTheDocument();
-    expect(screen.queryByText(/reservas reembolsadas/)).toBeNull();
+    expect(screen.queryByText(/reservas vuelven a su plan/)).toBeNull();
 
     expect(writeTo("Carla Mendoza")).toHaveAttribute(
       "href",
@@ -157,7 +157,7 @@ describe("Clase cancelada: the clients whose phone gets no notice", () => {
     await cancelMat({ affectedBookings: 8, ...more });
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      /^Clase cancelada: 8 reservas reembolsadas\.$/,
+      /^Clase cancelada: 8 reservas vuelven a su plan\.$/,
     );
     await waitFor(() =>
       expect(screen.queryByRole("region", { name: /^Mat Pilates/ })).toBeNull(),
@@ -230,7 +230,7 @@ describe("¿Cancelar esta clase?", () => {
     await confirm({ bookedCount: 1, waitlistCount: waiting });
 
     expect(await screen.findByRole("alertdialog")).toHaveTextContent(
-      `la clienta recupera su clase, aunque falten menos de 2 h 30. ${words} No se puede deshacer.`,
+      `la clienta recupera su clase, aunque falten menos de 2 h 30.${words}No se puede deshacer.`,
     );
   });
 });

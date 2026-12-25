@@ -61,7 +61,7 @@ export const classCancelledNotice = (
 });
 
 /** What cancelling costs once the Cancellation Window is open. */
-export const lateCancellationCost = (holder: BookedClassHolder): string =>
+const lateCancellationCost = (holder: BookedClassHolder): string =>
   holder === 'guest_pass'
     ? 'Si cancelas ahora, pierdes tu clase de invitada.'
     : 'Si cancelas ahora, se descuenta la clase.';

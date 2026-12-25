@@ -5,8 +5,7 @@ import { isApiError } from "../api/problem";
 // limits were removed on 2026-12-05, so no code names them.
 const problems: Record<string, (name: string) => string> = {
   session_full: () => "La clase se llenó mientras elegías.",
-  session_has_capacity: () =>
-    "Se liberó un lugar. Vuelve y resérvala directamente.",
+  session_has_capacity: () => "Ya hay lugar. Resérvala de nuevo.",
   // RW-horario-reservar-confirmar (follow-up 337i).
   no_eligible_subscription: (name) =>
     `${name} no tiene clases disponibles en su plan.`,

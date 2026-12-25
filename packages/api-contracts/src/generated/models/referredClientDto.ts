@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ReferredClientDtoInvitationStatus } from "./referredClientDtoInvitationStatus";
+import type { ReferredClientDtoInviteReward } from "./referredClientDtoInviteReward";
 import type { ReferredClientDtoState } from "./referredClientDtoState";
 
 export interface ReferredClientDto {
@@ -18,8 +19,10 @@ export interface ReferredClientDto {
   state: ReferredClientDtoState;
   /** BKM-014: the invitation's status. Older releases ignore it and read state. */
   invitationStatus: ReferredClientDtoInvitationStatus;
-  /** Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought before that day; false when the invitation gives none. */
+  /** Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought her first Plan, with a free class or without; false when the invitation gives none. */
   freeClass: boolean;
+  /** The class the host wins with the first Plan of this friend: granted is on her Plan, owed waits for her next one (or up to an hour), none is not won yet (1.7.0). */
+  inviteReward?: ReferredClientDtoInviteReward;
   createdAt: string;
   /**
    * @deprecated

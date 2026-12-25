@@ -1,7 +1,8 @@
 import { CommonActions, NavigationContext } from "@react-navigation/native";
 import { type ReactNode, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { tabLabelScale } from "./tab-label-scale";
 import { useIsTablet } from "./tablet-layout";
 import { Text } from "./text";
 import { brand, colors, shadows, spacing } from "./tokens";
@@ -115,10 +116,19 @@ export function floatingTabBarClearance(bottomInset: number) {
  */
 export function FloatingTabBar({ descriptors, insets, navigation, state }: FloatingTabBarProps) {
   const tablet = useIsTablet();
+  const { width } = useWindowDimensions();
   const noticeShown = useSyncExternalStore(subscribeNotices, () => notices > 0);
   const focusedOptions = descriptors[state.routes[state.index]!.key]!.options;
   const hidden = (focusedOptions.tabBarStyle as { display?: string } | undefined)?.display;
   if (hidden === "none") return null;
+
+  // What the names share: the capsule without its borders and the paddings.
+  const capsule = tablet ? tabletTabBarWidth : width - 2 * spacing.lg;
+  const room = capsule - 2 - 2 * spacing.xs - state.routes.length * 2 * spacing.xxs;
+  const labelScale = tabLabelScale(
+    state.routes.map((route) => descriptors[route.key]!.options.title ?? route.name),
+    room,
+  );
 
   return (
     // The area floats over the screen's own ground; only the capsule takes touches.
@@ -178,6 +188,7 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
             >
               {focused ? <View testID="open-tab-disc">{icon}</View> : icon}
               <Text
+                maxFontSizeMultiplier={labelScale}
                 numberOfLines={1}
                 tone={focused ? "link" : "ink"}
                 variant={focused ? "pestana-activa" : "pestana"}

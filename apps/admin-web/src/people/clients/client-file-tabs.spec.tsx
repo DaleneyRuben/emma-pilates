@@ -4,7 +4,13 @@ import type {
 } from "@pilates/api-contracts";
 import { screen, within } from "@testing-library/react";
 import { http } from "msw";
-import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../test/msw";
 import { evaluationPage, evaluationRow } from "../../test/oversight-fixtures";
 import { paymentPage, paymentRow } from "../../test/payment-fixtures";
 import {
@@ -204,6 +210,46 @@ describe("The Client file's tabs", () => {
     ).toHaveAttribute("href", expect.stringContaining("/dinero/pagos"));
   });
 
+  it("says once that her classes could not be read", async () => {
+    server.use(...fileHandlers(), ...signedInHandlers());
+    server.use(
+      ...["bookings", "class-history"].map((list) =>
+        http.get(apiUrl(`${assistantClientPath}/${list}`), () =>
+          problemResponse(500, "unexpected_error"),
+        ),
+      ),
+    );
+    const { panel, user } = await openLucia();
+
+    await user.click(within(panel).getByRole("tab", { name: "Reservas" }));
+
+    expect(
+      await within(panel).findByText("No pudimos cargar sus reservas."),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getAllByRole("button", { name: "Reintentar" }),
+    ).toHaveLength(1);
+  });
+
+  it("offers no «Ver en Dinero» without payments", async () => {
+    server.use(...fileHandlers(), ...signedInHandlers());
+    server.use(
+      http.get(apiUrl("/api/v1/administrator/payments"), () =>
+        jsonResponse(paymentPage([])),
+      ),
+    );
+    const { panel, user } = await openLucia();
+
+    await user.click(within(panel).getByRole("tab", { name: "Pagos" }));
+
+    expect(
+      await within(panel).findByText("Todavía no tiene pagos."),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).queryByRole("link", { name: "Ver en Dinero" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("lists her Evaluations, the coming one and the done one", async () => {
     server.use(...fileHandlers(), ...signedInHandlers());
     const { panel, user } = await openLucia();
@@ -218,7 +264,8 @@ describe("The Client file's tabs", () => {
     const followUp = within(panel)
       .getByText("Seguimiento")
       .closest("li") as HTMLElement;
-    expect(within(followUp).getByText("Hecha")).toBeInTheDocument();
+    // RW-clientas-ficha-evaluaciones-con: only the coming one has a tag.
+    expect(within(followUp).queryByText("Hecha")).not.toBeInTheDocument();
     const params = new URL(fileReads[0] ?? "").searchParams;
     expect(params.get("clientId")).toBe(lucia.id);
     expect(params.has("from")).toBe(false);

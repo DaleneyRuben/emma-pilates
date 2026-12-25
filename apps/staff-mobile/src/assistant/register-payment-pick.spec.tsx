@@ -74,7 +74,7 @@ describe("Registrar pago, pick E3 C", () => {
     expect(inside.getByText("A cobrar")).toBeOnTheScreen();
     expect(inside.getByText("Bs 697")).toBeOnTheScreen();
     expect(inside.getByText("Precio · Bs 820")).toBeOnTheScreen();
-    // D4: the cash sale is no pending one, so no «Por confirmar» tag.
+    // D4, 15A: only a QR sale waits, so no «Por confirmar» tag before she chooses one.
     expect(inside.queryByText("Por confirmar")).toBeNull();
     expect(inside.getByText("Descuento · −Bs 123")).toBeOnTheScreen();
     // Audit SG-21 (E-P02): the name line in compacto-600, the price lines in compacto.
@@ -93,9 +93,17 @@ describe("Registrar pago, pick E3 C", () => {
 
     const cash = screen.getByRole("radio", { name: /^Efectivo/ });
     const qr = screen.getByRole("radio", { name: /^QR/ });
-    expect(cash).toHaveProp("accessibilityState", { checked: true, disabled: false });
-    expect(cash).toHaveStyle({ backgroundColor: brand.rosaProfundo });
-    expect(qr).toHaveStyle({ backgroundColor: brand.white, borderColor: "#C8A09D" });
+    // 15A: neither is chosen on entry and the button says what is missing.
+    for (const way of [cash, qr]) {
+      expect(way).toHaveProp("accessibilityState", { checked: false, disabled: false });
+      expect(way).toHaveStyle({ backgroundColor: brand.white, borderColor: "#C8A09D" });
+    }
+    expect(screen.getByRole("button", { name: "Elige cómo paga" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /^Confirmar/ })).toBeNull();
+    await fireEvent.press(cash);
+    expect(screen.getByRole("radio", { name: /^Efectivo/ })).toHaveStyle({
+      backgroundColor: brand.rosaProfundo,
+    });
     // 344u: «Empieza» on its closed card, whose border is the line over «Pide factura».
     expect(screen.getByTestId("payment-start-days")).toHaveStyle({
       borderRadius: 20,
@@ -175,6 +183,9 @@ describe("Registrar pago, pick E3 C", () => {
     expect(screen.getByRole("switch", { name: "Pide factura" })).toHaveProp("accessibilityState", {
       checked: true,
     });
+    // 15A: how she pays goes first; what was asked for is kept.
+    expect(screen.getByText("Elige cómo paga")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     expect(screen.getByRole("button", { name: "Confirmar Bs 697 en efectivo" })).toBeDisabled();
     expect(screen.getByText("Completa el NIT o CI")).toBeOnTheScreen();
     // E-P02: the switch has no line under it.

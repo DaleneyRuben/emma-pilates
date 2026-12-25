@@ -23,6 +23,7 @@ const factsSelect = (now: Date) =>
       where: { deletedAt: null },
       select: { classes: true },
     },
+    guestPasses: { where: { deletedAt: null }, select: { id: true } },
     _count: {
       select: {
         bookings: {
@@ -50,6 +51,7 @@ const toFacts = (
   extraClasses: netAllowanceClasses(active.allowanceAdjustments),
   futureBookedCount: active._count.bookings,
   courtesy: active.payment?.method === PaymentMethod.COURTESY,
+  guestPass: active.guestPasses.length > 0,
   lastBookedOn:
     active.bookings[0] === undefined
       ? null

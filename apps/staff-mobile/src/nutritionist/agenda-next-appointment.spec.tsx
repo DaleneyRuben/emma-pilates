@@ -74,7 +74,7 @@ describe("Nutritionist agenda: next appointment", () => {
     expect(screen.getByText(`${formatListDate(inDays(3))} · Seguimiento`)).toBeOnTheScreen();
     expect(screen.getByText("10:30")).toBeOnTheScreen();
     expect(screen.getByText(`${formatListDate(inDays(4))} · Primera evaluación`)).toBeOnTheScreen();
-    expect(screen.getByLabelText("11:15 Lucía Justiniano")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^11:15, 45 min, Lucía Justiniano, /)).toBeOnTheScreen();
     expect(screen.queryByText("Cancelar evaluación")).toBeNull();
   });
 
@@ -127,6 +127,8 @@ describe("Nutritionist agenda: next appointment", () => {
     // E-N04: no note under the title, the week strip stays above it.
     expect(screen.queryByText(/Revisa tu disponibilidad/)).toBeNull();
     expect(screen.getByText("Esta semana · evaluaciones")).toBeOnTheScreen();
+    // 10A: the greeting keeps the column's edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
     expect(screen.getByTestId("agenda-empty-column")).toHaveStyle({
       alignSelf: "center",
       maxWidth: 560,

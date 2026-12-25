@@ -1,26 +1,21 @@
 # Critical journey (FIX-072): a Staff Member uploads her payout QR from
-# Perfil › Tu QR de cobro and says until when it is valid (follow-up 276).
-# Needs the worker running, an image in the device's photo library
-# (`xcrun simctl addmedia <udid> qr.png`, or `adb push` on Android), and
-# Camila without a current payout QR (the fixtures give her none; a rerun
-# needs a fresh fixtures database).
+# Perfil › Tu QR de cobro; the gallery opens straight away and a QR has no
+# last valid day (E-M10, E-M11). Needs the worker running, an image in the
+# device's photo library (`xcrun simctl addmedia <udid> qr.png`, or `adb push`
+# on Android), and Camila without a payout QR (the fixtures give her none; a
+# rerun needs a fresh fixtures database).
 appId: ${APP_ID}
 env:
   EMAIL: camila.rojas@example.com
 ---
-# The 15th of next month: the calendar's day id and the dates the app shows.
-# The row shows the month unpadded («15/1»), the sheet and the toast padded.
-- evalScript: ${var d = new Date(); d = new Date(d.getFullYear(), d.getMonth() + 1, 15); output.m = String(d.getMonth() + 1); output.mm = output.m.padStart(2, '0'); output.yyyy = String(d.getFullYear()); output.qrDay = output.yyyy + '-' + output.mm + '-15'}
 - runFlow: subflows/login.yaml
 - extendedWaitUntil:
     visible:
       id: "tab-profile"
     timeout: 30000
-- runFlow: subflows/park-dev-gear.yaml
-# The parked developer gear sits on the Perfil tab's right half; tap its left.
-# The Assistant has five tabs (E7: Hoy first), so Perfil spans 80–100 %.
+# The developer gear stays where it opens: parked, it would cover this tab.
 - tapOn:
-    point: "85%,95%"
+    id: "tab-profile"
 - extendedWaitUntil:
     visible:
       id: "profile-payout-qr"
@@ -39,12 +34,6 @@ env:
 - takeScreenshot: fix072-2-empty
 - tapOn:
     id: "payout-qr-upload"
-- extendedWaitUntil:
-    visible: "Sube tu QR de cobro"
-    timeout: 10000
-- assertVisible: "Tomar foto"
-- takeScreenshot: fix072-3-source-sheet
-- tapOn: "Elegir de la galería"
 - runFlow: subflows/pick-first-photo.yaml
 # The phone's picker can swallow the first tap while its grid still loads:
 # tap the first cell again while the picker stays open.
@@ -57,28 +46,18 @@ env:
       - tapOn:
           point: "16%,28%"
 - extendedWaitUntil:
-    visible: "¿Hasta cuándo vale\\?"
-    timeout: 30000
-- assertVisible: "Lo dice tu banco al generar el QR."
-- tapOn: "Mes siguiente"
-- tapOn:
-    id: "calendar-day-${output.qrDay}"
-# FIX-090: list dates, «mar 15 dic», with the year only outside this year.
-- assertVisible: "Vale hasta el [a-zé]+ 15 [a-z]+( ${output.yyyy})?\\. Te avisaremos 7 días antes y cuando venza\\."
-- takeScreenshot: fix072-4-date-sheet
-- tapOn:
-    id: "payout-qr-save"
-- extendedWaitUntil:
-    visible: "Guardamos tu QR\\. Vale hasta el [a-zé]+ 15 [a-z]+( ${output.yyyy})?\\."
+    visible:
+      id: "payout-qr-change"
     timeout: 60000
-- assertVisible:
-    id: "payout-qr-change"
-- assertVisible: "Tu QR de cobro"
-- takeScreenshot: fix072-5-saved
+- assertNotVisible:
+    id: "payout-qr-empty"
+- takeScreenshot: fix072-3-saved
 # The back bar («Perfil») is labelled «Volver».
 - tapOn:
     id: "back-bar"
 - extendedWaitUntil:
-    visible: "Tu QR de cobro, Vale hasta .*15 [a-z]+.*"
+    visible:
+      id: "profile-payout-qr"
     timeout: 15000
-- takeScreenshot: fix072-6-perfil-vale-hasta
+- assertNotVisible: "Tu QR de cobro, Sin subir"
+- takeScreenshot: fix072-4-perfil-guardado

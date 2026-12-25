@@ -59,7 +59,7 @@ function placeIn(day: string, start: string | null, end: string | null): Place {
  * `rangeStart` to `rangeEnd` and strikes the days `isOff` names, never
  * dimmed; they stay tappable so the screen can say why. Days are civil dates
  * ("YYYY-MM-DD"). The month is `titulo-bloque`, the weekday initials
- * `pastilla` and the days `cuerpo` (follow-up 285). Small text: put the
+ * `pastilla` and the days `cuerpo`, a chosen one `titulo-fila`. Small text: put the
  * calendar on a white card, never straight on the 100 screen.
  */
 export function Calendar({
@@ -106,10 +106,10 @@ export function Calendar({
           disabled={!canGoBack}
           hitSlop={4}
           onPress={() => setMonth(shiftMonth(month, -1))}
-          style={[styles.arrow, !canGoBack && styles.arrowOff]}
+          style={styles.arrow}
         >
           <View style={styles.flip}>
-            <Chevron testID="calendar-previous" tone="muted" />
+            <Chevron size={20} testID="calendar-previous" tone="link" />
           </View>
         </Pressable>
         <Text accessibilityRole="header" variant="titulo-bloque">
@@ -122,9 +122,9 @@ export function Calendar({
           disabled={!canGoForward}
           hitSlop={4}
           onPress={() => setMonth(shiftMonth(month, 1))}
-          style={[styles.arrow, !canGoForward && styles.arrowOff]}
+          style={styles.arrow}
         >
-          <Chevron testID="calendar-next" tone="muted" />
+          <Chevron size={20} testID="calendar-next" tone="link" />
         </Pressable>
       </View>
       {/* The day buttons name their weekday; the letters are only visual. */}
@@ -187,7 +187,11 @@ export function Calendar({
                     ]}
                     testID="calendar-dot"
                   >
-                    <Text strike={off} tone={filled ? "onDark" : "ink"} variant="cuerpo">
+                    <Text
+                      strike={off}
+                      tone={filled ? "onDark" : "ink"}
+                      variant={filled ? "titulo-fila" : "cuerpo"}
+                    >
                       {String(Number(day.slice(8)))}
                     </Text>
                   </View>
@@ -201,9 +205,9 @@ export function Calendar({
   );
 }
 
-const cellHeight = 44;
-const dotSize = 40;
-const bandInset = (cellHeight - dotSize) / 2 + 1;
+// The circles stand 1 pt past their 42 pt week, over and under.
+const cellHeight = 42;
+const dotSize = 44;
 
 const styles = StyleSheet.create({
   // Bare on the card, as every calendar board draws it.
@@ -213,14 +217,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 44,
   },
-  arrowOff: { opacity: 0.35 },
   // C12i, 12Ti: Marfil between two thin lines, from the middle of the first
   // circle to the middle of the last; the circles stand 1 pt past it.
   band: {
     backgroundColor: colors.surfaceSubtle,
-    bottom: bandInset,
+    bottom: 0,
     position: "absolute",
-    top: bandInset,
+    top: 0,
   },
   bandEnd: { left: 0, right: "50%" },
   bandInside: {
@@ -231,13 +234,12 @@ const styles = StyleSheet.create({
     right: 0,
   },
   bandStart: { left: "50%", right: 0 },
-  calendar: { alignSelf: "stretch", gap: spacing.sm },
+  calendar: { alignSelf: "stretch" },
   cell: {
     alignItems: "center",
     height: cellHeight,
     justifyContent: "center",
     flex: 1,
-    marginVertical: 2,
   },
   // Half the side, not radii.pill: Android drew the filled end square.
   dot: {
@@ -252,8 +254,8 @@ const styles = StyleSheet.create({
   flip: { transform: [{ rotate: "180deg" }] },
   grid: { alignSelf: "stretch" },
   monthBar: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
-  today: { borderColor: colors.primary, borderWidth: 1.5 },
-  week: { alignSelf: "stretch", flexDirection: "row" },
+  today: { borderColor: colors.text, borderWidth: 1.5 },
+  week: { alignSelf: "stretch", flexDirection: "row", marginBottom: spacing.xs },
   weekRow: { alignSelf: "stretch", flexDirection: "row" },
   weekday: { flex: 1, textAlign: "center" },
 });

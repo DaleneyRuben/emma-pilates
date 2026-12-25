@@ -7,6 +7,7 @@ import {
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../../api/fetcher";
+import { useRequest } from "../../../api/use-request";
 import { isApiError } from "../../../api/problem";
 import { addMonths, boliviaMonth } from "../../../lib/bolivia-time";
 import { parseBolivianos } from "../../../lib/money";
@@ -45,6 +46,7 @@ const failureMessage = (error: unknown): string =>
 export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
   const applies = salaryRoles.includes(role);
   const queryClient = useQueryClient();
+  const request = useRequest();
   const query = useQuery({
     ...salariesQueryOptions(staffMemberId),
     enabled: applies,
@@ -68,11 +70,13 @@ export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
       return false;
     }
     try {
-      await setStaffMemberSalary(
-        staffMemberId,
-        { amountCentavos, effectiveFrom: from },
-        undefined,
-        adminFetch,
+      await request(() =>
+        setStaffMemberSalary(
+          staffMemberId,
+          { amountCentavos, effectiveFrom: from },
+          undefined,
+          adminFetch,
+        ),
       );
       await queryClient.invalidateQueries({
         queryKey: getGetStaffMemberSalariesQueryKey(staffMemberId),

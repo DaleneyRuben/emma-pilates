@@ -5,6 +5,7 @@ import { jsonResponse } from "../test-support";
 import {
   assistantRoutes,
   from,
+  lucia,
   openClientSearch,
   openLucia,
   session,
@@ -28,20 +29,50 @@ describe("Assistant rows", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+      ).toBeOnTheScreen();
     });
 
-    const row = screen.getByRole("button", { name: "Ver clienta Lucía Fernández" });
+    const row = screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ });
     expect(row).toHaveStyle({ alignItems: "center", flexDirection: "row", minHeight: 64 });
+    // A screen reader hears the phone and the email the row shows.
+    expect(row).toHaveProp(
+      "accessibilityLabel",
+      `Ver clienta Lucía Fernández, 🇧🇴 +591 70011001, ${lucia.email}`,
+    );
     // FIX-089 (ListaC): bold Crema initials on a Palo de rosa circle, in
-    // pastilla under 44 pt (follow-up 285).
-    expect(screen.getByText("LF")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
+    // 14/600 from 30 to 40 pt (audit 2-22).
+    expect(screen.getByText("LF")).toHaveStyle({
+      ...textVariants["boton-chico"],
+      color: "#4A4A4A",
+    });
     expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText("🇧🇴 +591 70011001")).toHaveStyle({
       color: "#4A4A4A",
       fontSize: 14,
     });
     expect(within(row).getByTestId("chevron", hidden)).toHaveProp("stroke", "#4A4A4A");
+  });
+
+  it("reads the state of a person who waits or whose plan is paused", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/assistant/clients?query=luc": () =>
+        jsonResponse([
+          { ...lucia, accountStatus: "pending" },
+          { ...lucia, id: "client-paused", name: "Lucía Mamani", pausedUntil: "2026-12-30" },
+        ]),
+    });
+
+    await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
+
+    expect(
+      await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández, .*, Pendiente$/ }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: /^Ver clienta Lucía Mamani, .*, En pausa$/ }),
+    ).toBeOnTheScreen();
   });
 
   it("draws the picker pill and the Session card on the booking screen", async () => {
@@ -88,5 +119,11 @@ describe("Assistant rows", () => {
     expect(cards[0].queryByTestId("exception-pill")).toBeNull();
     expect(cards[1].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(cards[1].getByText("Llena")).toBeOnTheScreen();
+    // A screen reader hears the trainer too.
+    const labels = screen
+      .getAllByRole("button", { name: /^Reformer Pilates \d/ })
+      .map((card) => String(card.props.accessibilityLabel));
+    expect(labels[0]).toMatch(/, Emma Vargas, 6\/12 reservas, /);
+    expect(labels[1]).toMatch(/, Emma Vargas, Llena$/);
   });
 });

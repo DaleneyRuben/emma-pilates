@@ -10,7 +10,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode, useContext } from "react";
+import { Children, Fragment, isValidElement, type ReactNode, type Ref, useContext } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -113,7 +113,7 @@ export function SoftNote({
   return (
     <View style={[styles.note, onCard && styles.noteOnCard]} testID={testID}>
       <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
-      <Text style={styles.noteText} variant="compacto">
+      <Text style={styles.noteText} variant={onCard ? "cuerpo" : "compacto"}>
         {message}
       </Text>
     </View>
@@ -157,22 +157,26 @@ export function FooterPanel({
 export function ActionBlock({
   children,
   pinned = false,
+  ref,
   testID,
 }: {
   children: ReactNode;
   pinned?: boolean;
+  /** For a form that keeps them above the keyboard (`revealAboveKeyboard`). */
+  ref?: Ref<View>;
   testID?: string;
 }) {
   // Like `Screen`, it also stands outside a safe area provider (in tests).
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   if (!pinned)
     return (
-      <View style={bodyScroll.end} testID={testID}>
+      <View ref={ref} style={bodyScroll.end} testID={testID}>
         {children}
       </View>
     );
   return (
     <View
+      ref={ref}
       style={[
         styles.pinned,
         { marginBottom: -(spacing.lg + bottom), paddingBottom: Math.max(spacing.lg, bottom) },
@@ -184,6 +188,9 @@ export function ActionBlock({
   );
 }
 
+/** The 600 card of a total alone, 20/20/8 (E-D01, E-D31). */
+export const totalCard = { paddingBottom: spacing.sm, paddingTop: spacing.xlSm };
+
 /** A task screen whose bottom belongs to its `FooterPanel`. */
 export const taskEdges = ["top", "left", "right"] as const;
 
@@ -193,7 +200,8 @@ export const bodyScroll = StyleSheet.create({
     gap: spacing.smLg,
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    // 12 under the header, 8 of them its own (audit 2-21).
+    paddingTop: spacing.xs,
   },
   scroll: { marginHorizontal: -spacing.lg },
   // For `FormScrollView`, whose scroll lets content overflow: this clips it
@@ -201,12 +209,9 @@ export const bodyScroll = StyleSheet.create({
   clip: { flex: 1, marginHorizontal: -spacing.lg, overflow: "hidden" },
   // `taskEdges`' screen: the footer panel pads the bottom itself.
   taskScreen: { paddingBottom: 0 },
-  // Redesign (rule 27, action block §6): a screen's actions end its content,
-  // 24 under it (the content's 10 plus 14), 12 between them.
-  end: { gap: spacing.md, marginTop: spacing.mdLg },
-  // The Assistant's class boards (E-R03–E-R06, E-R12 and their T twins)
-  // draw their «pie-de-accion» 4 under the content, 8 between its parts.
-  endTight: { gap: spacing.sm, marginTop: spacing.xs },
+  // «pie-de-accion» of the 1.7.0 boards: a screen's actions end its content,
+  // 14 under it (the content's 10 plus 4), 8 between them.
+  end: { gap: spacing.sm, marginTop: spacing.xs },
 });
 
 const styles = StyleSheet.create({
@@ -233,7 +238,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  noteOnCard: { backgroundColor: colors.surfaceSubtle },
+  // Board E-C12: 14/400 grows to 15 and the strip takes its rule.
+  noteOnCard: {
+    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
   noteText: { flex: 1 },
   // Board E-D04 «pie de acción».
   pinned: {

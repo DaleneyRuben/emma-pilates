@@ -1,3 +1,4 @@
+import { PlainRow } from "../ui/plain-rows";
 import {
   getGetStaffPaymentInvoiceQueryKey,
   getListStaffInvoicesQueryKey,
@@ -10,7 +11,6 @@ import {
   ConfirmationSheet,
   EmphasisCard,
   FullScreenImage,
-  IconRow,
   LoadingState,
   NoticeRow,
   OutlinedButton,
@@ -26,6 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 
+import { ReviewColumn } from "../administrator/review-pieces";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -51,6 +52,10 @@ const rejected = "Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB."
 const pickerFailure = "No pudimos abrir tus archivos. Inténtalo de nuevo.";
 // FIX-049: a build made before expo-document-picker has no file picker.
 const pdfNeedsUpdate = "Para subir un PDF, actualiza la app. Mientras tanto puedes subir una foto.";
+
+// Audit 2-109: these say how the payment stands, not that something failed, so
+// only their icon is red (E-D19e, E-D22b, E-D22b2, E-D22b3).
+const plainRefusals = new Set<string>([pdfNeedsUpdate, ...Object.values(conflicts)]);
 
 const isConflict = (code: string | null): boolean => code !== null && conflicts[code] !== undefined;
 
@@ -219,7 +224,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow bordered danger message={shownFailure} />
+        <NoticeRow bordered danger={!plainRefusals.has(shownFailure)} message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the
@@ -247,16 +252,10 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
             <TextButton label="Cancelar" onPress={reset} />
           </View>
         </>
+      ) : picked !== null ? (
+        <PrimaryButton busy={busy} label="Subir factura" onPress={() => void send(picked, null)} />
       ) : current.file === null ? (
-        picked === null ? (
-          <PrimaryButton label="Elegir factura" onPress={() => setChoosing(true)} />
-        ) : (
-          <PrimaryButton
-            busy={busy}
-            label="Subir factura"
-            onPress={() => void send(picked, null)}
-          />
-        )
+        <PrimaryButton label="Elegir factura" onPress={() => setChoosing(true)} />
       ) : (
         <View style={styles.row}>
           <TextButton label="Reemplazar" onPress={() => setChoosing(true)} />
@@ -269,46 +268,42 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   return (
     <Screen style={styles.screen}>
       {header}
-      <ClippedFormScrollView>
-        <EmphasisCard>
-          <View style={styles.heroTop}>
-            <Text style={styles.heroLabel} tone="onRose" variant="etiqueta">
-              Monto
+      <ReviewColumn>
+        <ClippedFormScrollView>
+          <EmphasisCard>
+            <View style={styles.heroTop}>
+              <Text style={styles.heroLabel} tone="onRose" variant="etiqueta">
+                Monto
+              </Text>
+              <StatePill testID="invoice-state" tone="onRose">
+                {current.voided
+                  ? "Anulado"
+                  : current.file === null
+                    ? "Confirmado"
+                    : "Factura emitida"}
+              </StatePill>
+            </View>
+            <Text tone="onRose" variant="cifra-grande">
+              {formatMoney(current.amountDueCentavos)}
             </Text>
-            <StatePill testID="invoice-state" tone="onRose">
-              {current.voided
-                ? "Anulado"
-                : current.file === null
-                  ? "Confirmado"
-                  : "Factura emitida"}
-            </StatePill>
-          </View>
-          <Text tone="onRose" variant="cifra-grande">
-            {formatMoney(current.amountDueCentavos)}
-          </Text>
-          <Text
-            tone="onRose"
-            variant="cuerpo"
-          >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
-        </EmphasisCard>
-        <RowCard heading="Datos de la factura">
-          {data === null ? (
-            <IconRow icon="document" label="Sin factura" value="No la pidió" />
-          ) : (
-            [
-              <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
-              <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
-            ]
-          )}
-        </RowCard>
-        {current.file === null ? (
-          !canUpload ? null : picked === null ? (
-            <InvoiceDropCard
-              busy={busy}
-              hint={failure !== rejected}
-              onPress={() => setChoosing(true)}
-            />
-          ) : (
+            <Text
+              tone="onRose"
+              variant="cuerpo"
+            >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
+          </EmphasisCard>
+          <RowCard heading="Datos de la factura">
+            {data === null ? (
+              <PlainRow icon="document" label="Sin factura" value="No la pidió" />
+            ) : (
+              [
+                <PlainRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
+                <PlainRow icon="person" key="name" label="A nombre de" value={data.name} />,
+              ]
+            )}
+          </RowCard>
+          {picked !== null && canUpload ? (
+            // «Reemplazar» too: the chosen file stands where the uploaded one was
+            // until it is sent, and its × brings that one back.
             <PickedInvoiceCard
               busy={busy}
               key={pdfRound}
@@ -318,14 +313,21 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
               // E-D29 (follow-up 341a): the standard primary button.
               pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
               picked={picked}
+              sendFailed={failure !== null && retryable}
               upload={pdfUpload.state}
             />
-          )
-        ) : (
-          <InvoiceFileCard file={current.file} paymentId={paymentId} />
-        )}
-        {footer}
-      </ClippedFormScrollView>
+          ) : current.file !== null ? (
+            <InvoiceFileCard file={current.file} paymentId={paymentId} />
+          ) : canUpload ? (
+            <InvoiceDropCard
+              busy={busy}
+              hint={failure !== rejected}
+              onPress={() => setChoosing(true)}
+            />
+          ) : null}
+          {footer}
+        </ClippedFormScrollView>
+      </ReviewColumn>
       {notice === null ? null : (
         <BrandToast onClose={() => setNotice(null)} testID="invoice-toast" title={notice} />
       )}

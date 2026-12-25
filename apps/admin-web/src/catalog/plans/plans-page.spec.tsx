@@ -239,7 +239,7 @@ describe("AW04 Planes on a desktop browser", () => {
     ).toHaveValue("3");
     expect(
       within(panel).getByText(
-        "Las suscripciones vigentes y las compras ya iniciadas conservan su precio.",
+        "Los planes vigentes y las compras ya iniciadas conservan su precio.",
       ),
     ).toBeInTheDocument();
 
@@ -301,6 +301,48 @@ describe("AW04 Planes on a desktop browser", () => {
     await waitFor(() =>
       expect(bodies).toEqual([{ visible: false }, { visible: true }]),
     );
+  });
+});
+
+describe("Editar plan, what cannot be saved (R12)", () => {
+  useMockServer();
+  beforeEach(() => server.use(...signedInHandlers()));
+
+  it("says a taken name under Nombre, also when showing it again", async () => {
+    server.use(
+      planTable(() => jsonResponse(page([anual]))),
+      http.put(apiUrl(`${plansPath}/:planId/visibility`), () =>
+        problemResponse(409, "plan_name_taken"),
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/planes");
+    await user.click(await screen.findByRole("button", { name: anual.name }));
+    const panel = await screen.findByRole("dialog", { name: "Editar plan" });
+    await user.click(
+      within(panel).getByRole("button", { name: "Mostrar en la app" }),
+    );
+    await waitFor(() =>
+      expect(
+        within(panel).getByLabelText("Nombre"),
+      ).toHaveAccessibleDescription("Ese nombre ya existe."),
+    );
+    expect(within(panel).getByLabelText("Nombre")).toHaveFocus();
+  });
+
+  it("shows the guest pass without buttons and says it is not edited", async () => {
+    const pass = { ...anual, name: "Pase de invitada", priceCentavos: 0 };
+    server.use(planTable(() => jsonResponse(page([pass]))));
+    const { user } = renderAdmin("/ajustes/planes");
+    await user.click(await screen.findByRole("button", { name: pass.name }));
+    const panel = await screen.findByRole("dialog", { name: "Editar plan" });
+    expect(within(panel).getByText("Este plan no se edita.")).toBeVisible();
+    expect(within(panel).getByLabelText("Nombre")).toBeDisabled();
+    expect(
+      within(panel).getByRole("heading", { name: "Editar plan" }),
+    ).toHaveFocus();
+    for (const name of ["Guardar", "Mostrar en la app"]) {
+      expect(within(panel).queryByRole("button", { name })).toBeNull();
+    }
   });
 });
 

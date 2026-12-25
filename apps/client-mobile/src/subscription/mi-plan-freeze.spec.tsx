@@ -80,8 +80,11 @@ describe("Mi plan with a Freeze", () => {
     expect(screen.getByText(freezeRange(start, end))).toBeOnTheScreen();
     const card = screen.getByTestId("freeze-card");
     expect(
-      within(card).getByTestId("chevron-right", { includeHiddenElements: true }),
+      within(card).getByTestId("chevron-down", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    // C12c3: withdrawing is there with the row closed.
+    expect(screen.getByRole("button", { name: "Retirar solicitud" })).toBeOnTheScreen();
+    expect(screen.queryByText("Tu plan vencería el")).toBeNull();
     await openFreezeRow(screen);
     // C12c: the open card's chevron points up.
     expect(
@@ -122,17 +125,17 @@ describe("Mi plan with a Freeze", () => {
 
   // Follow-up 347, rule 46 (C12e, C12z): both pauses read the same to her.
   it.each([
-    ["En pausa", "from the first day", 0, "active"],
-    ["En pausa", "over «Por vencer»", -2, "expiring_soon"],
-    ["Activo", "not before it", 1, "active"],
-    ["Por vencer", "not before it, near her end", 1, "expiring_soon"],
-  ])("labels the plan card «%s», %s", async (label, _when, offset, status) => {
+    ["En pausa", "from the first day", 0, 83],
+    ["En pausa", "over «Por vencer»", -2, 3],
+    ["Activo", "not before it", 1, 83],
+    ["Por vencer", "not before it, near her end", 1, 3],
+  ])("labels the plan «%s», %s", async (label, _when, offset, left) => {
     const start = addCivilDays(today, offset);
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () =>
         jsonResponse(
           view({
-            status,
+            subscription: { ...view().subscription, endsOn: addCivilDays(today, left) },
             freeze: {
               id: "freeze-1",
               state: "approved",
@@ -145,10 +148,11 @@ describe("Mi plan with a Freeze", () => {
     });
 
     const card = within(screen.getByTestId("subscription-hero"));
-    for (const each of ["En pausa", "Activo", "Por vencer"]) {
-      if (each === label) expect(card.getByText(each)).toBeOnTheScreen();
-      else expect(card.queryByText(each)).toBeNull();
-    }
+    expect(card.getByText(`Mi plan · ${label}`)).toBeOnTheScreen();
+    // Paused, nothing is booked; near her end she still renews.
+    const books = screen.queryByRole("button", { name: "Reservar una clase" });
+    if (label === "En pausa") expect(books).toBeNull();
+    else expect(books).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
     expect(screen.queryByText(/salud/i)).toBeNull();
   });
@@ -282,10 +286,9 @@ describe("Mi plan with a Freeze", () => {
     });
 
     expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
-    expect(screen.queryByText("Ya no se puede pausar")).toBeNull();
   });
 
-  it("keeps one focus: the discount under Renovar and no bottom booking button", async () => {
+  it("keeps the discount under Renovar, in the list", async () => {
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () =>
         jsonResponse(view({ founderRenewalDeadline: addCivilDays(termEndsOn, 8) })),
@@ -296,8 +299,6 @@ describe("Mi plan with a Freeze", () => {
         `Renueva antes del ${dayMonth(addCivilDays(termEndsOn, 8))} y mantienes tu 15 % de descuento.`,
       ),
     ).toBeOnTheScreen();
-    expect(screen.queryByTestId("subscription-notices")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
   });
 
   it("names a one-day approved Freeze by its day", async () => {
@@ -333,6 +334,7 @@ describe("Mi plan with a Freeze", () => {
       },
     });
 
+    await openFreezeRow(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
     const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
@@ -345,7 +347,11 @@ describe("Mi plan with a Freeze", () => {
 
   // E14 (redesign-coverage, CP-C-45): withdrawn on another phone, the card
   // disappears on reload, so the screen keeps saying what happened.
-  it("keeps saying the request is no longer in review after the card goes away", async () => {
+  // Audit 1-21: the server sends the withdrawn Freeze, not `null`.
+  it.each([
+    ["no Freeze", null],
+    ["the withdrawn Freeze", "withdrawn"],
+  ])("keeps saying the request is no longer in review with %s", async (_name, state) => {
     const start = addCivilDays(today, 8);
     const end = addCivilDays(start, 6);
     let current: Record<string, unknown> = view({
@@ -355,17 +361,21 @@ describe("Mi plan with a Freeze", () => {
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () => jsonResponse(current),
       "POST /api/v1/freezes/freeze-1/withdrawal": () => {
-        current = view({ freeze: null, canRequestFreeze: true });
+        current = view({
+          freeze: state === null ? null : { id: "freeze-1", state, startsOn: start, endsOn: end },
+          canRequestFreeze: true,
+        });
         return jsonResponse({ code: "freeze_not_requested", status: 409 }, 409);
       },
     });
 
+    await openFreezeRow(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
     const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
-      expect(screen.queryByRole("button", { name: "Retirar solicitud" })).toBeNull();
+      expect(screen.queryByTestId("freeze-card")).toBeNull();
     });
     expect(screen.getByText("Esta solicitud ya no está en revisión.")).toBeOnTheScreen();
   });

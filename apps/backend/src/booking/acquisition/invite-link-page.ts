@@ -3,7 +3,7 @@
 // system opens the app instead (the Client app claims /client/invite/*).
 // Android goes straight to Google Play with the code as the install
 // referrer; an iPhone gets one button that copies the code and opens the App
-// Store; anything else gets both stores. Rosa Emma palette, as the boards.
+// Store; anything else gets both stores. Colours and fonts are the boards'.
 
 export type InviteLinkInput = {
   userAgent: string;
@@ -27,9 +27,9 @@ const appStoreUrl = 'https://apps.apple.com/app/id6838534444';
 const playUrl = `https://play.google.com/store/apps/details?id=${packageName}`;
 // Served by the public site (apps/public-site), 1200 × 630.
 const previewImage = 'https://app.emmapilatesstudio.com/compartir.png';
-// CW01c sets the title and the code in Lora, everything else in Work Sans.
+// The title is in Oranienbaum, the code in Crimson Pro, the rest in Fira Sans.
 const fontsUrl =
-  'https://fonts.googleapis.com/css2?family=Lora:wght@500&family=Work+Sans:wght@400;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap';
 
 const escapeHtml = (value: string): string =>
   value
@@ -44,20 +44,30 @@ const playIcon = (color: string): string =>
   `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>`;
 
 // CW01's one button is solid; CW01c's two stores are outline (kit `boton`).
-const buttonColors = {
-  outline: { background: '#FFFBFB', ink: '#93615D' },
-  solid: { background: '#93615D', ink: '#FFFBFB' },
+const buttonStyles = {
+  outline: {
+    background: '#FFFDFA',
+    ink: '#4A4A4A',
+    border: '#4A4A4A',
+    label: 'font-size:16px;font-weight:600;',
+  },
+  solid: {
+    background: '#93615D',
+    ink: '#FFFFFF',
+    border: '#93615D',
+    label: 'font-size:19px;font-weight:700;',
+  },
 } as const;
 
 const button = (
-  variant: keyof typeof buttonColors,
+  variant: keyof typeof buttonStyles,
   href: string,
   icon: (color: string) => string,
   label: string,
   id = '',
 ): string => {
-  const { background, ink } = buttonColors[variant];
-  return `<a ${id === '' ? '' : `id="${id}" `}href="${escapeHtml(href)}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:18px;background:${background};color:${ink};border:1.5px solid #93615D;box-sizing:border-box;font-size:16px;font-weight:700;text-decoration:none;">${icon(ink)}${escapeHtml(label)}</a>`;
+  const { background, ink, border, label: type } = buttonStyles[variant];
+  return `<a ${id === '' ? '' : `id="${id}" `}href="${escapeHtml(href)}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:18px;background:${background};color:${ink};border:1.5px solid ${border};box-sizing:border-box;${type}line-height:1.2;text-decoration:none;">${icon(ink)}${escapeHtml(label)}</a>`;
 };
 
 // Copy first, then open the store; a failed copy still opens it.
@@ -65,11 +75,13 @@ const copyThenOpen = (code: string): string =>
   `<script>document.getElementById('copy-and-open').addEventListener('click',function(e){e.preventDefault();var go=function(){location.href=${JSON.stringify(appStoreUrl)};};try{navigator.clipboard.writeText(${JSON.stringify(code)}).then(go,go);}catch(_){go();}});</script>`;
 
 const bodyStyle =
-  "margin:0;background:#FEF6F2;color:#93615D;font-family:'Work Sans',Helvetica,Arial,sans-serif;";
+  'margin:0;min-height:100vh;background-color:#FAF7F2;background-repeat:no-repeat;' +
+  'background-image:radial-gradient(112% 38% at 100% 0,rgba(218,189,184,.95),rgba(218,189,184,0) 72%),radial-gradient(112% 37.4% at 0 100%,rgba(216,201,187,.75),rgba(216,201,187,0) 70%);' +
+  "color:#4A4A4A;font-family:'Fira Sans',Helvetica,Arial,sans-serif;";
 const brand =
-  '<span style="align-self:flex-start;display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:#FFFBFB;box-shadow:0 2px 6px rgba(147,97,93,.14);font-size:12px;font-weight:700;letter-spacing:.12em;">EMMA PILATES STUDIO</span>';
+  '<span style="align-self:flex-start;display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:#FFFDFA;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;">EMMA PILATES STUDIO</span>';
 const heading = (title: string): string =>
-  `<h1 style="margin:0;font-family:Lora,Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;">${escapeHtml(title)}</h1>`;
+  `<h1 style="margin:0;font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400;line-height:1.1;letter-spacing:-.01em;">${escapeHtml(title)}</h1>`;
 const buttonRow = (buttons: string): string =>
   `<div style="display:flex;gap:12px;flex-wrap:wrap;">${buttons}</div>`;
 
@@ -79,10 +91,11 @@ const phoneBody = (title: string, code: string, buttons: string): string =>
   `<main style="box-sizing:border-box;padding:62px 16px 34px;display:flex;flex-direction:column;gap:14px;">` +
   `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
-// CW01c: on a computer the block sits in the middle of the window.
+// CW01c: on a computer a block of 520, plus its 16 at each side, sits in the
+// middle of the window.
 const computerBody = (title: string, code: string, buttons: string): string =>
-  `</head><body style="${bodyStyle}min-height:100vh;display:flex;align-items:center;justify-content:center;">` +
-  `<main style="box-sizing:border-box;width:100%;max-width:520px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
+  `</head><body style="${bodyStyle}display:flex;align-items:center;justify-content:center;">` +
+  `<main style="box-sizing:border-box;width:100%;max-width:552px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
   `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
 const render = (input: InviteLinkInput, iphone: boolean): string => {
@@ -93,16 +106,19 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
       : noFreeClass
         ? `${input.invite.holderFirstName} te invita a Emma Pilates Studio`
         : `${input.invite.holderFirstName} te regala tu primera clase`;
-  const description =
+  // The preview a chat draws stays there for good, and the host's month may be
+  // used by the time it is opened: it never promises the class (R22).
+  const preview =
     input.invite === null
-      ? 'Descarga la app de Emma Pilates Studio.'
-      : noFreeClass
-        ? `Usa su código ${input.invite.code} al crear tu cuenta.`
-        : `Usa su código ${input.invite.code} al crear tu cuenta y tu primera clase es gratis.`;
+      ? { title, description: 'Descarga la app de Emma Pilates Studio.' }
+      : {
+          title: `${input.invite.holderFirstName} te invita a Emma Pilates Studio`,
+          description: `Usa su código ${input.invite.code} al crear tu cuenta.`,
+        };
   const code =
     input.invite === null
       ? ''
-      : `<div style="background:#93615D;color:#FFFBFB;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(147,97,93,.30);"><span style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span style="font-family:Lora,Georgia,serif;font-weight:500;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;">${escapeHtml(input.invite.code)}</span></div>`;
+      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span style="font-family:'Crimson Pro',Georgia,serif;font-size:34px;font-weight:600;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
   const buttons = iphone
     ? button(
         'solid',
@@ -118,8 +134,8 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
     `<!doctype html><html lang="es"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${escapeHtml(title)}</title>` +
-    `<meta property="og:title" content="${escapeHtml(title)}">` +
-    `<meta property="og:description" content="${escapeHtml(description)}">` +
+    `<meta property="og:title" content="${escapeHtml(preview.title)}">` +
+    `<meta property="og:description" content="${escapeHtml(preview.description)}">` +
     `<meta property="og:site_name" content="Emma Pilates Studio">` +
     `<meta property="og:type" content="website">` +
     `<meta property="og:image" content="${previewImage}">` +

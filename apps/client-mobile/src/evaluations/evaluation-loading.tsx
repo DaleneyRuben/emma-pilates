@@ -5,6 +5,7 @@ import {
   BoneTitle,
   LoadingState,
   radii,
+  joinedCard,
   spacing,
   surfaces,
 } from "@pilates/mobile-core";
@@ -64,7 +65,8 @@ export function EvaluationLoading() {
 }
 
 const styles = StyleSheet.create({
-  nutritionist: { paddingVertical: spacing.md },
+  // C13a: one line between the offer and the Nutritionist.
+  nutritionist: { ...joinedCard(spacing.smLg), paddingVertical: spacing.md },
   offer: { paddingVertical: spacing.mdLg },
   slots: {
     ...surfaces.outlined,

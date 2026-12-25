@@ -79,6 +79,8 @@ import type {
   CampaignPreviewDto,
   CampaignResultDto,
   CashCloseDto,
+  CashCloseExplanationDto,
+  CashCloseExplanationInputDto,
   CashCloseHistoryDto,
   CashCloseInputDto,
   CashTodayDto,
@@ -36633,6 +36635,123 @@ export const useEndHealthPause = <TError = unknown, TContext = unknown>(
   return useMutation(getEndHealthPauseMutationOptions(options), queryClient);
 };
 
+export type eraseHealthPauseNoteResponse200 = {
+  data: HealthPauseIdDto;
+  status: 200;
+};
+
+export type eraseHealthPauseNoteResponseSuccess =
+  eraseHealthPauseNoteResponse200 & {
+    headers: Headers;
+  };
+export type eraseHealthPauseNoteResponse = eraseHealthPauseNoteResponseSuccess;
+
+export const getEraseHealthPauseNoteUrl = (healthPauseId: string) => {
+  return `/api/v1/administrator/health-pauses/${healthPauseId}/note`;
+};
+
+/**
+ * The Administrator only, also once the pause ended or was removed; its dates stay. Repeating it does nothing (1.7.0)
+ */
+export const eraseHealthPauseNote = async (
+  healthPauseId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<eraseHealthPauseNoteResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getEraseHealthPauseNoteUrl(healthPauseId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: eraseHealthPauseNoteResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as eraseHealthPauseNoteResponse;
+};
+
+export const getEraseHealthPauseNoteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+    TError,
+    EraseHealthPauseNoteMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+  TError,
+  EraseHealthPauseNoteMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["eraseHealthPauseNote"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+    EraseHealthPauseNoteMutationVariables
+  > = (props) => {
+    const { healthPauseId } = props ?? {};
+
+    return eraseHealthPauseNote(healthPauseId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EraseHealthPauseNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof eraseHealthPauseNote>>
+>;
+
+export type EraseHealthPauseNoteMutationError = unknown;
+export type EraseHealthPauseNoteMutationVariables = { healthPauseId: string };
+
+export const useEraseHealthPauseNote = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+      TError,
+      EraseHealthPauseNoteMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+  TError,
+  EraseHealthPauseNoteMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getEraseHealthPauseNoteMutationOptions(options),
+    queryClient,
+  );
+};
+
 export type previewStudioClosureResponse200 = {
   data: StudioClosurePreviewDto;
   status: 200;
@@ -49667,6 +49786,128 @@ export const useRecordCashClose = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getRecordCashCloseMutationOptions(options), queryClient);
+};
+
+export type explainCashCloseResponse201 = {
+  data: CashCloseExplanationDto;
+  status: 201;
+};
+
+export type explainCashCloseResponseSuccess = explainCashCloseResponse201 & {
+  headers: Headers;
+};
+export type explainCashCloseResponse = explainCashCloseResponseSuccess;
+
+export const getExplainCashCloseUrl = (cashCloseId: unknown) => {
+  return `/api/v1/cash-closes/${cashCloseId}/explanations`;
+};
+
+export const explainCashClose = async (
+  cashCloseId: unknown,
+  cashCloseExplanationInputDto: CashCloseExplanationInputDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<explainCashCloseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getExplainCashCloseUrl(cashCloseId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(cashCloseExplanationInputDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: explainCashCloseResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as explainCashCloseResponse;
+};
+
+export const getExplainCashCloseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof explainCashClose>>,
+    TError,
+    ExplainCashCloseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof explainCashClose>>,
+  TError,
+  ExplainCashCloseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["explainCashClose"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof explainCashClose>>,
+    ExplainCashCloseMutationVariables
+  > = (props) => {
+    const { cashCloseId, data } = props ?? {};
+
+    return explainCashClose(cashCloseId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ExplainCashCloseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof explainCashClose>>
+>;
+export type ExplainCashCloseMutationBody = CashCloseExplanationInputDto;
+export type ExplainCashCloseMutationError = unknown;
+export type ExplainCashCloseMutationVariables = {
+  cashCloseId: unknown;
+  data: CashCloseExplanationInputDto;
+};
+
+export const useExplainCashClose = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof explainCashClose>>,
+      TError,
+      ExplainCashCloseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof explainCashClose>>,
+  TError,
+  ExplainCashCloseMutationVariables,
+  TContext
+> => {
+  return useMutation(getExplainCashCloseMutationOptions(options), queryClient);
 };
 
 export type listAdminCashClosesResponse200 = {

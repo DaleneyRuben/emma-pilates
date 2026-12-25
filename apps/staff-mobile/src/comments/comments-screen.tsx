@@ -1,9 +1,10 @@
 import {
   getListAdminFeedbackQueryKey,
-  useListAdminFeedback,
+  listAdminFeedback,
   type ListAdminFeedbackStatus,
 } from "@pilates/api-contracts";
 import {
+  ApiReadError,
   colors,
   DetailPanel,
   EmptyState,
@@ -26,7 +27,7 @@ import {
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -57,19 +58,31 @@ export function CommentsScreen() {
   const [status, setStatus] = useState<ListAdminFeedbackStatus>("new");
   const [filters, setFilters] = useState<CommentFilters>({});
   const [filtering, setFiltering] = useState(false);
-  const [pageSize, setPageSize] = useState(pageStep);
-  const params = { page: 1, pageSize, status, ...filters };
+  const params = { pageSize: pageStep, status, ...filters };
   // A new tab or filter keeps the list on screen while it loads (review).
-  const comments = useListAdminFeedback(params, {
-    fetcher,
-    query: { placeholderData: keepPreviousData },
+  // Page by page: the server answers 100 at most in one (audit 2-182).
+  const comments = useInfiniteQuery({
+    queryKey: getListAdminFeedbackQueryKey(params),
+    queryFn: async ({ pageParam, signal }) => {
+      const response = await listAdminFeedback({ ...params, page: pageParam }, { signal }, fetcher);
+      if (response.status !== 200) throw new Error("comments_failed");
+      return response.data;
+    },
+    getNextPageParam: (last, pages) =>
+      pages.length * pageStep < last.totalItems ? pages.length + 1 : undefined,
+    initialPageParam: 1,
+    placeholderData: keepPreviousData,
   });
   const queryKeys = [getListAdminFeedbackQueryKey(params)];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   // Audit E1 (decision 7, F18T): on a tablet the chosen comment stands beside the list.
   const tablet = useIsTablet();
-  const listed = comments.data?.status === 200 ? comments.data.data.items : [];
+  const pages = comments.data?.pages ?? [];
+  // A comment sent meanwhile pushes one onto the next page: each shows once.
+  const listed = [
+    ...new Map(pages.flatMap((page) => page.items).map((item) => [item.id, item])).values(),
+  ];
   const panel = useListDetail(
     listed.map((comment) => comment.id),
     JSON.stringify([status, filters]),
@@ -92,7 +105,10 @@ export function CommentsScreen() {
       </Screen>
     );
   }
-  if (comments.isError || comments.data.status !== 200) {
+  const page = pages[pages.length - 1];
+  // A refresh the server answered badly is said; with no connection the read ones stay.
+  const refreshFailed = comments.error instanceof ApiReadError && !comments.isFetchNextPageError;
+  if (page === undefined || refreshFailed) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -104,7 +120,6 @@ export function CommentsScreen() {
     );
   }
 
-  const page = comments.data.data;
   const counts = { new: page.newCount, resolved: page.resolvedCount, reviewed: page.reviewedCount };
   const summary = filterSummary(filters);
   const filtered = filterCount(filters);
@@ -119,7 +134,6 @@ export function CommentsScreen() {
       <SegmentedTabs
         onSelect={(next) => {
           setStatus(next);
-          setPageSize(pageStep);
         }}
         options={statusTabs.map((tab) => ({
           key: tab.key,
@@ -147,7 +161,7 @@ export function CommentsScreen() {
           </View>
         )}
       </View>
-      {page.items.length === 0 ? (
+      {listed.length === 0 ? (
         <EmptyState
           icon="message"
           illustration={illustrations.side}
@@ -156,7 +170,7 @@ export function CommentsScreen() {
         />
       ) : (
         <CommentsList
-          comments={page.items}
+          comments={listed}
           now={now}
           onOpen={(comment) =>
             split
@@ -166,10 +180,17 @@ export function CommentsScreen() {
           selectedId={split ? panel.chosenId : null}
         />
       )}
-      {page.items.length < page.totalItems ? (
+      {comments.isFetchNextPageError ? (
+        <QueryFailure
+          label="No pudimos cargar los comentarios."
+          onRetry={() => void comments.fetchNextPage()}
+          variant="card"
+        />
+      ) : comments.hasNextPage ? (
         <OutlinedButton
+          busy={comments.isFetchingNextPage}
           label="Ver más comentarios"
-          onPress={() => setPageSize((current) => current + pageStep)}
+          onPress={() => void comments.fetchNextPage()}
         />
       ) : null}
     </FootScrollView>
@@ -179,7 +200,6 @@ export function CommentsScreen() {
       filters={filters}
       onApply={(next) => {
         setFilters(next);
-        setPageSize(pageStep);
         setFiltering(false);
       }}
       onClose={() => setFiltering(false)}
@@ -223,6 +243,7 @@ export function CommentsScreen() {
 const styles = StyleSheet.create({
   chip: {
     ...surfaces.soft,
+    backgroundColor: colors.background,
     alignItems: "center",
     alignSelf: "flex-start",
     borderRadius: radii.pill,

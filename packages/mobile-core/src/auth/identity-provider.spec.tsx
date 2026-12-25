@@ -67,6 +67,34 @@ describe("MobileIdentityProvider", () => {
     jest.mocked(reportRecoveredError).mockClear();
   });
 
+  // Audit 5-07.
+  it.each([
+    ["signed-out", false],
+    ["biometric-locked", true],
+  ] as const)("goes to %s when the server ended the session", async (status, hasKey) => {
+    let end: () => void = () => undefined;
+    const manager = {
+      ...failingManager("restore", new Error("unused")),
+      hasBiometricSession: jest.fn().mockResolvedValue(false),
+      onSessionEnded: (listener: () => void) => {
+        end = listener;
+        return () => undefined;
+      },
+      restore: jest.fn().mockResolvedValue({ accountId: "account-1", role: "client" }),
+    };
+    const screen = await render(
+      <MobileIdentityProvider manager={manager}>
+        <IdentityProbe />
+      </MobileIdentityProvider>,
+    );
+    expect(await screen.findByText("signed-in:client")).toBeOnTheScreen();
+
+    manager.hasBiometricSession.mockResolvedValue(hasKey);
+    await act(async () => end());
+
+    expect(await screen.findByText(status)).toBeOnTheScreen();
+  });
+
   it("restores the current mobile Authentication Session at startup", async () => {
     let finishRestoration: (session: { accountId: string; role: "trainer" }) => void = () =>
       undefined;

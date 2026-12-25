@@ -78,7 +78,7 @@ async function openPayment(answers: {
   const choosePlan = async () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Registrar pago" }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));
-    await screen.findByRole("button", { name: "Confirmar Bs 560 en efectivo" });
+    await fireEvent.press(await screen.findByRole("radio", { name: "Efectivo" }));
   };
   await choosePlan();
   const send = async (name: string, sends: number) => {

@@ -4,6 +4,7 @@ import { brand, rosa } from "./tokens";
 import {
   footerTextVariants,
   largeTextVariants,
+  layerTextVariants,
   maxTextScale,
   textTones,
   textVariants,
@@ -27,6 +28,8 @@ const tones = new Set<string>(Object.values(textTones));
 const initialsVariants = new Set<TextVariant>([
   "pastilla",
   "destacado",
+  // 344j: Fira SemiBold 14 on the 30 to 40 pt discs.
+  "boton-chico",
   "titulo-lista",
   "cifra",
   "cifra-grande",
@@ -107,8 +110,13 @@ function auditText(node: RenderedNode, ground: string | undefined, opacity: numb
     if (style.color === textTones.ink && darkGrounds.has(ground)) {
       problems.push(`${label} is ink on ${ground}`);
     }
-    // 344l: on Rosa empolvado, text is rosa cacao, never Plomo.
-    if (style.color === textTones.ink && ground === brand.rosaEmpolvado) {
+    // 344l: on Rosa empolvado, text is rosa cacao, never Plomo; but in the
+    // approved layers of «Elige tu plan» (follow-up 357), at 5:1.
+    if (
+      style.color === textTones.ink &&
+      ground === brand.rosaEmpolvado &&
+      !layerTextVariants.includes(variant)
+    ) {
       problems.push(`${label} is Plomo on Rosa empolvado`);
     }
     // Follow-up 292: Destructivo reads only on white and the light grounds.
@@ -157,22 +165,22 @@ function auditField(node: RenderedNode): string[] {
 
 /**
  * Owner, 2026-12-22 (1.7.0): a disabled main button is its 600 fill at 40 %,
- * text included, and she accepted the lower contrast. No other text is dimmed.
+ * text included, and she accepted the lower contrast. Follow-up 361 (14B):
+ * a sheet's row that waits («Reenviar en 0:30») is at 45 %. No other text is dimmed.
  */
-function isDisabledMainButton(node: RenderedNode, style: TextStyle): boolean {
+function isDisabledControl(node: RenderedNode, style: TextStyle): boolean {
   const state = node.props.accessibilityState as { disabled?: boolean } | undefined;
   return (
     node.props.accessibilityRole === "button" &&
     state?.disabled === true &&
-    style.backgroundColor === rosa[600] &&
-    style.opacity === 0.4
+    ((style.backgroundColor === rosa[600] && style.opacity === 0.4) || style.opacity === 0.45)
   );
 }
 
 function walk(node: RenderedNode | string, ground: string | undefined, opacity: number): string[] {
   if (typeof node === "string") return [];
   const style = StyleSheet.flatten(node.props.style as TextStyle) ?? {};
-  const dims = typeof style.opacity === "number" && !isDisabledMainButton(node, style);
+  const dims = typeof style.opacity === "number" && !isDisabledControl(node, style);
   const own = dims ? Number(style.opacity) : 1;
   const nextOpacity = opacity * own;
   const nextGround = typeof style.backgroundColor === "string" ? style.backgroundColor : ground;

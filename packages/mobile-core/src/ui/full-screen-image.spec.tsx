@@ -1,5 +1,6 @@
 import { fireEvent, render as renderScreen, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
+import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FullScreenImage } from "./full-screen-image";
@@ -56,13 +57,19 @@ describe("FullScreenImage", () => {
       backgroundColor: colors.card,
     });
     expect(screen.queryByTestId("full-screen-image-card")).toBeNull();
-    expect(screen.getByLabelText("Factura ampliada")).toHaveStyle({ borderRadius: 16 });
+    // E-D30 (audit 2-143): a ruled box, 420 high.
+    expect(screen.getByTestId("full-screen-image-frame")).toHaveStyle({
+      borderColor: "#DABDB8",
+      borderRadius: 16,
+      borderWidth: 1,
+      height: 420,
+    });
     expect(screen.getByText("Revisa que se lea el monto.")).toBeOnTheScreen();
   });
 
-  // C10a, C10v, E-M09b: the framed view lays the image in a white card on the
-  // rosa 50 ground, the note under the card.
-  it("frames the light view's image in a white card on the rosa 50 ground", async () => {
+  // C10a, C10v, E-M09b: the framed view lays the image in a white card on
+  // Marfil, the note under the card.
+  it("frames the light view's image in a white card on Marfil", async () => {
     const screen = await render(
       <FullScreenImage
         framed
@@ -77,7 +84,7 @@ describe("FullScreenImage", () => {
     );
 
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
     });
     const card = screen.getByTestId("full-screen-image-card");
     expect(card).toHaveStyle({
@@ -85,11 +92,111 @@ describe("FullScreenImage", () => {
       borderColor: "#DABDB8",
       borderRadius: 0,
       maxWidth: 480,
-      padding: 16,
+      paddingHorizontal: 0,
+      paddingVertical: 16,
     });
     expect(within(card).getByLabelText("Código QR ampliado")).toHaveStyle({ borderRadius: 14 });
     expect(within(card).queryByText(/Guárdalo/)).toBeNull();
   });
+
+  // 1-38 (C10v): a phone screenshot came out small inside a square.
+  it("tells the picture's own proportions and draws a tall one whole", async () => {
+    const onRatio = jest.fn();
+    const screen = await render(
+      <FullScreenImage
+        aspectRatio={0.46}
+        framed
+        label="Comprobante adjunto"
+        onClose={jest.fn()}
+        onRatio={onRatio}
+        title="Tu comprobante"
+        tone="light"
+        uri="file:///receipt.jpg"
+        visible
+      />,
+    );
+
+    const image = screen.getByLabelText("Comprobante adjunto");
+    await fireEvent(image, "load", { nativeEvent: { source: { height: 2000, width: 920 } } });
+    expect(onRatio).toHaveBeenCalledWith(0.46);
+    expect(image).toHaveStyle({ aspectRatio: 0.46, width: 236 });
+  });
+
+  // 5-14: on a tablet held sideways the picture pushed the note under the button.
+  it.each([
+    { found: "a tablet held sideways", height: 611, ratio: 0.46, width: 1280, drawn: 221 },
+    { found: "a photo on that tablet", height: 611, ratio: 0.75, width: 1280, drawn: 360 },
+    { found: "a phone with room", height: 660, ratio: 0.46, width: 390, drawn: 236 },
+    { found: "a screen too low to fit it", height: 400, ratio: 0.46, width: 320, drawn: 236 },
+  ])("keeps a receipt whole over its note on $found", async ({ drawn, height, ratio, width }) => {
+    const screen = await render(
+      <FullScreenImage
+        aspectRatio={ratio}
+        framed
+        label="Comprobante adjunto"
+        note="Revisa que se lean el monto, la fecha y el destinatario."
+        onClose={jest.fn()}
+        onRatio={jest.fn()}
+        title="Tu comprobante"
+        tone="light"
+        uri="file:///receipt.jpg"
+        visible
+      />,
+    );
+    const laidOut = (h: number, w: number) => ({
+      nativeEvent: { layout: { height: h, width: w, x: 0, y: 0 } },
+    });
+
+    await fireEvent(
+      screen.getByTestId("full-screen-image-scroll"),
+      "layout",
+      laidOut(height, width),
+    );
+    await fireEvent(screen.getByText(/^Revisa que se lean/), "layout", laidOut(48, 300));
+
+    const image = StyleSheet.flatten(screen.getByLabelText("Comprobante adjunto").props.style);
+    expect(Math.floor(image.width)).toBe(drawn);
+    expect(image.aspectRatio).toBe(ratio);
+  });
+
+  // Review of batch 2: the centred view's card is 320 wide, under its title.
+  it.each([
+    { drawn: null, height: 611, ratio: 0.75 },
+    { drawn: 308, height: 540, ratio: 0.75 },
+    { drawn: 231, height: 611, ratio: 0.48 },
+  ])(
+    "never draws a photo wider than the centred card ($height high, $ratio)",
+    async ({ drawn, height, ratio }) => {
+      const screen = await render(
+        <FullScreenImage
+          aspectRatio={ratio}
+          centred
+          framed
+          label="Comprobante adjunto"
+          note="Revisa que se lean el monto, la fecha y el destinatario."
+          onClose={jest.fn()}
+          onRatio={jest.fn()}
+          title="Tu comprobante"
+          tone="light"
+          uri="file:///receipt.jpg"
+          visible
+        />,
+      );
+      const laidOut = (h: number, w: number) => ({
+        nativeEvent: { layout: { height: h, width: w, x: 0, y: 0 } },
+      });
+      await fireEvent(
+        screen.getByTestId("full-screen-image-scroll"),
+        "layout",
+        laidOut(height, 1280),
+      );
+      await fireEvent(screen.getByText("Tu comprobante"), "layout", laidOut(35, 300));
+      await fireEvent(screen.getByText(/^Revisa que se lean/), "layout", laidOut(48, 300));
+
+      const image = StyleSheet.flatten(screen.getByLabelText("Comprobante adjunto").props.style);
+      expect(typeof image.width === "number" ? Math.floor(image.width) : null).toBe(drawn);
+    },
+  );
 
   it("draws the light view's image whole no wider than a phone column", async () => {
     const screen = await render(
@@ -105,7 +212,6 @@ describe("FullScreenImage", () => {
     );
 
     expect(screen.getByLabelText("Código QR ampliado")).toHaveProp("resizeMode", "contain");
-    expect(screen.getByLabelText("Código QR ampliado")).toHaveStyle({ aspectRatio: 0.7 });
     // On a tablet the image stops at the 480 pt column instead of filling the
     // screen; the column is the image's frame (Testeo 2, tablet landscape).
     expect(screen.getByTestId("full-screen-image-frame")).toHaveStyle({ maxWidth: 480 });
@@ -140,5 +246,38 @@ describe("FullScreenImage", () => {
       .map((node) => node.props.children as string);
     expect(order).toEqual(["QR del estudio", "QR guardado en tus fotos."]);
     expect(screen.getByLabelText("Código QR ampliado")).toBeOnTheScreen();
+  });
+
+  // Follow-up 361 (13C): the payment's QR, big, with how much to pay.
+  it("centres the title and its lead over the image, and an outcome under it", async () => {
+    const onClose = jest.fn();
+    const screen = await render(
+      <FullScreenImage
+        centred
+        framed
+        label="Código QR ampliado"
+        lead={<Text variant="titulo-46">Bs 1.862</Text>}
+        onClose={onClose}
+        title="QR del estudio"
+        tone="light"
+        under={<Text variant="paso-15">QR guardado en tus fotos.</Text>}
+        uri="data:image/png;base64,AA=="
+        visible
+      />,
+    );
+
+    const page = within(screen.getByTestId("full-screen-image-scroll"));
+    expect(page.getByRole("header", { name: "QR del estudio" })).toHaveStyle({
+      ...textVariants["titulo-seccion"],
+      textAlign: "center",
+    });
+    expect(page.getByText("Bs 1.862")).toBeOnTheScreen();
+    expect(page.getByText("QR guardado en tus fotos.")).toBeOnTheScreen();
+    expect(screen.getByTestId("full-screen-image-card")).toHaveStyle({
+      maxWidth: 320,
+      padding: 20,
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).toHaveBeenCalled();
   });
 });

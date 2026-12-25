@@ -35,6 +35,7 @@ export function RecoveryScreen({ onRetry }: { onRetry: () => void }) {
       <StateScreen
         icon="alert"
         iconSize={30}
+        iconTone="destructivo"
         layout="middle"
         note={recoveryCopy.notes[app]}
         noteTone="destructivo"
@@ -42,6 +43,7 @@ export function RecoveryScreen({ onRetry }: { onRetry: () => void }) {
         testID="recovery-screen"
         testIDPrefix="recovery-screen"
         title={recoveryCopy.title}
+        titleTone="destructivo"
       />
     </Screen>
   );

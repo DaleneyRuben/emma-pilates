@@ -8,14 +8,18 @@ import { Pressable, StyleSheet, View } from "react-native";
  */
 export function ProfileRow({
   badge = 0,
+  detail,
   icon,
   label,
   onPress,
   testID,
   tone = "default",
   value,
+  valueTone,
 }: {
   badge?: number;
+  /** E-F31 «Tiene un problema»: a standing to act on, under the label. */
+  detail?: string;
   icon: GlyphName;
   label: string;
   onPress: () => void;
@@ -24,9 +28,8 @@ export function ProfileRow({
   /** A short value before the chevron, such as the Trainer's code. */
   value?: string;
   /**
-   * FIX-072: marks the value as a payout QR's standing. Kept for callers: the
-   * standing is said in words, in the one ink and the same `compacto-600` as any
-   * other value (follow-up 285, audit SE-03).
+   * FIX-072: marks the value as a payout QR's standing, said in the one ink;
+   * «muted» is what is missing, in `compacto` (E-M04 «Sin subir»).
    */
   valueTone?: "muted" | "warning" | "error";
 }) {
@@ -36,10 +39,10 @@ export function ProfileRow({
       <View style={styles.disc} testID="profile-row-disc">
         <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.6} />
       </View>
-      {/* Follow-up 293: a row is its label alone, with no line under it. */}
-      <Text style={styles.label} variant="titulo-fila">
-        {label}
-      </Text>
+      <View style={styles.label}>
+        <Text variant="titulo-fila">{label}</Text>
+        {detail === undefined ? null : <Text variant="compacto-600">{detail}</Text>}
+      </View>
       {badge > 0 ? (
         <View style={styles.badge} testID="notifications-row-badge">
           <Text allowFontScaling={false} tone="onDark" variant="pastilla">
@@ -49,7 +52,7 @@ export function ProfileRow({
       ) : null}
       {value === undefined ? null : (
         // E-F01 (audit SE-03): the value, a code or a standing, in `compacto-600`.
-        <Text style={styles.value} variant="compacto-600">
+        <Text style={styles.value} variant={valueTone === "muted" ? "compacto" : "compacto-600"}>
           {value}
         </Text>
       )}
@@ -61,9 +64,7 @@ export function ProfileRow({
       accessibilityLabel={
         badge > 0
           ? `${label}, ${badge} ${badge === 1 ? "notificación sin leer" : "notificaciones sin leer"}`
-          : value === undefined
-            ? label
-            : `${label}, ${value}`
+          : [label, detail, value].filter(Boolean).join(", ")
       }
       accessibilityRole="button"
       onPress={onPress}
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
     width: 40,
   },
   // E-F01: the row's label takes the room; its value keeps to 60 percent.
-  label: { flex: 1 },
+  label: { flex: 1, gap: 1 },
   pressed: { opacity: 0.7 },
   // Audit SE-01 (E-F01 fila): gap 10; flush with the lines (344u).
   row: {

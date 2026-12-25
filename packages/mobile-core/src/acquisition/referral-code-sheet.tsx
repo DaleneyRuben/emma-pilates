@@ -8,6 +8,7 @@ import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
 import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
+import { TextButton } from "../ui/text-button";
 import { colors, spacing } from "../ui/tokens";
 
 // The API's rule (BKM-017): 3 to 20 letters, digits or hyphens.
@@ -114,6 +115,16 @@ export function ReferralCodeSheet({
     else if (checked.length > 0 && !wellFormed) status = "malformed";
     else status = answer;
   }
+  // Audit 2-179: a check that never came back says so, instead of a silent grey button.
+  const checkFailed =
+    status === null &&
+    checked === code &&
+    wellFormed &&
+    !availability.isFetching &&
+    // With the phone offline the check waits, paused, without failing.
+    (availability.fetchStatus === "paused" ||
+      availability.isError ||
+      (availability.data !== undefined && availability.data.status !== 200));
   const rule = codeRule(status, invitees);
 
   // C16e / S23c inside the same sheet: iOS drops a second Modal presented
@@ -134,6 +145,14 @@ export function ReferralCodeSheet({
               autoCapitalize="characters"
               autoComplete="off"
               autoCorrect={false}
+              // 1-91 (C16c2–C16c6, C16d, follow-up 335): the field and its error in red.
+              error={
+                checkFailed
+                  ? "Revisa tu conexión e inténtalo de nuevo."
+                  : status === null || status === "available"
+                    ? undefined
+                    : codeStatusText[status]
+              }
               label="Tu nuevo código"
               maxLength={20}
               returnKeyType="done"
@@ -141,7 +160,10 @@ export function ReferralCodeSheet({
               testID="referral-code-input"
               value={code}
             />
-            {status === null ? null : <StatusLine status={status} />}
+            {status === "available" ? <AvailableLine /> : null}
+            {checkFailed ? (
+              <TextButton label="Reintentar" onPress={() => void availability.refetch()} />
+            ) : null}
           </View>
           {rule === null ? null : (
             <Text style={styles.note} variant="secundario">
@@ -175,13 +197,11 @@ export function ReferralCodeSheet({
   );
 }
 
-function StatusLine({ status }: { status: CodeStatus }) {
+function AvailableLine() {
   return (
     <View accessibilityLiveRegion="polite" style={styles.status}>
-      {status === "available" ? (
-        <Glyph color={colors.successText} name="check" size={16} strokeWidth={1.8} />
-      ) : null}
-      <Text variant="secundario">{codeStatusText[status]}</Text>
+      <Glyph color={colors.successText} name="check" size={16} strokeWidth={1.8} />
+      <Text variant="secundario">{codeStatusText.available}</Text>
     </View>
   );
 }

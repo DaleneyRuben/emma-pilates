@@ -1,5 +1,5 @@
 import { ConfirmationSheet, FormField, Text } from "@pilates/mobile-core";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { firstName } from "../notifications/review-notices";
@@ -14,12 +14,15 @@ export const observeReasonMaxLength = 300;
 export function ReviewObserveSheet({
   busy,
   clientName,
+  failureRow,
   onDismiss,
   onObserve,
   visible,
 }: {
   busy: boolean;
   clientName: string;
+  /** Why it was not recorded, inside the sheet: the screen under it is covered. */
+  failureRow: ReactNode;
   onDismiss: () => void;
   onObserve: (reason: string) => void;
   visible: boolean;
@@ -51,6 +54,7 @@ export function ReviewObserveSheet({
         testID="observe-reason"
         value={reason}
       />
+      {failureRow}
     </ConfirmationSheet>
   );
 }

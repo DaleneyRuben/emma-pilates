@@ -114,17 +114,24 @@ const freezeRow = ({
   }
 };
 
+// A pause split by a renewal is on two Plans, and ending it closes both
+// halves (R14); an API before 1.7.0 names only one.
+type Preview = HealthPausePreviewDto & {
+  otherPlans?: HealthPausePreviewDto["plan"][];
+};
+
 /**
  * 347: what giving, changing, ending or removing a health pause does, only
  * the rows that apply and always in this order. The words are the Staff
  * app's.
  */
 export function healthPauseEffects(
-  preview: HealthPausePreviewDto,
+  preview: Preview,
   clientFirstName: string,
   today: string,
 ): PauseEffect[] {
   const { action, plan, nextPlans, freezes, waitlists } = preview;
+  const { otherPlans = [] } = preview;
   const { returnedClasses, countedAgain, cancelledBookings } = preview;
   // Ending or removing it is compared with the pause as it stood.
   const before =
@@ -134,21 +141,32 @@ export function healthPauseEffects(
         ? "Con la pausa"
         : "Antes";
   const was = (day: string) => `${before}, el ${formatListDate(day)}`;
-  const expired =
-    plan.endsOn < today && (action === "grant" || action === "change");
-  const effects: PauseEffect[] = [
-    {
+  const planRow = ({
+    planName,
+    endsOn,
+    endsOnAfter,
+  }: HealthPausePreviewDto["plan"]): PauseEffect => {
+    const expired =
+      endsOn < today && (action === "grant" || action === "change");
+    return {
       icon: CalendarDays,
-      title: `El plan vence el ${formatListDate(plan.endsOnAfter)}`,
-      details:
-        plan.endsOn === plan.endsOnAfter
+      title: `El plan vence el ${formatListDate(endsOnAfter)}`,
+      details: [
+        // Two of them are told apart by their names.
+        ...(otherPlans.length === 0 ? [] : [planName]),
+        ...(endsOn === endsOnAfter
           ? []
           : [
               expired
-                ? `Había vencido el ${formatListDate(plan.endsOn)}`
-                : was(plan.endsOn),
-            ],
-    },
+                ? `Había vencido el ${formatListDate(endsOn)}`
+                : was(endsOn),
+            ]),
+      ],
+    };
+  };
+  const effects: PauseEffect[] = [
+    planRow(plan),
+    ...otherPlans.map(planRow),
     ...nextPlans.map((next) => ({
       icon: CalendarDays,
       title: `${next.startsOn <= today ? "Su plan nuevo" : "Su próximo plan"} empieza el ${formatListDate(next.startsOnAfter)}`,

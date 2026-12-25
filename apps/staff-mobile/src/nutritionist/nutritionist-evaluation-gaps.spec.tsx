@@ -67,7 +67,9 @@ describe("Nutritionist Evaluation gaps (S15, S17)", () => {
       ),
     );
 
-    expect(await screen.findByLabelText(`${started.time} Valeria Áñez`)).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText(new RegExp(` · ${started.time}, Valeria Áñez, `)),
+    ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).not.toBeOnTheScreen();
   });
 

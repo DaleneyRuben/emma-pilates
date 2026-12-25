@@ -1,5 +1,6 @@
 import { render, waitFor, fireEvent } from "@testing-library/react-native";
 
+import { AuthenticationApiError } from "../auth/authentication-api";
 import { EmailChangeLinkScreen, homeButtonLabel } from "./email-change-link-screen";
 
 describe("EmailChangeLinkScreen", () => {
@@ -32,6 +33,87 @@ describe("EmailChangeLinkScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
 
     expect(onDone).toHaveBeenCalledWith(status === "changed");
+  });
+
+  // 1-57 (Android): tapping the link again in the open app kept the old answer.
+  it("asks again when the link is opened again after no answer", async () => {
+    const completeEmailChange = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValueOnce({ status: "changed" });
+    const link = (opened: object) => (
+      <EmailChangeLinkScreen api={api} onDone={jest.fn()} opened={opened} token="change-secret" />
+    );
+    const api = { completeEmailChange };
+    const screen = await render(link({}));
+    expect(await screen.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+
+    await screen.rerender(link({}));
+    expect(await screen.findByText("Tu correo cambió")).toBeOnTheScreen();
+
+    await screen.rerender(link({}));
+    expect(screen.getByText("Tu correo cambió")).toBeOnTheScreen();
+    expect(completeEmailChange).toHaveBeenCalledTimes(2);
+  });
+
+  // 1-57: a good link was announced as «Enlace no válido» without a connection.
+  it.each(["client", "staff"] as const)(
+    "offers «Reintentar» when a %s's link gets no answer, and says it changed on the second try",
+    async (audience) => {
+      const completeEmailChange = jest
+        .fn()
+        .mockRejectedValueOnce(new TypeError("Network request failed"))
+        .mockResolvedValueOnce({ status: "changed" });
+      const onDone = jest.fn();
+      const screen = await render(
+        <EmailChangeLinkScreen
+          api={{ completeEmailChange }}
+          audience={audience}
+          onDone={onDone}
+          token={`lost-${audience}`}
+        />,
+      );
+
+      expect(await screen.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+      expect(screen.getByText("Revisa tu conexión.")).toBeOnTheScreen();
+      expect(screen.queryByText("Enlace no válido")).toBeNull();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+      expect(
+        await screen.findByText(audience === "staff" ? "Correo confirmado" : "Tu correo cambió"),
+      ).toBeOnTheScreen();
+      expect(completeEmailChange).toHaveBeenCalledTimes(2);
+      await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+      expect(onDone).toHaveBeenCalledWith(true);
+    },
+  );
+
+  // The server answers «changed» again to the link that did it, so «expired» is true.
+  it("says an expired link expired, also after a try without a connection", async () => {
+    const completeEmailChange = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValueOnce({ status: "expired" });
+    const screen = await render(
+      <EmailChangeLinkScreen api={{ completeEmailChange }} onDone={jest.fn()} token="late" />,
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByText("Enlace vencido")).toBeOnTheScreen();
+  });
+
+  it("still calls a malformed link not valid", async () => {
+    const refused = new AuthenticationApiError("refused", 400, "validation_failed", 0);
+    const screen = await render(
+      <EmailChangeLinkScreen
+        api={{ completeEmailChange: jest.fn().mockRejectedValue(refused) }}
+        onDone={jest.fn()}
+        token="malformed"
+      />,
+    );
+    expect(await screen.findByText("Enlace no válido")).toBeOnTheScreen();
   });
 
   // C26e: the address is taken, so the result disc's mail glyph is Destructivo.

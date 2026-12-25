@@ -1,6 +1,6 @@
 import { useGetTodayCashClose } from "@pilates/api-contracts";
 
-import { usePendingInvoiceCount } from "../invoices/invoices-screen";
+import { usePendingInvoices, waitingFigure } from "../invoices/invoices-screen";
 import { useStaffFetcher } from "../staff-fetcher";
 import { RowCard } from "../ui/card-pieces";
 import { PlainRow } from "../ui/plain-rows";
@@ -21,12 +21,13 @@ export function TodayPending({
   onInvoices: () => void;
 }) {
   const fetcher = useStaffFetcher();
-  const invoiceCount = usePendingInvoiceCount();
+  const invoices = usePendingInvoices();
   const today = useGetTodayCashClose(
     { branchId },
     { fetcher, query: { refetchOnMount: "always" } },
   );
-  const closed = today.data?.status === 200 && today.data.data.close !== null;
+  const cash = today.data?.status === 200 ? today.data.data : undefined;
+  const closed = cash !== undefined && cash.close !== null;
   return (
     <RowCard label="Pendientes" testID="today-pending">
       {/* Redesign E-S01: the count pill says it; no detail line. */}
@@ -35,12 +36,13 @@ export function TodayPending({
         label="Facturas por subir"
         onPress={onInvoices}
         testID="today-invoices"
-        value={invoiceCount > 0 ? String(invoiceCount) : undefined}
+        value={waitingFigure(invoices)}
       />
       <PlainRow
         detail={closed ? "Ya está cerrada" : undefined}
         icon="lock"
-        label={closed ? "Caja de hoy" : "Cerrar caja"}
+        // Until it is known whether it was closed, the row does not ask to close it.
+        label={cash !== undefined && !closed ? "Cerrar caja" : "Caja de hoy"}
         onPress={onCashClose}
         testID="today-cash-close"
       />

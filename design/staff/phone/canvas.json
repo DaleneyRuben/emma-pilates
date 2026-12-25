@@ -309,7 +309,7 @@
    "y": 4092,
    "w": 390,
    "h": 844,
-   "title": "S07 · Caja · cerrada"
+   "title": "S07 · Caja · cerrada sin responder qué pasó"
   },
   "E-S08.dc.html": {
    "x": 3290,
@@ -519,14 +519,14 @@
    "y": 7884,
    "w": 390,
    "h": 844,
-   "title": "P02 · Registrar pago · efectivo"
+   "title": "P02 · Registrar pago · al entrar no hay nada marcado"
   },
   "E-P03.dc.html": {
    "x": 940,
    "y": 7884,
    "w": 390,
    "h": 844,
-   "title": "P03 · Registrar pago · efectivo con factura (dos sucursales, al final)"
+   "title": "P03 · Registrar pago · con factura y dos sucursales, sin elegir todavía"
   },
   "E-P04.dc.html": {
    "x": 1410,
@@ -631,7 +631,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D01 · Inicio de la administradora · Hoy con pendientes"
+   "title": "D01 · Inicio de la administradora · ocho recuadros fijos, con pendientes"
   },
   "E-D02.dc.html": {
    "x": 470,
@@ -645,7 +645,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D03 · Hoy · próximo plan programado"
+   "title": "D03 · Inicio de la administradora · próximo plan programado"
   },
   "E-D04.dc.html": {
    "x": 1410,
@@ -665,7 +665,7 @@
    "x": 2350,
    "y": 10412,
    "w": 390,
-   "h": 844,
+   "h": 1062,
    "title": "D06 · Revisar pago · confirmado (solo lectura)"
   },
   "E-D07.dc.html": {
@@ -1940,7 +1940,7 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P02b · Registrar pago · sin sucursal donde cobrar"
+   "title": "P02b · Registrar pago · falta la sucursal"
   },
   "E-P02c.dc.html": {
    "x": 20210,
@@ -1968,14 +1968,14 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P05a · Registrar pago · QR completo, arriba"
+   "title": "P05a · Registrar pago · al tocar QR"
   },
   "E-P05b.dc.html": {
    "x": 22090,
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P05b · Registrar pago · QR completo, al final con la sucursal de la venta"
+   "title": "P05b · Registrar pago · QR, al final con la sucursal de la venta"
   },
   "E-P05c.dc.html": {
    "x": 22560,
@@ -2073,35 +2073,35 @@
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01a · Hoy · todo al día (datos de este tablero: un día sin pendientes y las dos sucursales ya cerraron su caja)"
+   "title": "D01a · Inicio de la administradora · todo al día"
   },
   "E-D01b.dc.html": {
    "x": 470,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01b · Inicio · confirmaste el último pago de la fila: «Todo al día ✓»"
+   "title": "D01b · Inicio de la administradora · confirmaste el último pago y falta otra cosa"
   },
   "E-D01c.dc.html": {
    "x": 940,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01c · Inicio · rechazaste el último pago de la fila: «Todo al día ✓»"
+   "title": "D01c · Inicio de la administradora · rechazaste el último pago y falta otra cosa"
   },
   "E-D01d.dc.html": {
    "x": 1410,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01d · Hoy · dejaste de ver la app como Daniela"
+   "title": "D01d · Inicio de la administradora · dejaste de ver la app como Daniela"
   },
   "E-D01e.dc.html": {
    "x": 1880,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D01e · Hoy · terminó el tiempo de ver la app como Daniela"
+   "title": "D01e · Inicio de la administradora · terminó el tiempo de ver la app como Daniela"
   },
   "E-D17a.dc.html": {
    "x": 2350,
@@ -2167,17 +2167,17 @@
    "title": "D05a · Revisar pago · rechazar, sin motivo todavía"
   },
   "E-D06a.dc.html": {
-   "x": 6580,
-   "y": 29144,
+   "x": 1410,
+   "y": 55400,
    "w": 390,
-   "h": 844,
+   "h": 1062,
    "title": "D06a · Revisar pago · rechazado (solo lectura)"
   },
   "E-D06b.dc.html": {
-   "x": 7050,
-   "y": 29144,
+   "x": 1880,
+   "y": 55400,
    "w": 390,
-   "h": 844,
+   "h": 1135,
    "title": "D06b · Revisar pago · anulado (solo lectura)"
   },
   "E-D10a.dc.html": {
@@ -3529,7 +3529,7 @@
    "y": 40914,
    "w": 390,
    "h": 844,
-   "title": "P09 · Registrar pago (coordinadora) · efectivo: elige la sucursal; solo ve el precio del plan"
+   "title": "P09 · Registrar pago (coordinadora) · al entrar no hay nada marcado; solo ve el precio del plan"
   },
   "E-P09a.dc.html": {
    "x": 2820,
@@ -3585,7 +3585,7 @@
    "y": 41838,
    "w": 390,
    "h": 844,
-   "title": "D01f · Inicio · caja cerrada con diferencia en una sucursal"
+   "title": "D01f · Inicio de la administradora · la caja no cuadra"
   },
   "E-D09b4.dc.html": {
    "x": 940,
@@ -3873,6 +3873,363 @@
    "w": 390,
    "h": 844,
    "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · teléfono"
+  },
+  "NP-hoy.dc.html": {
+   "x": 0,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · como hoy, coordinación solo lee · teléfono"
+  },
+  "NP-boton.dc.html": {
+   "x": 470,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · terminada, con «Borrar nota» · teléfono"
+  },
+  "NP-pregunta.dc.html": {
+   "x": 940,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · ¿Borrar esta nota? · teléfono"
+  },
+  "NP-borrada.dc.html": {
+   "x": 1410,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · «Nota borrada» · teléfono"
+  },
+  "EP-semana-fila.dc.html": {
+   "x": 0,
+   "y": 52898,
+   "w": 390,
+   "h": 844,
+   "title": "EP · Mis pagos · la semana anterior se abre · teléfono"
+  },
+  "EP-mes-fila.dc.html": {
+   "x": 470,
+   "y": 52898,
+   "w": 390,
+   "h": 844,
+   "title": "EP · Lo que ganaste · «Pagadas» se abre · teléfono"
+  },
+  "EP-semana.dc.html": {
+   "x": 940,
+   "y": 52898,
+   "w": 390,
+   "h": 844,
+   "title": "EP · evaluaciones pagadas de una semana · teléfono"
+  },
+  "EP-mes.dc.html": {
+   "x": 1410,
+   "y": 52898,
+   "w": 390,
+   "h": 984,
+   "title": "EP · evaluaciones pagadas del mes · teléfono"
+  },
+  "E-C08b.dc.html": {
+   "x": 0,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "C08b · Ficha · con plan y un pago por QR en revisión (asistente)"
+  },
+  "E-C14d.dc.html": {
+   "x": 470,
+   "y": 54100,
+   "w": 390,
+   "h": 980,
+   "title": "C14d · Ficha · coordinadora: con plan y un pago por QR en revisión"
+  },
+  "E-R05a.dc.html": {
+   "x": 940,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "R05a · Detalle de clase · sin clases disponibles, con un pago en revisión"
+  },
+  "E-R06b.dc.html": {
+   "x": 1410,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "R06b · Detalle de clase · otro rechazo (pago sin regularizar)"
+  },
+  "E-H09a.dc.html": {
+   "x": 1880,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "H09a · Fallas de equipos · la falla ya estaba resuelta"
+  },
+  "E-H11a.dc.html": {
+   "x": 2350,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "H11a · Fallas de equipos · sin fallas resueltas (Norte)"
+  },
+  "E-H12e.dc.html": {
+   "x": 2820,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "H12e · Clase · no pudimos quitar la llegada"
+  },
+  "E-F06e.dc.html": {
+   "x": 3290,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "F06e · Notificaciones · no pudimos marcarlas como leídas"
+  },
+  "E-M10c1.dc.html": {
+   "x": 0,
+   "y": 55400,
+   "w": 390,
+   "h": 844,
+   "title": "M10c1 · Lo que ganaste por mes · coordinadora: un mes anterior con el bono por calcular (Paula Rivas)"
+  },
+  "E-D01g.dc.html": {
+   "x": 470,
+   "y": 55400,
+   "w": 390,
+   "h": 844,
+   "title": "D01g · Inicio de la administradora · no cargó un dato: raya, nunca «Al día»"
+  },
+  "E-K06b.dc.html": {
+   "x": 940,
+   "y": 55400,
+   "w": 390,
+   "h": 1190,
+   "title": "K06b · Inicio coordinadora · una lectura falló"
+  },
+  "E-C20e.dc.html": {
+   "x": 0,
+   "y": 56790,
+   "w": 390,
+   "h": 844,
+   "title": "C20e · Ficha · una pausa por salud en dos planes"
+  },
+  "E-C21c.dc.html": {
+   "x": 470,
+   "y": 56790,
+   "w": 390,
+   "h": 844,
+   "title": "C21c · Pausa por salud · en dos planes"
+  },
+  "E-C23f.dc.html": {
+   "x": 940,
+   "y": 56790,
+   "w": 390,
+   "h": 844,
+   "title": "C23f · ¿Terminar la pausa hoy? · en dos planes"
+  },
+  "E-D45a.dc.html": {
+   "x": 1410,
+   "y": 56790,
+   "w": 390,
+   "h": 900,
+   "title": "D45a · Pausas · una por salud en dos planes"
+  },
+  "E-D01h.dc.html": {
+   "x": 0,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "D01h · Inicio de la administradora · sin pagos por confirmar, pero falta otra cosa"
+  },
+  "E-D01i.dc.html": {
+   "x": 470,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "D01i · Inicio de la administradora · todo lleno: si el monto no entra, se quita el ícono"
+  },
+  "E-D01j.dc.html": {
+   "x": 940,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "D01j · Inicio de la administradora · cargando"
+  },
+  "E-D01k.dc.html": {
+   "x": 1410,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "D01k · Inicio de la administradora · no cargaron los pagos"
+  },
+  "E-D01l.dc.html": {
+   "x": 1880,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "D01l · Inicio de la administradora · sin conexión, con lo último guardado"
+  },
+  "E-D01m.dc.html": {
+   "x": 2350,
+   "y": 58370,
+   "w": 390,
+   "h": 883,
+   "title": "D01m · Inicio de la administradora · letra grande (la pantalla se desliza)"
+  },
+  "E-D01n.dc.html": {
+   "x": 2820,
+   "y": 58370,
+   "w": 320,
+   "h": 794,
+   "title": "D01n · Inicio de la administradora · teléfono de 320"
+  },
+  "E-P02d.dc.html": {
+   "x": 3220,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "P02d · Registrar pago · al tocar Efectivo"
+  },
+  "E-P02e.dc.html": {
+   "x": 3690,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "P02e · Registrar pago · el QR no se pudo mostrar: no queda ninguna marcada"
+  },
+  "E-P02f.dc.html": {
+   "x": 4160,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "P02f · Registrar pago · el precio cambió al tocar QR"
+  },
+  "E-P02g.dc.html": {
+   "x": 4630,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "P02g · Registrar pago · letra grande (la pantalla se desliza)"
+  },
+  "E-P03c.dc.html": {
+   "x": 5100,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "P03c · Registrar pago · efectivo con factura y dos sucursales"
+  },
+  "E-P09c.dc.html": {
+   "x": 5570,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "P09c · Registrar pago (coordinadora) · efectivo: elige la sucursal"
+  },
+  "E-S07c.dc.html": {
+   "x": 6040,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "S07c · Caja · falta dinero: ¿qué pasó?"
+  },
+  "E-S07d.dc.html": {
+   "x": 6510,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "S07d · Caja · sobra dinero: ¿qué pasó?"
+  },
+  "E-S07e.dc.html": {
+   "x": 6980,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "S07e · Caja · «Otra cosa» pide escribir"
+  },
+  "E-S07f.dc.html": {
+   "x": 7450,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "S07f · Caja · respondida, con «Corregir»"
+  },
+  "E-S07g.dc.html": {
+   "x": 7920,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "S07g · Caja · cuadra: no pregunta nada"
+  },
+  "E-S07h.dc.html": {
+   "x": 8390,
+   "y": 58370,
+   "w": 390,
+   "h": 844,
+   "title": "S07h · Caja · corregir la respuesta"
+  },
+  "E-S07i.dc.html": {
+   "x": 0,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S07i · Caja · guardando la respuesta"
+  },
+  "E-S07j.dc.html": {
+   "x": 470,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S07j · Caja · no se pudo guardar la respuesta"
+  },
+  "E-S07k.dc.html": {
+   "x": 940,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S07k · Caja · otra persona ya respondió"
+  },
+  "E-S07l.dc.html": {
+   "x": 1410,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S07l · Caja · cerrada con una nota: no pregunta"
+  },
+  "E-S07m.dc.html": {
+   "x": 1880,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S07m · Caja · respuesta larga"
+  },
+  "E-S07n.dc.html": {
+   "x": 2350,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S07n · Caja · ¿qué pasó?, letra grande"
+  },
+  "E-S05c.dc.html": {
+   "x": 2820,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S05c · Caja · al día siguiente, con la diferencia sin explicar"
+  },
+  "E-S05d.dc.html": {
+   "x": 3290,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S05d · Caja · al tocar el aviso del día anterior"
+  },
+  "E-S05e.dc.html": {
+   "x": 3760,
+   "y": 59453,
+   "w": 390,
+   "h": 844,
+   "title": "S05e · Caja · unos días después, con la diferencia sin explicar"
   }
  },
  "order": [
@@ -4427,7 +4784,58 @@
   "E-F07p.dc.html",
   "E-A01g-iniciar-sesion-contrasena-del-telefono.dc.html",
   "E-A06g-crear-contrasena-guardar.dc.html",
-  "E-A06bg-contrasena-nueva-guardar.dc.html"
+  "E-A06bg-contrasena-nueva-guardar.dc.html",
+  "NP-hoy.dc.html",
+  "NP-boton.dc.html",
+  "NP-pregunta.dc.html",
+  "NP-borrada.dc.html",
+  "EP-semana-fila.dc.html",
+  "EP-mes-fila.dc.html",
+  "EP-semana.dc.html",
+  "EP-mes.dc.html",
+  "E-C08b.dc.html",
+  "E-C14d.dc.html",
+  "E-R05a.dc.html",
+  "E-R06b.dc.html",
+  "E-H09a.dc.html",
+  "E-H11a.dc.html",
+  "E-H12e.dc.html",
+  "E-F06e.dc.html",
+  "E-M10c1.dc.html",
+  "E-D01g.dc.html",
+  "E-K06b.dc.html",
+  "E-C20e.dc.html",
+  "E-C21c.dc.html",
+  "E-C23f.dc.html",
+  "E-D45a.dc.html",
+  "E-D01h.dc.html",
+  "E-D01i.dc.html",
+  "E-D01j.dc.html",
+  "E-D01k.dc.html",
+  "E-D01l.dc.html",
+  "E-D01m.dc.html",
+  "E-D01n.dc.html",
+  "E-P02d.dc.html",
+  "E-P02e.dc.html",
+  "E-P02f.dc.html",
+  "E-P02g.dc.html",
+  "E-P03c.dc.html",
+  "E-P09c.dc.html",
+  "E-S07c.dc.html",
+  "E-S07d.dc.html",
+  "E-S07e.dc.html",
+  "E-S07f.dc.html",
+  "E-S07g.dc.html",
+  "E-S07h.dc.html",
+  "E-S07i.dc.html",
+  "E-S07j.dc.html",
+  "E-S07k.dc.html",
+  "E-S07l.dc.html",
+  "E-S07m.dc.html",
+  "E-S07n.dc.html",
+  "E-S05c.dc.html",
+  "E-S05d.dc.html",
+  "E-S05e.dc.html"
  ],
  "notes": {
   "t0": {
@@ -4596,6 +5004,13 @@
    "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
    "kind": "title1",
    "maxW": 3000
+  },
+  "n-staff-362": {
+   "x": 0,
+   "y": 58090,
+   "text": "Staff 1.7.0 · tableros nuevos (seguimiento 362)",
+   "kind": "title1",
+   "maxW": 6000
   }
  },
  "designSystems": []

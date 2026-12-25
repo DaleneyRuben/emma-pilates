@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
-  chipMissing: { borderColor: colors.primary, borderWidth: 2 },
+  chipMissing: { borderColor: colors.text, borderWidth: 2 },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chips: { flexDirection: "row", gap: spacing.sm },
   missing: { alignItems: "center", flexDirection: "row", gap: spacing.sm },

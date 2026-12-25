@@ -2,7 +2,7 @@ import { cleanup, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { assistantRoutes, expiredOverview, openLucia } from "./assistant-fixtures";
+import { assistantRoutes, expiredOverview, openLucia, overview } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
 
@@ -43,5 +43,25 @@ describe("the Staff client overview with a payment in review", () => {
       borderTopWidth: 0,
       marginTop: -10,
     });
+  });
+
+  // Audit 5-02 (decision P23): the API refuses a second sale until it is decided.
+  it("says it under her plan and offers no «Registrar pago»", async () => {
+    const screen = await openLucia({
+      ...assistantRoutes(),
+      "/api/v1/assistant/clients/client-lucia": () =>
+        jsonResponse({
+          ...overview,
+          pendingPayment: {
+            planName: "Paquete de 8 clases",
+            submittedAt: "2026-11-28T14:00:00.000Z",
+          },
+        }),
+    });
+
+    expect(await screen.findByText("Pago por confirmar")).toBeOnTheScreen();
+    expect(screen.getByText("Paquete de 8 clases · lo confirma administración")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Reservar clase" })).toBeOnTheScreen();
   });
 });
