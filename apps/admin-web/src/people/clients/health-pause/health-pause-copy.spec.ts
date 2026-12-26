@@ -127,6 +127,10 @@ describe("the words of a health pause (347)", () => {
     expect(canBookFromLine("2026-12-21", rules)).toBe(
       "Puede reservar desde el mar 22 dic.",
     );
+    // Owner, 2026-12-26: with no opening date yet, no day can be promised.
+    expect(
+      canBookFromLine("2026-12-20", { bookingOpen: false } as never),
+    ).toBeNull();
     expect(canBookFromLine("2026-12-20")).toBe(
       "Puede reservar desde el lun 21 dic.",
     );
