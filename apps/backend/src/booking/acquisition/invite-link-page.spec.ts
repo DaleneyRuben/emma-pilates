@@ -57,7 +57,7 @@ describe('the invite link', () => {
       '<meta property="og:site_name" content="Emma Pilates Studio">',
     );
     expect(html).toMatch(
-      /<meta property="og:image" content="https:\/\/[^"]+\.png">/,
+      /<meta property="og:image" content="https:\/\/[^"]+\.png\?v=\d+">/,
     );
   });
 
