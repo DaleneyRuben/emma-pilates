@@ -107,11 +107,11 @@ function callout(d, i, x, y, w, rect, shift, label, scroll, z) {
   return `<div role="img" aria-label="${label}" style="position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${rr * sc * z}px;background:#FAF7F2 url(${cap(d, i)}) ${-rx * sc * z}px ${-ry * sc * z}px / ${uw * sc * z}px auto no-repeat;box-shadow:0 ${28 * w / 432}px ${50 * w / 432}px ${-14 * w / 432}px rgba(74,74,74,.5),0 ${6 * w / 432}px ${14 * w / 432}px ${-6 * w / 432}px rgba(74,74,74,.3)"></div>`;
 }
 const CALL = [
-  { p: [16, 176.7, 370, 277, 24], t: [137, 138, 560, 278, 24], label: "La próxima clase de Daniela" },
-  { p: [16, 361, 370, 141, 20], t: [153, 330, 528, 134, 20], label: "Lucía Fernández y Valeria Quiroga, con Asistió y Faltó" },
-  { p: [16, 175, 370, 56, 14], t: [95, 139, 640, 52, 16], label: "Buscador de clientas" },
-  { p: [16, 213.5, 370, 131, 24], t: [392, 163, 426, 131, 24], label: "Paquete de 8 clases, con sus clases disponibles" },
-  { p: [16, 187.3, 370, 145, 24], t: [16, 149, 802, 146, 24], label: "Tu código: DANIELA", z: 1.08 },
+  { p: [16, 168.2, 370, 181.5, 24], t: [429, 152.2, 389, 110.6, 24], label: "La próxima clase de Daniela" },
+  { p: [8, 360, 386, 138, 20], t: [420, 391, 407, 140, 20], label: "Lucía Fernández y Valeria Quiroga, con Asistió y Faltó" },
+  { p: [16, 176.5, 370, 53.5, 16], t: [96, 137, 640, 53, 16], label: "Buscador de clientas" },
+  { p: [16, 205.2, 370, 137.5, 24], t: [409, 155.1, 409, 137.7, 24], label: "Paquete de 8 clases, con sus clases disponibles" },
+  { p: [16, 179.1, 370, 145.7, 24], t: [16, 141.3, 802, 145.4, 24], label: "Tu código: DANIELA", z: 1.08 },
 ];
 
 // Per frame: the render, its circle [cx, cy, r] and the device. Phone: the

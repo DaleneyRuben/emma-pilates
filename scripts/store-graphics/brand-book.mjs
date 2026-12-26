@@ -102,10 +102,10 @@ function callout(d, name, x, y, w, rect, shift, label, scroll, z) {
   return `<div role="img" aria-label="${label}" style="position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${rr * sc * z}px;background:#FAF7F2 url(${cap(d, name)}) ${-rx * sc * z}px ${-ry * sc * z}px / ${uw * sc * z}px auto no-repeat;box-shadow:0 ${28 * w / 432}px ${50 * w / 432}px ${-14 * w / 432}px rgba(74,74,74,.5),0 ${6 * w / 432}px ${14 * w / 432}px ${-6 * w / 432}px rgba(74,74,74,.3)"></div>`;
 }
 const CALL = {
-  reservar: { p: [12, 168, 378, 132, 18], t: [22, 154, 356, 126, 18], label: "Días de la semana y filtros Todas, Mat, Barre, Prenatal y 60+" },
-  clase: { p: [16, 138.6, 370, 169, 24], t: [416, 163, 394, 161, 24], label: "La fecha, la hora y el tipo de la clase" },
-  inicio: { p: [16, 185.4, 370, 194, 24], t: [32, 149, 399, 221, 24], label: "Tu próxima clase", z: 1.08 },
-  invita: { p: [16, 191.6, 370, 145, 24], t: [32, 153, 377, 146, 24], label: "Tu código" },
+  reservar: { p: [8, 168, 386, 128, 18], t: [14, 152, 363, 137, 18], label: "Días de la semana y filtros Todas, Mat Pilates y Reformer Pilates" },
+  clase: { p: [16, 138.1, 370, 152.7, 24], t: [416, 163.4, 394, 130.2, 24], label: "La fecha, la hora y el tipo de la clase" },
+  inicio: { p: [16, 187.2, 370, 181.5, 24], t: [32, 149, 399, 182, 24], label: "Tu próxima clase", z: 1.08 },
+  invita: { p: [12, 522, 378, 146, 24], t: [171, 724, 492, 146, 24], label: "Tu código", z: 1.04, shift: 16 },
 };
 
 // The five frames side by side as one strip W × H, so the soft circles can
@@ -135,23 +135,25 @@ function strip(d, W, H) {
   // Phone: the device on one side, the render circle large behind it, the
   // callout sticking out toward the render. Tablet: the iPad large and cropped
   // around the callout's part of the screen.
+  // «Invita» has its code low on the screen, so its device sits higher, and the
+  // iPad smaller, for the code to stay in the frame.
   const F = p
     ? [
         { devRight: false, dy: 330, img: "reformers", c: [W - 170, 730, 470], pos: "62% 40%", size: "auto 100%" },
         { devRight: true, dy: 570, img: "barre", c: [250, 790, 540], pos: "-100px -40px", size: "1300px 653px" },
         { devRight: false, dy: 330, img: "arcos", c: [W - 170, 730, 470], pos: "96% 62%", size: "auto 175%" },
-        { devRight: true, dy: 330, img: "shop", c: [170, 730, 470], pos: "-140px 0px", size: "auto 100%" },
+        { devRight: true, dy: 230, img: "shop", c: [170, 730, 470], pos: "-140px 0px", size: "auto 100%" },
       ]
     : [
         { dy: 470, img: "reformers", c: [190, 1060, 640], pos: "40% 40%", size: "auto 100%" },
         { dy: 720, dw: 1300, scroll: 150, img: "barre", c: [W - 300, 1200, 820], pos: "-520px -70px", size: "2300px 1155px" },
         { dy: 470, img: "arcos", c: [190, 1060, 640], pos: "96% 62%", size: "auto 175%" },
-        { dy: 470, img: "shop", c: [190, 1060, 640], pos: "-260px 0px", size: "auto 100%" },
+        { dy: 400, dw: 900, img: "shop", c: [190, 1060, 640], pos: "-260px 0px", size: "auto 100%" },
       ];
   F.forEach((f, j) => {
     const i = j + 1, name = shots[i].cap, r = CALL[name][d], scroll = p ? 0 : f.scroll || TSCROLL;
     let dw, dx, shift;
-    if (p) { dw = 432; dx = f.devRight ? W - dw - 24 : 24; shift = f.devRight ? -34 : 34; }
+    if (p) { dw = 432; dx = f.devRight ? W - dw - 24 : 24; shift = (CALL[name].shift ?? 34) * (f.devRight ? -1 : 1); }
     else { dw = f.dw || 1500; const b = dw * 0.022, sc = (dw - 2 * b) / 834; dx = W / 2 - (b + (r[0] + r[2] / 2) * sc); shift = 0; }
     s += frame(i, head(30 * k, HY, W - 60 * k, shots[i].head, HS) + rule(W / 2, RY, RW, RH)
       + photo(f.c[0], f.c[1] + dy, f.c[2], f.img, f.pos, f.size)
