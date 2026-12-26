@@ -14,8 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { reviewLayout, titleCap } from "./review-layout";
 
 /**
- * «Tu pago está en revisión» (follow-ups 361, 373 and 380, C11, 11T): the ring as
- * a clock, or the woman of the logo on a tablet, over the layer with what the client paid and «Listo».
+ * «Tu pago está en revisión» (follow-ups 361, 373, 380 and 383, C11, 11T): the
+ * ring as a clock over the layer with what the client paid and «Listo».
  */
 export function PaymentReviewScreen({
   amount,
@@ -59,7 +59,7 @@ export function PaymentReviewScreen({
           style={{ height: layout.figureRoom }}
         >
           <Image
-            source={wide ? illustrations.paymentReviewWide : illustrations.ringClock}
+            source={illustrations.ringClock}
             style={[styles.figure, layout.figure]}
             testID="review-figure"
           />

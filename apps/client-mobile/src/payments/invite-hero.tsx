@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import type { InviteLayout } from "./invite-layout";
 
-/** The gift box, or the two friends on a tablet, behind the back control. */
+/** The gift box behind the back control. */
 export function InviteDrawing({ layout }: { layout: InviteLayout }) {
   return (
     <View
@@ -13,7 +13,7 @@ export function InviteDrawing({ layout }: { layout: InviteLayout }) {
       style={StyleSheet.absoluteFill}
     >
       <Image
-        source={layout.column === undefined ? illustrations.giftBox : illustrations.inviteFriend}
+        source={illustrations.giftBox}
         style={[styles.piece, layout.figure]}
         testID="invite-figure"
       />

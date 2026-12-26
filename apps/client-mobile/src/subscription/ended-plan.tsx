@@ -1,11 +1,5 @@
 import type { ClientSubscriptionDto, ClientSubscriptionSummaryDto } from "@pilates/api-contracts";
-import {
-  formatBolivianos,
-  illustrations,
-  PrimaryButton,
-  Text,
-  DrawnArch,
-} from "@pilates/mobile-core";
+import { formatBolivianos, illustrations, PrimaryButton, Text } from "@pilates/mobile-core";
 import type { ReactElement } from "react";
 import {
   Image,
@@ -24,13 +18,12 @@ import { DetailRows } from "./subscription-parts";
 
 const title = ["Elige tu", "próximo", "plan"];
 
-/** The room the last plan's rows take beside the arch, from its foot up. */
+/** The room the last plan's rows take beside the block, from its foot up. */
 const besideHeight = 250;
 
 /**
- * C12b (follow-ups 361 and 380): the plan ended or its purchase was voided. The
- * next plan first, with a ball on its mat (on a tablet, the woman of the logo in
- * her arch), and the last one as rows.
+ * C12b (follow-ups 361, 380 and 383): the plan ended or its purchase was voided.
+ * The next plan first, with a ball on its mat, and the last one as rows.
  */
 export function EndedPlan({
   data,
@@ -53,7 +46,7 @@ export function EndedPlan({
 }) {
   const { fontScale, height, width } = useWindowDimensions();
   const {
-    arch,
+    block,
     drawing,
     gaps,
     priceBelow,
@@ -87,30 +80,20 @@ export function EndedPlan({
     <MiPlanPage
       main={
         <View>
-          <View style={[drawing === undefined && styles.head, { height: arch.height }]}>
+          <View style={{ height: block.height }}>
             <View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               pointerEvents="none"
-              style={[styles.arch, { width: (drawing ?? arch).width }]}
+              style={[styles.drawing, { width: drawing.width }]}
             >
-              {drawing === undefined ? (
-                <DrawnArch {...arch} left={0} testID="ended-plan-arch" tone="rose" top={0}>
-                  <Image
-                    source={illustrations.endedPlan}
-                    style={styles.figure}
-                    testID="ended-plan-figure"
-                  />
-                </DrawnArch>
-              ) : (
-                <Image
-                  source={illustrations.ballAndMat}
-                  style={[styles.placed, drawing]}
-                  testID="ended-plan-figure"
-                />
-              )}
+              <Image
+                source={illustrations.ballAndMat}
+                style={[styles.placed, drawing]}
+                testID="ended-plan-figure"
+              />
             </View>
-            <View style={{ marginRight: arch.width + gaps.arch }} testID="subscription-hero">
+            <View style={{ marginRight: block.room + gaps.drawing }} testID="subscription-hero">
               <Text tone="onRose" variant="etiqueta">
                 Mi plan
               </Text>
@@ -154,7 +137,7 @@ export function EndedPlan({
         </View>
       }
       more={
-        <View style={lying && { marginTop: arch.height - besideHeight }}>
+        <View style={lying && { marginTop: block.height - besideHeight }}>
           <DetailRows rows={rows} title={`Último plan · ${name}`} />
         </View>
       }
@@ -166,10 +149,8 @@ export function EndedPlan({
 }
 
 const styles = StyleSheet.create({
-  arch: { bottom: 0, position: "absolute", right: 0, top: 0 },
   centred: { textAlign: "center" },
-  figure: { height: "100%", left: 0, position: "absolute", top: 0, width: "100%" },
-  head: { justifyContent: "center" },
+  drawing: { bottom: 0, position: "absolute", right: 0, top: 0 },
   note: { alignSelf: "center", marginTop: 10, maxWidth: 320 },
   placed: { position: "absolute" },
 });

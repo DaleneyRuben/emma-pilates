@@ -3,7 +3,7 @@ import { planLayout } from "./plan-layout";
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1.5);
 
-// «Elige tu plan» (follow-ups 357, 373 and 380): the approved sheets' own measures,
+// «Elige tu plan» (follow-ups 357, 380 and 383): the approved sheets' own measures,
 // counted from the top of the screen: drawing [left, top, width], title [left,
 // top] and where the offer's sheet starts.
 describe("planLayout", () => {
@@ -12,9 +12,9 @@ describe("planLayout", () => {
     ["375 × 667", 375, 667, 6, [158, 71, 210], [24, 70], 248, "momento"],
     ["360 × 800", 360, 800, 8, [120, 77, 233], [24, 74], 274, "momento"],
     ["320 × 568", 320, 568, 6, [141, 69, 173], [16, 68], 214, "titulo-pagina"],
-    ["834 × 1194", 834, 1194, 18, [-6, 115, 968], [56, 112], 534, "momento-tableta"],
-    ["800 × 1280", 800, 1280, 18, [-5, 112, 928], [56, 112], 514, "momento-tableta"],
-    ["1194 × 834", 1194, 834, 18, [12, 375, 612], [56, 108], 46, "momento-tableta"],
+    ["834 × 1194", 834, 1194, 18, [331, 119, 488], [56, 112], 534, "momento-tableta"],
+    ["800 × 1280", 800, 1280, 18, [318, 116, 468], [56, 112], 514, "momento-tableta"],
+    ["1194 × 834", 1194, 834, 18, [62, 361, 466], [56, 108], 46, "momento-tableta"],
   ] as const)(
     "draws %s as its sheet",
     (_name, width, height, insetTop, figure, title, content, variant) => {
@@ -27,14 +27,11 @@ describe("planLayout", () => {
       expect([layout.titleLeft, layout.titleTop]).toEqual(title);
       close(layout.contentTop, content);
       expect(layout.titles.plans).toBe(variant);
-      // On a phone the Reformer stands whole over the offer's sheet; on a standing
-      // tablet the sheet covers the woman's foot. Alone, the sheet reaches the screen's.
-      if (!layout.tablet) {
-        expect(drawn.top + drawn.height).toBeLessThanOrEqual(layout.contentTop);
-        expect(drawn.left + drawn.width).toBeLessThan(width);
-      } else if (layout.panelLeft === undefined) {
-        expect(drawn.top + drawn.height).toBeGreaterThan(layout.contentTop + 40);
-      }
+      // The Reformer stands whole, over the offer's sheet or beside the panel.
+      expect(drawn.top + drawn.height).toBeLessThanOrEqual(
+        layout.panelLeft === undefined ? layout.contentTop : height - 95,
+      );
+      expect(drawn.left + drawn.width).toBeLessThan(layout.panelLeft ?? width);
       close(layout.contentTop + layout.sheetHeight, height);
     },
   );
@@ -84,6 +81,45 @@ describe("planLayout", () => {
       close(comingSoon.top + comingSoon.height, plans.top + plans.height);
     },
   );
+
+  // 08Tm: there the title is 340 pt wide and starts at 56.
+  it.each([
+    [834, 1194, 1],
+    [800, 1280, 1],
+    [744, 1133, 1],
+    [834, 1194, 1.3],
+  ])("stands it whole beside «Muy pronto» on a %i × %i tablet, type %f", (width, height, scale) => {
+    const { comingSoon, plans } = planLayout({
+      fontScale: scale,
+      height,
+      insetTop: 18,
+      width,
+    }).figures;
+
+    if (width >= 800) {
+      expect(comingSoon.left).toBeGreaterThanOrEqual(56 + 340 * Math.min(scale, 1.1) + 9);
+    }
+    expect(comingSoon.left + comingSoon.width).toBeLessThan(width);
+    close(comingSoon.top + comingSoon.height, plans.top + plans.height);
+  });
+
+  it.each([
+    [1280, 800],
+    [1133, 744],
+    [1024, 768],
+  ])("keeps it under the title's words on a lying %i × %i tablet", (width, height) => {
+    const { figures, panelLeft, titleTop } = planLayout({
+      fontScale: 1,
+      height,
+      insetTop: 18,
+      width,
+    });
+
+    expect(figures.plans.top).toBeGreaterThan(titleTop + 2 * 64);
+    expect(figures.comingSoon.top).toBeGreaterThan(titleTop + 4 * 44);
+    expect(figures.plans.left).toBeGreaterThanOrEqual(32);
+    expect(figures.plans.left + figures.plans.width).toBeLessThan(panelLeft! - 32);
+  });
 
   it("keeps the panel for a tablet held sideways, and the arrow's place for narrow phones", () => {
     const at = (width: number, height: number) =>

@@ -94,7 +94,7 @@ describe("Assistant Client history (S22)", () => {
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(screen.getByTestId("empty-state-illustration").children[0]).toHaveProp(
       "source",
-      illustrations.emptyObjects,
+      illustrations.empty,
     );
     expect(screen.queryByTestId("empty-state-icon-clock", hidden)).toBeNull();
     // Redesign E-R11: one sentence, no second line.

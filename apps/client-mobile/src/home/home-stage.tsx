@@ -5,7 +5,6 @@ import {
   PrimaryButton,
   Text,
   TextButton,
-  DrawnArch,
 } from "@pilates/mobile-core";
 import { createContext, type ReactNode, useContext } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -32,9 +31,9 @@ export const HomeStageContext = createContext<{
   shortcuts: ReactNode;
 } | null>(null);
 
-/** The woman of the logo, or the guest's gifted mat (on a tablet, the woman inside an arch). */
+/** The woman of the logo, or the guest's gifted mat. */
 function StageDrawing({ layout }: { layout: HomeStageLayout }) {
-  const { arch, drawingHeight: height, drawingTop, figure, guest, margin, side } = layout;
+  const { drawingHeight: height, drawingTop, figure, guest, margin, side } = layout;
   return (
     <View
       accessibilityElementsHidden
@@ -47,18 +46,11 @@ function StageDrawing({ layout }: { layout: HomeStageLayout }) {
       }
       testID="home-drawing"
     >
-      {arch === undefined ? null : (
-        <DrawnArch {...arch} testID="home-arch" tone="sand">
-          <Image source={illustrations.guestClass} style={styles.guest} testID="home-figure" />
-        </DrawnArch>
-      )}
-      {figure === undefined ? null : (
-        <Image
-          source={guest ? illustrations.giftedMat : illustrations.home}
-          style={[styles.figure, figure]}
-          testID="home-figure"
-        />
-      )}
+      <Image
+        source={guest ? illustrations.giftedMat : illustrations.home}
+        style={[styles.figure, figure]}
+        testID="home-figure"
+      />
     </View>
   );
 }
@@ -168,7 +160,6 @@ const styles = StyleSheet.create({
   column: { alignSelf: "center", maxWidth: 460, width: "100%" },
   error: { marginTop: 12 },
   figure: { position: "absolute" },
-  guest: { height: "100%", left: 0, position: "absolute", top: 0, width: "100%" },
   promotions: { marginTop: 14 },
   second: { alignSelf: "center", justifyContent: "center", marginTop: 2, minHeight: 46 },
   side: { justifyContent: "center" },

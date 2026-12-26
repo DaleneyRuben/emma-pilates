@@ -16,7 +16,7 @@ describe("homeStageLayout", () => {
   ] as const)("draws %s as its sheet", (_name, width, height, figures, hello) => {
     figures.forEach((figure, words) => {
       const layout = at(width, height, { words: words as 0 | 1 | 2 });
-      const drawn = layout.figure!;
+      const drawn = layout.figure;
       // The leaves stand 2 pt out of her room at each side.
       close(drawn.width, (figure * 350) / 346);
       close(drawn.height, drawn.width * 0.72);
@@ -27,7 +27,7 @@ describe("homeStageLayout", () => {
   });
 
   it("shrinks the figure for large type, so the words keep their room", () => {
-    const widths = ([0, 1, 2] as const).map((words) => at(390, 844, { words }, 1.3).figure!.width);
+    const widths = ([0, 1, 2] as const).map((words) => at(390, 844, { words }, 1.3).figure.width);
     expect(widths.map(Math.round)).toEqual([253, 253, 233]);
   });
 
@@ -37,7 +37,7 @@ describe("homeStageLayout", () => {
   ])("centres a larger figure on a standing %i × %i tablet", (width, height) => {
     ([640, 600, 560] as const).forEach((figure, words) => {
       const layout = at(width, height, { words: words as 0 | 1 | 2 });
-      const drawn = layout.figure!;
+      const drawn = layout.figure;
       close(drawn.width, (figure * 350) / 346);
       close(drawn.left + drawn.width / 2, width / 2);
       expect(layout.side).toBeUndefined();
@@ -66,8 +66,7 @@ describe("homeStageLayout", () => {
     [1366, 1024],
   ])("keeps the figure and the words apart and inside a %i × %i tablet", (width, height) => {
     for (const guest of [false, true]) {
-      const { arch, column, drawingTop, figure } = at(width, height, { guest });
-      const drawing = (arch ?? figure)!;
+      const { column, drawingTop, figure: drawing } = at(width, height, { guest });
       expect(drawing.left).toBeGreaterThanOrEqual(0);
       expect(drawing.left + drawing.width).toBeLessThan(column!.left);
       expect(column!.left + column!.width).toBeLessThanOrEqual(width - 32);
@@ -77,22 +76,33 @@ describe("homeStageLayout", () => {
   });
 
   it("shrinks the figure on a shorter standing tablet", () => {
-    expect(at(744, 1133).figure!.width).toBeLessThan(600);
-    expect(at(744, 1133, { guest: true }).arch!.width).toBeLessThan(400);
+    expect(at(744, 1133).figure.width).toBeLessThan(600);
+    expect(at(744, 1133, { guest: true }).drawingHeight).toBeLessThan(456);
   });
 
-  // «Bienvenida» on a tablet: the arch's width, alone and over a promotion.
+  // Follow-up 383: the mat's room on a tablet, alone and over a promotion, and its middle.
   it.each([
-    [834, 1194, 420, 330],
-    [800, 1280, 440, 400],
-    [1194, 834, 370, 370],
-  ] as const)("draws the guest's arch at %i × %i", (width, height, alone, promoted) => {
-    const layout = at(width, height, { guest: true });
-    close(layout.arch!.width, alone);
-    close(layout.arch!.height, alone * 1.325);
-    close(at(width, height, { guest: true, promotion: true }).arch!.width, promoted);
-    expect(layout.title).toBe("titulo-pagina");
-    expect(layout.figure).toBeUndefined();
+    [834, 1194, 456, 358, 417],
+    [800, 1280, 478, 435, 400],
+    [1194, 834, 430, 430, 311],
+  ] as const)(
+    "draws the guest's mat on a %i × %i tablet",
+    (width, height, alone, promoted, middle) => {
+      const layout = at(width, height, { guest: true });
+      const { figure } = layout;
+      close(layout.drawingHeight, alone);
+      close(figure.width, (alone * 296) / 250);
+      close(figure.left + figure.width / 2, middle);
+      expect(figure.left).toBeGreaterThanOrEqual(32);
+      expect(figure.top + figure.height).toBeLessThan(layout.drawingHeight);
+      close(at(width, height, { guest: true, promotion: true }).drawingHeight, promoted);
+      expect(layout.title).toBe("titulo-pagina");
+    },
+  );
+
+  it("centres the mat on the words' middle on a lying tablet", () => {
+    const { drawingHeight, drawingTop } = at(1194, 834, { guest: true });
+    close(174 + drawingTop + drawingHeight / 2, 440);
   });
 
   // Follow-up 380: on a phone the gifted mat stands in a room 250 pt high at 390
@@ -107,13 +117,13 @@ describe("homeStageLayout", () => {
     "draws the guest's mat at %i × %i, type %f",
     (width, height, fontScale, alone, promoted) => {
       const layout = at(width, height, { guest: true }, fontScale);
-      const figure = layout.figure!;
+      const figure = layout.figure;
       close(layout.drawingHeight, alone);
       close(figure.width, (alone * 296) / 250);
       close(figure.left + figure.width / 2, width / 2);
       expect(figure.left).toBeGreaterThanOrEqual(16);
       expect(figure.top + figure.height).toBeLessThan(layout.drawingHeight);
-      expect(layout).toMatchObject({ arch: undefined, guest: true, title: "titulo-pagina" });
+      expect(layout).toMatchObject({ guest: true, title: "titulo-pagina" });
       close(at(width, height, { guest: true, promotion: true }, fontScale).drawingHeight, promoted);
     },
   );

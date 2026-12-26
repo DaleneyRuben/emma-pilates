@@ -291,18 +291,15 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(screen.getByRole("header", { name: "Gana una clase por cada amiga" })).toHaveStyle({
       fontSize,
     });
-    // Until the owner approves the tablet's board, its row and its friends stay.
-    expect(screen.getByTestId("invitees-row")).not.toHaveStyle({ borderWidth: 1 });
-    expect(screen.getByTestId("invite-figure", hidden)).toHaveProp(
-      "source",
-      illustrations.inviteFriend,
-    );
+    // Follow-up 383: the phones' box and drawing.
+    expect(screen.getByTestId("invitees-row")).toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByTestId("invite-figure", hidden)).toHaveProp("source", illustrations.giftBox);
     await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
     expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 34 });
     expect(await screen.findByTestId("referrals-empty-figure", hidden)).toHaveProp(
       "source",
-      illustrations.inviteFriend,
+      illustrations.giftBox,
     );
   });
 

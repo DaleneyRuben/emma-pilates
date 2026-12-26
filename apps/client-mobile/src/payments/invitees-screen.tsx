@@ -54,13 +54,13 @@ export function InviteesScreen() {
     content = (
       <View style={styles.empty} testID="referrals-empty">
         <View
-          style={wide ? styles.friendsFrame : styles.giftBoxFrame}
+          style={[styles.giftBoxFrame, wide && styles.giftBoxWide]}
           testID="referrals-empty-frame"
         >
           <Image
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            source={wide ? illustrations.inviteFriend : illustrations.giftBox}
+            source={illustrations.giftBox}
             style={styles.figure}
             testID="referrals-empty-figure"
           />
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   empty: { alignItems: "center", gap: spacing.xl, paddingTop: 56 },
   // A bundled drawing brings its own height, which wins over an aspectRatio.
   figure: { height: "100%", width: "100%" },
-  friendsFrame: { aspectRatio: illustrationAspect.inviteFriend, maxWidth: 400, width: "100%" },
   giftBoxFrame: { aspectRatio: illustrationAspect.giftBox, maxWidth: 283, width: "100%" },
+  giftBoxWide: { maxWidth: 377 },
   page: { gap: 14, width: "100%" },
 });

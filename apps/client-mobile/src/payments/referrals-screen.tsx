@@ -110,7 +110,6 @@ export function ReferralsScreen() {
           onPress={() => navigation.navigate("Invitees")}
           style={({ pressed }) => [
             styles.invitees,
-            layout.column === undefined && styles.inviteesBox,
             layout.narrow && styles.inviteesNarrow,
             pressed && styles.pressed,
           ]}
@@ -128,13 +127,15 @@ export function ReferralsScreen() {
 }
 
 const styles = StyleSheet.create({
-  invitees: { alignItems: "center", flexDirection: "row", gap: 8, minHeight: 44 },
-  // Follow-up 381: a box as the code's, on a phone.
-  inviteesBox: {
+  // Follow-up 381: a box as the code's.
+  invitees: {
+    alignItems: "center",
     backgroundColor: colors.card,
     borderColor: colors.medio,
     borderRadius: 18,
     borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
     marginTop: 12,
     minHeight: 52,
     paddingLeft: 20,

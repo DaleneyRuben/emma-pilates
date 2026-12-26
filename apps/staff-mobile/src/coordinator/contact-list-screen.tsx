@@ -150,7 +150,7 @@ export function ContactListScreen() {
           <View style={styles.balance} />
           <StateScreen
             icon="person"
-            illustration={illustrations.emptyGeneral}
+            illustration={illustrations.empty}
             layout="card"
             textAction={{
               label: "Buscar una clienta",

@@ -126,7 +126,7 @@ export function SubscriptionScreen() {
           <TabletColumn width={720}>
             <StateScreen
               flush
-              illustration={illustrations.emptyGeneral}
+              illustration={illustrations.empty}
               layout="ground"
               outlinedAction={{
                 label: seeWhatsComing,
@@ -140,7 +140,7 @@ export function SubscriptionScreen() {
           <StateScreen
             flush
             icon="card"
-            illustration={illustrations.emptyGeneral}
+            illustration={illustrations.empty}
             layout="ground"
             primaryAction={{
               label: "Comprar un plan",

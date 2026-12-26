@@ -19,7 +19,7 @@ type Window = {
 export type StageWords = 0 | 1 | 2;
 
 export type StageContent = {
-  /** The guest's «Bienvenida»: a gifted mat, or on a tablet the woman close up in an arch. */
+  /** The guest's «Bienvenida»: a gifted mat in place of the woman. */
   guest?: boolean;
   /** A promotion stands under the button. */
   promotion?: boolean;
@@ -32,8 +32,10 @@ type Box = { height: number; left: number; top: number; width: number };
 const figureShare = 350 / 346;
 /** The guest's room on a 390 pt phone and her gifted mat inside it (follow-up 380). */
 const guestRoom = { height: 250, screen: 390, top: 4, width: 296 };
-/** The arch's height over its width, the tablet's drawing's own. */
+/** The guest's sizes come from the arch her drawing had: its height over its width. */
 const archRatio = 1.325;
+/** The mat's room against that arch's height, on a standing tablet and on a lying one (follow-up 383). */
+const matShare = { lying: 430 / 490, standing: 0.82 };
 /** The type size from which the figure shrinks. */
 const largeTypeScale = 1.2;
 /** The sheets' lying tablet, and the foot of its greeting. */
@@ -53,18 +55,11 @@ function figureIn(middle: number, room: number) {
   return { figure: { height, left: middle - width / 2, top: 0, width } satisfies Box };
 }
 
-const archIn = (middle: number, width: number): Box => ({
-  height: width * archRatio,
-  left: middle - width / 2,
-  top: 0,
-  width,
-});
-
-function giftedMatIn(screen: number, height: number): Box {
+function giftedMatIn(middle: number, height: number): Box {
   const width = (guestRoom.width * height) / guestRoom.height;
   return {
     height: width / illustrationAspect.giftedMat,
-    left: (screen - width) / 2,
+    left: middle - width / 2,
     top: (guestRoom.top * height) / guestRoom.height,
     width,
   };
@@ -115,17 +110,16 @@ function phoneLayout({ fontScale, foot, height, top, width }: Window, content: S
     guestHeight({ fontScale, foot, height, top, width }, drawingTop + wordsGap + actionsGap),
   );
   const figure: Box = guest
-    ? giftedMatIn(width, guestDrawing)
+    ? giftedMatIn(width / 2, guestDrawing)
     : figureIn(width / 2 + 4, figureWidth).figure;
   return {
     actionsGap,
-    arch: undefined as Box | undefined,
     big: false,
     column: undefined as { left: number; width: number } | undefined,
     drawingHeight: guest ? guestDrawing : figure.height,
     // The header already leaves 8 pt under the greeting.
     drawingTop,
-    figure: figure as Box | undefined,
+    figure,
     guest,
     hello: "titulo-pagina" as TextVariant,
     // The screen's side padding, which the drawing crosses.
@@ -137,11 +131,10 @@ function phoneLayout({ fontScale, foot, height, top, width }: Window, content: S
   };
 }
 
-/** A tablet's drawing: the guest's arch or the woman of the logo. */
-function tabletDrawing(guest: boolean, middle: number, archWidth: number, figureWidth: number) {
-  const arch = guest ? archIn(middle, archWidth) : undefined;
-  const figure = guest ? undefined : figureIn(middle, figureWidth).figure;
-  return { arch, drawingHeight: (arch ?? figure)!.height, figure };
+/** A tablet's drawing: the guest's mat, in a room `matHeight` high, or the woman of the logo. */
+function tabletDrawing(guest: boolean, middle: number, matHeight: number, figureWidth: number) {
+  const figure = guest ? giftedMatIn(middle, matHeight) : figureIn(middle, figureWidth).figure;
+  return { drawingHeight: guest ? matHeight : figure.height, figure };
 }
 
 function tabletLayout({ height, width }: Window, content: StageContent) {
@@ -159,15 +152,17 @@ function tabletLayout({ height, width }: Window, content: StageContent) {
     const scale = Math.min(1, width / sideSheet.width);
     const offset = Math.max(0, (width - sideSheet.width) / 2);
     const columnLeft = offset + 610 * scale;
-    const archWidth = between(240, (height - 344) / archRatio, 370);
+    const archHeight = between(240 * archRatio, height - 344, 370 * archRatio);
+    const matHeight = archHeight * matShare.lying;
     return {
       ...common,
       column: { left: columnLeft, width: Math.min(460, width - columnLeft - tabletMargin) },
-      drawingTop: (guest ? 206 : 226) - sideSheet.header,
+      // The mat's middle stands 11 pt over the arch's.
+      drawingTop: (guest ? 195 + (archHeight - matHeight) / 2 : 226) - sideSheet.header,
       // Its middle is the sheet's: between 150 pt and the tab bar.
       side: { minHeight: height - 302 },
       wordsGap: 0,
-      ...tabletDrawing(guest, offset + 311 * scale, archWidth, 530 * scale),
+      ...tabletDrawing(guest, offset + 311 * scale, matHeight, 530 * scale),
     };
   }
   const missing = Math.max(0, standingHeight - height);
@@ -186,7 +181,7 @@ function tabletLayout({ height, width }: Window, content: StageContent) {
     drawingTop: guest ? (tall ? 48 : 32) : 36,
     side: undefined as { minHeight: number } | undefined,
     wordsGap: 34,
-    ...tabletDrawing(guest, width / 2, archWidth, figureWidth),
+    ...tabletDrawing(guest, width / 2, archWidth * archRatio * matShare.standing, figureWidth),
   };
 }
 

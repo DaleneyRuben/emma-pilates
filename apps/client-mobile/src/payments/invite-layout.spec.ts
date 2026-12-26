@@ -5,7 +5,7 @@ const phone = { fontScale: 1, height: 844, insetTop: 46, width: 390 };
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1);
 
-// «Invita a una amiga» (follow-ups 356, 373, 381 and 382): the measures of the approved
+// «Invita a una amiga» (follow-ups 356 and 381 to 383): the measures of the approved
 // sheets, counted from the top of the screen: the drawing [left, top, width,
 // height]. Every other phone follows from them.
 describe("inviteLayout", () => {
@@ -13,8 +13,8 @@ describe("inviteLayout", () => {
     ["390 × 844", 390, 844, 46, 1, [39, 90, 312, 224], "momento"],
     ["320 × 568", 320, 568, 6, 1, [48, 36, 224, 160], "titulo-pagina"],
     ["390 × 844 with large type", 390, 844, 46, 1.5, [70, 79, 249, 179], "momento"],
-    ["834 × 1194", 834, 1194, 18, 1, [105, 49, 634, 429], "momento-tableta"],
-    ["1194 × 834", 1194, 834, 18, 1, [328, 0, 546, 369], "momento-tableta"],
+    ["834 × 1194", 834, 1194, 18, 1, [145, 56, 544, 390], "momento-tableta"],
+    ["1194 × 834", 1194, 834, 18, 1, [379, 29, 436, 313], "momento-tableta"],
   ] as const)(
     "draws %s as its sheet",
     (_name, width, height, insetTop, fontScale, drawn, title) => {
@@ -47,11 +47,13 @@ describe("inviteLayout", () => {
     const at = (height: number, insetTop: number) =>
       inviteLayout({ fontScale: 1, height, insetTop, width: 1280 }).figure;
 
-    close(at(800, 24).height, 329);
-    close(at(834, 24).height, 363);
-    close(at(1024, 24).height, 369);
-    close(at(600, 24).height, 217);
-    close(at(800, 24).left + (at(800, 24).width * 195) / 396, 640);
+    close(at(800, 24).height, 270);
+    close(at(834, 24).height, 306);
+    close(at(1024, 24).height, 313);
+    close(at(600, 24).height, 184);
+    close(at(800, 24).left + at(800, 24).width / 2, 640);
+    // Whole under a status bar 24 pt high.
+    for (const height of [600, 744, 800, 834]) expect(at(height, 24).top).toBeGreaterThan(24);
   });
 
   it("moves the drawing with a taller status bar", () => {
@@ -73,6 +75,19 @@ describe("inviteLayout", () => {
     close(figure.left + figure.width / 2, width / 2);
     expect(figure.left).toBeGreaterThanOrEqual(16);
     expect(figure.top + figure.height).toBeLessThanOrEqual(figureFoot);
+  });
+
+  // 16Tv: from the title to the foot of «Tus invitadas» there are 340 pt, and the bar
+  // starts 90 over the screen's foot.
+  it.each([
+    [1194, 834, 24],
+    [1280, 800, 24],
+    [1133, 744, 24],
+    [1024, 768, 24],
+  ])("leaves «Tus invitadas» over the bar on a lying %i × %i tablet", (width, height, insetTop) => {
+    const { figureFoot, gaps } = inviteLayout({ fontScale: 1, height, insetTop, width });
+
+    expect(figureFoot + gaps.title + 340 + 16).toBeLessThanOrEqual(height - 90);
   });
 
   // Follow-up 382: 338 pt down on the board, so that «Tus invitadas» stands over the bar.

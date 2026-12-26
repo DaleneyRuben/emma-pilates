@@ -9,14 +9,14 @@ type Window = {
 };
 
 /**
- * The drawing's measures, in the points of its 390 pt sheet, and the height it
- * has over the layer (`seen`). A phone draws the ring whole; on a tablet the
- * layer covers the woman's foot.
+ * The ring's measures, in the points of its 390 pt sheet, and the height it has
+ * over the layer (`seen`).
  */
 const drawn = {
-  ring: { height: 330 / illustrationAspect.ringClock, top: 2, width: 330 },
+  height: 330 / illustrationAspect.ringClock,
   seen: 322,
-  woman: { height: 366, left: -164, width: 650 },
+  top: 2,
+  width: 330,
 } as const;
 /** Text grows to 1.3 at most, and the title to 1.1. */
 const textCap = 1.3;
@@ -71,9 +71,8 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
 }
 
 /**
- * «Tu pago está en revisión» (follow-ups 361, 373 and 380): the ring as a clock
- * over the layer at the foot, or on a tablet the woman of the logo coming out
- * from behind it. The drawing shrinks, whole, before the page scrolls.
+ * «Tu pago está en revisión» (follow-ups 361, 373, 380 and 383): the ring as a
+ * clock over the layer at the foot. It shrinks, whole, before the page scrolls.
  */
 export function reviewLayout(window: Window, wide = false) {
   const { fontScale, height, insetBottom, insetTop, width } = window;
@@ -93,25 +92,16 @@ export function reviewLayout(window: Window, wide = false) {
     sheet.padding + row * 2 + 1 + sheet.buttonGap + (sheet.size === "tall" ? 60 : 54) + foot;
   const room = height - words - layer - sheet.gap;
   const scale = Math.max(smallestScale, Math.min(sheet.scale, room / drawn.seen));
-  const { ring, woman } = drawn;
   return {
     buttonGap: sheet.buttonGap,
     buttonSize: sheet.size,
     /** The drawing, from the top of its room. */
-    figure: wide
-      ? {
-          height: woman.height * scale,
-          // Her head stands a little left of the screen's middle.
-          left: width / 2 + (woman.left - (lying ? 150 : 140)) * scale,
-          top: 0,
-          width: woman.width * scale,
-        }
-      : {
-          height: ring.height * scale,
-          left: (width - ring.width * scale) / 2,
-          top: ring.top * scale,
-          width: ring.width * scale,
-        },
+    figure: {
+      height: drawn.height * scale,
+      left: (width - drawn.width * scale) / 2,
+      top: drawn.top * scale,
+      width: drawn.width * scale,
+    },
     figureRoom: drawn.seen * scale,
     foot,
     gap: sheet.gap,

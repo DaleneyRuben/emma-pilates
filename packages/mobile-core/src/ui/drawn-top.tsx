@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 
 import { ScreenFrameContext } from "./screen";
 import { ScreenHeader } from "./screen-header";
@@ -39,69 +38,6 @@ export function PinkCircle({
   );
 }
 
-/** Each arch's gradient (follow-up 373): the guest's is sand, Mi plan's is rose. */
-const archColors = { rose: ["#EFE1DD", "#F6EDE7"], sand: ["#E9DFD4", "#F4EDE6"] } as const;
-
-/**
- * The arch of a guest's class and of Mi plan once it ended: round on top,
- * straight at the foot. It cuts what stands inside it.
- */
-export function DrawnArch({
-  children,
-  height,
-  left,
-  testID,
-  tone,
-  top,
-  width,
-}: {
-  children: ReactNode;
-  height: number;
-  left: number;
-  testID: string;
-  tone: keyof typeof archColors;
-  top: number;
-  width: number;
-}) {
-  // CSS's 200° over a box: from its middle, half the way at each side.
-  const [x, y] = [-0.342, 0.94];
-  const reach = (width * Math.abs(x) + height * y) / 2;
-  return (
-    <View
-      style={[
-        styles.arch,
-        {
-          borderTopLeftRadius: width / 2,
-          borderTopRightRadius: width / 2,
-          height,
-          left,
-          top,
-          width,
-        },
-      ]}
-      testID={testID}
-    >
-      <Svg height={height} width={width}>
-        <Defs>
-          <LinearGradient
-            gradientUnits="userSpaceOnUse"
-            id="arch"
-            x1={width / 2 - x * reach}
-            x2={width / 2 + x * reach}
-            y1={height / 2 - y * reach}
-            y2={height / 2 + y * reach}
-          >
-            <Stop offset="0" stopColor={archColors[tone][0]} />
-            <Stop offset="1" stopColor={archColors[tone][1]} />
-          </LinearGradient>
-        </Defs>
-        <Rect fill="url(#arch)" height={height} width={width} />
-      </Svg>
-      {children}
-    </View>
-  );
-}
-
 /**
  * The back control over a drawing that reaches the screen's top edge. It is
  * only as wide as its words, or it would take the taps of what is beside it.
@@ -128,7 +64,6 @@ export function PlacedHeader({
 }
 
 const styles = StyleSheet.create({
-  arch: { overflow: "hidden", position: "absolute" },
   circle: { position: "absolute" },
   header: { left: 0, position: "absolute", zIndex: 1 },
 });

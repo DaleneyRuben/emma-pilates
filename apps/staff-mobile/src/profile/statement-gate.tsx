@@ -53,7 +53,7 @@ export function StatementGate({
         {header}
         <StateScreen
           icon="card"
-          illustration={illustrations.emptyGeneral}
+          illustration={illustrations.empty}
           // E-M06h (decision 1.4): «Este pago ya no está» and «Listo», no note.
           primaryAction={{ label: "Listo", onPress: () => navigation.goBack() }}
           title="Este pago ya no está"

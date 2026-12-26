@@ -257,7 +257,7 @@ export function BookingsScreen({
     >
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
-        illustration={illustrations.emptyGeneral}
+        illustration={illustrations.empty}
         primaryAction={
           closed
             ? undefined

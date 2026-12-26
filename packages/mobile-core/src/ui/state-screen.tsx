@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
-import { illustrationAspect, illustrations } from "./illustrations";
+import { illustrationAspect } from "./illustrations";
 import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
-import { useIsTablet } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, shadows, spacing, surfaces } from "./tokens";
 
@@ -90,11 +89,6 @@ export function StateScreen({
   title,
   titleTone = "ink",
 }: StateScreenProps) {
-  const tablet = useIsTablet();
-  // Until the owner approves the tablets' boards, only a phone has the new one.
-  const womanOfTheLogo =
-    illustration === illustrations.emptyGeneral || illustration === illustrations.emptyHistory;
-  const drawn = womanOfTheLogo && !tablet ? illustrations.emptyObjects : illustration;
   const fills = layout === "centred" || layout === "middle";
   const hasButton = primaryAction !== undefined || outlinedAction !== undefined;
   const hasActions = hasButton || textAction !== undefined;
@@ -121,7 +115,11 @@ export function StateScreen({
           style={[figureStyle(figureSize), styles.drawing]}
           testID={`${testIDPrefix}-illustration`}
         >
-          <Image source={drawn} style={figureStyle(figureSize)} testID={`${testIDPrefix}-figure`} />
+          <Image
+            source={illustration}
+            style={figureStyle(figureSize)}
+            testID={`${testIDPrefix}-figure`}
+          />
         </View>
       )}
       {icon === undefined || illustration !== undefined ? null : (

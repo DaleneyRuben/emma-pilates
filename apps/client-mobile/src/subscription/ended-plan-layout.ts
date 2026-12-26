@@ -4,7 +4,7 @@ type Window = { fontScale: number; height: number; width: number };
 
 /** The page's side margin. */
 const margin = 16;
-/** The type size from which the price goes under the arch. */
+/** The type size from which the price goes under the block. */
 const largeTypeScale = 1.2;
 /** What «próximo» and the space beside it need at 44 pt. */
 const titleRoom = 150;
@@ -16,29 +16,29 @@ function ballIn(blockHeight: number) {
 }
 
 /**
- * Mi plan once the plan ended (follow-ups 361 and 380): the arch, whose place
- * the ball takes on a phone, the title beside it and how far both stand under
- * the back control (`top`).
+ * Mi plan once the plan ended (follow-ups 361, 380 and 383): the block that holds
+ * the title and the ball on its mat, the room the ball takes at its right, and
+ * how far it stands under the back control (`top`).
  */
 export function endedPlanLayout({ fontScale, height, width }: Window) {
   if (width >= tabletMinimumWidth) {
     const shared = {
-      gaps: { arch: 20, button: 26, price: 18, title: 10 },
-      /** The ball on its mat, only on a phone. */
-      drawing: undefined,
+      gaps: { drawing: 20, button: 26, price: 18, title: 10 },
       priceBelow: false,
       tablet: true,
     } as const;
     return width > height
       ? ({
           ...shared,
-          arch: { height: 386, width: 270 },
+          block: { height: 386, room: 270 },
+          drawing: ballIn(386),
           title: "momento-tableta",
           top: 68,
         } as const)
       : ({
           ...shared,
-          arch: { height: 415, width: 290 },
+          block: { height: 415, room: 290 },
+          drawing: ballIn(415),
           title: "momento-tableta",
           top: 166,
         } as const);
@@ -47,25 +47,25 @@ export function endedPlanLayout({ fontScale, height, width }: Window) {
   const largeType = fontScale > largeTypeScale;
   const priceBelow = narrow || largeType;
   const shared = {
-    gaps: { arch: 6, button: priceBelow ? 12 : 18, price: 12, title: 6 },
+    gaps: { drawing: 6, button: priceBelow ? 12 : 18, price: 12, title: 6 },
     priceBelow,
     tablet: false,
   } as const;
   if (narrow) {
     return {
       ...shared,
-      arch: { height: 214, width: 150 },
+      block: { height: 214, room: 150 },
       drawing: ballIn(214),
       title: "titulo-pagina",
       top: 16,
     } as const;
   }
-  const [archWidth, archHeight] = largeType ? [190, 272] : [204, 292];
-  const drawn = Math.min(archWidth, width - 2 * margin - titleRoom);
-  const blockHeight = Math.round((archHeight * drawn) / archWidth);
+  const [sheetRoom, sheetHeight] = largeType ? [190, 272] : [204, 292];
+  const room = Math.min(sheetRoom, width - 2 * margin - titleRoom);
+  const blockHeight = Math.round((sheetHeight * room) / sheetRoom);
   return {
     ...shared,
-    arch: { height: blockHeight, width: drawn },
+    block: { height: blockHeight, room },
     drawing: ballIn(blockHeight),
     title: "momento",
     top: 24,

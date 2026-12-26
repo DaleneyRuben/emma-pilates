@@ -127,32 +127,33 @@ describe("Inicio's big drawing", () => {
     expect(within(button).getByTestId("button-icon-upload", hidden)).toBeTruthy();
   });
 
-  // Follow-up 380: the rolled mat with its bow, and no arch.
+  // Follow-up 380: the rolled mat with its bow.
   it("draws the gifted mat for the guest on a phone", async () => {
     const screen = await openHome(phone, {
       "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
     });
     const card = within(await screen.findByTestId("home-guest-pass-card"));
     expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.giftedMat);
-    expect(card.queryByTestId("home-arch", hidden)).toBeNull();
     expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
     expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
     expect(screen.queryByText("Accesos rápidos")).toBeNull();
   });
 
-  it.each([standing, lying])("draws the guest inside her arch at %i × %i", async (...window) => {
-    const screen = await openHome(window, {
-      "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
-    });
-    const card = within(await screen.findByTestId("home-guest-pass-card"));
-    const arch = within(card.getByTestId("home-arch", hidden));
-    expect(arch.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.guestClass);
-    // Follow-up 373: the drawing has its own leaves.
-    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
-    expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
-    // C02f: the guest has no shortcuts.
-    expect(screen.queryByText("Accesos rápidos")).toBeNull();
-  });
+  it.each([standing, lying])(
+    "draws the gifted mat for the guest on a tablet at %i × %i",
+    async (...window) => {
+      const screen = await openHome(window, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
+      });
+      const card = within(await screen.findByTestId("home-guest-pass-card"));
+      expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.giftedMat);
+      // Follow-up 373: the drawing has its own leaves.
+      expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
+      expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
+      // C02f: the guest has no shortcuts.
+      expect(screen.queryByText("Accesos rápidos")).toBeNull();
+    },
+  );
 
   // Follow-up 376: alone, the board's drawing would push her button under the tab bar.
   it("leaves the tab bar its room under the guest's button on an iPhone SE", async () => {

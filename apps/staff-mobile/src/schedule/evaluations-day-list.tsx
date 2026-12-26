@@ -50,7 +50,7 @@ export function EvaluationsDayList({ date, branchId }: { date: string; branchId:
       <StateScreen
         figureSize={104}
         icon="calendar"
-        illustration={illustrations.emptyGeneral}
+        illustration={illustrations.empty}
         layout="inList"
         title="Este día no hay evaluaciones"
       />

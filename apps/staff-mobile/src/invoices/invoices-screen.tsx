@@ -98,7 +98,7 @@ export function InvoicesScreen() {
     body = (
       <EmptyState
         icon="receipt"
-        illustration={illustrations.emptyGeneral}
+        illustration={illustrations.empty}
         title={filter === "pending" ? "No hay facturas por subir" : "Sin facturas"}
       />
     );

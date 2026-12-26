@@ -164,7 +164,7 @@ export function CommentsScreen() {
       {listed.length === 0 ? (
         <EmptyState
           icon="message"
-          illustration={illustrations.emptyGeneral}
+          illustration={illustrations.empty}
           title="No hay comentarios aquí."
           variant="plain"
         />

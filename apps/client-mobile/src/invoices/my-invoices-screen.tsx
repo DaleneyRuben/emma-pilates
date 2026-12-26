@@ -167,7 +167,7 @@ export function MyInvoicesScreen() {
           <EmptyState
             icon="receipt"
             // Boards C17b, 17Tb (audit row 20): the side drawing, not a disc.
-            illustration={illustrations.emptyGeneral}
+            illustration={illustrations.empty}
             title="Aún no tienes facturas"
           />
         </FootScrollView>

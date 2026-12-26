@@ -37,7 +37,7 @@ export function BrowseNotOpen({ openingDate }: { openingDate: string }) {
     <Screen>
       <ScreenHeader testID="browse-header" title="Reservar" />
       <StateScreen
-        illustration={illustrations.emptyGeneral}
+        illustration={illustrations.empty}
         note={without ? "Elige tu plan y te avisaremos cuando puedas reservar." : bookingNoticeLine}
         testID="browse-not-open"
         outlinedAction={

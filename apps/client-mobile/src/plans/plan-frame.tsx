@@ -16,7 +16,7 @@ const titles = {
   plans: ["Elige", "tu plan"],
 } as const;
 
-/** The Reformer, or the woman of the logo on a tablet, behind the title and the back control. */
+/** The Reformer behind the title and the back control. */
 function PlanDrawing({ layout, title }: { layout: PlanLayout; title: keyof typeof titles }) {
   return (
     <View
@@ -26,7 +26,7 @@ function PlanDrawing({ layout, title }: { layout: PlanLayout; title: keyof typeo
       style={StyleSheet.absoluteFill}
     >
       <Image
-        source={layout.tablet ? illustrations.choosePlan : illustrations.reformer}
+        source={illustrations.reformer}
         style={[styles.placed, layout.figures[title]]}
         testID="plans-figure"
       />

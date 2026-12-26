@@ -85,14 +85,13 @@ describe("Mi plan once the plan ended", () => {
     expect(onPlans).toHaveBeenCalledTimes(1);
   });
 
-  it("draws the ball on its mat with no arch, for the eye alone", async () => {
+  it("draws the ball on its mat, for the eye alone", async () => {
     const { screen } = await open();
 
     expect(screen.queryByTestId("ended-plan-figure")).toBeNull();
     const figure = screen.getByTestId("ended-plan-figure", hidden);
     expect(figure).toHaveProp("source", illustrations.ballAndMat);
     expect(figure).toHaveStyle({ height: 216, right: 0, top: 52, width: 216 });
-    expect(screen.queryByTestId("ended-plan-arch", hidden)).toBeNull();
   });
 
   it("keeps the founder's 15 % under the button while there is time", async () => {
@@ -156,5 +155,9 @@ describe("Mi plan once the plan ended", () => {
     const more = within(screen.getByTestId("mi-plan-more"));
     expect(more.getByText("Último plan · 8 clases")).toBeOnTheScreen();
     expect(more.queryByText("Comprar un plan")).toBeNull();
+    expect(screen.getByTestId("ended-plan-figure", hidden)).toHaveProp(
+      "source",
+      illustrations.ballAndMat,
+    );
   });
 });

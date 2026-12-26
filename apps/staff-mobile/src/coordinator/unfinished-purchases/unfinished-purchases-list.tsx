@@ -15,7 +15,7 @@ export function UnfinishedPurchasesList({
   if (items.length === 0) {
     return (
       <StateScreen
-        illustration={illustrations.emptyGeneral}
+        illustration={illustrations.empty}
         layout="ground"
         note="Aquí aparece quien empieza una compra en la app y no envía su comprobante."
         title="Ninguna compra quedó a medias"

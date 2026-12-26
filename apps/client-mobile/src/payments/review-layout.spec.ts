@@ -3,15 +3,15 @@ import { reviewLayout } from "./review-layout";
 const close = (value: number, expected: number, by = 3) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(by);
 
-// «Tu pago está en revisión» (follow-ups 361, 373 and 380): the approved sheets'
+// «Tu pago está en revisión» (follow-ups 361, 380 and 383): the approved sheets'
 // measures: the title's top, the drawing [left, width] and the title's style.
 describe("reviewLayout", () => {
   it.each([
     ["390 × 844", 390, 844, 47, 34, 1, false, 88, [30, 330], "momento"],
     ["360 × 800", 360, 800, 24, 0, 1, false, 65, [28, 305], "momento"],
-    ["an Android tablet", 800, 1280, 24, 0, 1, true, 120, [-8, 872], "momento-tableta"],
-    ["an iPad", 834, 1194, 24, 20, 1, true, 120, [-8, 910], "momento-tableta"],
-    ["a lying iPad", 1194, 834, 24, 0, 1, true, 62, [208, 806], "momento-tableta"],
+    ["an Android tablet", 800, 1280, 24, 0, 1, true, 120, [179, 442], "momento-tableta"],
+    ["an iPad", 834, 1194, 24, 20, 1, true, 120, [186, 462], "momento-tableta"],
+    ["a lying iPad", 1194, 834, 24, 0, 1, true, 62, [392, 409], "momento-tableta"],
   ] as const)(
     "draws %s as its sheet",
     (_name, width, height, insetTop, insetBottom, fontScale, wide, top, figure, title) => {
@@ -21,10 +21,6 @@ describe("reviewLayout", () => {
       expect(layout.title).toBe(title);
       close(layout.figure.left, figure[0]);
       close(layout.figure.width, figure[1]);
-      if (wide) {
-        // The layer covers her foot.
-        expect(layout.figure.height).toBeGreaterThan(layout.figureRoom + 30 * (figure[1] / 910));
-      }
     },
   );
 
@@ -43,14 +39,10 @@ describe("reviewLayout", () => {
     const scale = figureRoom / 322;
 
     expect(scale).toBeGreaterThanOrEqual(0.45);
-    if (wide) {
-      close(figure.width, 650 * scale, 0.01);
-    } else {
-      // The ring: inside the screen, in its middle and clear of the layer.
-      expect(figure.left).toBeGreaterThan(0);
-      close(figure.left + figure.width / 2, width / 2, 0.01);
-      expect(figure.top + figure.height).toBeLessThan(figureRoom);
-    }
+    // The ring: inside the screen, in its middle and clear of the layer.
+    expect(figure.left).toBeGreaterThan(0);
+    close(figure.left + figure.width / 2, width / 2, 0.01);
+    expect(figure.top + figure.height).toBeLessThan(figureRoom);
   });
 
   it("draws it at two thirds on a 320 pt phone", () => {
