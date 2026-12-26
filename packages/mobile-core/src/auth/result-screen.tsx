@@ -52,7 +52,7 @@ export function ResultScreen({
       <OutcomeDisc {...disc} surface={tablet ? "card" : "result"} />
       <Text
         accessibilityRole="header"
-        style={styles.centred}
+        style={[styles.centred, !tablet && topBar === undefined && styles.title]}
         variant={topBar === undefined ? "titulo-pagina" : "titulo-seccion"}
       >
         {title}
@@ -71,14 +71,14 @@ export function ResultScreen({
   );
   const actions =
     primary === undefined ? undefined : (
-      <>
+      <View style={styles.actions} testID="auth-actions">
         <PrimaryButton {...primary} />
         {second === undefined ? null : secondAs === "button" ? (
           <OutlinedButton {...second} />
         ) : (
           <TextButton {...second} style={styles.link} />
         )}
-      </>
+      </View>
     );
 
   if (tablet) {
@@ -102,11 +102,7 @@ export function ResultScreen({
         >
           {words}
         </View>
-        {actions === undefined ? null : (
-          <View style={styles.actions} testID="auth-actions">
-            {actions}
-          </View>
-        )}
+        {actions}
       </FormScrollView>
     </Screen>
   );
@@ -129,6 +125,7 @@ const styles = StyleSheet.create({
   logo: { alignSelf: "center", marginBottom: 26, marginTop: 36 },
   result: { alignItems: "center", gap: spacing.md, paddingBottom: 14, paddingTop: spacing.lgXl },
   screen: { backgroundColor: colors.surface },
+  title: { marginTop: spacing.xs },
   // E-A05: 24 over the disc and 8 under the words.
   underTopBar: { paddingBottom: spacing.sm, paddingTop: spacing.xl },
 });

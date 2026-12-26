@@ -38,6 +38,9 @@ describe.each([
 
     expect(flat(screen.getByRole("image", brand))).toMatchObject({
       alignSelf: "flex-start",
+      marginBottom: 2,
+      marginLeft: -6,
+      marginTop: -6,
       width: 132,
     });
     expect(screen.queryByTestId(rama)).toBeNull();
@@ -100,6 +103,7 @@ describe("the team's capsule on Recuperar contraseña", () => {
     const hero = screen.getByTestId("tablet-auth-hero");
     expect(hero).toContainElement(screen.getByRole("image", brand));
     expect(hero).toContainElement(screen.getByText("Acceso del equipo"));
+    expect(hero).toHaveStyle({ gap: 22 });
     expect(screen.getByTestId("authentication-panel")).toContainElement(
       screen.getByLabelText("Correo electrónico"),
     );
@@ -111,6 +115,20 @@ describe("the team's capsule on Recuperar contraseña", () => {
 
     expect(screen.queryByText("Acceso del equipo")).toBeNull();
   });
+
+  it.each([true, false])(
+    "fills a failure in Marfil on a tablet's sheet (client %s)",
+    async (client) => {
+      windowSize(834, 1194);
+      const screen = await open(client, {
+        requestPasswordRecovery: jest.fn().mockRejectedValue(new Error("offline")),
+      });
+      await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@emma.bo");
+      await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
+
+      expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    },
+  );
 
   it("draws the wait notice white with a rosa 200 rule (E-A04b)", async () => {
     const screen = await open(false, {

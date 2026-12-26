@@ -10,7 +10,7 @@ import { formatCountdown } from "./countdown";
 /**
  * A form-level failure above the fields: never says which field failed. White
  * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet
- * (C01e, C01w3, E-A02, E-A06e, E-A15c).
+ * (C01e, C01w3, E-A02, E-A15c, a tablet's password form).
  */
 export function FormAlert({
   children,

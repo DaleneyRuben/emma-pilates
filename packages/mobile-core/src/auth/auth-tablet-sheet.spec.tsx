@@ -22,7 +22,7 @@ async function openRecovery() {
 }
 
 // Follow-up 289 (`20T`, `21T`): on a tablet the pre-session pages are
-// Login A's 560 pt sheet under the logo; the phone keeps its band and card.
+// Login A's 560 pt sheet under the logo; the phone draws them on the ground.
 describe("pre-session pages on a tablet", () => {
   it("draws Recuperar contraseña as the 560 pt sheet under the logo", async () => {
     windowWidth(834);

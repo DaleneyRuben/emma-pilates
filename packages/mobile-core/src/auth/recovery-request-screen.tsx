@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
+import { useIsTablet } from "../ui/tablet-layout";
 import { isEmailAddress } from "./email-address";
 import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
@@ -28,6 +29,7 @@ export function RecoveryRequestScreen({
   const [submitting, setSubmitting] = useState(false);
   const [waitSeconds, startWait] = useCountdown();
   const limited = waitSeconds > 0;
+  const onSheet = useIsTablet();
 
   async function submit() {
     setFailure(null);
@@ -78,6 +80,7 @@ export function RecoveryRequestScreen({
         <WaitNotice
           message={limitKeepsAnyLink}
           remainingSeconds={waitSeconds}
+          surface={onSheet ? "sheet" : "screen"}
           waitLabel="Podrás pedirlo en"
         />
       ) : null}
@@ -91,7 +94,9 @@ export function RecoveryRequestScreen({
         testID="recovery-email"
         value={email}
       />
-      {failure === null ? null : <FormAlert>{failure}</FormAlert>}
+      {failure === null ? null : (
+        <FormAlert surface={onSheet ? "sheet" : "ground"}>{failure}</FormAlert>
+      )}
       <View style={styles.beforeSubmit} />
       <PrimaryButton
         busy={submitting}

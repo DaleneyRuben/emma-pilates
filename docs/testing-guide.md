@@ -77,7 +77,7 @@ numbered tests.
 | Notifications and comments (walkthrough designs) | Swipe a notification away in either app and bring it back with «Deshacer»; notices older than 30 days leave the list; the Administrator's «Por revisar» and «Ya revisados» with whose receipt or Freeze and how it was decided; comment notices with the author and the start of the text; «Comentarios» from Perfil with Nuevos / Revisados / Resueltos, «Filtrar» and the triage (Test 200) | No «Borrar todas» by design; a notice removed more than two minutes ago cannot be brought back |
 | Invite link and the guest's Inicio | `links…/client/invite/CODE`: Google Play with the code on Android, one «Copiar código y abrir App Store» on iPhone, both stores elsewhere, a WhatsApp preview; the app opens «Crea tu cuenta» with the code; «Te invitó Lucía» and «Reservar mi clase gratis», «Usaste tu clase gratis…», and «El código de Lucía todavía no está activo» (Test 202) | The app half (invite links opening the app, the install referrer, the clipboard offer) needs the 1.3.0 native build |
 | Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancela y vuelve a tu plan hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
-| One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» use the payment status layout; both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
+| One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» offer the next step (their look is Test 301's); both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
 | Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código» and «Editar código», and «Compartir tu código» (the system sheet with the invite link) as the solid button; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
 | A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
 | Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; «Entra con Face ID» is a screen of its own before the app, so «Save Password?» covers nothing; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
@@ -233,10 +233,10 @@ button reads **Crear cuenta** and
 contraseña?** and confirm that recovery asks only for email, under a top bar
 with a back chevron and the title **Recuperar contraseña** (the chevron, read
 as "Volver", returns to Login; the bar stays after sending and on the limit
-notice). After sending, **Revisa tu correo** sits centred under a sage circle
-with a check. The other outcome screens use the same layout under the Emma
-wordmark: **Tu cuenta está activa** (21, S19) and **Tu correo cambió** (22)
-with the sage check, and a dead or unusable link with a Palo de rosa circle
+notice). After sending, **Revisa tu correo** sits centred under a round icon
+with a check. The other outcome screens are centred too, under the logo
+(Test 301): **Tu cuenta está activa** (21, S19) and **Tu correo cambió** (22)
+with the check, and a dead or unusable link with its own icon
 (a clock for an expired, used, or removed link, an envelope while 22
 confirms, a struck circle for an invalid email-change link, an at sign for an
 address already in use). These navigation checks do not need the backend.
@@ -12401,11 +12401,9 @@ link comes from `apps/backend/.data/email-capture/` (Test 34).
 A. **A stalled email check (n.º 3).** Register a Client in the app, stop the
    API, then open the verification link on the phone. «Verificando correo»
    gives way within 15 seconds to «No pudimos verificar tu enlace» · «Revisa
-   tu conexión e inténtalo de nuevo.» with **Reintentar** and **Ir a iniciar
-   sesión**. Start the API and tap **Reintentar**: «Correo verificado». If the
+   tu conexión.» with **Reintentar** and **Ir a iniciar sesión**. Start the API and tap **Reintentar**: «Correo verificado». If the
    first try did reach the server and only its answer was lost, the retry
-   reads «Enlace ya utilizado» · «Si ya verificaste tu correo, puedes iniciar
-   sesión.»: the server answers a used token as `invalid`, never verifying it
+   reads «Enlace ya utilizado»: the server answers a used token as `invalid`, never verifying it
    twice.
 B. **Signing out after a link (n.º 17).** Verify an email from its link, tap
    **Ir a iniciar sesión**, log in, then Perfil › **Cerrar sesión**: Login,
@@ -13647,9 +13645,8 @@ C. **Empty and result states.** Empty lists (Mi plan without a plan, Reprogramar
    with no options, Notificaciones, Comentarios, Para contactar, Pausas,
    Horario, Fallas, Mis pagos, Buscar clienta without results) show the side
    drawing; «Correo verificado», «Tu cuenta está activa» and
-   the email-change link pages put the title at the top left and a white card
-   that starts with a 56 pt rosa 100 disc; staff results («Clase cancelada»,
-   «Pago registrado», «Caja cerrada», «Gracias por avisar») use the same card.
+   the email-change link pages are centred under the logo (Test 301); staff results («Clase cancelada»,
+   «Pago registrado», «Caja cerrada», «Gracias por avisar») stand on a card that starts with a 56 pt rosa 100 disc.
 D. **Loading and failure.** Slow the API: each screen shows the skeleton of its
    board (Inicio, Reservar, class detail, Mis reservas, Historial, plans, Pago,
    Mi plan, evaluation, Perfil, Mi agenda, Hoy), never a spinner alone. Stop the

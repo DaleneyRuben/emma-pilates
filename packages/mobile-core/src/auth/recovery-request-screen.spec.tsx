@@ -81,8 +81,7 @@ describe("Recuperar contraseña (20, S18)", () => {
     expect(screen.queryByRole("button", { name: "Volver a iniciar sesión" })).toBeNull();
   });
 
-  // C20c: the client's failure is the danger aviso; the staff's E-A04c keeps
-  // the plain line with its alert.
+  // C20c, E-A04c: the danger aviso in both apps.
   it.each([false, true])("says a failed request on the form alert (staff %s)", async (staff) => {
     const api = createApiMock({
       requestPasswordRecovery: jest.fn().mockRejectedValue(new Error("offline")),

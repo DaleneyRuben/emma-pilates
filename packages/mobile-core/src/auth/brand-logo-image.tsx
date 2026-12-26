@@ -7,8 +7,7 @@ const logoAspect = 565 / 1312;
 
 /**
  * The studio's logo image at `width`, its height kept to the file's
- * proportions: the sign-in, the tablet auth sheet, the staff access sheet and
- * the client's link pages all draw this one.
+ * proportions: the sign-in and the access pages of both apps draw this one.
  */
 export function BrandLogoImage({ style, width }: { style?: StyleProp<ImageStyle>; width: number }) {
   return (

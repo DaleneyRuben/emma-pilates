@@ -104,8 +104,7 @@ describe("Crear contraseña (21, S19)", () => {
     await waitFor(() => expect(onRecoveryCredential).toHaveBeenCalledWith("credential"));
   });
 
-  // E-A06e: on the staff's white sheet the failure fills rosa 50; the client's
-  // form on the ground keeps the white box.
+  // C21h, E-A06e: a white box on the ground.
   it.each([false, true])("says a failed save on the form alert (staff %s)", async (staff) => {
     const api = createApiMock(
       { purpose: "password_recovery", status: "current" },
