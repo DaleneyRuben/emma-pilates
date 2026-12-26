@@ -2,10 +2,8 @@ import {
   getCurrentPurchaseIntent,
   getGetCurrentPurchaseIntentQueryKey,
   type PurchaseIntentDto,
-  type StudioRulesDto,
   useGetCurrentPurchaseIntent,
 } from "@pilates/api-contracts";
-import { noOpeningDate } from "@pilates/mobile-core";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
@@ -22,14 +20,6 @@ export async function rememberOpenPurchase(
   const queryKey = getGetCurrentPurchaseIntentQueryKey();
   await queryClient.cancelQueries({ queryKey });
   queryClient.setQueryData(queryKey, { ...created, status: 200 });
-}
-
-/** Without an opening date a purchase can no longer be sent (owner, 2026-12-26). */
-export function sendablePurchase(
-  purchase: PurchaseIntentDto | null,
-  rules: StudioRulesDto | undefined,
-): PurchaseIntentDto | null {
-  return noOpeningDate(rules) ? null : purchase;
 }
 
 /**

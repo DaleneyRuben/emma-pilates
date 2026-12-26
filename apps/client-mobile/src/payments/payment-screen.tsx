@@ -24,7 +24,6 @@ import { useCallback, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { problemCode } from "../booking/booking-rejection-copy";
-import { openingDateNotSet, useOpeningRemoved } from "./use-opening-removed";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
@@ -71,7 +70,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
   const queryClient = useQueryClient();
-  const openingRemoved = useOpeningRemoved();
   const { over, purchase, query: intent } = useOpenPurchase(fetcher);
   const payment = useGetCurrentPayment({ fetcher, query: { refetchOnMount: "always" } });
   const online = useIsOnline();
@@ -99,14 +97,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     upload: async (picked, onProgress, stopped) => {
       const keep = kept.start();
       const sender = stoppable(fetcher, stopped);
-      const attached = await uploadReceipt(picked, intentId, sender, undefined, onProgress).catch(
-        (failure: unknown) => {
-          if (failure instanceof Error && failure.message === openingDateNotSet) {
-            void openingRemoved();
-          }
-          throw failure;
-        },
-      );
+      const attached = await uploadReceipt(picked, intentId, sender, undefined, onProgress);
       if (!stopped()) await keep(picked.uri);
       return attached;
     },
@@ -196,10 +187,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
           // Over meanwhile: what the API finds now says what to do.
           await queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() });
           await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
-          return;
-        }
-        if (code === openingDateNotSet) {
-          await openingRemoved();
           return;
         }
         throw new Error("submit_failed");

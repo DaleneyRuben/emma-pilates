@@ -61,6 +61,8 @@ test.describe("AW36 Fecha de apertura", () => {
       const date = page.getByRole("textbox", { name: "Fecha de apertura" });
       await expect(date).toHaveAttribute("placeholder", "dd/mm/aaaa");
 
+      // The development studio has one already.
+      await date.clear();
       await date.pressSequentially("01122026");
 
       await expect(date).toHaveValue("01/12/2026");
