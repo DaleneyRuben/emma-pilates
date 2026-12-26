@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { DeviceEventEmitter, ScrollView } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -338,6 +339,23 @@ describe("Cerrar mi cuenta", () => {
       nativeEvent: { contentOffset: { x: 0, y: 220 } },
     });
     expect(screen.queryByTestId("foot-fade")).toBeNull();
+  });
+
+  it("moves to its end for the password, so the fade never covers it", async () => {
+    const { screen } = await openClosure();
+    const scrollToEnd = jest
+      .spyOn(ScrollView.prototype as { scrollToEnd: () => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    await overflow(screen);
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidShow", {
+        endCoordinates: { height: 300, screenX: 0, screenY: 500, width: 390 },
+      });
+    });
+
+    expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
   });
 
   it("has no fade on a tablet, whose buttons are inside the content", async () => {

@@ -32,7 +32,8 @@ export function useFootFade(
     const next = { ...sizes.current, ...changed };
     const end = Math.max(0, next.content - next.viewport);
     // Content that got shorter moves the scroll back, not always with an event.
-    if (changed.offset === undefined) next.offset = Math.min(next.offset, end);
+    // Pulled down past its top, the content has not moved.
+    next.offset = Math.max(0, changed.offset ?? Math.min(next.offset, end));
     sizes.current = next;
     setMore(next.viewport > 0 && end - next.offset > 1);
   };

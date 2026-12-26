@@ -63,6 +63,9 @@ describe("the fade at the foot of a scroll", () => {
     const screen = await form();
     await size(screen, "form-scroll", 400, 400);
     expect(screen.queryByTestId("foot-fade")).toBeNull();
+    // iOS lets go of a form that fits after pulling it down.
+    await fireEvent.scroll(screen.getByTestId("form-scroll"), scrollTo(-30));
+    expect(screen.queryByTestId("foot-fade")).toBeNull();
 
     await fireEvent(screen.getByTestId("form-scroll"), "contentSizeChange", 358, 560);
     expect(screen.getByTestId("foot-fade")).toBeOnTheScreen();
