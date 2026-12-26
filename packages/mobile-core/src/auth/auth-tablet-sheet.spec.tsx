@@ -1,8 +1,6 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
-import type { ReactElement } from "react";
 import { Dimensions } from "react-native";
 
-import { WideScreens } from "../ui/tablet-layout";
 import { AuthenticationScreen } from "./auth-layout";
 import type { AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
@@ -17,19 +15,18 @@ function windowWidth(width: number) {
 
 afterEach(() => jest.restoreAllMocks());
 
-async function openRecovery(wide: boolean) {
-  const flow = <AuthenticationFlow allowClientRegistration api={api} />;
-  const screen = await render(wide ? <WideScreens>{flow}</WideScreens> : flow);
+async function openRecovery() {
+  const screen = await render(<AuthenticationFlow allowClientRegistration api={api} />);
   await fireEvent.press(screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" }));
   return screen;
 }
 
-// Follow-up 289 (`20T`, `21T`): on a Client tablet the pre-session pages are
+// Follow-up 289 (`20T`, `21T`): on a tablet the pre-session pages are
 // Login A's 560 pt sheet under the logo; the phone keeps its band and card.
 describe("pre-session pages on a tablet", () => {
   it("draws Recuperar contraseña as the 560 pt sheet under the logo", async () => {
     windowWidth(834);
-    const screen = await openRecovery(true);
+    const screen = await openRecovery();
 
     expect(screen.getByTestId("tablet-auth-hero")).toBeOnTheScreen();
     expect(screen.getByLabelText("Emma Pilates Studio")).toHaveStyle({ width: 300 });
@@ -52,31 +49,25 @@ describe("pre-session pages on a tablet", () => {
 
   it("keeps the phone layout on a phone", async () => {
     windowWidth(390);
-    const screen = await openRecovery(true);
+    const screen = await openRecovery();
 
     expect(screen.queryByTestId("tablet-auth-hero")).toBeNull();
     expect(screen.getByTestId("screen-header")).toBeOnTheScreen();
-  });
-
-  it("keeps the band on a tablet outside WideScreens (the Staff app)", async () => {
-    windowWidth(834);
-    const screen = await openRecovery(false);
-
-    expect(screen.queryByTestId("tablet-auth-hero")).toBeNull();
   });
 });
 
 // Follow-ups 317 and 318 (rule A): a tablet page draws the branch exactly where
 // its phone twin does (21T «Crea tu contraseña» draws none; 01Tc, 21Tb, 26T draw it).
 describe("the branch on a tablet pre-session page", () => {
-  const wide = (element: ReactElement) => render(<WideScreens>{element}</WideScreens>);
-
   it.each([
     ["a form", { form: true }],
-    ["a page that turns the branch off", { brand: false, decoration: "none" as const }],
+    [
+      "a page with a way back",
+      { topBar: { onBack: () => undefined, title: "Recuperar contraseña" } },
+    ],
   ])("leaves it out of %s, as the phone does", async (_kind, props) => {
     windowWidth(834);
-    const screen = await wide(<AuthenticationScreen title="Crea tu contraseña" {...props} />);
+    const screen = await render(<AuthenticationScreen title="Crea tu contraseña" {...props} />);
 
     expect(screen.getByTestId("tablet-auth-hero")).toBeOnTheScreen();
     expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
@@ -84,7 +75,7 @@ describe("the branch on a tablet pre-session page", () => {
 
   it("draws it on a page with no way back and no form", async () => {
     windowWidth(834);
-    const screen = await wide(<AuthenticationScreen brand={false} title="Revisa tu correo" />);
+    const screen = await render(<AuthenticationScreen title="Comprobando enlace" />);
 
     expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
   });

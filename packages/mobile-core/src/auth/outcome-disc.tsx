@@ -3,17 +3,15 @@ import { StyleSheet, View } from "react-native";
 import { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
 
 import { LineIcon } from "../ui/line-icon";
-import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { colors } from "../ui/tokens";
 
-const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
-  // Audit (C26d): the alert circle.
-  alert: (
-    <>
-      <Circle cx={12} cy={12} r={8.5} />
-      <Path d="M12 7.5v5.5M12 16.2v.3" />
-    </>
-  ),
+export type OutcomeDiscProps = {
+  icon: "at" | "blocked" | "check" | "clock" | "mail";
+  /** Success is said in words, never green (FIX-089); «destructivo» draws the glyph in Destructivo (C26e). */
+  tone: "destructivo" | "primary" | "success";
+};
+
+const icons: Record<OutcomeDiscProps["icon"], ReactElement> = {
   at: (
     <>
       <Circle cx={12} cy={12} r={3.5} />
@@ -42,61 +40,50 @@ const icons: Record<OutcomeBadgeProps["icon"], ReactElement> = {
 };
 
 /**
- * A confirmation's disc (Rosa Emma). `result` is the kit's 56 pt rosa 100 disc
- * at the start of the client's result card (C01c, C21b, C26e); `card` is the
- * 72 pt 50 disc with its 1 pt 200 rule of the tablet sheet.
+ * A result's disc: on a phone's ground («result») 56 pt in rosa 100 (C21b,
+ * E-A05); in a tablet's sheet («card») 72 pt in Marfil with its 200 rule (21Tb).
  */
 export function OutcomeDisc({
   icon,
   surface,
   tone,
-}: OutcomeBadgeProps & { surface: "card" | "result" }) {
-  const color = tone === "destructivo" ? colors.destructivo : colors.text;
-  if (surface === "result") {
-    // Audit (kit `resultado`): a 56 pt rosa 100 disc at the start of the result card.
-    return (
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={styles.result}
-        testID="outcome-badge"
-      >
-        <LineIcon color={color} size={28} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
-          {icons[icon]}
-        </LineIcon>
-      </View>
-    );
-  }
+}: OutcomeDiscProps & { surface: "card" | "result" }) {
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.disc, styles.soft]}
+      style={surface === "result" ? styles.result : styles.card}
       testID="outcome-badge"
     >
-      <LineIcon color={color} size={32} strokeWidth={1.6} testID={`outcome-icon-${icon}`}>
+      <LineIcon
+        color={tone === "destructivo" ? colors.destructivo : colors.text}
+        size={surface === "result" ? 28 : 32}
+        strokeWidth={1.6}
+        testID={`outcome-icon-${icon}`}
+      >
         {icons[icon]}
       </LineIcon>
     </View>
   );
 }
 
+const centred = { alignItems: "center", alignSelf: "center", justifyContent: "center" } as const;
+
 const styles = StyleSheet.create({
-  disc: {
-    alignItems: "center",
-    alignSelf: "center",
+  card: {
+    ...centred,
+    backgroundColor: colors.background,
+    borderColor: colors.borderSoft,
     borderRadius: 36,
+    borderWidth: 1,
     height: 72,
-    justifyContent: "center",
     width: 72,
   },
   result: {
-    alignItems: "center",
+    ...centred,
     backgroundColor: colors.secondaryTint,
     borderRadius: 28,
     height: 56,
-    justifyContent: "center",
     width: 56,
   },
-  soft: { backgroundColor: colors.background, borderColor: colors.borderSoft, borderWidth: 1 },
 });

@@ -173,7 +173,6 @@ export function RegistrationScreen({
           </View>
         </>
       }
-      brand={false}
       // C01b3: the code field ends the form, so the form scrolls to its end.
       revealEndWithKeyboard={code.open && code.focused}
       revealOpened={code.openedByAnswer ? codeBlock : undefined}

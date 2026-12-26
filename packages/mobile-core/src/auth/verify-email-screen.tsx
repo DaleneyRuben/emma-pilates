@@ -1,12 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { StyleSheet } from "react-native";
 
-import { OutlinedButton } from "../ui/outlined-button";
-import { PrimaryButton } from "../ui/primary-button";
-import { Screen } from "../ui/screen";
-import { StatusLayout } from "../ui/status-layout";
-import { colors } from "../ui/tokens";
 import type { AuthenticationApi } from "./authentication-api";
+import { ResultScreen } from "./result-screen";
 
 type VerificationState = "loading" | "verified" | "invalid" | "used" | "failed";
 
@@ -42,8 +37,7 @@ const outcome = {
 } as const;
 
 /**
- * C01k, C01k2, C01k3 (walkthrough n.º 3 and 8): the payment status layout,
- * the outcome on the band, its line in a card, the buttons on the footer.
+ * C01k, C01k2, C01k3: what became of the address's confirmation link.
  * A failed request (no network, a server error, the timeout) offers a retry
  * instead of waiting for ever (walkthrough n.º 3); the server answers a
  * second use of the token as «invalid», never verifying it twice.
@@ -91,34 +85,27 @@ export function VerifyEmailScreen({
 
   const shown = outcome[state];
 
+  const toLogin = { label: "Ir a iniciar sesión", onPress: onBack };
   return (
-    <Screen decoration="rama" style={styles.screen}>
-      <StatusLayout
-        actions={
-          state === "loading" ? null : state === "failed" ? (
-            <>
-              <PrimaryButton
-                label="Reintentar"
-                onPress={() => {
+    <ResultScreen
+      disc={{ icon: shown.icon, tone: "primary" }}
+      note={shown.line}
+      primary={
+        state === "loading"
+          ? undefined
+          : state === "failed"
+            ? {
+                label: "Reintentar",
+                onPress: () => {
                   setState("loading");
                   setAttempt((current) => current + 1);
-                }}
-              />
-              <OutlinedButton label="Ir a iniciar sesión" onPress={onBack} />
-            </>
-          ) : (
-            <PrimaryButton label="Ir a iniciar sesión" onPress={onBack} />
-          )
-        }
-        icon={shown.icon}
-        note={shown.line}
-        result
-        title={shown.title}
-      />
-    </Screen>
+                },
+              }
+            : toLogin
+      }
+      second={state === "failed" ? toLogin : undefined}
+      secondAs="button"
+      title={shown.title}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surface },
-});

@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
-import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
 import { isEmailAddress } from "./email-address";
-import { AuthenticationScreen, authStyles } from "./auth-layout";
+import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useCountdown } from "./countdown";
 import { limitKeepsAnyLink } from "./request-limit-copy";
+import { ResultScreen } from "./result-screen";
 
-/** 20 and S18: asks only for the link; the new password is set where it opens. */
+/** C20 and E-A04: asks only for the link; the new password is set where it opens. */
 export function RecoveryRequestScreen({
   api,
   onBack,
@@ -62,31 +61,23 @@ export function RecoveryRequestScreen({
   // C20b, E-A05: the header's «Iniciar sesión» is the only way back.
   if (sentTo !== null) {
     return (
-      <AuthenticationScreen
-        badge={{ icon: "check", tone: "success" }}
-        brand={false}
-        staff={teamAccess}
+      <ResultScreen
+        disc={{ icon: "check", tone: "success" }}
+        note={`Si hay una cuenta con ${sentTo}, te enviamos un enlace.`}
+        smallNote="Vence en 30 minutos. Si no llega, revisa spam."
         title="Revisa tu correo"
         topBar={topBar}
-      >
-        <Text variant="cuerpo" style={teamAccess ? authStyles.centered : undefined}>
-          {`Si hay una cuenta con ${sentTo}, te enviamos un enlace.`}
-        </Text>
-        <Text style={teamAccess ? authStyles.centered : undefined} variant="secundario">
-          Vence en 30 minutos. Si no llega, revisa spam.
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
   return (
     // FIX-090: the bar names the screen; no wordmark repeats a title under it.
-    <AuthenticationScreen brand={false} teamAccess={teamAccess} topBar={topBar}>
+    <AuthenticationScreen teamAccess={teamAccess} topBar={topBar}>
       {limited ? (
         <WaitNotice
           message={limitKeepsAnyLink}
           remainingSeconds={waitSeconds}
-          surface={teamAccess ? "ground" : "screen"}
           waitLabel="Podrás pedirlo en"
         />
       ) : null}
@@ -100,14 +91,8 @@ export function RecoveryRequestScreen({
         testID="recovery-email"
         value={email}
       />
-      {/* C20c: the client's failure is the danger aviso; E-A04c (E31) keeps the
-          staff's plain line with its alert icon. */}
-      {failure === null ? null : teamAccess ? (
-        <InlineError field>{failure}</InlineError>
-      ) : (
-        <FormAlert>{failure}</FormAlert>
-      )}
-      {teamAccess ? <View style={styles.beforeSubmit} /> : null}
+      {failure === null ? null : <FormAlert>{failure}</FormAlert>}
+      <View style={styles.beforeSubmit} />
       <PrimaryButton
         busy={submitting}
         disabled={limited}
@@ -119,5 +104,5 @@ export function RecoveryRequestScreen({
   );
 }
 
-// E-A04: 26 between the field and the button, the column's gap in it.
+// C20, E-A04: 26 between the field and the button, the column's gap in it.
 const styles = StyleSheet.create({ beforeSubmit: { height: 2 } });
