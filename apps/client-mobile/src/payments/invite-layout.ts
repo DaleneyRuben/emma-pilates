@@ -17,16 +17,31 @@ const topPadding = 16;
 /** The lying tablet's sheet, and the smallest room its friends keep on a lower one. */
 const sideSheet = { friend: 510, height: 834, insetTop: 18, smallest: 300 };
 
+/** The gift box on the 390 pt board, where the friends' drawing was 396 pt wide. */
+const giftBox = { friends: 396, top: 4, width: 340 };
+
 /** The two friends, in a room `friend` points wide for each. */
-function drawing(screen: number, friend: number, top: number) {
+function friendsIn(screen: number, friend: number, top: number) {
   const width = friend * 2 * share;
+  const height = width / illustrationAspect.inviteFriend;
+  const figure = { height, left: screen / 2 - width * middle, top: top - friend * 2 * over, width };
+  /** `figureFoot` is where the title's gap starts. */
+  return { figure, figureFoot: figure.top + height };
+}
+
+/** A phone's gift box (follow-up 381), in the friends' room and over the same foot. */
+function giftBoxIn(screen: number, friend: number, roomTop: number) {
+  const { figure: friends, figureFoot } = friendsIn(screen, friend, roomTop);
+  const scale = friends.width / giftBox.friends;
+  const width = giftBox.width * scale;
   return {
-    friends: {
-      height: width / illustrationAspect.inviteFriend,
-      left: screen / 2 - width * middle,
-      top: top - friend * 2 * over,
+    figure: {
+      height: width / illustrationAspect.giftBox,
+      left: (screen - width) / 2,
+      top: friends.top + giftBox.top * scale,
       width,
     },
+    figureFoot,
   };
 }
 
@@ -38,7 +53,7 @@ function sideFriend(height: number, insetTop: number) {
 }
 
 /**
- * «Invita a una amiga» (follow-ups 356 and 358): the two friends
+ * «Invita a una amiga» (follow-ups 356, 358 and 381): the drawing
  * and the spaces under them, measured from the top of the screen as the sheets do
  * (62 pt to the back control on a phone, 34 on a tablet, 22 on a short phone).
  */
@@ -57,14 +72,14 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
     return onItsSide
       ? ({
           ...shared,
-          ...drawing(width, sideFriend(height, insetTop), backTop + 18),
+          ...friendsIn(width, sideFriend(height, insetTop), backTop + 18),
           gaps: { code: 22, subtitle: 8, title: 24 },
           oneLineTitle: true,
           title: "momento-tableta",
         } as const)
       : ({
           ...shared,
-          ...drawing(width, 592, backTop + 76),
+          ...friendsIn(width, 592, backTop + 76),
           gaps: { code: 30, subtitle: 8, title: 36 },
           oneLineTitle: false,
           title: "momento-tableta",
@@ -74,7 +89,7 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
   const short = narrow || height < 740;
   const [friendShare, friendsTop] = short ? [0.76, 36] : largeType ? [0.6957, 42] : [0.9487, 62];
   return {
-    ...drawing(width, width * friendShare, backTop + friendsTop),
+    ...giftBoxIn(width, width * friendShare, backTop + friendsTop),
     backTop,
     column: undefined,
     gaps: {

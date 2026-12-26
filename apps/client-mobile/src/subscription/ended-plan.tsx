@@ -28,8 +28,9 @@ const title = ["Elige tu", "próximo", "plan"];
 const besideHeight = 250;
 
 /**
- * C12b (follow-up 361): the plan ended or its purchase was voided. The next
- * plan first, with the woman of the logo in her arch, and the last one as rows.
+ * C12b (follow-ups 361 and 380): the plan ended or its purchase was voided. The
+ * next plan first, with a ball on its mat (on a tablet, the woman of the logo in
+ * her arch), and the last one as rows.
  */
 export function EndedPlan({
   data,
@@ -53,6 +54,7 @@ export function EndedPlan({
   const { fontScale, height, width } = useWindowDimensions();
   const {
     arch,
+    drawing,
     gaps,
     priceBelow,
     tablet,
@@ -85,20 +87,28 @@ export function EndedPlan({
     <MiPlanPage
       main={
         <View>
-          <View style={[styles.head, { height: arch.height }]}>
+          <View style={[drawing === undefined && styles.head, { height: arch.height }]}>
             <View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               pointerEvents="none"
-              style={[styles.arch, { width: arch.width }]}
+              style={[styles.arch, { width: (drawing ?? arch).width }]}
             >
-              <DrawnArch {...arch} left={0} testID="ended-plan-arch" tone="rose" top={0}>
+              {drawing === undefined ? (
+                <DrawnArch {...arch} left={0} testID="ended-plan-arch" tone="rose" top={0}>
+                  <Image
+                    source={illustrations.endedPlan}
+                    style={styles.figure}
+                    testID="ended-plan-figure"
+                  />
+                </DrawnArch>
+              ) : (
                 <Image
-                  source={illustrations.endedPlan}
-                  style={styles.figure}
+                  source={illustrations.ballAndMat}
+                  style={[styles.placed, drawing]}
                   testID="ended-plan-figure"
                 />
-              </DrawnArch>
+              )}
             </View>
             <View style={{ marginRight: arch.width + gaps.arch }} testID="subscription-hero">
               <Text tone="onRose" variant="etiqueta">
@@ -161,4 +171,5 @@ const styles = StyleSheet.create({
   figure: { height: "100%", left: 0, position: "absolute", top: 0, width: "100%" },
   head: { justifyContent: "center" },
   note: { alignSelf: "center", marginTop: 10, maxWidth: 320 },
+  placed: { position: "absolute" },
 });

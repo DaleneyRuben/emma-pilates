@@ -9,14 +9,23 @@ const largeTypeScale = 1.2;
 /** What «próximo» and the space beside it need at 44 pt. */
 const titleRoom = 150;
 
+/** The ball's side and its top, in a block 292 pt high as the 390 pt board's. */
+function ballIn(blockHeight: number) {
+  const scale = blockHeight / 292;
+  return { height: 216 * scale, right: 0, top: 52 * scale, width: 216 * scale };
+}
+
 /**
- * Mi plan once the plan ended (follow-up 361): the arch, the title beside it
- * and how far both stand under the back control (`top`).
+ * Mi plan once the plan ended (follow-ups 361 and 380): the arch, whose place
+ * the ball takes on a phone, the title beside it and how far both stand under
+ * the back control (`top`).
  */
 export function endedPlanLayout({ fontScale, height, width }: Window) {
   if (width >= tabletMinimumWidth) {
     const shared = {
       gaps: { arch: 20, button: 26, price: 18, title: 10 },
+      /** The ball on its mat, only on a phone. */
+      drawing: undefined,
       priceBelow: false,
       tablet: true,
     } as const;
@@ -46,15 +55,18 @@ export function endedPlanLayout({ fontScale, height, width }: Window) {
     return {
       ...shared,
       arch: { height: 214, width: 150 },
+      drawing: ballIn(214),
       title: "titulo-pagina",
       top: 16,
     } as const;
   }
   const [archWidth, archHeight] = largeType ? [190, 272] : [204, 292];
   const drawn = Math.min(archWidth, width - 2 * margin - titleRoom);
+  const blockHeight = Math.round((archHeight * drawn) / archWidth);
   return {
     ...shared,
-    arch: { height: Math.round((archHeight * drawn) / archWidth), width: drawn },
+    arch: { height: blockHeight, width: drawn },
+    drawing: ballIn(blockHeight),
     title: "momento",
     top: 24,
   } as const;

@@ -5,14 +5,14 @@ const phone = { fontScale: 1, height: 844, insetTop: 46, width: 390 };
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1);
 
-// «Invita a una amiga» (follow-ups 356 and 373): the measures of the approved
+// «Invita a una amiga» (follow-ups 356, 373 and 381): the measures of the approved
 // sheets, counted from the top of the screen: the drawing [left, top, width,
 // height]. Every other phone follows from them.
 describe("inviteLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 46, 1, [0, 86, 396, 268], "momento"],
-    ["320 × 568", 320, 568, 6, 1, [32, 33, 260, 176], "titulo-pagina"],
-    ["390 × 844 with large type", 390, 844, 46, 1.5, [52, 76, 290, 196], "momento"],
+    ["390 × 844", 390, 844, 46, 1, [25, 90, 340, 244], "momento"],
+    ["320 × 568", 320, 568, 6, 1, [48, 36, 224, 160], "titulo-pagina"],
+    ["390 × 844 with large type", 390, 844, 46, 1.5, [70, 79, 249, 179], "momento"],
     ["834 × 1194", 834, 1194, 18, 1, [105, 49, 634, 429], "momento-tableta"],
     ["1194 × 834", 1194, 834, 18, 1, [328, 0, 546, 369], "momento-tableta"],
   ] as const)(
@@ -20,10 +20,10 @@ describe("inviteLayout", () => {
     (_name, width, height, insetTop, fontScale, drawn, title) => {
       const layout = inviteLayout({ fontScale, height, insetTop, width });
 
-      close(layout.friends.left, drawn[0]);
-      close(layout.friends.top, drawn[1]);
-      close(layout.friends.width, drawn[2]);
-      close(layout.friends.height, drawn[3]);
+      close(layout.figure.left, drawn[0]);
+      close(layout.figure.top, drawn[1]);
+      close(layout.figure.width, drawn[2]);
+      close(layout.figure.height, drawn[3]);
       expect(layout.title).toBe(title);
     },
   );
@@ -45,7 +45,7 @@ describe("inviteLayout", () => {
   // went under the tab bar.
   it("takes from the drawing what a lying tablet lacks in height", () => {
     const at = (height: number, insetTop: number) =>
-      inviteLayout({ fontScale: 1, height, insetTop, width: 1280 }).friends;
+      inviteLayout({ fontScale: 1, height, insetTop, width: 1280 }).figure;
 
     close(at(800, 24).height, 329);
     close(at(834, 24).height, 363);
@@ -54,9 +54,24 @@ describe("inviteLayout", () => {
     close(at(800, 24).left + (at(800, 24).width * 195) / 396, 640);
   });
 
-  it("moves the friends with a taller status bar", () => {
+  it("moves the drawing with a taller status bar", () => {
     const taller = inviteLayout({ ...phone, insetTop: 62 });
 
-    close(taller.friends.top - inviteLayout(phone).friends.top, 16);
+    close(taller.figure.top - inviteLayout(phone).figure.top, 16);
+  });
+
+  it.each([
+    [390, 844, 1],
+    [375, 667, 1],
+    [360, 800, 1],
+    [320, 568, 1],
+    [390, 844, 1.5],
+  ])("keeps the gift box off the edges and over the title at %i × %i, type %f", (...at) => {
+    const [width, height, fontScale] = at;
+    const { figure, figureFoot } = inviteLayout({ fontScale, height, insetTop: 20, width });
+
+    close(figure.left + figure.width / 2, width / 2);
+    expect(figure.left).toBeGreaterThanOrEqual(16);
+    expect(figure.top + figure.height).toBeLessThan(figureFoot);
   });
 });

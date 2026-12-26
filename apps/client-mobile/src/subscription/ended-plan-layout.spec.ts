@@ -15,6 +15,27 @@ describe("Mi plan's arch once the plan ended", () => {
     expect(layout).toMatchObject({ arch: { height, width }, priceBelow: below, title, top });
   });
 
+  // Follow-up 380: no arch on a phone; the drawing stands at the right, under the block's top.
+  it.each([
+    [390, 844, 1, 216, 52],
+    [320, 568, 1, 158, 38],
+    [390, 844, 1.3, 201, 48],
+    [360, 780, 1, 189, 45],
+  ])("draws the ball at %i × %i, type %f", (width, height, fontScale, side, top) => {
+    const { arch, drawing } = at(width, height, fontScale);
+
+    expect(drawing!.height).toBe(drawing!.width);
+    expect(Math.abs(drawing!.width - side)).toBeLessThanOrEqual(1);
+    expect(Math.abs(drawing!.top - top)).toBeLessThanOrEqual(1);
+    // Whole inside the block, which keeps the arch's height.
+    expect(drawing!.top + drawing!.height).toBeLessThan(arch.height);
+  });
+
+  it("keeps the arch on a tablet", () => {
+    expect(at(800, 1280).drawing).toBeUndefined();
+    expect(at(1194, 834).drawing).toBeUndefined();
+  });
+
   it("leaves «próximo» its room on a phone between two sheets", () => {
     const { arch, title } = at(360, 780);
 

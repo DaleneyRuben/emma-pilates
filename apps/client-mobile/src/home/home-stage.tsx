@@ -32,10 +32,9 @@ export const HomeStageContext = createContext<{
   shortcuts: ReactNode;
 } | null>(null);
 
-/** The woman of the logo, lying before her circle or inside the guest's arch. */
+/** The woman of the logo, or the guest's gifted mat (on a tablet, the woman inside an arch). */
 function StageDrawing({ layout }: { layout: HomeStageLayout }) {
-  const { arch, drawingTop, figure, margin, side } = layout;
-  const height = (arch ?? figure)!.height;
+  const { arch, drawingHeight: height, drawingTop, figure, guest, margin, side } = layout;
   return (
     <View
       accessibilityElementsHidden
@@ -46,6 +45,7 @@ function StageDrawing({ layout }: { layout: HomeStageLayout }) {
           ? { height, marginHorizontal: -margin, marginTop: drawingTop }
           : [styles.beside, { height, top: drawingTop }]
       }
+      testID="home-drawing"
     >
       {arch === undefined ? null : (
         <DrawnArch {...arch} testID="home-arch" tone="sand">
@@ -53,7 +53,11 @@ function StageDrawing({ layout }: { layout: HomeStageLayout }) {
         </DrawnArch>
       )}
       {figure === undefined ? null : (
-        <Image source={illustrations.home} style={[styles.figure, figure]} testID="home-figure" />
+        <Image
+          source={guest ? illustrations.giftedMat : illustrations.home}
+          style={[styles.figure, figure]}
+          testID="home-figure"
+        />
       )}
     </View>
   );
@@ -90,8 +94,7 @@ export function HomeStage({
   const stage = useContext(HomeStageContext);
   if (stage === null) return null;
   const { layout, promotions, shortcuts } = stage;
-  const { big, column, margin, side } = layout;
-  const guest = layout.arch !== undefined;
+  const { big, column, guest, margin, side } = layout;
   const words = (
     <>
       <View style={{ gap: guest ? 6 : 4, marginTop: layout.wordsGap }}>

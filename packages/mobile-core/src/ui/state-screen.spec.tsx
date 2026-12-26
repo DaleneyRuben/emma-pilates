@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
+import { illustrations } from "./illustrations";
 import { StateScreen } from "./state-screen";
 import { textVariants } from "./type-scale";
 import { Text } from "./text";
@@ -216,5 +217,21 @@ describe("StateScreen", () => {
       width: expect.closeTo(width, 1),
     });
     expect(screen.queryByTestId("state-screen-disc", hidden)).toBeNull();
+  });
+
+  // Follow-up 380: a phone draws the ball and the weights on every empty screen,
+  // the history too; a tablet keeps its drawings until the owner approves its boards.
+  it.each([
+    ["a phone", 390, illustrations.emptyGeneral, illustrations.emptyObjects],
+    ["a phone's history", 390, illustrations.emptyHistory, illustrations.emptyObjects],
+    ["a tablet", 834, illustrations.emptyGeneral, illustrations.emptyGeneral],
+    ["a tablet's history", 834, illustrations.emptyHistory, illustrations.emptyHistory],
+    ["a phone with another drawing", 390, illustrations.plank, illustrations.plank],
+  ] as const)("picks the drawing on %s", async (_name, width, illustration, drawn) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width });
+    const screen = await render(<StateScreen illustration={illustration} title="Sin pedidos" />);
+
+    expect(screen.getByTestId("state-screen-figure")).toHaveProp("source", drawn);
+    jest.restoreAllMocks();
   });
 });

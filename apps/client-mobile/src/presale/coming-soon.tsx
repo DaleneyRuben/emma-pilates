@@ -35,7 +35,7 @@ const offer: readonly Rule[] = [
 ];
 
 /**
- * Elige tu plan while no Plan is visible (C08m, 08Tm), under the woman and
+ * Elige tu plan while no Plan is visible (C08m, 08Tm), under the drawing and
  * its own title: one layer for each thing the studio offers and, in the last
  * one, «Avísame» or, once she asked, the neutral line in its place (C08m2).
  */

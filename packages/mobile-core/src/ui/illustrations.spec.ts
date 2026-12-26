@@ -103,7 +103,15 @@ describe("the drawings' files", () => {
     expect(fileAspect("plank.png")).toBeCloseTo(illustrationAspect.plank, 3);
     expect(fileAspect("rama.png")).toBeCloseTo(illustrationAspect.rama, 3);
     expect(fileAspect("side_w.png")).toBeCloseTo(illustrationAspect.side, 3);
-    for (const empty of ["vacia-general.png", "vacia-historial.png"]) {
+    expect(fileAspect("elige-tu-plan-reformer.png")).toBeCloseTo(illustrationAspect.reformer, 3);
+    expect(fileAspect("clase-de-invitada-colchoneta.png")).toBeCloseTo(
+      illustrationAspect.giftedMat,
+      3,
+    );
+    expect(fileAspect("invita-a-una-amiga-regalo.png")).toBeCloseTo(illustrationAspect.giftBox, 3);
+    expect(fileAspect("plan-vencido-pelota.png")).toBeCloseTo(illustrationAspect.ballAndMat, 3);
+    expect(fileAspect("pago-en-revision-aro.png")).toBeCloseTo(illustrationAspect.ringClock, 3);
+    for (const empty of ["vacia-general.png", "vacia-historial.png", "vacia-pelota.png"]) {
       expect(fileAspect(empty)).toBeCloseTo(illustrationAspect.empty, 3);
     }
   });
@@ -118,7 +126,12 @@ describe("the drawings' files", () => {
     ["pago-confirmado", 2],
     ["pago-en-revision-tableta", 2],
     ["plan-vencido", 3],
-    ["pago-en-revision", 3],
+    ["elige-tu-plan-reformer", 2],
+    ["clase-de-invitada-colchoneta", 2],
+    ["plan-vencido-pelota", 2],
+    ["pago-en-revision-aro", 2],
+    ["invita-a-una-amiga-regalo", 2],
+    ["vacia-pelota", 3],
     ["vacia-general", 3],
     ["vacia-historial", 3],
     ["clase-mat", 2],

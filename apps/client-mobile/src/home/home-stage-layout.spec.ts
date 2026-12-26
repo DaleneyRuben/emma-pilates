@@ -81,66 +81,73 @@ describe("homeStageLayout", () => {
     expect(at(744, 1133, { guest: true }).arch!.width).toBeLessThan(400);
   });
 
-  // «Bienvenida»: the arch's width, alone and over a promotion, the
-  // same when the title takes a second line (C02f8 to C02f11).
+  // «Bienvenida» on a tablet: the arch's width, alone and over a promotion.
   it.each([
-    [390, 844, 1, 240, 180, "titulo-pagina"],
-    [360, 800, 1, 220, 170, "titulo-pagina"],
-    [375, 667, 1, 190, 104, "titulo-pagina"],
-    [320, 568, 1, 120, 120, "titulo-pagina"],
-    [390, 844, 1.3, 170, 170, "titulo-pagina"],
-    [834, 1194, 1, 420, 330, "titulo-pagina"],
-    [800, 1280, 1, 440, 400, "titulo-pagina"],
-    [1194, 834, 1, 370, 370, "titulo-pagina"],
+    [834, 1194, 420, 330],
+    [800, 1280, 440, 400],
+    [1194, 834, 370, 370],
+  ] as const)("draws the guest's arch at %i × %i", (width, height, alone, promoted) => {
+    const layout = at(width, height, { guest: true });
+    close(layout.arch!.width, alone);
+    close(layout.arch!.height, alone * 1.325);
+    close(at(width, height, { guest: true, promotion: true }).arch!.width, promoted);
+    expect(layout.title).toBe("titulo-pagina");
+    expect(layout.figure).toBeUndefined();
+  });
+
+  // Follow-up 380: on a phone the gifted mat stands in a room 250 pt high at 390
+  // wide, lower where the screen or the type asks for it (C02f7 to C02f11).
+  it.each([
+    [390, 844, 1, 250, 238.5],
+    [360, 800, 1, 230.8, 225.3],
+    [375, 667, 1, 240.4, 137.8],
+    [320, 568, 1, 159, 159],
+    [390, 844, 1.3, 225.3, 225.3],
   ] as const)(
-    "draws the guest's arch at %i × %i, type %f",
-    (width, height, fontScale, alone, promoted, title) => {
+    "draws the guest's mat at %i × %i, type %f",
+    (width, height, fontScale, alone, promoted) => {
       const layout = at(width, height, { guest: true }, fontScale);
-      close(layout.arch!.width, alone);
-      close(layout.arch!.height, alone * 1.325);
-      close(at(width, height, { guest: true, promotion: true }, fontScale).arch!.width, promoted);
-      expect(layout.title).toBe(title);
-      expect(layout.figure).toBeUndefined();
+      const figure = layout.figure!;
+      close(layout.drawingHeight, alone);
+      close(figure.width, (alone * 296) / 250);
+      close(figure.left + figure.width / 2, width / 2);
+      expect(figure.left).toBeGreaterThanOrEqual(16);
+      expect(figure.top + figure.height).toBeLessThan(layout.drawingHeight);
+      expect(layout).toMatchObject({ arch: undefined, guest: true, title: "titulo-pagina" });
+      close(at(width, height, { guest: true, promotion: true }, fontScale).drawingHeight, promoted);
     },
   );
 
   // Follow-up 376: an iPhone SE hid half of «Reservar mi clase gratis» under the tab bar.
   it.each([
-    ["an iPhone SE", 375, 667, 20, 132, 1, 144],
-    ["a 320 × 568 phone", 320, 568, 20, 132, 1, 88],
-    ["an iPhone SE with large type", 375, 667, 20, 132, 1.3, 115],
-    // Text stops growing at 1.3 times, so the arch stops shrinking there.
-    ["an iPhone SE with the largest type", 375, 667, 20, 132, 3.12, 115],
-    ["an iPhone mini", 375, 812, 50, 132, 1, 212],
-    ["a 360 × 740 phone with three buttons", 360, 740, 24, 162, 1, 156],
-  ] as const)("shrinks the guest's arch on %s", (_name, width, height, top, foot, scale, arch) => {
-    const layout = homeStageLayout({ fontScale: scale, foot, height, top, width }, false, {
-      guest: true,
-    });
-    close(layout.arch!.width, arch);
-    close(layout.arch!.height, arch * 1.325);
+    ["an iPhone SE", 375, 667, 20, 132, 1, 190.8],
+    ["a 320 × 568 phone", 320, 568, 20, 132, 1, 116.6],
+    ["an iPhone SE with large type", 375, 667, 20, 132, 1.3, 152.4],
+    // Text stops growing at 1.3 times, so the drawing stops shrinking there.
+    ["an iPhone SE with the largest type", 375, 667, 20, 132, 3.12, 152.4],
+    ["a 360 × 740 phone with three buttons", 360, 740, 24, 162, 1, 208],
+  ] as const)("shrinks the guest's mat on %s", (_name, width, height, top, foot, scale, room) => {
+    const window = { fontScale: scale, foot, height, top, width };
+    close(homeStageLayout(window, false, { guest: true }).drawingHeight, room);
   });
 
   it.each([
-    ["an iPhone 16 Pro", 402, 874, 62, 132, 240],
-    ["a 390 × 844 iPhone", 390, 844, 47, 132, 240],
-    ["a 360 × 800 phone with gestures", 360, 800, 24, 138, 220],
-  ] as const)("keeps the board's arch on %s", (_name, width, height, top, foot, arch) => {
-    const window = { fontScale: 1, foot, height, top, width };
-    close(homeStageLayout(window, false, { guest: true }).arch!.width, arch);
-  });
-
-  it("keeps the board's arch on a common phone with the largest type", () => {
-    const window = { fontScale: 3.12, foot: 132, height: 844, top: 47, width: 390 };
-    close(homeStageLayout(window, false, { guest: true }).arch!.width, 170);
+    ["an iPhone 16 Pro", 402, 874, 62, 132, 1, 257.7],
+    ["a 390 × 844 iPhone", 390, 844, 47, 132, 1, 250],
+    ["an iPhone mini", 375, 812, 50, 132, 1, 240.4],
+    ["a 360 × 800 phone with gestures", 360, 800, 24, 138, 1, 230.8],
+    ["a common phone with the largest type", 390, 844, 47, 132, 3.12, 225.3],
+  ] as const)("keeps the board's room on %s", (_name, width, height, top, foot, scale, room) => {
+    const window = { fontScale: scale, foot, height, top, width };
+    close(homeStageLayout(window, false, { guest: true }).drawingHeight, room);
   });
 
   // 384 points hold two lines of the title, not one.
   it("counts the title's second line on a 384-point phone", () => {
-    const arch = (width: number) =>
-      homeStageLayout({ fontScale: 1, foot: 138, height: 760, top: 24, width }, false, {
+    const room = (width: number) =>
+      homeStageLayout({ fontScale: 1, foot: 138, height: 740, top: 24, width }, false, {
         guest: true,
-      }).arch!.width;
-    expect(arch(384)).toBeLessThan(arch(390));
+      }).drawingHeight;
+    expect(room(384)).toBeLessThan(room(390) - 15);
   });
 });

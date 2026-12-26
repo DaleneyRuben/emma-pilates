@@ -1,5 +1,10 @@
 import type { PlanDto } from "@pilates/api-contracts";
-import { clearMobileQueryCache, MobileQueryProvider, WideScreens } from "@pilates/mobile-core";
+import {
+  clearMobileQueryCache,
+  illustrations,
+  MobileQueryProvider,
+  WideScreens,
+} from "@pilates/mobile-core";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { Dimensions, StyleSheet } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -109,7 +114,8 @@ describe("«Elige tu plan» in layers", () => {
     expect(screen.queryByTestId("plans-end")).toBeNull();
     expect(screen.getByRole("header", { name: "Elige tu plan" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Volver a Mi plan")).toBeOnTheScreen();
-    expect(screen.getByTestId("plans-figure", hidden)).toBeOnTheScreen();
+    // Follow-up 380: the Reformer, on a phone.
+    expect(screen.getByTestId("plans-figure", hidden)).toHaveProp("source", illustrations.reformer);
     expect(screen.getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
     expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
     // The offer stands on the sheet that comes over the drawing.

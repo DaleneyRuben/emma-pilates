@@ -1,5 +1,5 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
-import { WideScreens } from "@pilates/mobile-core";
+import { illustrations, WideScreens } from "@pilates/mobile-core";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -85,11 +85,14 @@ describe("Mi plan once the plan ended", () => {
     expect(onPlans).toHaveBeenCalledTimes(1);
   });
 
-  it("stands the friend in the arch, for the eye alone", async () => {
+  it("draws the ball on its mat with no arch, for the eye alone", async () => {
     const { screen } = await open();
 
-    expect(screen.queryByTestId("ended-plan-arch")).toBeNull();
-    expect(screen.getByTestId("ended-plan-arch", hidden)).toHaveStyle({ height: 292, width: 204 });
+    expect(screen.queryByTestId("ended-plan-figure")).toBeNull();
+    const figure = screen.getByTestId("ended-plan-figure", hidden);
+    expect(figure).toHaveProp("source", illustrations.ballAndMat);
+    expect(figure).toHaveStyle({ height: 216, right: 0, top: 52, width: 216 });
+    expect(screen.queryByTestId("ended-plan-arch", hidden)).toBeNull();
   });
 
   it("keeps the founder's 15 % under the button while there is time", async () => {
