@@ -279,6 +279,12 @@ function ClientScreens({
     authenticationIntent?.type === "confirm-email-change" && authenticationIntent !== handledLink
       ? authenticationIntent.token
       : null;
+  // Told to the app too: Face ID's screen replaces this navigation after a sign-in, and its state
+  // with it (follow-up 377).
+  const forgetLink = () => {
+    setHandledLink(authenticationIntent);
+    if (authenticationIntent !== null) onAuthenticationIntentHandled?.(authenticationIntent);
+  };
 
   if (role === "client") {
     return (
@@ -302,7 +308,7 @@ function ClientScreens({
                 ) : (
                   <SignedInEmailChangeLink
                     api={authenticationApi}
-                    onDone={() => setHandledLink(authenticationIntent)}
+                    onDone={forgetLink}
                     opened={authenticationIntent ?? undefined}
                     token={emailChangeToken}
                   />
@@ -319,7 +325,7 @@ function ClientScreens({
     return (
       <EmailChangeLinkScreen
         api={authenticationApi}
-        onDone={() => setHandledLink(authenticationIntent)}
+        onDone={forgetLink}
         opened={authenticationIntent ?? undefined}
         token={emailChangeToken}
       />

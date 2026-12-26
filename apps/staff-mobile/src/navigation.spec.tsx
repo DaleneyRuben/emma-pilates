@@ -104,11 +104,14 @@ describe("StaffNavigation", () => {
   ] as const)("confirms a new email from its link (role %s)", async (role, done) => {
     const authenticationApi = createAuthenticationApiMock();
     authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
+    const link = { token: "change-secret", type: "confirm-email-change" } as const;
+    const onHandled = jest.fn();
     const screen = await render(
       <StaffNavigation
         {...defaultProps}
         authenticationApi={authenticationApi}
-        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        authenticationIntent={link}
+        onAuthenticationIntentHandled={onHandled}
         role={role}
       />,
     );
@@ -117,6 +120,8 @@ describe("StaffNavigation", () => {
     expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
     await fireEvent.press(screen.getByRole("button", { name: done }));
     expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
+    // Or it would open again after Face ID's own screen (follow-up 377).
+    expect(onHandled).toHaveBeenCalledWith(link);
   });
 
   it("tries the same link again when it is opened again (audit 1-57)", async () => {

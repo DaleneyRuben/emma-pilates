@@ -113,7 +113,7 @@ export function createBiometricKeychain({
         // A cancelled or failed prompt: the key is turned off below.
       }
 
-      // She already answered the prompt: the sheet does not wait for the server.
+      // She already answered the prompt: the screen does not wait for the server.
       void revokeOnServer(key.deviceKey);
       await forget();
       return false;

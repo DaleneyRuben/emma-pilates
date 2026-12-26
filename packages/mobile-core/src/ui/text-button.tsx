@@ -22,9 +22,9 @@ type TextButtonProps = {
   /**
    * White on a 600 hero (E-F13), or Destructivo inside a failure notice
    * (E-F01c) or for a link that removes something («Quitar factura», E-D21),
-   * instead of ink.
+   * instead of ink; «plomo» is the plain «Ahora no» of follow-up 377.
    */
-  tone?: "destructivo" | "ink" | "onDark" | "onRose";
+  tone?: "destructivo" | "ink" | "onDark" | "onRose" | "plomo";
   /** Off for a moment, while a photo uploads, it keeps its colour (C22c). */
   keepsInk?: boolean;
   /** A › after the words, as «Editar código ›» on a rose card (344p). */
@@ -37,6 +37,7 @@ const linkTones = {
   ink: "link",
   onDark: "onRose",
   onRose: "onRose",
+  plomo: "ink",
 } as const;
 
 /**

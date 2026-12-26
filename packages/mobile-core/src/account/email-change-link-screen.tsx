@@ -6,6 +6,7 @@ import type { AppRole } from "../auth/session-manager";
 
 import { AuthenticationScreen, authStyles } from "../auth/auth-layout";
 import { linkRefused } from "../auth/authentication-api";
+import { useHoldBiometricsEnabledToast } from "../auth/biometrics-enabled-toast";
 import { Text } from "../ui/text";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { PrimaryButton } from "../ui/primary-button";
@@ -116,6 +117,8 @@ export function EmailChangeLinkScreen({
   opened?: object;
   token: string;
 }) {
+  // It has no tab bar: the toast waits for the home, as over the welcome.
+  useHoldBiometricsEnabledToast(true);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [lastOpened, setLastOpened] = useState(opened);

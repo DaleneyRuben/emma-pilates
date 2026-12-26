@@ -1,6 +1,19 @@
-import { illustrationAspect, type TextVariant } from "@pilates/mobile-core";
+import {
+  illustrationAspect,
+  maxTextScale,
+  textMeasures,
+  type TextVariant,
+} from "@pilates/mobile-core";
 
-type Window = { fontScale: number; height: number; width: number };
+type Window = {
+  fontScale: number;
+  /** The room the tab bar and the fade over it take at the screen's foot. */
+  foot: number;
+  height: number;
+  /** The status bar's height. */
+  top: number;
+  width: number;
+};
 
 /** How many words stand under the figure: 1 with a second action, 2 with a reason too. */
 export type StageWords = 0 | 1 | 2;
@@ -27,6 +40,9 @@ const sideSheet = { header: 174, height: 834, width: 1194 };
 const standingHeight = 1194;
 const tabletMargin = 32;
 
+/** The solid button's height. */
+const stageButton = 54;
+
 const between = (low: number, value: number, high: number) => Math.max(low, Math.min(value, high));
 
 function figureIn(middle: number, room: number) {
@@ -42,7 +58,29 @@ const archIn = (middle: number, width: number): Box => ({
   width,
 });
 
-function phoneLayout({ fontScale, height, width }: Window, content: StageContent) {
+const guestTitle = textMeasures("titulo-pagina").lineHeight;
+/** «Te invitó Lucía» over the title and «Úsala antes del…» under it. */
+const guestLines = textMeasures("valor").lineHeight + textMeasures("cuerpo").lineHeight;
+/** The greeting over the arch: the header's paddings, its round buttons and her name. */
+const greeting = 76 + guestTitle;
+/** From this width on, «Tu clase gratis de invitada» takes one line. */
+const oneLineTitle = 389;
+/** Under this width the woman no longer reads: the page scrolls instead. */
+const narrowestArch = 88;
+
+/** The widest arch that leaves the whole button above the tab bar (follow-up 376). */
+function archRoom({ fontScale, foot, height, top, width }: Window, gaps: number) {
+  const title = guestTitle * (width < oneLineTitle || fontScale > 1 ? 2 : 1);
+  // What larger type adds: the title grows to 1.25 times; the other lines and the button's label, to `maxTextScale`.
+  const larger =
+    title * (Math.min(fontScale, 1.25) - 1) +
+    (guestLines + textMeasures("valor").lineHeight) * (Math.min(fontScale, maxTextScale) - 1);
+  const words = guestLines + 12 + title + larger;
+  const room = height - top - foot - greeting - words - stageButton - gaps;
+  return Math.max(narrowestArch, Math.floor(room / archRatio));
+}
+
+function phoneLayout({ fontScale, foot, height, top, width }: Window, content: StageContent) {
   const { guest = false, promotion = false, words = 0 } = content;
   const narrow = width < 360;
   const short = narrow || height < 740;
@@ -57,20 +95,26 @@ function phoneLayout({ fontScale, height, width }: Window, content: StageContent
     [326, 306, 280],
     [346, 320, 290],
   ])[words]!;
-  const archWidth = promotion ? pick([120, 104, 170, 170, 180]) : pick([120, 190, 170, 220, 240]);
+  const drawingTop = guest ? pick([2, 4, 8, 10, 12]) : 0;
+  const actionsGap = guest ? (short ? 12 : 22) : 14;
+  const wordsGap = guest ? (short ? 12 : 18) : short ? 8 : 14;
+  const archWidth = Math.min(
+    promotion ? pick([120, 104, 170, 170, 180]) : pick([120, 190, 170, 220, 240]),
+    archRoom({ fontScale, foot, height, top, width }, drawingTop + wordsGap + actionsGap),
+  );
   return {
-    actionsGap: guest ? (short ? 12 : 22) : 14,
+    actionsGap,
     big: false,
     column: undefined as { left: number; width: number } | undefined,
     // The header already leaves 8 pt under the greeting.
-    drawingTop: guest ? pick([2, 4, 8, 10, 12]) : 0,
+    drawingTop,
     hello: "titulo-pagina" as TextVariant,
     // The screen's side padding, which the drawing crosses.
     margin: 16,
     side: undefined as { minHeight: number } | undefined,
     title: (guest ? "titulo-pagina" : "titulo-seccion") as TextVariant,
     /** From the figure to its words. */
-    wordsGap: guest ? (short ? 12 : 18) : short ? 8 : 14,
+    wordsGap,
     ...(guest
       ? { arch: archIn(width / 2, archWidth), figure: undefined }
       : { arch: undefined, ...figureIn(width / 2 + 4, figureWidth) }),

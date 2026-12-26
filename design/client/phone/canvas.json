@@ -1065,7 +1065,7 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C01q · Inicio · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · teléfono"
+   "title": "C01q · Antes de entrar por primera vez · «Entra con Face ID» · teléfono"
   },
   "C01r-guardar-contrasena-sin-biometria.dc.html": {
    "x": 5170,
@@ -1506,7 +1506,7 @@
    "y": 17284,
    "w": 390,
    "h": 844,
-   "title": "C02k · Inicio · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · teléfono"
+   "title": "C02k · Antes de entrar por primera vez · «Entra con tu huella» · teléfono Android"
   },
   "C02l-inicio-biometria-activada.dc.html": {
    "x": 15980,
@@ -4650,6 +4650,20 @@
    "w": 390,
    "h": 880,
    "title": "C12b10 · Mi plan · vencido, letra grande, compra anulada"
+  },
+  "C01q2-entra-con-face-id-320.dc.html": {
+   "x": 16350,
+   "y": 11108,
+   "w": 320,
+   "h": 568,
+   "title": "C01q2 · Antes de entrar por primera vez · «Entra con Face ID» · teléfono de 320"
+  },
+  "C01q3-entra-con-face-id-letra-grande.dc.html": {
+   "x": 16750,
+   "y": 11108,
+   "w": 390,
+   "h": 844,
+   "title": "C01q3 · Antes de entrar por primera vez · «Entra con Face ID» · letra grande"
   }
  },
  "order": [
@@ -4805,6 +4819,8 @@
   "C01k2-no-pudimos-verificar-enlace.dc.html",
   "C01k3-enlace-ya-utilizado.dc.html",
   "C01q-face-id-primer-inicio.dc.html",
+  "C01q2-entra-con-face-id-320.dc.html",
+  "C01q3-entra-con-face-id-letra-grande.dc.html",
   "C01r-guardar-contrasena-sin-biometria.dc.html",
   "C02j-inicio-codigo-no-activo.dc.html",
   "C04p-detalle-ya-reservada.dc.html",

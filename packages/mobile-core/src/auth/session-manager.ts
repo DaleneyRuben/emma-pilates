@@ -25,6 +25,8 @@ type CredentialStore = BiometricKeychainStore & {
   isBiometricRefusedBySystem?: () => Promise<boolean>;
   load: () => Promise<string | null>;
   save: (credential: string) => Promise<void>;
+  isBiometricOfferPending?: () => Promise<boolean>;
+  setBiometricOfferPending?: (pending: boolean) => Promise<void>;
   wasBiometricOfferDeclined?: () => Promise<boolean>;
 };
 
@@ -78,6 +80,9 @@ export type SessionManager = {
   getCredential: () => Promise<string | null>;
   isBiometricsEnabled: () => Promise<boolean>;
   wasBiometricOfferDeclined: () => Promise<boolean>;
+  /** Offered on this phone and not answered yet, such as when she closed the app first. */
+  isBiometricOfferPending?: () => Promise<boolean>;
+  setBiometricOfferPending?: (pending: boolean) => Promise<void>;
   /** Forgets a session the server already revoked, such as a closed Account's. */
   endLocally: (session: MobileSession) => Promise<void>;
   /** Resolves the current session again, such as after an Impersonation starts or ends. */
@@ -282,6 +287,11 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     getCredential: async () => activeCredential ?? credentialStore.load(),
     hasBiometricSession: () => keychain.isEnabled(),
     isBiometricsEnabled: () => keychain.isEnabled(),
+    isBiometricOfferPending: async () =>
+      (await credentialStore.isBiometricOfferPending?.()) ?? false,
+    async setBiometricOfferPending(pending: boolean): Promise<void> {
+      await credentialStore.setBiometricOfferPending?.(pending);
+    },
     wasBiometricOfferDeclined: async () =>
       (await credentialStore.wasBiometricOfferDeclined?.()) ?? false,
     async rememberBiometricSupport(): Promise<void> {

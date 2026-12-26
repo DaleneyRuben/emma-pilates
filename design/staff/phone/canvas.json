@@ -1247,14 +1247,14 @@
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "A11a · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con Face ID?» · teléfono"
+   "title": "A11a · Antes de entrar por primera vez · «Entra con Face ID» · teléfono"
   },
   "E-A11b.dc.html": {
    "x": 2350,
    "y": 26056,
    "w": 390,
    "h": 844,
-   "title": "A11b · Mi agenda · primera vez tras iniciar sesión: «¿Entrar con tu huella?» · teléfono"
+   "title": "A11b · Antes de entrar por primera vez · «Entra con tu huella» · teléfono Android"
   },
   "E-A11c.dc.html": {
    "x": 2820,
@@ -4230,6 +4230,20 @@
    "w": 390,
    "h": 844,
    "title": "S05e · Caja · unos días después, con la diferencia sin explicar"
+  },
+  "E-A11a2-entra-con-face-id-320.dc.html": {
+   "x": 30550,
+   "y": 26056,
+   "w": 320,
+   "h": 568,
+   "title": "A11a2 · Antes de entrar por primera vez · «Entra con Face ID» · teléfono de 320"
+  },
+  "E-A11a3-entra-con-face-id-letra-grande.dc.html": {
+   "x": 30950,
+   "y": 26056,
+   "w": 390,
+   "h": 844,
+   "title": "A11a3 · Antes de entrar por primera vez · «Entra con Face ID» · letra grande"
   }
  },
  "order": [
@@ -4412,6 +4426,8 @@
   "E-A15b.dc.html",
   "E-A15c.dc.html",
   "E-A11a.dc.html",
+  "E-A11a2-entra-con-face-id-320.dc.html",
+  "E-A11a3-entra-con-face-id-letra-grande.dc.html",
   "E-A11b.dc.html",
   "E-A11c.dc.html",
   "E-A04a.dc.html",

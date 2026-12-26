@@ -80,7 +80,7 @@ numbered tests.
 | One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» use the payment status layout; both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
 | Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código» and «Editar código», and «Compartir tu código» (the system sheet with the invite link) as the solid button; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
 | A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
-| Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; no «Save Password?» over «¿Entrar con Face ID?»; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
+| Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; «Entra con Face ID» is a screen of its own before the app, so «Save Password?» covers nothing; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
 | «Cerrar sesión» last | Both Perfil screens end with **Cerrar sesión** alone on a white card in brick red (`#A04640`); «Cuenta» (Client) and «Ajustes» (Staff) no longer hold it; the «¿Cerrar sesión?» sheet's button is filled in the same red; the Client keeps the version and «Cerrar mi cuenta» under it, the Staff app has nothing under it (Test 208) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» in the left column: its board was not redrawn |
 | Perfil with no single-row group | Every role's Perfil: the Role and Branches under the Staff name, «Tu cuenta» gone; Client «Tu plan» · «Ajustes» · «Ayuda», Staff «Tus pagos» (the Administradora «Administración») · «Ajustes» · «Ayuda» (none for the Administradora or while seeing the app as someone); «Envíanos tu opinión» and «Preguntas frecuentes» (the support page); no group with one row, with or without Face ID; a two-line footer straight on the page in `#8A5B57` with «Política de privacidad» (and the Client's «Cerrar mi cuenta») (Test 209) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» and puts the footer in the left column: its board was not redrawn. The Face ID switch keeps its note under the label («Sin escribir tu contraseña»), which the boards do not draw |
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
@@ -12208,16 +12208,15 @@ Enrolled**, and an Android emulator with a fingerprint enrolled in
 **Settings › Security** (send it with `adb -e emu finger touch 1`). On a
 device without biometrics nothing below appears and Login is unchanged.
 
-A. **The offer.** Sign in with email and password. A bottom sheet slides up:
-   the fingerprint (iOS: the Face ID glyph) on a round rosa disc, «¿Entrar con
-   tu huella?» (iOS «¿Entrar con Face ID?»), **Usar mi huella** (iOS **Usar
-   Face ID**) and **Ahora no**. Nothing else. It does not appear after a
-   recovery link signs you in.
+A. **The offer.** Sign in with email and password. Before the app, a screen of
+   its own (follow-up 377): the fingerprint (iOS: the Face ID glyph) on a round
+   rosa circle, «Entra con tu huella» (iOS «Entra con Face ID»), one line, **Usar
+   mi huella** (iOS **Usar Face ID**) and **Ahora no**. Test 207 has the rest.
 B. **Turn it on.** Tap **Usar mi huella**: the prompt opens (iOS: Simulator
    **Features › Face ID › Matching Face**; Android: touch the sensor). The
    toast «Listo: la próxima vez entras con tu huella.» (iOS «con Face ID»)
-   floats over the tab bar. Cancelling the prompt just closes the sheet;
-   **Ahora no** closes it for good on this phone.
+   floats over the tab bar. Cancelling the prompt just goes on to the app;
+   **Ahora no** goes on too, and it is never offered again on this phone.
 C. **Every launch asks first.** Close the app fully and open it: only the logo
    on the band shows and the system prompt opens by itself. A match lands on
    Inicio with every screen loading. Each launch exchanges the key for a new
@@ -12472,11 +12471,11 @@ B. **Confirmed elsewhere (n.º 4, C01c2).** With «Revisa tu correo» open,
    field already holding the registered address (C01c2). The server
    answers `POST /api/v1/client-registrations/status-checks` with
    `{ "registrationContinuation": … }` as `pending`, `verified` or `expired`.
-C. **Only the Face ID offer (n.º 5, C01q, C01r).** On a phone with Face ID
-   or a fingerprint enrolled, sign in for the first time: iOS or Android
-   does not ask to save the password; only «¿Entrar con Face ID?» (or the
-   fingerprint) appears. On a phone without biometrics (the emulator with no
-   fingerprint enrolled) the email and password fields keep autofill and the
+C. **The Face ID offer (n.º 5, C01q, C01r).** On a phone with Face ID
+   or a fingerprint enrolled, sign in for the first time: «Entra con Face ID»
+   (or the fingerprint) comes before the app, and the system may ask to save
+   the password over it (Test 207 A and B). On a phone without biometrics (the
+   emulator with no fingerprint enrolled) the email and password fields keep autofill and the
    system may offer to save the password, with no biometric offer. Same in
    the Staff app. The Simulator cannot show the system prompt reliably;
    check on real phones.
@@ -12833,16 +12832,41 @@ C. **Automated.** `pnpm test:e2e e2e/clients.spec.ts` in `apps/admin-web`
 
 Run the API on a copy of `pilates_golden` and Metro for both apps.
 
-A. **Staff first sign-in with Face ID.** On an iPhone Simulator with Face ID
-   enrolled (Simulator › Features › Face ID › Enrolled), sign in
-   to the Staff app for the first time as Paola. «¿Entrar con Face ID?» comes
-   first; after **Ahora no** the notification sheet «¿Te avisamos?» follows,
-   never under it, and every tap on Pagos pendientes works afterwards.
-B. **No «Save Password?» where biometrics are offered (#5).** On a real iPhone
-   with Face ID, the first sign-in shows only «¿Entrar con Face ID?». The
-   password field empties as she signs in and comes back if the sign-in is
-   refused. A phone without biometrics keeps the system's autofill and its
-   «Save Password?».
+A. **«Entra con Face ID» before the app (both apps, follow-up 377).** Boards
+   C01q, C02k, 02Tf, E-A11a, E-A11b and E-A11aT. Use a phone or Simulator with
+   Face ID or a fingerprint enrolled (Simulator › Features › Face ID ›
+   Enrolled) that never answered it: a fresh install, on Android also with its
+   data cleared. The screen comes alone, with nothing of the app behind it,
+   after each of these:
+
+   - an account just registered, confirmed from its e-mail, that signs in;
+   - a sign-in with e-mail and password;
+   - a new password from a reset link.
+
+   Then a new Client goes to «Bienvenida a Emma Pilates Studio», any other
+   Client to Inicio, and Staff to their home, where «Entérate al momento» opens
+   alone in the same launch. In the Client app that sheet waits for the next
+   launch. Every tap works afterwards.
+
+   - **Usar Face ID** and a match: the app, with «Listo: la próxima vez entras
+     con Face ID.» for five seconds over the tab bar. A new Client sees it on
+     Inicio after «Empezar», never over the welcome.
+   - The prompt cancelled or failed, or the API stopped (15 seconds): the app,
+     with no toast. The next password sign-in offers it again.
+   - **Ahora no**, or back on Android: the app, and it is never offered again on
+     this phone. The switch in Perfil stays.
+   - The app closed on this screen without answering: the next launch opens it
+     again, before the app. She is signed in all along.
+   - An e-mail change link, or a push tapped, while it is up or as it opened
+     the app: its screen opens right after the answer.
+   - «Hola de nuevo», later launches and a role seen with «Ver como» never show
+     it.
+B. **«Save Password?» (#5).** iOS asks it by itself about a second after the
+   sign-in and does not tell the app. It may stand over «Entra con Face ID»,
+   which waits under it, whole, for its answer. It must never stand over the
+   welcome, Inicio or another sheet of ours, unless she answers our screen
+   within that first second. Check it on a real iPhone, or on a
+   Simulator with iOS 26.5; iOS 18.2 does not ask after a sign-in.
 C. **A triaged comment (E-F20).** Send a comment from the Client app, then
    mark it «Revisado» from the Staff app's Comentarios as Paola: its
    «Nuevo comentario» notice turns read on every Administrator's bell. Setting
@@ -12968,7 +12992,7 @@ C. **The badge with nobody signed in.** In either app with push allowed, sign
 ## Test 211: the Face ID switch after «Ahora no» or «No permitir» (TestFlight 1.3.0)
 
 The owner's finding on TestFlight 1.3.0 (2026-11-27): a new Client who did
-not turn Face ID on at «¿Entrar con Face ID?» found no **Entrar con Face ID**
+not turn Face ID on when the app offered it found no **Entrar con Face ID**
 in Perfil. Her iPhone's **Ajustes › Emma Pilates** showed Face ID off: she had
 answered **No permitir** to iOS's own Face ID alert, and iOS then tells the
 app it cannot use Face ID, as on a phone without it. **This needs a native
@@ -15286,24 +15310,13 @@ D. **New passwords.** Crea tu cuenta (client), Activar cuenta (staff) and Crea
    una contraseña nueva (both): iOS suggests a strong password in «Contraseña»
    and fills «Confirmar contraseña» with it; after saving, the phone offers to
    keep it.
-E. **«¿Entrar con Face ID?» (C01q, C02k, E-A11a, E-A11b).** After the first
-   password sign-in on a phone with biometrics enrolled: it opens on Inicio
-   (client) or Mi agenda (staff) about a second and a half after landing,
-   never over Iniciar sesión and never on top of the system's save prompt
-   (with the prompt up it waits until it is answered). ✕ declines it and it
-   does not come back on its own; Perfil still has the switch. Sign out and in
-   again: no offer. Without biometrics: no offer.
-F. **Tablet.** On the staff tablet the offer is the centred dialog (E-A11aT).
-   On the client tablet it is the app's centred 540 pt tablet sheet (design
-   principles §2, as decided on 2026-12-17; board 02Tf is to be aligned).
-G. **Notifications after it (staff).** On the staff app's first landing with
-   the Face ID offer, «Entérate al momento» opens in the same launch, as soon
-   as the Face ID sheet has left the screen (owner, 2026-12-25; Test 299 C). In
-   the Client app the home's offer still waits for the next launch. A Client's
-   «Avísame» still asks for notifications at once after the Face ID offer.
+E. **«Entra con Face ID».** Superseded by Test 207 A and B (follow-up 377).
+F. **Tablet.** The same screen, on a tablet's sizes (02Tf, E-A11aT).
+G. **Notifications after it.** In Test 207 A. A Client's «Avísame» still asks
+   for notifications at once.
 H. **After a password reset.** Open a reset link, create a new password: she
-   lands on Inicio signed in and, with biometrics enrolled and the offer never
-   answered, «¿Entrar con Face ID?» opens there.
+   is signed in and, with biometrics enrolled and the offer never answered,
+   «Entra con Face ID» comes first (Test 207 A).
 I. **Android.** Google saves passwords per app with no setup; the
    `delegate_permission/common.get_login_creds` relation in `assetlinks.json`
    (sharing them with a website) is not needed in phase 1 and is not added.
@@ -16332,15 +16345,15 @@ Boards C11, C11n, C11d, C11d2 and 11T (follow-up 361). Send a receipt: the title
 ## Test 299: after the iPhone test of 1.7.0 (2026-12-25)
 
 A. **Lines and text.** In both apps and in the admin web a soft line stands only between the rows of one list, and starts where the text starts. There is none under a heading, around a single message or in a list of labels with their value. One line stands above a total. Titles and the main figure of a block are in Oranienbaum and everything else in Fira Sans. Look at Inicio, Mi plan, Perfil, Pagos pendientes and Informes on a phone, on a tablet and in the web.
-B. **Face ID and «Save Password?».** Needs a real iPhone with Face ID and a password saver on. Sign in with the password: the two questions are never one over the other. If the system asks late, «¿Entrar con Face ID?» gives way and comes back once it is answered. Tap **Usar Face ID** twice quickly: the button shows its spinner and one key is asked for. With the API stopped so that it does not answer, the sheet closes by itself after 15 seconds and the app goes on. On «Hola de nuevo», **Entrar con Face ID** says that it could not connect after 15 seconds, or after 30 when the key was accepted and only the session check hangs.
-C. **Notifications in the Staff app.** On a phone that was never asked, sign in with the password. Answer «¿Entrar con Face ID?»: «Entérate al momento» opens in the same launch, after the first sheet has left, and every tap works afterwards. In the Client app it still waits for the next launch.
+B. **Face ID and «Save Password?».** The offer is Test 207 A and B since follow-up 377. Tap **Usar Face ID** twice quickly: the button shows its spinner and one key is asked for. With the API stopped so that it does not answer, the app goes on by itself after 15 seconds. On «Hola de nuevo», **Entrar con Face ID** says that it could not connect after 15 seconds, or after 30 when the key was accepted and only the session check hangs.
+C. **Notifications in the Staff app.** On a phone that was never asked, sign in with the password. Answer «Entra con Face ID»: «Entérate al momento» opens in the same launch, alone over the home, and every tap works afterwards. In the Client app it still waits for the next launch.
 D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`.
 E. **One registration.** Grant the notifications and then leave and open the app several times. The API logs one `PUT /notifications/devices/current` until the token or the permission changes, or a day passes.
 F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: neither «No pudimos verificar tu enlace» nor the line under it crosses the drawing of the branch. The other answers of a link follow the same rule.
 
 ## Test 300: the woman of the logo and the class drawings (2026-12-25)
 
-A. **Nine screens.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. On a tablet no scroll bar shows at the edge of a column. Each screen shows the woman of the logo with soft colour. No text covers her, no edge of the drawing shows, and only the empty lists still have the branch in the corner. Repeat on a small phone, with large type and on a tablet, upright and on its side.
+A. **Nine screens.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. On a tablet no scroll bar shows at the edge of a column. Each screen shows the woman of the logo with soft colour. No text covers her, no edge of the drawing shows, and only the empty lists still have the branch in the corner. Repeat on a small phone, with large type and on a tablet, upright and on its side. On Inicio with a guest class the arch is smaller on a short phone (iPhone SE), and «Reservar mi clase gratis» stands whole above the tab bar, with large type too.
 B. **Elige tu plan.** The plans stand on a light sheet over the drawing. A plan with a badge is pink; right under a pink one, a second plan with a badge is white and only its badge marks it; every word is dark grey and the badge is white on deep pink.
 C. **Class drawings.** Mat, Reformer (the machine alone), Barre, Prenatal and 60+ have their own drawing in a light disc with no border, in both apps and in the web. Any other type takes one of five general drawings, the same one in the apps and in the web.
 D. **Unchanged.** The pink cards and the header of Perfil keep their drawings.

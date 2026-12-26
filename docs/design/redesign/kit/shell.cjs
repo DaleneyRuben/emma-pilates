@@ -3,8 +3,11 @@ const { MARCA, marca, C, h, flat } = require('./base.cjs');
 const FUENTES = MARCA ? 'family=Crimson+Pro:wght@400;600&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oranienbaum' : 'family=Lora:wght@400;500;600&family=Work+Sans:wght@400;500;600;700';
 const { tabBar } = require('./parts.cjs');
 
-// The ground: near-white rosa 50 with soft brand-tone blobs kept in the corners, away from small text (rule 7), and the branch top right.
-const ground = (w, hh) => (MARCA ? `background-color:${C.r50};background-image:radial-gradient(${Math.round(w * (w > 800 ? 0.62 : 1.1))}px ${Math.round(hh * (w > 800 ? 0.24 : 0.36))}px at 100% 0,rgba(218,189,184,.95),rgba(218,189,184,0) 72%),radial-gradient(${Math.round(w * (w > 800 ? 0.7 : 1.1))}px ${Math.round(hh * (w > 800 ? 0.24 : 0.36))}px at 0 100%,rgba(216,201,187,.75),rgba(216,201,187,0) 70%);` : `background-color:${C.r50};background-image:radial-gradient(${Math.round(w * 0.62)}px ${Math.round(hh * 0.2)}px at 100% 0,rgba(231,204,191,.95),rgba(231,204,191,0) 72%),radial-gradient(${Math.round(w * 0.7)}px ${Math.round(hh * 0.22)}px at 0 100%,rgba(231,204,191,.7),rgba(231,204,191,0) 70%);`);
+// The height of the device a board of this width stands for: a longer board keeps the blobs of its device.
+const device = { 320: 568, 360: 800, 375: 667, 390: 844, 800: 1280, 834: 1194, 1194: 834, 1280: 800 };
+const blob = (w, hh, x, y) => (hh > (device[w] ?? hh) ? `${Math.round((w * x) / 100)}px ${Math.round((device[w] * y) / 100)}px` : `${x}% ${y}%`);
+// The ground: near-white rosa 50 with soft brand-tone blobs kept in the corners, away from small text (rule 7), and the branch top right. Since 1.7.0, the sizes of the apps (packages/mobile-core/src/ui/ground.tsx, follow-up 376).
+const ground = (w, hh) => (MARCA ? `background-color:${C.r50};background-image:radial-gradient(${blob(w, hh, 74, 24)} at 100% 0,rgba(218,189,184,.95),rgba(218,189,184,0) 72%),radial-gradient(${blob(w, hh, 84, 26)} at 0 100%,rgba(216,201,187,.7),rgba(216,201,187,0) 70%);` : `background-color:${C.r50};background-image:radial-gradient(${Math.round(w * 0.62)}px ${Math.round(hh * 0.2)}px at 100% 0,rgba(231,204,191,.95),rgba(231,204,191,0) 72%),radial-gradient(${Math.round(w * 0.7)}px ${Math.round(hh * 0.22)}px at 0 100%,rgba(231,204,191,.7),rgba(231,204,191,0) 70%);`);
 const DECO = {
   rama: (s) => h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:${-20 * s}px;top:${30 * s}px;width:${112 * s}px;opacity:.9;pointer-events:none` }),
   plank: (s) => h('img', { src: 'ill/plank.png', alt: '', style: `position:absolute;right:${-34 * s}px;top:${12 * s}px;width:${128 * s}px;opacity:.45;pointer-events:none` }),

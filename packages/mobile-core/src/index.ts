@@ -27,6 +27,7 @@ export * from "./application";
 export * from "./auth/authentication-api";
 export * from "./auth/authentication-flow";
 export * from "./auth/biometric-copy";
+export { useHoldBiometricsEnabledToast } from "./auth/biometrics-enabled-toast";
 export * from "./auth/countdown";
 export { WaitNotice } from "./auth/auth-parts";
 export * from "./auth/credential-store";
