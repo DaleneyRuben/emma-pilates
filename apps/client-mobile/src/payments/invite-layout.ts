@@ -17,8 +17,12 @@ const topPadding = 16;
 /** The lying tablet's sheet, and the smallest room its friends keep on a lower one. */
 const sideSheet = { friend: 510, height: 834, insetTop: 18, smallest: 300 };
 
-/** The gift box on the 390 pt board, where the friends' drawing was 396 pt wide. */
-const giftBox = { friends: 396, top: 4, width: 340 };
+/**
+ * The gift box on the 390 pt board, where the friends' drawing was 396 pt wide. A
+ * regular phone draws it smaller, so that «Tus invitadas» stands whole over the
+ * tab bar with two lines before it (follow-up 382).
+ */
+const giftBox = { friends: 396, regularWidth: 312, top: 4, width: 340 };
 
 /** The two friends, in a room `friend` points wide for each. */
 function friendsIn(screen: number, friend: number, top: number) {
@@ -29,19 +33,16 @@ function friendsIn(screen: number, friend: number, top: number) {
   return { figure, figureFoot: figure.top + height };
 }
 
-/** A phone's gift box (follow-up 381), in the friends' room and over the same foot. */
-function giftBoxIn(screen: number, friend: number, roomTop: number) {
+/** A phone's gift box (follow-up 381), in the friends' room; off a regular phone, over the same foot. */
+function giftBoxIn(screen: number, friend: number, roomTop: number, regular: boolean) {
   const { figure: friends, figureFoot } = friendsIn(screen, friend, roomTop);
   const scale = friends.width / giftBox.friends;
-  const width = giftBox.width * scale;
+  const width = (regular ? giftBox.regularWidth : giftBox.width) * scale;
+  const height = width / illustrationAspect.giftBox;
+  const top = friends.top + giftBox.top * scale;
   return {
-    figure: {
-      height: width / illustrationAspect.giftBox,
-      left: (screen - width) / 2,
-      top: friends.top + giftBox.top * scale,
-      width,
-    },
-    figureFoot,
+    figure: { height, left: (screen - width) / 2, top, width },
+    figureFoot: regular ? top + height : figureFoot,
   };
 }
 
@@ -53,7 +54,7 @@ function sideFriend(height: number, insetTop: number) {
 }
 
 /**
- * «Invita a una amiga» (follow-ups 356, 358 and 381): the drawing
+ * «Invita a una amiga» (follow-ups 356, 358, 381 and 382): the drawing
  * and the spaces under them, measured from the top of the screen as the sheets do
  * (62 pt to the back control on a phone, 34 on a tablet, 22 on a short phone).
  */
@@ -87,15 +88,16 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
   }
   const narrow = width < 360;
   const short = narrow || height < 740;
+  const regular = !short && !largeType;
   const [friendShare, friendsTop] = short ? [0.76, 36] : largeType ? [0.6957, 42] : [0.9487, 62];
   return {
-    ...giftBoxIn(width, width * friendShare, backTop + friendsTop),
+    ...giftBoxIn(width, width * friendShare, backTop + friendsTop, regular),
     backTop,
     column: undefined,
     gaps: {
       code: short ? 12 : largeType ? 10 : 20,
       subtitle: narrow ? 4 : 8,
-      title: short ? 10 : largeType ? 12 : 22,
+      title: short ? 10 : largeType ? 12 : 24,
     },
     largeType,
     margin: narrow ? 16 : 24,

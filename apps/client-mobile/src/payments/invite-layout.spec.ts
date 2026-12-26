@@ -5,12 +5,12 @@ const phone = { fontScale: 1, height: 844, insetTop: 46, width: 390 };
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1);
 
-// «Invita a una amiga» (follow-ups 356, 373 and 381): the measures of the approved
+// «Invita a una amiga» (follow-ups 356, 373, 381 and 382): the measures of the approved
 // sheets, counted from the top of the screen: the drawing [left, top, width,
 // height]. Every other phone follows from them.
 describe("inviteLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 46, 1, [25, 90, 340, 244], "momento"],
+    ["390 × 844", 390, 844, 46, 1, [39, 90, 312, 224], "momento"],
     ["320 × 568", 320, 568, 6, 1, [48, 36, 224, 160], "titulo-pagina"],
     ["390 × 844 with large type", 390, 844, 46, 1.5, [70, 79, 249, 179], "momento"],
     ["834 × 1194", 834, 1194, 18, 1, [105, 49, 634, 429], "momento-tableta"],
@@ -72,6 +72,13 @@ describe("inviteLayout", () => {
 
     close(figure.left + figure.width / 2, width / 2);
     expect(figure.left).toBeGreaterThanOrEqual(16);
-    expect(figure.top + figure.height).toBeLessThan(figureFoot);
+    expect(figure.top + figure.height).toBeLessThanOrEqual(figureFoot);
+  });
+
+  // Follow-up 382: 338 pt down on the board, so that «Tus invitadas» stands over the bar.
+  it("starts the title's block close under the gift box on a regular phone", () => {
+    const { figureFoot, gaps } = inviteLayout(phone);
+
+    close(figureFoot + gaps.title, 338);
   });
 });
