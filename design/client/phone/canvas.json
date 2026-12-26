@@ -10,6 +10,27 @@
  },
  "pages": [],
  "boards": {
+  "C05w2-mis-reservas-primera-clase.dc.html": {
+   "x": 6580,
+   "y": 3388,
+   "w": 390,
+   "h": 844,
+   "title": "C05w2 · Mis reservas · su primera clase"
+  },
+  "C05w-primera-clase-reservada.dc.html": {
+   "x": 6110,
+   "y": 3388,
+   "w": 390,
+   "h": 844,
+   "title": "C05w · Hoja «¡Tu primera clase está reservada!»"
+  },
+  "C03s2-reservar-te-avisaremos.dc.html": {
+   "x": 4230,
+   "y": 30818,
+   "w": 390,
+   "h": 844,
+   "title": "C03s2 · Reservar sin fecha de apertura · te avisaremos"
+  },
   "C02-inicio-con-plan.dc.html": {
    "x": 0,
    "y": 300,
@@ -3529,7 +3550,7 @@
    "y": 30818,
    "w": 390,
    "h": 844,
-   "title": "C03s · Muy pronto · Reservar sin horario"
+   "title": "C03s · Reservar sin fecha de apertura"
   },
   "C19p-notificaciones-empezo-la-preventa.dc.html": {
    "x": 3760,
@@ -4653,6 +4674,9 @@
   }
  },
  "order": [
+  "C05w2-mis-reservas-primera-clase.dc.html",
+  "C05w-primera-clase-reservada.dc.html",
+  "C03s2-reservar-te-avisaremos.dc.html",
   "C02-inicio-con-plan.dc.html",
   "C02s-inicio-con-plan-abajo.dc.html",
   "C02b-inicio-sin-plan.dc.html",

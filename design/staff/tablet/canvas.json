@@ -10,6 +10,13 @@
  },
  "pages": [],
  "boards": {
+  "E-C08fT-ficha-sin-fecha.dc.html": {
+   "x": 53012,
+   "y": 4088,
+   "w": 834,
+   "h": 1194,
+   "title": "C08fT · Ficha · plan activo, sin fecha de apertura"
+  },
   "E-A14T-iniciar-sesion.dc.html": {
    "x": 0,
    "y": 300,
@@ -2154,6 +2161,7 @@
   }
  },
  "order": [
+  "E-C08fT-ficha-sin-fecha.dc.html",
   "E-A14T-iniciar-sesion.dc.html",
   "E-D01T-hoy.dc.html",
   "E-D02aT-pagos-con-revision.dc.html",
