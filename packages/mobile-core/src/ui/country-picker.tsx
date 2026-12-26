@@ -12,7 +12,6 @@ import { Glyph } from "./glyph";
 import { PickerCheck } from "./picker-check";
 import { FormSheet } from "./form-sheet";
 import { SheetHeading } from "./sheet-header";
-import { useScrollBar } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
 
@@ -89,11 +88,10 @@ function CountryList({
   query: string;
   selected: PhoneCountry;
 }) {
-  const scrollBar = useScrollBar();
   return (
     <FlatList
       data={countryItems(query, selected)}
-      showsVerticalScrollIndicator={scrollBar}
+      showsVerticalScrollIndicator={false}
       testID="country-list"
       initialNumToRender={20}
       keyExtractor={(item) => item.key}

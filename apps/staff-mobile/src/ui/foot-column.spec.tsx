@@ -2,7 +2,6 @@ import { InsideTabBar, Screen } from "@pilates/mobile-core";
 import { fireEvent, render } from "@testing-library/react-native";
 import { createRef } from "react";
 import {
-  Dimensions,
   KeyboardAvoidingView,
   type ScrollView,
   StyleSheet,
@@ -41,9 +40,6 @@ describe("A column that ends a tab screen around its scroll", () => {
     expect(flat(screen.getByTestId("scroll"), "style")).toEqual({ marginHorizontal: -16 });
     expect(flat(screen.getByTestId("scroll"), "contentContainerStyle")).toEqual({
       paddingBottom: 8 + clearance,
-    });
-    expect(screen.getByTestId("scroll").props.scrollIndicatorInsets).toEqual({
-      bottom: clearance,
     });
   });
 
@@ -174,17 +170,11 @@ describe("A clipped form", () => {
   });
 });
 
-// Follow-up 374: no grey line at the edge of a tablet's column.
+// Follow-up 378 (owner, 2026-12-25).
 describe("The column's scroll bar", () => {
-  afterEach(() => jest.restoreAllMocks());
-
-  it.each([
-    [390, true],
-    [1280, false],
-  ] as const)("at %i points wide shows: %s", async (width, shown) => {
-    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 800, scale: 2, width });
+  it("never shows", async () => {
     const screen = await render(<FootColumnScrollView testID="scroll" />);
 
-    expect(screen.getByTestId("scroll").props["showsVerticalScrollIndicator"]).toBe(shown);
+    expect(screen.getByTestId("scroll").props["showsVerticalScrollIndicator"]).toBe(false);
   });
 });

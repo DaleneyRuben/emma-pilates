@@ -131,6 +131,7 @@ describe("the light invoice viewer", () => {
     // Final round 2, 11.5 on iOS: the pages are as wide as the column and
     // the native zoom centres them, so no gutter is ever zoomed into view.
     const pages = screen.getByTestId("pdf-invoice-pages");
+    expect(pages).toHaveProp("showsVerticalScrollIndicator", false);
     expect(pages).toHaveProp("centerContent", true);
     const content = StyleSheet.flatten(pages.props.contentContainerStyle);
     // At least the view's height, so a single page is centred only across,

@@ -250,7 +250,11 @@ export function BookingsScreen({
   ) : upcoming.isPending ? (
     <BookingsLoading />
   ) : items.length === 0 ? (
-    <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+    <ListScroll
+      contentContainerStyle={styles.empty}
+      refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
         illustration={illustrations.emptyGeneral}
@@ -269,6 +273,7 @@ export function BookingsScreen({
     <ListScroll
       contentContainerStyle={[styles.list, wide && styles.wideList]}
       refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
       testID="bookings-scroll"
     >
       {next === undefined ? null : (

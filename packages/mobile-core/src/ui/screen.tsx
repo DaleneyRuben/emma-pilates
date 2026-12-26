@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import {
-  type Insets,
   Platform,
   ScrollView,
   type ScrollViewProps,
@@ -38,7 +37,7 @@ import {
   type NoticeStore,
   OuterNoticesContext,
 } from "./notice-layer";
-import { tabletPageMargin, useScrollBar, useWideScreen } from "./tablet-layout";
+import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
 const allEdges: readonly Edge[] = ["top", "right", "bottom", "left"];
@@ -279,7 +278,6 @@ const styles = StyleSheet.create({
 
 export type FootScroll = {
   contentContainerStyle: StyleProp<ViewStyle>;
-  scrollIndicatorInsets: Insets | undefined;
   style: StyleProp<ViewStyle>;
 };
 
@@ -306,13 +304,12 @@ export function useFootScroll({
 } = {}): FootScroll {
   const frame = useContext(ScreenFrameContext);
   const bottom = frame === null ? 0 : frame.bottom + frame.taskBottom;
-  if (bottom === 0) return { contentContainerStyle, scrollIndicatorInsets: undefined, style };
+  if (bottom === 0) return { contentContainerStyle, style };
   return {
     contentContainerStyle: [
       contentContainerStyle,
       { paddingBottom: bottomPaddingOf(contentContainerStyle) + bottom },
     ],
-    scrollIndicatorInsets: { bottom },
     style: [style, { marginBottom: -bottom }],
   };
 }
@@ -329,7 +326,6 @@ export function BandScrollView({
   ...props
 }: ScrollViewProps) {
   const [scrolled, setScrolled] = useState(false);
-  const scrollBar = useScrollBar();
   const bleed = useBandScroll();
   const foot = useFootScroll({
     contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
@@ -338,9 +334,8 @@ export function BandScrollView({
   return (
     <>
       <ScrollView
-        scrollIndicatorInsets={foot.scrollIndicatorInsets}
         scrollEventThrottle={16}
-        showsVerticalScrollIndicator={scrollBar}
+        showsVerticalScrollIndicator={false}
         {...props}
         contentContainerStyle={foot.contentContainerStyle}
         refreshControl={

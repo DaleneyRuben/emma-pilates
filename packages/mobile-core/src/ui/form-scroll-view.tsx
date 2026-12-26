@@ -23,7 +23,6 @@ import { useRevealAboveKeyboard } from "./keyboard-reveal";
 import { useRevealOpened } from "./reveal-opened";
 import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
-import { useScrollBar } from "./tablet-layout";
 
 /** Scrolls to the end of what the form draws, short of the room under it. */
 function scrollToFormEnd(
@@ -98,7 +97,6 @@ export function FormScrollView({
 }>) {
   const ownScroller = useRef<ScrollView>(null);
   const scroller = scrollRef ?? ownScroller;
-  const scrollBar = useScrollBar();
   const bleed = useBandScroll();
   const reachFoot = footScroll && footer === undefined;
   const foot = useFootScroll({
@@ -203,8 +201,7 @@ export function FormScrollView({
         {...handlers}
         onFocus={keepsAbove ? above.onFocus : undefined}
         ref={scroller}
-        scrollIndicatorInsets={reachFoot ? foot.scrollIndicatorInsets : undefined}
-        showsVerticalScrollIndicator={scrollBar}
+        showsVerticalScrollIndicator={false}
         testID={testID === undefined ? undefined : `${testID}-scroll`}
         style={band ? bleed.style : undefined}
       >

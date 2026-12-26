@@ -122,6 +122,8 @@ describe("Mis reservas on a tablet", () => {
     const later = within(screen.getByTestId("bookings-later"));
     expect(later.queryByTestId("bookings-next-class")).toBeNull();
     expect(later.queryAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(0);
+    // Follow-up 378: its own scroll, not a shared one.
+    expect(screen.getByTestId("bookings-scroll")).toHaveProp("showsVerticalScrollIndicator", false);
     expect(
       StyleSheet.flatten(screen.getByTestId("bookings-scroll").props.contentContainerStyle),
     ).toMatchObject({ gap: 12 });

@@ -3,7 +3,6 @@ import { ScrollView, type ScrollViewProps } from "react-native";
 
 import { useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
-import { useScrollBar } from "./tablet-layout";
 
 /**
  * The scroll view that ends a screen, running to its foot, under the
@@ -15,21 +14,18 @@ import { useScrollBar } from "./tablet-layout";
 export function FootScrollView({
   contentContainerStyle,
   fade: fades = true,
-  scrollIndicatorInsets,
   style,
   ...props
 }: ScrollViewProps & { fade?: boolean; ref?: Ref<ScrollView> }) {
   const foot = useFootScroll({ contentContainerStyle, style });
   const { fade, handlers } = useScrollFade(props, fades);
-  const scrollBar = useScrollBar();
   return (
     <>
       <ScrollView
-        showsVerticalScrollIndicator={scrollBar}
+        showsVerticalScrollIndicator={false}
         {...props}
         {...handlers}
         contentContainerStyle={foot.contentContainerStyle}
-        scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}
         style={foot.style}
       />
       {fade}

@@ -63,16 +63,11 @@ describe("Foot scroll views on a tab screen", () => {
   });
 });
 
-// Follow-up 374: on a lying Android tablet the bar was a grey line between the two columns.
+// Follow-up 378 (owner, 2026-12-25): it stood over the row chevrons and the Face ID switch.
 describe("The scroll bar", () => {
   afterEach(() => jest.restoreAllMocks());
 
-  it.each([
-    [390, true],
-    [767, true],
-    [768, false],
-    [1280, false],
-  ] as const)("at %i points wide shows: %s", async (width, shown) => {
+  it.each([390, 1280])("never shows at %i points wide", async (width) => {
     jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 800, scale: 2, width });
     const screen = await render(
       <Screen>
@@ -88,14 +83,11 @@ describe("The scroll bar", () => {
     );
 
     for (const id of ["foot", "fade", "band", "form-scroll", "sheet", "zoom"]) {
-      expect(screen.getByTestId(id).props["showsVerticalScrollIndicator"]).toBe(shown);
+      expect(screen.getByTestId(id).props["showsVerticalScrollIndicator"]).toBe(false);
     }
   });
 
-  it("is off in a tablet's list of countries too", async () => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ fontScale: 1, height: 800, scale: 2, width: 1280 });
+  it("never shows in the list of countries", async () => {
     const screen = await render(
       <CountryPicker onClose={jest.fn()} onPick={jest.fn()} selected={bolivia} visible />,
     );
