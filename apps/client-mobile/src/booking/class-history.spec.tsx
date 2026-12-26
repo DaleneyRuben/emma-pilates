@@ -164,7 +164,7 @@ describe("Client Class History", () => {
         textVariants["titulo-seccion"],
       );
     });
-    // Audit (C05h): the board's cobra drawing, not a small icon.
+    // Audit (C05h): the board's drawing, not a small icon.
     expect(
       screen.getAllByTestId(/-illustration$/, { includeHiddenElements: true }),
     ).not.toHaveLength(0);

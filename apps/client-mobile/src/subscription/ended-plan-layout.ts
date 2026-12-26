@@ -8,11 +8,26 @@ const margin = 16;
 const largeTypeScale = 1.2;
 /** What «próximo» and the space beside it need at 44 pt. */
 const titleRoom = 150;
+/** What «próximo» takes at 64 pt, and that with what its last letter needs. */
+const tabletWord = { drawn: 204, room: 210 };
+/** What the two columns of a lying tablet leave out: the margins and the space between them. */
+const columnsMargin = 216;
 
 /** The ball's side and its top, in a block 292 pt high as the 390 pt board's. */
 function ballIn(blockHeight: number) {
   const scale = blockHeight / 292;
   return { height: 216 * scale, right: 0, top: 52 * scale, width: 216 * scale };
+}
+
+/** Beside another column the ball shrinks around its middle, so that no word breaks. */
+function lyingBlock(width: number) {
+  const column = (width - columnsMargin) / 2;
+  const whole = ballIn(386);
+  const side = Math.min(whole.width, column - tabletWord.drawn);
+  return {
+    block: { height: 386, room: Math.min(270, column - tabletWord.room - 20) },
+    drawing: { height: side, right: 0, top: whole.top + (whole.height - side) / 2, width: side },
+  };
 }
 
 /**
@@ -30,8 +45,7 @@ export function endedPlanLayout({ fontScale, height, width }: Window) {
     return width > height
       ? ({
           ...shared,
-          block: { height: 386, room: 270 },
-          drawing: ballIn(386),
+          ...lyingBlock(width),
           title: "momento-tableta",
           top: 68,
         } as const)

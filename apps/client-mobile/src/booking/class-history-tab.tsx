@@ -47,7 +47,7 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   }
   const entries = history.data.data;
   if (entries.length === 0) {
-    // Audit (C05h): the board's cobra drawing, not a small icon.
+    // Audit (C05h): the board's drawing, not a small icon.
     return (
       <EmptyState
         illustration={illustrations.empty}

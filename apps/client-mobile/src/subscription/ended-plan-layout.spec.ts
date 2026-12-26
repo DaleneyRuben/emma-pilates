@@ -10,7 +10,7 @@ describe("Mi plan's block once the plan ended", () => {
     ["a 320 pt phone", at(320, 568), [150, 214, 16], "titulo-pagina", true],
     ["large type", at(390, 844, 1.3), [190, 272, 24], "momento", true],
     ["an upright tablet", at(800, 1280), [290, 415, 166], "momento-tableta", false],
-    ["a tablet on its side", at(1194, 834), [270, 386, 68], "momento-tableta", false],
+    ["a tablet on its side", at(1280, 800), [270, 386, 68], "momento-tableta", false],
   ] as const)("measures as the sheets on %s", (_, layout, [room, height, top], title, below) => {
     expect(layout).toMatchObject({ block: { height, room }, priceBelow: below, title, top });
   });
@@ -31,6 +31,23 @@ describe("Mi plan's block once the plan ended", () => {
     expect(Math.abs(drawing.top - top)).toBeLessThanOrEqual(1);
     // Whole inside the block.
     expect(drawing.top + drawing.height).toBeLessThan(block.height);
+  });
+
+  // «próximo» is 204 pt wide at 64, in the left one of two columns.
+  it.each([
+    [1366, 1024],
+    [1194, 834],
+    [1180, 820],
+    [1133, 744],
+    [1024, 768],
+  ])("keeps «próximo» whole beside the ball on a lying %i × %i tablet", (width, height) => {
+    const { block, drawing, gaps } = at(width, height);
+    const column = (width - 216) / 2;
+
+    expect(column - block.room - gaps.drawing).toBeGreaterThanOrEqual(207);
+    expect(column - drawing.width).toBeGreaterThanOrEqual(203.5);
+    expect(drawing.width).toBeGreaterThanOrEqual(200);
+    expect(Math.abs(drawing.top + drawing.height / 2 - 211.5)).toBeLessThanOrEqual(1);
   });
 
   it("leaves «próximo» its room on a phone between two sheets", () => {

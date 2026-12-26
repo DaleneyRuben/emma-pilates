@@ -86,7 +86,7 @@ describe("planLayout", () => {
   it.each([
     [834, 1194, 1],
     [800, 1280, 1],
-    [744, 1133, 1],
+    [768, 1024, 1],
     [834, 1194, 1.3],
   ])("stands it whole beside «Muy pronto» on a %i × %i tablet, type %f", (width, height, scale) => {
     const { comingSoon, plans } = planLayout({
@@ -96,9 +96,7 @@ describe("planLayout", () => {
       width,
     }).figures;
 
-    if (width >= 800) {
-      expect(comingSoon.left).toBeGreaterThanOrEqual(56 + 340 * Math.min(scale, 1.1) + 9);
-    }
+    expect(comingSoon.left).toBeGreaterThanOrEqual(56 + 340 * Math.min(scale, 1.1) + 9);
     expect(comingSoon.left + comingSoon.width).toBeLessThan(width);
     close(comingSoon.top + comingSoon.height, plans.top + plans.height);
   });

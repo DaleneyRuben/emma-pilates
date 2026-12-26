@@ -25,6 +25,9 @@ const sideSheet = {
   smallest: 0.81,
 };
 
+/** An upright tablet's: all that stands under the drawing's foot, with the bar and the longest lines. */
+const uprightSheet = { scale: 1.6, under: 596 };
+
 /** The gift box centred on a screen, its top or its floor at a height. */
 function giftBoxIn(screen: number, scale: number, at: { bottom: number } | { top: number }) {
   const width = giftBox.width * scale;
@@ -45,6 +48,12 @@ function standing(screen: number, scale: number, roomTop: number) {
 function regular(screen: number, scale: number, roomTop: number) {
   const figure = giftBoxIn(screen, scale * regularSize, { top: roomTop - room.above * scale });
   return { figure, figureFoot: figure.top + figure.height };
+}
+
+/** Upright, only a low tablet (768 × 1024) shrinks the drawing, for the same reason as a lying one. */
+function upright({ height, width }: Window, roomTop: number) {
+  const free = (height - uprightSheet.under - roomTop) / room.foot;
+  return standing(width, Math.max(1, Math.min(uprightSheet.scale, free)), roomTop);
 }
 
 /** On a lower tablet the drawing gives up the missing height, so that «Tus invitadas» stays over the bar. */
@@ -84,7 +93,7 @@ export function inviteLayout(window: Window) {
         } as const)
       : ({
           ...shared,
-          ...standing(width, 1.6, backTop + 76),
+          ...upright(window, backTop + 76),
           gaps: { code: 30, subtitle: 8, title: 36 },
           oneLineTitle: false,
           title: "momento-tableta",

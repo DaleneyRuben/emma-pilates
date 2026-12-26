@@ -90,6 +90,16 @@ describe("inviteLayout", () => {
     expect(figureFoot + gaps.title + 340 + 16).toBeLessThanOrEqual(height - 90);
   });
 
+  // Under the drawing's foot there are 450 pt, 480 with «Podrás cambiarlo de nuevo el …».
+  it("shrinks the drawing only on a low upright tablet", () => {
+    const at = (width: number, height: number) =>
+      inviteLayout({ fontScale: 1, height, insetTop: 24, width });
+
+    expect(at(768, 1024).figureFoot + 480 + 16).toBeLessThanOrEqual(1024 - 90);
+    expect(at(768, 1024).figure.width).toBeGreaterThan(400);
+    close(at(820, 1180).figure.width, 544);
+  });
+
   // Follow-up 382: 338 pt down on the board, so that «Tus invitadas» stands over the bar.
   it("starts the title's block close under the gift box on a regular phone", () => {
     const { figureFoot, gaps } = inviteLayout(phone);
