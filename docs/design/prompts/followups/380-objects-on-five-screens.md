@@ -4,13 +4,13 @@ From the owner's review (drawings approved 2026-12-26). The woman of the logo st
 
 Targets, in `design/client/phone` and `design/staff/phone`: every board that drew one of the files below. None is new.
 
-| Screen | Drawing | File, in points of the 390 pt board |
-| --- | --- | --- |
-| Elige tu plan (`C08…`) | The Reformer with a branch | `elige-tu-plan-reformer`, 252 × 204 |
-| Inicio with a guest class (`C02f…`) | A rolled mat with a bow | `clase-de-invitada-colchoneta`, 296 × 236 |
-| Mi plan once it ended (`C12b…`, `C12t`) | A ball on a rolled mat | `plan-vencido-pelota`, 216 × 216 |
-| Pago en revisión (`C11…`) | The ring as a clock | `pago-en-revision-aro`, 330 × 272 |
-| Every empty screen, the history too, in both apps | A ball and weights | `vacia-pelota`, 240 × 168 |
+| Screen                                            | Drawing                    | File, in points of the 390 pt board       |
+| ------------------------------------------------- | -------------------------- | ----------------------------------------- |
+| Elige tu plan (`C08…`)                            | The Reformer with a branch | `elige-tu-plan-reformer`, 252 × 204       |
+| Inicio with a guest class (`C02f…`)               | A rolled mat with a bow    | `clase-de-invitada-colchoneta`, 296 × 236 |
+| Mi plan once it ended (`C12b…`, `C12t`)           | A ball on a rolled mat     | `plan-vencido-pelota`, 216 × 216          |
+| Pago en revisión (`C11…`)                         | The ring as a clock        | `pago-en-revision-aro`, 330 × 272         |
+| Every empty screen, the history too, in both apps | A ball and weights         | `vacia-pelota`, 240 × 168                 |
 
 ## Where each one stands
 
