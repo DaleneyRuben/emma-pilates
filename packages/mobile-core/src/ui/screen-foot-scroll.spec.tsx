@@ -58,7 +58,6 @@ describe("useFootScroll", () => {
     expect(flat(scroll, "contentContainerStyle")).toMatchObject({
       paddingBottom: 24 + clearance,
     });
-    expect(scroll.props.scrollIndicatorInsets).toEqual({ bottom: clearance });
   });
 
   it("reaches through the screen's own bottom padding too", async () => {
@@ -121,7 +120,6 @@ describe("useFootScroll", () => {
 
     expect(flat(scroll, "style")).toMatchObject({ flex: 1, marginBottom: -50 });
     expect(flat(scroll, "contentContainerStyle")).toMatchObject({ paddingBottom: 24 + 50 });
-    expect(scroll.props.scrollIndicatorInsets).toEqual({ bottom: 50 });
   });
 
   it("leaves a scroll view alone where a footer panel owns the foot", async () => {
@@ -136,7 +134,6 @@ describe("useFootScroll", () => {
 
     expect(flat(scroll, "style").marginBottom).toBeUndefined();
     expect(flat(scroll, "contentContainerStyle")).toEqual({ paddingBottom: 24 });
-    expect(scroll.props.scrollIndicatorInsets).toBeUndefined();
   });
 
   it("reaches the foot from a screen nested in a task", async () => {

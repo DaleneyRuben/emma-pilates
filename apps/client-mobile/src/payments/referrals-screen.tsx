@@ -5,6 +5,7 @@ import {
 import {
   BrandToast,
   Chevron,
+  colors,
   QueryFailure,
   Text,
   usePullToRefresh,
@@ -25,7 +26,7 @@ import { InviteLoading } from "./payment-loading";
 
 const noticeMilliseconds = 3000;
 
-/** «Invita a una amiga» (follow-up 356): two friends, what she wins, her code. */
+/** «Invita a una amiga» (follow-ups 356 and 381): what she wins, her code, her friends. */
 export function ReferralsScreen() {
   const navigation = useNavigation<{
     goBack: () => void;
@@ -107,7 +108,11 @@ export function ReferralsScreen() {
           }
           accessibilityRole="button"
           onPress={() => navigation.navigate("Invitees")}
-          style={({ pressed }) => [styles.invitees, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.invitees,
+            layout.narrow && styles.inviteesNarrow,
+            pressed && styles.pressed,
+          ]}
           testID="invitees-row"
         >
           <Text style={styles.inviteesLabel} variant="titulo-fila">
@@ -122,8 +127,22 @@ export function ReferralsScreen() {
 }
 
 const styles = StyleSheet.create({
-  invitees: { alignItems: "center", flexDirection: "row", gap: 8, minHeight: 44 },
+  // Follow-up 381: a box as the code's.
+  invitees: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderColor: colors.medio,
+    borderRadius: 18,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 12,
+    minHeight: 52,
+    paddingLeft: 20,
+    paddingRight: 16,
+  },
   inviteesLabel: { flex: 1 },
+  inviteesNarrow: { paddingLeft: 14, paddingRight: 12 },
   month: { marginTop: 10, textAlign: "center" },
   pressed: { opacity: 0.7 },
 });

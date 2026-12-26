@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { planLayout, type PlanLayout } from "./plan-layout";
+import { planLayout, type PlanLayout, titleCap } from "./plan-layout";
 
 export function usePlanLayout(): PlanLayout {
   const { fontScale, height, width } = useWindowDimensions();
@@ -16,8 +16,8 @@ const titles = {
   plans: ["Elige", "tu plan"],
 } as const;
 
-/** The woman of the logo, behind the title and the back control. */
-function PlanDrawing({ layout }: { layout: PlanLayout }) {
+/** The Reformer behind the title and the back control. */
+function PlanDrawing({ layout, title }: { layout: PlanLayout; title: keyof typeof titles }) {
   return (
     <View
       accessibilityElementsHidden
@@ -26,8 +26,8 @@ function PlanDrawing({ layout }: { layout: PlanLayout }) {
       style={StyleSheet.absoluteFill}
     >
       <Image
-        source={illustrations.choosePlan}
-        style={[styles.placed, layout.figure]}
+        source={illustrations.reformer}
+        style={[styles.placed, layout.figures[title]]}
         testID="plans-figure"
       />
     </View>
@@ -46,7 +46,7 @@ export type PlanFrameProps = {
 
 /**
  * The «Elige tu plan» page (follow-up 357), loading, failed or loaded: the
- * woman of the logo and the title over the app's own ground, and `children` under them,
+ * drawing and the title over the app's own ground, and `children` under them,
  * all of it scrolling but the ground. On a tablet held sideways the drawing and the title
  * stay on the left and `children` scroll on a panel of their own.
  */
@@ -64,11 +64,11 @@ export function PlanFrame({
   const lines = titles[title];
   const top = (
     <>
-      <PlanDrawing layout={layout} />
+      <PlanDrawing layout={layout} title={title} />
       <Text
         accessibilityLabel={lines.join(" ")}
         accessibilityRole="header"
-        maxFontSizeMultiplier={1.1}
+        maxFontSizeMultiplier={titleCap}
         style={[styles.placed, { left: layout.titleLeft, top: layout.titleTop }]}
         testID="plans-title"
         variant={layout.titles[title]}

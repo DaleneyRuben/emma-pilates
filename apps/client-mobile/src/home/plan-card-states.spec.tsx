@@ -68,9 +68,9 @@ describe("Inicio and Mi plan plan cards", () => {
     const card = within(screen.getByTestId("home-guest-pass-card"));
     expect(card.getByText("Tu plan · 12 clases")).toBeOnTheScreen();
     expect(card.getByText("Empieza el mar 17 nov")).toBeOnTheScreen();
-    // C02f3 (follow-up 360): inside the arch, the line stands alone, with no glyph.
+    // C02f3 (follow-up 360): under the drawing, the line stands alone, with no glyph.
     expect(card.getByText("Tu clase de invitada ya se usó.")).toBeOnTheScreen();
-    expect(card.getByTestId("home-arch", { includeHiddenElements: true })).toBeTruthy();
+    expect(card.getByTestId("home-figure", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText("Clase de invitada usada")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 

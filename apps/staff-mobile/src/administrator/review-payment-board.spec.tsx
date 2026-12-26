@@ -93,6 +93,12 @@ describe("Confirmar pago as the board draws it", () => {
     // E-D04: «Podrás subir la factura…» is gone.
     expect(screen.queryByText(/^Podrás subir la factura/)).toBeNull();
     expect(screen.getByTestId("review-actions")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    // Follow-up 379: the facts wait under the receipt, over the pinned buttons.
+    await fireEvent(screen.getByTestId("review-facts"), "layout", {
+      nativeEvent: { layout: { height: 400, width: 390, x: 0, y: 0 } },
+    });
+    await fireEvent(screen.getByTestId("review-facts"), "contentSizeChange", 390, 700);
+    expect(screen.getByTestId("foot-fade")).toHaveProp("pointerEvents", "none");
 
     expect(screen.queryByText("Total")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver desglose" }));

@@ -255,7 +255,7 @@ export function ClientBookingsScreen({
             )
           }
           icon="calendar"
-          illustration={illustrations.emptyGeneral}
+          illustration={illustrations.empty}
           title="No tiene reservas próximas"
           variant="plain"
         />

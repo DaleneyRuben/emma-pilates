@@ -246,4 +246,19 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
 
     expect(await screen.findByTestId("add-client-sheet")).toBeOnTheScreen();
   });
+
+  // Follow-up 379: 8 of 21 results looked like all of them.
+  it("fades the sheet's end while more results wait below", async () => {
+    const { screen } = await openClass("assistant", assistant);
+    await search(screen, "Agregar una clienta");
+    const scroll = screen.getByTestId("add-client-sheet-scroll");
+    await fireEvent(scroll, "layout", {
+      nativeEvent: { layout: { height: 500, width: 358, x: 16, y: 40 } },
+    });
+    await fireEvent(scroll, "contentSizeChange", 358, 500);
+    expect(screen.queryByTestId("foot-fade")).toBeNull();
+
+    await fireEvent(scroll, "contentSizeChange", 358, 1300);
+    expect(screen.getByTestId("foot-fade")).toHaveProp("pointerEvents", "none");
+  });
 });

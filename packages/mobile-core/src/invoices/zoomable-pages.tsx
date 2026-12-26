@@ -10,7 +10,6 @@ import {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useSharedValue } from "react-native-reanimated";
 
-import { useScrollBar } from "../ui/tablet-layout";
 import { useZoom } from "../ui/use-zoom";
 import { maxZoom, minZoom, pagesInView, type PagesView } from "../ui/zoom-math";
 
@@ -47,12 +46,11 @@ export function ZoomablePages(props: PagesProps) {
  * the gutter beside it and moves only to its own edges.
  */
 function NativeZoom({ children, column, contentContainerStyle, gutter, onView }: PagesProps) {
-  const scrollBar = useScrollBar();
   return (
     <View style={styles.viewport} testID="pdf-invoice-viewport">
       <ScrollView
         centerContent
-        showsVerticalScrollIndicator={scrollBar}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           contentContainerStyle,
           // flexGrow: at least the view's height, so centerContent centres the
@@ -79,7 +77,6 @@ function NativeZoom({ children, column, contentContainerStyle, gutter, onView }:
 }
 
 function AndroidZoomablePages({ children, contentContainerStyle, gutter, onView }: PagesProps) {
-  const scrollBar = useScrollBar();
   // Held as state, not a ref: the gestures built here call it later.
   const [pagesView, setPagesView] = useState<ScrollView | null>(null);
   const scrollPagesTo = (offset: number) => {
@@ -121,7 +118,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, gutter, onView 
         <Animated.View style={[styles.zoom, zoom.style]} testID="pdf-invoice-zoom">
           <GestureDetector gesture={pages}>
             <ScrollView
-              showsVerticalScrollIndicator={scrollBar}
+              showsVerticalScrollIndicator={false}
               contentContainerStyle={[contentContainerStyle, { paddingHorizontal: gutter }]}
               onContentSizeChange={(_, height) => {
                 contentHeight.value = height;

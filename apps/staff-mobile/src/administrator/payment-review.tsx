@@ -230,6 +230,7 @@ export function PaymentReview({
     payment.kind !== "evaluation" &&
     payment.subscriptionId != null &&
     payment.paused !== true;
+  const pinned = pending && !inPanel;
   const actions = pending ? (
     // Decision 5.5: pinned at the foot on a phone; beside the list the
     // floating bar would cover a pinned panel, so it ends the content.
@@ -259,7 +260,7 @@ export function PaymentReview({
     <>
       {header}
       <ReviewColumn>
-        <ClippedFormScrollView foot={pending && !inPanel ? "pinned" : "clip"}>
+        <ClippedFormScrollView foot={pinned ? "pinned" : "clip"} footFade={pinned}>
           <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
           <PaymentReceiptCard
             clientName={payment.clientName}

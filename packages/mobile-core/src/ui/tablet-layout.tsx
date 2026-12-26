@@ -11,12 +11,6 @@ export function useIsTablet(): boolean {
   return width >= tabletMinimumWidth;
 }
 
-/**
- * Off on a tablet: Android draws the scroll bar as a thick grey line at a
- * column's edge, in the middle of the screen (follow-up 374).
- */
-export const useScrollBar = (): boolean => !useIsTablet();
-
 /** The tablet's side margin: 32 pt in the redesign (tokens.json «margen-tablet»). */
 export const tabletPageMargin = spacing.xxl;
 

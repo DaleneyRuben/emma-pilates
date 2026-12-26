@@ -96,31 +96,33 @@ function fileAspect(name: string): number {
 describe("the drawings' files", () => {
   it("match the aspect each is sized by", () => {
     expect(fileAspect("cobra_w.png")).toBeCloseTo(illustrationAspect.cobra, 3);
-    expect(fileAspect("elige-tu-plan.png")).toBeCloseTo(illustrationAspect.choosePlan, 3);
     expect(fileAspect("inicio.png")).toBeCloseTo(illustrationAspect.home, 3);
-    expect(fileAspect("invita-a-una-amiga.png")).toBeCloseTo(illustrationAspect.inviteFriend, 3);
     expect(fileAspect("pago-confirmado.png")).toBeCloseTo(illustrationAspect.paymentConfirmed, 3);
     expect(fileAspect("plank.png")).toBeCloseTo(illustrationAspect.plank, 3);
     expect(fileAspect("rama.png")).toBeCloseTo(illustrationAspect.rama, 3);
     expect(fileAspect("side_w.png")).toBeCloseTo(illustrationAspect.side, 3);
-    for (const empty of ["vacia-general.png", "vacia-historial.png"]) {
-      expect(fileAspect(empty)).toBeCloseTo(illustrationAspect.empty, 3);
-    }
+    expect(fileAspect("elige-tu-plan-reformer.png")).toBeCloseTo(illustrationAspect.reformer, 3);
+    expect(fileAspect("clase-de-invitada-colchoneta.png")).toBeCloseTo(
+      illustrationAspect.giftedMat,
+      3,
+    );
+    expect(fileAspect("invita-a-una-amiga-regalo.png")).toBeCloseTo(illustrationAspect.giftBox, 3);
+    expect(fileAspect("plan-vencido-pelota.png")).toBeCloseTo(illustrationAspect.ballAndMat, 3);
+    expect(fileAspect("pago-en-revision-aro.png")).toBeCloseTo(illustrationAspect.ringClock, 3);
+    expect(fileAspect("vacia-pelota.png")).toBeCloseTo(illustrationAspect.empty, 3);
   });
 
   // Follow-up 373: one sharp file besides the plain one keeps the app light. A
   // drawing wide enough for a tablet is sharp on a phone at twice its size.
   it.each([
     ["inicio", 2],
-    ["elige-tu-plan", 2],
-    ["invita-a-una-amiga", 2],
-    ["clase-de-invitada", 2],
     ["pago-confirmado", 2],
-    ["pago-en-revision-tableta", 2],
-    ["plan-vencido", 3],
-    ["pago-en-revision", 3],
-    ["vacia-general", 3],
-    ["vacia-historial", 3],
+    ["elige-tu-plan-reformer", 2],
+    ["clase-de-invitada-colchoneta", 2],
+    ["plan-vencido-pelota", 2],
+    ["pago-en-revision-aro", 2],
+    ["invita-a-una-amiga-regalo", 2],
+    ["vacia-pelota", 3],
     ["clase-mat", 2],
     ["clase-mat", 3],
   ])("has %s at %i times its size", (name, scale) => {

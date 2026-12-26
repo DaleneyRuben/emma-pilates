@@ -1,4 +1,4 @@
-import { textMeasures, type TextVariant } from "@pilates/mobile-core";
+import { illustrationAspect, textMeasures, type TextVariant } from "@pilates/mobile-core";
 
 type Window = {
   fontScale: number;
@@ -9,16 +9,14 @@ type Window = {
 };
 
 /**
- * The drawing's own measures, in the points of its 390 pt sheet: what stands
- * over the layer, the whole height, whose foot the layer covers, and each
- * file's left edge and width. `phone` ends at the sheet's two edges; `wide`
- * has her whole figure.
+ * The ring's measures, in the points of its 390 pt sheet, and the height it has
+ * over the layer (`seen`).
  */
 const drawn = {
-  height: 366,
-  phone: { left: 0, width: 390 },
+  height: 330 / illustrationAspect.ringClock,
   seen: 322,
-  wide: { left: -164, width: 650 },
+  top: 2,
+  width: 330,
 } as const;
 /** Text grows to 1.3 at most, and the title to 1.1. */
 const textCap = 1.3;
@@ -73,9 +71,8 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
 }
 
 /**
- * «Tu pago está en revisión» (follow-ups 361 and 373): the woman of the logo
- * comes out from behind the layer at the foot. On a phone she reaches both
- * edges; she shrinks, whole, before the page scrolls.
+ * «Tu pago está en revisión» (follow-ups 361, 373, 380 and 383): the ring as a
+ * clock over the layer at the foot. It shrinks, whole, before the page scrolls.
  */
 export function reviewLayout(window: Window, wide = false) {
   const { fontScale, height, insetBottom, insetTop, width } = window;
@@ -95,21 +92,15 @@ export function reviewLayout(window: Window, wide = false) {
     sheet.padding + row * 2 + 1 + sheet.buttonGap + (sheet.size === "tall" ? 60 : 54) + foot;
   const room = height - words - layer - sheet.gap;
   const scale = Math.max(smallestScale, Math.min(sheet.scale, room / drawn.seen));
-  const cut = !wide && drawn.phone.width * scale >= width - 0.5;
-  const file = cut ? drawn.phone : drawn.wide;
-  // The sheet's left edge: her head stands a little left of the screen's middle.
-  const origin = wide
-    ? width / 2 - (lying ? 150 : 140) * scale
-    : (width - drawn.phone.width * scale) * 0.365;
   return {
     buttonGap: sheet.buttonGap,
     buttonSize: sheet.size,
-    /** Her drawing, from the top of its room; the layer covers its foot. */
+    /** The drawing, from the top of its room. */
     figure: {
       height: drawn.height * scale,
-      left: origin + file.left * scale,
-      top: 0,
-      width: file.width * scale,
+      left: (width - drawn.width * scale) / 2,
+      top: drawn.top * scale,
+      width: drawn.width * scale,
     },
     figureRoom: drawn.seen * scale,
     foot,
@@ -121,7 +112,5 @@ export function reviewLayout(window: Window, wide = false) {
     radius: wide ? 40 : 32,
     title: sheet.title,
     titleTop,
-    /** Whether she is drawn whole, or cut at the phone's two edges. */
-    whole: !cut,
   };
 }

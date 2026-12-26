@@ -127,18 +127,26 @@ describe("Inicio's big drawing", () => {
     expect(within(button).getByTestId("button-icon-upload", hidden)).toBeTruthy();
   });
 
-  it.each([phone, standing, lying])(
-    "draws the guest inside her arch at %i × %i",
+  // Follow-up 380: the rolled mat with its bow.
+  it("draws the gifted mat for the guest on a phone", async () => {
+    const screen = await openHome(phone, {
+      "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
+    });
+    const card = within(await screen.findByTestId("home-guest-pass-card"));
+    expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.giftedMat);
+    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
+    expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
+    expect(screen.queryByText("Accesos rápidos")).toBeNull();
+  });
+
+  it.each([standing, lying])(
+    "draws the gifted mat for the guest on a tablet at %i × %i",
     async (...window) => {
       const screen = await openHome(window, {
         "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
       });
       const card = within(await screen.findByTestId("home-guest-pass-card"));
-      const arch = within(card.getByTestId("home-arch", hidden));
-      expect(arch.getByTestId("home-figure", hidden)).toHaveProp(
-        "source",
-        illustrations.guestClass,
-      );
+      expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.giftedMat);
       // Follow-up 373: the drawing has its own leaves.
       expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
       expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
@@ -147,14 +155,14 @@ describe("Inicio's big drawing", () => {
     },
   );
 
-  // Follow-up 376: alone, the board's arch would be 190 wide and push her button under the tab bar.
+  // Follow-up 376: alone, the board's drawing would push her button under the tab bar.
   it("leaves the tab bar its room under the guest's button on an iPhone SE", async () => {
     const screen = await openHome([375, 667], {
       "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
     });
     const card = within(await screen.findByTestId("home-guest-pass-card"));
-    const arch = StyleSheet.flatten(card.getByTestId("home-arch", hidden).props.style);
-    expect(arch.width).toBeLessThan(180);
+    const drawing = StyleSheet.flatten(card.getByTestId("home-drawing", hidden).props.style);
+    expect(drawing.height).toBeLessThan(230);
   });
 
   it("offers a Plan once her free class is over (C02f2)", async () => {
@@ -163,7 +171,7 @@ describe("Inicio's big drawing", () => {
         jsonResponse(guest(`${addCivilDays(today, -2)}T14:00:00.000Z`)),
     });
     const card = within(await screen.findByTestId("home-guest-pass-card"));
-    expect(card.getByTestId("home-arch", hidden)).toBeTruthy();
+    expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.giftedMat);
     expect(card.getByText("Clase de invitada usada")).toBeOnTheScreen();
     expect(card.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
   });

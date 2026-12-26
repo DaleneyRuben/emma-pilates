@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Dimensions, Share } from "react-native";
+import { clearMobileQueryCache, illustrations } from "@pilates/mobile-core";
+import { Dimensions, Share, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
@@ -92,9 +92,9 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });
     expect(title).toHaveStyle({ fontFamily: "Oranienbaum_400Regular", fontSize: 44 });
     expect(screen.getByText("Cuando compre su primer plan.")).toBeOnTheScreen();
-    expect(screen.getByTestId("invite-friends", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("invite-figure", hidden)).toHaveProp("source", illustrations.giftBox);
     // Over the app's own ground, its blob but no branch (follow-up 373).
-    let page = screen.getByTestId("invite-friends", hidden).parent;
+    let page = screen.getByTestId("invite-figure", hidden).parent;
     while (page !== null && page.type !== "RNSScreenContentWrapper") page = page.parent;
     expect(within(page!).getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
     expect(within(page!).queryByTestId("ground-decoration-rama", hidden)).toBeNull();
@@ -230,7 +230,14 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
       ),
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Tus invitadas, 4" }));
+    // Follow-up 381: one box, touched whole, as the code's over it.
+    const row = await screen.findByRole("button", { name: "Tus invitadas, 4" });
+    expect(row).toHaveStyle({ borderWidth: 1, marginTop: 12, minHeight: 52, paddingLeft: 20 });
+    const { backgroundColor, borderColor, borderRadius } = StyleSheet.flatten(
+      screen.getByTestId("referral-code-card").props.style,
+    );
+    expect(row).toHaveStyle({ backgroundColor, borderColor, borderRadius });
+    await fireEvent.press(row);
 
     expect(await screen.findByRole("header", { name: "Tus invitadas" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Volver a Invita a una amiga" })).toBeOnTheScreen();
@@ -248,14 +255,13 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByText("Aún no invitaste a nadie.")).toBeOnTheScreen();
     // Device round 5-16: a bundled drawing keeps its own height over an
-    // aspectRatio, so the frame has the shape and the drawing fills it.
+    // aspectRatio, so the frame has the size and the drawing fills it.
     expect(screen.getByTestId("referrals-empty-frame")).toHaveStyle({
-      aspectRatio: 634 / 429,
-      maxWidth: 300,
-      width: "100%",
+      height: (283 * 244) / 340,
+      width: 283,
     });
     expect(
-      screen.getByTestId("referrals-empty-friends", { includeHiddenElements: true }),
+      screen.getByTestId("referrals-empty-figure", { includeHiddenElements: true }),
     ).toHaveStyle({ height: "100%", width: "100%" });
   });
 
@@ -266,6 +272,7 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(await screen.findByText("LUCIA")).toHaveStyle({ fontSize: 34 });
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
     expect(screen.getByTestId("invite-column")).toHaveStyle({ paddingHorizontal: 16 });
+    expect(screen.getByTestId("invitees-row")).toHaveStyle({ paddingLeft: 14, paddingRight: 12 });
     const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });
     expect(title).toHaveStyle({ fontSize: 34 });
     expect(title).toHaveProp("maxFontSizeMultiplier", 1.2);
@@ -283,12 +290,23 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(screen.getByRole("header", { name: "Gana una clase por cada amiga" })).toHaveStyle({
       fontSize,
     });
+    // Follow-up 383: the phones' box and drawing.
+    expect(screen.getByTestId("invitees-row")).toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByTestId("invite-figure", hidden)).toHaveProp("source", illustrations.giftBox);
     await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
     expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 34 });
+    expect(await screen.findByTestId("referrals-empty-frame")).toHaveStyle({
+      height: (377 * 244) / 340,
+      width: 377,
+    });
+    expect(await screen.findByTestId("referrals-empty-figure", hidden)).toHaveProp(
+      "source",
+      illustrations.giftBox,
+    );
   });
 
-  it("keeps the friends and the title when the code cannot load", async () => {
+  it("keeps the title when the code cannot load", async () => {
     const screen = await openInvita(
       routeFetcher({
         ...routes([]),
@@ -300,5 +318,6 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
       await screen.findByText("No pudimos cargar tus invitaciones.", {}, { timeout: 10_000 }),
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Gana una clase por cada amiga" })).toBeOnTheScreen();
+    expect(screen.getByTestId("invite-figure", hidden)).toHaveProp("source", illustrations.giftBox);
   });
 });

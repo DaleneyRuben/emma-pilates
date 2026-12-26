@@ -90,11 +90,11 @@ describe("Assistant Client history (S22)", () => {
         textAlign: "center",
       });
     });
-    // Board E-R11: the cobra drawing in its 148 pt disc, in place of the glyph.
+    // Board E-R11 (follow-up 380): the ball and the weights, in place of the glyph.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(screen.getByTestId("empty-state-illustration").children[0]).toHaveProp(
       "source",
-      illustrations.emptyHistory,
+      illustrations.empty,
     );
     expect(screen.queryByTestId("empty-state-icon-clock", hidden)).toBeNull();
     // Redesign E-R11: one sentence, no second line.

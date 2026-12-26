@@ -226,7 +226,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
           typeName === undefined ? (
             <StateScreen
               icon="calendar"
-              illustration={illustrations.emptyGeneral}
+              illustration={illustrations.empty}
               layout="inList"
               primaryAction={
                 nextDate === undefined
@@ -240,7 +240,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
           ) : (
             <StateScreen
               icon="calendar"
-              illustration={illustrations.emptyGeneral}
+              illustration={illustrations.empty}
               layout="inList"
               primaryAction={{
                 label: "Ver todas las clases",

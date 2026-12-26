@@ -140,7 +140,7 @@ export function StaffPayScreen() {
           <StateScreen
             figureSize={112}
             icon="card"
-            illustration={illustrations.emptyGeneral}
+            illustration={illustrations.empty}
             layout="card"
             primaryAction={
               agenda

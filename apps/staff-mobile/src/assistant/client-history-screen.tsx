@@ -54,7 +54,7 @@ export function ClientHistoryScreen({ route }: { route: { params: ClientContext 
       {entries.length === 0 ? (
         <EmptyState
           icon="clock"
-          illustration={illustrations.emptyHistory}
+          illustration={illustrations.empty}
           title="Todavía no tomó clases"
           variant="plain"
         />

@@ -10,7 +10,6 @@ import {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 
-import { useScrollBar } from "./tablet-layout";
 import { useZoom } from "./use-zoom";
 
 /**
@@ -43,7 +42,6 @@ export function ZoomableView({
 }) {
   const id = gestureID ?? testID;
   const scrolling = Gesture.Native().withTestId(`${id}-scroll`);
-  const scrollBar = useScrollBar();
   const zoom = useZoom({
     onZoomChange,
     simultaneousWith: scroll === undefined ? undefined : scrolling,
@@ -66,7 +64,7 @@ export function ZoomableView({
                 contentContainerStyle={scroll.contentContainerStyle}
                 onLayout={scroll.onLayout}
                 scrollEnabled={!zoom.zoomed && !zoom.pinching}
-                showsVerticalScrollIndicator={scrollBar}
+                showsVerticalScrollIndicator={false}
                 testID={scroll.testID}
               >
                 {children}

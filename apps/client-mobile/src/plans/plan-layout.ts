@@ -1,4 +1,9 @@
-import { illustrationAspect, tabletMinimumWidth, type TextVariant } from "@pilates/mobile-core";
+import {
+  illustrationAspect,
+  tabletMinimumWidth,
+  textMeasures,
+  type TextVariant,
+} from "@pilates/mobile-core";
 
 type Window = { fontScale: number; height: number; insetTop: number; width: number };
 
@@ -9,29 +14,35 @@ const largeTypeScale = 1.2;
 
 type Titles = { comingSoon: TextVariant; plans: TextVariant };
 
-/** The sheet's own measures: its 390 pt phone gives the woman 372, and the drawing 500. */
+/** The sheet's own measure: a 390 pt phone gives the drawing 372. */
 const sheetRoom = 372;
-/** How much of the drawing the offer's sheet covers, so she comes out from behind it. */
-const covered = 23;
 
-/** The woman ending at the screen's right edge, with her circle and leaves around. */
-function drawing({ right, room, top }: { right: number; room: number; top: number }) {
-  const scale = room / sheetRoom;
-  const width = 500 * scale;
+/** Where the offer's sheet starts under the drawing's room, before its own overlap. */
+const footUnder = (top: number, room: number) =>
+  top + (room * 910) / 1480 - (23 * room) / sheetRoom;
+
+/** The widest line of each title, «Emma Pilates» and «tu plan», and how much a title grows with the type. */
+const widestLine = { comingSoon: 181, comingSoonTablet: 340, plans: 121, plansNarrow: 94 };
+export const titleCap = 1.1;
+/** The Reformer's room at 390 pt: its width, its height and the space at its right. */
+const reformer = { height: 252 / illustrationAspect.reformer, right: 8, width: 252 };
+/** Its floor under the top of the drawing's room, in the sheet's points. */
+const floorUnder = 188;
+/** From the machine's bar to the screen's edge: «tu plan» may stand over the circle, never over the bar. */
+const fromBar = 228;
+
+/** The Reformer (follow-up 380): whole over the offer's sheet, its floor at `floor`. */
+function reformerIn({ floor, right, scale }: { floor: number; right: number; scale: number }) {
   return {
-    figure: {
-      height: width / illustrationAspect.choosePlan,
-      left: right - 434 * scale,
-      top: top - 18 * scale,
-      width,
-    },
-    /** Where the offer's sheet starts over her, before its own overlap. */
-    foot: top + (room * 910) / 1480 - covered * scale,
+    height: reformer.height * scale,
+    left: right - (reformer.right + reformer.width) * scale,
+    top: floor - reformer.height * scale,
+    width: reformer.width * scale,
   };
 }
 
 /**
- * «Elige tu plan» (follow-up 357): the woman of the logo, the title and
+ * «Elige tu plan» (follow-ups 357, 380 and 383): the drawing, the title and
  * where the offer's sheet starts over them, measured from
  * the back control as the sheets do (62 pt on a phone, 34 on a tablet).
  */
@@ -43,34 +54,52 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
     if (width > height) {
       // Held sideways: the drawing stays on the left and the Plans scroll on a panel.
       const panelLeft = Math.round(width * 0.4941);
-      const figureWidth = panelLeft * 1.038;
-      const figureHeight = figureWidth / illustrationAspect.choosePlan;
+      const titles = { comingSoon: "momento", plans: "momento-tableta" } as const;
+      const titleTop = backTop + 74;
+      const floor = height - 96;
+      // Centred beside the panel; a lower tablet shrinks it under the title's last line.
+      const beside = (variant: "momento" | "momento-tableta", lines: number) => {
+        const words = textMeasures(variant).lineHeight * lines * Math.min(fontScale, titleCap);
+        const figureWidth = Math.min(
+          panelLeft * 0.79,
+          (floor - titleTop - words - 8) * illustrationAspect.reformer,
+        );
+        const figureHeight = figureWidth / illustrationAspect.reformer;
+        return {
+          height: figureHeight,
+          left: (panelLeft - figureWidth) / 2,
+          top: floor - figureHeight,
+          width: figureWidth,
+        };
+      };
       return {
         ...shared,
-        // Whole on the left; the panel covers the tip of her leaves.
-        figure: {
-          height: figureHeight,
-          left: panelLeft * 0.0203,
-          top: height - 82 - figureHeight,
-          width: figureWidth,
-        },
+        figures: { comingSoon: beside(titles.comingSoon, 4), plans: beside(titles.plans, 2) },
         contentTop: backTop + 12,
         sheetHeight: height - backTop - 12,
         margin: 40,
         panelLeft,
         titleLeft: 56,
-        titles: { comingSoon: "momento", plans: "momento-tableta" } as Titles,
-        titleTop: backTop + 74,
+        titles: titles as Titles,
+        titleTop,
       };
     }
-    const { figure, foot } = drawing({
-      right: width,
-      room: width * 0.863,
-      top: backTop + width * 0.1395,
-    });
+    const room = width * 0.863;
+    const top = backTop + width * 0.1395;
+    const foot = footUnder(top, room);
+    const scale = room / sheetRoom;
+    const floor = top + floorUnder * scale;
+    const comingSoonScale = Math.min(
+      scale,
+      (width - 56 - widestLine.comingSoonTablet * Math.min(fontScale, titleCap) - 10) /
+        (reformer.right + reformer.width),
+    );
     return {
       ...shared,
-      figure,
+      figures: {
+        comingSoon: reformerIn({ floor, right: width, scale: comingSoonScale }),
+        plans: reformerIn({ floor, right: width, scale }),
+      },
       contentTop: foot - 14,
       sheetHeight: height - foot + 14,
       margin: 56,
@@ -83,16 +112,27 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
   const narrow = width < 360;
   const short = narrow || height < 740;
   const compact = width < 375;
-  const { figure, foot } = drawing({
-    right: width,
-    room: width * (narrow ? 0.8 : short ? 0.8267 : 0.9535),
-    top: backTop + (narrow ? 58 : short ? 62 : compact ? 68 : 58),
-  });
+  const room = width * (narrow ? 0.8 : short ? 0.8267 : 0.9535);
+  const top = backTop + (narrow ? 58 : short ? 62 : compact ? 68 : 58);
+  const foot = footUnder(top, room);
   const margin = narrow ? 16 : 24;
+  const scale = room / sheetRoom;
+  const floor = top + floorUnder * scale;
+  const beside = (line: number) => width - margin - line * Math.min(fontScale, titleCap);
+  const words = narrow ? widestLine.plansNarrow : widestLine.plans;
+  const plansScale = Math.min(scale, (beside(words) - 4) / fromBar);
+  // «Muy pronto» is wider: the drawing shrinks to stand whole beside it, 10 pt away.
+  const comingSoonScale = Math.min(
+    scale,
+    (beside(widestLine.comingSoon) - 10) / (reformer.right + reformer.width),
+  );
   return {
     backTop,
     contentTop: foot - 8,
-    figure,
+    figures: {
+      comingSoon: reformerIn({ floor, right: width, scale: comingSoonScale }),
+      plans: reformerIn({ floor, right: width, scale: plansScale }),
+    },
     /** What the sheet needs to reach the screen's foot, where it holds little. */
     sheetHeight: height - foot + 8,
     // Under 375 pt the arrow goes up to the price's line.

@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import type { InviteLayout } from "./invite-layout";
 
-/** The two friends, behind the back control. */
+/** The gift box behind the back control. */
 export function InviteDrawing({ layout }: { layout: InviteLayout }) {
   return (
     <View
@@ -13,9 +13,9 @@ export function InviteDrawing({ layout }: { layout: InviteLayout }) {
       style={StyleSheet.absoluteFill}
     >
       <Image
-        source={illustrations.inviteFriend}
-        style={[styles.piece, layout.friends]}
-        testID="invite-friends"
+        source={illustrations.giftBox}
+        style={[styles.piece, layout.figure]}
+        testID="invite-figure"
       />
     </View>
   );
@@ -23,14 +23,14 @@ export function InviteDrawing({ layout }: { layout: InviteLayout }) {
 
 const title = ["Gana una clase", "por cada amiga"] as const;
 
-/** What she wins and when, under the friends. */
+/** What she wins and when, under the drawing. */
 export function InviteTitle({ layout }: { layout: InviteLayout }) {
   return (
     <View
       style={{
         gap: layout.gaps.subtitle,
         marginBottom: layout.gaps.code,
-        paddingTop: layout.friends.top + layout.friends.height + layout.gaps.title,
+        paddingTop: layout.figureFoot + layout.gaps.title,
       }}
     >
       <Text

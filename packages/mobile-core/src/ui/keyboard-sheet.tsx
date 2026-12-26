@@ -20,7 +20,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useScrollBar } from "./tablet-layout";
+import { useFootFade } from "./foot-fade";
 import { colors, spacing } from "./tokens";
 
 /** The room kept between a focused field and the sheet's edges. */
@@ -66,14 +66,16 @@ export function KeyboardSheetFrame({
 export function KeyboardSheetScroll({
   children,
   contentContainerStyle,
+  footFade = false,
   style,
   testID,
 }: PropsWithChildren<{
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** Fades the sheet's end while there is more below (follow-up 379). */
+  footFade?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }>) {
-  const scrollBar = useScrollBar();
   const scroller = useRef<ScrollView>(null);
   const offset = useRef(0);
   const height = useRef(0);
@@ -108,27 +110,35 @@ export function KeyboardSheetScroll({
     return () => shown.remove();
   }, [reveal]);
 
+  const { fade, handlers } = useFootFade(
+    {
+      onLayout: (event: LayoutChangeEvent) => {
+        height.current = event.nativeEvent.layout.height;
+        reveal();
+      },
+      onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        offset.current = event.nativeEvent.contentOffset.y;
+      },
+      scrollEventThrottle: 16,
+    },
+    { enabled: footFade, ground: "card" },
+  );
+
   return (
     <RevealFocusedField.Provider value={revealSoon}>
       <ScrollView
         bounces={false}
-        showsVerticalScrollIndicator={scrollBar}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={contentContainerStyle}
         keyboardShouldPersistTaps="handled"
-        onLayout={(event: LayoutChangeEvent) => {
-          height.current = event.nativeEvent.layout.height;
-          reveal();
-        }}
-        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-          offset.current = event.nativeEvent.contentOffset.y;
-        }}
+        {...handlers}
         ref={scroller}
-        scrollEventThrottle={16}
         style={[styles.scroll, style]}
         testID={testID}
       >
         {children}
       </ScrollView>
+      {fade}
     </RevealFocusedField.Provider>
   );
 }

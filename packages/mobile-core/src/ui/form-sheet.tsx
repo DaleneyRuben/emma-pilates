@@ -48,6 +48,8 @@ type FormSheetProps = PropsWithChildren<{
    * of its own (the country picker). */
   layout?: "fill" | "scroll";
   contentStyle?: StyleProp<ViewStyle>;
+  /** Fades a `scroll` sheet's end while there is more below (follow-up 379). */
+  footFade?: boolean;
 }>;
 
 /**
@@ -63,6 +65,7 @@ export function FormSheet({
   children,
   closeTestID,
   contentStyle,
+  footFade = false,
   layout = "scroll",
   locked = false,
   onClose,
@@ -106,6 +109,7 @@ export function FormSheet({
   ) : (
     <KeyboardSheetScroll
       contentContainerStyle={[styles.content, contentStyle]}
+      footFade={footFade}
       testID={testID === undefined ? undefined : `${testID}-scroll`}
     >
       {children}

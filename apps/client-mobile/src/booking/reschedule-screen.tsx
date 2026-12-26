@@ -199,7 +199,7 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
                 <View style={wide && styles.besideList}>
                   <StateScreen
                     icon="calendar"
-                    illustration={illustrations.emptyGeneral}
+                    illustration={illustrations.empty}
                     layout="inList"
                     note="Tu reserva sigue en pie. Si no puedes asistir, escríbenos al estudio."
                     // Round 2 (C06b, 06Tb): a finished flow ends with «Listo».

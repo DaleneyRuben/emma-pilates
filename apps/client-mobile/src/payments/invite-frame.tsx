@@ -13,8 +13,8 @@ export function useInviteLayout(): InviteLayout {
 }
 
 /**
- * The «Invita a una amiga» page, loading, failed or loaded: the two
- * friends over the app's own ground, the title, and what `children` holds. All
+ * The «Invita a una amiga» page, loading, failed or loaded: the
+ * drawing over the app's own ground, the title, and what `children` holds. All
  * of it scrolls but the ground, the back control too.
  */
 export function InviteFrame({

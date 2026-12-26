@@ -45,8 +45,8 @@ describe("PaymentStatusView", () => {
     expect(screen.getByText("12 clases")).toBeOnTheScreen();
   });
 
-  // Follow-ups 361 and 373 (C11, 11T): the woman of the logo, no hourglass nor branch.
-  it("draws a payment in review with the woman of the logo behind its layer", async () => {
+  // Follow-ups 361 and 380 (C11, 11T): the drawing over the layer, no hourglass nor branch.
+  it("draws a payment in review with its drawing over the layer", async () => {
     const onHome = jest.fn();
     const screen = await render(
       <PaymentStatusView onHome={onHome} payment={payment} state="pending" />,

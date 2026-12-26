@@ -168,9 +168,9 @@ describe("Confirmar pago, one payment after another", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
     });
-    // Follow-up 325: the receipt sits whole («contain») in its fixed 320 pt box,
+    // Follow-ups 325 and 384: the receipt sits whole («contain») in its fixed 240 pt box,
     // so the screen does not move when it arrives.
-    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
+    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 240, width: "100%" });
     expect(screen.getByLabelText("Comprobante de transferencia")).toHaveProp(
       "resizeMode",
       "contain",

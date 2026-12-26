@@ -136,7 +136,7 @@ function SearchSheet({
   const search = useClientSearch();
   const { results, searching } = search;
   return (
-    <FormSheet onClose={onClose} testID="add-client-sheet" visible={visible}>
+    <FormSheet footFade onClose={onClose} testID="add-client-sheet" visible={visible}>
       <SheetTitle style={styles.title}>Agregar una clienta</SheetTitle>
       <Text variant="cuerpo">{`${klass.classTypeName} · ${klass.when}`}</Text>
       <View style={styles.field}>
