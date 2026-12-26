@@ -33,7 +33,8 @@ const passwordSchema = z
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 const skeletonStyles = StyleSheet.create({
-  area: { marginTop: spacing.smd },
+  // A row: `LoadingState` stretches (flex 1), and in a column with no height of its own it collapses.
+  area: { flexDirection: "row", marginTop: spacing.smd },
   stack: { gap: spacing.mdLg },
 });
 
