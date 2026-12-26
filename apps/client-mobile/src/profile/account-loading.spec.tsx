@@ -14,10 +14,10 @@ async function loading(element: ReactElement, label: string) {
 
 // C16l, C17a, C17c2, C18a: each screen loads in its own shape.
 describe("account loading shapes", () => {
-  it("C16l: the code's card and the button", async () => {
+  it("C16l: the code and the button on their layer", async () => {
     const area = await loading(<InviteLoading />, "Cargando invitaciones");
 
-    expect(area.getByTestId("invite-loading-code", hidden)).toHaveStyle({ height: 58 });
+    expect(area.getByTestId("invite-loading-code", hidden)).toHaveStyle({ height: 34 });
     expect(area.getByTestId("invite-loading-button", hidden)).toHaveStyle({ height: 56 });
   });
 
