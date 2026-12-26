@@ -46,6 +46,30 @@ export const civilDateValue = z
   )
   .transform((value) => (value === "" ? "" : (parseCivilDate(value) ?? "")));
 
+const digitsIn = (text: string): number => text.replace(/\D/g, "").length;
+
+/** A digit typed inside a whole date takes the place of the one after it. */
+export const overtype = (text: string, caret: number): string =>
+  digitsIn(text) > 8
+    ? text.slice(0, caret) + text.slice(caret).replace(/\d/, "")
+    : text;
+
+/** Where the caret goes once `typed` is shown as `text`: after the same digits. */
+export const caretAfterMask = (
+  typed: string,
+  caret: number,
+  text: string,
+): number => {
+  if (typed === text) return caret;
+  if (caret === typed.length) return text.length;
+  const before = digitsIn(typed.slice(0, caret));
+  let at = 0;
+  for (let seen = 0; at < text.length && seen < before; at += 1) {
+    if (/\d/.test(text[at] ?? "")) seen += 1;
+  }
+  return at;
+};
+
 /**
  * A year typed first (`2026-10-21`, one character at a time or pasted) is
  * the ISO shape a native date input used to give. It stays until it is a
