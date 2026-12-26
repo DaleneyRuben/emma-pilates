@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
-import { jsonResponse, studioRules } from "../test-support";
+import App from "../../App";
+import { createClientRuntime, jsonResponse, studioRules } from "../test-support";
 import { forgetReceipt } from "./kept-receipt";
 import {
   choosePhoto,
@@ -22,7 +23,7 @@ const noDate = {
   "POST /api/v1/purchase-intents": () => jsonResponse({ code: "opening_date_not_set" }, 409),
 };
 const soonTitle = "Muy pronto abrimos Emma Pilates Studio";
-type Screen = Awaited<ReturnType<typeof openInicio>>;
+type Screen = Awaited<ReturnType<typeof render>>;
 
 const openMiPlan = async (screen: Screen) => {
   await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
@@ -112,4 +113,58 @@ describe("a purchase started before the opening date was taken away", () => {
       expect(screen.queryByText("Monto exacto")).toBeNull();
     },
   );
+
+  // Unread, «Muy pronto» would hide a purchase she may still finish.
+  it("asks to try again when her purchase cannot be read", async () => {
+    let broken = true;
+    const { fetcher } = studio({
+      ...noDate,
+      "/api/v1/purchase-intents/current": () =>
+        broken ? jsonResponse({}, 500) : jsonResponse(intent),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    expect(
+      await screen.findByText("No pudimos cargar tu inicio.", undefined, { timeout: 10_000 }),
+    ).toBeOnTheScreen();
+    await openMiPlan(screen);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Ver lo que viene" }, { timeout: 5_000 }),
+    );
+    expect(
+      await screen.findByText("No pudimos cargar los planes.", undefined, { timeout: 5_000 }),
+    ).toBeOnTheScreen();
+    broken = false;
+    await fireEvent.press(screen.getAllByRole("button", { name: "Reintentar" }).at(-1)!);
+
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
+  });
+
+  it("opens from Mi plan with a date and every Plan hidden", async () => {
+    const screen = await openInicio(
+      studio({
+        "/api/v1/plans": () => jsonResponse([]),
+        "/api/v1/studio-rules": () =>
+          jsonResponse({ ...studioRules, plansFromPriceCentavos: null }),
+      }).fetcher,
+    );
+    await openMiPlan(screen);
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
+  });
+
+  it("never reopens the one she closed, though it is still read as open", async () => {
+    const screen = await openInicio(
+      studio({ ...noDate, "/api/v1/purchase-intents/current": () => jsonResponse(intent) }).fetcher,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Elegir otro plan" }));
+    const sheet = await sheetOf(screen);
+    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar y elegir otro plan" }));
+    expect(await screen.findByText("Compra cerrada.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
+
+    await waitFor(() => expect(screen.queryByText("Compra cerrada.")).toBeNull());
+    expect(screen.getByRole("header", { name: soonTitle })).toBeOnTheScreen();
+    expect(screen.queryByText("Monto exacto")).toBeNull();
+  });
 });

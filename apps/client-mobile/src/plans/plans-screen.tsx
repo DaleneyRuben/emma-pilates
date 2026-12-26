@@ -131,29 +131,22 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
       </PlanFrame>
     );
   }
-  if (soonFirst && !payment.failed) {
-    return <WithoutOpeningDate closed={purchaseClosed !== null} frame={frame} />;
-  }
+  const nothingOnSale = <NothingOnSale closed={purchaseClosed !== null} frame={frame} />;
+  if (soonFirst && !payment.failed) return nothingOnSale;
   if (plans.isError || plans.data?.status !== 200 || payment.failed) {
     return (
-      <PlanFrame {...frame}>
-        {/* Without her payment a Plan would be offered to who already sent a receipt. */}
-        <WholeSheet layout={layout}>
-          <View style={styles.failureColumn}>
-            <QueryFailure
-              label="No pudimos cargar los planes."
-              onRetry={() => {
-                void plans.refetch();
-                if (payment.failed) void payment.query.refetch();
-              }}
-            />
-          </View>
-        </WholeSheet>
-      </PlanFrame>
+      // Without her payment a Plan would be offered to who already sent a receipt.
+      <PlansFailure
+        frame={frame}
+        onRetry={() => {
+          void plans.refetch();
+          if (payment.failed) void payment.query.refetch();
+        }}
+      />
     );
   }
   // Follow-up 338b (C08m): no Plan is visible yet, so what is coming.
-  if (plans.data.data.length === 0) return <PresaleWelcome frame={frame} />;
+  if (plans.data.data.length === 0) return nothingOnSale;
   return (
     <PlanFrame {...frame}>
       <PlanList
@@ -167,28 +160,53 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
 }
 
 /**
- * With no opening date no purchase starts, but the one she started before is
+ * With nothing on sale no purchase starts, but the one she started before is
  * still finished (owner, 2026-12-26): it opens in place of «Muy pronto».
  */
-function WithoutOpeningDate({
+function NothingOnSale({
   closed,
   frame,
 }: {
+  /** She has just closed her purchase. */
   closed: boolean;
   frame: Omit<PlanFrameProps, "children" | "title">;
 }) {
   const navigation = useNavigation<PlansNavigation>();
   const focused = useIsFocused();
   const { purchase, query } = useOpenPurchase(useClientFetcher());
-  // Just closed by her, it may not have been read again yet.
-  const open = closed ? undefined : purchase?.id;
+  // The one she closed may still be read as open for a moment.
+  const [left, setLeft] = useState<string>();
+  if (closed && purchase !== null && purchase.id !== left) setLeft(purchase.id);
+  const open = closed || purchase?.id === left ? undefined : purchase?.id;
   useEffect(() => {
     if (open !== undefined && focused) navigation.replace("Payment", { purchaseIntentId: open });
   }, [focused, navigation, open]);
-  if (open === undefined && !query.isLoading) return <PresaleWelcome frame={frame} />;
+  if (open === undefined && query.data !== undefined) return <PresaleWelcome frame={frame} />;
+  if (open === undefined && !query.isFetching) {
+    // Unread, she may have one to finish.
+    return <PlansFailure frame={frame} onRetry={() => void query.refetch()} />;
+  }
   return (
     <PlanFrame {...frame}>
       <PlansLoading layout={frame.layout} />
+    </PlanFrame>
+  );
+}
+
+function PlansFailure({
+  frame,
+  onRetry,
+}: {
+  frame: Omit<PlanFrameProps, "children" | "title">;
+  onRetry: () => void;
+}) {
+  return (
+    <PlanFrame {...frame}>
+      <WholeSheet layout={frame.layout}>
+        <View style={styles.failureColumn}>
+          <QueryFailure label="No pudimos cargar los planes." onRetry={onRetry} />
+        </View>
+      </WholeSheet>
     </PlanFrame>
   );
 }

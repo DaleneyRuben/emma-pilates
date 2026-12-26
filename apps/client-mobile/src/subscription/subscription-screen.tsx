@@ -77,8 +77,9 @@ export function SubscriptionScreen() {
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
   // A purchase she started before is still finished, from «Comprar un plan».
-  const { purchase } = useOpenPurchase(fetcher);
-  const comingSoon = useComingSoon() === true && purchase === null;
+  const { purchase, query: purchaseRead } = useOpenPurchase(fetcher);
+  const nothingOnSale = useComingSoon() === true;
+  const comingSoon = nothingOnSale && purchase === null;
   // C12u: the Plan's recommendation comes from the catalog, matched by name,
   // and «Paquetes desde» is her own price there.
   const plans = useListPlans({ fetcher, query: { refetchOnMount: "always" } });
@@ -100,7 +101,11 @@ export function SubscriptionScreen() {
     />
   );
 
-  if (view.isPending || guestClass === "loading") {
+  if (
+    view.isPending ||
+    guestClass === "loading" ||
+    (withoutPlan && nothingOnSale && purchaseRead.isLoading)
+  ) {
     return <MiPlanPage main={<SubscriptionLoading />} onBack={back} />;
   }
 

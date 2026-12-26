@@ -92,6 +92,7 @@ export function HomeScreen() {
   const retry = () => {
     refetchHome();
     if (payment.failed) void payment.query.refetch();
+    if (openPurchase.query.isError) void openPurchase.query.refetch();
   };
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
@@ -109,7 +110,9 @@ export function HomeScreen() {
   if (
     loadedProfile === undefined ||
     loadedSubscription === undefined ||
-    (serverFailed(payment.query) && !holdsPlan)
+    (serverFailed(payment.query) && !holdsPlan) ||
+    // «Muy pronto» would hide the purchase she may still finish.
+    (comingSoon === true && serverFailed(openPurchase.query) && !holdsPlan)
   ) {
     return (
       <Screen>
