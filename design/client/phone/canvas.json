@@ -792,7 +792,7 @@
    "y": 8020,
    "w": 390,
    "h": 844,
-   "title": "C16 · Invita a una amiga · queda 1 clase gratis este mes"
+   "title": "C16 · Invita a una amiga"
   },
   "C16b-invita-sin-invitadas.dc.html": {
    "x": 6580,
@@ -2943,13 +2943,6 @@
    "h": 844,
    "title": "C16l2 · Invita a una amiga · no se pudieron cargar tus invitaciones"
   },
-  "C16k-codigo-copiado.dc.html": {
-   "x": 17860,
-   "y": 23460,
-   "w": 390,
-   "h": 844,
-   "title": "C16k · Invita a una amiga · aviso «Código copiado»"
-  },
   "C16f2-codigo-cambiado-hace-poco.dc.html": {
    "x": 18330,
    "y": 23460,
@@ -3572,13 +3565,6 @@
    "w": 390,
    "h": 844,
    "title": "C16i2 · Tus invitadas · vacía"
-  },
-  "C16m-regala-tres-clases.dc.html": {
-   "x": 470,
-   "y": 33982,
-   "w": 390,
-   "h": 844,
-   "title": "C16m · Invita a una amiga · quedan 3 clases gratis este mes"
   },
   "C16u-clase-del-mes-regalada.dc.html": {
    "x": 940,
@@ -5090,7 +5076,6 @@
   "C15c2-evaluacion-hoja-comprobante-subiendo.dc.html",
   "C16l-invita-cargando.dc.html",
   "C16l2-invita-error-al-cargar.dc.html",
-  "C16k-codigo-copiado.dc.html",
   "C16f2-codigo-cambiado-hace-poco.dc.html",
   "C16c2-codigo-no-permitido.dc.html",
   "C16c3-codigo-actual.dc.html",
@@ -5176,7 +5161,6 @@
   "C01b11-registrate-guardar-contrasena.dc.html",
   "C21s-crear-contrasena-nueva-guardar.dc.html",
   "C16i2-tus-invitadas-vacia.dc.html",
-  "C16m-regala-tres-clases.dc.html",
   "C16u-clase-del-mes-regalada.dc.html",
   "C16u2-clases-del-mes-regaladas.dc.html",
   "C16n-codigo-largo.dc.html",

@@ -5,12 +5,10 @@ import {
 import {
   BrandToast,
   Chevron,
-  colors,
   QueryFailure,
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
-  useStudioRules,
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -38,7 +36,6 @@ export function ReferralsScreen() {
     fetcher,
     query: { refetchOnMount: "always" },
   });
-  const studioLimit = useStudioRules(fetcher)?.invitesPerHostPerMonth;
   const queryKeys = [getGetCurrentClientReferralsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
@@ -66,7 +63,7 @@ export function ReferralsScreen() {
 
   // An API from before walkthrough n.º 22 sends no `codeActive`: share as before.
   const { codeActive = true, referralCode, referrals: referred } = referrals.data.data;
-  const line = monthLine(referrals.data.data, studioLimit);
+  const line = monthLine(referrals.data.data);
 
   return (
     <InviteFrame
@@ -85,7 +82,6 @@ export function ReferralsScreen() {
           setNotice("Código actualizado");
           void referrals.refetch();
         }}
-        onCopied={() => setNotice("Código copiado")}
         onPurchase={() => navigation.navigate("Plans")}
         onShare={() => void Share.share({ message: shareMessage(referralCode) })}
       />
@@ -96,8 +92,7 @@ export function ReferralsScreen() {
           testID="invite-month"
           variant="cuerpo"
         >
-          {/* One short sentence fits a phone's line; the others take one each. */}
-          {line.join(layout.column === undefined && line.join(" ").length > 40 ? "\n" : " ")}
+          {line.join(layout.column === undefined ? "\n" : " ")}
         </Text>
       )}
       {/* C16h: without a paid Plan and nobody invited, no «Tus invitadas». */}
@@ -110,7 +105,7 @@ export function ReferralsScreen() {
           onPress={() => navigation.navigate("Invitees")}
           style={({ pressed }) => [
             styles.invitees,
-            layout.narrow && styles.inviteesNarrow,
+            line === null && styles.inviteesAlone,
             pressed && styles.pressed,
           ]}
           testID="invitees-row"
@@ -127,22 +122,14 @@ export function ReferralsScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Follow-up 381: a box as the code's.
   invitees: {
     alignItems: "center",
-    backgroundColor: colors.card,
-    borderColor: colors.medio,
-    borderRadius: 18,
-    borderWidth: 1,
     flexDirection: "row",
     gap: 8,
-    marginTop: 12,
     minHeight: 52,
-    paddingLeft: 20,
-    paddingRight: 16,
   },
+  inviteesAlone: { marginTop: 8 },
   inviteesLabel: { flex: 1 },
-  inviteesNarrow: { paddingLeft: 14, paddingRight: 12 },
-  month: { marginTop: 10, textAlign: "center" },
+  month: { marginTop: 8, textAlign: "center" },
   pressed: { opacity: 0.7 },
 });

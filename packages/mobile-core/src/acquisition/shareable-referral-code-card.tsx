@@ -8,7 +8,7 @@ import { colors, spacing, surfaces } from "../ui/tokens";
 import { EditReferralCode } from "./own-referral-code";
 
 /** From here a code no longer fits at the size of a title. */
-export const longestTitleCode = 14;
+const longestTitleCode = 14;
 
 /**
  * The Staff app's «Tu código de referido» (E-F13), in the 1.7.0 look (344p):

@@ -94,7 +94,7 @@ export function inviteLayout(window: Window) {
       : ({
           ...shared,
           ...upright(window, backTop + 76),
-          gaps: { code: 30, subtitle: 8, title: 36 },
+          gaps: { code: 26, subtitle: 8, title: 36 },
           oneLineTitle: false,
           title: "momento-tableta",
         } as const);
@@ -108,7 +108,7 @@ export function inviteLayout(window: Window) {
     backTop,
     column: undefined,
     gaps: {
-      code: short ? 12 : largeType ? 10 : 20,
+      code: short ? 16 : largeType ? 14 : 26,
       subtitle: narrow ? 4 : 8,
       title: short ? 10 : largeType ? 12 : 24,
     },

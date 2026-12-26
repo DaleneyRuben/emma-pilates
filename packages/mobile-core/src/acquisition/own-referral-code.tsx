@@ -9,10 +9,9 @@ import { useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 
 import { useMountedAt } from "../time/mounted-at";
-import { Glyph } from "../ui/glyph";
 import { Text, type TextLayoutStyle } from "../ui/text";
 import { TextButton } from "../ui/text-button";
-import { colors, spacing } from "../ui/tokens";
+import { spacing } from "../ui/tokens";
 import { type CodeStatus, ReferralCodeSheet } from "./referral-code-sheet";
 
 // The API's refusals of a save (BKM-017), shown on the sheet's status line.
@@ -27,8 +26,8 @@ type EditReferralCodeProps = {
   fetcher: typeof fetch;
   /** Who registers with the code: «amigas» for a client, «clientas» for staff (E45). */
   invitees?: "amigas" | "clientas";
-  /** «icon»: a pencil and «Editar», with the wait line left to `ReferralCodeWaitLine`. */
-  look?: "icon" | "link";
+  /** «word»: «Editar» beside the code, with the wait line left to `ReferralCodeWaitLine`. */
+  look?: "link" | "word";
   /** On the 600 hero card (E-F13): the link and the wait line in white. */
   onDark?: boolean;
   /** The new code is saved: the screen shows «Código actualizado» and reloads. */
@@ -85,7 +84,7 @@ export function EditReferralCode({
   if (own === null) return null;
   const { code: current, waitsUntil } = own;
   if (waitsUntil !== null) {
-    return look === "icon" ? null : (
+    return look === "word" ? null : (
       <Text style={styles.waitLine} tone={onDark ? "onRose" : "ink"} variant="secundario">
         Podrás cambiarlo de nuevo el {formatListDate(waitsUntil)}
       </Text>
@@ -120,16 +119,15 @@ export function EditReferralCode({
   return (
     // E-F13: each app sets «Editar código» on its own white card.
     <>
-      {look === "icon" ? (
+      {look === "word" ? (
         <Pressable
           accessibilityLabel="Editar código"
           accessibilityRole="button"
-          hitSlop={spacing.xs}
+          hitSlop={spacing.sm}
           onPress={open}
-          style={({ pressed }) => [styles.icon, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.word, pressed && styles.pressed]}
         >
-          <Glyph color={colors.onEmphasis} name="pencil" size={18} strokeWidth={1.7} />
-          <Text tone="onRose" variant="enlace">
+          <Text tone="link" variant="boton-contorno">
             Editar
           </Text>
         </Pressable>
@@ -171,7 +169,7 @@ export function EditReferralCode({
 
 const styles = StyleSheet.create({
   edit: { minHeight: 44, paddingHorizontal: 0 },
-  icon: { alignItems: "center", flexDirection: "row", gap: 6, minHeight: 44 },
   pressed: { opacity: 0.7 },
   waitLine: { paddingVertical: spacing.sm, width: "100%" },
+  word: { justifyContent: "center", minHeight: 44 },
 });

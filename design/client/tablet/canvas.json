@@ -997,13 +997,6 @@
    "h": 1194,
    "title": "16Ti2 · Tus invitadas · vacía"
   },
-  "16Tm-regala-tres-clases.dc.html": {
-   "x": 2188,
-   "y": 26026,
-   "w": 834,
-   "h": 1194,
-   "title": "16Tm · Invita a una amiga · quedan 3 clases gratis este mes"
-  },
   "16Tu-clase-del-mes-regalada.dc.html": {
    "x": 3102,
    "y": 26026,
@@ -1978,7 +1971,6 @@
   "17Tv-factura-visor-del-pdf-android.dc.html",
   "16Tv-invita-horizontal.dc.html",
   "16Ti2-tus-invitadas-vacia.dc.html",
-  "16Tm-regala-tres-clases.dc.html",
   "16Tu-clase-del-mes-regalada.dc.html",
   "16Tu2-clases-del-mes-regaladas.dc.html",
   "08Tv-elige-tu-plan-horizontal.dc.html",

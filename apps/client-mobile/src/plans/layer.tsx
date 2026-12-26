@@ -137,24 +137,39 @@ export function LayerHead({ children, layout }: { children: ReactNode; layout: P
   );
 }
 
-/** The sheet alone down to the screen's foot, where there is no layer: a failure. */
-export function WholeSheet({ children, layout }: { children: ReactNode; layout: PlanLayout }) {
+/** A white layer alone down to the screen's foot: a failure here, and all of «Invita a una amiga». */
+export function WhiteLayer({
+  children,
+  layout,
+  style,
+  testID,
+}: {
+  children: ReactNode;
+  layout: Pick<PlanLayout, "tablet">;
+  style: ViewStyle;
+  testID: string;
+}) {
   const radius = layerRadius(layout);
   return (
     <View
-      style={[
-        styles.whole,
-        {
-          borderTopLeftRadius: radius,
-          borderTopRightRadius: radius,
-          minHeight: layout.sheetHeight,
-          paddingHorizontal: layout.margin,
-        },
-      ]}
-      testID="plans-sheet"
+      style={[styles.white, { borderTopLeftRadius: radius, borderTopRightRadius: radius }, style]}
+      testID={testID}
     >
       {children}
     </View>
+  );
+}
+
+/** The offer's sheet alone, where there is no layer: a failure. */
+export function WholeSheet({ children, layout }: { children: ReactNode; layout: PlanLayout }) {
+  return (
+    <WhiteLayer
+      layout={layout}
+      style={{ minHeight: layout.sheetHeight, paddingHorizontal: layout.margin, paddingTop: 12 }}
+      testID="plans-sheet"
+    >
+      {children}
+    </WhiteLayer>
   );
 }
 
@@ -197,5 +212,5 @@ const styles = StyleSheet.create({
   ground: { ...StyleSheet.absoluteFill, overflow: "hidden" },
   // The first layer covers 6 pt more of it than of another layer.
   head: { backgroundColor: brand.white, marginBottom: -6, paddingTop: 22 },
-  whole: { backgroundColor: brand.white, paddingTop: 12 },
+  white: { backgroundColor: brand.white },
 });
