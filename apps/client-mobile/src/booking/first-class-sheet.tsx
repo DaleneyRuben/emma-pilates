@@ -12,10 +12,13 @@ import {
 } from "@pilates/mobile-core";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useRef, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { firstClassTips } from "../studio/studio-rules";
 import type { ConfirmedBooking } from "./session-detail-screen";
+
+/** Under this height the drawing gives its room to the last link. */
+const shortWindow = 640;
 
 /**
  * Over Mis reservas right after she books her first class (owner, 2026-12-26):
@@ -35,6 +38,7 @@ export function FirstClassSheet({
   onOpenGuide: () => void;
 }) {
   const { offerPermission } = usePushNotifications();
+  const { height } = useWindowDimensions();
   // The class stays written while the sheet slides out.
   const [shown, setShown] = useState(booking);
   if (booking !== null && booking !== shown) setShown(booking);
@@ -51,6 +55,7 @@ export function FirstClassSheet({
     <FormSheet
       closeTestID="first-class-sheet-close"
       contentStyle={styles.content}
+      footFade
       onClose={onClose}
       onDismissed={() => {
         if (next.current === "guide") {
@@ -68,7 +73,7 @@ export function FirstClassSheet({
         accessible={false}
         resizeMode="contain"
         source={illustrations.giftedMat}
-        style={styles.drawing}
+        style={[styles.drawing, height < shortWindow && styles.shortDrawing]}
         testID="first-class-sheet-drawing"
       />
       <View style={styles.words}>
@@ -108,6 +113,7 @@ const styles = StyleSheet.create({
   centred: { textAlign: "center" },
   content: { gap: spacing.md },
   drawing: { alignSelf: "center", height: 150, width: 188 },
+  shortDrawing: { height: 110, width: 138 },
   tips: { gap: spacing.md, paddingBottom: spacing.xs },
   title: { paddingRight: 0, textAlign: "center" },
   words: { gap: spacing.xs, paddingBottom: spacing.xs },
