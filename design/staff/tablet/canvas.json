@@ -1413,8 +1413,8 @@
   "E-A06gT-crear-contrasena-guardar-android.dc.html": {
    "x": 1274,
    "y": 37024,
-   "w": 834,
-   "h": 1194,
+   "w": 800,
+   "h": 1280,
    "title": "A06g · Crear contraseña · activar cuenta · el teléfono ofrece guardarla · tablet Android"
   },
   "E-A06bgT-contrasena-nueva-guardar.dc.html": {
@@ -1434,8 +1434,8 @@
   "E-A06bgT-contrasena-nueva-guardar-android.dc.html": {
    "x": 0,
    "y": 38358,
-   "w": 834,
-   "h": 1194,
+   "w": 800,
+   "h": 1280,
    "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · tablet Android"
   },
   "E-A11aT-oferta-de-face-id.dc.html": {

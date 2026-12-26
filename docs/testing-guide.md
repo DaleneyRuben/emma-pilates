@@ -12718,19 +12718,15 @@ A. **One left edge (n.º 8).** On any screen with the pink band in either
    inside a card starts 16 pt further in. Section titles no longer sit 4 pt
    inside the cards' edge.
 B. **The email link fails (C01k2).** Stop the API, then open a verification
-   link in the Client app: the band shows the mail icon on a white disc and
-   «No pudimos verificar tu enlace»; a white card reads «Revisa tu conexión e
-   inténtalo de nuevo.»; the white footer at the bottom holds **Reintentar**
-   and **Ir a iniciar sesión**. Start the API and tap **Reintentar**.
+   link in the Client app: the envelope, «No pudimos verificar tu enlace»,
+   «Revisa tu conexión.», **Reintentar** and **Ir a iniciar sesión**. Start
+   the API and tap **Reintentar**. Test 301 B says how the page looks.
 C. **The link was already used (C01k3).** After a failed try whose request
-   did reach the server, **Reintentar** shows «Enlace ya utilizado» and «Si
-   ya verificaste tu correo, puedes iniciar sesión.» with **Ir a iniciar
-   sesión** alone on the footer. A first try with a used or expired link
+   did reach the server, **Reintentar** shows «Enlace ya utilizado» with
+   **Ir a iniciar sesión** alone. A first try with a used or expired link
    shows «Enlace no válido» the same way.
-D. **The email is verified (C01k).** A fresh link shows the check on the
-   disc, «Correo verificado», «Tu cuenta está lista. Ahora puedes iniciar
-   sesión.» and **Ir a iniciar sesión** on the footer, laid out like Estado
-   del pago (C11).
+D. **The email is verified (C01k).** A fresh link shows the check, «Correo
+   verificado», «Tu cuenta está lista.» and **Ir a iniciar sesión**.
 E. **Client Perfil (C18, C18s).** «Cuenta» holds only **Cambiar contraseña**
    and the Face ID switch (where the phone has it); since Test 208
    **Cerrar sesión** is a card of its own at the end. A last
@@ -16349,7 +16345,7 @@ B. **Face ID and «Save Password?».** The offer is Test 207 A and B since follo
 C. **Notifications in the Staff app.** On a phone that was never asked, sign in with the password. Answer «Entra con Face ID»: «Entérate al momento» opens in the same launch, alone over the home, and every tap works afterwards. In the Client app it still waits for the next launch.
 D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`.
 E. **One registration.** Grant the notifications and then leave and open the app several times. The API logs one `PUT /notifications/devices/current` until the token or the permission changes, or a day passes.
-F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: neither «No pudimos verificar tu enlace» nor the line under it crosses the drawing of the branch. The other answers of a link follow the same rule.
+F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: «No pudimos verificar tu enlace», centred under the logo, and nothing on the page crosses the drawing of the branch. The other answers of a link follow the same rule (Test 301).
 
 ## Test 300: the screens' drawings and the class drawings (2026-12-25)
 
@@ -16360,3 +16356,14 @@ D. **Unchanged.** The pink cards and the header of Perfil keep their drawings.
 E. **Web.** An empty list, a search with no result and a page that does not exist show the new drawing.
 F. **The fade at the foot (follow-up 379).** On a phone open Cerrar mi cuenta with an active plan, Confirmar pago de … with a receipt, Elige el país, and Agregar una clienta with a search of many results. What shows last fades just above the buttons or the end of the sheet while there is more below; at the end of the scroll the fade is gone, and scrolling back brings it again. A tap on what is faded still works. Repeat with large type and with the keyboard open. When everything fits there is no fade. Pulling a screen that fits down does not bring it. With the keyboard open, the password of Cerrar mi cuenta stands whole. On a tablet only the two sheets have it, and a payment opened from a notification.
 G. **A shorter receipt (follow-up 384).** In the Staff app, as the Administrator, open Confirmar pago de … with a receipt whose title takes one line. On a phone 390 points wide «Ver desglose» shows whole over the buttons without a scroll. The photo is whole inside its box and **Ampliar** opens it full screen. A name that takes a second line, or the notice «Confirmaste el pago de …», pushes «Ver desglose» lower: it shows after a short scroll. A payment already decided, opened from a notification, has the same box, on a phone and on a tablet.
+
+## Test 301: one design for the access screens (2026-12-26)
+
+Boards C20 to C21s, C26 to C26e, C01k to C01k4, C01v, 20T, 21T, 21Tb, 26T and 01Tk; E-A04 to E-A10d, E-A04T, E-A06T, E-A06gT, E-A06bgT and E-A10T (follow-up 385). Run A to C in both apps, on a phone and on a tablet, upright and on its side.
+
+A. **Forms.** Open an activation link and a reset link. On a phone: the small logo at the start, the small heading, the large title and the fields straight on the background. On a tablet: the large logo and the white sheet with the same title. The two apps look the same. Touch each field: with the keyboard open the field being written is visible, and a scroll reaches the button.
+B. **Results.** Everything is centred: the logo, a round icon, the title, the words and the buttons at full width; on a tablet, inside the white sheet. See an activated account, an expired link, a removed invitation, an expired reset (it offers **Pedir un enlace nuevo**), a confirmed, expired and invalid email change, and an address already in use. While a link is checked, its page already has that frame.
+C. **Recuperar contraseña.** «‹ Iniciar sesión» and the title stay at the left. After **Enviar enlace** the check, «Revisa tu correo» and the two sentences are centred under them. Without a connection both apps say «No pudimos enviar el enlace. Inténtalo de nuevo.» in the red box.
+D. **«Acceso del equipo»** is only in the Staff app: on a phone under «Recuperar contraseña»; on a tablet under the logo, as on its sign-in.
+E. **Unchanged.** The sign-in, «Hola de nuevo», Face ID, the registration and «Revisa tu correo» with its drawing look as before.
+F. **Small phone and large type.** On a 320 point phone and with the largest text the page scrolls, and no word is cut or touches the branch.
