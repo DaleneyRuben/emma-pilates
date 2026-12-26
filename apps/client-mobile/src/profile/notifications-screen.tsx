@@ -1,7 +1,7 @@
 import { useGetCurrentClientSubscription } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   bookingOpensOn,
   bookingWindowDays,
   NotificationsScreen,
@@ -40,7 +40,7 @@ export function ClientNotificationsScreen() {
   const windowDays = bookingWindowDays(studioRules);
   const ahead = planToStart(subscription.data?.status === 200 ? subscription.data.data : undefined);
   const cannotBookYet =
-    bookingClosedUntil(studioRules) !== null ||
+    bookingClosure(studioRules) !== null ||
     (ahead !== null && bookingOpensOn(ahead.startsOn, windowDays) > boliviaCivilDate(new Date()));
 
   return (

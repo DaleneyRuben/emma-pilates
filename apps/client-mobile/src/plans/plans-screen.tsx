@@ -3,7 +3,14 @@ import {
   useListPlans,
   type PlanDto,
 } from "@pilates/api-contracts";
-import { BrandToast, QueryFailure, Text, useStickyNotice } from "@pilates/mobile-core";
+import {
+  BrandToast,
+  noOpeningDate,
+  QueryFailure,
+  Text,
+  useStickyNotice,
+  useStudioRulesQuery,
+} from "@pilates/mobile-core";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -73,6 +80,7 @@ function LaunchOffer({ layout, placesLeft }: { layout: PlanLayout; placesLeft: n
 export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
   const navigation = useNavigation<PlansNavigation>();
   const fetcher = useClientFetcher();
+  const rules = useStudioRulesQuery(fetcher);
   const plans = useListPlans({
     fetcher,
     query: { refetchOnMount: "always" },
@@ -110,14 +118,17 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
     onBack: () => navigation.goBack(),
   };
 
-  if (plans.isPending || paymentPending || blocked) {
+  // Known before the Plans are read, so they never flash first.
+  const soonFirst = noOpeningDate(rules.data?.status === 200 ? rules.data.data : undefined);
+  if (paymentPending || blocked || (!soonFirst && (plans.isPending || rules.isLoading))) {
     return (
       <PlanFrame {...frame}>
         <PlansLoading layout={layout} />
       </PlanFrame>
     );
   }
-  if (plans.isError || plans.data.status !== 200 || payment.failed) {
+  if (soonFirst && !payment.failed) return <PresaleWelcome frame={frame} />;
+  if (plans.isError || plans.data?.status !== 200 || payment.failed) {
     return (
       <PlanFrame {...frame}>
         {/* Without her payment a Plan would be offered to who already sent a receipt. */}

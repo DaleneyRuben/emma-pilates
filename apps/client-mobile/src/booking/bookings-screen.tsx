@@ -11,7 +11,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   BrandToast,
   ConfirmationSheet,
   illustrations,
@@ -117,7 +117,7 @@ export function BookingsScreen({
     query: { refetchOnMount: "always" },
   });
   const studioRules = useStudioRules(fetcher);
-  const closed = bookingClosedUntil(studioRules) !== null;
+  const closed = bookingClosure(studioRules) !== null;
   const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);

@@ -1,5 +1,6 @@
 import { attachPurchaseIntentReceipt } from "@pilates/api-contracts";
 
+import { problemCode } from "../booking/booking-rejection-copy";
 import {
   idempotency,
   pickImage,
@@ -31,7 +32,9 @@ export async function uploadReceipt(
     idempotency(),
     fetcher,
   );
-  if (attached.status !== 200) throw new Error("receipt_attachment_failed");
+  if (attached.status !== 200) {
+    throw new Error(problemCode(attached.data) ?? "receipt_attachment_failed");
+  }
   onProgress(1);
 
   return { imageAssetId, localUri: receipt.uri };

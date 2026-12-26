@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
 import { rememberOpenPurchase } from "./open-purchase";
+import { openingDateNotSet, useOpeningRemoved } from "./use-opening-removed";
 import type { PaymentParams } from "./payment-screen";
 import type { PlanDetailParams } from "../plans/plan-detail-params";
 
@@ -48,6 +49,7 @@ export function useResendReceipt() {
   const navigation = useNavigation<ResendNavigation>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
+  const openingRemoved = useOpeningRemoved();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // State updates land after a re-render; a second tap before it must not
@@ -91,6 +93,10 @@ export function useResendReceipt() {
       // The rejected Plan is hidden or no longer sold: she picks another.
       if (code === "plan_not_purchasable") {
         navigation.navigate("Plans", { rejectedPlanGone: true });
+        return;
+      }
+      if (code === openingDateNotSet) {
+        await openingRemoved();
         return;
       }
       if (code !== undefined && startRefusals.has(code)) {

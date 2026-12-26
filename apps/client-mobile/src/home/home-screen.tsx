@@ -9,7 +9,7 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   planToStart,
   QueryFailure,
   Screen,
@@ -23,7 +23,7 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { useClientFetcher } from "../client-fetcher";
-import { useOpenPurchase } from "../payments/open-purchase";
+import { sendablePurchase, useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeBlocks } from "./home-blocks";
@@ -38,6 +38,7 @@ import { evaluationShortcut, referralShortcut } from "./home-format";
 import { useGuestClassState } from "./guest-class";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
+import { useComingSoon } from "../presale/use-coming-soon";
 import { bookingOpensForPlan, PlanToStartCard } from "./plan-to-start-card";
 import {
   ShortcutRow,
@@ -73,8 +74,9 @@ export function HomeScreen() {
   const promotions = useListPromotions(queryOptions);
   const bookings = useListUpcomingBookings(queryOptions);
   const studioRules = useStudioRules(fetcher);
+  const comingSoon = useComingSoon();
   const payment = usePaymentStanding(fetcher);
-  const { pending: paymentPending, standing } = payment;
+  const { standing } = payment;
   const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
   const { fontScale, width: windowWidth } = useWindowDimensions();
@@ -94,7 +96,7 @@ export function HomeScreen() {
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
-  const purchasePending = paymentPending || openPurchase.query.isLoading;
+  const purchasePending = payment.pending || openPurchase.query.isLoading;
   if (profile.isPending || subscription.isPending || purchasePending) {
     return <LoadingHome />;
   }
@@ -122,19 +124,16 @@ export function HomeScreen() {
   const nextEvaluation = upcomingEvaluations[0];
   const referralCount =
     referrals.data?.status === 200 ? referrals.data.data.referrals.length : undefined;
-  const hasActivePlan =
-    (view.status === "active" || view.status === "expiring_soon") &&
-    view.subscription !== null &&
-    view.subscription !== undefined;
+  const hasActivePlan = holdsPlan && view.subscription != null;
 
   // Booking ADR-0020: a purchase without its receipt leads Inicio. After a
   // rejection its own card stays: it sends another receipt for the same Plan.
   const pause = hasActivePlan ? view.pause : undefined;
-  const purchase = standing.kind === "none" && pause === undefined ? openPurchase.purchase : null;
+  const mayBuy = standing.kind === "none" && pause === undefined;
+  const purchase = mayBuy ? sendablePurchase(openPurchase.purchase, studioRules) : null;
   const nothingBought = standing.kind === "none" && purchase === null;
-  // Follow-up 338b: before any Plan is visible there is nothing to buy or book.
-  const planOnTheWay =
-    studioRules?.plansFromPriceCentavos === null && !hasActivePlan && nothingBought;
+  // Follow-up 338b: before any Plan is on sale there is nothing to buy or book.
+  const planOnTheWay = comingSoon === true && !hasActivePlan && nothingBought;
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
   const guestClass = guestPass ? passClass : "settled";
@@ -157,7 +156,7 @@ export function HomeScreen() {
   const ahead = pause === undefined ? planToStart(view) : null;
   // Owner, 2026-12-23 (boards AP): before the studio opens booking, Inicio
   // offers none, and says she will be told.
-  const closed = bookingClosedUntil(studioRules) !== null;
+  const closed = bookingClosure(studioRules) !== null;
   const aheadOpensOn = ahead === null ? null : bookingOpensForPlan(ahead.startsOn, studioRules);
   const aheadOpen = aheadOpensOn !== null && aheadOpensOn <= today;
   const aheadLeads = ahead !== null && nextClass === undefined && !bookingsUnread;

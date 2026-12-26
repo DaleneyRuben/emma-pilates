@@ -3,7 +3,7 @@ import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilate
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
+import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import {
   branch,
   classType,
@@ -198,28 +198,5 @@ describe("Reservar on a tablet", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => expect(screen.getByText("Sobre la clase")).toBeOnTheScreen());
     expect(screen.getByTestId("back-bar")).toBeOnTheScreen();
-  });
-
-  // 1-45 (03Ts): «Elige una clase» asked for one while there was none.
-  it("says beside the days that the schedule is coming, with no filters", async () => {
-    windowSize(834, 1194);
-    const { screen } = await openReservar(
-      {
-        "/api/v1/clients/current/subscription": () =>
-          jsonResponse({ status: "none", subscription: null }),
-        "/api/v1/studio-rules": () =>
-          jsonResponse({ ...studioRules, plansFromPriceCentavos: null }),
-        "/api/v1/plans": () => jsonResponse([]),
-        [listUrl]: () => jsonResponse([]),
-      },
-      "Ver lo que viene",
-    );
-
-    expect(
-      within(screen.getByTestId("session-panel-empty")).getByText("El horario llega muy pronto."),
-    ).toBeOnTheScreen();
-    expect(screen.getAllByText("El horario llega muy pronto.")).toHaveLength(1);
-    expect(screen.queryByText("Elige una clase")).toBeNull();
-    expect(screen.queryByText("Todas")).toBeNull();
   });
 });

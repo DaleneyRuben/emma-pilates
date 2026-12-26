@@ -13,7 +13,7 @@ import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { BrowseLoading } from "./booking-loading";
-import { BrowseEmptyState, useScheduleComingSoon } from "./browse-empty-state";
+import { BrowseEmptyState } from "./browse-empty-state";
 import { BranchSheet, ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 import { dayBackFromFreeze, FrozenDayCard, FrozenLegend, isFrozen } from "./frozen-day";
 import { pauseOn } from "./paused-days";
@@ -70,10 +70,8 @@ export function BrowseBranchSheet({ state }: { state: BrowseState }) {
   );
 }
 
-/** The Class Type chips; a tablet wraps them (03T). None while no schedule is out (C03s). */
+/** The Class Type chips; a tablet wraps them (03T). */
 export function BrowseTypes({ state, wrap }: { state: BrowseState; wrap?: boolean }) {
-  const comingSoon = useScheduleComingSoon(state);
-  if (comingSoon) return null;
   return (
     <ClassTypeStrip
       onSelect={state.setClassTypeId}
@@ -152,7 +150,6 @@ export function BrowseBody({
     return scrolled(
       styles.empty,
       <BrowseEmptyState
-        beside={!scroll}
         branchId={state.branchId}
         classTypeId={state.classTypeId}
         classTypeName={state.classTypeList.find((type) => type.id === state.classTypeId)?.name}

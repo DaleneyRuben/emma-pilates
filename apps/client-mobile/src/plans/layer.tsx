@@ -7,6 +7,9 @@ import { LayerFade } from "../ui/layer-fade";
 import { layerColors, type LayerTone } from "./layer-tones";
 import type { PlanLayout } from "./plan-layout";
 
+/** What a layer takes from the page it stands on. */
+export type LayerRoom = Pick<PlanLayout, "margin" | "tablet">;
+
 /** How much of a layer the next one covers. */
 export const layerOverlap = (layout: Pick<PlanLayout, "tablet">) => (layout.tablet ? 36 : 28);
 
@@ -20,7 +23,7 @@ function solidColor(tone: LayerTone) {
 }
 
 /** The layer's own look; `style` holds its paddings where they are not a Plan's. */
-export function layerStyle(layout: PlanLayout, tone: LayerTone): ViewStyle {
+export function layerStyle(layout: LayerRoom, tone: LayerTone): ViewStyle {
   const { margin, tablet } = layout;
   const radius = layerRadius(layout);
   return {
@@ -78,7 +81,7 @@ export function TappableLayer({
 }
 
 /** What a layer draws behind its words: a gradient, the ground's fade or nothing. */
-export function LayerGround({ layout, tone }: { layout: PlanLayout; tone: LayerTone }) {
+export function LayerGround({ layout, tone }: { layout: LayerRoom; tone: LayerTone }) {
   const color = layerColors[tone];
   if (tone === "ground") return <GroundFade layout={layout} />;
   if (typeof color === "string") return null;
@@ -110,7 +113,7 @@ export function LayerGround({ layout, tone }: { layout: PlanLayout; tone: LayerT
   );
 }
 
-function GroundFade({ layout }: { layout: PlanLayout }) {
+function GroundFade({ layout }: { layout: LayerRoom }) {
   return <LayerFade radius={layerRadius(layout)} testID="layer-ground-fade" />;
 }
 
@@ -166,7 +169,7 @@ export function LastLayer({
   testID,
 }: {
   children?: ReactNode;
-  layout: PlanLayout;
+  layout: LayerRoom;
   testID?: string;
 }) {
   return (

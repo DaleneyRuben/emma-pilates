@@ -24,6 +24,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
+import { useComingSoon } from "../presale/use-coming-soon";
 import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -74,6 +75,7 @@ export function SubscriptionScreen() {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
+  const comingSoon = useComingSoon() === true;
   // C12u: the Plan's recommendation comes from the catalog, matched by name,
   // and «Paquetes desde» is her own price there.
   const plans = useListPlans({ fetcher, query: { refetchOnMount: "always" } });
@@ -90,7 +92,7 @@ export function SubscriptionScreen() {
       fullBleed
       onBack={back}
       // 12Tv: with its one column, the header too.
-      tabletWidth={studioRules?.plansFromPriceCentavos === null && withoutPlan ? 720 : undefined}
+      tabletWidth={comingSoon && withoutPlan ? 720 : undefined}
       title="Mi plan"
     />
   );
@@ -121,8 +123,8 @@ export function SubscriptionScreen() {
       <Screen style={styles.screen}>
         {header}
         {/* C12a/12Ta (344s): on the ground, its button as wide as the cards. */}
-        {/* Follow-up 338b (C12v, 12Tv): no Plan is visible yet. */}
-        {studioRules?.plansFromPriceCentavos === null ? (
+        {/* Follow-up 338b (C12v, 12Tv): no Plan is on sale yet. */}
+        {comingSoon ? (
           <TabletColumn width={720}>
             <StateScreen
               flush

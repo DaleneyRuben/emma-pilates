@@ -1,6 +1,6 @@
 import type { ClientSubscriptionSummaryDto, StudioRulesDto } from "@pilates/api-contracts";
 import {
-  bookingClosedUntil,
+  bookingClosure,
   bookingNoticeLine,
   bookingOpensOn,
   bookingWindowDays,
@@ -26,7 +26,7 @@ export const bookingOpensForPlan = (
   startsOn: string,
   rules: StudioRulesDto | undefined,
 ): string | null =>
-  bookingClosedUntil(rules) === null ? bookingOpensOn(startsOn, bookingWindowDays(rules)) : null;
+  bookingClosure(rules) === null ? bookingOpensOn(startsOn, bookingWindowDays(rules)) : null;
 
 /**
  * Before her first class enters the booking window: from which day she can

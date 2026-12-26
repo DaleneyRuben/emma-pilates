@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { useScheduleComingSoon } from "./browse-empty-state";
 import { BranchLine } from "./browse-filters";
 import { BrowseBody, BrowseBranchSheet, BrowseDays, BrowseTypes } from "./browse-parts";
 import { SessionPanel } from "./session-panel";
@@ -54,7 +53,6 @@ export function BrowseSplit({
       ) : null}
     </View>
   );
-  const soon = useScheduleComingSoon(state);
   const oneRow = width > rowBandWidth;
 
   return (
@@ -63,7 +61,7 @@ export function BrowseSplit({
         {oneRow ? null : pills}
       </ScreenHeader>
       <SplitPanels
-        detail={<SessionPanel onClose={close} sessionId={shownId} soon={soon} />}
+        detail={<SessionPanel onClose={close} sessionId={shownId} />}
         list={
           <FootScrollView
             contentContainerStyle={styles.list}
