@@ -56,7 +56,7 @@ describe('the Cancellation Window from Studio Settings on PostgreSQL', () => {
         ...current,
         version: current.version + 1,
         cancellationWindowMinutes: 240,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: first.accountId,
       },
     });

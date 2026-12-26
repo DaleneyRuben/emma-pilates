@@ -1,3 +1,4 @@
+import { AuthenticationRequiredError } from '../src/system-identity/authentication/resolve-authenticated-principal';
 import { INestApplication } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -145,6 +146,23 @@ describe('studio settings (e2e)', () => {
       .get(rulesPath)
       .expect(200)
       .expect('cache-control', 'no-store');
+  });
+
+  it('reads the credential it is given, without needing a live one', async () => {
+    resolvePrincipal.mockResolvedValue({ ...administrator, storeReview: true });
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .set('authorization', `Bearer ${'r'.repeat(43)}`)
+      .expect(200)
+      .expect('cache-control', 'no-store');
+    expect(resolvePrincipal).toHaveBeenCalledTimes(1);
+
+    resolvePrincipal.mockRejectedValue(new AuthenticationRequiredError());
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .set('authorization', `Bearer ${'e'.repeat(43)}`)
+      .expect(200)
+      .expect('cache-control', 'public, max-age=60');
   });
 
   it('reads every setting for the Administrator without caching', async () => {

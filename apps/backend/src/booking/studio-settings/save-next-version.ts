@@ -26,8 +26,8 @@ export const saveNextVersion = async (
   return transaction.studioSettingsVersion.create({
     data: {
       ...current,
-      version: current.version + 1,
       ...values,
+      version: current.version + 1,
       ...(openingDate === undefined
         ? {}
         : {

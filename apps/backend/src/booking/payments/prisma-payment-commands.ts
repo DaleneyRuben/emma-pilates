@@ -41,6 +41,7 @@ import {
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
 import { activeSubscriptionOf, type Buyer, lockBuyer } from './lock-buyer';
+import { requirePlansOnSale } from './require-plans-on-sale';
 import { readSaleRules } from './sale-rules';
 import {
   withSaleIdempotency,
@@ -244,6 +245,7 @@ export function createPrismaPaymentCommands(
     },
   ) => {
     const { buyer, now } = input;
+    await requirePlansOnSale(transaction, now);
     const plan = await transaction.plan.findUnique({
       where: { id: input.planId },
       select: {
@@ -769,6 +771,7 @@ export function createPrismaPaymentCommands(
         },
         async () => {
           const now = dependencies.now();
+          await requirePlansOnSale(transaction, now);
           await lockBuyer(transaction, { clientId, now });
           const intent = await loadOwnedIntent(
             transaction,

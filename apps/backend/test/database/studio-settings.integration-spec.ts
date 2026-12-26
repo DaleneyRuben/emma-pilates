@@ -51,7 +51,7 @@ describe('Studio Settings on PostgreSQL', () => {
   let administrator: AuthenticatedPrincipal;
 
   beforeAll(async () => {
-    context = await startDatabaseTestContext();
+    context = await startDatabaseTestContext({ opened: false });
     prisma = new PrismaClient({
       adapter: createPrismaAdapter(context.databaseUrl),
     });
@@ -126,8 +126,9 @@ describe('Studio Settings on PostgreSQL', () => {
       plansFromPriceCentavos: 8_000,
       startDateLimitDays: 14,
       bookingWindowDays: 7,
+      // Owner, 2026-12-26: no Opening Date yet, so nobody books.
       openingDate: null,
-      bookingOpen: true,
+      bookingOpen: false,
     });
   });
 

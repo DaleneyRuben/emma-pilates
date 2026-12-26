@@ -194,7 +194,7 @@ describe('Prisma payment commands', () => {
       data: {
         ...settings,
         version: current.version + 2,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: account.id,
         createdAt: now,
       },

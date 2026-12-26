@@ -21415,7 +21415,7 @@
           },
           "bookingOpen": {
             "type": "boolean",
-            "description": "False before the studio opens booking: no classes are listed and none can be booked. Absent means open"
+            "description": "False before the studio opens booking: no classes are listed and none can be booked; without an openingDate no Plan is sold either. Absent means open"
           }
         },
         "required": [

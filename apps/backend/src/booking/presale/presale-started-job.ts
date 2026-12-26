@@ -1,11 +1,16 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { realClientSql } from '../../database/store-review-sql';
 import { sweepEach } from '../../jobs/sweep-each';
+import {
+  plansOnSale,
+  readBookingOpening,
+} from '../studio-settings/booking-opening';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 
 type Waiting = { interestId: string; clientId: string; accountId: string };
 
-// Follow-up 338b: the preventa has started once any Plan is visible. A
+// Follow-up 338b: the preventa has started once any Plan is visible and there
+// is an Opening Date (owner, 2026-12-26), since nothing is sold before. A
 // hidden Plan may cost Bs 0 (Courtesy Access); a visible one never does.
 const visiblePlan = `EXISTS (
   SELECT 1 FROM booking.plans AS plan
@@ -28,9 +33,9 @@ export const presaleStartedNotice = {
   message: 'Ya puedes elegir tu plan en la app.',
 } as const;
 
-// Follow-up 338b (owner approved 2026-12-17): swept every minute, so both a
-// new Plan and «Mostrar» on a hidden one start it without touching the Plan
-// commands, and a request made afterwards is told on the next sweep.
+// Follow-up 338b (owner approved 2026-12-17): swept every minute, so a new
+// Plan, «Mostrar» on a hidden one and a first Opening Date start it without
+// touching their commands, and a request made afterwards is told on the next sweep.
 // notified_at is set with the notice, so each Client hears it once.
 export const createPresaleStartedJob = (
   prisma: PrismaClient,
@@ -39,6 +44,9 @@ export const createPresaleStartedJob = (
 ) => ({
   execute: async (): Promise<{ sent: number }> => {
     const instant = now();
+    if (!plansOnSale(await readBookingOpening(prisma, instant))) {
+      return { sent: 0 };
+    }
     const waiting = await prisma.$queryRawUnsafe<Waiting[]>(
       `SELECT interest.id AS "interestId",
               client.id AS "clientId",

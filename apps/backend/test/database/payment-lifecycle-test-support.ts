@@ -226,7 +226,7 @@ export const startPaymentWorld = async () => {
         ...current,
         version: current.version + 1,
         founderPlaces,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: author.id,
       },
     });

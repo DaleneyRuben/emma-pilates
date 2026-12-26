@@ -10,6 +10,7 @@ import {
   todayOf,
 } from './prisma-start-date-allocation';
 import { evaluatePurchaseEligibility } from './purchase-eligibility';
+import { requirePlansOnSale } from './require-plans-on-sale';
 import { readSaleRules } from './sale-rules';
 
 /**
@@ -28,6 +29,7 @@ export const quoteDeskTransfer = async (
   },
 ) => {
   const { clientId, now } = input;
+  await requirePlansOnSale(transaction, now);
   const buyer = await lockBuyer(transaction, { clientId, now });
   const plan = await transaction.plan.findUnique({
     where: { id: input.planId },

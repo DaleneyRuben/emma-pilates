@@ -52,7 +52,7 @@ describe('A Client who changes her open purchase (PostgreSQL)', () => {
         ...current,
         version: current.version + 1,
         founderPlaces: places,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: assistant.accountId,
       },
     });

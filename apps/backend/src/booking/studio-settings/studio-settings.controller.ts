@@ -10,6 +10,7 @@ import {
   Put,
   Query,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -151,21 +152,46 @@ export class StudioRulesController {
   constructor(
     @Inject(studioSettingsOperations)
     private readonly operations: StudioSettingsOperations,
+    @Inject(authenticatedPrincipalResolver)
+    private readonly principalResolver: PrincipalResolver,
   ) {}
 
   @Get()
   @ApiOperation({ operationId: 'getStudioRules' })
   @ApiOkResponse({ type: StudioRulesDto })
   async rules(
+    @Headers('authorization') authorization: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<StudioRulesDto> {
+    const storeReview = await this.isStoreReviewer(authorization);
     const rules = await this.operations.rules();
-    // Whoever taps «Ya puedes reservar» must not be told it is closed.
+    // Whoever taps «Ya puedes reservar» must not be told it is closed, and
+    // what a store reviewer reads is not for anybody else.
     response.setHeader(
       'Cache-Control',
-      rules.bookingOpen ? 'public, max-age=60' : 'no-store',
+      rules.bookingOpen && !storeReview ? 'public, max-age=60' : 'no-store',
     );
     return rules;
+  }
+
+  // Anybody may read the rules, so a credential is never required and a dead
+  // one is no error. A store reviewer's puts the request on her side of the
+  // wall, where the studio is open (ADR-0114).
+  private async isStoreReviewer(
+    authorization: string | undefined,
+  ): Promise<boolean> {
+    if (authorization === undefined) return false;
+    try {
+      const principal = await authenticateBearer(
+        this.principalResolver,
+        authorization,
+        false,
+      );
+      return principal.storeReview === true;
+    } catch (error) {
+      if (error instanceof UnauthorizedException) return false;
+      throw error;
+    }
   }
 }
 

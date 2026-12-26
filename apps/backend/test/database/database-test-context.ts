@@ -46,6 +46,17 @@ const applyMigrations = (databaseUrl: string): void => {
   });
 };
 
+// The studio of the specs opened long ago: with no Opening Date nobody books or
+// buys (booking ADR-0022). Version 1 is history to everybody else.
+const openStudio = async (pool: Pool): Promise<void> => {
+  const table = 'booking.studio_settings_versions';
+  const trigger = 'studio_settings_versions_reject_update_or_delete';
+  await pool.query(`
+    alter table ${table} disable trigger ${trigger};
+    update ${table} set opening_date = '2020-01-01' where version = 1;
+    alter table ${table} enable trigger ${trigger};`);
+};
+
 const runAsAdmin = async (
   adminUrl: string,
   statement: string,
@@ -107,50 +118,53 @@ const createDisposableDatabase = async (
   };
 };
 
-export const startDatabaseTestContext =
-  async (): Promise<DatabaseTestContext> => {
-    const databaseOverride = process.env.TEST_DATABASE_URL;
-    let container: StartedPostgreSqlContainer | undefined;
-    let dropDatabase: () => Promise<void> = () => Promise.resolve();
-    let databaseUrl: string;
+export const startDatabaseTestContext = async (
+  input: { opened?: boolean } = {},
+): Promise<DatabaseTestContext> => {
+  const databaseOverride = process.env.TEST_DATABASE_URL;
+  let container: StartedPostgreSqlContainer | undefined;
+  let dropDatabase: () => Promise<void> = () => Promise.resolve();
+  let databaseUrl: string;
 
-    if (databaseOverride) {
-      assertDisposableOverride(databaseOverride);
-      const disposable = await createDisposableDatabase(databaseOverride);
-      databaseUrl = disposable.databaseUrl;
-      dropDatabase = disposable.drop;
-    } else {
-      container = await new PostgreSqlContainer('postgres:18-alpine')
-        .withDatabase('pilates_test_container')
-        .start();
-      databaseUrl = container.getConnectionUri();
-    }
+  if (databaseOverride) {
+    assertDisposableOverride(databaseOverride);
+    const disposable = await createDisposableDatabase(databaseOverride);
+    databaseUrl = disposable.databaseUrl;
+    dropDatabase = disposable.drop;
+  } else {
+    container = await new PostgreSqlContainer('postgres:18-alpine')
+      .withDatabase('pilates_test_container')
+      .start();
+    databaseUrl = container.getConnectionUri();
+  }
 
-    applyMigrations(databaseUrl);
+  applyMigrations(databaseUrl);
 
-    const pool = new Pool({
-      connectionString: databaseUrl,
-      options: prismaSessionOptions,
-    });
-    // The forced drop in stop() ends every session on this database with
-    // 57P01 (admin_shutdown). A client the pool still held idle reports it
-    // through the pool's error event, which with no listener became an
-    // unhandled error that failed whichever suite was running. During stop
-    // that ending is expected; any other pool error still surfaces.
-    let stopping = false;
-    pool.on('error', (error: Error & { code?: string }) => {
-      if (stopping && error.code === adminShutdownCode) return;
-      throw error;
-    });
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    options: prismaSessionOptions,
+  });
+  // The forced drop in stop() ends every session on this database with
+  // 57P01 (admin_shutdown). A client the pool still held idle reports it
+  // through the pool's error event, which with no listener became an
+  // unhandled error that failed whichever suite was running. During stop
+  // that ending is expected; any other pool error still surfaces.
+  let stopping = false;
+  pool.on('error', (error: Error & { code?: string }) => {
+    if (stopping && error.code === adminShutdownCode) return;
+    throw error;
+  });
 
-    return {
-      databaseUrl,
-      pool,
-      stop: async () => {
-        stopping = true;
-        await pool.end();
-        await dropDatabase();
-        await container?.stop();
-      },
-    };
+  if (input.opened !== false) await openStudio(pool);
+
+  return {
+    databaseUrl,
+    pool,
+    stop: async () => {
+      stopping = true;
+      await pool.end();
+      await dropDatabase();
+      await container?.stop();
+    },
   };
+};

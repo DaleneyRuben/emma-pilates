@@ -56,7 +56,7 @@ describe('founder plan list price', () => {
         ...current,
         version: current.version + 1,
         founderPlaces: 0,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: author.id,
       },
     });
@@ -111,6 +111,7 @@ describe('founder plan list price', () => {
         ...current,
         version: current.version + 1,
         founderPlaces: 40,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: author.id,
       },
     });

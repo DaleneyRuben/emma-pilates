@@ -34,7 +34,7 @@ describe('a sale at another price than the one shown', () => {
         ...current,
         version: current.version + 1,
         founderPlaces: places,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: author.accountId,
       },
     });

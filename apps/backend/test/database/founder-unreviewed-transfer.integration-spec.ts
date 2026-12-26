@@ -130,7 +130,7 @@ describe('founder place of an unreviewed transfer', () => {
         ...current,
         version: current.version + 1,
         founderPlaces: 0,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: author.accountId,
       },
     });
