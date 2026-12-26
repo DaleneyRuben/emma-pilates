@@ -8,25 +8,26 @@ import {
 } from "@pilates/api-contracts";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 
-/** How long the summary may take to say that this is her first class. */
-const homeWaitMilliseconds = 1_500;
+/** Her class is booked already: a slow connection may not hold her longer than this. */
+const longestWaitMilliseconds = 1_500;
 
-const answered = <Answer extends { status: number }>(read: Promise<Answer>) =>
-  read.then((answer) => (answer.status === 200 ? answer : null)).catch(() => null);
-
-const atMost = <Answer>(read: Promise<Answer | null>, milliseconds: number) => {
+/** The answer, or null when the read fails or takes too long. */
+const answered = <Answer extends { status: number }>(read: Promise<Answer>) => {
   let timer: ReturnType<typeof setTimeout>;
   const late = new Promise<null>((resolve) => {
-    timer = setTimeout(() => resolve(null), milliseconds);
+    timer = setTimeout(() => resolve(null), longestWaitMilliseconds);
   });
-  return Promise.race([read, late]).finally(() => clearTimeout(timer));
+  const good = read.then((answer) => (answer.status === 200 ? answer : null)).catch(() => null);
+  return Promise.race([good, late]).finally(() => clearTimeout(timer));
 };
 
 /**
  * What Mis reservas opens with after a Booking: her classes, her Plan's count
  * and whether this is her first class. They are read apart from the cache, so
  * the class detail she is leaving stays as it was (owner, 2026-12-26: it
- * changed under her finger for a moment); `show` hands them over.
+ * changed under her finger for a moment); `show` hands them over. What is late
+ * or failed Mis reservas reads by itself, and she gets the usual notice, never
+ * a sheet that comes after it.
  */
 export async function readAfterBooking(
   queryClient: QueryClient,
@@ -36,8 +37,7 @@ export async function readAfterBooking(
   const [plan, upcoming, home] = await Promise.all([
     answered(getCurrentClientSubscription(undefined, fetcher)),
     answered(listUpcomingBookings(undefined, fetcher)),
-    // Late or failed, she gets the usual notice, never a sheet that comes after it.
-    atMost(answered(getCurrentClientHome(undefined, fetcher)), homeWaitMilliseconds),
+    answered(getCurrentClientHome(undefined, fetcher)),
   ]);
   const answers: [QueryKey, unknown][] = [
     [getListUpcomingBookingsQueryKey(), upcoming],
@@ -45,7 +45,12 @@ export async function readAfterBooking(
     [getGetCurrentClientHomeQueryKey(), home],
   ];
   return {
-    firstClass: home?.status === 200 && home.data.firstClass?.bookingId === bookingId,
+    // Her earliest class is her «first» until it happens, so a second booking
+    // for an earlier day would be welcomed again: only her one booking is.
+    firstClass:
+      home?.status === 200 &&
+      home.data.firstClass?.bookingId === bookingId &&
+      (upcoming?.status !== 200 || upcoming.data.length === 1),
     show: () => {
       for (const [queryKey, answer] of answers) {
         if (answer === null) void queryClient.invalidateQueries({ queryKey });

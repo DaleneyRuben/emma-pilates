@@ -44,6 +44,7 @@ async function openAndBook(
   answers: {
     home?: () => Response | Promise<Response>;
     plan?: () => Response | Promise<Response>;
+    upcoming?: () => Response | Promise<Response>;
   } = {},
 ) {
   let hasBooked = false;
@@ -55,7 +56,8 @@ async function openAndBook(
         hasBooked && answers.plan !== undefined
           ? answers.plan()
           : jsonResponse(subscription(hasBooked ? 4 : 5)),
-      "/api/v1/bookings": () => jsonResponse(hasBooked ? [booked] : []),
+      "/api/v1/bookings": () =>
+        hasBooked ? (answers.upcoming?.() ?? jsonResponse([booked])) : jsonResponse([]),
       "GET /api/v1/clients/current/home": () =>
         !hasBooked ? summary(null) : (answers.home?.() ?? summary("booking-1")),
       "POST /api/v1/sessions/session-1/bookings": () => {
@@ -175,6 +177,35 @@ describe("Booking her first class", () => {
       await screen.findByText("Reserva confirmada", undefined, { timeout: 5_000 }),
     ).toBeOnTheScreen();
     await settle();
+    expect(screen.queryByTestId("first-class-sheet")).toBeNull();
+  });
+
+  // Review: the class is booked already, so nothing late may hold her there.
+  it("opens Mis reservas although her Plan and her classes never come", async () => {
+    const never = () => new Promise<Response>(() => undefined);
+    const screen = await openAndBook({ home: () => summary(null), plan: never, upcoming: never });
+
+    expect(
+      await screen.findByText("Reserva confirmada", undefined, { timeout: 5_000 }),
+    ).toBeOnTheScreen();
+  });
+
+  it("does not welcome her again for an earlier class than the one she had", async () => {
+    const screen = await openAndBook({
+      upcoming: () =>
+        jsonResponse([
+          booked,
+          {
+            ...booked,
+            bookingId: "booking-0",
+            sessionId: "session-0",
+            startsAt: "2099-01-02T12:00:00.000Z",
+            endsAt: "2099-01-02T13:00:00.000Z",
+          },
+        ]),
+    });
+
+    expect(await screen.findByText("Reserva confirmada")).toBeOnTheScreen();
     expect(screen.queryByTestId("first-class-sheet")).toBeNull();
   });
 

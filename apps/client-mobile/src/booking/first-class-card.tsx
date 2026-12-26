@@ -31,8 +31,9 @@ function Tip({ icon, text }: { icon: GlyphName; text: string }) {
 
 /**
  * C04z3 (M14): «Tu primera clase» on the detail of her first booking, and under
- * that class in Mis reservas until it happens (owner, 2026-12-26): the socks and the arrival time, and «Cómo funciona el estudio» when that
- * screen can be opened.
+ * that class in Mis reservas until it happens (owner, 2026-12-26): the socks
+ * and the arrival time, and «Cómo funciona el estudio» when that screen can be
+ * opened.
  */
 export function FirstClassCard({ onOpenGuide }: { onOpenGuide?: () => void }) {
   return (

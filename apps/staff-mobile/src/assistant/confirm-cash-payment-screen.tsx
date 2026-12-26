@@ -1,4 +1,5 @@
 import {
+  getGetStudioRulesQueryKey,
   getQuoteAssistantClientPlansQueryKey,
   useGetAssistantClientInvoiceData,
   type AssistantCashPaymentDto,
@@ -156,6 +157,9 @@ export function ConfirmCashPaymentScreen({
     const code = error instanceof AssistantApiError ? error.code : null;
     // The sale may be recorded even so: her ficha must not show an old plan.
     void refreshClientAfterSale(queryClient, clientId);
+    // Her ficha behind the form stops offering the sale too.
+    if (code === "opening_date_not_set")
+      void queryClient.invalidateQueries({ queryKey: getGetStudioRulesQueryKey() });
     // The API already holds a pending payment: the form gives way to its line.
     if (code === "payment_pending_exists") {
       setClosedLine(inReviewLine);

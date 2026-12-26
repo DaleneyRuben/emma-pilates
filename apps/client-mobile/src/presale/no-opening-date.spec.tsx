@@ -1,10 +1,16 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, createMemoryPushPlatform } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { resetPhonePrompt } from "../home/phone-prompt";
-import { baseRoutes, intent, openPlanDetail, plan } from "../payments/purchase-test-support";
+import {
+  baseRoutes,
+  intent,
+  openPlanDetail,
+  payment,
+  plan,
+} from "../payments/purchase-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(30_000);
@@ -152,6 +158,36 @@ describe("while the studio has no opening date", () => {
 
     expect(await screen.findByRole("header", { name: soonTitle })).toBeOnTheScreen();
     expect(screen.queryByTestId("plan-continue-to-payment")).toBeNull();
+  });
+
+  // Review: from a tab's first page the pop replaced Inicio, with no way back.
+  it("keeps Inicio behind «Muy pronto» when a rejected payment is sent again", async () => {
+    const { screen } = await openHome({
+      "/api/v1/payments/current": () =>
+        jsonResponse({ ...payment, state: "rejected", rejectionReason: "El monto no coincide." }),
+      "POST /api/v1/purchase-intents": () => jsonResponse({ code: "opening_date_not_set" }, 409),
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir otro comprobante" }));
+    expect(await screen.findByRole("header", { name: soonTitle })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: /^(Volver|Inicio)/ }));
+
+    expect(await screen.findByText("Hola, Gilian")).toBeOnTheScreen();
+    expect(screen.getByTestId("tab-booking")).toBeOnTheScreen();
+  });
+
+  it("leaves «Muy pronto» with a pull on Inicio once there is a date", async () => {
+    let rules = noDate;
+    const { screen } = await openHome({ "/api/v1/studio-rules": () => rules() });
+    expect(await screen.findByRole("button", { name: ask })).toBeOnTheScreen();
+
+    rules = () => jsonResponse(studioRules);
+    const { refreshControl } = screen.getByTestId("home-scroll").props as {
+      refreshControl: { props: { onRefresh: () => void } };
+    };
+    await act(async () => refreshControl.props.onRefresh());
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: ask })).toBeNull());
   });
 });
 

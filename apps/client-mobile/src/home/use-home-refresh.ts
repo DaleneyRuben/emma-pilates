@@ -5,6 +5,7 @@ import {
   getGetCurrentClientSubscriptionQueryKey,
   getGetCurrentPaymentQueryKey,
   getGetCurrentPurchaseIntentQueryKey,
+  getGetStudioRulesQueryKey,
   getListEvaluationsQueryKey,
   getListPlansQueryKey,
   getListPromotionsQueryKey,
@@ -52,6 +53,8 @@ export function useHomeRefresh(
     getListPromotionsQueryKey(),
     getListPlansQueryKey(),
     getListUpcomingBookingsQueryKey(),
+    // «Muy pronto» goes once the studio has its opening date.
+    getGetStudioRulesQueryKey(),
   ];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);

@@ -11,12 +11,17 @@ export const openingDateNotSet = "opening_date_not_set";
  */
 export function useOpeningRemoved() {
   const navigation = useNavigation<{
+    getState: () => { index: number };
+    navigate: (screen: "Plans", params: { rejectedPlanGone: true }) => void;
     popTo: (screen: "Plans", params: { rejectedPlanGone: true }) => void;
   }>();
   const queryClient = useQueryClient();
   return async () => {
     await queryClient.invalidateQueries({ queryKey: getGetStudioRulesQueryKey() });
     // A rejected payment would keep her on its own screen.
-    navigation.popTo("Plans", { rejectedPlanGone: true });
+    const params = { rejectedPlanGone: true } as const;
+    // Popping from a tab's first page would replace it: no way back, no tab bar.
+    if (navigation.getState().index === 0) navigation.navigate("Plans", params);
+    else navigation.popTo("Plans", params);
   };
 }
