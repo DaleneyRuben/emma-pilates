@@ -94,8 +94,9 @@ export function MiPlanPage({
         contentContainerStyle={[styles.content, lying && top === undefined && styles.contentLying]}
         refreshControl={refreshControl}
       >
+        {/* The keys: on iOS a turned tablet kept the other arrangement's widths. */}
         {lying ? (
-          <View style={[styles.columns, placed]} testID="mi-plan-columns">
+          <View key="columns" style={[styles.columns, placed]} testID="mi-plan-columns">
             <View style={styles.column} testID="mi-plan-main">
               {main}
             </View>
@@ -104,7 +105,11 @@ export function MiPlanPage({
             </View>
           </View>
         ) : (
-          <View style={[wide ? styles.single : styles.stack, placed]} testID="mi-plan-column">
+          <View
+            key="column"
+            style={[wide ? styles.single : styles.stack, placed]}
+            testID="mi-plan-column"
+          >
             {main}
             {more}
           </View>
