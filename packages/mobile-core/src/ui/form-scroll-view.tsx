@@ -19,6 +19,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { useFootFade } from "./foot-fade";
 import { useRevealAboveKeyboard } from "./keyboard-reveal";
 import { useRevealOpened } from "./reveal-opened";
 import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
@@ -58,6 +59,7 @@ export function FormScrollView({
   contentContainerStyle,
   fade: fades = true,
   footer,
+  footFade = false,
   footScroll = true,
   keyboardDismissMode,
   keyboardVerticalOffset,
@@ -75,6 +77,8 @@ export function FormScrollView({
   /** Off where no fixed title stands over the form (the sign-in sheets). */
   fade?: boolean;
   footer?: ReactNode;
+  /** Fades the form's end over what is fixed under it while there is more below (follow-up 379). */
+  footFade?: boolean;
   /** Off for a form whose wrapper reaches the foot itself (`useFootScroll`). */
   footScroll?: boolean;
   /** «on-drag» lets a long form put the keyboard away (tester BUG2, Reportar una falla). */
@@ -146,6 +150,19 @@ export function FormScrollView({
     },
     fades && !band,
   );
+  const end = useFootFade(
+    {
+      ...handlers,
+      onContentSizeChange: keepsAbove
+        ? above.onContentSizeChange
+        : (_width, height) => {
+            sizes.current.content = height;
+            revealEnd();
+            opened.onContentSizeChange(sizes.current.viewport);
+          },
+    },
+    { enabled: footFade },
+  );
 
   useEffect(() => {
     if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
@@ -189,16 +206,7 @@ export function FormScrollView({
         }
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={
-          keepsAbove
-            ? above.onContentSizeChange
-            : (_width, height) => {
-                sizes.current.content = height;
-                revealEnd();
-                opened.onContentSizeChange(sizes.current.viewport);
-              }
-        }
-        {...handlers}
+        {...end.handlers}
         onFocus={keepsAbove ? above.onFocus : undefined}
         ref={scroller}
         showsVerticalScrollIndicator={false}
@@ -208,6 +216,7 @@ export function FormScrollView({
         {children}
       </ScrollView>
       {fade}
+      {end.fade}
       {band ? <StatusVeil visible={scrolled} /> : null}
       {footer}
     </KeyboardAvoidingView>

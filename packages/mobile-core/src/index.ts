@@ -135,6 +135,7 @@ export * from "./ui/picker-check";
 export * from "./ui/row-lines";
 export * from "./ui/screen";
 export * from "./ui/foot-scroll";
+export * from "./ui/foot-fade";
 export * from "./ui/scroll-fade";
 export * from "./ui/card-strip";
 export * from "./ui/floating-tab-bar";
