@@ -9,7 +9,11 @@ const openNewSession = async (page: Page) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Horario" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Nueva clase", exact: true }).click();
+  // A week with no classes left, as on a weekend, offers the button twice.
+  await page
+    .getByRole("button", { name: "Nueva clase", exact: true })
+    .first()
+    .click();
   const panel = page.getByRole("dialog", { name: "Nueva clase" });
   await expect(panel.getByLabel("Fecha")).toBeVisible();
   return panel;
