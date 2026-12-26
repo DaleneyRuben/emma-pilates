@@ -255,11 +255,10 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByText("Aún no invitaste a nadie.")).toBeOnTheScreen();
     // Device round 5-16: a bundled drawing keeps its own height over an
-    // aspectRatio, so the frame has the shape and the drawing fills it.
+    // aspectRatio, so the frame has the size and the drawing fills it.
     expect(screen.getByTestId("referrals-empty-frame")).toHaveStyle({
-      aspectRatio: 340 / 244,
-      maxWidth: 283,
-      width: "100%",
+      height: (283 * 244) / 340,
+      width: 283,
     });
     expect(
       screen.getByTestId("referrals-empty-figure", { includeHiddenElements: true }),
@@ -297,6 +296,10 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
     expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 34 });
+    expect(await screen.findByTestId("referrals-empty-frame")).toHaveStyle({
+      height: (377 * 244) / 340,
+      width: 377,
+    });
     expect(await screen.findByTestId("referrals-empty-figure", hidden)).toHaveProp(
       "source",
       illustrations.giftBox,

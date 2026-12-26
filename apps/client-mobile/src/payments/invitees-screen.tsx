@@ -95,7 +95,8 @@ const styles = StyleSheet.create({
   empty: { alignItems: "center", gap: spacing.xl, paddingTop: 56 },
   // A bundled drawing brings its own height, which wins over an aspectRatio.
   figure: { height: "100%", width: "100%" },
-  giftBoxFrame: { aspectRatio: illustrationAspect.giftBox, maxWidth: 283, width: "100%" },
-  giftBoxWide: { maxWidth: 377 },
+  // Both sizes are given: a maxWidth would leave the height of the whole column.
+  giftBoxFrame: { height: 283 / illustrationAspect.giftBox, width: 283 },
+  giftBoxWide: { height: 377 / illustrationAspect.giftBox, width: 377 },
   page: { gap: 14, width: "100%" },
 });
