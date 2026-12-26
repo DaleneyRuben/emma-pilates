@@ -25,8 +25,10 @@ export type InviteLinkDestination =
 const packageName = 'com.emmapilates.client';
 const appStoreUrl = 'https://apps.apple.com/app/id6838534444';
 const playUrl = `https://play.google.com/store/apps/details?id=${packageName}`;
-// Served by the public site (apps/public-site), 1200 × 630.
-const previewImage = 'https://app.emmapilatesstudio.com/compartir.png';
+// Served by the public site (apps/public-site), 1200 × 630, with the logo inside
+// the middle square, which is all WhatsApp shows. Chats keep an image by its
+// address: raise the number when the file changes.
+const previewImage = 'https://app.emmapilatesstudio.com/compartir.png?v=2';
 // The title is in Oranienbaum, the code in Crimson Pro, the rest in Fira Sans.
 const fontsUrl =
   'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap';
