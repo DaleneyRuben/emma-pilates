@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
+import { ClientPhotoDto } from '../client/client-discovery.dto';
 import type { InvoiceData } from './invoice-data/invoice-data';
 import {
   InvoiceDataDto,
@@ -10,6 +11,23 @@ const uuid = z.uuid();
 
 const civilDate = z.iso.date();
 
+/** What a screen showed; optional, since builds before 1.7.0 send none. */
+export const expectedAmountField = z.int().nonnegative().optional();
+
+export const expectedAmountDoc = {
+  type: 'integer',
+  minimum: 0,
+  description:
+    'The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do.',
+} as const;
+
+export const expectedAmountOf = (parsed: {
+  expectedAmountCentavos?: number;
+}): { expectedAmountCentavos?: number } =>
+  parsed.expectedAmountCentavos === undefined
+    ? {}
+    : { expectedAmountCentavos: parsed.expectedAmountCentavos };
+
 export class CreatePurchaseIntentDto {
   @ApiProperty({ format: 'uuid' })
   planId!: string;
@@ -17,16 +35,23 @@ export class CreatePurchaseIntentDto {
   @ApiPropertyOptional({
     format: 'date',
     description:
-      'Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
+      'Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
   })
   startsOn?: string;
+
+  @ApiPropertyOptional(expectedAmountDoc)
+  expectedAmountCentavos?: number;
 }
 
 export const parseCreatePurchaseIntent = (
   value: unknown,
 ): CreatePurchaseIntentDto | null => {
   const result = z
-    .strictObject({ planId: uuid, startsOn: civilDate.optional() })
+    .strictObject({
+      planId: uuid,
+      startsOn: civilDate.optional(),
+      expectedAmountCentavos: expectedAmountField,
+    })
     .safeParse(value);
   return result.success ? result.data : null;
 };
@@ -123,6 +148,15 @@ export class PurchaseIntentDto {
 export class PaymentDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0.',
+  })
+  purchaseIntentId?: string | null;
 
   @ApiProperty({
     enum: ['transfer', 'cash', 'credit_only', 'courtesy'],
@@ -258,9 +292,16 @@ export class ReferredClientDto {
 
   @ApiProperty({
     description:
-      'Walkthrough n.º 22: a Guest Pass was opened for her; false when the code was not active when she registered.',
+      "Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought her first Plan, with a free class or without; false when the invitation gives none.",
   })
   freeClass!: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['none', 'owed', 'granted'],
+    description:
+      'The class the host wins with the first Plan of this friend: granted is on her Plan, owed waits for her next one (or up to an hour), none is not won yet (1.7.0).',
+  })
+  inviteReward?: 'none' | 'owed' | 'granted';
 
   @ApiProperty({ format: 'date-time' })
   createdAt!: Date;
@@ -283,9 +324,38 @@ export class ReferralsDto {
 
   @ApiProperty({
     description:
-      'Whether her code gives a friend a Guest Pass now: only while she has a paid Plan in force (not a Courtesy Access nor her own Guest Pass). A friend who verifies her email while it is false gets no pass.',
+      'Whether her code gives a friend a Guest Pass now: only while she has a paid Plan, in force or yet to start (not a Courtesy Access nor her own Guest Pass); before its first day the pass waits. A friend who verifies her email while it is false gets no pass.',
   })
   codeActive!: boolean;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'How many free classes she may give this calendar month (La Paz), as Studio Settings say today (1.7.0). She may share her code with as many friends as she wants. Read it only while codeActive is true.',
+  })
+  monthlyInviteLimit?: number;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'How many free classes she gave this month: a friend with a Guest Pass or whose class still waits. A friend who bought first got none. It can be above monthlyInviteLimit after the studio lowers it (1.7.0).',
+  })
+  monthlyFreeClassesGiven?: number;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'How many of them are left, never below 0. At 0 a friend who registers with her code today gets no free class (1.7.0).',
+  })
+  monthlyInvitesLeft?: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    description:
+      'The first day of the next month, when she may give a free class again. Only when monthlyInvitesLeft is 0 (1.7.0).',
+  })
+  nextInviteOn?: string;
 
   @ApiProperty({ type: ReferredClientDto, isArray: true })
   referrals!: ReferredClientDto[];
@@ -303,9 +373,41 @@ export const parseRejectPayment = (value: unknown): RejectPaymentDto | null => {
   return result.success ? result.data : null;
 };
 
+export class UnreachedClientDto {
+  @ApiProperty({ format: 'uuid' })
+  clientId!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'As written in her profile; it may be incomplete.',
+  })
+  phone!: string | null;
+
+  @ApiProperty({ type: ClientPhotoDto, nullable: true })
+  photo!: ClientPhotoDto | null;
+
+  @ApiProperty({
+    description:
+      'Whether the class came from a Guest Pass, so it returns to the pass and not to a Plan.',
+  })
+  guest!: boolean;
+}
+
 export class SessionCancellationDto {
   @ApiProperty({ minimum: 0 })
   affectedBookings!: number;
+
+  @ApiProperty({
+    type: UnreachedClientDto,
+    isArray: true,
+    description:
+      'The refunded Clients whose phone cannot receive the push notice: notices off, never signed in, or signed out. The notice still waits for them in the app.',
+  })
+  unreachedClients!: UnreachedClientDto[];
 }
 
 export class TransferInstructionsDto {

@@ -170,6 +170,26 @@ describe("Lo que ganaste por mes · Trainer", () => {
     expect(screen.getByText("Lo que ganaste")).toBeOnTheScreen();
   });
 
+  // Audit 2-197: her month still shows, and the section says what is missing.
+  it("offers to retry when only the earlier months cannot be read", async () => {
+    let fail = true;
+    const screen = await renderMonthEarnings(
+      earningsFetcher({ "2026-12": () => jsonResponse(danielaDecember) }, () =>
+        fail ? jsonResponse({ code: "internal", status: 500 }, 500) : jsonResponse(danielaMonths),
+      ),
+    );
+
+    expect(await screen.findByText("Bs 1.430")).toBeOnTheScreen();
+    expect(await screen.findByText("Meses anteriores")).toBeOnTheScreen();
+    expect(screen.getByText("No pudimos cargar lo que ganaste.")).toBeOnTheScreen();
+    fail = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    await waitFor(() =>
+      expect(screen.getAllByTestId("earlier-month-row").length).toBeGreaterThan(0),
+    );
+  });
+
   it("offers to retry when the month cannot be read", async () => {
     let fail = true;
     const screen = await renderMonthEarnings(

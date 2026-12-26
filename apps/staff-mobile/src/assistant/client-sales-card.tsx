@@ -7,16 +7,16 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  colors,
   NoticeRow,
   SectionTitle,
   spacing,
   surfaces,
   Text,
   TextButton,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -50,19 +50,6 @@ export function saleLine(sale: ClientSaleDto, now: Date): string {
 /** Only her own live sale, not yet reported, can be reported (BG-11). */
 const reportable = (sale: ClientSaleDto) =>
   sale.soldByYou && sale.state !== "voided" && sale.mistakeReportedAt === null;
-
-/** How «Ventas» ends, for the rows right under it (344u): its line, a notice, or not there. */
-export function useClientSalesEnd(clientId: string): "line" | "none" | "notice" {
-  // Reads what the card itself loads; it never asks on its own.
-  const sales = useListClientSales(clientId, {
-    fetcher: useStaffFetcher(),
-    query: { enabled: false },
-  });
-  const status: number | undefined = sales.data?.status;
-  if (sales.isPending || status === 404) return "none";
-  if (sales.isError || sales.data.status !== 200) return "notice";
-  return sales.data.data.items.length === 0 ? "none" : "line";
-}
 
 /**
  * E-C15 / C15T «Ventas» (OQ-22 a): one row per sale, plan and amount, then
@@ -99,13 +86,13 @@ export function ClientSalesCard({
   const now = new Date();
 
   return (
-    <View style={styles.block}>
+    <View>
+      {/* The title brings its own 12 to the list (E-C15). */}
       <SectionTitle>Ventas</SectionTitle>
       <View style={styles.card} testID="client-sales">
-        {items.map((sale, index) => (
-          <Fragment key={sale.paymentId}>
-            {index === 0 ? null : <View style={styles.hairline} />}
-            <View style={styles.row} testID={`client-sale-${sale.paymentId}`}>
+        <RowLines>
+          {items.map((sale) => (
+            <View key={sale.paymentId} style={styles.row} testID={`client-sale-${sale.paymentId}`}>
               <View style={styles.top}>
                 <Text style={styles.plan} variant="titulo-fila">
                   {sale.planName}
@@ -126,8 +113,8 @@ export function ClientSalesCard({
                 />
               ) : null}
             </View>
-          </Fragment>
-        ))}
+          ))}
+        </RowLines>
       </View>
       <SaleMistakeSheet
         onClose={() => setReporting(null)}
@@ -144,9 +131,7 @@ export function ClientSalesCard({
 
 const styles = StyleSheet.create({
   after: { marginTop: spacing.xs },
-  block: { gap: spacing.sm },
   card: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   plan: { flex: 1 },
   row: { gap: spacing.xxs, paddingVertical: spacing.smLg },

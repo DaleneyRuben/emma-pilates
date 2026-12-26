@@ -112,11 +112,14 @@ describe("Horario (v2 HOR boards)", () => {
     // E-H05: the empty day is its sentence and drawing, no loose note.
     expect(screen.queryByText("Elige otro día de la semana.")).toBeNull();
     // Board E-H05: the side drawing in its 148 pt disc.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
   });
 
   // Audit SF-02 (E-H05a): under the selector and rows the drawing's disc is 104 pt.
-  it("draws the Coordinator's empty day's drawing in a 104 pt disc", async () => {
+  it("draws the Coordinator's empty day's drawing at its smaller size", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
@@ -131,8 +134,7 @@ describe("Horario (v2 HOR boards)", () => {
     await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
     expect(screen.queryByText(/Solo lectura/)).toBeNull();
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
-      height: 104,
-      width: 104,
+      width: (240 * 104) / 148,
     });
   });
 
@@ -313,7 +315,6 @@ describe("Horario (v2 HOR boards)", () => {
     clearMobileQueryCache();
     const single = await openSchedule("coordinator", coordinator);
     expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
-    expect(single.getByTestId("schedule-actions")).toHaveStyle({ borderBottomWidth: 1 });
   });
 
   // E-H12T (decision 7): on a tablet the chosen class stands beside the day as
@@ -330,6 +331,8 @@ describe("Horario (v2 HOR boards)", () => {
     expect(hero.getByText(/^Hoy · \d{2}:\d{2}$/)).toBeOnTheScreen();
     expect(hero.getByText("Reformer Pilates")).toBeOnTheScreen();
     expect(detail.queryByText("Sucursal Centro")).toBeNull();
+    // The class fills the panel however wide it is, not a 560 column inside it.
+    expect(detail.queryByTestId("review-column")).toBeNull();
     expect(detail.getByRole("button", { name: "Mariana Peña: Llegó" })).toBeOnTheScreen();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
     expect(screen.getByTestId("schedule-session-session-1")).toHaveStyle({

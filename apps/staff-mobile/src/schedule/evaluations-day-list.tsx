@@ -50,7 +50,7 @@ export function EvaluationsDayList({ date, branchId }: { date: string; branchId:
       <StateScreen
         figureSize={104}
         icon="calendar"
-        illustration={illustrations.side}
+        illustration={illustrations.empty}
         layout="inList"
         title="Este día no hay evaluaciones"
       />
@@ -106,7 +106,7 @@ function EvaluationRow({
         </Text>
       </View>
       {tag === null ? null : <RowTag label={tag} />}
-      <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron direction="right" flush size={16} tone="quiet" />
     </Pressable>
   );
 }
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.sm,
-    minHeight: 64,
+    minHeight: 48,
     paddingVertical: spacing.sm,
   },
 });

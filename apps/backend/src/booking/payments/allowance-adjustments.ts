@@ -99,7 +99,8 @@ export type GiftGrant = {
   priceCentavos: number;
   /** BKM-010 replaces the constant false with the Founder Membership. */
   founder: boolean;
-  earlierRealPayment: boolean;
+  classAllowance: number;
+  earlierPlan: boolean;
   authorAccountId: string;
   authorRole: AdjustmentAuthor['role'];
   now: Date;
@@ -113,14 +114,26 @@ export const grantGiftClass = async (
 ): Promise<RecordedAdjustment | null> => {
   const decision = decideGiftClass({
     founder: isFounder({ founder: grant.founder }),
-    earlierRealPayment: grant.earlierRealPayment,
+    earlierPlan: grant.earlierPlan,
     payment: {
       method: grant.method,
       hidden: grant.hidden,
       priceCentavos: grant.priceCentavos,
+      classAllowance: grant.classAllowance,
     },
   });
   if (decision === null) return null;
+  // One in her life: a void leaves her the one she already used. Asked first,
+  // because the index refusing it would abort the whole sale.
+  const given = await transaction.allowanceAdjustment.findFirst({
+    where: {
+      clientId: grant.clientId,
+      reason: AllowanceAdjustmentReason.GIFT_NEW_CLIENT,
+      deletedAt: null,
+    },
+    select: { id: true },
+  });
+  if (given !== null) return null;
   try {
     return await recordAllowanceAdjustment(transaction, {
       subscriptionId: grant.subscriptionId,

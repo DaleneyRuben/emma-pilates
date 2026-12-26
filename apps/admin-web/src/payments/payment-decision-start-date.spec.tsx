@@ -1,4 +1,4 @@
-import type { PaymentReviewDto } from "@pilates/api-contracts";
+import { formatListDate, type PaymentReviewDto } from "@pilates/api-contracts";
 import { screen, within } from "@testing-library/react";
 import { http } from "msw";
 import { addDays, boliviaToday, formatLongDay } from "../lib/bolivia-time";
@@ -17,7 +17,7 @@ let review: PaymentReviewDto = reviewOf(sofiaPayment);
 const openConfirmation = async () => {
   const { user } = renderAdmin("/dinero/pagos");
   await user.click(await screen.findByRole("button", { name: "Sofía Guzmán" }));
-  const panel = await screen.findByRole("region", { name: "Revisar pago" });
+  const panel = await screen.findByRole("region", { name: "Sofía Guzmán" });
   await within(panel).findByText("Monto a verificar");
   await user.click(
     within(panel).getByRole("button", { name: "Confirmar pago" }),
@@ -97,10 +97,10 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("region", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Sofía Guzmán" });
     expect(await within(panel).findByText("Próximo plan")).toBeInTheDocument();
     expect(
-      within(panel).getByText(`Empieza el ${formatLongDay(startsOn)}`),
+      within(panel).getByText(`Empieza el ${formatListDate(startsOn)}`),
     ).toBeInTheDocument();
 
     await user.click(
@@ -131,10 +131,10 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("region", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Sofía Guzmán" });
     expect(await within(panel).findByText("Empieza")).toBeInTheDocument();
     expect(
-      within(panel).getByText(formatLongDay(startsOn)),
+      within(panel).getByText(formatListDate(startsOn)),
     ).toBeInTheDocument();
     expect(within(panel).queryByText("Próximo plan")).toBeNull();
   });
@@ -145,7 +145,7 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("region", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Sofía Guzmán" });
     await within(panel).findByText("Monto a verificar");
     expect(within(panel).queryByText("Empieza")).toBeNull();
     expect(within(panel).queryByText("Próximo plan")).toBeNull();
@@ -166,7 +166,7 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("region", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Sofía Guzmán" });
     await within(panel).findByText("Monto a verificar");
     expect(within(panel).queryByText("Empieza")).toBeNull();
     expect(within(panel).queryByText("Próximo plan")).toBeNull();

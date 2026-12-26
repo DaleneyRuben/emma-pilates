@@ -9,18 +9,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&amp;family=Fira+Sans:wght@400;500;600;700&amp;family=Oranienbaum&amp;display=swap"
     />
     <link rel="stylesheet" href="/estilos.css" />
   </head>
-  <body>
+  <body class="pagina-soporte">
     <header class="cabecera">
-      <a class="marca" href="/">Emma <span>Pilates Studio</span></a>
+      <a class="marca" href="/"><img src="/imagenes/logo.webp" width="660" height="276" alt="Emma Pilates Studio" /></a>
       <nav class="navegacion" aria-label="Páginas">
         <a href="/soporte" aria-current="page">Soporte</a>
-        <span aria-hidden="true">·</span>
         <a href="/privacidad">Privacidad</a>
-        <span aria-hidden="true">·</span>
         <a href="/eliminar-cuenta">Cerrar mi cuenta</a>
       </nav>
     </header>
@@ -43,48 +41,118 @@
         <p>Nunca te pediremos tu contraseña. No la incluyas en tu mensaje.</p>
 
         <h2>Cómo funciona el estudio</h2>
-        <h3>¿Cuántas clases puedo tomar por semana?</h3>
-        <p>
-          Las que quieras: no hay límite semanal. Reserva mientras te queden clases en tu plan. Cada plan te recomienda
-          cuántas tomar por semana para ver resultados.
-        </p>
-        <h3>¿Hasta cuándo puedo cancelar una reserva?</h3>
-        <p>
-          Si cancelas hasta 2 h 30 antes de la clase, la clase vuelve a tu plan. Después igual puedes cancelar, pero la
-          clase se descuenta y tu lugar pasa a la lista de espera. Si faltas sin cancelar, la clase también se descuenta.
-        </p>
-        <h3>¿Qué pasa si llego tarde?</h3>
-        <p>
-          Llega 5 a 10 minutos antes. Hay 10 minutos de tolerancia, porque la clase empieza con el calentamiento.
-          Después, se pierde la clase.
-        </p>
-        <h3>¿Qué tengo que llevar?</h3>
-        <p>Medias antideslizantes: son obligatorias, por tu seguridad en el reformer.</p>
-        <h3>Tengo una lesión o estoy embarazada</h3>
-        <p>Avísale a la instructora antes de empezar: adapta los ejercicios para ti.</p>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          </span>
+          <div>
+            <h3>¿Cuántas clases puedo tomar por semana?</h3>
+            <p>
+              Las que quieras: no hay límite semanal. Reserva mientras te queden clases en tu plan. Cada plan te recomienda
+              cuántas tomar por semana para ver resultados.
+            </p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4.5h4.5"/></svg>
+          </span>
+          <div>
+            <h3>¿Hasta cuándo puedo cancelar una reserva?</h3>
+            <p>
+              Si cancelas hasta 2 h 30 antes de la clase, la clase vuelve a tu plan. Después igual puedes cancelar, pero la
+              clase se descuenta y tu lugar pasa a la lista de espera. Si faltas sin cancelar, la clase también se descuenta.
+            </p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          </span>
+          <div>
+            <h3>¿Qué pasa si llego tarde?</h3>
+            <p>
+              Llega 5 a 10 minutos antes. Hay 10 minutos de tolerancia, porque la clase empieza con el calentamiento.
+              Después, se pierde la clase.
+            </p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6v8l3.5 3.5a3.2 3.2 0 0 1-4.5 4.5L8.5 13.5A3 3 0 0 1 9 12z"/><path d="M9 7h6"/></svg>
+          </span>
+          <div>
+            <h3>¿Qué tengo que llevar?</h3>
+            <p>Medias antideslizantes: son obligatorias, por tu seguridad en el reformer.</p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>
+          </span>
+          <div>
+            <h3>Tengo una lesión o estoy embarazada</h3>
+            <p>Avísale a la instructora antes de empezar: adapta los ejercicios para ti.</p>
+          </div>
+        </div>
         <p>En la app encuentras todo esto en Perfil › El estudio, junto con la dirección y el WhatsApp del estudio.</p>
 
         <h2>Preguntas frecuentes</h2>
-        <h3>No recuerdo mi contraseña</h3>
-        <p>
-          En la pantalla de inicio de sesión toca «¿Olvidaste tu contraseña?» y te enviaremos un enlace a tu correo. Si
-          no lo ves, revisa la carpeta de spam.
-        </p>
-        <h3>No me llegó el correo de verificación o invitación</h3>
-        <p>
-          Revisa la carpeta de spam o promociones. Si no está, escríbenos desde ese correo y te lo volvemos a enviar.
-        </p>
-        <h3>Quiero cerrar mi cuenta</h3>
-        <p>Sigue los pasos en <a href="/eliminar-cuenta">Cerrar mi cuenta</a>.</p>
-        <h3>Quiero dejar de recibir promociones</h3>
-        <p>
-          Emma Pilates Studio puede escribirte con promociones por WhatsApp y correo, usando tu nombre, tu correo y tu
-          teléfono. Si no quieres recibirlas, pídeselo al estudio o escríbenos a
-          <a href="mailto:soporte@emmapilatesstudio.com">soporte@emmapilatesstudio.com</a> y dejamos de enviártelas. Si
-          cerraste tu cuenta y marcaste la casilla de promociones, escríbenos y borramos tu contacto.
-        </p>
-        <h3>¿Qué hacen con mis datos?</h3>
-        <p>Lo explicamos en nuestra <a href="/privacidad">política de privacidad</a>.</p>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <h3>No recuerdo mi contraseña</h3>
+            <p>
+              En la pantalla de inicio de sesión toca «¿Olvidaste tu contraseña?» y te enviaremos un enlace a tu correo. Si
+              no lo ves, revisa la carpeta de spam.
+            </p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="3"/><path d="M4.5 8l7.5 6 7.5-6"/></svg>
+          </span>
+          <div>
+            <h3>No me llegó el correo de verificación o invitación</h3>
+            <p>
+              Revisa la carpeta de spam o promociones. Si no está, escríbenos desde ese correo y te lo volvemos a enviar.
+            </p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>
+          </span>
+          <div>
+            <h3>Quiero cerrar mi cuenta</h3>
+            <p>Sigue los pasos en <a href="/eliminar-cuenta">Cerrar mi cuenta</a>.</p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5c0 5-2 6.5-2 6.5h15s-2-1.5-2-6.5A5.5 5.5 0 0 0 12 4zM10 19a2 2 0 0 0 4 0"/></svg>
+          </span>
+          <div>
+            <h3>Quiero dejar de recibir promociones</h3>
+            <p>
+              Emma Pilates Studio puede escribirte con promociones por WhatsApp y correo, usando tu nombre, tu correo y tu
+              teléfono. Si no quieres recibirlas, pídeselo al estudio o escríbenos a
+              <a href="mailto:soporte@emmapilatesstudio.com">soporte@emmapilatesstudio.com</a> y dejamos de enviártelas. Si
+              cerraste tu cuenta y marcaste la casilla de promociones, escríbenos y borramos tu contacto.
+            </p>
+          </div>
+        </div>
+        <div class="pregunta">
+          <span class="icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></svg>
+          </span>
+          <div>
+            <h3>¿Qué hacen con mis datos?</h3>
+            <p>Lo explicamos en nuestra <a href="/privacidad">política de privacidad</a>.</p>
+          </div>
+        </div>
         <!--/email_off-->
       </main>
 

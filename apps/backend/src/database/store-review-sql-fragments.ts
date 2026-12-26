@@ -1,5 +1,9 @@
 import { Prisma } from '../generated/prisma/client';
-import { realBranchSql, realClientSql } from './store-review-sql';
+import {
+  realBranchSql,
+  realClientSql,
+  scopedClientSql,
+} from './store-review-sql';
 
 // AFT-039: the store-review conditions for a tagged `$queryRaw` template.
 export const realClientWhere = (clientIdColumn: string): Prisma.Sql =>
@@ -7,3 +11,6 @@ export const realClientWhere = (clientIdColumn: string): Prisma.Sql =>
 
 export const realBranchWhere = (branchIdColumn: string): Prisma.Sql =>
   Prisma.raw(realBranchSql(branchIdColumn));
+
+export const scopedClientWhere = (clientIdColumn: string): Prisma.Sql =>
+  Prisma.raw(scopedClientSql(clientIdColumn));

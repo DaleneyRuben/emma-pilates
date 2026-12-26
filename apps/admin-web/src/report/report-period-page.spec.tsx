@@ -82,8 +82,6 @@ describe("AW16 Reporte's period", () => {
     fireEvent.change(screen.getByLabelText("Desde"), {
       target: { value: "01/09/2026" },
     });
-    // The month against the month before already read September, so the
-    // address is what shows the new range took.
     await waitFor(() =>
       expect(router.state.matches.at(-1)?.search).toMatchObject({
         from: "2026-09-01",
@@ -91,10 +89,12 @@ describe("AW16 Reporte's period", () => {
       }),
     );
     expect(
-      await within(screen.getByRole("region", { name: "Entró" })).findByText(
-        "Bs 2.280",
-      ),
+      await within(
+        await screen.findByRole("region", { name: "Entró" }),
+      ).findByText("Bs 2.280"),
     ).toBeVisible();
+    // One whole month also reads the month before, to compare them.
+    await screen.findByRole("table", { name: "Este mes y el anterior" });
 
     const reads = incomeReads.length;
     fireEvent.change(screen.getByLabelText("Hasta"), {

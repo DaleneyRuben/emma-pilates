@@ -12,6 +12,18 @@ appId: ${APP_ID}
     id: "login-password"
 - waitForAnimationToEnd
 - inputText: ${PASSWORD}
+# Android: the keyboard's own key sends the form or closes it over the button.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - extendedWaitUntil:
+          notVisible:
+            id: "login-submit"
+          timeout: 8000
+          optional: true
 - repeat:
     times: 3
     while:
@@ -44,6 +56,20 @@ appId: ${APP_ID}
             id: "welcome-start"
           timeout: 6000
           optional: true
-      - tapOn:
+      # iOS can swallow the first tap after signing in: tap until it leaves.
+      - repeat:
+          times: 4
+          while:
+            visible:
+              id: "welcome-start"
+          commands:
+            - tapOn:
+                id: "welcome-start"
+                optional: true
+            - extendedWaitUntil:
+                notVisible:
+                  id: "welcome-start"
+                timeout: 4000
+                optional: true
+      - assertNotVisible:
           id: "welcome-start"
-          optional: true

@@ -8,6 +8,7 @@ describe("the sheet of a payment that did not arrive", () => {
       <ReviewObserveSheet
         busy={false}
         clientName=""
+        failureRow={null}
         onDismiss={jest.fn()}
         onObserve={jest.fn()}
         visible

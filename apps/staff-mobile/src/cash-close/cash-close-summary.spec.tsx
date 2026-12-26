@@ -39,6 +39,18 @@ describe("CashCloseSummary", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("asks nothing about a close that matches", async () => {
+    const screen = await render(
+      <CashCloseSummary
+        close={{ ...close, countedCentavos: 52_000, differenceCentavos: 0, explanation: null }}
+        onExplain={jest.fn()}
+        root
+      />,
+    );
+
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("says «Sobran» when there is more cash than expected", async () => {
     const screen = await render(
       <CashCloseSummary

@@ -23,11 +23,16 @@ export type BackOfficeErrorCode =
   | 'pay_statement_attendance_pending'
   | 'expense_not_found'
   | 'expense_voided'
+  | 'recurring_expense_not_found'
+  | 'recurring_expense_not_pending'
   | 'expense_category_not_found'
   | 'expense_category_name_taken'
   | 'expense_category_in_use'
   | 'branch_not_assigned'
   | 'cash_close_already_recorded'
+  | 'cash_close_not_found'
+  | 'cash_close_without_difference'
+  | 'cash_close_explanation_changed'
   | 'idempotency_key_reused'
   | 'equipment_not_found'
   | 'equipment_number_taken'
@@ -74,11 +79,16 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   pay_statement_attendance_pending: 409,
   expense_not_found: 404,
   expense_voided: 409,
+  recurring_expense_not_found: 404,
+  recurring_expense_not_pending: 409,
   expense_category_not_found: 404,
   expense_category_name_taken: 409,
   expense_category_in_use: 409,
   branch_not_assigned: 403,
   cash_close_already_recorded: 409,
+  cash_close_not_found: 404,
+  cash_close_without_difference: 409,
+  cash_close_explanation_changed: 409,
   idempotency_key_reused: 409,
   equipment_not_found: 404,
   equipment_number_taken: 409,

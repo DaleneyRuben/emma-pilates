@@ -26,7 +26,7 @@ export interface AdminClientDto {
    * @nullable
    */
   planName: string | null;
-  /** `expired` when the Client had a Plan before, `none` if never */
+  /** `active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never */
   subscriptionStatus: AdminClientDtoSubscriptionStatus;
   /**
    * Classes left on the active Subscription, null without one
@@ -56,6 +56,13 @@ export interface AdminClientDto {
    * @nullable
    */
   planEndsOn: string | null;
+  /**
+   * When subscriptionStatus is `expired`, the name of the Plan that ended last; null otherwise (1.7.0)
+   * @nullable
+   */
+  lastPlanName?: string | null;
+  /** She bought an Evaluation: its sale is confirmed and not voided (1.7.0) */
+  hasPaidEvaluation?: boolean;
   /**
    * The live Fundadora place’s number, if any
    * @minimum 1

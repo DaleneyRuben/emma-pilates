@@ -16,7 +16,7 @@ export const inviteCodeLookup = Symbol('inviteCodeLookup');
 
 // The page prints only the code and a first name, and runs one inline script
 // (copy the code, then open the App Store).
-// CW01c: the board's two Google fonts load from Google, nothing else does.
+// CW01c: the board's three Google fonts load from Google, nothing else does.
 const pageSecurityPolicy =
   "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 

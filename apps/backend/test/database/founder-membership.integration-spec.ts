@@ -222,14 +222,24 @@ describe('founder membership', () => {
     ).resolves.toBe(1);
     await expect(
       prisma.notification.count({
-        where: { businessEventKey: `founder-membership-lost:${lost.id}` },
+        where: {
+          businessEventKey: {
+            startsWith: `founder-membership-lost:${lost.id}`,
+          },
+        },
       }),
     ).resolves.toBe(1);
     await expect(
       prisma.notification.findFirstOrThrow({
-        where: { businessEventKey: `founder-membership-lost:${lost.id}` },
+        where: {
+          businessEventKey: {
+            startsWith: `founder-membership-lost:${lost.id}`,
+          },
+        },
       }),
     ).resolves.toMatchObject({
+      title: 'Tu 15 % de descuento terminó',
+      message: 'Pasaron más de 7 días sin un plan.',
       createdAt: new Date('2026-10-23T13:00:00.000Z'),
     });
 

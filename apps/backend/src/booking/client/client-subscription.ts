@@ -1,6 +1,12 @@
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import type { SubscriptionSummary } from '../catalog/catalog-repository';
 import { BookingAccessDeniedError } from '../commands/create-booking';
+import {
+  addOpenDaysToStart,
+  noClosedDays,
+  openDaysIn,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
 import { nameInitials } from './name-initials';
 
 export type ClientSubscriptionSummary = {
@@ -103,10 +109,18 @@ export type ClientPause = {
 
 export type ClientSubscriptionView = {
   status: ClientSubscriptionStatus;
+  /**
+   * Nothing is in force and `subscription` is a paid Plan whose start is
+   * still ahead. `status` then reads `active`, the word builds up to 1.7.0
+   * know for a Plan she can book with.
+   */
+  startsLater?: true;
   subscription: ClientSubscriptionSummary | null;
   nextSubscription: ClientSubscriptionSummary | null;
   founderRenewalDeadline: string | null;
   freeze: ClientFreezeSummary | null;
+  /** Her other pauses still ahead, in any plan. */
+  otherPauses?: ClientOtherPause[];
   canRequestFreeze: boolean;
   /** Set while a Plan bought now starts after the current one, unchosen. */
   renewalStartsOn?: string;
@@ -123,7 +137,16 @@ export type ClientSubscriptionView = {
   pause?: ClientPause;
   /** Follow-up 331: the expired Plan's sale was voided on this date. */
   voidedOn?: string;
+  /** The Plan in force has no classes left and she can renew it today. */
+  classesRanOut?: true;
+  /** With `startsLater`: the last Plan that ended before it. */
+  previousPlan?: PreviousPlan;
 };
+
+/** Never says which kind of pause it is. */
+export type ClientOtherPause = { startsOn: string; endsOn: string };
+
+export type PreviousPlan = { planName: string; endsOn: string };
 
 /** `followsFreeze`: paid, so an approved Freeze moves it. */
 export type QueuedPlanStart = { startsOn: string; followsFreeze: boolean };
@@ -142,8 +165,13 @@ type LoadClientSubscriptionDependencies = {
     clientId: string,
     after: Date,
   ): Promise<ClientSubscriptionSummary | null>;
-  readFounderRenewal?(clientId: string): Promise<{ gapDays: number } | null>;
+  readFounderRenewalDeadline?(clientId: string): Promise<string | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
+  readOtherPauses?(
+    clientId: string,
+    shown: ClientFreezeSummary | null,
+  ): Promise<ClientOtherPause[]>;
+  readClosedDays?(): Promise<ClosedDays>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
   readQueuedPlanStart?(
@@ -154,7 +182,12 @@ type LoadClientSubscriptionDependencies = {
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
+  readClassesRanOut?(subscriptionId: string): Promise<boolean>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
+  readPreviousPlan?(
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null>;
 };
 
 // The renewal reminder is sent 3 days before the paid-through date.
@@ -174,8 +207,13 @@ type SubscriptionLookup = {
     clientId: string,
     after: Date,
   ): Promise<ClientSubscriptionSummary | null>;
-  readFounderRenewal?(clientId: string): Promise<{ gapDays: number } | null>;
+  readFounderRenewalDeadline?(clientId: string): Promise<string | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
+  readOtherPauses?(
+    clientId: string,
+    shown: ClientFreezeSummary | null,
+  ): Promise<ClientOtherPause[]>;
+  readClosedDays?(): Promise<ClosedDays>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
   readQueuedPlanStart?(
@@ -186,49 +224,90 @@ type SubscriptionLookup = {
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
+  readClassesRanOut?(subscriptionId: string): Promise<boolean>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
+  readPreviousPlan?(
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null>;
 };
-
-const renewalDeadline = async (
-  clientId: string,
-  realEnd: Date,
-  dependencies: SubscriptionLookup,
-): Promise<string | null> => {
-  const founder = await dependencies.readFounderRenewal?.(clientId);
-  if (founder == null) return null;
-  return new Date(realEnd.getTime() + (founder.gapDays + 1) * dayMilliseconds)
-    .toISOString()
-    .slice(0, 10);
-};
-
-const addDays = (day: string, days: number): string =>
-  new Date(new Date(`${day}T00:00:00.000Z`).getTime() + days * dayMilliseconds)
-    .toISOString()
-    .slice(0, 10);
 
 // Requested: what approving it would do. Approved: what it did, unless
 // something else has moved, voided or started that plan since.
 const withNextPlanStart = (
   freeze: ClientFreezeSummary | null,
   queuedPlanStartsOn: string | null,
+  closed: ClosedDays,
 ): ClientFreezeSummary | null => {
   if (freeze === null) return null;
   const { nextPlanStartsOn, nextPlanStartsOnAfter, ...own } = freeze;
   if (queuedPlanStartsOn === null) return own;
   if (freeze.state === 'requested') {
-    const days =
-      (Date.parse(freeze.endsOn) - Date.parse(freeze.startsOn)) /
-        dayMilliseconds +
-      1;
+    const day = (text: string) => new Date(`${text}T00:00:00.000Z`);
+    const days = openDaysIn(
+      { startsOn: day(freeze.startsOn), endsOn: day(freeze.endsOn) },
+      closed,
+    );
     return {
       ...own,
       nextPlanStartsOn: queuedPlanStartsOn,
-      nextPlanStartsOnAfter: addDays(queuedPlanStartsOn, days),
+      nextPlanStartsOnAfter: addOpenDaysToStart(
+        day(queuedPlanStartsOn),
+        days,
+        closed,
+      )
+        .toISOString()
+        .slice(0, 10),
     };
   }
   return nextPlanStartsOnAfter === queuedPlanStartsOn
     ? { ...own, nextPlanStartsOn, nextPlanStartsOnAfter }
     : own;
+};
+
+const otherPausesOf = async (
+  clientId: string,
+  shown: ClientFreezeSummary | null,
+  dependencies: SubscriptionLookup,
+): Promise<Pick<ClientSubscriptionView, 'otherPauses'>> => {
+  const otherPauses =
+    (await dependencies.readOtherPauses?.(clientId, shown)) ?? [];
+  return otherPauses.length === 0 ? {} : { otherPauses };
+};
+
+// Bought for opening day, or between a Plan that ended and the next one. The
+// same Plan is also the next one: a build up to 1.7.0 then says which day it
+// starts and offers no second purchase, which the API would refuse.
+const describePlanToStart = async (
+  clientId: string,
+  dependencies: SubscriptionLookup,
+): Promise<ClientSubscriptionView | null> => {
+  const toStart = await dependencies.findFutureSubscription(
+    clientId,
+    dependencies.today,
+  );
+  if (toStart == null) return null;
+  const freeze = (await dependencies.readFreeze?.(toStart.id)) ?? null;
+  const pause = (await dependencies.readPause?.(toStart.id)) ?? null;
+  const previousPlan =
+    (await dependencies.readPreviousPlan?.(clientId, dependencies.today)) ??
+    null;
+  return {
+    status: 'active',
+    startsLater: true,
+    subscription: toStart,
+    // A Guest Pass has its own card and is never «tu próximo plan».
+    nextSubscription:
+      toStart.guestPass == null
+        ? toStart
+        : await dependencies.findFutureSubscription(clientId, toStart.startsOn),
+    founderRenewalDeadline: null,
+    freeze,
+    ...(await otherPausesOf(clientId, freeze, dependencies)),
+    canRequestFreeze: false,
+    ...(pause === null ? {} : { pause }),
+    ...(previousPlan === null ? {} : { previousPlan }),
+  };
 };
 
 export const describeSubscription = async (
@@ -255,6 +334,9 @@ export const describeSubscription = async (
       (await dependencies.readPlanDurationDays?.(active.id)) ?? 0;
     const renewalStartsOn =
       (await dependencies.readRenewalStartsOn?.(clientId)) ?? null;
+    const ranOut =
+      active.remainingClassAllowance === 0 &&
+      (await dependencies.readClassesRanOut?.(active.id)) === true;
     const queued =
       (await dependencies.readQueuedPlanStart?.(clientId, active.endsOn)) ??
       null;
@@ -262,15 +344,14 @@ export const describeSubscription = async (
       status: daysLeft <= renewalReminderDays ? 'expiring_soon' : 'active',
       subscription: active,
       nextSubscription: next,
-      founderRenewalDeadline: await renewalDeadline(
-        clientId,
-        active.endsOn,
-        dependencies,
-      ),
+      founderRenewalDeadline:
+        (await dependencies.readFounderRenewalDeadline?.(clientId)) ?? null,
       freeze: withNextPlanStart(
         freeze,
         queued?.followsFreeze === true ? queued.startsOn : null,
+        (await dependencies.readClosedDays?.()) ?? noClosedDays,
       ),
+      ...(await otherPausesOf(clientId, freeze, dependencies)),
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.
       // Booking ADR-0015: no Freeze while an Observation holds the Plan.
@@ -290,8 +371,12 @@ export const describeSubscription = async (
               : {}),
           }),
       ...(pause === null ? {} : { pause }),
+      ...(ranOut ? { classesRanOut: true as const } : {}),
     };
   }
+
+  const toStart = await describePlanToStart(clientId, dependencies);
+  if (toStart !== null) return toStart;
 
   const latest = await dependencies.findLatestSubscription(clientId);
   const inactiveInvite =
@@ -317,7 +402,8 @@ export const describeSubscription = async (
         status: 'expired',
         subscription: latest,
         nextSubscription: null,
-        founderRenewalDeadline: null,
+        founderRenewalDeadline:
+          (await dependencies.readFounderRenewalDeadline?.(clientId)) ?? null,
         freeze: null,
         canRequestFreeze: false,
         ...(voidedOn === null ? {} : { voidedOn }),

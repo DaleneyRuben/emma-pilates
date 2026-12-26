@@ -17,6 +17,7 @@ import {
   type StartClientRegistrationDto,
 } from "@pilates/api-contracts";
 
+import { answeredInTime, answerTimeoutMs } from "../api/answered-in-time";
 import { createApiFetcher } from "../api/fetcher";
 
 // Failures keep the stable Problem Details code and any server wait
@@ -37,6 +38,16 @@ export function serverWaitSeconds(error: unknown): number | null {
   return error instanceof AuthenticationApiError && error.status === 429
     ? error.retryAfterSeconds
     : null;
+}
+
+/** The server read the link and refused it: a malformed one, never one it could not check. */
+export function linkRefused(error: unknown): boolean {
+  return error instanceof AuthenticationApiError && [400, 404, 410, 422].includes(error.status);
+}
+
+/** No answer, or a server failure: what was asked for may be done all the same. */
+export function mayHaveBeenDone(error: unknown): boolean {
+  return !(error instanceof AuthenticationApiError) || error.status >= 500;
 }
 
 type ApiResponse = { data: unknown; headers: Headers; status: number };
@@ -60,7 +71,7 @@ function failure(label: string, response: ApiResponse): AuthenticationApiError {
 }
 
 /** How long a link verification may wait for the server (walkthrough n.º 3). */
-export const verificationTimeoutMilliseconds = 15_000;
+export const verificationTimeoutMilliseconds = answerTimeoutMs;
 
 type AuthenticationApiOptions = {
   baseUrl: string;
@@ -108,7 +119,9 @@ export function createAuthenticationApi({
       }
     },
     async completeEmailChange(token: string) {
-      const response = await completeEmailChangeRequest({ token }, undefined, fetcher);
+      const response = await answeredInTime((init) =>
+        completeEmailChangeRequest({ token }, init, fetcher),
+      );
 
       if (response.status !== 200) {
         throw failure("Email change completion", response);
@@ -135,7 +148,9 @@ export function createAuthenticationApi({
       return response.data;
     },
     async inspectLink(token: string) {
-      const response = await inspectAuthenticationLink({ token }, undefined, fetcher);
+      const response = await answeredInTime((init) =>
+        inspectAuthenticationLink({ token }, init, fetcher),
+      );
 
       if (response.status !== 200) {
         throw failure("Link inspection", response);
@@ -199,19 +214,9 @@ export function createAuthenticationApi({
       return response.data;
     },
     async verifyClientEmail(verificationToken: string) {
-      // A stalled network would otherwise leave «Verificando correo» up for ever.
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), verificationTimeoutMilliseconds);
-      let response: Awaited<ReturnType<typeof verifyClientEmailRequest>>;
-      try {
-        response = await verifyClientEmailRequest(
-          { verificationToken },
-          { signal: controller.signal },
-          fetcher,
-        );
-      } finally {
-        clearTimeout(timer);
-      }
+      const response = await answeredInTime((init) =>
+        verifyClientEmailRequest({ verificationToken }, init, fetcher),
+      );
 
       if (response.status !== 200) {
         throw failure("Email verification", response);

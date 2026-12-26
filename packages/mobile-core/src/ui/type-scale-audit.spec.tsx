@@ -68,8 +68,8 @@ describe("offScaleTexts", () => {
         style={{
           color: "#CDA697",
           fontFamily: "FiraSans_400Regular",
-          fontSize: 15,
-          lineHeight: 23,
+          fontSize: 16,
+          lineHeight: 22,
         }}
       >
         09:30
@@ -80,6 +80,22 @@ describe("offScaleTexts", () => {
       "«09:30» has colour #CDA697",
       "«09:30» grows past 1.3 times with the phone's text size",
     ]);
+  });
+
+  // Follow-up 357: the approved layers of «Elige tu plan» are the one exception.
+  it("takes Plomo on Rosa empolvado only on a layer", async () => {
+    expect(
+      await audit(
+        <>
+          <View style={{ backgroundColor: "#DABDB8", borderTopLeftRadius: 44 }}>
+            <Text variant="compacto">Recomendado: 2 por semana</Text>
+          </View>
+          <View style={{ backgroundColor: "#DABDB8", borderRadius: 24 }}>
+            <Text variant="secundario">Válido 30 días</Text>
+          </View>
+        </>,
+      ),
+    ).toEqual(["«Válido 30 días» is Plomo on Rosa empolvado"]);
   });
 
   it("reports text dimmed by an ancestor's opacity", async () => {
@@ -117,14 +133,14 @@ describe("offScaleTexts", () => {
     ]);
   });
 
-  it("reports small text on 100, 200 or 500 but lets titles, figures and destacado stand there", async () => {
+  it("reports small text on 100, 200 or 500 but lets titles, figures and strong text stand there", async () => {
     expect(
       await audit(
         <View style={{ backgroundColor: "#F9E7DF" }}>
           <Text variant="titulo-seccion">Fecha de inicio</Text>
           <Text variant="secundario">Tu plan actual vence el 3 de diciembre.</Text>
           <View style={{ backgroundColor: "#B78380" }}>
-            <Text tone="onDark" variant="destacado">
+            <Text tone="onDark" variant="valor">
               restantes
             </Text>
             <Text tone="onDark" variant="pastilla">

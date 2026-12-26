@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   bar: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   barTrack: { flex: 1 },
   body: { flex: 1, gap: spacing.sm },
-  fill: { backgroundColor: colors.text, height: "100%" },
+  fill: { backgroundColor: colors.primary, height: "100%" },
   // C10u2: the glyph on a 36 pt rosa 100 disc, as ReceiptRow draws it.
   icon: {
     alignItems: "center",
@@ -105,12 +105,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   softIcon: { backgroundColor: colors.surfaceSubtle },
-  thumbnail: { borderRadius: radii.control, height: 56, width: 44 },
+  thumbnail: { borderRadius: radii.control, height: 48, width: 44 },
   track: {
-    backgroundColor: colors.surfaceSubtle,
-    borderColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 3,
-    borderWidth: 1,
     height: 6,
     overflow: "hidden",
   },

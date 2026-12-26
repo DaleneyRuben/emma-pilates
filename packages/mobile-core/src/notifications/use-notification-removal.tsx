@@ -29,14 +29,20 @@ export function useNotificationRemoval({
       next.delete(notificationId);
       return next;
     });
+  const putBack = (notificationId: string) => {
+    unhide(notificationId);
+    setLast((current) => (current === notificationId ? null : current));
+  };
   const removal = useRemoveNotification({
     fetcher,
     mutation: {
-      onError: (_error, { notificationId }) => {
-        unhide(notificationId);
-        setLast((current) => (current === notificationId ? null : current));
+      onError: (_error, { notificationId }) => putBack(notificationId),
+      // 2-181: the generated client resolves a refusal and a 500 too.
+      onSuccess: (response, { notificationId }) => {
+        const status: number = response.status;
+        if (status >= 400) putBack(notificationId);
+        onChanged();
       },
-      onSuccess: onChanged,
     },
   });
   const restoration = useRestoreNotification({

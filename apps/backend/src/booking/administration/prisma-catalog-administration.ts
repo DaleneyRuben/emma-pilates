@@ -122,7 +122,12 @@ export const createPrismaCatalogAdministration = (
           targetId: branchId,
           branchId,
           metadata: {
-            ...changedValues(previous, branch, ['name', 'address', 'mapsUrl']),
+            ...changedValues(previous, branch, [
+              'name',
+              'address',
+              'mapsUrl',
+              'reviewUrl',
+            ]),
             ...(numbersChanged ? { whatsappNumbersChanged: true } : {}),
           },
         });

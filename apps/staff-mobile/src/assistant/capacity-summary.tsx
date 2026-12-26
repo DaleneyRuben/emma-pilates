@@ -5,7 +5,7 @@ import { fullLabel } from "../ui/capacity-text";
 
 /**
  * S08's hero (E-R03, redesign round 2): when, the class in Lora, the booked
- * share «5/8» in `cifra-grande` over «reservas» in `destacado`, and a white bar
+ * share «5/8» in `cifra-grande` over «reservas» in `valor`, and a white bar
  * of the booked share on a 500 track; a full class wears «Llena» on the white
  * state label and reads «8/8 reservas · 2 en espera» (E-R04). Beside Horario on
  * a tablet it also carries the class's white drawing (audit SF-08, E-H01T).
@@ -58,7 +58,7 @@ export function CapacitySummary({
         <Text tone="onRose" variant="cifra-grande">
           {`${bookedCount}/${capacity}`}
         </Text>
-        <Text style={styles.of} tone="onRose" variant="destacado">
+        <Text style={styles.of} tone="onRose" variant="valor">
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>

@@ -21,15 +21,27 @@ export const isWithinFirstNinetyDays = (
   return elapsed >= 0 && elapsed <= firstNinetyDaysWindow;
 };
 
+// Seven days since her last class, whenever she booked it: classes are booked
+// days ahead. It holds after her first 90 days too, while she has a plan
+// (owner, 2026-12-23).
 export const shouldOpenNoBooking7Days = (input: {
   startsOn: Date;
   today: Date;
-  lastBookedOn: Date | null;
+  lastClassOn: Date | null;
+  /** The first day of the plans that cover her today without a gap. */
+  coveredSince: Date | null;
   hasUpcomingBooking: boolean;
 }): boolean => {
-  if (!isWithinFirstNinetyDays(input.startsOn, input.today)) return false;
   if (input.hasUpcomingBooking) return false;
-  const since = input.lastBookedOn ?? input.startsOn;
+  if (isWithinFirstNinetyDays(input.startsOn, input.today)) {
+    const since = input.lastClassOn ?? input.startsOn;
+    return elapsedCivilDays(since, input.today) >= 7;
+  }
+  if (input.coveredSince === null) return false;
+  const since =
+    input.lastClassOn !== null && input.lastClassOn > input.coveredSince
+      ? input.lastClassOn
+      : input.coveredSince;
   return elapsedCivilDays(since, input.today) >= 7;
 };
 

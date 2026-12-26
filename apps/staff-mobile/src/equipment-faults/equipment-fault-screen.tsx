@@ -10,7 +10,6 @@ import {
   FootScrollView,
   formatStartTime,
   Glyph,
-  joinedCard,
   NoticeRow,
   PrimaryButton,
   Screen,
@@ -33,7 +32,7 @@ type FaultNavigation = {
   goBack: () => void;
   popTo: (
     screen: "EquipmentFaults",
-    params: { branchId: string; resolved: string },
+    params: { branchId: string; resolved?: string },
     options: { merge: boolean },
   ) => void;
 };
@@ -49,8 +48,6 @@ function Fact({ label, value }: { label: string; value: string }) {
     </View>
   );
 }
-
-const FactDivider = () => <View style={styles.factDivider} testID="fault-fact-divider" />;
 
 /**
  * E-H07, E-H08 (owner, 2026-11-28): one open fault from the list (there is no
@@ -77,12 +74,20 @@ export function EquipmentFaultScreen({
     setFailed(false);
     try {
       const response = await resolveEquipmentIssue(issue.id, undefined, fetcher);
-      if (response.status !== 200) throw new Error("resolve_failed");
+      const code = (response.data as { code?: unknown } | null)?.code;
+      // Somebody else resolved it first: it is no longer open, so back to the list without it.
+      const already = code === "equipment_issue_resolved";
+      if (response.status !== 200 && !already) throw new Error("resolve_failed");
       await queryClient.invalidateQueries({ queryKey: getListEquipmentIssuesQueryKey() });
       setAsking(false);
       navigation.popTo(
         "EquipmentFaults",
-        { branchId, resolved: `Marcamos resuelta la falla ${faultOf(issue)}.` },
+        {
+          branchId,
+          resolved: already
+            ? "Esta falla ya estaba resuelta."
+            : `Marcamos resuelta la falla ${faultOf(issue)}.`,
+        },
         { merge: true },
       );
     } catch {
@@ -111,16 +116,12 @@ export function EquipmentFaultScreen({
             </View>
           </View>
         ) : null}
-        <View
-          style={[styles.card, styles.column, issue.outOfService && joinedCard()]}
-          testID="fault-description"
-        >
+        <View style={[styles.card, styles.column]} testID="fault-description">
           <Text variant="secundario">Lo que escribió</Text>
           <Text variant="cuerpo">{issue.description}</Text>
         </View>
         <View style={styles.facts}>
           <Fact label="Reportó" value={issue.reportedByName} />
-          <FactDivider />
           <Fact
             label="Cuándo"
             value={`${formatListDate(issue.reportedAt)}, ${formatStartTime(issue.reportedAt)}`}
@@ -173,9 +174,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: spacing.md,
   },
-  factDivider: { backgroundColor: colors.hairline, height: 1 },
   factValue: { flex: 1, textAlign: "right" },
-  facts: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
+  facts: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
   // Audit SF-10 (E-H07 aviso): its two lines in rosa 400.
   warning: {

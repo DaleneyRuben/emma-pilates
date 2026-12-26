@@ -8,7 +8,7 @@ jest.setTimeout(20_000);
 
 const guzman = { taxId: "78228282", name: "Guzman" };
 
-const openInvoices = async (saved: typeof guzman | null, every: boolean) => {
+const openInvoices = async (saved: typeof guzman | null, every: boolean, refuse = false) => {
   const stored = jest.fn();
   const screen = await openProfile(
     createClientRuntime(
@@ -20,6 +20,7 @@ const openInvoices = async (saved: typeof guzman | null, every: boolean) => {
         "PUT /api/v1/clients/current/invoice-data": (init) => {
           const body = JSON.parse(String(init?.body));
           stored(body);
+          if (refuse) return jsonResponse({ code: "unexpected_error", status: 500 }, 500);
           return jsonResponse({
             savedInvoiceData: body.invoiceData,
             invoiceEveryPayment: body.invoiceEveryPayment,
@@ -92,5 +93,24 @@ describe("Mis facturas with saved invoice data", () => {
     // C17e3: the reason is the disabled button's label (P0A), with no full stop.
     expect(sheet.getByText("Completa el NIT o CI")).toBeOnTheScreen();
     expect(stored).not.toHaveBeenCalled();
+  });
+
+  // C17h (1-88): the failure was written on the card, hidden by the open sheet.
+  it("closes the sheet on a failed save, says so on the card and keeps what she typed", async () => {
+    const { screen } = await openInvoices(guzman, false, true);
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    const sheet = within(await screen.findByTestId("invoice-data-sheet"));
+    await fireEvent.changeText(sheet.getByLabelText("Nombre o razón social"), "Guzman SRL");
+    await fireEvent.press(sheet.getByRole("button", { name: "Guardar" }));
+
+    const card = within(screen.getByTestId("invoice-profile-card"));
+    expect(
+      await card.findByText("No pudimos guardar tus datos. Inténtalo de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("invoice-data-sheet")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    const again = within(await screen.findByTestId("invoice-data-sheet"));
+    expect(again.getByLabelText("Nombre o razón social")).toHaveProp("value", "Guzman SRL");
   });
 });

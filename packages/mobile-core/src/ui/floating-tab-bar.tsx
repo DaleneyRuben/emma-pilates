@@ -1,7 +1,8 @@
 import { CommonActions, NavigationContext } from "@react-navigation/native";
 import { type ReactNode, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { tabLabelScale } from "./tab-label-scale";
 import { useIsTablet } from "./tablet-layout";
 import { Text } from "./text";
 import { brand, colors, shadows, spacing } from "./tokens";
@@ -98,6 +99,23 @@ export function useNoticeOverTabBar(active: boolean) {
   }, [shown]);
 }
 
+// The screen in view ends in a white layer: the fade is that white.
+let whiteFeet = 0;
+
+/** While `active`, the fade under the floating bar is the white of the layer it stands on. */
+export function useWhiteFootUnderTabBar(active: boolean) {
+  const shown = useInView() && active;
+  useEffect(() => {
+    if (!shown) return undefined;
+    whiteFeet += 1;
+    noticeListeners.forEach((listener) => listener());
+    return () => {
+      whiteFeet -= 1;
+      noticeListeners.forEach((listener) => listener());
+    };
+  }, [shown]);
+}
+
 /**
  * The room a tab screen keeps at its foot (kit `shell.cjs`: 132 on a phone):
  * the capsule, and the fade over it, so the ground runs under the bar and
@@ -115,10 +133,20 @@ export function floatingTabBarClearance(bottomInset: number) {
  */
 export function FloatingTabBar({ descriptors, insets, navigation, state }: FloatingTabBarProps) {
   const tablet = useIsTablet();
+  const { width } = useWindowDimensions();
   const noticeShown = useSyncExternalStore(subscribeNotices, () => notices > 0);
+  const whiteFoot = useSyncExternalStore(subscribeNotices, () => whiteFeet > 0);
   const focusedOptions = descriptors[state.routes[state.index]!.key]!.options;
   const hidden = (focusedOptions.tabBarStyle as { display?: string } | undefined)?.display;
   if (hidden === "none") return null;
+
+  // What the names share: the capsule without its borders and the paddings.
+  const capsule = tablet ? tabletTabBarWidth : width - 2 * spacing.lg;
+  const room = capsule - 2 - 2 * spacing.xs - state.routes.length * 2 * spacing.xxs;
+  const labelScale = tabLabelScale(
+    state.routes.map((route) => descriptors[route.key]!.options.title ?? route.name),
+    room,
+  );
 
   return (
     // The area floats over the screen's own ground; only the capsule takes touches.
@@ -132,6 +160,7 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
         pointerEvents="none"
         style={[
           styles.fade,
+          whiteFoot && styles.whiteFade,
           noticeShown && { height: floatingTabBarTop(insets.bottom) + tabBarNoticeGap },
         ]}
         testID="floating-tab-bar-fade"
@@ -178,6 +207,7 @@ export function FloatingTabBar({ descriptors, insets, navigation, state }: Float
             >
               {focused ? <View testID="open-tab-disc">{icon}</View> : icon}
               <Text
+                maxFontSizeMultiplier={labelScale}
                 numberOfLines={1}
                 tone={focused ? "link" : "ink"}
                 variant={focused ? "pestana-activa" : "pestana"}
@@ -219,6 +249,9 @@ const styles = StyleSheet.create({
     left: 0,
     position: "absolute",
     right: 0,
+  },
+  whiteFade: {
+    experimental_backgroundImage: `linear-gradient(to top, ${colors.card} 55%, rgba(255, 253, 250, 0) 100%)`,
   },
   tab: {
     alignItems: "center",

@@ -14,7 +14,7 @@ import { IconDisc } from "../../components/ui/icon-disc";
 import { TextLink } from "../../components/ui/text-link";
 import type { RowCard } from "../../components/table/list-row";
 import { StatusPill } from "../../components/ui/status-pill";
-import { boliviaMonth, formatMonth } from "../../lib/bolivia-time";
+import { addMonths, boliviaMonth, formatMonth } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";
 import { formatBolivianos } from "../../lib/money";
 import type { Branch } from "../../shell/branch/branch-context";
@@ -27,13 +27,15 @@ import {
 import type { ExpenseSearch } from "./expense-search";
 import { ExpenseCategoriesEditor } from "./categories-page";
 import { ExpenseMonthTotals } from "./expense-month-totals";
+import { PendingExpenses } from "./pending-expenses";
+import { expenseMonthQueryOptions } from "./repeated-expense-queries";
 
 const columns = createColumnHelper<AdminExpenseDto>();
 
 const isVoided = (expense: AdminExpenseDto) => expense.voidedAt !== null;
 
 // Finding 104: an eliminated Expense is listed muted, with who and when;
-// FIX-091 lists it only under the month's «Ver gastos borrados».
+// FIX-091 lists it only under the month's «Ver gastos eliminados».
 const voidedLine = (expense: AdminExpenseDto) =>
   [
     expense.voidedByName === null || expense.voidedByName === ""
@@ -45,7 +47,7 @@ const voidedLine = (expense: AdminExpenseDto) =>
 
 const detailLines = (expense: AdminExpenseDto) => [
   ...(expense.detail == null
-    ? isVoided(expense)
+    ? isVoided(expense) || expense.repeatsMonthly
       ? []
       : ["—"]
     : [expense.detail]),
@@ -83,6 +85,7 @@ const expenseColumns = (open: (row: AdminExpenseDto) => void) => [
         {detailLines(row.original).map((line) => (
           <span key={line}>{line}</span>
         ))}
+        {row.original.repeatsMonthly ? <MonthlyTag /> : null}
       </span>
     ),
   }),
@@ -112,11 +115,18 @@ const expenseColumns = (open: (row: AdminExpenseDto) => void) => [
   }),
 ];
 
+/** The one that is expected again the months after. */
+const MonthlyTag = () => (
+  <span className="inline-flex h-6 items-center self-start rounded-[8px] border border-borde-fuerte px-2 tipo-pastilla">
+    Cada mes
+  </span>
+);
+
 function Amount({ voided, children }: { voided: boolean; children: number }) {
   return (
     <span
       className={cn(
-        "tipo-titulo-bloque whitespace-nowrap tabular",
+        "tipo-valor whitespace-nowrap tabular",
         voided && "line-through",
       )}
     >
@@ -137,7 +147,11 @@ const expenseCard = (
       </IconDisc>
     ),
     lines: [
-      [formatListDate(expense.incurredOn), ...detailLines(expense)].join(" · "),
+      [
+        formatListDate(expense.incurredOn),
+        ...detailLines(expense),
+        ...(expense.repeatsMonthly ? ["cada mes"] : []),
+      ].join(" · "),
     ],
   };
   return voided
@@ -163,7 +177,7 @@ const expenseCard = (
 
 const emptyMessage = (search: ExpenseSearch, month: string) =>
   search.borrados === true
-    ? `No hay gastos borrados en ${formatMonth(month)}.`
+    ? `No hay gastos eliminados en ${formatMonth(month)}.`
     : search.expenseCategoryId === undefined
       ? `No hay gastos en ${formatMonth(month)}.`
       : `No hay gastos de esta categoría en ${formatMonth(month)}.`;
@@ -177,13 +191,29 @@ function BranchExpenses({
   search: ExpenseSearch;
   onSearchChange: SearchChange<ExpenseSearch>;
 }) {
-  const latest = boliviaMonth();
-  const month = search.month ?? latest;
+  const current = boliviaMonth();
+  const month = search.month ?? current;
   const query = useQuery(expenseTableQueryOptions(branch.id, month, search));
   const categories = useQuery(expenseCategoriesQueryOptions());
   useKnownOption(search.expenseCategoryId, categories.data, () =>
     onSearchChange({ expenseCategoryId: undefined, page: 1 }),
   );
+  const summary = useQuery(expenseMonthQueryOptions(branch.id, month));
+  const pending =
+    search.borrados === true
+      ? []
+      : (summary.data?.pending ?? []).filter(
+          (row) =>
+            search.expenseCategoryId === undefined ||
+            row.expenseCategoryId === search.expenseCategoryId,
+        );
+  const listed = (query.data?.items.length ?? 0) > 0;
+  // The page stays on the month the Expense is in, or goes to it.
+  const showMonth = (saved: string) => {
+    if (saved !== month) {
+      onSearchChange({ month: saved, borrados: undefined, page: 1 });
+    }
+  };
   const showEliminated = (show: boolean) =>
     onSearchChange({ borrados: show ? true : undefined, page: 1 });
 
@@ -193,6 +223,7 @@ function BranchExpenses({
       subtitle={`Sucursal ${branch.name}`}
       createLabel="Nuevo gasto"
       loadingMessage="Cargando gastos…"
+      loadingRows={3}
       what="los gastos"
       emptyMessage={emptyMessage(search, month)}
       panelTitles={{ create: "Nuevo gasto", edit: "Editar gasto" }}
@@ -204,7 +235,8 @@ function BranchExpenses({
             <MonthStepper
               inline
               month={month}
-              latest={latest}
+              // One ahead: next month's rent can be paid today.
+              latest={addMonths(current, 1)}
               onChange={(next) => onSearchChange({ month: next, page: 1 })}
             />
             <ListFilter
@@ -226,11 +258,29 @@ function BranchExpenses({
             />
           </div>
           {search.borrados === true ? (
-            <h2 className="tipo-titulo-bloque text-texto">
-              Gastos borrados de {formatMonth(month)}
+            <h2 className="tipo-titulo-seccion text-texto">
+              Gastos eliminados de {formatMonth(month)}
             </h2>
           ) : null}
         </div>
+      }
+      above={(act) => (
+        <>
+          <PendingExpenses
+            branch={branch}
+            month={month}
+            pending={pending}
+            onAction={act}
+            onSavedOn={showMonth}
+          />
+          {pending.length > 0 && listed ? (
+            <h2 className="tipo-titulo-seccion text-texto">Pagados</h2>
+          ) : null}
+        </>
+      )}
+      // Next month, before anything is paid, is only what there is to pay.
+      aboveOnly={
+        month > current && pending.length > 0 && query.isSuccess && !listed
       }
       aside={
         <ExpenseMonthTotals
@@ -252,13 +302,7 @@ function BranchExpenses({
           branch={branch}
           expense={expense}
           onDone={done}
-          onSavedOn={(incurredOn) => {
-            // A date in another month would leave the new row out of sight.
-            const saved = incurredOn.slice(0, 7);
-            if (saved !== month) {
-              onSearchChange({ month: saved, borrados: undefined, page: 1 });
-            }
-          }}
+          onSavedOn={showMonth}
         />
       )}
     />

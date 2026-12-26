@@ -1,6 +1,5 @@
 import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalog-repository';
 import { priceFounderPlanList } from '../../src/booking/payments/founder-plan-quote';
-import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
 import {
   startPaymentWorld,
   type PaymentWorld,
@@ -26,23 +25,6 @@ describe('launch places left on the plan list', () => {
       where: { deletedAt: null, status: { in: ['ACTIVE', 'RESERVED'] } },
     });
 
-  const setFounderPlaces = async (founderPlaces: number) => {
-    const author = await world.prisma.account.findFirstOrThrow({
-      where: { email: 'paola.mendoza@example.com', deletedAt: null },
-      select: { id: true },
-    });
-    const current = await readCurrentStudioSettings(world.prisma);
-    await world.prisma.studioSettingsVersion.create({
-      data: {
-        ...current,
-        version: current.version + 1,
-        founderPlaces,
-        openingDate: null,
-        createdByAccountId: author.id,
-      },
-    });
-  };
-
   const listFor = async (clientId: string) =>
     priceFounderPlanList(
       world.prisma,
@@ -51,7 +33,7 @@ describe('launch places left on the plan list', () => {
     );
 
   it('says nothing while more than 10 places are left', async () => {
-    await setFounderPlaces((await placesTaken()) + 11);
+    await world.setFounderPlaces((await placesTaken()) + 11);
     const client = await world.newClient('Primera Compra');
 
     const plans = await listFor(client.clientId);
@@ -62,7 +44,7 @@ describe('launch places left on the plan list', () => {
   });
 
   it('tells a first-time buyer the places left once 10 or fewer remain', async () => {
-    await setFounderPlaces((await placesTaken()) + 6);
+    await world.setFounderPlaces((await placesTaken()) + 6);
     const client = await world.newClient('Casi Última');
 
     const plans = await listFor(client.clientId);

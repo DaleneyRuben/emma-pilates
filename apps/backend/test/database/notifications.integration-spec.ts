@@ -6,6 +6,7 @@ import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-d
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import { createNotificationStore } from '../../src/notifications/prisma-notification-store';
 import { createSubscriptionReminderJob } from '../../src/notifications/subscription-reminder-job';
+import { clockOf, listMoment } from '../../src/time/list-moment';
 import {
   DatabaseTestContext,
   startDatabaseTestContext,
@@ -142,11 +143,12 @@ describe('Notification store', () => {
     const className = fixtures.classTypes.find(
       (classType) => classType.id === session.classTypeId,
     )!.name;
+    const deadline = new Date(session.startsAt.getTime() - 150 * 60_000);
     expect(notification).toMatchObject({
       category: 'booking_schedule',
       type: 'waitlist_promoted',
-      title: 'Lugar liberado',
-      message: `¡Tienes un lugar! Te promovimos de la lista de espera para tu clase de ${className}.`,
+      title: `Ya tienes lugar: ${listMoment(session.startsAt)}`,
+      message: `${className}. Si no puedes, cancela hasta las ${clockOf(deadline)} de ese día.`,
       destinationType: 'booking',
     });
   });
@@ -222,6 +224,21 @@ describe('Notification store', () => {
     await expect(
       store.markRead({ notificationId: newest.id, accountId, readAt }),
     ).resolves.toBe(1);
+    // 5-08: the phone keeps the notice after she read it in the app. Tapping
+    // it opens its screen, and the hour she read it stays.
+    await expect(
+      store.markRead({
+        notificationId: newest.id,
+        accountId,
+        readAt: new Date('2026-09-22T12:00:00.000Z'),
+      }),
+    ).resolves.toBe(1);
+    await expect(
+      prisma.notification.findUniqueOrThrow({
+        where: { id: newest.id },
+        select: { readAt: true },
+      }),
+    ).resolves.toEqual({ readAt });
     await expect(
       store.markRead({
         notificationId: newest.id,

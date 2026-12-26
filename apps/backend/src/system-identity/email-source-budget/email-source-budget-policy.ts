@@ -20,13 +20,18 @@ const lane = (perQuarterHour: number, perDay: number): RollingLimit[] => [
   { windowMilliseconds: emailSourceDayMilliseconds, allowed: perDay },
 ];
 
-// BE-012 S3/S4: the network lane is five times looser than the client lane,
-// because carrier NAT and the studio Wi-Fi put many people behind one address.
+// BE-012 S3/S4: the network lane is looser than the client lane, because
+// carrier NAT and the studio Wi-Fi put many people behind one address. For
+// recovery it is five times looser. For verification it lets 150 people sign
+// up on the studio Wi-Fi within an hour (presale, 2026-12-23): all of them in
+// one quarter of an hour, and up to four emails each in the day. One person
+// still meets the client lane, and one address its own limit of 1 a minute,
+// 5 an hour and 10 a day.
 const budgets: Record<
   EmailBudgetGroup,
   { client: RollingLimit[]; network: RollingLimit[] }
 > = {
-  verification: { client: lane(10, 30), network: lane(50, 200) },
+  verification: { client: lane(10, 30), network: lane(150, 600) },
   password_recovery: { client: lane(5, 10), network: lane(25, 100) },
 };
 

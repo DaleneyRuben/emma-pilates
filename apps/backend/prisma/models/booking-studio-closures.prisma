@@ -1,0 +1,46 @@
+/// «Cerrar días» (web idea 8, owner 2026-12-23): the days a Branch closes.
+model StudioClosure {
+  id                String              @id @default(uuid()) @db.Uuid
+  branchId          String              @map("branch_id") @db.Uuid
+  startsOn          DateTime            @map("starts_on") @db.Date
+  endsOn            DateTime            @map("ends_on") @db.Date
+  reason            String
+  customReason      String?             @map("custom_reason")
+  addsDays          Boolean             @map("adds_days")
+  requestKey        String              @unique @map("request_key")
+  closedByAccountId String              @map("closed_by_account_id") @db.Uuid
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  branch            Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  closedByAccount   Account             @relation(fields: [closedByAccountId], references: [id], onDelete: Restrict)
+  moves             StudioClosureMove[]
+
+  @@index([branchId, startsOn])
+  @@index([closedByAccountId])
+  @@map("studio_closures")
+  @@schema("booking")
+}
+
+/// How many days a closure moved the end of a Plan, or the start of a sale
+/// nobody confirmed yet.
+model StudioClosureMove {
+  id               String          @id @default(uuid()) @db.Uuid
+  studioClosureId  String          @map("studio_closure_id") @db.Uuid
+  subscriptionId   String?         @map("subscription_id") @db.Uuid
+  paymentId        String?         @map("payment_id") @db.Uuid
+  purchaseIntentId String?         @map("purchase_intent_id") @db.Uuid
+  days             Int
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  studioClosure    StudioClosure   @relation(fields: [studioClosureId], references: [id], onDelete: Restrict)
+  subscription     Subscription?   @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  payment          Payment?        @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  purchaseIntent   PurchaseIntent? @relation(fields: [purchaseIntentId], references: [id], onDelete: Restrict)
+
+  @@unique([studioClosureId, subscriptionId])
+  @@unique([studioClosureId, paymentId])
+  @@unique([studioClosureId, purchaseIntentId])
+  @@index([subscriptionId])
+  @@index([paymentId])
+  @@index([purchaseIntentId])
+  @@map("studio_closure_moves")
+  @@schema("booking")
+}

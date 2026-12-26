@@ -78,7 +78,7 @@ export function InvoiceFileCard({
           {invoice.voided ? null : (
             <TextLink
               danger
-              className="max-md:basis-full"
+              className="max-md:-mb-3.5 max-md:basis-full"
               onClick={() => setAsking(true)}
             >
               Quitar factura

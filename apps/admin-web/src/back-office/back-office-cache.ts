@@ -1,4 +1,5 @@
 import {
+  getGetExpenseMonthQueryKey,
   getGetExpenseReportQueryKey,
   getGetMonthResultQueryKey,
   getListAdminExpenseCategoriesQueryKey,
@@ -70,6 +71,10 @@ export async function refreshAfterSalaryPayment(
       queryKey: getListAdminSalaryPaymentsQueryKey(),
     }),
     queryClient.invalidateQueries({ predicate: isExpenseReportKey({}) }),
+    // The month's goal and result count the salaries too.
+    queryClient.invalidateQueries({
+      queryKey: [getGetMonthResultQueryKey()[0]],
+    }),
   ]);
 }
 
@@ -90,6 +95,12 @@ export async function refreshAfterExpense(
       ),
     }),
     queryClient.invalidateQueries({ predicate: isExpenseReportKey(change) }),
+    queryClient.invalidateQueries({
+      predicate: isBranchScopedKey(
+        getGetExpenseMonthQueryKey()[0],
+        change.branchId,
+      ),
+    }),
     // The month result's actual costs read the Expenses (finding 104).
     queryClient.invalidateQueries({
       queryKey: [getGetMonthResultQueryKey()[0]],

@@ -64,7 +64,7 @@ export function LinkRow({ label, onPress }: { label: string; onPress: () => void
       <Text style={styles.body} variant="titulo-fila">
         {label}
       </Text>
-      <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron flush size={16} tone="quiet" />
     </Pressable>
   );
 }
@@ -109,9 +109,7 @@ export function ValueLinkRow({
           {value}
         </Text>
       </View>
-      {onPress === undefined || selected ? null : (
-        <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
-      )}
+      {onPress === undefined || selected ? null : <Chevron flush size={16} tone="quiet" />}
     </>
   );
   if (onPress === undefined) {

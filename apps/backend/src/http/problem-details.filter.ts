@@ -77,10 +77,20 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         ? problem.code
         : null;
 
+    // RFC 9457 § 3.2: a rule may add members, never replace the standard ones.
+    const extensions =
+      problem &&
+      'extensions' in problem &&
+      typeof problem.extensions === 'object' &&
+      problem.extensions !== null
+        ? problem.extensions
+        : {};
+
     response
       .status(status)
       .type('application/problem+json')
       .json({
+        ...extensions,
         type: 'about:blank',
         title: getTitle(status),
         status,

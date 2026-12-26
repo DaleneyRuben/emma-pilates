@@ -7,6 +7,7 @@ import {
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
+import { useRequest } from "../../api/use-request";
 import { isApiError } from "../../api/problem";
 
 const referralCodeQueryOptions = (staffMemberId: string) =>
@@ -34,6 +35,7 @@ const failureMessage = (error: unknown): string =>
  */
 export function useReferralCodeDraft(staffMemberId: string, trainer: boolean) {
   const queryClient = useQueryClient();
+  const request = useRequest();
   const query = useQuery({
     ...referralCodeQueryOptions(staffMemberId),
     enabled: trainer,
@@ -51,11 +53,13 @@ export function useReferralCodeDraft(staffMemberId: string, trainer: boolean) {
     setError(null);
     try {
       const saved = (
-        await setStaffMemberReferralCode(
-          staffMemberId,
-          { referralCode: next },
-          undefined,
-          adminFetch,
+        await request(() =>
+          setStaffMemberReferralCode(
+            staffMemberId,
+            { referralCode: next },
+            undefined,
+            adminFetch,
+          ),
         )
       ).data as TrainerReferralCodeDto;
       queryClient.setQueryData(

@@ -11,6 +11,7 @@ import { ValueRow } from "../ui/value-row";
 export function AdminQrSaleDone({
   amount,
   classes,
+  closed,
   firstName,
   onBack,
   onConfirm,
@@ -18,6 +19,8 @@ export function AdminQrSaleDone({
 }: {
   amount: string;
   classes: string;
+  /** Before the studio opens booking, confirming does not let her book. */
+  closed: boolean;
   firstName: string;
   onBack: () => void;
   onConfirm: () => void;
@@ -25,17 +28,19 @@ export function AdminQrSaleDone({
   startsOn?: string;
 }) {
   const rows = [
-    <ValueRow key="plan" label="Plan" value={classes} />,
-    ...(startsOn === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={startsOn} />]),
-    <ValueRow key="amount" label="Transferencia por QR" value={amount} />,
-    <ValueRow key="state" label="Estado" value="Por confirmar" />,
+    <ValueRow compact key="plan" label="Plan" value={classes} />,
+    ...(startsOn === undefined
+      ? []
+      : [<ValueRow compact key="starts" label="Empieza" value={startsOn} />]),
+    <ValueRow compact key="amount" label="Transferencia por QR" value={amount} />,
+    <ValueRow compact key="state" label="Estado" value="Por confirmar" />,
   ];
   return (
     <SaleResultFrame
       actions={
         <PrimaryButton label="Confirmar ahora" onPress={onConfirm} testID="admin-qr-confirm-now" />
       }
-      note={`Confirma el pago para que ${firstName} pueda reservar.`}
+      note={closed ? undefined : `Confirma el pago para que ${firstName} pueda reservar.`}
       onBack={onBack}
       rows={rows}
       title="Comprobante guardado"

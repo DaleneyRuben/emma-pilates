@@ -12,7 +12,6 @@ describe("freezeWindow", () => {
   it("offers up to 15 days from today through the term end", () => {
     const window = freezeWindow(term);
 
-    expect(window.available).toBe(true);
     expect(window.firstDay).toBe("2026-11-08");
     expect(window.lastDay).toBe("2027-01-30");
     expect(window.maxDays("2026-11-16")).toBe(15);

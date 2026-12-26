@@ -50,5 +50,5 @@ env:
 - tapOn:
     id: "block-change-confirm"
 - extendedWaitUntil:
-    visible: "Horarios semanales"
+    visible: "(?i)horarios semanales.*"
     timeout: 10000

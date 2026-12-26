@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { DeviceEventEmitter, ScrollView } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -83,6 +84,15 @@ async function openClosure(routes = closureRoutes(), tablet = false) {
   });
 
   return { runtime, screen };
+}
+
+/** The form does not fit: the events reach its scroll view from a piece inside it. */
+async function overflow(screen: Awaited<ReturnType<typeof openClosure>>["screen"]) {
+  const inside = screen.getByTestId("close-account-lead");
+  await fireEvent(inside, "layout", {
+    nativeEvent: { layout: { height: 400, width: 358, x: 16, y: 160 } },
+  });
+  await fireEvent(inside, "contentSizeChange", 358, 620);
 }
 
 describe("Cerrar mi cuenta", () => {
@@ -315,5 +325,43 @@ describe("Cerrar mi cuenta", () => {
     expect(within(card).getByLabelText("Tu contraseña, para confirmar")).toBeOnTheScreen();
     expect(within(card).getByRole("button", { name: "Cerrar mi cuenta" })).toBeDisabled();
     expect(within(card).getByRole("button", { name: "Cancelar" })).toBeOnTheScreen();
+  });
+
+  // Follow-up 379: the password was under the fold and nothing said so.
+  it("fades over the buttons while the password is still below", async () => {
+    const { screen } = await openClosure();
+    expect(screen.queryByTestId("foot-fade")).toBeNull();
+
+    await overflow(screen);
+    expect(screen.getByTestId("foot-fade")).toHaveProp("pointerEvents", "none");
+
+    await fireEvent.scroll(screen.getByTestId("close-account-lead"), {
+      nativeEvent: { contentOffset: { x: 0, y: 220 } },
+    });
+    expect(screen.queryByTestId("foot-fade")).toBeNull();
+  });
+
+  it("moves to its end for the password, so the fade never covers it", async () => {
+    const { screen } = await openClosure();
+    const scrollToEnd = jest
+      .spyOn(ScrollView.prototype as { scrollToEnd: () => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    await overflow(screen);
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidShow", {
+        endCoordinates: { height: 300, screenX: 0, screenY: 500, width: 390 },
+      });
+    });
+
+    expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
+  });
+
+  it("has no fade on a tablet, whose buttons are inside the content", async () => {
+    const { screen } = await openClosure(closureRoutes(), true);
+    await overflow(screen);
+
+    expect(screen.queryByTestId("foot-fade")).toBeNull();
   });
 });

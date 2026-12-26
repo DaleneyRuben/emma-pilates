@@ -75,6 +75,21 @@ describe('retrySerializable', () => {
     expect(execute).toHaveBeenCalledTimes(2);
   });
 
+  // Prisma reports a raw query's deadlock as P2010, not P2034.
+  it('retries a deadlock raised by a raw locking query', async () => {
+    const execute = jest
+      .fn()
+      .mockRejectedValueOnce({
+        code: 'P2010',
+        meta: { driverAdapterError: { cause: { originalCode: '40P01' } } },
+      })
+      .mockResolvedValueOnce('moved');
+    const sleep = jest.fn().mockResolvedValue(undefined);
+
+    await expect(retrySerializable(execute, { sleep })).resolves.toBe('moved');
+    expect(execute).toHaveBeenCalledTimes(2);
+  });
+
   it('does not retry other raw query failures', async () => {
     const failure = {
       code: 'P2010',

@@ -28,7 +28,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 export function AuthHeading({ title, line }: { title: string; line: string }) {
   return (
     <div className="flex flex-col gap-3.5">
-      <h1 className="tipo-cifra">{title}</h1>
+      <h1 className="tipo-titulo-seccion">{title}</h1>
       <p className="tipo-cuerpo">{line}</p>
     </div>
   );
@@ -51,7 +51,9 @@ export function AuthMessage({
       <span className="flex size-16 items-center justify-center rounded-full bg-suave">
         <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
       </span>
-      {title === undefined ? null : <h1 className="tipo-cifra">{title}</h1>}
+      {title === undefined ? null : (
+        <h1 className="tipo-titulo-seccion">{title}</h1>
+      )}
       <p className="tipo-cuerpo">{children}</p>
     </div>
   );

@@ -30,16 +30,11 @@ import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
+import { useTitleGap } from "../ui/title-gap";
 import { useAndroidBack } from "../ui/use-android-back";
 import { useClientFetcher } from "../client-fetcher";
 import { PastEvaluations } from "./evaluation-card";
-import {
-  boliviaMonth,
-  clockTime,
-  evaluationDate,
-  evaluationHistoryLabel,
-  monthPhrase,
-} from "./evaluation-format";
+import { clockTime, evaluationDate, evaluationHistoryLabel } from "./evaluation-format";
 import { planOfferLine } from "./evaluation-offer-copy";
 import { EvaluationReceiptSheet } from "./evaluation-receipt-sheet";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
@@ -83,6 +78,7 @@ export function EvaluationAvailabilityScreen({
 }: {
   route?: { params?: { confirmed?: ClientEvaluationDto } };
 }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<EvaluationNavigation>();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
@@ -130,7 +126,7 @@ export function EvaluationAvailabilityScreen({
 
   if (subscription.isPending || slots.isPending || upcoming.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <EvaluationLoading />
       </Screen>
@@ -141,7 +137,7 @@ export function EvaluationAvailabilityScreen({
   const availability = slots.data?.status === 200 ? slots.data.data : null;
   if (upcoming.isError || upcoming.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <QueryFailure
           label="No pudimos cargar tus evaluaciones."
@@ -165,6 +161,8 @@ export function EvaluationAvailabilityScreen({
   // out, and her Plan card decides as before.
   const covered = availability?.planCoversEvaluation;
   const hasPlan = covered ?? (status === "active" || status === "expiring_soon");
+  // Audit 1.7.0, cause A: with neither read she may well have a Plan.
+  const planUnread = covered === undefined && subscription.data?.status !== 200;
   const movingNow = moving === null ? null : (items.find((item) => item.id === moving.id) ?? null);
 
   // Walkthrough finding 97: a paid Evaluation whose slot the studio released
@@ -192,7 +190,7 @@ export function EvaluationAvailabilityScreen({
     wide && items.length === 0 && movingNow === null && hasSoleNutritionist(days);
   // C13b: without a Plan, the notice stands where the Plan's offer would.
   const offerCard =
-    items.length > 0 ? null : !hasPlan ? (
+    items.length > 0 || planUnread ? null : !hasPlan ? (
       <NoPlanNotice onPlans={() => navigation.navigate("Plans")} />
     ) : offer !== null ? (
       <OfferCard offer={offer} />
@@ -218,7 +216,10 @@ export function EvaluationAvailabilityScreen({
       offer={offer}
       onPick={pick}
       onPlans={() => navigation.navigate("Plans")}
-      onRetry={() => void slots.refetch()}
+      onRetry={() => {
+        void slots.refetch();
+        if (subscription.isError) void subscription.refetch();
+      }}
     />
   );
   const history =
@@ -238,7 +239,7 @@ export function EvaluationAvailabilityScreen({
   };
 
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {header}
       <FootScrollView
         contentContainerStyle={styles.content}
@@ -248,6 +249,7 @@ export function EvaluationAvailabilityScreen({
         {items.length > 0 ? (
           // 15T: her appointments beside the turnos and «Anteriores».
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
                 {movingNow === null ? failure : null}
@@ -293,6 +295,7 @@ export function EvaluationAvailabilityScreen({
           </>
         ) : (
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
                 {offerCard}
@@ -347,6 +350,9 @@ export function EvaluationAvailabilityScreen({
           if (cancelling === null) return;
           const evaluation = cancelling;
           setCancelling(null);
+          // Audit 5-04: «Evaluación reprogramada» would read as if it still stood.
+          setMovedNotice(null);
+          dismissConfirmed();
           void commands.cancel(evaluation);
         }}
         onDismiss={() => setCancelling(null)}
@@ -359,9 +365,7 @@ export function EvaluationAvailabilityScreen({
             <Text variant="titulo-fila">
               {`${evaluationDate(cancelling.startsAt)}, ${clockTime(cancelling.startsAt)} · ${cancelling.durationMinutes} min · ${cancelling.nutritionistName}`}
             </Text>
-            <Text variant="cuerpo">
-              {`Podrás reservar otra evaluación para ${monthPhrase(boliviaMonth(cancelling.startsAt))}.`}
-            </Text>
+            <Text variant="cuerpo">Podrás reservar otra.</Text>
           </>
         ) : null}
       </ConfirmationSheet>
@@ -380,7 +384,6 @@ export function EvaluationAvailabilityScreen({
 }
 
 const styles = StyleSheet.create({
-  cards: { gap: spacing.md },
-  content: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
-  screen: { gap: spacing.md },
+  cards: { gap: spacing.smLg },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xxl },
 });

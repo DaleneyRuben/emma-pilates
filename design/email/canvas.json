@@ -1,0 +1,233 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T12:00:00Z"
+ },
+ "title": "Emma Pilates Studio · Correos",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "EM01-confirmar-el-correo.dc.html": {
+   "x": 0,
+   "y": 280,
+   "w": 390,
+   "h": 801,
+   "title": "EM01 · Confirmar el correo · celular"
+  },
+  "EM01-confirmar-el-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 280,
+   "w": 1080,
+   "h": 683,
+   "title": "EM01 · Confirmar el correo · computadora"
+  },
+  "EM01-confirmar-el-correo-oscuro.dc.html": {
+   "x": 1630,
+   "y": 280,
+   "w": 390,
+   "h": 801,
+   "title": "EM01 · Confirmar el correo · celular, modo oscuro"
+  },
+  "EM01-confirmar-el-correo-sin-imagenes.dc.html": {
+   "x": 2100,
+   "y": 280,
+   "w": 390,
+   "h": 733,
+   "title": "EM01 · Confirmar el correo · celular, con las imágenes bloqueadas"
+  },
+  "EM01-confirmar-el-correo-sin-imagenes-oscuro.dc.html": {
+   "x": 2570,
+   "y": 280,
+   "w": 390,
+   "h": 733,
+   "title": "EM01 · Confirmar el correo · celular, modo oscuro con las imágenes bloqueadas"
+  },
+  "EM01-confirmar-el-correo-computadora-oscuro.dc.html": {
+   "x": 3040,
+   "y": 280,
+   "w": 1080,
+   "h": 683,
+   "title": "EM01 · Confirmar el correo · computadora, modo oscuro"
+  },
+  "EM01-confirmar-el-correo-320.dc.html": {
+   "x": 4200,
+   "y": 280,
+   "w": 320,
+   "h": 859,
+   "title": "EM01 · Confirmar el correo · teléfono de 320"
+  },
+  "EM02-activar-la-cuenta.dc.html": {
+   "x": 0,
+   "y": 1299,
+   "w": 390,
+   "h": 801,
+   "title": "EM02 · Activar la cuenta · celular"
+  },
+  "EM02-activar-la-cuenta-computadora.dc.html": {
+   "x": 470,
+   "y": 1299,
+   "w": 1080,
+   "h": 674,
+   "title": "EM02 · Activar la cuenta · computadora"
+  },
+  "EM02-activar-la-cuenta-oscuro.dc.html": {
+   "x": 1630,
+   "y": 1299,
+   "w": 390,
+   "h": 801,
+   "title": "EM02 · Activar la cuenta · celular, modo oscuro"
+  },
+  "EM03-contrasena-nueva.dc.html": {
+   "x": 0,
+   "y": 2260,
+   "w": 390,
+   "h": 776,
+   "title": "EM03 · Contraseña nueva · celular"
+  },
+  "EM03-contrasena-nueva-computadora.dc.html": {
+   "x": 470,
+   "y": 2260,
+   "w": 1080,
+   "h": 696,
+   "title": "EM03 · Contraseña nueva · computadora"
+  },
+  "EM03-contrasena-nueva-oscuro.dc.html": {
+   "x": 1630,
+   "y": 2260,
+   "w": 390,
+   "h": 776,
+   "title": "EM03 · Contraseña nueva · celular, modo oscuro"
+  },
+  "EM04-cambio-de-correo.dc.html": {
+   "x": 0,
+   "y": 3196,
+   "w": 390,
+   "h": 742,
+   "title": "EM04 · Cambio de correo, al correo nuevo · celular"
+  },
+  "EM04-cambio-de-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 3196,
+   "w": 1080,
+   "h": 671,
+   "title": "EM04 · Cambio de correo, al correo nuevo · computadora"
+  },
+  "EM04-cambio-de-correo-oscuro.dc.html": {
+   "x": 1630,
+   "y": 3196,
+   "w": 390,
+   "h": 742,
+   "title": "EM04 · Cambio de correo, al correo nuevo · celular, modo oscuro"
+  },
+  "EM05-aviso-de-cambio-de-correo.dc.html": {
+   "x": 0,
+   "y": 4098,
+   "w": 390,
+   "h": 639,
+   "title": "EM05 · Cambio de correo, aviso al correo anterior · celular"
+  },
+  "EM05-aviso-de-cambio-de-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 4098,
+   "w": 1080,
+   "h": 600,
+   "title": "EM05 · Cambio de correo, aviso al correo anterior · computadora"
+  },
+  "EM05-aviso-de-cambio-de-correo-oscuro.dc.html": {
+   "x": 1630,
+   "y": 4098,
+   "w": 390,
+   "h": 639,
+   "title": "EM05 · Cambio de correo, aviso al correo anterior · celular, modo oscuro"
+  },
+  "EM06-equipo-cambio-de-correo.dc.html": {
+   "x": 0,
+   "y": 5417,
+   "w": 390,
+   "h": 767,
+   "title": "EM06 · Equipo · Cambio de correo, al correo nuevo · celular"
+  },
+  "EM06-equipo-cambio-de-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 5417,
+   "w": 1080,
+   "h": 671,
+   "title": "EM06 · Equipo · Cambio de correo, al correo nuevo · computadora"
+  },
+  "EM06-equipo-cambio-de-correo-oscuro.dc.html": {
+   "x": 1630,
+   "y": 5417,
+   "w": 390,
+   "h": 767,
+   "title": "EM06 · Equipo · Cambio de correo, al correo nuevo · celular, modo oscuro"
+  },
+  "EM07-equipo-aviso-de-cambio-de-correo.dc.html": {
+   "x": 0,
+   "y": 6344,
+   "w": 390,
+   "h": 639,
+   "title": "EM07 · Equipo · Cambio de correo, aviso al correo anterior · celular"
+  },
+  "EM07-equipo-aviso-de-cambio-de-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 6344,
+   "w": 1080,
+   "h": 600,
+   "title": "EM07 · Equipo · Cambio de correo, aviso al correo anterior · computadora"
+  },
+  "EM07-equipo-aviso-de-cambio-de-correo-oscuro.dc.html": {
+   "x": 1630,
+   "y": 6344,
+   "w": 390,
+   "h": 639,
+   "title": "EM07 · Equipo · Cambio de correo, aviso al correo anterior · celular, modo oscuro"
+  }
+ },
+ "order": [
+  "EM01-confirmar-el-correo.dc.html",
+  "EM01-confirmar-el-correo-computadora.dc.html",
+  "EM01-confirmar-el-correo-oscuro.dc.html",
+  "EM01-confirmar-el-correo-sin-imagenes.dc.html",
+  "EM01-confirmar-el-correo-sin-imagenes-oscuro.dc.html",
+  "EM01-confirmar-el-correo-computadora-oscuro.dc.html",
+  "EM01-confirmar-el-correo-320.dc.html",
+  "EM02-activar-la-cuenta.dc.html",
+  "EM02-activar-la-cuenta-computadora.dc.html",
+  "EM02-activar-la-cuenta-oscuro.dc.html",
+  "EM03-contrasena-nueva.dc.html",
+  "EM03-contrasena-nueva-computadora.dc.html",
+  "EM03-contrasena-nueva-oscuro.dc.html",
+  "EM04-cambio-de-correo.dc.html",
+  "EM04-cambio-de-correo-computadora.dc.html",
+  "EM04-cambio-de-correo-oscuro.dc.html",
+  "EM05-aviso-de-cambio-de-correo.dc.html",
+  "EM05-aviso-de-cambio-de-correo-computadora.dc.html",
+  "EM05-aviso-de-cambio-de-correo-oscuro.dc.html",
+  "EM06-equipo-cambio-de-correo.dc.html",
+  "EM06-equipo-cambio-de-correo-computadora.dc.html",
+  "EM06-equipo-cambio-de-correo-oscuro.dc.html",
+  "EM07-equipo-aviso-de-cambio-de-correo.dc.html",
+  "EM07-equipo-aviso-de-cambio-de-correo-computadora.dc.html",
+  "EM07-equipo-aviso-de-cambio-de-correo-oscuro.dc.html"
+ ],
+ "notes": {
+  "g1": {
+   "x": 0,
+   "y": 0,
+   "text": "Clientas",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "g2": {
+   "x": 0,
+   "y": 5137,
+   "text": "Equipo",
+   "kind": "title1",
+   "maxW": 9000
+  }
+ },
+ "designSystems": []
+}

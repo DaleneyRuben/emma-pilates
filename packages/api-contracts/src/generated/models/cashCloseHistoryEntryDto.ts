@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { CashCloseExplanationDto } from "./cashCloseExplanationDto";
 
 export interface CashCloseHistoryEntryDto {
   id: string;
@@ -20,6 +21,13 @@ export interface CashCloseHistoryEntryDto {
   note: string | null;
   closedAt: string;
   closedByName: string;
+  /**
+   * What happened with the difference: the latest answer, or null. Older builds ignore it
+   * @nullable
+   */
+  explanation?: CashCloseExplanationDto | null;
   /** How the day’s cash sales moved after the close: a sale recorded later (+). A void returns no money, so it does not move them */
   adjustmentCentavos: number;
+  /** A close made since 1.7.0 with a difference, no note and no explanation («Sin explicar») */
+  unexplained?: boolean;
 }

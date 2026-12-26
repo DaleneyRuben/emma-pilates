@@ -56,7 +56,7 @@ function sizesOf([name, style]: Entry, narrow: boolean): readonly number[] {
   return [narrow && style.narrow !== undefined ? style.narrow : style.size];
 }
 
-const families = ["Oranienbaum", "Crimson Pro", "Fira Sans"] as const;
+const families = ["Oranienbaum", "Fira Sans"] as const;
 
 function matches(text: MeasuredText, family: string, narrow: boolean) {
   return (entry: Entry) => {

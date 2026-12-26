@@ -17,6 +17,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 export type ArrivalNotice = { bookingId: string; name: string };
 
 export const arrivalFailed = "No pudimos marcar la llegada.";
+export const undoArrivalFailed = "No pudimos quitar la llegada.";
 
 /**
  * A class and who comes (E-H12/H13): the session, its roster with
@@ -73,7 +74,7 @@ export function useClassRoster(sessionId: string) {
       await api.undoArrival(bookingId);
     } catch {
       setArrived(bookingId, arrivedAt);
-      setFailure(arrivalFailed);
+      setFailure(undoArrivalFailed);
     }
   };
 

@@ -16,6 +16,7 @@ import {
   type PrincipalResolver,
 } from '../system-identity/authentication/bearer-principal';
 import { BackOfficeError } from './back-office-errors';
+import type { CashCloseExplanations } from './cash-close/prisma-cash-close-explanations';
 import type { CashCloses } from './cash-close/prisma-cash-closes';
 import { parseUuidValue } from './back-office.dto';
 import type { EquipmentOperations } from './equipment/prisma-equipment';
@@ -23,6 +24,7 @@ import type { EquipmentStockOperations } from './equipment/prisma-equipment-stoc
 import type { EquipmentTypeOperations } from './equipment/prisma-equipment-types';
 import type { SessionEquipment } from './equipment/prisma-session-equipment';
 import type { Expenses } from './expenses/prisma-expenses';
+import type { ExpenseMonth } from './expenses/prisma-expense-month';
 import type { VoidExpense } from './expenses/prisma-void-expense';
 import type { PayoutQrs } from './payout-qr/payout-qrs';
 import type { PayStatements } from './payroll/prisma-pay-statements';
@@ -41,14 +43,14 @@ export type BackOfficeOperations = {
   salaryPayments: SalaryPayments;
   salaryReceipts: SalaryReceipts;
   payStatements: PayStatements;
-  expenses: Expenses & VoidExpense;
+  expenses: Expenses & VoidExpense & ExpenseMonth;
   report: ExpenseReport;
   finance: Finance;
   equipment: EquipmentOperations;
   equipmentTypes: EquipmentTypeOperations;
   equipmentStocks: EquipmentStockOperations;
   sessionEquipment: SessionEquipment;
-  cashCloses: CashCloses;
+  cashCloses: CashCloses & CashCloseExplanations;
   payoutQrs: PayoutQrs;
   staffSalaries: StaffSalaries;
   staffPayPeriods: StaffPayPeriods;

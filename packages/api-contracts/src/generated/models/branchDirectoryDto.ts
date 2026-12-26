@@ -12,6 +12,11 @@ export interface BranchDirectoryDto {
    * @nullable
    */
   mapsUrl: string | null;
+  /**
+   * Google link behind «Dejar una reseña en Google».
+   * @nullable
+   */
+  reviewUrl?: string | null;
   /** @maxItems 5 */
   whatsappNumbers: BranchWhatsappNumberDto[];
   id: string;

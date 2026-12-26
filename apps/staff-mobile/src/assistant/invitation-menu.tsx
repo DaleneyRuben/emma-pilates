@@ -1,4 +1,13 @@
-import { colors, FormSheet, Glyph, radii, SheetHeading, spacing, Text } from "@pilates/mobile-core";
+import {
+  colors,
+  FormSheet,
+  Glyph,
+  radii,
+  SheetHeading,
+  spacing,
+  Text,
+  RowLines,
+} from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 type Option = {
@@ -23,7 +32,7 @@ function MenuRow({ detail, disabled = false, label, onPress, tone }: Option) {
       style={({ pressed }) => [styles.row, disabled && styles.disabled, pressed && styles.pressed]}
     >
       <View style={styles.disc}>
-        <Glyph color={colors.text} name={error ? "cross" : "message"} size={18} strokeWidth={1.5} />
+        <Glyph color={colors.text} name={error ? "cross" : "message"} size={20} strokeWidth={1.7} />
       </View>
       <View style={styles.body}>
         <Text variant="titulo-fila">{label}</Text>
@@ -57,18 +66,20 @@ export function InvitationMenu({
     <FormSheet onClose={onClose} testID="invitation-menu" visible={visible}>
       <SheetHeading>{`Invitación de ${firstName}`}</SheetHeading>
       <View>
-        <MenuRow
-          detail={cancellable ? undefined : "Anula los enlaces al correo anterior"}
-          label="Cambiar correo"
-          onPress={onChangeEmail}
-        />
-        <MenuRow
-          detail={cancellable ? undefined : "Ya tiene pagos o reservas"}
-          disabled={!cancellable}
-          label="Cancelar invitación"
-          onPress={onCancel}
-          tone="error"
-        />
+        <RowLines testID="invitation-menu-hairline">
+          <MenuRow
+            detail={cancellable ? undefined : "Anula los enlaces al correo anterior"}
+            label="Cambiar correo"
+            onPress={onChangeEmail}
+          />
+          <MenuRow
+            detail={cancellable ? undefined : "Ya tiene pagos o reservas"}
+            disabled={!cancellable}
+            label="Cancelar invitación"
+            onPress={onCancel}
+            tone="error"
+          />
+        </RowLines>
       </View>
     </FormSheet>
   );
@@ -86,8 +97,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.mdLg,
     minHeight: 64,

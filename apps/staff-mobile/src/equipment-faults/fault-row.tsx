@@ -1,5 +1,5 @@
 import type { EquipmentIssueDto } from "@pilates/api-contracts";
-import { colors, ExceptionPill, Glyph, spacing, Text } from "@pilates/mobile-core";
+import { radii, colors, ExceptionPill, Glyph, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { faultOutcome, faultTitle, faultWhen } from "./fault-copy";
@@ -66,6 +66,10 @@ const styles = StyleSheet.create({
   pill: { alignItems: "flex-start" },
   pressed: { backgroundColor: colors.rowHover },
   row: { gap: spacing.xs, paddingVertical: spacing.md },
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   title: { flex: 1 },
 });

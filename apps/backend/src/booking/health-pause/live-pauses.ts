@@ -1,4 +1,60 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { FreezeState } from '../../generated/prisma/client';
+import type { CivilRange } from '../studio-closures/closed-days';
+import { joinPauses } from './join-pauses';
+import { addCivilDays } from '../../time/bolivia-time';
+
+/** Every pause of hers, Freezes and health pauses alike, the first one first. */
+const readJoinedPauses = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
+  clientId: string,
+): Promise<CivilRange[]> => {
+  const where = { clientId, deletedAt: null };
+  const select = { startsOn: true, endsOn: true } as const;
+  const [freezes, pauses] = await Promise.all([
+    reader.freeze.findMany({
+      where: { ...where, state: FreezeState.APPROVED },
+      select,
+    }),
+    reader.healthPause.findMany({ where, select }),
+  ]);
+  return joinPauses([...freezes, ...pauses]);
+};
+
+const holds = ({ startsOn, endsOn }: CivilRange, day: Date): boolean =>
+  startsOn <= day && day <= endsOn;
+
+/** The whole pause a day of hers is in. */
+export const readWholePause = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
+  clientId: string,
+  day: Date,
+): Promise<CivilRange | null> =>
+  (await readJoinedPauses(reader, clientId)).find((pause) =>
+    holds(pause, day),
+  ) ?? null;
+
+/**
+ * The paused days ahead of her that Mi plan's one pause does not say: no class
+ * can be booked on them either. That one goes from `shownDay` to the end of
+ * the whole pause it is in, so what is left of it is what comes before.
+ */
+export const readOtherPauses = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
+  input: { clientId: string; today: Date; shownDay: Date | null },
+): Promise<CivilRange[]> => {
+  const { shownDay } = input;
+  const pauses = await readJoinedPauses(reader, input.clientId);
+  return pauses
+    .map((pause) =>
+      shownDay !== null && holds(pause, shownDay)
+        ? { startsOn: pause.startsOn, endsOn: addCivilDays(shownDay, -1) }
+        : pause,
+    )
+    .filter(
+      ({ startsOn, endsOn }) => startsOn <= endsOn && endsOn >= input.today,
+    );
+};
 
 const covering = (clientIds: readonly string[], day: Date) => ({
   clientId: { in: [...clientIds] },
@@ -41,7 +97,7 @@ export const readPlanPauses = async (
   const rows = await reader.$queryRaw<
     { clientId: string; startsOn: Date; endsOn: Date }[]
   >`
-    SELECT DISTINCT ON (p.client_id) p.client_id AS "clientId",
+    SELECT p.client_id AS "clientId",
            p.starts_on AS "startsOn", p.ends_on AS "endsOn"
     FROM (
       SELECT client_id, subscription_id, starts_on, ends_on
@@ -57,11 +113,15 @@ export const readPlanPauses = async (
       AND p.ends_on >= ${day}::date
       AND NOT s.ended_by_void
     ORDER BY p.client_id, p.starts_on`;
+  const pauses = new Map<string, CivilRange[]>();
+  for (const { clientId, ...dates } of rows) {
+    pauses.set(clientId, [...(pauses.get(clientId) ?? []), dates]);
+  }
   return new Map(
-    rows.map(({ clientId, ...dates }) => [
-      clientId,
-      { ...dates, running: dates.startsOn <= today },
-    ]),
+    [...pauses].map(([clientId, own]) => {
+      const [first] = joinPauses(own);
+      return [clientId, { ...first, running: first.startsOn <= today }];
+    }),
   );
 };
 
@@ -80,6 +140,16 @@ export const readLiveHealthPause = (
     select: { id: true, startsOn: true, endsOn: true },
   });
 
+const byClient = (
+  rows: readonly { clientId: string; startsOn: Date; endsOn: Date }[],
+): Map<string, { startsOn: Date; endsOn: Date }[]> => {
+  const pauses = new Map<string, { startsOn: Date; endsOn: Date }[]>();
+  for (const { clientId, ...dates } of rows) {
+    pauses.set(clientId, [...(pauses.get(clientId) ?? []), dates]);
+  }
+  return pauses;
+};
+
 /** Every health pause of each Client, oldest first. */
 export const readHealthPauses = async (
   reader: Pick<Prisma.TransactionClient, 'healthPause'>,
@@ -90,9 +160,22 @@ export const readHealthPauses = async (
     orderBy: { startsOn: 'asc' },
     select: { clientId: true, startsOn: true, endsOn: true },
   });
-  const pauses = new Map<string, { startsOn: Date; endsOn: Date }[]>();
-  for (const { clientId, ...dates } of rows) {
-    pauses.set(clientId, [...(pauses.get(clientId) ?? []), dates]);
-  }
-  return pauses;
+  return byClient(rows);
 };
+
+/** Every approved Freeze of each Client, oldest first. */
+export const readApprovedFreezes = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze'>,
+  clientIds: readonly string[],
+): Promise<Map<string, { startsOn: Date; endsOn: Date }[]>> =>
+  byClient(
+    await reader.freeze.findMany({
+      where: {
+        clientId: { in: [...clientIds] },
+        state: FreezeState.APPROVED,
+        deletedAt: null,
+      },
+      orderBy: { startsOn: 'asc' },
+      select: { clientId: true, startsOn: true, endsOn: true },
+    }),
+  );

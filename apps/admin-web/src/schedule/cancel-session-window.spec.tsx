@@ -47,7 +47,7 @@ describe("AW03 cancellation copy and the Studio Settings", () => {
 
     expect(
       await within(confirm).findByText(
-        "Se cancelan las 10 reservas y cada clienta recupera su clase, aunque falten menos de 3 h. Avisamos a cada clienta y a las 3 personas en lista de espera. No se puede deshacer.",
+        "Se cancelan las 10 reservas y cada clienta recupera su clase, aunque falten menos de 3 h.",
       ),
     ).toBeInTheDocument();
   });
@@ -59,7 +59,7 @@ describe("AW03 cancellation copy and the Studio Settings", () => {
 
     expect(
       await within(confirm).findByText(
-        "Se cancelan las 10 reservas y cada clienta recupera su clase. Avisamos a cada clienta y a las 3 personas en lista de espera. No se puede deshacer.",
+        "Se cancelan las 10 reservas y cada clienta recupera su clase.",
       ),
     ).toBeInTheDocument();
   });

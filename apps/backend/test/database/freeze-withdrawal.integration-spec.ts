@@ -80,6 +80,11 @@ describe('freeze withdrawal', () => {
       commands.withdrawFreeze({ freezeId: requested.id }, client),
     ).resolves.toEqual({ state: 'withdrawn' });
 
+    // Audit finding 1-21: nobody decided it, so her other phone says so.
+    await expect(
+      codeOf(commands.withdrawFreeze({ freezeId: requested.id }, client)),
+    ).resolves.toBe('freeze_not_requested');
+
     // Owner 2026-11-08: a withdrawn request stays as «Retirada» in the
     // decided history; who withdrew it and when are kept.
     await expect(

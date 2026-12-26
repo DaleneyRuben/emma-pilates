@@ -112,7 +112,9 @@ export function CampaignPanel({
                   </FormControl>
                   <FormMessage />
                   {repeated === null ? null : (
-                    <NeutralNotice icon="info">{repeated}</NeutralNotice>
+                    <div className="mt-2">
+                      <NeutralNotice icon="info">{repeated}</NeutralNotice>
+                    </div>
                   )}
                 </FormItem>
               )}
@@ -140,7 +142,7 @@ export function CampaignPanel({
                     <FormControl>
                       <Input
                         inputMode="numeric"
-                        className="w-16 px-1 text-center tipo-titulo-bloque"
+                        className="w-16 border-borde-fuerte px-1 text-center tipo-titulo-seccion"
                         {...field}
                       />
                     </FormControl>

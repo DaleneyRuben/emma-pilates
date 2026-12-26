@@ -28,7 +28,8 @@ export const describeClosureForAdministrator = (
       : []),
   ];
   const plan = subscription.subscription;
-  const left = plan?.remainingClassAllowance ?? 0;
+  // The gifts and courtesies on top of the Plan are lost too (W22).
+  const left = (plan?.remainingClassAllowance ?? 0) + (plan?.extraClasses ?? 0);
   return {
     ends: [
       ...(plan == null ||
@@ -59,8 +60,9 @@ export const describeClosureForAdministrator = (
               : `Sale de ${closure.activeWaitlistEntryCount} listas de espera.`,
           ]),
       // FIX-090: a Plan already paid that has not started ends too
-      // (walkthrough n.º 78).
-      ...(subscription.nextSubscription == null
+      // (walkthrough n.º 78). With none in force it is the Plan `ends` names.
+      ...(subscription.startsLater === true ||
+      subscription.nextSubscription == null
         ? []
         : [
             `Su próximo plan ${subscription.nextSubscription.planName}, ya pagado, que empezaba el ${formatListDate(subscription.nextSubscription.startsOn)}, también termina, sin reembolso.`,

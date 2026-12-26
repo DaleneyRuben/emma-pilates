@@ -26,7 +26,7 @@ const problems: Record<string, Problem> = {
   },
   email_throttled: {
     message:
-      "Ya enviamos un correo a esa dirección hace poco. Inténtalo de nuevo en un momento.",
+      "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
   },
   trainer_has_upcoming_sessions: {
     message:

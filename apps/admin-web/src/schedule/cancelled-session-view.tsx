@@ -1,12 +1,15 @@
-import type {
-  AdministratorSessionAvailabilityDto,
-  SessionCancellationSummaryDto,
+import {
+  cancelledClassMessage,
+  type AdministratorSessionAvailabilityDto,
+  type SessionCancellationSummaryDto,
+  type UnreachedClientDto,
 } from "@pilates/api-contracts";
 import { SidePanelBody } from "../components/panel/side-panel";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
 import { NeutralNotice } from "../components/ui/neutral-notice";
 import { StatusPill } from "../components/ui/status-pill";
 import { cancellationNote, causeLabel } from "./session-cancellation";
+import { UnreachedClients } from "./unreached-clients";
 
 // FIX-042 (follow-ups 243–245): a cancelled class opens read-only: its
 // cause, when it happened, and how many it had booked by then. Nothing here
@@ -14,13 +17,16 @@ import { cancellationNote, causeLabel } from "./session-cancellation";
 export function CancelledSessionView({
   session,
   cancellation,
+  unreached = [],
 }: {
   session: AdministratorSessionAvailabilityDto;
   cancellation: SessionCancellationSummaryDto;
+  /** Whom to write to, known only since it was cancelled here (idea 7). */
+  unreached?: readonly UnreachedClientDto[];
 }) {
   const seats =
     cancellation.cause === "schedule_paused"
-      ? `0 de ${session.capacity}`
+      ? null // RW-horario-cancelada-pausa: it was never published.
       : `${cancellation.bookedCount} de ${session.capacity} al cancelarse`;
 
   return (
@@ -31,11 +37,21 @@ export function CancelledSessionView({
       <NeutralNotice icon="info" still>
         {cancellationNote(cancellation)}
       </NeutralNotice>
+      {unreached.length === 0 ? null : (
+        <UnreachedClients
+          clients={unreached}
+          messageFor={(client) =>
+            cancelledClassMessage(client, session.startsAt)
+          }
+        />
+      )}
       <SummaryRows>
         <SummaryRow label="Instructora">{session.trainerName}</SummaryRow>
-        <SummaryRow label="Lugares" figure>
-          {seats}
-        </SummaryRow>
+        {seats === null ? null : (
+          <SummaryRow label="Lugares" figure>
+            {seats}
+          </SummaryRow>
+        )}
       </SummaryRows>
     </SidePanelBody>
   );

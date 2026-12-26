@@ -19,3 +19,22 @@ export const schedulePushDispatch = async (
 
   return jobId;
 };
+
+export const schedulePushDispatches = async (
+  boss: Pick<PgBoss, 'insert'>,
+  transaction: PrismaTransactionLike,
+  jobs: readonly PushDispatchJob[],
+): Promise<void> => {
+  if (jobs.length === 0) return;
+  const created = await boss.insert(
+    PUSH_DISPATCH_QUEUE,
+    jobs.map((job) => ({
+      data: job,
+      singletonKey: `${job.accountId}:${job.businessEventKey}`,
+    })),
+    { db: fromPrisma(transaction), returnId: true },
+  );
+  if (created?.length !== jobs.length) {
+    throw new Error('pg-boss did not create every push dispatch job');
+  }
+};

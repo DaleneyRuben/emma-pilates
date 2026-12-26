@@ -60,6 +60,11 @@ describe('nutritionist days off on PostgreSQL', () => {
     await world?.stop();
   });
 
+  const unreadRequests = () =>
+    world.prisma.notification.count({
+      where: { type: 'day_off_requested', readAt: null },
+    });
+
   it('approves days without Evaluations at once', async () => {
     await expect(
       daysOff().request(
@@ -102,6 +107,8 @@ describe('nutritionist days off on PostgreSQL', () => {
     ).resolves.toMatchObject({ state: 'CANCELLED' });
     expect(await mondaySlots()).toBe(0);
     expect(await notices('day_off_approved')).toBe(1);
+    // Audit finding 2-175: what is decided asks nobody any more.
+    expect(await unreadRequests()).toBe(0);
     // Approving again finishes what a failed run left, and tells no one twice.
     await daysOff().approve(requested.dayOffId, await carolina());
     expect(await notices('day_off_approved')).toBe(1);
@@ -136,8 +143,10 @@ describe('nutritionist days off on PostgreSQL', () => {
       carlaNow,
     );
     expect(first.state).toBe('pending');
+    expect(await unreadRequests()).toBeGreaterThan(0);
     await daysOff().end(first.dayOffId, carlaNow);
     await daysOff().end(first.dayOffId, carlaNow);
+    expect(await unreadRequests()).toBe(0);
 
     const again = await daysOff().request(
       { startsOn: '2026-10-05', endsOn: '2026-10-05', reason: 'Curso' },
@@ -160,6 +169,7 @@ describe('nutritionist days off on PostgreSQL', () => {
       rejectionReason: 'Semana de evaluaciones',
     });
     expect(await notices('day_off_rejected')).toBe(1);
+    expect(await unreadRequests()).toBe(0);
 
     // Tester BUG9: the request she just rejected still opens; the withdrawn
     // one does not, and the tiles count only the pending ones.

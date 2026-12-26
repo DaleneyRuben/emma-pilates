@@ -104,7 +104,7 @@ describe("Staff selected states", () => {
     expectSelected(screen.getByTestId("day-2026-10-08"), screen.getByText("Hoy"));
     expect(screen.getByText("8")).toHaveStyle({
       color: crema,
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
     });
     expectUnselected(screen.getByTestId("day-2026-10-09"));
     expectUnselected(screen.getByTestId("other"));

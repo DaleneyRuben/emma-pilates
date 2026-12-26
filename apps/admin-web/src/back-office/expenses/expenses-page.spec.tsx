@@ -4,7 +4,7 @@ import { centro, equipetrol } from "../../test/booking-handlers";
 import {
   categoriesHandler,
   expensePage,
-  expenseReportHandler,
+  expenseMonthHandler,
   expenseRow,
   expensesPath,
   maintenanceSeptember,
@@ -43,7 +43,7 @@ describe("AW13 Gastos on a desktop browser", () => {
   beforeEach(() => {
     reads.length = 0;
     server.use(...signedInHandlers());
-    server.use(categoriesHandler(), expenseReportHandler());
+    server.use(categoriesHandler(), expenseMonthHandler());
   });
 
   it("lists the selected Branch's Expenses with their category, amount, and date", async () => {
@@ -204,7 +204,7 @@ describe("AW13 Gastos on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => {
     server.use(...signedInHandlers());
-    server.use(categoriesHandler(), expenseReportHandler());
+    server.use(categoriesHandler(), expenseMonthHandler());
   });
 
   it("labels each card's cells", async () => {

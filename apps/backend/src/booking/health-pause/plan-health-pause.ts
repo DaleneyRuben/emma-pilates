@@ -1,5 +1,12 @@
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import {
+  addOpenDays,
+  noClosedDays,
+  openDaysIn,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
+import { beyondAbsorbed } from './absorbed-days';
+import {
   daysFrom,
   movedByFreezes,
   movePlans,
@@ -75,6 +82,13 @@ export type HealthPauseFacts = {
   withdrawnFreezes?: readonly string[];
   /** What each approved Freeze moved after its plan. */
   freezeMoves?: readonly FreezeMoveFact[];
+  /** Days the studio closed and gave back: no pause gives them again. */
+  closedDays?: ClosedDays;
+  /**
+   * Days of the pause being changed that a renewal cut off its plan: they
+   * neither lengthen it nor move what comes after it.
+   */
+  absorbed?: { planId: string; days: number };
 };
 
 export type HealthPauseReturn = {
@@ -92,7 +106,11 @@ export type HealthPauseOutcome = {
   subscriptionId: string;
   days: number;
   planEndsOnBefore: Date;
+  /** Only when the plan before it moves its start. */
+  planStartsOn?: Date;
   planEndsOn: Date;
+  /** Her last plan's end without the pauses further ahead it now reaches. */
+  endsOnBeforeAhead?: Date;
   canBookFrom: Date;
   returned: HealthPauseReturn[];
   movedPlans: (HealthPauseDates & { id: string })[];
@@ -149,6 +167,7 @@ const settleFreezes = (
   dates: HealthPauseDates,
 ): FreezeOutcome[] => {
   const today = boliviaDate(facts.now);
+  const closed = facts.closedDays ?? noClosedDays;
   return facts.freezes.flatMap((freeze): FreezeOutcome[] => {
     const { id, subscriptionId } = freeze;
     const withdrawn = { id, effect: 'withdrawn' } as const;
@@ -162,12 +181,19 @@ const settleFreezes = (
         {
           effect: { id, effect: 'shortened', endsOn },
           subscriptionId,
-          unusedDays: daysFrom(endsOn, freeze.endsOn),
+          unusedDays: openDaysIn(
+            { startsOn: dates.startsOn, endsOn: freeze.endsOn },
+            closed,
+          ),
         },
       ];
     }
     return [
-      { effect: withdrawn, subscriptionId, unusedDays: pausedDays(freeze) },
+      {
+        effect: withdrawn,
+        subscriptionId,
+        unusedDays: openDaysIn(freeze, closed),
+      },
     ];
   });
 };
@@ -232,6 +258,7 @@ export const leavesPauseOutside = (
   otherPauses: HealthPauseFacts['otherPauses'],
   terms: ReadonlyMap<string, HealthPauseDates>,
   pausedPlanStart: Date,
+  closed: ClosedDays = noClosedDays,
 ): boolean =>
   otherPauses.some((other) => {
     const term =
@@ -245,9 +272,12 @@ export const leavesPauseOutside = (
           pause.subscriptionId === other.subscriptionId &&
           pause.startsOn >= other.startsOn,
       )
-      .reduce((total, pause) => total + pausedDays(pause), 0);
+      .reduce((total, pause) => total + openDaysIn(pause, closed), 0);
     return !covers(
-      { startsOn: term.startsOn, endsOn: addCivilDays(term.endsOn, -ownDays) },
+      {
+        startsOn: term.startsOn,
+        endsOn: addOpenDays(term.endsOn, -ownDays, closed),
+      },
       other.startsOn,
     );
   });
@@ -290,6 +320,7 @@ export const planHealthPause = (
 ): HealthPauseOutcome | HealthPauseRefusal => {
   const wrongDates = refuseDates(facts, dates, current);
   if (wrongDates !== null) return refuse(wrongDates);
+  const closed = facts.closedDays ?? noClosedDays;
 
   const freezes = settleFreezes(facts, dates);
   const unusedDays = (planId: string): number =>
@@ -306,7 +337,7 @@ export const planHealthPause = (
         covers(
           {
             startsOn: plan.startsOn,
-            endsOn: addCivilDays(plan.endsOn, -unusedDays(plan.id)),
+            endsOn: addOpenDays(plan.endsOn, -unusedDays(plan.id), closed),
           },
           dates.startsOn,
         ),
@@ -323,10 +354,14 @@ export const planHealthPause = (
   }
 
   const days = pausedDays(dates);
-  const planEndsOn = addCivilDays(target.endsOn, days - unusedDays(target.id));
+  const added = beyondAbsorbed(
+    openDaysIn(dates, closed) - unusedDays(target.id),
+    facts.absorbed?.planId === target.id ? facts.absorbed.days : 0,
+  );
+  const planEndsOn = addOpenDays(target.endsOn, added, closed);
   const alreadyLost = (planId: string): number =>
     facts.withdrawnFreezeDays?.get(planId) ?? 0;
-  const gained = daysFrom(target.endsOn, planEndsOn) - alreadyLost(target.id);
+  const gained = added - alreadyLost(target.id);
   const lostFreezes = new Set([
     ...(facts.withdrawnFreezes ?? []),
     ...freezes
@@ -341,6 +376,7 @@ export const planHealthPause = (
       before: alreadyLost,
       moved: movedByFreezes(facts.freezeMoves, lostFreezes),
     },
+    closed,
   );
   const paidPlans = new Set(
     facts.plans.filter((plan) => plan.kind === 'paid').map((plan) => plan.id),
@@ -350,7 +386,7 @@ export const planHealthPause = (
     ...laterPlans.map((plan) => [plan.id, plan] as const),
     [target.id, { startsOn: target.startsOn, endsOn: planEndsOn }],
   ]);
-  if (leavesPauseOutside(facts.otherPauses, terms, target.startsOn)) {
+  if (leavesPauseOutside(facts.otherPauses, terms, target.startsOn, closed)) {
     return refuse('health_pause_other_outside_plan');
   }
   const returned = facts.classes.flatMap((booking) => {
@@ -387,6 +423,7 @@ export const planHealthPause = (
       facts.sales,
       saleFollows,
       laterPlans.at(-1)?.endsOn ?? planEndsOn,
+      closed,
     ),
     freezes: freezes.map((freeze) => freeze.effect),
   };

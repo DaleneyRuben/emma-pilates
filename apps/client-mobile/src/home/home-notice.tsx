@@ -1,4 +1,11 @@
-import { type GlyphName, MainCard, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
+import {
+  type GlyphName,
+  MainCard,
+  OutlinedButton,
+  PrimaryButton,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import { useContext } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -26,6 +33,7 @@ export function HomeNotice({
   lines,
   link,
   onPress,
+  second,
   testID,
   title,
 }: {
@@ -37,6 +45,8 @@ export function HomeNotice({
   link?: Action;
   /** The whole block opens this, like its link. */
   onPress?: () => void;
+  /** An outlined button under the solid one (I2-inicio-falta). */
+  second?: Action;
   testID: string;
   title: string;
 }) {
@@ -76,6 +86,9 @@ export function HomeNotice({
           onPress={action.onPress}
           testID={action.testID}
         />
+      )}
+      {second === undefined ? null : (
+        <OutlinedButton label={second.label} onPress={second.onPress} testID={second.testID} />
       )}
     </View>
   );

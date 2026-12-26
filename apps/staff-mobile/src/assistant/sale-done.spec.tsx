@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createStaffRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 import { saleMistakeState } from "../test-support/usability-fixtures";
 import {
   assistant,
@@ -71,6 +71,7 @@ async function sellEightClasses(screen: Screen, method: "cash" | "qr") {
   await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));
   await waitFor(() => expect(screen.getByLabelText("Registrar pago")).toBeOnTheScreen());
   if (method === "cash") {
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen());
     return;
@@ -87,6 +88,30 @@ describe("the sale result (E-P06, E-P07)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  it("says a first Plan sold before the opening is scheduled, with its day, in cash and by QR", async () => {
+    const beforeOpening = {
+      "/api/v1/studio-rules": () =>
+        jsonResponse({ ...studioRules, openingDate: "2099-12-07", bookingOpen: false }),
+    };
+    const inCash = await openLucia(saleRoutes(beforeOpening));
+    await sellEightClasses(inCash, "cash");
+    expect(inCash.getByText("El plan de Lucía queda programado.")).toBeOnTheScreen();
+    expect(inCash.queryByText(/ya está activo/)).toBeNull();
+    // Nobody books before the studio opens booking.
+    expect(inCash.queryByRole("button", { name: "Reservar clase para Lucía" })).toBeNull();
+    expect(inCash.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(inCash.getByText("lun 7 dic")).toBeOnTheScreen();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const byQr = await openLucia(saleRoutes(beforeOpening));
+    await sellEightClasses(byQr, "qr");
+    expect(
+      await byQr.findByText("Administración confirma el pago y programa el plan."),
+    ).toBeOnTheScreen();
+    expect(byQr.getByText("lun 7 dic")).toBeOnTheScreen();
   });
 
   it("says the cash Plan is active and books a class for her from «Reservar clase para Lucía»", async () => {
@@ -106,6 +131,43 @@ describe("the sale result (E-P06, E-P07)", () => {
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
     expect(screen.queryByLabelText("Elige un plan")).toBeNull();
     expect(screen.queryByText("¡Pago registrado!")).toBeNull();
+  });
+
+  // Audit 2-90: as on her file, no days to book until her Plan's first class can be.
+  it("ends with «Listo» when the Plan starts too far ahead to book", async () => {
+    let sold = false;
+    const screen = await openLucia(
+      saleRoutes({
+        "/api/v1/assistant/clients/client-lucia": () =>
+          jsonResponse(
+            sold
+              ? {
+                  ...expiredOverview,
+                  subscription: {
+                    status: "active",
+                    startsLater: true,
+                    subscription: {
+                      ...cashSale.subscription,
+                      startsOn: "2099-12-01",
+                      endsOn: "2099-12-30",
+                    },
+                  },
+                }
+              : expiredOverview,
+          ),
+        "POST /api/v1/assistant/clients/client-lucia/cash-payments": () => {
+          sold = true;
+          return jsonResponse(
+            { ...cashSale, payment: { ...cashSale.payment, startsOn: "2099-12-01" } },
+            201,
+          );
+        },
+      }),
+    );
+    await sellEightClasses(screen, "cash");
+
+    expect(await screen.findByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Reservar clase para Lucía" })).toBeNull();
   });
 
   it("ends a QR sale with «Listo», back to Clientas, without the «Estado» row", async () => {
@@ -190,7 +252,7 @@ describe("«¿Te equivocaste?» on the sale result (E-P08, E-P08a)", () => {
     // E-P08: the line under the question is body copy, 15 pt, as on the ficha.
     expect(
       within(sheet).getByText("Administración la revisa y la anula si hace falta."),
-    ).toHaveStyle({ fontSize: 15 });
+    ).toHaveStyle({ fontSize: 16 });
     const send = within(sheet).getByTestId("sale-mistake-send");
     expect(send).toBeDisabled();
 
@@ -285,7 +347,9 @@ describe("the Administrator's QR sale result (E-D42)", () => {
       await screen.findByPlaceholderText("Nombre, teléfono o correo"),
       "luc",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: `Ver clienta ${lucia.name}` }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: new RegExp(`^Ver clienta ${lucia.name}`) }),
+    );
     await waitFor(() => expect(screen.getByLabelText(lucia.name)).toBeOnTheScreen());
     await sellEightClasses(screen, "qr");
 

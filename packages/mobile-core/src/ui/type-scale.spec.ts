@@ -1,184 +1,71 @@
 import { largeTextVariants, maxTextScale, textTones, textVariants } from "./type-scale";
 
-// Follow-up 285 (owner, 2026-11-20): thirteen styles and the named variants,
-// with the apps' sizes. Each line height is the style's ratio rounded to a
-// whole point. The face file carries the weight, so no style sets fontWeight.
-describe("the Rosa Emma type scale", () => {
-  it("holds exactly the approved styles and variants", () => {
-    expect(textVariants).toEqual({
-      "titulo-pagina": {
-        fontFamily: "Oranienbaum_400Regular",
-        fontSize: 34,
-        lineHeight: 37,
-      },
-      "hora-grande": {
-        fontFamily: "Oranienbaum_400Regular",
-        fontSize: 54,
-        lineHeight: 54,
-      },
-      "titulo-seccion": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 26,
-        lineHeight: 30,
-      },
-      "titulo-bloque": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 24,
-        lineHeight: 29,
-      },
-      "titulo-lista": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 20,
-        lineHeight: 24,
-      },
-      "hora-tarjeta": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 28,
-        lineHeight: 32,
-      },
-      "hora-lista": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 22,
-        lineHeight: 26,
-      },
-      "cifra-grande": {
-        fontFamily: "Oranienbaum_400Regular",
-        fontSize: 38,
-        lineHeight: 42,
-      },
-      "codigo-34": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 34,
-        lineHeight: 39,
-      },
-      "codigo-30": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 30,
-        lineHeight: 35,
-      },
-      "codigo-28": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 28,
-        lineHeight: 32,
-      },
-      cifra: {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 26,
-        lineHeight: 31,
-      },
-      destacado: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 19,
-        lineHeight: 25,
-      },
-      "titulo-fila": {
-        fontFamily: "FiraSans_500Medium",
-        fontSize: 16,
-        lineHeight: 22,
-      },
-      boton: {
-        fontFamily: "FiraSans_700Bold",
-        fontSize: 19,
-        lineHeight: 23,
-      },
-      "boton-chico": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 17,
-      },
-      "boton-contorno": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 16,
-        lineHeight: 19,
-      },
-      cuerpo: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 15,
-        lineHeight: 23,
-      },
-      compacto: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      "compacto-600": {
-        fontFamily: "FiraSans_500Medium",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      secundario: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 14,
-        lineHeight: 21,
-      },
-      etiqueta: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 17,
-        letterSpacing: 1.4,
-        textTransform: "uppercase",
-      },
-      pastilla: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 12,
-        lineHeight: 14,
-      },
-      pestana: {
-        fontFamily: "FiraSans_500Medium",
-        fontSize: 14,
-        lineHeight: 17,
-      },
-      "pestana-activa": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 17,
-      },
-      enlace: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      "enlace-cuerpo": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 15,
-        lineHeight: 23,
-      },
-      "enlace-secundario": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      pie: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 14,
-        lineHeight: 22,
-      },
-      "enlace-pie": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 22,
-      },
-    });
+const display = "Oranienbaum_400Regular";
+const sizesOf = (test: (fontFamily: string) => boolean) => [
+  ...new Set(
+    Object.values(textVariants)
+      .filter((style) => test(style.fontFamily))
+      .map((style) => style.fontSize),
+  ),
+];
+
+// Follow-up 371 (owner, 2026-12-25): two fonts and eight sizes. A new size, a
+// new face or a third font fails here: ask for a board before adding one.
+describe("the type scale", () => {
+  it("draws with Oranienbaum and Fira Sans only, by the face's file", () => {
+    for (const style of Object.values(textVariants)) {
+      expect(style.fontFamily).toMatch(
+        /^(Oranienbaum_400Regular|FiraSans_(400|500|600)[A-Za-z_]+)$/,
+      );
+      expect(style).not.toHaveProperty("fontWeight");
+    }
   });
 
-  it("never writes under 12 pt", () => {
-    const sizes = Object.values(textVariants).map((style) => style.fontSize);
-
-    expect(Math.min(...sizes)).toBe(12);
+  it("keeps Oranienbaum for titles and main figures, never under 30", () => {
+    // 64 is a tablet's big title; 80 and 104 are Mi plan's ring (follow-up 372).
+    expect(sizesOf((family) => family === display).sort((a, b) => a - b)).toEqual([
+      34, 38, 44, 64, 80, 104,
+    ]);
   });
 
-  it("allows only titles, figures and destacado on 100, 200 or 500", () => {
+  it("writes everything else in five sizes of Fira Sans", () => {
+    expect(sizesOf((family) => family !== display).sort((a, b) => a - b)).toEqual([
+      12, 14, 16, 17, 20,
+    ]);
+  });
+
+  it.each([
+    ["momento", display, 44, 46],
+    ["momento-tableta", display, 64, 67],
+    ["titulo-pagina", display, 34, 37],
+    ["cifra-grande", display, 38, 42],
+    ["titulo-seccion", "FiraSans_600SemiBold", 20, 25],
+    ["cifra", "FiraSans_600SemiBold", 20, 25],
+    ["boton", "FiraSans_600SemiBold", 17, 20],
+    ["numero-dia", "FiraSans_600SemiBold", 17, 20],
+    ["titulo-fila", "FiraSans_500Medium", 16, 22],
+    ["cuerpo", "FiraSans_400Regular", 16, 22],
+    ["valor", "FiraSans_600SemiBold", 16, 21],
+    ["secundario", "FiraSans_400Regular", 14, 21],
+    ["enlace", "FiraSans_600SemiBold", 14, 20],
+    ["pestana", "FiraSans_500Medium", 14, 17],
+    ["pastilla", "FiraSans_600SemiBold", 12, 14],
+  ] as const)("draws %s as the approved table", (variant, fontFamily, fontSize, lineHeight) => {
+    expect(textVariants[variant]).toMatchObject({ fontFamily, fontSize, lineHeight });
+  });
+
+  it("allows only titles, figures and strong text on 100, 200 or 500", () => {
     expect(largeTextVariants).toEqual([
+      "momento",
+      "momento-tableta",
       "titulo-pagina",
       "hora-grande",
-      "titulo-seccion",
-      "titulo-bloque",
-      "titulo-lista",
       "hora-tarjeta",
       "hora-lista",
+      "titulo-seccion",
       "cifra-grande",
       "cifra",
-      "destacado",
+      "valor",
     ]);
   });
 
@@ -203,12 +90,10 @@ describe("the loaded fonts", () => {
     const { fontAssets } = require("./fonts") as { fontAssets: Record<string, unknown> };
 
     expect(Object.keys(fontAssets).sort()).toEqual([
-      "CrimsonPro_600SemiBold",
       "FiraSans_400Regular",
       "FiraSans_400Regular_Italic",
       "FiraSans_500Medium",
       "FiraSans_600SemiBold",
-      "FiraSans_700Bold",
       "Oranienbaum_400Regular",
     ]);
   });

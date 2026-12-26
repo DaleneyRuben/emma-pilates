@@ -4,7 +4,8 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { closeWaitlistInsideFreeze } from '../payments/freeze-approval';
-import { planDatesAfter } from './decide-health-pause';
+import { carryPausesAhead } from '../payments/carry-pauses-ahead';
+import { isBrought, planDatesAfter } from './decide-health-pause';
 import { countClassesAgain, returnClasses } from './apply-health-pause-classes';
 import { applyFreezeEffects } from './apply-health-pause-freezes';
 import {
@@ -52,6 +53,8 @@ export const settleHealthPause = async (
     returns: readonly HealthPauseReturn[];
     /** Nobody hears that only the note changed. */
     tell: boolean;
+    /** The normal pause a removal gives back. */
+    back?: HealthPauseDates | null;
     actor: Actor;
     now: Date;
   },
@@ -127,6 +130,7 @@ export const settleHealthPause = async (
     event,
     pause,
     tell: input.tell,
+    back: input.back,
     actor: actor.audit,
     now,
   });
@@ -176,6 +180,14 @@ export const applyHealthPause = async (
     accountId: actor.accountId,
     audit: actor.audit,
     now,
+  });
+  await carryPausesAhead(transaction, {
+    clientId: pause.clientId,
+    actor: actor.audit,
+    now,
+    countedFrom: outcome.endsOnBeforeAhead,
+    counted: true,
+    brought: isBrought(loaded, outcome) ? pause.id : undefined,
   });
   await settleHealthPause(transaction, recordNotification, {
     ...input,

@@ -36,8 +36,7 @@ export function TrainerReferralCodeField({
         </p>
       )}
       <p id={`${id}-help`} className="tipo-secundario text-texto">
-        Las clientas que se registran con este código quedan como traídas por
-        ella.
+        Las clientas que se registran con este código quedan a su nombre.
       </p>
     </div>
   );

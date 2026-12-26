@@ -46,12 +46,18 @@ export function StaffNavigation({
   const fetcher = apiFetcher ?? unavailableFetcher;
   // FIX-039: the link the studio's email change sends to the new address is
   // confirmed here, signed in or not; it needs no session and starts none.
-  const [handledLink, setHandledLink] = useState<string | null>(null);
+  // The intent, not its token: the same link opened again is tried again (audit 1-57).
+  const [handledLink, setHandledLink] = useState<typeof authenticationIntent>(null);
   const emailChangeToken =
-    authenticationIntent?.type === "confirm-email-change" &&
-    authenticationIntent.token !== handledLink
+    authenticationIntent?.type === "confirm-email-change" && authenticationIntent !== handledLink
       ? authenticationIntent.token
       : null;
+  // Told to the app too: Face ID's screen replaces this navigation after a sign-in, and its state
+  // with it (follow-up 377).
+  const forgetLink = () => {
+    setHandledLink(authenticationIntent);
+    if (authenticationIntent !== null) onAuthenticationIntentHandled?.(authenticationIntent);
+  };
   const [notice, setNotice] = useState<string | null>(null);
   const refresh = useCallback(() => refreshSession?.() ?? Promise.resolve(), [refreshSession]);
   const leave = useCallback(
@@ -92,7 +98,8 @@ export function StaffNavigation({
         api={authenticationApi}
         audience="staff"
         doneLabel={homeButtonLabel(role)}
-        onDone={() => setHandledLink(emailChangeToken)}
+        onDone={forgetLink}
+        opened={authenticationIntent ?? undefined}
         token={emailChangeToken}
       />
     );

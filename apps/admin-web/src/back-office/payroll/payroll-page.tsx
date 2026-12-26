@@ -52,7 +52,7 @@ const payrollColumns = (open: (row: AdminSalaryPaymentDto) => void) => [
     header: "Monto",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-bloque whitespace-nowrap tabular">
+      <span className="tipo-valor whitespace-nowrap tabular">
         {formatBolivianos(getValue())}
       </span>
     ),
@@ -104,7 +104,8 @@ export function PayrollPage({
       subtitle="Todo el estudio"
       createLabel="Registrar pago"
       loadingMessage="Cargando pagos…"
-      what="la nómina"
+      loadingRows={4}
+      what="los sueldos pagados"
       emptyMessage={
         search.staffMemberId === undefined
           ? "Todavía no hay pagos registrados."

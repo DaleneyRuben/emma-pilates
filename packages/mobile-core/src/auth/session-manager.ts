@@ -25,6 +25,8 @@ type CredentialStore = BiometricKeychainStore & {
   isBiometricRefusedBySystem?: () => Promise<boolean>;
   load: () => Promise<string | null>;
   save: (credential: string) => Promise<void>;
+  isBiometricOfferPending?: () => Promise<boolean>;
+  setBiometricOfferPending?: (pending: boolean) => Promise<void>;
   wasBiometricOfferDeclined?: () => Promise<boolean>;
 };
 
@@ -78,6 +80,9 @@ export type SessionManager = {
   getCredential: () => Promise<string | null>;
   isBiometricsEnabled: () => Promise<boolean>;
   wasBiometricOfferDeclined: () => Promise<boolean>;
+  /** Offered on this phone and not answered yet, such as when she closed the app first. */
+  isBiometricOfferPending?: () => Promise<boolean>;
+  setBiometricOfferPending?: (pending: boolean) => Promise<void>;
   /** Forgets a session the server already revoked, such as a closed Account's. */
   endLocally: (session: MobileSession) => Promise<void>;
   /** Resolves the current session again, such as after an Impersonation starts or ends. */
@@ -93,12 +98,27 @@ export type SessionManager = {
   isBiometricRefusedBySystem?: () => Promise<boolean>;
   /** Ends the session; the biometric key stays for the next launch. */
   logout: (session: MobileSession) => Promise<void>;
+  /** Runs `listener` when the server ended the session while the app was open (audit 5-07). */
+  onSessionEnded?: (listener: () => void) => () => void;
+  /** A request was answered 401: asks the server whether the session still stands. */
+  reportUnauthorized?: () => Promise<void>;
   restore: () => Promise<MobileSession | null>;
   start: (credential: string) => Promise<MobileSession | null>;
   unlockWithBiometrics: () => Promise<BiometricUnlockResult>;
 };
 
 const releaseTimeoutMs = 5_000;
+
+async function withinRelease(step: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    step,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, releaseTimeoutMs);
+    }),
+  ]);
+  clearTimeout(timer);
+}
 
 function toMobileSession(principal: CurrentAuthenticationPrincipalDto): MobileSession {
   return {
@@ -126,9 +146,17 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     store: credentialStore,
   });
   let activeCredential: string | null = null;
+  let activeAccountId: string | null = null;
+  let checking: Promise<void> | null = null;
+  const endedListeners = new Set<() => void>();
 
-  async function resolveCredential(credential: string): Promise<MobileSession | null> {
+  async function resolveCredential(
+    credential: string,
+    isAbandoned = () => false,
+  ): Promise<MobileSession | null> {
     const principal = await resolveCurrent(credential);
+    // Too late: somebody may have signed in meanwhile, and that session stands.
+    if (isAbandoned()) return null;
 
     if (principal === null) {
       activeCredential = null;
@@ -144,7 +172,51 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     }
 
     activeCredential = credential;
+    activeAccountId = principal.accountId;
     return toMobileSession(principal);
+  }
+
+  async function resolveInTime(credential: string): Promise<MobileSession | null> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let abandoned = false;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        abandoned = true;
+        reject(new SessionUnreachableError());
+      }, restoreTimeoutMs);
+    });
+    try {
+      return await Promise.race([resolveCredential(credential, () => abandoned), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function endIfRevoked(): Promise<void> {
+    const credential = activeCredential;
+    if (credential === null) return;
+    let principal: CurrentAuthenticationPrincipalDto | null;
+    try {
+      principal = await resolveCurrent(credential);
+    } catch {
+      // No answer says nothing about the session.
+      return;
+    }
+    // Signed out, or somebody signed in again, while the server answered.
+    if (principal !== null || activeCredential !== credential) return;
+
+    activeCredential = null;
+    // The biometric key stays, as on sign-out: the server refuses it if it is gone too.
+    const cleared = await Promise.allSettled([
+      credentialStore.clear(),
+      activeAccountId === null ? undefined : clearAccountCache(activeAccountId),
+    ]);
+    // Somebody signed in while the phone cleared: that session stands.
+    if (activeCredential !== null) return;
+    endedListeners.forEach((listener) => listener());
+    cleared.forEach((step) => {
+      if (step.status === "rejected") reportRecoveredError(step.reason);
+    });
   }
 
   // Best effort: the server ends an idle session on its own anyway.
@@ -164,7 +236,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
 
     let session: MobileSession | null;
     try {
-      session = await resolveCredential(unlocked.credential);
+      session = await resolveInTime(unlocked.credential);
     } catch {
       return { status: "failed" };
     }
@@ -177,7 +249,9 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     const previous = await credentialStore.load();
     await credentialStore.save(unlocked.credential);
     if (previous !== null && previous !== unlocked.credential) {
-      await endQuietly(previous);
+      // Before the app registers this phone for pushes: a sign-out that lands
+      // after it would turn the phone off. Bounded, so she is never held.
+      await withinRelease(endQuietly(previous));
     }
     if (!unlocked.legacy) {
       return { session, status: "signed-in" };
@@ -213,6 +287,11 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     getCredential: async () => activeCredential ?? credentialStore.load(),
     hasBiometricSession: () => keychain.isEnabled(),
     isBiometricsEnabled: () => keychain.isEnabled(),
+    isBiometricOfferPending: async () =>
+      (await credentialStore.isBiometricOfferPending?.()) ?? false,
+    async setBiometricOfferPending(pending: boolean): Promise<void> {
+      await credentialStore.setBiometricOfferPending?.(pending);
+    },
     wasBiometricOfferDeclined: async () =>
       (await credentialStore.wasBiometricOfferDeclined?.()) ?? false,
     async rememberBiometricSupport(): Promise<void> {
@@ -222,6 +301,21 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
       (await credentialStore.wasBiometricSupportSeen?.()) ?? false,
     isBiometricRefusedBySystem: async () =>
       (await credentialStore.isBiometricRefusedBySystem?.()) ?? false,
+    onSessionEnded(listener: () => void): () => void {
+      endedListeners.add(listener);
+      return () => {
+        endedListeners.delete(listener);
+      };
+    },
+    reportUnauthorized(): Promise<void> {
+      // A screen's reads fail together: one question answers them all.
+      checking ??= endIfRevoked()
+        .catch(reportRecoveredError)
+        .finally(() => {
+          checking = null;
+        });
+      return checking;
+    },
     async restore(): Promise<MobileSession | null> {
       // Owner, 2026-11-23: with a key on the phone every launch asks first.
       if ((await credentialStore.hasBiometricKey?.()) === true) {
@@ -236,17 +330,11 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
 
       // A hung or missing server must not hold the launch (row 35) nor look
       // like a sign-out (row 36): it fails as unreachable, the credential kept.
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new SessionUnreachableError()), restoreTimeoutMs);
-      });
       try {
-        return await Promise.race([resolveCredential(credential), timeout]);
+        return await resolveInTime(credential);
       } catch (error) {
         // Only no answer is unreachable; any other failure (a 500) is a real error.
         throw failedToConnect(error) ? new SessionUnreachableError(error) : error;
-      } finally {
-        clearTimeout(timer);
       }
     },
     // A password or recovery sign-in follows «Usar otra cuenta», a key the
@@ -265,14 +353,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
         // Best effort and bounded: the server also releases the device the
         // session used, so a slow network never holds the sign-out.
         if (releaseDevice !== undefined) {
-          let timer: ReturnType<typeof setTimeout> | undefined;
-          await Promise.race([
-            releaseDevice().catch(reportRecoveredError),
-            new Promise<void>((resolve) => {
-              timer = setTimeout(resolve, releaseTimeoutMs);
-            }),
-          ]);
-          clearTimeout(timer);
+          await withinRelease(releaseDevice().catch(reportRecoveredError));
         }
         await revokeCurrent(credential);
       }

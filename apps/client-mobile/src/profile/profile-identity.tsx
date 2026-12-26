@@ -21,7 +21,7 @@ export function ProfileIdentity({
 }) {
   const facts = (
     <>
-      <Text variant={wide ? "titulo-seccion" : "titulo-bloque"}>{client.name}</Text>
+      <Text variant="titulo-seccion">{client.name}</Text>
       <Text variant={wide ? "compacto" : "secundario"}>{client.email}</Text>
       {client.phone ? (
         <Text variant={wide ? "compacto" : "secundario"}>{phoneWithFlag(client.phone)}</Text>
@@ -61,7 +61,7 @@ export function ProfileIdentity({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  // 18T (board 00-referencia): centred between lines, «Editar» inside.
+  // 18T (board 00-referencia): centred, «Editar» inside.
   card: {
     ...surfaces.card,
     alignItems: "center",

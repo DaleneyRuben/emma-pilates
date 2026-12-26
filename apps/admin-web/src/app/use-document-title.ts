@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
-const studio = "Emma";
+const studio = "Emma Pilates Studio";
 
-/** The browser tab names the page first: "Gastos · Emma". */
+/** The browser tab names the page first: "Gastos · Emma Pilates Studio". */
 export function useDocumentTitle(page: string | undefined): void {
   useEffect(() => {
     document.title =

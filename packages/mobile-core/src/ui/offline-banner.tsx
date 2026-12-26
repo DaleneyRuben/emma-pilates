@@ -112,11 +112,16 @@ export function CoveringClock() {
   return <StatusBar style="dark" />;
 }
 
+/** The light clock of a Rosa profundo strip, unless a pale page covers it. */
+export function StripClock() {
+  const covered = useSyncExternalStore(covers.subscribe, covers.held);
+  return covered ? null : <StatusBar style="light" />;
+}
+
 /** The one «Sin conexión» banner, above every screen of both apps: white `cuerpo` on 600. */
 export function OfflineBanner() {
   const connectionLost = useConnectionLost();
   const owned = useSyncExternalStore(owners.subscribe, owners.held);
-  const covered = useSyncExternalStore(covers.subscribe, covers.held);
 
   if (!connectionLost || owned) return null;
 
@@ -126,7 +131,7 @@ export function OfflineBanner() {
   return (
     <SafeAreaView edges={["top"]} style={styles.area}>
       {/* The strip runs behind the clock, which was black on it (owner, 2026-12-22). */}
-      {covered ? null : <StatusBar style="light" />}
+      <StripClock />
       <View accessibilityRole="alert" style={styles.banner}>
         <Text style={styles.text} tone="onDark" variant="cuerpo">
           Sin conexión. Mostrando lo último guardado.

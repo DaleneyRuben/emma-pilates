@@ -13,7 +13,7 @@ const choices = [
  * «Asistió» / «Faltó», 44 pt pills with the chosen one filled rosa profundo.
  * The trainer's roster (E-I06), the nutritionist's card (N01a) and the
  * administrator's attendance review (D41) share it. `onDark` draws it on the
- * Palo de rosa card: white outlines, the chosen one filled white.
+ * Palo de rosa card: cacao outlines, the chosen one filled cacao (E-N12).
  */
 export function AttendanceChoice({
   disabled = false,
@@ -52,7 +52,10 @@ export function AttendanceChoice({
             }
             testID={testIDFor?.(choice.outcome)}
           >
-            <Text tone={selected ? "onDark" : dark ? "onRose" : "ink"} variant="pastilla">
+            <Text
+              tone={selected ? "onDark" : dark ? "onRose" : "ink"}
+              variant={dark ? "compacto-600" : "pastilla"}
+            >
               {choice.label}
             </Text>
           </Pressable>
@@ -86,5 +89,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   darkChoices: { flexDirection: "row", flexShrink: 0, gap: 6 },
-  darkChosen: { backgroundColor: colors.primary, borderColor: colors.primary },
+  darkChosen: { backgroundColor: colors.onEmphasis },
 });

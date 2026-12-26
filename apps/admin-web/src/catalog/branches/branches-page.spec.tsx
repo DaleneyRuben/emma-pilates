@@ -167,6 +167,7 @@ describe("AW19 Sucursales on a desktop browser", () => {
       name: "Norte",
       address: "Av. Banzer, 4.º anillo",
       mapsUrl: null,
+      reviewUrl: null,
       whatsappNumbers: [],
     });
     expect(await screen.findByRole("cell", { name: "Norte" })).toBeVisible();
@@ -201,8 +202,29 @@ describe("AW19 Sucursales on a desktop browser", () => {
         name: "Centro histórico",
         address: "Calle Ayacucho 245",
         mapsUrl: null,
+        reviewUrl: null,
         whatsappNumbers: [],
       }),
+    );
+  });
+
+  it("says a taken name under Nombre", async () => {
+    server.use(
+      branchTable(() => jsonResponse(page([centro]))),
+      http.put(apiUrl(`${branchesPath}/${centro.id}`), () =>
+        problemResponse(409, "branch_name_taken"),
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/sucursales");
+    await user.click(await screen.findByRole("button", { name: centro.name }));
+    const panel = await screen.findByRole("dialog", {
+      name: "Editar sucursal",
+    });
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+    await waitFor(() =>
+      expect(
+        within(panel).getByLabelText("Nombre"),
+      ).toHaveAccessibleDescription("Ese nombre ya existe."),
     );
   });
 

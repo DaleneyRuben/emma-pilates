@@ -49,6 +49,6 @@ describe("Nuevo horario tiles", () => {
       paddingHorizontal: 16,
       paddingVertical: 14,
     });
-    expect(tomorrowTile).toHaveStyle({ borderColor: "#DABDB8", borderWidth: 1 });
+    expect(tomorrowTile).toHaveStyle({ borderColor: "#C8A09D", borderWidth: 1 });
   });
 });

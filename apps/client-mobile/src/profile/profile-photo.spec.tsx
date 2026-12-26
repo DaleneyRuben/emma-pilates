@@ -179,6 +179,28 @@ describe("Client profile photo", () => {
     expect(screen.getByTestId("photo-removal-failed")).toHaveStyle({ alignSelf: "stretch" });
   });
 
+  // 1-58: without an answer the photo looked removed and its links stayed off.
+  it("says a removal that never reached the server, with the links back on", async () => {
+    const screen = await openProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...readRoutes,
+          ...photoRoutes,
+          "DELETE /api/v1/clients/current/photo": () => {
+            throw new TypeError("Network request failed");
+          },
+        }),
+      ),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Quitar foto" }));
+
+    expect(
+      await screen.findByText("No pudimos quitar la foto. Inténtalo de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Quitar foto" })).toBeEnabled();
+  });
+
   // Walkthrough n.º 14: a profile photo shows in a small circle, so it travels
   // at 1024 px, a quarter of a receipt's pixels, instead of 2048.
   it("sends a large profile photo at 1024 px", async () => {
@@ -257,7 +279,7 @@ describe("Client profile photo", () => {
     expect(glyph).toHaveProp("stroke", "#A04640");
     expect(screen.getByRole("alert", { name: /No pudimos subir tu foto/ })).toBeOnTheScreen();
     expect(screen.getByText(/No pudimos subir tu foto/)).toHaveStyle({
-      color: "#A04640",
+      color: "#4A4A4A",
       fontSize: 14,
     });
     // C22d: a first photo that did not upload can still be taken away.

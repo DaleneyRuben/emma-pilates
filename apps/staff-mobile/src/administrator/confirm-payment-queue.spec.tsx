@@ -149,7 +149,7 @@ describe("Confirmar pago, one payment after another", () => {
     expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     expect(screen.getByText("Paquete de 12 clases · hace 20 min")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Carla Mendoza" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }));
 
     expect(
       await screen.findByRole("header", { name: "Confirmar pago de Carla" }),
@@ -168,9 +168,9 @@ describe("Confirmar pago, one payment after another", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
     });
-    // Follow-up 325: the receipt sits whole («contain») in its fixed 320 pt box,
+    // Follow-ups 325 and 384: the receipt sits whole («contain») in its fixed 240 pt box,
     // so the screen does not move when it arrives.
-    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
+    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 240, width: "100%" });
     expect(screen.getByLabelText("Comprobante de transferencia")).toHaveProp(
       "resizeMode",
       "contain",
@@ -195,6 +195,13 @@ describe("Confirmar pago, one payment after another", () => {
     ).toBeOnTheScreen();
     expect(confirmed).toHaveBeenCalledWith("payment-1");
     expect(screen.getByText("Confirmaste el pago de Carla")).toBeOnTheScreen();
+    // E-D39: under the header, never over «Rechazar» at the foot.
+    expect(screen.getByTestId("review-decided-notice")).toHaveStyle({
+      bottom: 0,
+      left: 0,
+      position: "relative",
+      right: 0,
+    });
     expect(screen.getByText("2 de 2 por confirmar")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     await waitFor(() => {
@@ -237,7 +244,7 @@ describe("Confirmar pago, one payment after another", () => {
     await waitFor(() => {
       expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Andrea Roca" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Andrea Roca/ }));
     await waitFor(() => {
       expect(screen.getByText("Monto a verificar")).toBeOnTheScreen();
     });
@@ -298,7 +305,7 @@ describe("Confirmar pago, one payment after another", () => {
     });
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Confirmar pago de Carla Mendoza" }),
+      await screen.findByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }),
     );
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();

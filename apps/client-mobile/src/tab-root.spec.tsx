@@ -79,7 +79,7 @@ const expectProfileRoot = async (screen: Screen) => {
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen(),
   );
-  expect(screen.queryByRole("header", { name: "Mi plan" })).toBeNull();
+  expect(screen.queryByTestId("subscription-hero")).toBeNull();
 };
 
 // Walkthrough n.º 55: tapping Perfil always lands on Perfil, wherever Mi plan
@@ -95,7 +95,7 @@ describe("tapping a Client tab after Mi plan", () => {
 
     await tab(screen, "Perfil");
     await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     await tab(screen, "Perfil");
 
     await expectProfileRoot(screen);
@@ -105,7 +105,7 @@ describe("tapping a Client tab after Mi plan", () => {
     const { device, screen } = await renderSignedIn();
 
     await act(async () => device.tap(subscriptionPush));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     await tab(screen, "Inicio");
     await tab(screen, "Perfil");
 
@@ -116,7 +116,7 @@ describe("tapping a Client tab after Mi plan", () => {
     const { device, screen } = await renderSignedIn();
 
     await act(async () => device.tap(subscriptionPush));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     await tab(screen, "Perfil");
 
     await expectProfileRoot(screen);
@@ -126,25 +126,25 @@ describe("tapping a Client tab after Mi plan", () => {
     const { device, screen } = await renderSignedIn();
 
     await act(async () => device.tap(subscriptionPush));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     await tab(screen, "Perfil");
     await expectProfileRoot(screen);
     await tab(screen, "Inicio");
     await act(async () => device.tap(subscriptionPush));
 
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
   });
 
   it("opens Perfil after moving on from a notification's Mi plan and back", async () => {
     const { device, screen } = await renderSignedIn();
 
     await act(async () => device.tap(subscriptionPush));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     await fireEvent.press(await screen.findByRole("button", { name: /^Renovar mi plan/ }));
-    await waitFor(() => expect(screen.queryByRole("header", { name: "Mi plan" })).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId("subscription-hero")).toBeNull());
     // Follow-up 334 (C08r, 08Tr): renewing's back link names Mi plan and goes back there.
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Mi plan" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     await tab(screen, "Perfil");
 
     await expectProfileRoot(screen);

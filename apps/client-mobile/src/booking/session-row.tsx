@@ -90,12 +90,7 @@ export function SessionRow({
           {places.label}
         </StatePill>
       )}
-      <Chevron
-        flush={!selected}
-        size={16}
-        strokeWidth={1.7}
-        tone={selected ? "onDark" : undefined}
-      />
+      <Chevron flush={!selected} size={16} tone={selected ? "onDark" : undefined} />
     </Pressable>
   );
 }
@@ -108,7 +103,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   selected: {
     backgroundColor: colors.primary,

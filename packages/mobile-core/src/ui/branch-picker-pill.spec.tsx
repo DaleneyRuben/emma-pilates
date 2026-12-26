@@ -19,9 +19,9 @@ describe("BranchPickerPill", () => {
       backgroundColor: "#FFFDFA",
       borderRadius: 999,
       flexDirection: "row",
-      gap: 10,
+      gap: 8,
       minHeight: 44,
-      paddingHorizontal: 16,
+      paddingHorizontal: 14,
     });
     // Board C03 (audit row 21): «Sucursal: Achumani» in `compacto-600` 14/600, one line.
     expect(screen.getByText("Sucursal: Centro")).toHaveStyle({
@@ -29,8 +29,8 @@ describe("BranchPickerPill", () => {
       color: "#4A4A4A",
     });
     const pin = screen.getByTestId("glyph-pin", hidden);
-    expect(pin).toHaveProp("width", 17);
-    expect(pin).toHaveProp("stroke", "#93615D");
+    expect(pin).toHaveProp("width", 16);
+    expect(pin).toHaveProp("stroke", "#4A4A4A");
     const chevron = screen.getByTestId("branch-picker-chevron", hidden);
     expect(chevron).toHaveProp("stroke", "#4A4A4A");
     expect(chevron).toHaveProp("width", 16);

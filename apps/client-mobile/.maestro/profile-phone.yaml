@@ -8,10 +8,10 @@ env:
   EMAIL: lucia@example.com
 ---
 - runFlow: subflows/login.yaml
-# Test 195: the Face ID offer after login covers the tab bar.
-# Its X («biometric-offer-close») declines it (design principles §2).
+# Test 207: Face ID is offered on a screen of its own before the app
+# (follow-up 377); «Ahora no» declines it.
 - tapOn:
-    id: "biometric-offer-close"
+    id: "biometric-step-later"
     optional: true
 - tapOn:
     id: "tab-profile"
@@ -28,13 +28,8 @@ env:
 - eraseText: 20
 - inputText: "22123456"
 - tapOn: "Editar perfil"
+- runFlow: subflows/reach-save-button.yaml
 - tapOn: "Guardar cambios"
-# Android's phone keypad stays open over the line under the field.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
 - extendedWaitUntil:
     visible: "Ese número no parece un celular de Bolivia."
     timeout: 10000
@@ -44,6 +39,7 @@ env:
 - eraseText: 20
 - inputText: "57007684"
 - tapOn: "Editar perfil"
+- runFlow: subflows/reach-save-button.yaml
 - tapOn: "Guardar cambios"
 - extendedWaitUntil:
     visible: "Cambiar contraseña"
@@ -59,6 +55,7 @@ env:
 - eraseText: 20
 - inputText: "70011001"
 - tapOn: "Editar perfil"
+- runFlow: subflows/reach-save-button.yaml
 - tapOn: "Guardar cambios"
 - extendedWaitUntil:
     visible: "Cambiar contraseña"

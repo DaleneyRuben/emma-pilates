@@ -57,7 +57,7 @@ describe("LoginScreen with biometrics on", () => {
     );
 
     expect(screen.getByRole("header", { name: "Hola de nuevo" })).toBeOnTheScreen();
-    expect(screen.getByTestId("glyph-faceId", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("button-icon-faceId", hidden)).toBeOnTheScreen();
     expect(screen.queryByLabelText("Correo electrónico")).toBeNull();
     expect(screen.queryByText("Regístrate")).toBeNull();
     expect(screen.queryByText(/quita la huella/)).toBeNull();
@@ -71,7 +71,7 @@ describe("LoginScreen with biometrics on", () => {
     const screen = await render(<LoginScreen biometricLock={lock()} onSubmit={jest.fn()} />);
 
     expect(screen.getByRole("button", { name: "Entrar con tu huella" })).toBeOnTheScreen();
-    expect(screen.getByTestId("glyph-fingerprint", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("button-icon-fingerprint", hidden)).toBeOnTheScreen();
     expect(
       screen.getByText("«Usar otra cuenta» quita la huella de este celular."),
     ).toBeOnTheScreen();
@@ -101,7 +101,7 @@ describe("LoginScreen with biometrics on", () => {
       screen.getByText("No pudimos entrar. Revisa tu conexión e intenta de nuevo."),
     ).toBeOnTheScreen();
     // C01w3, E-A15c: on the white sheet the alert fills rosa 50.
-    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FAF7F2" });
     expect(screen.getByRole("button", { name: "Entrar con Face ID" })).toBeOnTheScreen();
   });
 

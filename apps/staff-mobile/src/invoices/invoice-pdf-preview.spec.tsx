@@ -88,7 +88,7 @@ const openWithPdf = async (attached: jest.Mock) => {
       )}
     />,
   );
-  await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
   await fireEvent.press(await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }));
   await fireEvent.press(await screen.findByRole("button", { name: "Elegir factura" }));
   await fireEvent.press(await screen.findByRole("button", { name: "Elegir un PDF" }));

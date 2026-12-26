@@ -103,7 +103,7 @@ export async function openAndrea(role: Role, extra: Routes = {}) {
     "and",
   );
   await fireEvent.press(
-    await screen.findByRole("button", { name: "Ver clienta Andrea Rocha" }, { timeout: 5_000 }),
+    await screen.findByRole("button", { name: /^Ver clienta Andrea Rocha/ }, { timeout: 5_000 }),
   );
   await waitFor(() => expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen());
   return { fetcher, screen };

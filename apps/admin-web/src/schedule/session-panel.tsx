@@ -1,14 +1,20 @@
 import { formatDateTime } from "@pilates/api-contracts";
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+  UnreachedClientDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 
-import { useContext, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Fragment, useContext, useState, type ReactNode } from "react";
 import { PageNameContext } from "../components/page/page-name-context";
 import {
   DetailColumn,
   type DetailHead,
 } from "../components/panel/detail-column";
 import { SidePanel } from "../components/panel/side-panel";
+import { useMovableContent } from "../components/panel/use-movable-content";
 import { User } from "../components/ui/icons";
 import { StatusPill } from "../components/ui/status-pill";
 import type { Branch } from "../shell/branch/branch-context";
@@ -80,15 +86,23 @@ type PanelView = {
 export function SessionPanel({
   session,
   beside,
+  column,
   branch,
+  unreached,
   onClose,
   onDone,
+  onUnreached,
 }: {
   session: Session;
   beside: boolean;
+  /** Its place in the week's grid, while the week is drawn. */
+  column: HTMLElement | null;
   branch: Branch;
+  /** Whom to write to, once this class was cancelled here (idea 7). */
+  unreached: readonly UnreachedClientDto[] | undefined;
   onClose: () => void;
   onDone: (notice: string | null) => void;
+  onUnreached: (result: SessionCancellationDto) => void;
 }) {
   const pageName = useContext(PageNameContext);
   const [booking, setBooking] = useState(false);
@@ -113,12 +127,13 @@ export function SessionPanel({
       ? {
           title: beside ? when : "Clase cancelada",
           head: { eyebrow: "Clase cancelada" },
-          description: <span className="tipo-titulo-bloque">{when}</span>,
+          description: <span className="tipo-titulo-seccion">{when}</span>,
           tag: null,
           content: (
             <CancelledSessionView
               session={session}
               cancellation={cancellation}
+              unreached={unreached}
             />
           ),
         }
@@ -177,6 +192,7 @@ export function SessionPanel({
                   setBooking(true);
                 }}
                 onDone={onDone}
+                onUnreached={onUnreached}
               />
             ),
           };
@@ -184,31 +200,43 @@ export function SessionPanel({
   // 345, P5: closing the booking goes back to its class, not to the week.
   const close = booking ? () => setBooking(false) : onClose;
 
-  if (beside) {
-    return (
+  const shown =
+    cancellation !== null ? "cancelled" : booking ? "booking" : "class";
+  const { kept, slot } = useMovableContent(view.content, shown, beside);
+
+  const frame = !beside ? (
+    <SidePanel
+      // Cancelling it starts the new screen at its top, on its title.
+      key={cancellation === null ? "class" : "cancelled"}
+      open
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+      title={view.title}
+      description={view.description}
+    >
+      {view.tag}
+      {slot}
+    </SidePanel>
+  ) : column === null ? null : (
+    createPortal(
       <DetailColumn
-        key={booking ? "booking" : "class"}
+        // A new view takes the focus to its title.
+        key={shown}
         title={view.title}
         head={view.head}
         onClose={close}
       >
-        {view.content}
-      </DetailColumn>
-    );
-  }
+        {slot}
+      </DetailColumn>,
+      column,
+    )
+  );
+  // One tree for both frames, so `kept` is never drawn again (3-A12-03).
   return (
-    <PageNameContext value={booking ? name : pageName}>
-      <SidePanel
-        open
-        onOpenChange={(open) => {
-          if (!open) close();
-        }}
-        title={view.title}
-        description={view.description}
-      >
-        {view.tag}
-        {view.content}
-      </SidePanel>
+    <PageNameContext value={booking && !beside ? name : pageName}>
+      <Fragment key="frame">{frame}</Fragment>
+      <Fragment key="content">{kept}</Fragment>
     </PageNameContext>
   );
 }

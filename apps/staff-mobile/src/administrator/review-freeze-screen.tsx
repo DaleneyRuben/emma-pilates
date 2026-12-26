@@ -1,6 +1,7 @@
 import { decideFreeze, useGetFreezeReview } from "@pilates/api-contracts";
 import {
   BrandToast,
+  DetailPanelContext,
   LoadingState,
   NoticeRow,
   OutlinedButton,
@@ -11,7 +12,6 @@ import {
   surfaces,
   useInDetailPanel,
   Text,
-  joinedCard,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
@@ -52,7 +52,14 @@ const decisionNotice = (body: unknown): DecisionNotice => {
  * un motivo» opens the refusal step on the same screen, and the back arrow
  * returns to the review.
  */
-export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: string } } }) {
+export function ReviewFreezeScreen({
+  onDecided,
+  route,
+}: {
+  /** Beside Pausas: its own notice leaves for this one. */
+  onDecided?: () => void;
+  route: { params: { freezeId: string } };
+}) {
   const navigation = useNavigation<ReviewNavigation>();
   const fetcher = useStaffFetcher();
   // D09T keeps a 560 pt column; beside Pausas (D07T) it fills the panel.
@@ -70,6 +77,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
     try {
       const body = refusalReason === undefined ? { decision } : { decision, refusalReason };
       const response = await decideFreeze(route.params.freezeId, body, undefined, fetcher);
+      if (response.status === 200) onDecided?.();
       setNotice(
         response.status === 200
           ? { text: "La clienta ya fue avisada.", tone: "success" }
@@ -119,13 +127,14 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
         <NoticeRow bordered danger message={notice.text} testID="review-freeze-error" />
       </View>
     ) : notice?.tone === "info" ? (
-      <NoticeRow bordered icon="info" message={notice.text} testID="review-freeze-error" />
+      <NoticeRow bordered message={notice.text} testID="review-freeze-error" />
     ) : decidedElsewhere !== undefined ? (
       <NoticeRow
         bordered
-        icon="info"
+        icon={freeze.state === "refused" || freeze.state === "withdrawn" ? "info" : "check"}
         message={decidedElsewhere.reason ?? decidedElsewhere.line}
         soft
+        strong={decidedElsewhere.reason === undefined}
         testID="review-freeze-decided"
         title={decidedElsewhere.reason === undefined ? undefined : decidedElsewhere.line}
       />
@@ -143,7 +152,12 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
             busy={pending === "refused"}
             error={error}
             firstName={firstName}
-            header={<BackBar onBack={back} title="Rechazar pausa" />}
+            header={
+              // Beside the list too: the list is not the way back to the review.
+              <DetailPanelContext.Provider value={false}>
+                <BackBar back="Revisar pausa" onBack={back} title="Rechazar pausa" />
+              </DetailPanelContext.Provider>
+            }
             onRefuse={(refusalReason) => void decide("refused", refusalReason)}
           />
         </FootColumn>
@@ -157,13 +171,13 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
       <FootColumn style={[styles.column, tablet && styles.tablet]}>
         {header}
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <FreezeReviewCard freeze={freeze} />
+          <FreezeReviewCard
+            freeze={freeze}
+            refusalReasonShown={decidedElsewhere?.reason === undefined}
+          />
           {error}
           {decision === undefined ? null : (
-            <View
-              style={[styles.decision, error === null && joinedCard()]}
-              testID="review-freeze-decision"
-            >
+            <View style={styles.decision} testID="review-freeze-decision">
               <Text variant="cuerpo">{decision}</Text>
             </View>
           )}

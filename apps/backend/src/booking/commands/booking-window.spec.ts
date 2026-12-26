@@ -1,5 +1,8 @@
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import { isBeyondBookingWindow } from '../studio-settings/studio-settings';
+import {
+  bookingOpensOn,
+  isBeyondBookingWindow,
+} from '../studio-settings/studio-settings';
 import { createBooking } from './create-booking';
 import { joinWaitlist } from './join-waitlist';
 import { rescheduleBooking } from './reschedule-booking';
@@ -152,5 +155,14 @@ describe('the Booking Window from Studio Settings', () => {
   ])('refuses %s a Reschedule beyond the window', async (_, who) => {
     await expect(outcome(reschedule(1, who))).resolves.toBe(refusal);
     await expect(outcome(reschedule(2, who))).resolves.toBe('done');
+  });
+});
+
+describe('bookingOpensOn', () => {
+  // The same case as `bookingOpensOn` in packages/mobile-core, which Inicio reads.
+  it('is the day her first class enters the window, which counts today', () => {
+    expect(bookingOpensOn(new Date('2026-12-07'), 7)).toEqual(
+      new Date('2026-12-01'),
+    );
   });
 });

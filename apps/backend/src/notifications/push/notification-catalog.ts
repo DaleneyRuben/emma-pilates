@@ -9,9 +9,21 @@ export type PushPresentation = {
     'entry' | 'entry_first_sentence' | { title: string; body: string };
 };
 
+const scheduleChanged = {
+  title: 'Cambio en tu agenda',
+  body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
+};
+const receiptRejected = {
+  title: 'Comprobante rechazado',
+  body: 'Revisa tu pago en la app.',
+};
+
 const catalog: Record<string, PushPresentation> = {
   waitlist_promoted: { sound: true, lockScreen: 'entry' },
   session_cancelled: { sound: true, lockScreen: 'entry' },
+  // «Cerrar días» (owner, 2026-12-23): one for each Client, Trainer
+  // and Nutritionist. Theirs says a count, never a Client or a time.
+  studio_closed: { sound: true, lockScreen: 'entry' },
   session_rescheduled_by_studio: { sound: true, lockScreen: 'entry' },
   session_assigned: { sound: true, lockScreen: 'entry' },
   evaluation_reminder_day: {
@@ -28,27 +40,24 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Tienes una cita próxima. Abre la app para ver el detalle.',
     },
   },
-  class_reminder_day: {
+  // 11C (owner, 2026-12-24): the class, its time and until when she can
+  // cancel, never her name. An Evaluation's reminder stays private.
+  class_reminder_day: { sound: true, lockScreen: 'entry' },
+  class_reminder_hour: { sound: true, lockScreen: 'entry' },
+  // Owner, 2026-12-23: her unfinished purchase, before it expires. Money stays
+  // off the lock screen (ADR-0025).
+  purchase_unfinished: {
     sound: true,
     lockScreen: {
-      title: 'Recordatorio',
-      body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
+      title: 'Te falta un paso',
+      body: 'Abre la app para verlo.',
     },
   },
-  class_reminder_hour: {
-    sound: true,
-    lockScreen: {
-      title: 'Recordatorio',
-      body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
-    },
-  },
-  evaluation_cancelled_by_studio: {
-    sound: true,
-    lockScreen: {
-      title: 'Cambio en tu agenda',
-      body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
-    },
-  },
+  evaluation_cancelled_by_studio: { sound: true, lockScreen: scheduleChanged },
+  // Owner, 2026-12-24: one names the Client and the other her Evaluation.
+  evaluation_rescheduled: { sound: false, lockScreen: scheduleChanged },
+  // ADR-0119 (owner, 2026-12-26): she has to choose another time.
+  evaluation_reschedule_required: { sound: true, lockScreen: scheduleChanged },
   payment_submitted: { sound: true, lockScreen: 'entry' },
   freeze_requested: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-11-28: a new equipment fault, heard as a freeze request is.
@@ -79,6 +88,7 @@ const catalog: Record<string, PushPresentation> = {
   plan_paused: { sound: true, lockScreen: 'entry' },
   plan_pause_changed: { sound: true, lockScreen: 'entry' },
   plan_pause_ended: { sound: true, lockScreen: 'entry' },
+  founder_membership_lost: { sound: false, lockScreen: 'entry' },
   founder_membership_recovered: { sound: false, lockScreen: 'entry' },
   // The message names the Client (ADR-0025).
   client_plan_pause: {
@@ -97,13 +107,20 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Revisa tu plan en la app.',
     },
   },
-  payment_rejected: {
+  payment_rejected: { sound: true, lockScreen: receiptRejected },
+  // Its message carries the rejection reason too. She sends another receipt
+  // (ADR-0119), as with the notice below.
+  payment_regularization_rejected: {
     sound: true,
-    lockScreen: {
-      title: 'Comprobante rechazado',
-      body: 'Revisa tu pago en la app.',
-    },
+    lockScreen: receiptRejected,
   },
+  payment_observed: {
+    sound: true,
+    lockScreen: { title: 'Revisa tu pago', body: 'Revisa tu pago en la app.' },
+  },
+  // Owner, 2026-12-24: a plan's name, never an amount.
+  payment_regularized: { sound: false, lockScreen: 'entry' },
+  purchase_voided: { sound: false, lockScreen: 'entry' },
   evaluation_booked: {
     sound: false,
     lockScreen: {
@@ -118,10 +135,21 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Se canceló una cita de tu agenda.',
     },
   },
-  payment_confirmed: { sound: false, lockScreen: 'entry' },
+  // Owner, 2026-12-25: she waits for it to know her plan is ready (ADR-0118).
+  payment_confirmed: { sound: true, lockScreen: 'entry' },
   // FIX-044: names the purchase, never an amount.
   invoice_ready: { sound: false, lockScreen: 'entry' },
+  // Idea 17 (owner, 2026-12-23): it never says who bought a Plan.
+  guest_pass_reward: { sound: false, lockScreen: 'entry' },
+  // Idea 5 (owner, 2026-12-23): it names neither the class nor its time.
+  lifecycle_day_2: { sound: false, lockScreen: 'entry' },
+  // Idea 16 (owner, 2026-12-23): the approved lock screen shows it whole.
+  google_review: { sound: false, lockScreen: 'entry' },
+  // Idea 9 (owner, 2026-12-23): a date and a discount, never an amount.
+  founder_discount_ending: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },
+  // Idea 13 (owner, 2026-12-23): the approved lock screen shows it whole.
+  classes_ran_out: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28: the Administrator's reason, never an account or an amount.
   payout_qr_problem: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28 (staff payments): the month and how many, never an
@@ -158,6 +186,10 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Mira el detalle en Mis pagos.',
     },
   },
+  // Follow-up 338b: she asked for this one, and its text names nobody.
+  presale_started: { sound: true, lockScreen: 'entry' },
+  // Booking ADR-0022: an Administrator said that booking is open.
+  booking_opened: { sound: true, lockScreen: 'entry' },
   // REL-012: names only the type and the app, never the text or the sender.
   feedback_received: { sound: false, lockScreen: 'entry' },
 };

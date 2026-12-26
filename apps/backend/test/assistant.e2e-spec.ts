@@ -100,6 +100,7 @@ describe('assistant clients (e2e)', () => {
     history: jest.fn<() => Promise<unknown>>(),
     planQuotes: jest.fn<() => Promise<unknown>>(),
     recordCashPayment: jest.fn<() => Promise<unknown>>(),
+    recordFrontDeskTransfer: jest.fn<() => Promise<unknown>>(),
   };
 
   beforeEach(async () => {
@@ -332,6 +333,41 @@ describe('assistant clients (e2e)', () => {
       .set('idempotency-key', idempotencyKey)
       .send({ planId })
       .expect(400);
+  });
+
+  it('passes the amount reception saw, in cash and by QR', async () => {
+    const send = (path: string, body: object) =>
+      request(app.getHttpServer())
+        .post(`/api/v1/assistant/clients/${clientId}/${path}`)
+        .set('authorization', bearer)
+        .set('idempotency-key', idempotencyKey)
+        .send({ planId, branchId, expectedAmountCentavos: 47_600, ...body });
+
+    await send('cash-payments', {}).expect(201);
+    expect(operations.recordCashPayment).toHaveBeenLastCalledWith(
+      {
+        clientId,
+        planId,
+        branchId,
+        invoiceData: null,
+        expectedAmountCentavos: 47_600,
+      },
+      assistant,
+      idempotencyKey,
+    );
+    operations.recordFrontDeskTransfer.mockResolvedValue(payment);
+    await send('transfer-payments', { imageAssetId: planId }).expect(201);
+    expect(operations.recordFrontDeskTransfer).toHaveBeenLastCalledWith(
+      {
+        clientId,
+        planId,
+        branchId,
+        imageAssetId: planId,
+        expectedAmountCentavos: 47_600,
+      },
+      assistant,
+      idempotencyKey,
+    );
   });
 
   it('maps access, missing Client, and Payment rule errors to Problem Details', async () => {

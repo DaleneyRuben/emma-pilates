@@ -1,5 +1,6 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
 import {
+  bookingNoticeLine,
   formatBolivianos,
   illustrations,
   MainCard,
@@ -18,11 +19,14 @@ import { promotionCardMaxWidth } from "./promotion-image";
  * class and its date, then the next step as the one solid button under it.
  */
 export function GuestPassCard({
+  closed = false,
   onBook,
   onDetail,
   onPurchase,
   view,
 }: {
+  /** The studio has not opened booking yet. */
+  closed?: boolean;
   onBook: () => void;
   onDetail: () => void;
   onPurchase: () => void;
@@ -55,7 +59,11 @@ export function GuestPassCard({
         textWidth={copy.next === "detail" ? 300 : 224}
         title={copy.title}
       />
-      <PrimaryButton {...action} />
+      {closed && copy.next === "book" ? (
+        <NoticeRow icon="info" message={bookingNoticeLine} testID="home-guest-waits" />
+      ) : (
+        <PrimaryButton {...action} />
+      )}
     </View>
   );
 }
@@ -80,21 +88,24 @@ export function InactiveInviteNotice({ hostFirstName }: { hostFirstName: string 
  */
 export function PurchasePlanCard({
   onPurchase,
-  plansFromPriceCentavos,
+  packagesFromPriceCentavos,
 }: {
   onPurchase: () => void;
-  plansFromPriceCentavos: number | null | undefined;
+  packagesFromPriceCentavos: number | null | undefined;
 }) {
   const fromPrice =
-    plansFromPriceCentavos === null || plansFromPriceCentavos === undefined
+    packagesFromPriceCentavos === null || packagesFromPriceCentavos === undefined
       ? undefined
-      : `Desde ${formatBolivianos(plansFromPriceCentavos)}`;
+      : `Desde ${formatBolivianos(packagesFromPriceCentavos)}`;
   return (
     <View style={styles.capped} testID="home-purchase-card">
       <MainCard
         compact
+        // With no price to show the row stays, so the drawing is never cut.
+        emptyFooter
         figure={{ bottom: 50, right: -44, source: illustrations.sideWhite, width: 170 }}
         pill={fromPrice}
+        testID="home-purchase-main"
         textWidth={214}
         title="Elige tu plan y empieza a moverte"
       />

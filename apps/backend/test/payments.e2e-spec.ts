@@ -64,6 +64,16 @@ const payment = {
   subscriptionId: null,
 };
 
+const referralsOfHost = {
+  referralCode: 'LUCIA-2026',
+  codeActive: true,
+  monthlyInviteLimit: 2,
+  monthlyFreeClassesGiven: 2,
+  monthlyInvitesLeft: 0,
+  nextInviteOn: '2026-11-01',
+  referrals: [],
+};
+
 describe('client payments (e2e)', () => {
   let app: INestApplication<App>;
   const resolvePrincipal =
@@ -123,11 +133,7 @@ describe('client payments (e2e)', () => {
       reservedCentavos: 0,
     });
     commands.readCreditActivity.mockResolvedValue([]);
-    commands.readReferrals.mockResolvedValue({
-      referralCode: 'LUCIA-2026',
-      codeActive: true,
-      referrals: [],
-    });
+    commands.readReferrals.mockResolvedValue(referralsOfHost);
     const moduleFixture: TestingModule = await Test.createTestingModule({
       controllers: [
         PurchaseIntentsController,
@@ -291,7 +297,7 @@ describe('client payments (e2e)', () => {
       .get('/api/v1/clients/current/referrals')
       .set('authorization', bearer)
       .expect(200)
-      .expect({ referralCode: 'LUCIA-2026', codeActive: true, referrals: [] });
+      .expect(referralsOfHost);
   });
 
   it('answers 404 problems when nothing is open or paid yet', async () => {

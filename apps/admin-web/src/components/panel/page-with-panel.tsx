@@ -5,6 +5,7 @@ import { useMediaQuery } from "../../shell/use-media-query";
 import { DetailColumn } from "./detail-column";
 import { SidePanel } from "./side-panel";
 import { useColumnFocus } from "./use-column-focus";
+import { useMovableContent } from "./use-movable-content";
 
 const columns = {
   420: "grid-cols-[minmax(0,1fr)_420px]",
@@ -43,6 +44,11 @@ export function PageWithPanel({
   const beside = roomy ? panel : null;
   const over = roomy ? null : panel;
   useColumnFocus(beside?.key, opener);
+  const { kept, slot } = useMovableContent(
+    panel?.content ?? null,
+    panel?.key ?? "",
+    roomy,
+  );
   return (
     <>
       <div
@@ -59,7 +65,7 @@ export function PageWithPanel({
             head={{ line: beside.line }}
             onClose={onClose}
           >
-            {beside.content}
+            {slot}
           </DetailColumn>
         )}
       </div>
@@ -71,12 +77,9 @@ export function PageWithPanel({
         title={over?.title ?? ""}
         description={over?.line}
       >
-        {over === null ? null : (
-          <div key={over.key} className="contents">
-            {over.content}
-          </div>
-        )}
+        {slot}
       </SidePanel>
+      {kept}
     </>
   );
 }

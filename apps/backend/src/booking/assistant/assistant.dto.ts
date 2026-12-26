@@ -13,7 +13,11 @@ import {
   InvoiceDataDto,
   invoiceDataField,
 } from '../payments/invoice-data/invoice-data.dto';
-import { PaymentDto } from '../payments/payments.dto';
+import {
+  expectedAmountDoc,
+  expectedAmountField,
+  PaymentDto,
+} from '../payments/payments.dto';
 import type { ClientAccountStatus } from './assistant-clients';
 
 const uuid = z.uuid();
@@ -62,6 +66,15 @@ export class AssistantClientDto {
       'In a search: the last paused day while her Plan is paused today, whatever the reason; null otherwise (1.7.0)',
   })
   pausedUntil?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'In a search: the day her paid Plan starts while no other is in force; null otherwise (1.7.0)',
+  })
+  planStartsOn?: string | null;
 }
 
 export class AssistantClientBookingDto extends UpcomingBookingDto {
@@ -169,7 +182,7 @@ export class RecordCashPaymentDto {
   @ApiPropertyOptional({
     format: 'date',
     description:
-      'Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
+      'Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
   })
   startsOn?: string;
 
@@ -180,6 +193,9 @@ export class RecordCashPaymentDto {
       'PAY-007: the NIT or CI and name for the invoice; absent or null is «Sin factura»',
   })
   invoiceData?: InvoiceDataDto | null;
+
+  @ApiPropertyOptional(expectedAmountDoc)
+  expectedAmountCentavos?: number;
 }
 
 export const parseRecordCashPayment = (
@@ -189,6 +205,7 @@ export const parseRecordCashPayment = (
   branchId: string;
   startsOn?: string;
   invoiceData: InvoiceData | null;
+  expectedAmountCentavos?: number;
 } | null => {
   const result = z
     .strictObject({
@@ -196,6 +213,7 @@ export const parseRecordCashPayment = (
       branchId: uuid,
       startsOn: z.iso.date().optional(),
       invoiceData: invoiceDataField,
+      expectedAmountCentavos: expectedAmountField,
     })
     .safeParse(value);
   return result.success ? result.data : null;
@@ -217,7 +235,7 @@ export class RecordFrontDeskTransferDto {
   @ApiPropertyOptional({
     format: 'date',
     description:
-      'Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
+      'Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
   })
   startsOn?: string;
 
@@ -228,6 +246,9 @@ export class RecordFrontDeskTransferDto {
       'PAY-007 (owner, 2026-11-28): the NIT or CI and name for the invoice; absent or null is «Sin factura», as older builds send it',
   })
   invoiceData?: InvoiceDataDto | null;
+
+  @ApiPropertyOptional(expectedAmountDoc)
+  expectedAmountCentavos?: number;
 }
 
 export const parseRecordFrontDeskTransfer = (
@@ -238,6 +259,7 @@ export const parseRecordFrontDeskTransfer = (
   imageAssetId: string;
   startsOn?: string;
   invoiceData: InvoiceData | null;
+  expectedAmountCentavos?: number;
 } | null => {
   const result = z
     .strictObject({
@@ -246,6 +268,7 @@ export const parseRecordFrontDeskTransfer = (
       imageAssetId: uuid,
       startsOn: z.iso.date().optional(),
       invoiceData: invoiceDataField,
+      expectedAmountCentavos: expectedAmountField,
     })
     .safeParse(value);
   return result.success ? result.data : null;

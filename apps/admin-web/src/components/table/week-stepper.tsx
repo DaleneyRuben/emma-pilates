@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "../ui/icons";
 import {
   addDays,
@@ -22,10 +23,13 @@ export function WeekStepper({
   monday,
   today,
   onChange,
+  aside,
 }: {
   monday: string;
   today: string;
   onChange: (monday: string) => void;
+  /** At the end of the row, on the laptop. */
+  aside?: ReactNode;
 }) {
   const phone = useIsNarrowViewport();
   const current = weekStartOf(today);
@@ -57,7 +61,7 @@ export function WeekStepper({
       <div className="flex w-full items-center gap-2">
         {previous}
         <div className="flex flex-1 flex-col items-center text-texto">
-          <p className="text-center tipo-titulo-bloque">
+          <p className="text-center tipo-titulo-seccion">
             {formatShortWeekRange(monday)}
           </p>
           {monday === current ? null : (
@@ -75,7 +79,10 @@ export function WeekStepper({
       </Button>
       {previous}
       {next}
-      <p className="tipo-titulo-bloque text-texto">{formatWeekRange(monday)}</p>
+      <p className="tipo-titulo-seccion text-texto">
+        {formatWeekRange(monday)}
+      </p>
+      {aside}
     </div>
   );
 }

@@ -6,12 +6,18 @@
  */
 import type { ClientFreezeDto } from "./clientFreezeDto";
 import type { ClientInactiveInviteDto } from "./clientInactiveInviteDto";
+import type { ClientOtherPauseDto } from "./clientOtherPauseDto";
 import type { ClientPauseDto } from "./clientPauseDto";
+import type { ClientPreviousPlanDto } from "./clientPreviousPlanDto";
 import type { ClientSubscriptionDtoStatus } from "./clientSubscriptionDtoStatus";
 import type { ClientSubscriptionSummaryDto } from "./clientSubscriptionSummaryDto";
 
 export interface ClientSubscriptionDto {
   status: ClientSubscriptionDtoStatus;
+  /** True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise. */
+  startsLater?: boolean;
+  /** With startsLater: the last Plan that ended before it. Absent when it is her first Plan. */
+  previousPlan?: ClientPreviousPlanDto;
   /** @nullable */
   subscription?: ClientSubscriptionSummaryDto | null;
   /**
@@ -20,7 +26,7 @@ export interface ClientSubscriptionDto {
    */
   nextSubscription?: ClientSubscriptionSummaryDto | null;
   /**
-   * A founder renews before this date. Absent when she is not a founder or has no current Subscription.
+   * The last day her next Plan may start and keep her discount, also after her Plan ended. Absent when she has no discount to keep.
    * @nullable
    */
   founderRenewalDeadline?: string | null;
@@ -29,10 +35,14 @@ export interface ClientSubscriptionDto {
    * @nullable
    */
   freeze?: ClientFreezeDto | null;
+  /** Her other approved pauses that are not over, in the current Plan or the next one, the nearest first. They may come before or after the one in freeze, or be there without it. She cannot book on their days either. Absent when there is none (1.7.0) */
+  otherPauses?: ClientOtherPauseDto[];
   /** True when the current Plan lasts 90 days or more and has no Freeze yet. */
   canRequestFreeze?: boolean;
   /** The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today. */
   renewalStartsOn?: string;
+  /** True when the current paid Plan has no class left, base or extra, and no class booked, and she can renew it today: Inicio then offers the renewal instead of a booking (1.7.0). Absent otherwise, and for a single class. */
+  classesRanOut?: boolean;
   /** The start of a next plan already queued (bought, or a transfer in review). The app on 1.6.0 caps the days of a Freeze with it (walkthrough finding 51). Absent when none is queued. */
   queuedPlanStartsOn?: string;
   /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves */

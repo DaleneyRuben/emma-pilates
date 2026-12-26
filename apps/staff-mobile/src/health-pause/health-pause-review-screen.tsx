@@ -1,5 +1,11 @@
 import { changeHealthPause, grantHealthPause } from "@pilates/api-contracts";
-import { boliviaCivilDate, PrimaryButton, SectionTitle } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  bookingClosure,
+  PrimaryButton,
+  SectionTitle,
+  useStudioRules,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -71,6 +77,8 @@ export function HealthPauseReviewScreen({ route }: { route: { params: HealthPaus
     }
   };
 
+  const closure = bookingClosure(useStudioRules(fetcher));
+
   return (
     <PauseStep>
       <BackBar
@@ -80,7 +88,7 @@ export function HealthPauseReviewScreen({ route }: { route: { params: HealthPaus
       />
       <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <PauseHero
-          lines={pauseHeroLines(startsOn, endsOn)}
+          lines={pauseHeroLines(startsOn, endsOn, closure)}
           name={clientName}
           photo={clientPhoto}
           testID="health-pause-hero"

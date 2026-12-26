@@ -10,7 +10,7 @@ import { formatCountdown } from "./countdown";
 /**
  * A form-level failure above the fields: never says which field failed. White
  * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet
- * (C01e, C01w3, E-A02, E-A06e, E-A15c).
+ * (C01e, C01w3, E-A02, E-A15c, a tablet's password form).
  */
 export function FormAlert({
   children,
@@ -37,7 +37,7 @@ export function FormAlert({
   );
 }
 
-/** A neutral server wait with its remaining time, as the throttled frames draw it. */
+/** A server wait with its remaining time, in Plomo: waiting is not an error (P20). */
 export function WaitNotice({
   message,
   remainingSeconds,
@@ -49,10 +49,9 @@ export function WaitNotice({
   /**
    * «screen» (default) a white box on the 50 ground (C20l, C01b2g, C01m4);
    * «sheet» the 50 fill on the white sign-in sheet (C01t); «card» a white box
-   * ruled in 400 on a pending card's tint, as S06 draws it; «ground» a white
-   * box ruled in rosa 200 on the team's recovery screen (E-A04b).
+   * ruled in 400 on a pending card's tint, as S06 draws it.
    */
-  surface?: "card" | "ground" | "screen" | "sheet";
+  surface?: "card" | "screen" | "sheet";
   /** The start of the countdown line, such as «Podrás intentarlo en». */
   waitLabel: string;
 }) {
@@ -62,12 +61,11 @@ export function WaitNotice({
         styles.notice,
         surface === "sheet" && styles.noticeOnSheet,
         surface === "card" && styles.noticeOnCard,
-        surface === "ground" && styles.noticeOnGround,
       ]}
       testID="wait-notice"
     >
       <Glyph
-        color={colors.destructivo}
+        color={colors.text}
         name="clock"
         size={18}
         strokeWidth={1.4}
@@ -75,7 +73,7 @@ export function WaitNotice({
         testID="wait-notice-clock"
       />
       <View style={styles.noticeBody}>
-        <Text accessibilityRole="alert" tone="destructivo" variant="cuerpo">
+        <Text accessibilityRole="alert" variant="cuerpo">
           {message}
         </Text>
         {/* The time is the sentence's key datum: in weight, the rest regular. */}
@@ -155,14 +153,14 @@ export function FooterPrompt({
   return (
     <View style={styles.footer}>
       <View style={[styles.footerLine, tall && styles.footerTall]} testID="footer-prompt-line">
-        <Text variant="cuerpo">{prompt}</Text>
+        <Text variant="secundario">{prompt}</Text>
         <Pressable
           accessibilityLabel={action}
           accessibilityRole="button"
           hitSlop={spacing.md}
           onPress={onPress}
         >
-          <Text variant="enlace-cuerpo">{action}</Text>
+          <Text variant="enlace">{action}</Text>
         </Pressable>
       </View>
     </View>
@@ -201,7 +199,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  alertOnSheet: { backgroundColor: colors.errorSurface },
+  alertOnSheet: { backgroundColor: colors.background },
   alertText: { flex: 1 },
   // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
@@ -220,15 +218,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,
     gap: 10,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
-  noticeOnGround: {
-    backgroundColor: colors.card,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.cell,
-    borderWidth: 1,
-    gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },

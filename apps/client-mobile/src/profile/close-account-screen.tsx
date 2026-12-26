@@ -14,7 +14,6 @@ import {
   FormField,
   FormScrollView,
   Glyph,
-  joinedCard,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -28,6 +27,7 @@ import {
   type GlyphName,
   useMobileIdentity,
   useWideScreen,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
@@ -189,9 +189,12 @@ export function CloseAccountScreen() {
       {header}
       <FormScrollView
         contentContainerStyle={styles.content}
+        footFade={!wide}
         // 24T: on a tablet the confirmation closes the right column instead.
-        footer={wide ? undefined : <FooterPanel>{actions}</FooterPanel>}
+        footer={wide ? undefined : <FooterPanel look="rounded">{actions}</FooterPanel>}
         keyboardVerticalOffset={spacing.xxl}
+        // Its only field ends the form: whole over the keyboard, clear of the fade.
+        revealEndWithKeyboard={!wide}
       >
         {/* C24: the lead, the consequences, then the data note, the consent
             and the password on the ground (344u); on a tablet the
@@ -203,25 +206,24 @@ export function CloseAccountScreen() {
                 {/* C24 draws the lead as `titulo-fila`. */}
                 <Text variant="titulo-fila">Al cerrar tu cuenta:</Text>
               </View>
-              <View
-                style={[styles.lines, joinedCard(wide ? spacing.lg : spacing.smLg)]}
-                testID="close-account-lines"
-              >
-                {closure.lines.map((line, index) => (
-                  <View key={line} style={[styles.line, index > 0 && styles.divided]}>
-                    <View style={styles.disc} testID="close-account-disc">
-                      <Glyph
-                        color={colors.text}
-                        name={consequenceIcon(line)}
-                        size={16}
-                        strokeWidth={1.6}
-                      />
+              <View style={styles.lines} testID="close-account-lines">
+                <RowLines inset={32 + spacing.md}>
+                  {closure.lines.map((line) => (
+                    <View key={line} style={styles.line}>
+                      <View style={styles.disc} testID="close-account-disc">
+                        <Glyph
+                          color={colors.text}
+                          name={consequenceIcon(line)}
+                          size={16}
+                          strokeWidth={1.6}
+                        />
+                      </View>
+                      <Text style={styles.lineText} variant="cuerpo">
+                        {line}
+                      </Text>
                     </View>
-                    <Text style={styles.lineText} variant="cuerpo">
-                      {line}
-                    </Text>
-                  </View>
-                ))}
+                  ))}
+                </RowLines>
               </View>
             </>
           }
@@ -253,7 +255,7 @@ export function CloseAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  confirm: { ...surfaces.controls, gap: spacing.mdLg },
+  confirm: { ...surfaces.controls, gap: spacing.sm },
   content: { gap: spacing.smLg, paddingBottom: spacing.lg },
   // Kit `icoDisc` (audit row 28): rosa 100, so the disc shows on the ground.
   disc: {
@@ -264,7 +266,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   lead: { ...surfaces.card, paddingVertical: spacing.lg },
   line: {
     alignItems: "flex-start",

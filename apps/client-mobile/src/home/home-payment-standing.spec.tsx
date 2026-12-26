@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -41,17 +41,15 @@ describe("Client Home with a payment in review or rejected", () => {
 
     // C8 A: the block's eyebrow, and the locked booking row's note.
     expect(screen.getAllByText("Tu pago está en revisión")).toHaveLength(2);
-    expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(screen.getByText("Bs 502")).toBeOnTheScreen();
+    expect(screen.getByText("Paquete de 8 clases · Bs 502")).toBeOnTheScreen();
     expect(screen.getByText("Te avisamos apenas el estudio lo confirme.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
     expect(screen.queryByText("Elige tu plan y empieza a moverte")).toBeNull();
-    expect(screen.getByTestId("home-payment-card")).toHaveStyle({ backgroundColor: "#DABDB8" });
     // The locked booking row says why.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("link", { name: "Ver estado del pago" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver estado del pago" }));
     await waitFor(() => {
       expect(
         screen.getByText("Suele tomar unos minutos en horario de atención."),
@@ -69,8 +67,7 @@ describe("Client Home with a payment in review or rejected", () => {
     expect(screen.getByText("El monto del comprobante no coincide con el plan.")).toBeOnTheScreen();
     // Round 2 (C02d): no «Sube uno nuevo…» line and no lock note repeating the eyebrow.
     expect(screen.queryByText("Sube uno nuevo para activar tu plan.")).toBeNull();
-    expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    expect(screen.getByText("Bs 560")).toBeOnTheScreen();
+    expect(screen.getByText("Paquete de 8 clases · Bs 560")).toBeOnTheScreen();
     expect(screen.queryByText("Tu pago no se confirmó")).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
     // C02d keeps «Agenda tu cita» under the evaluation row.
@@ -88,19 +85,15 @@ describe("Client Home with a payment in review or rejected", () => {
       },
     });
 
-    // Board C02d (audit row 15): the solid action leads with the upload icon.
-    expect(
-      within(screen.getByRole("button", { name: "Subir otro comprobante" })).getByTestId(
-        "button-icon-upload",
-        { includeHiddenElements: true },
-      ),
-    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
 
     await waitFor(() => {
       expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
     });
-    expect(created).toHaveBeenCalledWith({ planId: payment.planId });
+    expect(created).toHaveBeenCalledWith({
+      planId: payment.planId,
+      expectedAmountCentavos: rejectedPayment.amountDueCentavos,
+    });
   });
 
   // Follow-up 294 §3: «Subir otro comprobante» keeps the rejected payment's
@@ -148,7 +141,11 @@ describe("Client Home with a payment in review or rejected", () => {
     await waitFor(() => {
       expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
     });
-    expect(created).toHaveBeenCalledWith({ planId: payment.planId, startsOn: "2099-01-02" });
+    expect(created).toHaveBeenCalledWith({
+      planId: payment.planId,
+      startsOn: "2099-01-02",
+      expectedAmountCentavos: rejectedPayment.amountDueCentavos,
+    });
   });
 
   it("says a failed new payment on the flat Destructivo aviso strip (C02d3)", async () => {

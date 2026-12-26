@@ -336,4 +336,69 @@ describe('Prisma catalog administration', () => {
       },
     ]);
   });
+
+  // Audit finding 4-01.
+  it('refuses the name of another Branch or of another Plan', async () => {
+    const admin = await administrator();
+    const branch = await catalog().createBranch(
+      { name: 'Sucursal repetida', address: 'Calle 8' },
+      admin,
+    );
+    const plan = await catalog().createPlan(
+      {
+        name: 'Paquete repetido',
+        durationDays: 30,
+        classAllowance: 8,
+        priceCentavos: 1,
+        displayOrder: 0,
+      },
+      admin,
+    );
+    const others = await world.prisma.$transaction([
+      world.prisma.branch.findFirstOrThrow({
+        where: { archivedAt: null, id: { not: branch.id } },
+      }),
+      world.prisma.plan.findFirstOrThrow({
+        where: { hiddenAt: null, id: { not: plan.id } },
+      }),
+    ]);
+    const taken = [
+      catalog().createBranch(
+        { name: ' sucursal repetida ', address: 'Otra' },
+        admin,
+      ),
+      catalog().updateBranch(
+        { branchId: others[0].id, name: 'SUCURSAL REPETIDA', address: 'Otra' },
+        admin,
+      ),
+      catalog().createPlan(
+        {
+          name: 'paquete repetido',
+          durationDays: 30,
+          classAllowance: 4,
+          priceCentavos: 1,
+          displayOrder: 0,
+        },
+        admin,
+      ),
+      catalog().updatePlan(
+        {
+          planId: others[1].id,
+          name: 'PAQUETE REPETIDO',
+          durationDays: 30,
+          classAllowance: 4,
+          priceCentavos: 1,
+          displayOrder: 0,
+        },
+        admin,
+      ),
+    ];
+
+    await expect(Promise.all(taken.map(codeOf))).resolves.toEqual([
+      'branch_name_taken',
+      'branch_name_taken',
+      'plan_name_taken',
+      'plan_name_taken',
+    ]);
+  });
 });

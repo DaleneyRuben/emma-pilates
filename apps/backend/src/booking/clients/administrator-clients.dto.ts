@@ -73,7 +73,8 @@ export class AdminClientDto {
 
   @ApiProperty({
     enum: directorySubscriptionStatuses,
-    description: '`expired` when the Client had a Plan before, `none` if never',
+    description:
+      '`active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never',
   })
   subscriptionStatus!: DirectorySubscriptionStatus;
 
@@ -119,6 +120,20 @@ export class AdminClientDto {
       'The active Plan’s last day, or the last Plan’s when it expired; null if never',
   })
   planEndsOn!: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'When subscriptionStatus is `expired`, the name of the Plan that ended last; null otherwise (1.7.0)',
+  })
+  lastPlanName?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'She bought an Evaluation: its sale is confirmed and not voided (1.7.0)',
+  })
+  hasPaidEvaluation?: boolean;
 
   @ApiProperty({
     type: Number,
@@ -298,6 +313,12 @@ export class AdminClientDetailDto {
   @ApiProperty({ minimum: 0 })
   referredClientCount!: number;
 
+  @ApiPropertyOptional({
+    description:
+      'The team noted that she does not want promotions; false says nothing of what she wants',
+  })
+  promotionsRefused?: boolean;
+
   @ApiProperty({ type: AdminClientClosureOutlookDto })
   closure!: AdminClientClosureOutlookDto;
 }
@@ -358,6 +379,12 @@ export class AdminClientExportRowDto {
       'When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)',
   })
   presaleRequestedAt?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'The team noted that she does not want promotions; false says nothing of what she wants',
+  })
+  promotionsRefused?: boolean;
 }
 
 export class AdminClientExportDto {
@@ -392,6 +419,12 @@ export class UpdateAdminClientProfileDto {
 
   @ApiProperty({ type: String, nullable: true, maxLength: 30 })
   phone!: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Whether she does not want promotions; left as it is when absent',
+  })
+  promotionsRefused?: boolean;
 }
 
 export const parseUpdateAdminClientProfile = (value: unknown) =>
@@ -399,5 +432,6 @@ export const parseUpdateAdminClientProfile = (value: unknown) =>
     .strictObject({
       name: z.string().max(100),
       phone: z.string().max(30).nullable(),
+      promotionsRefused: z.boolean().optional(),
     })
     .safeParse(value);

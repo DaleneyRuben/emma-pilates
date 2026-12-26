@@ -1,5 +1,7 @@
 # PAY-001 — Payment, Purchase Intent, Credit, Referral, and receipt proposal
 
+> Historical: it records what was approved then. For today's rules read [the owner's decisions](../decisiones-emma-pilates.md) and [booking ADR-0009](../../booking/docs/adr/0009-invite-a-friend-replaces-referral-credit.md).
+
 Status: **approved on 2026-09-11** — the proposed schema, lifecycle,
 constraints, ownership boundaries, API direction, Bs 60 Referral reward, and
 AW16 reporting behavior may be used to prepare PAY-002's exact Prisma and

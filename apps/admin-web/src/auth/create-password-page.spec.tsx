@@ -70,6 +70,10 @@ describe("AW32 Crear contraseña", () => {
     const { user } = renderAdmin("/crear-contrasena?token=recovery-secret");
 
     await choosePassword(user, "nueva-clave-2026", "nueva-clave-2025");
+    // RW-acceso-crear: no way out while the link works (3-A1-06).
+    expect(
+      screen.queryByRole("link", { name: "Volver a iniciar sesión" }),
+    ).not.toBeInTheDocument();
 
     expect(
       screen.getByLabelText("Confirmar contraseña"),
@@ -192,7 +196,7 @@ describe("AW32 Crear contraseña", () => {
     ).toBeInTheDocument();
     expect(
       within(card).getByText(
-        "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, una administradora tiene que crear una invitación nueva en Personal.",
+        "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, Administración tiene que crear una invitación nueva en Personal.",
       ),
     ).toBeInTheDocument();
     expect(

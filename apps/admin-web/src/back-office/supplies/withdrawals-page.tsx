@@ -14,15 +14,14 @@ import {
 import { DataTable } from "../../components/table/data-table";
 import type { RowCard } from "../../components/table/list-row";
 import { ListFilter } from "../../components/table/list-filter";
-import { MonthStepper } from "../../components/table/month-stepper";
 import { countFormat, countedRange } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
 import { SummaryRow } from "../../components/panel/summary-rows";
 import { IconDisc } from "../../components/ui/icon-disc";
-import { Package } from "../../components/ui/icons";
+import { CalendarDays, Package } from "../../components/ui/icons";
 import { StatusPill } from "../../components/ui/status-pill";
 import { cn } from "../../lib/cn";
-import { boliviaMonth, formatMonth } from "../../lib/bolivia-time";
+import { addMonths, boliviaMonth, formatMonth } from "../../lib/bolivia-time";
 import { archivedLast, namesById } from "../../lib/named";
 import type { Branch } from "../../shell/branch/branch-context";
 import { useBranchSelection } from "../../shell/branch/use-branch-selection";
@@ -82,7 +81,7 @@ const movementColumns = [
     header: "Cantidad",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-bloque tabular">
+      <span className="tipo-valor tabular">
         {countFormat.format(getValue())}
       </span>
     ),
@@ -111,6 +110,16 @@ const movementCard = (movement: WithdrawalDto): RowCard => ({
     `${movement.recordedByName} · ${formatDateTime(movement.recordedAt)}`,
   ],
 });
+
+/** RW-insumos-movimientos: three years back, and the one an old link names. */
+const monthOptions = (chosen: string, latest: string) => {
+  const months = Array.from({ length: 36 }, (_, back) =>
+    addMonths(latest, -back),
+  );
+  return (months.includes(chosen) ? months : [...months, chosen]).map(
+    (month) => ({ value: month, label: formatMonth(month) }),
+  );
+};
 
 // Active Supplies by name, then the archived ones, whose Withdrawals stay.
 const supplyOptions = (supplies: AdminSupplyDto[]) => [
@@ -170,10 +179,12 @@ function BranchWithdrawals({
     <article className="flex flex-col gap-5">
       <PageHeader title="Insumos" subtitle={`Sucursal ${branch.name}`} />
       <div className="flex flex-wrap items-center gap-2.5">
-        <MonthStepper
-          inline
-          month={month}
-          latest={latest}
+        <ListFilter
+          label="Mes"
+          valueOnly
+          icon={CalendarDays}
+          value={month}
+          options={monthOptions(month, latest)}
           onChange={(next) => onSearchChange({ month: next, page: 1 })}
         />
         <ListFilter
@@ -201,7 +212,7 @@ function BranchWithdrawals({
         />
       </div>
       {query.isPending ? (
-        <LoadingNotice>Cargando movimientos…</LoadingNotice>
+        <LoadingNotice rows={4}>Cargando movimientos…</LoadingNotice>
       ) : query.isError ? (
         <QueryFailure
           error={query.error}
@@ -248,7 +259,7 @@ function BranchWithdrawals({
               <h2 id={totalsId} className="tipo-etiqueta">
                 Consumo del mes
               </h2>
-              <dl className="flex flex-col divide-y divide-borde">
+              <dl className="flex flex-col">
                 {query.data.totals.map((total) => (
                   <SummaryRow
                     key={total.supplyId}

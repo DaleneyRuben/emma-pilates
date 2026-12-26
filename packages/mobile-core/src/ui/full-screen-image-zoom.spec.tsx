@@ -93,18 +93,19 @@ describe.each(["ios", "android"] as const)("FullScreenImage's zoom on %s", (os) 
   // Testeo 2 (tablet landscape): «width 100%, max 480 pt» on the image itself
   // took its height from the screen's width, so a 480 pt wide photo sat in a
   // box ~1160 pt tall, centred under «Cambiar». The 480 pt column is a frame
-  // around it now, and the image fills the frame's width.
-  it("keeps the light photo in a 480 pt frame, so its height follows that width", async () => {
+  // around it now, 420 high (E-D30), and the image shows whole inside it.
+  it("keeps the light photo in a 480 pt wide frame, never as tall as the screen", async () => {
     const screen = await render(viewer(true, "light"));
 
     expect(
       StyleSheet.flatten(screen.getByTestId("full-screen-image-frame").props.style),
     ).toMatchObject({
+      height: 420,
       maxWidth: 480,
       width: "100%",
     });
     const image = StyleSheet.flatten(screen.getByLabelText("Comprobante ampliado").props.style);
-    expect(image).toMatchObject({ aspectRatio: 1, width: "100%" });
+    expect(image).toMatchObject({ height: "100%", width: "100%" });
     expect(image.maxWidth).toBeUndefined();
   });
 

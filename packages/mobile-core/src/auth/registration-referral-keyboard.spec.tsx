@@ -43,7 +43,7 @@ async function openReferral(wide = false) {
   const flow = <AuthenticationFlow api={createApiMock()} />;
   const screen = await render(wide ? <WideScreens>{flow}</WideScreens> : flow);
   await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
-  await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
+  await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
   return { scrollToEnd, screen };
 }
 
@@ -61,7 +61,7 @@ describe("«Crea tu cuenta» with the keyboard on the referral code", () => {
   it("scrolls the code field and its note above the keyboard", async () => {
     const { screen, scrollToEnd } = await openReferral();
 
-    await fireEvent(screen.getByLabelText("Código de referido"), "focus");
+    await fireEvent(screen.getByLabelText("Código de tu amiga (opcional)"), "focus");
     await keyboardShown();
 
     expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
@@ -73,7 +73,7 @@ describe("«Crea tu cuenta» with the keyboard on the referral code", () => {
     await keyboardShown();
     scrollToEnd.mockClear();
 
-    await fireEvent(screen.getByLabelText("Código de referido"), "focus");
+    await fireEvent(screen.getByLabelText("Código de tu amiga (opcional)"), "focus");
 
     expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
   });
@@ -96,7 +96,7 @@ describe("«Crea tu cuenta» with the keyboard on the referral code", () => {
     const { screen, scrollToEnd } = await openReferral(true);
     expect(screen.getByTestId("tablet-auth-hero")).toBeOnTheScreen();
 
-    await fireEvent(screen.getByLabelText("Código de referido"), "focus");
+    await fireEvent(screen.getByLabelText("Código de tu amiga (opcional)"), "focus");
     await keyboardShown();
 
     expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });

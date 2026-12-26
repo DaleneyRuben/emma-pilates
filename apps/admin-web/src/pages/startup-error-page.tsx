@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { RotateCw } from "lucide-react";
-import { Wifi } from "../components/ui/icons";
+import { RefreshCw, Wifi } from "../components/ui/icons";
 import { AuthLayout, AuthMessage } from "../auth/auth-layout";
 import { Button } from "../components/ui/button";
 
@@ -17,7 +16,7 @@ export function StartupErrorPage() {
         nuevo.
       </AuthMessage>
       <Button variant="outline" onClick={() => void router.invalidate()}>
-        <RotateCw aria-hidden="true" />
+        <RefreshCw aria-hidden="true" />
         Reintentar
       </Button>
     </AuthLayout>

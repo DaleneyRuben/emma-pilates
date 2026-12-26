@@ -64,6 +64,7 @@ export function EvaluationLoading() {
 }
 
 const styles = StyleSheet.create({
+  // C13a: one line between the offer and the Nutritionist.
   nutritionist: { paddingVertical: spacing.md },
   offer: { paddingVertical: spacing.mdLg },
   slots: {

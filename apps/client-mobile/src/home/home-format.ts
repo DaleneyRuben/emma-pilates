@@ -18,12 +18,12 @@ export function evaluationShortcut(
 ): string {
   const next = upcoming.find((evaluation) => evaluation.slotReleased !== true);
   if (next !== undefined) return `Próxima: ${formatListDate(next.startsAt)}`;
-  return upcoming.length > 0 ? "Elige el nuevo horario" : "Agenda tu cita del mes";
+  return upcoming.length > 0 ? "Elige el nuevo horario" : "Agenda tu cita";
 }
 
 // BKM-014: the reward is one class, not credit. The count still names the tile.
 export function referralShortcut(count: number | undefined): string {
-  if (count === undefined || count === 0) return "Invita a una amiga a una clase gratis";
+  if (count === undefined || count === 0) return "Comparte tu código";
   return count === 1 ? "1 amiga invitada" : `${count} amigas invitadas`;
 }
 

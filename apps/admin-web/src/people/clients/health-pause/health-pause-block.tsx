@@ -1,4 +1,6 @@
-import { formatListDate, type HealthPauseDto } from "@pilates/api-contracts";
+import { useQuery } from "@tanstack/react-query";
+import { studioRulesQueryOptions } from "../../../studio-rules/studio-rules-queries";
+import { formatListDate } from "@pilates/api-contracts";
 import { useState } from "react";
 import {
   PanelBlock,
@@ -8,12 +10,19 @@ import {
 import { Button } from "../../../components/ui/button";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { EndPauseDialog } from "./end-pause-dialog";
-import { endCopy, firstNameOf, lastChangeBy } from "./health-pause-copy";
+import {
+  canBookOn,
+  endCopy,
+  firstNameOf,
+  lastChangeBy,
+} from "./health-pause-copy";
 import { HealthPauseDialog } from "./health-pause-dialog";
+import type { WholePause } from "./whole-pauses";
 
 /**
  * 347 (RW-pausa-salud-en-curso, -futura): the health pause her Plan is in,
  * or the one it will have, with its private note and what to do with it.
+ * Two Plans may share it: it is still one (354, RW-pausa-salud-repartida).
  */
 export function HealthPauseBlock({
   clientId,
@@ -23,10 +32,11 @@ export function HealthPauseBlock({
 }: {
   clientId: string;
   clientName: string;
-  pause: HealthPauseDto;
+  pause: WholePause;
   onSaved: (notified: boolean) => void;
 }) {
   const [asking, setAsking] = useState<"change" | "end" | null>(null);
+  const studioRules = useQuery(studioRulesQueryOptions()).data;
   const copy = endCopy(pause, firstNameOf(clientName), boliviaToday());
   const moved = pause.planEndsOn !== pause.planEndsOnBefore;
   const granted = lastChangeBy(pause, "granted");
@@ -43,9 +53,11 @@ export function HealthPauseBlock({
           {formatListDate(pause.startsOn)}
         </SummaryRow>
         <SummaryRow label="Hasta">{formatListDate(pause.endsOn)}</SummaryRow>
-        <SummaryRow label="Puede reservar desde">
-          {formatListDate(pause.canBookFrom)}
-        </SummaryRow>
+        {canBookOn(pause.canBookFrom, studioRules) ? (
+          <SummaryRow label="Puede reservar desde">
+            {formatListDate(pause.canBookFrom)}
+          </SummaryRow>
+        ) : null}
         <SummaryRow label="Vence">
           {`${formatListDate(pause.planEndsOn)}${moved ? ` (antes ${formatListDate(pause.planEndsOnBefore)})` : ""}`}
         </SummaryRow>
@@ -65,9 +77,12 @@ export function HealthPauseBlock({
         </p>
       )}
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
-        <Button variant="secondary" onClick={() => setAsking("change")}>
-          Cambiar pausa
-        </Button>
+        {/* 354: the API moves one Plan's days, never those of two. */}
+        {pause.shared ? null : (
+          <Button variant="secondary" onClick={() => setAsking("change")}>
+            Cambiar pausa
+          </Button>
+        )}
         <Button
           variant={copy.removes ? "destructive" : "secondary"}
           onClick={() => setAsking("end")}

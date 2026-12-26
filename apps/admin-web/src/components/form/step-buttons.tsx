@@ -1,4 +1,3 @@
-import { Minus } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { Plus } from "../ui/icons";
@@ -34,7 +33,11 @@ export function StepButtons({
         disabled={from <= min}
         onClick={() => onChange(Math.min(from - 1, max))}
       >
-        <Minus size={18} strokeWidth={1.8} aria-hidden="true" />
+        {/* RW-campana-panel: a flat bar in the brand's rose. */}
+        <span
+          aria-hidden="true"
+          className="h-0.5 w-3.5 rounded-[1px] bg-primario"
+        />
       </Button>
       {children}
       <Button

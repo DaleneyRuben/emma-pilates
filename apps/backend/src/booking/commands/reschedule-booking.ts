@@ -40,10 +40,17 @@ type RescheduleBookingDependencies = {
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
   findHeldSubscription?: FindHeldSubscription;
+  // Only the Subscription that holds the Booking: a next Plan already bought
+  // starts later by definition, and must not refuse the move.
   findNotYetStartedSubscription?(input: {
-    clientId: string;
+    subscriptionId: string;
     onDate: Date;
   }): Promise<{ startsOn: Date } | null>;
+  /** Whether the Subscription that holds the Booking ended before that day. */
+  isPlanOver?(input: {
+    subscriptionId: string;
+    onDate: Date;
+  }): Promise<boolean>;
   hasOverlappingBooking(input: {
     clientId: string;
     startsAt: Date;
@@ -152,12 +159,20 @@ export const rescheduleBooking = async (
 
   const pending = dependencies.findNotYetStartedSubscription
     ? await dependencies.findNotYetStartedSubscription({
-        clientId: booking.clientId,
+        subscriptionId: booking.subscriptionId,
         onDate: target.startsAt,
       })
     : null;
   if (pending !== null) {
     throw new Error(bookingBeforeStartMessage(pending.startsOn));
+  }
+  if (
+    await dependencies.isPlanOver?.({
+      subscriptionId: booking.subscriptionId,
+      onDate: target.startsAt,
+    })
+  ) {
+    throw new Error('Target Session is not eligible for Reschedule');
   }
 
   if ((await dependencies.countLiveBookings(target.id)) >= target.capacity) {

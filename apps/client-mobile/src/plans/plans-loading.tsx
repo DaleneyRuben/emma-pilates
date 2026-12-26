@@ -2,32 +2,53 @@ import {
   Bone,
   BoneButton,
   BoneCard,
-  BoneList,
   BoneMainCard,
   BoneTitle,
+  brand,
   LoadingState,
   radii,
   spacing,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-/** C08x: the notice line, then plan rows with a price and no thumbnail. */
-export function PlansLoading() {
+import { LastLayer, LayerGround, LayerHead, layerStyle } from "./layer";
+import { type LayerTone, threeTones } from "./layer-tones";
+import type { PlanLayout } from "./plan-layout";
+
+/** One bar on a layer: rose on a light one, white on the rose one. */
+function LayerBar({ height, tone, width }: { height: number; tone: LayerTone; width: number }) {
+  return <View style={[styles.bar, tone === "rose" && styles.barOnRose, { height, width }]} />;
+}
+
+/** C08x: the offer, the durations and three layers, where the Plans will stand. */
+export function PlansLoading({ layout }: { layout: PlanLayout }) {
+  const { tablet } = layout;
   return (
     <LoadingState label="Cargando planes">
-      <Bone height={40} radius={radii.cell} testID="plans-loading-banner" width="100%" />
-      <BoneList
-        row={() => (
-          <View style={styles.planRow} testID="plans-loading-row">
-            <View style={styles.lines}>
-              <Bone height={14} width="46%" />
-              <Bone height={12} width="64%" />
-            </View>
-            <Bone height={20} width={64} />
+      <View>
+        <LayerHead layout={layout}>
+          <View style={[styles.offer, tablet && styles.offerTablet]}>
+            <Bone height={16} testID="plans-loading-banner" width="70%" />
           </View>
-        )}
-        rows={6}
-      />
+          <View style={styles.tabs}>
+            <Bone height={tablet ? 54 : 48} radius={radii.pill} width="100%" />
+          </View>
+        </LayerHead>
+        {threeTones.map((tone, place) => (
+          <View key={place} style={layerStyle(layout, tone)} testID="plans-loading-row">
+            <LayerGround layout={layout} tone={tone} />
+            <View style={styles.bars}>
+              <LayerBar height={28} tone={tone} width={118} />
+              <LayerBar height={22} tone={tone} width={84} />
+            </View>
+            <View style={[styles.bars, { marginTop: tablet ? 11 : 9 }]}>
+              <LayerBar height={13} tone={tone} width={170} />
+              <LayerBar height={13} tone={tone} width={92} />
+            </View>
+          </View>
+        ))}
+        <LastLayer layout={layout} />
+      </View>
     </LoadingState>
   );
 }
@@ -60,14 +81,14 @@ export function PlanDetailLoading() {
 }
 
 const styles = StyleSheet.create({
+  bar: { backgroundColor: brand.tint, borderRadius: 8 },
+  // White at 62 %, so the layer keeps its own colour under the bars.
+  barOnRose: { backgroundColor: "rgba(255, 253, 250, 0.62)" },
+  bars: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   days: { flexDirection: "row", gap: spacing.smd },
-  include: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, paddingVertical: 9 },
+  include: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, paddingVertical: 6 },
   includes: { paddingVertical: spacing.smd },
-  lines: { flex: 1, gap: 7 },
-  planRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingVertical: 11,
-  },
+  offer: { alignItems: "center", marginBottom: 14, paddingVertical: 2 },
+  offerTablet: { marginBottom: 16, paddingVertical: 3.5 },
+  tabs: { marginHorizontal: -4 },
 });

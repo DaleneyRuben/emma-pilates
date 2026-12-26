@@ -1,4 +1,4 @@
-import type { ClassHistoryEntryDto } from "@pilates/api-contracts";
+import { classCountLabel, type ClassHistoryEntryDto } from "@pilates/api-contracts";
 
 import { formatMonthHeading } from "../time/session-format";
 
@@ -22,9 +22,7 @@ export function groupClassHistoryByMonth(entries: ClassHistoryEntryDto[]): Class
   return groups;
 }
 
-export function classCountLabel(count: number): string {
-  return `${count} ${count === 1 ? "clase" : "clases"}`;
-}
+export { classCountLabel };
 
 /** Item 11: whether she missed the class (a no-show still used a class of her plan). */
 export function isAbsence(entry: ClassHistoryEntryDto): boolean {

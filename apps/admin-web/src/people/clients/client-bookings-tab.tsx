@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { QueryFailure } from "../../components/page/query-failure";
 import { StatusPill } from "../../components/ui/status-pill";
 import {
   clientBookingsQueryOptions,
@@ -13,6 +14,19 @@ import { ClientFileSection } from "./client-file-list";
 export function ClientBookingsTab({ clientId }: { clientId: string }) {
   const bookings = useQuery(clientBookingsQueryOptions(clientId));
   const history = useQuery(clientHistoryQueryOptions(clientId));
+  // RW-clientas-ficha-reservas-error: with neither read, one failure alone.
+  if (bookings.isError && history.isError) {
+    return (
+      <QueryFailure
+        error={bookings.error}
+        what="sus reservas"
+        onRetry={() => {
+          void bookings.refetch();
+          void history.refetch();
+        }}
+      />
+    );
+  }
   return (
     <>
       <ClientFileSection

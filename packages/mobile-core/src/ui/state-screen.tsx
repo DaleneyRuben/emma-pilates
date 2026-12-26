@@ -3,6 +3,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { illustrationAspect } from "./illustrations";
+import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
@@ -21,11 +22,11 @@ export type StateScreenProps = {
   /** The error kit's alert is 30 pt with a 1.7 stroke; other glyphs are 28 pt. */
   iconSize?: 28 | 30;
   /**
-   * An empty state's pilates drawing (rule 24), in a 148 pt white disc in
-   * place of the glyph. The board of each screen names the figure.
+   * An empty state's drawing (rule 24, follow-up 373), 240 × 168 with no
+   * disc, in place of the glyph. The board of each screen names the figure.
    */
   illustration?: number;
-  /** The drawing's disc: 148 pt, or the boards' smaller 104 and 112 pt figures. */
+  /** 148 draws it whole, 104 and 112 in that proportion, for the boards' smaller figures. */
   figureSize?: 104 | 112 | 148;
   /**
    * `centred` (the default) fills the space under the header and keeps the
@@ -43,6 +44,8 @@ export type StateScreenProps = {
   iconTone?: "destructivo" | "ink";
   /** A retry notice in an error state is red (design principles §7b). */
   noteTone?: "destructivo" | "ink";
+  /** The one step of a state whose board draws it in outline (C03s), as wide as the content. */
+  outlinedAction?: Action;
   primaryAction?: Action;
   testID?: string;
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
@@ -50,8 +53,10 @@ export type StateScreenProps = {
   textAction?: Action;
   /** With `result`, the tighter card E-D15 draws: 22/18 padding, gap 8. */
   tightResult?: boolean;
-  /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
+  /** A short title in `titulo-seccion`; a sentence goes in `note`. */
   title: string;
+  /** «Algo salió mal» is red whole (C02z, C02z2). */
+  titleTone?: "destructivo" | "ink";
   /** Kept for callers: every glyph is plain since FIX-089. */
   plainIcon?: boolean;
   /** Kept for callers: an error is said in words, never in colour (FIX-089). */
@@ -61,7 +66,7 @@ export type StateScreenProps = {
 /**
  * An empty, pending, success, or error state (redesign, rules 23–25): the
  * glyph on a white disc (or an empty state's drawing), the title in
- * `titulo-bloque` and the note in `cuerpo`, centred on the ground.
+ * `titulo-seccion` and the note in `cuerpo`, centred on the ground.
  */
 export function StateScreen({
   children,
@@ -75,15 +80,18 @@ export function StateScreen({
   layout = "centred",
   note,
   noteTone = "ink",
+  outlinedAction,
   primaryAction,
   testID,
   testIDPrefix = "state-screen",
   textAction,
   tightResult = false,
   title,
+  titleTone = "ink",
 }: StateScreenProps) {
   const fills = layout === "centred" || layout === "middle";
-  const hasActions = primaryAction !== undefined || textAction !== undefined;
+  const hasButton = primaryAction !== undefined || outlinedAction !== undefined;
+  const hasActions = hasButton || textAction !== undefined;
   const wrapped = layout === "card" || fills;
   const block = (
     <View
@@ -95,7 +103,7 @@ export function StateScreen({
         layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
         // Its button is as wide as the screen's content (344u).
-        primaryAction !== undefined && styles.flush,
+        hasButton && styles.flush,
         primaryAction !== undefined &&
           (layout === "prompt" || layout === "result") &&
           styles.controls,
@@ -103,10 +111,13 @@ export function StateScreen({
       testID={wrapped ? undefined : testID}
     >
       {illustration === undefined ? null : (
-        <View style={figureStyle(figureSize)} testID={`${testIDPrefix}-illustration`}>
+        <View
+          style={[figureStyle(figureSize), styles.drawing]}
+          testID={`${testIDPrefix}-illustration`}
+        >
           <Image
             source={illustration}
-            style={figureImageStyle(figureSize)}
+            style={figureStyle(figureSize)}
             testID={`${testIDPrefix}-figure`}
           />
         </View>
@@ -125,7 +136,8 @@ export function StateScreen({
       <Text
         accessibilityRole="header"
         style={styles.centredText}
-        variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
+        tone={titleTone}
+        variant={layout === "prompt" ? "titulo-fila" : "titulo-seccion"}
       >
         {title}
       </Text>
@@ -138,6 +150,7 @@ export function StateScreen({
       {hasActions ? (
         <View style={styles.actions} testID={`${testIDPrefix}-actions`}>
           {primaryAction === undefined ? null : <PrimaryButton {...primaryAction} />}
+          {outlinedAction === undefined ? null : <OutlinedButton {...outlinedAction} />}
           {textAction === undefined ? null : <TextButton {...textAction} />}
         </View>
       ) : null}
@@ -167,19 +180,12 @@ function discStyle(layout: StateScreenProps["layout"], size: 56 | 64) {
 }
 
 function figureStyle(size: 104 | 112 | 148) {
-  return [styles.figure, { borderRadius: size / 2, height: size, width: size }];
-}
-
-// The drawing is a little wider than its disc (150 in 148, 108 in 104, 116 in
-// 112). The side stretch's file carries its own margin, so it shows whole
-// (item 5b); any other drawing is contained in the same box.
-function figureImageStyle(size: 104 | 112 | 148) {
-  const width = size === 148 ? 150 : size + 4;
-  return [styles.figureImage, { height: Math.round(width / illustrationAspect.sideInDisc), width }];
+  const width = (240 * size) / 148;
+  return { height: width / illustrationAspect.empty, width };
 }
 
 // Redesign (kit `states.cjs`): the state stands on the ground, centred, with
-// its glyph on a white disc (or a drawing for an empty state), a serif title,
+// its glyph on a white disc (or an empty state's drawing), a title,
 // one sentence in `cuerpo` and the next step under it.
 const styles = StyleSheet.create({
   actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.sm },
@@ -196,14 +202,8 @@ const styles = StyleSheet.create({
   centredText: { textAlign: "center" },
   disc: { ...shadows.card, backgroundColor: colors.card },
   discBox: { alignItems: "center", justifyContent: "center" },
-  figure: {
-    ...shadows.card,
-    alignItems: "center",
-    backgroundColor: colors.card,
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  figureImage: { resizeMode: "contain" },
+  // C05b: 16 from the drawing to the title, 10 of them the block's gap.
+  drawing: { marginBottom: spacing.smd },
   flush: { alignSelf: "stretch", paddingHorizontal: 0 },
   inList: { alignSelf: "stretch" },
   // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xlLg + 2,
   },
   promptDisc: {
-    backgroundColor: colors.secondaryTint,
+    backgroundColor: colors.background,
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },

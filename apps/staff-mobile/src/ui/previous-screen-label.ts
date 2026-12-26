@@ -40,6 +40,7 @@ export const screenTitles: Readonly<Record<string, string>> = {
   MyPay: "Mis pagos",
   NewClient: "Nueva clienta",
   Notifications: "Notificaciones",
+  PaidEvaluations: "Evaluaciones pagadas",
   // Tester NEW-B: Clases and QR de cobro open from it.
   PaySalary: "Pagar sueldo",
   PayStatement: "Tu pago",

@@ -10,7 +10,7 @@ import { useExpenseVoid } from "./expense-queries";
 
 // Finding 104 (owner, 2026-11-18): «Eliminar gasto» voids the Expense; it
 // counts for nothing and nothing is deleted. Since FIX-091 it leaves the list
-// for the month's «Ver gastos borrados» (W11).
+// for the month's «Ver gastos eliminados» (W11).
 export function ExpenseVoidAction({
   branchId,
   expense,
@@ -64,8 +64,8 @@ export function ExpenseVoidAction({
       >
         <p>
           Deja de contar en los totales y en Informes › Dinero. Sale de la lista
-          y queda en «Ver gastos borrados» del mes, con quién y cuándo, y ya no
-          se puede editar.
+          y queda en «Ver gastos eliminados» del mes, con quién y cuándo, y ya
+          no se puede editar.
         </p>
         <label className="flex flex-col gap-1.5 text-texto">
           <span className="tipo-compacto-500 text-texto">

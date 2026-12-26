@@ -7,7 +7,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   FootScrollView,
-  joinedCard,
   LoadingState,
   QueryFailure,
   Screen,
@@ -36,8 +35,7 @@ const chargedLabel = (method: PaymentReviewDto["method"]) =>
 /**
  * E-D43/D43T «Venta con error»: who sold it and when she reported it, the
  * sale, and what she wrote. No action here: voiding stays on the web (Q14).
- * The sale's Branch is not in `PaymentReviewDto`, so «Vendido» shows the day
- * and time only.
+ * «Vendido» names the Branch that collected a cash sale; a transfer has none.
  */
 export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParams } }) {
   const { paymentId } = route.params;
@@ -73,6 +71,7 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
   return frame(
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       <PersonHero
+        large
         line={`Avisó el ${formatDateTime(mistake.reportedAt)}`}
         name={seller === null ? undefined : seller}
         testID="sale-mistake-hero"
@@ -82,7 +81,12 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
           { label: "Clienta", value: sale.clientName },
           { label: "Plan", value: sale.planName },
           { label: chargedLabel(sale.method), value: formatMoney(sale.amountDueCentavos) },
-          { label: "Vendido", value: formatDateTime(sale.submittedAt) },
+          {
+            label: "Vendido",
+            value: [formatDateTime(sale.submittedAt), mistake.branchName]
+              .filter(Boolean)
+              .join(" · "),
+          },
         ]}
         testID="sale-mistake-data"
       />
@@ -95,10 +99,9 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
 }
 
 const styles = StyleSheet.create({
-  // E-D43: right under the sale's facts, one line between the two (344u).
+  // E-D43: right under the sale's facts.
   reason: {
     ...surfaces.card,
-    ...joinedCard(),
     gap: spacing.sm,
     paddingVertical: spacing.mdLg,
   },

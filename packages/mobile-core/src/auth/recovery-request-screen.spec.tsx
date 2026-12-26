@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@testing-library/react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
+import { colors } from "../ui/tokens";
 import { AuthenticationFlow } from "./authentication-flow";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
@@ -72,18 +73,16 @@ describe("Recuperar contraseña (20, S18)", () => {
         name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
+    // Audit 2-94 (P20): waiting is not an error.
+    expect(screen.getByRole("alert")).toHaveStyle({ color: colors.text });
     expect(screen.getByText("Podrás pedirlo en 0:52.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeDisabled();
     // C20l, E-A04b: no body link under the button.
     expect(screen.queryByRole("button", { name: "Volver a iniciar sesión" })).toBeNull();
   });
 
-  // C20c: the client's failure is the danger aviso; the staff's E-A04c keeps
-  // the plain line with its alert.
-  it.each([
-    [false, 1],
-    [true, 0],
-  ])("says a failed request on the form alert (staff %s)", async (staff, alerts) => {
+  // C20c, E-A04c: the danger aviso in both apps.
+  it.each([false, true])("says a failed request on the form alert (staff %s)", async (staff) => {
     const api = createApiMock({
       requestPasswordRecovery: jest.fn().mockRejectedValue(new Error("offline")),
     });
@@ -95,7 +94,7 @@ describe("Recuperar contraseña (20, S18)", () => {
     expect(
       await screen.findByText("No pudimos enviar el enlace. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
-    expect(screen.queryAllByTestId("form-alert")).toHaveLength(alerts);
+    expect(screen.getByTestId("form-alert")).toBeOnTheScreen();
   });
 
   it("names the team access on the Staff Login and recovery", async () => {

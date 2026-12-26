@@ -18,6 +18,8 @@ export type ActiveSubscriptionFacts = {
   courtesy: boolean;
   /** The civil date of its last future booked class, if any. */
   lastBookedOn?: Date | null;
+  /** The courtesy is a Guest Pass, which holds one class. */
+  guestPass?: boolean;
 };
 
 export type PurchaseEligibilityContext = {

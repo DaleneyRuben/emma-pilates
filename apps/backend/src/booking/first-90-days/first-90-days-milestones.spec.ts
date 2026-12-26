@@ -6,9 +6,6 @@ const startsOn = new Date('2026-10-01T00:00:00.000Z');
 describe('first-90-days lifecycle milestones', () => {
   it('becomes due on the Bolivia calendar day of each offset after the start', () => {
     expect(
-      isMilestoneDue('day_2', startsOn, new Date('2026-10-03T00:00:00.000Z')),
-    ).toBe(true);
-    expect(
       isMilestoneDue('week_1', startsOn, new Date('2026-10-08T00:00:00.000Z')),
     ).toBe(true);
     expect(
@@ -20,22 +17,28 @@ describe('first-90-days lifecycle milestones', () => {
   });
 
   it('stays on the previous Bolivia day before 04:00 UTC', () => {
-    const beforeMidnight = boliviaDate(new Date('2026-10-03T03:30:00.000Z'));
-    const atMidnight = boliviaDate(new Date('2026-10-03T04:00:00.000Z'));
+    const beforeMidnight = boliviaDate(new Date('2026-10-08T03:30:00.000Z'));
+    const atMidnight = boliviaDate(new Date('2026-10-08T04:00:00.000Z'));
 
-    expect(isMilestoneDue('day_2', startsOn, beforeMidnight)).toBe(false);
-    expect(isMilestoneDue('day_2', startsOn, atMidnight)).toBe(true);
+    expect(isMilestoneDue('week_1', startsOn, beforeMidnight)).toBe(false);
+    expect(isMilestoneDue('week_1', startsOn, atMidnight)).toBe(true);
+  });
+
+  it('never counts days for the question about her first class', () => {
+    expect(
+      dueMilestones(startsOn, new Date('2026-10-05T00:00:00.000Z'), new Set()),
+    ).toEqual([]);
   });
 
   it('lists every due milestone that has not already been sent', () => {
     expect(
       dueMilestones(startsOn, new Date('2026-10-08T00:00:00.000Z'), new Set()),
-    ).toEqual(['day_2', 'week_1']);
+    ).toEqual(['week_1']);
     expect(
       dueMilestones(
         startsOn,
         new Date('2026-12-30T00:00:00.000Z'),
-        new Set(['day_2', 'week_1']),
+        new Set(['week_1']),
       ),
     ).toEqual(['day_30', 'day_90']);
   });
@@ -43,9 +46,9 @@ describe('first-90-days lifecycle milestones', () => {
   it('sends only the latest missed milestone after downtime, so a catch-up is not a burst', () => {
     expect(
       dueMilestones(startsOn, new Date('2026-12-30T00:00:00.000Z'), new Set()),
-    ).toEqual(['day_2', 'week_1', 'day_30', 'day_90']);
+    ).toEqual(['week_1', 'day_30', 'day_90']);
     expect(
       dueMilestones(startsOn, new Date('2026-10-31T00:00:00.000Z'), new Set()),
-    ).toEqual(['day_2', 'week_1', 'day_30']);
+    ).toEqual(['week_1', 'day_30']);
   });
 });

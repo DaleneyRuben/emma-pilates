@@ -8,9 +8,10 @@ import {
   spacing,
   surfaces,
   Text,
-  figureOnRose,
 } from "@pilates/mobile-core";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import { ClassCardFigure } from "./class-card-figure";
 
 type HeroDetail = {
   classType: { name: string };
@@ -44,12 +45,10 @@ export function SessionHero({
   const note = `${formatSessionMinutes(detail.startsAt, detail.endsAt)} · termina ${formatStartTime(detail.endsAt)}`;
   return (
     <View style={styles.hero} testID="session-hero">
-      <Image
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        resizeMode="contain"
+      <ClassCardFigure
+        panel={!showDay}
         source={classFigureWhite(detail.classType.name)}
-        style={styles.figure}
+        testID="session-hero-figure"
       />
       {showDay || waitlisted ? (
         <View style={styles.tags}>
@@ -87,7 +86,6 @@ export function SessionHero({
 }
 
 const styles = StyleSheet.create({
-  figure: { height: 110, ...figureOnRose, position: "absolute", right: -12, top: 14, width: 150 },
   hero: {
     ...surfaces.emphasis,
     gap: 5,

@@ -5,6 +5,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
 import { jsonResponse, routeFetcher } from "../test-support";
+import { forgetReceipt } from "./kept-receipt";
 import { baseRoutes, intent, openPlanDetail, payment, receiptBytes } from "./purchase-test-support";
 
 jest.setTimeout(30_000);
@@ -89,7 +90,7 @@ async function openPaymentWithReceipt({
   );
   await waitFor(
     () => {
-      expect(screen.getByLabelText("Comprobante adjunto")).toBeOnTheScreen();
+      expect(screen.getByText("Falta enviarlo")).toBeOnTheScreen();
     },
     { timeout: 10_000 },
   );
@@ -115,6 +116,8 @@ describe("Client payment invoice row", () => {
 
   afterEach(async () => {
     await cleanup();
+    // A photo still on its way up is kept when it ends: not for the next test.
+    await forgetReceipt();
     clearMobileQueryCache();
     jest.mocked(ImagePicker.launchImageLibraryAsync).mockReset();
     jest.mocked(FileSystem.readAsStringAsync).mockReset();
@@ -279,13 +282,16 @@ describe("Client payment invoice row", () => {
     expect(screen.getByText("NIT 1020304050 · Estudio Ana SRL")).toBeOnTheScreen();
   });
 
-  it("shows the amount on the hero and the two numbered steps", async () => {
+  it("shows the exact amount and its steps, with her photo in the second", async () => {
     const { screen } = await openPaymentWithReceipt();
 
-    expect(screen.getByTestId("payment-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
-    expect(screen.getByText("Monto exacto a transferir")).toBeOnTheScreen();
+    // Follow-up 361: straight on the ground, with no card of its own.
+    const hero = within(screen.getByTestId("payment-hero"));
+    expect(hero.getByText("Monto exacto")).toBeOnTheScreen();
+    expect(hero.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
-    expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
+    expect(screen.queryByText("2 · Sube tu comprobante")).toBeNull();
+    expect(screen.getByText("Tu comprobante")).toBeOnTheScreen();
     // Round 2 (C10b): no loose line over «Enviar comprobante».
     expect(screen.queryByText("El estudio revisa tu pago y te avisa por la app")).toBeNull();
   });

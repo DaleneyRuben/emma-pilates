@@ -91,6 +91,7 @@ describe('month kpi reader', () => {
       // «Renovó» is booking's one definition over real sales (owner
       // decision 5); these fact rows carry no sale, so nothing ended.
       renewedClients: 0,
+      renewalBase: 0,
       renewalPercent: 0,
       minimumCancellations: 2,
     });

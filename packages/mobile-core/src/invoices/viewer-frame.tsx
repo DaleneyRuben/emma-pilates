@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
+import { Ground } from "../ui/ground";
 import { LineIcon } from "../ui/line-icon";
 import { CoveringClock } from "../ui/offline-banner";
 import { useIsTablet } from "../ui/tablet-layout";
@@ -105,6 +106,8 @@ export function ViewerFrame({
           {/* The light ground takes the dark status bar (follow-up 341a). */}
           {visible ? <CoveringClock /> : null}
           <SafeAreaView style={styles.viewer} testID="pdf-invoice-ground">
+            {/* C17v, 341a: Marfil with the corner glow. */}
+            <Ground decoration="none" />
             <View
               style={[
                 styles.column,

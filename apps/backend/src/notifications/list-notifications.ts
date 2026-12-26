@@ -23,7 +23,10 @@ export type NotificationRecord = {
 
 /** A listed notification; review and feedback notices say what they are about. */
 export type NotificationItem = NotificationRecord &
-  Partial<NotificationSubject>;
+  Partial<NotificationSubject> & {
+    /** What it asks for is already done. */
+    resolved?: boolean;
+  };
 
 export type NotificationPage = {
   items: NotificationItem[];
@@ -42,6 +45,8 @@ type ListNotificationsDependencies = {
   describe?(
     items: NotificationRecord[],
   ): Promise<Map<string, NotificationSubject>>;
+  /** Which of them ask for something already done. */
+  findResolved?(items: NotificationRecord[]): Promise<ReadonlySet<string>>;
 };
 
 export const listNotifications = async (
@@ -63,7 +68,10 @@ export const listNotifications = async (
   const records = rows.slice(0, query.limit);
   const hasMore = rows.length > query.limit;
   const last = records.at(-1);
-  const subjects = await dependencies.describe?.(records);
+  const [subjects, resolved] = await Promise.all([
+    dependencies.describe?.(records),
+    dependencies.findResolved?.(records),
+  ]);
   const items: NotificationItem[] =
     subjects === undefined
       ? records
@@ -71,6 +79,9 @@ export const listNotifications = async (
           ...record,
           review: subjects.get(record.id)?.review ?? null,
           feedback: subjects.get(record.id)?.feedback ?? null,
+          ...(resolved === undefined
+            ? {}
+            : { resolved: resolved.has(record.id) }),
         }));
 
   return {

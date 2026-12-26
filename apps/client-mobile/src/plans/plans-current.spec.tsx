@@ -73,7 +73,7 @@ async function openPlansFromHome(screen: Awaited<ReturnType<typeof renderApp>>) 
 }
 
 // Follow-up 332 (C08c2): a renewal opens on her Plan's duration; the tabs
-// replace C3 A's renewal block, and the Clase suelta stays anchored on top.
+// replace C3 A's renewal block, and the Clase suelta stays the last layer.
 describe("Client Plans with a current Plan", () => {
   afterEach(async () => {
     await cleanup();
@@ -100,7 +100,7 @@ describe("Client Plans with a current Plan", () => {
     expect(screen.queryByTestId(/^plan-renewal-/)).toBeNull();
     expect(screen.queryByText("Otros planes")).toBeNull();
     expect(screen.queryByText(/hasta \d+ por semana/i)).toBeNull();
-    // The Clase suelta is the anchor above the tabs, whatever the tab.
+    // The Clase suelta is the last layer, whatever the tab.
     expect(screen.getByText("Clase suelta · Bs 80 · 30 días")).toBeOnTheScreen();
 
     await fireEvent.press(card);

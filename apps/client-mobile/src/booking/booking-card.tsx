@@ -33,6 +33,7 @@ type BookingAction = {
  */
 export function useBookingAction({
   cancellationWindowMinutes,
+  closed = false,
   item,
   onCancel,
   onLeave,
@@ -40,6 +41,8 @@ export function useBookingAction({
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
+  /** Before the studio opens booking there is no class to change to. */
+  closed?: boolean;
   item: UpcomingBookingDto;
   onCancel: () => void;
   onLeave: () => void;
@@ -62,11 +65,13 @@ export function useBookingAction({
       : !windowKnown
         ? null
         : insideWindow
-          ? {
-              label: "Reprogramar",
-              onPress: onReschedule,
-              testID: `booking-reschedule-${item.bookingId}`,
-            }
+          ? closed
+            ? null
+            : {
+                label: "Reprogramar",
+                onPress: onReschedule,
+                testID: `booking-reschedule-${item.bookingId}`,
+              }
           : {
               label: "Cancelar reserva",
               onPress: onCancel,
@@ -93,6 +98,7 @@ export function useBookingAction({
  */
 export function BookingRow({
   cancellationWindowMinutes,
+  closed,
   item,
   onLeave,
   onOpen,
@@ -100,6 +106,8 @@ export function BookingRow({
   today,
 }: {
   cancellationWindowMinutes: number | undefined;
+  /** Before the studio opens booking there is no class to change to. */
+  closed?: boolean;
   item: UpcomingBookingDto;
   onLeave: () => void;
   onOpen: () => void;
@@ -109,6 +117,7 @@ export function BookingRow({
 }) {
   const { action, insideWindow } = useBookingAction({
     cancellationWindowMinutes,
+    closed,
     item,
     // A booking outside the window is cancelled from its detail.
     onCancel: onOpen,
@@ -129,12 +138,12 @@ export function BookingRow({
     <>
       <ClassThumb classType={item.classTypeName} />
       <View style={styles.rowTexts}>
-        <Text variant="titulo-lista">{when}</Text>
+        <Text variant="titulo-seccion">{when}</Text>
         <Text variant="compacto-600">{item.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
         {waitlist ? <StatePill style={styles.rowPill}>En lista de espera</StatePill> : null}
       </View>
-      {waitlist ? null : <Chevron flush size={16} strokeWidth={1.7} />}
+      {waitlist ? null : <Chevron flush size={16} />}
     </>
   );
   const testID = `booking-row-${item.bookingId ?? item.waitlistEntryId}`;
@@ -194,7 +203,7 @@ export function CancelBookingFacts({
       />
       <SheetFact
         icon="undo"
-        text={guest ? "Podrás reservar otra clase con tu pase" : "La clase vuelve a tu plan"}
+        text={guest ? "Podrás reservar otra clase" : "La clase vuelve a tu plan"}
       />
     </View>
   );
@@ -207,7 +216,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   // Kit `linked`: the link under the texts, 58 pt in (the 48 pt drawing + 10).
   rowLink: {

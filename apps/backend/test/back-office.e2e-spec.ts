@@ -43,6 +43,7 @@ const expense = {
   expenseCategoryName: 'Reparación',
   amountCentavos: 45_050,
   incurredOn: new Date('2026-09-15T00:00:00.000Z'),
+  recurringMonth: null,
 };
 
 type Operation = jest.Mock<(...args: unknown[]) => Promise<unknown>>;

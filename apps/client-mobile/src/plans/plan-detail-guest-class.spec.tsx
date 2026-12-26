@@ -48,7 +48,7 @@ describe("Elige tu plan with a booked guest class", () => {
 
   it("preselects the day after the class and explains why", async () => {
     const purchased = jest.fn();
-    const screen = await openPlanDetail(guestFetcher(purchased));
+    const screen = await openPlanDetail(guestFetcher(purchased), {}, "Mi plan");
 
     await waitFor(() => expect(screen.getByTestId(`start-date-${firstValidDay}`)).toBeSelected());
     expect(screen.getByTestId(`start-date-${today}`)).not.toBeSelected();
@@ -65,7 +65,7 @@ describe("Elige tu plan with a booked guest class", () => {
   });
 
   it("warns when she picks a day on or before the class", async () => {
-    const screen = await openPlanDetail(guestFetcher());
+    const screen = await openPlanDetail(guestFetcher(), {}, "Mi plan");
     await waitFor(() => expect(screen.getByTestId(`start-date-${firstValidDay}`)).toBeSelected());
 
     await fireEvent.press(screen.getByTestId(`start-date-${classDay}`));

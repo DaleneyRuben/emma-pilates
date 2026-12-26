@@ -35,7 +35,11 @@ const units = wholeNumberField(
 );
 
 const supplySchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(80),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(80, "Escribe hasta 80 caracteres."),
   initialQuantity: units,
   lowStockThreshold: units,
 });
@@ -169,7 +173,7 @@ export function SupplyPanelForm({
                 </SummaryRow>
               </SummaryRows>
               <p className="tipo-secundario text-texto">
-                Cambia solo con «Registrar retiro» y «Registrar reposición».
+                Cambia solo con «Retiro» y «Reposición».
               </p>
             </div>
           )}

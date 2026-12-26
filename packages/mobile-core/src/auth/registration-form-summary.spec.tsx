@@ -137,7 +137,7 @@ describe("Registration form summary", () => {
 
     expect(screen.getByRole("radio", { name: "Instagram" })).toHaveStyle({
       backgroundColor: "#93615D",
-      minHeight: 38,
+      minHeight: 44,
     });
     // Audit row 21 (kit `chips`): a chip is pastilla, chosen or not; only ground and tone change.
     expect(screen.getByText("Instagram")).toHaveStyle({
@@ -147,7 +147,7 @@ describe("Registration form summary", () => {
     expect(screen.getByRole("radio", { name: "TikTok" })).toHaveStyle({
       backgroundColor: "#FFFDFA",
       borderColor: "#C8A09D",
-      borderWidth: 1.5,
+      borderWidth: 1,
     });
     expect(screen.getByText("¿Cómo nos conociste?")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",

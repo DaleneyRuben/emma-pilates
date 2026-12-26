@@ -309,3 +309,86 @@ describe("createSessionManager under an Impersonation (FUT-001)", () => {
     ).resolves.toBeNull();
   });
 });
+
+// Audit 5-07: a session ended elsewhere (another phone's password change, a
+// deactivated Account, its expiry) while the app is open.
+describe("a session the server ended while the app was open", () => {
+  const principal = {
+    accountId: "account-1",
+    identity: { kind: "client" as const, clientId: "client-1" },
+  };
+  const signedIn = async (resolveCurrent: jest.Mock) => {
+    const credentialStore = {
+      clear: jest.fn(),
+      load: jest.fn().mockResolvedValue(null),
+      save: jest.fn(),
+    };
+    const clearAccountCache = jest.fn();
+    const manager = createSessionManager({
+      clearAccountCache,
+      credentialStore,
+      resolveCurrent,
+      revokeCurrent: jest.fn(),
+    });
+    await manager.start("credential");
+    credentialStore.clear.mockClear();
+    const onEnded = jest.fn();
+    manager.onSessionEnded?.(onEnded);
+    return { clearAccountCache, credentialStore, manager, onEnded };
+  };
+
+  it("clears the credential and the cache and tells its listeners once", async () => {
+    const resolveCurrent = jest.fn().mockResolvedValueOnce(principal).mockResolvedValue(null);
+    const { clearAccountCache, credentialStore, manager, onEnded } = await signedIn(resolveCurrent);
+
+    await Promise.all([manager.reportUnauthorized?.(), manager.reportUnauthorized?.()]);
+    await manager.reportUnauthorized?.();
+
+    expect(resolveCurrent).toHaveBeenCalledTimes(2);
+    expect(credentialStore.clear).toHaveBeenCalledTimes(1);
+    expect(clearAccountCache).toHaveBeenCalledWith("account-1");
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["still open", () => Promise.resolve(principal)],
+    ["not answered", () => Promise.reject(new Error("offline"))],
+  ])("keeps the session when it is %s", async (_case, answer) => {
+    const resolveCurrent = jest.fn().mockResolvedValueOnce(principal).mockImplementation(answer);
+    const { credentialStore, manager, onEnded } = await signedIn(resolveCurrent);
+
+    await manager.reportUnauthorized?.();
+
+    expect(credentialStore.clear).not.toHaveBeenCalled();
+    expect(onEnded).not.toHaveBeenCalled();
+  });
+
+  it("still tells its listeners when the phone cannot clear the credential", async () => {
+    const resolveCurrent = jest.fn().mockResolvedValueOnce(principal).mockResolvedValue(null);
+    const { clearAccountCache, credentialStore, manager, onEnded } = await signedIn(resolveCurrent);
+    credentialStore.clear.mockRejectedValue(new Error("keychain"));
+
+    await manager.reportUnauthorized?.();
+
+    expect(clearAccountCache).toHaveBeenCalledWith("account-1");
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores a late answer once somebody signed in again", async () => {
+    let answer: (value: null) => void = () => undefined;
+    const resolveCurrent = jest
+      .fn()
+      .mockResolvedValueOnce(principal)
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+      .mockResolvedValue(principal);
+    const { manager, onEnded } = await signedIn(resolveCurrent);
+
+    const report = manager.reportUnauthorized?.();
+    await manager.start("new-credential");
+    answer(null);
+    await report;
+
+    expect(onEnded).not.toHaveBeenCalled();
+    await expect(manager.getCredential()).resolves.toBe("new-credential");
+  });
+});

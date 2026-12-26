@@ -7,7 +7,7 @@ import { textVariants } from "./type-scale";
 
 // Follow-up 225 §5 and the boards' Inicio and Detalle del Plan hero cards.
 describe("EmphasisCard", () => {
-  it("draws the 600 hero at radius 24 and padding 20 with white text", async () => {
+  it("draws the 600 hero at radius 24 and padding 18/20/20 with white text", async () => {
     const onPress = jest.fn();
     const screen = await render(
       <EmphasisCard
@@ -23,8 +23,10 @@ describe("EmphasisCard", () => {
     expect(screen.getByTestId("hero")).toHaveStyle({
       backgroundColor: "#DABDB8",
       borderRadius: 24,
-      gap: 8,
-      padding: 20,
+      gap: 6,
+      paddingBottom: 20,
+      paddingHorizontal: 20,
+      paddingTop: 18,
     });
     // Follow-up 285: etiqueta, pastilla, titulo-bloque and cuerpo, all white.
     expect(screen.getByText("Tu plan · 12 clases")).toHaveStyle({
@@ -38,7 +40,7 @@ describe("EmphasisCard", () => {
     });
     expect(screen.getByText("Desde Bs 80").parent).not.toHaveStyle({ borderRadius: 999 });
     expect(screen.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({
-      ...textVariants["titulo-bloque"],
+      ...textVariants["titulo-seccion"],
       color: "#6A4643",
     });
     expect(screen.getByText("Mat y Reformer · paga por QR o en el estudio")).toHaveStyle({

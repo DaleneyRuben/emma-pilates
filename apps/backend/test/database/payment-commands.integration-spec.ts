@@ -176,7 +176,7 @@ describe('Prisma payment commands', () => {
     await expect(
       codeOf(
         commands().createPurchaseIntent(
-          { planId: plan.id, startsOn: '2026-10-06' },
+          { planId: plan.id, startsOn: '2026-11-05' },
           principal,
           randomUUID(),
         ),
@@ -194,7 +194,7 @@ describe('Prisma payment commands', () => {
       data: {
         ...settings,
         version: current.version + 2,
-        openingDate: null,
+        openingDate: new Date('2020-01-01'),
         createdByAccountId: account.id,
         createdAt: now,
       },
@@ -319,7 +319,8 @@ describe('Prisma payment commands', () => {
         referredClientId: sofiaId,
         referredName: 'Sofía G.',
         state: 'awarded',
-        invitationStatus: 'registered',
+        invitationStatus: 'bought',
+        inviteReward: 'none',
         freeClass: false,
         createdAt: now,
         awardedAt: now,

@@ -5,6 +5,8 @@ import {
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
+import { isClosed } from '../studio-closures/closed-days';
+import { readBranchClosedDays } from '../studio-closures/read-closed-days';
 import { materializeSchedule } from '../sessions/prisma-session-materializer';
 import {
   AdministrationError,
@@ -148,7 +150,13 @@ export const createPrismaSchedulePauses = (
           },
         });
         let restoredSessions = 0;
+        const closed = await readBranchClosedDays(
+          transaction,
+          old.branchId,
+          boliviaDate(now),
+        );
         for (const session of withdrawn) {
+          if (isClosed(closed, boliviaDate(session.startsAt))) continue;
           if (!(await restorable(transaction, session))) continue;
           await transaction.session.update({
             where: { id: session.id },

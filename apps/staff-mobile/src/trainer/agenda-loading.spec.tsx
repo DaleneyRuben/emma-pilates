@@ -60,5 +60,7 @@ describe("Mi agenda while it loads", () => {
       alignSelf: "center",
       maxWidth: 560,
     });
+    // 10A: the greeting keeps the column's edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
   });
 });

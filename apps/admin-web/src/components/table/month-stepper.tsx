@@ -34,7 +34,7 @@ export function MonthStepper({
       <p
         aria-live="polite"
         className={cn(
-          "text-center tipo-titulo-bloque text-texto",
+          "text-center tipo-titulo-seccion text-texto",
           !inline && "max-md:flex-1",
         )}
       >

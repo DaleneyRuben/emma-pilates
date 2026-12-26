@@ -149,11 +149,23 @@ export function SalaryPaymentPanelForm({
                 {staff.isError ? (
                   <InlineError>No pudimos cargar al personal</InlineError>
                 ) : null}
+                {staff.isPending ? (
+                  <p role="status" className="tipo-secundario text-texto">
+                    Cargando al personal…
+                  </p>
+                ) : null}
                 <FormControl>
-                  <Select {...field} disabled={!staff.isSuccess}>
+                  <Select
+                    {...field}
+                    disabled={!staff.isSuccess}
+                    // RW-sueldos-registrar-personas: a still block meanwhile.
+                    className={
+                      staff.isPending ? "border-suave bg-suave" : undefined
+                    }
+                  >
                     <option value="">
                       {staff.isPending
-                        ? "Cargando al personal…"
+                        ? ""
                         : staff.isError
                           ? "No pudimos cargar al personal"
                           : "Elige a una persona"}

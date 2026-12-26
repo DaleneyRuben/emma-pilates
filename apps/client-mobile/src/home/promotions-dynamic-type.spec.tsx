@@ -59,7 +59,7 @@ describe("Promotions carousel Dynamic Type", () => {
     const headline = StyleSheet.flatten(screen.getByText(promotion.headline).props.style);
     const description = StyleSheet.flatten(screen.getByText(promotion.description).props.style);
 
-    expect(headline.lineHeight).toBe(textVariants["titulo-lista"].lineHeight);
+    expect(headline.lineHeight).toBe(textVariants["titulo-seccion"].lineHeight);
     expect(description.lineHeight).toBe(textVariants.secundario.lineHeight);
     expect(screen.getByText(promotion.headline)).toHaveProp("maxFontSizeMultiplier", maxTextScale);
     expect(screen.getByText(promotion.description)).toHaveProp(

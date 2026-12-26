@@ -1,9 +1,12 @@
 import {
+  getGetOpeningMovesQueryKey,
   getGetStudioRulesQueryKey,
+  getOpeningMoves,
   getGetStudioSettingsQueryKey,
   getStudioRules,
   getStudioSettings,
   updateStudioSettings,
+  type OpeningMovesDto,
   type StudioRulesDto,
   type StudioSettingsDto,
   type UpdateStudioSettingsDto,
@@ -31,6 +34,17 @@ export const studioSettingsQueryOptions = () =>
     queryFn: async ({ signal }) =>
       (await getStudioSettings({ signal }, adminFetch))
         .data as StudioSettingsDto,
+  });
+
+// What saving that Opening Date would move, asked again each time: a sale
+// may have come in between.
+export const openingMovesQueryOptions = (openingDate: string) =>
+  queryOptions({
+    queryKey: getGetOpeningMovesQueryKey({ openingDate }),
+    queryFn: async ({ signal }) =>
+      (await getOpeningMoves({ openingDate }, { signal }, adminFetch))
+        .data as OpeningMovesDto,
+    staleTime: 0,
   });
 
 // A save answers the new version, which replaces the cached one; the public

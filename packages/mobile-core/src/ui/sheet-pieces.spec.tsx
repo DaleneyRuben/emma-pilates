@@ -27,6 +27,6 @@ describe("SheetFact", () => {
 
     expect(screen.getByTestId("sheet-fact-disc")).toHaveStyle({ height: 36, width: 36 });
     expect(screen.getByTestId("glyph-clock", hidden)).toHaveProp("width", 18);
-    expect(screen.getByText("Durante 30 minutos")).toHaveStyle({ fontSize: 15 });
+    expect(screen.getByText("Durante 30 minutos")).toHaveStyle({ fontSize: 16 });
   });
 });

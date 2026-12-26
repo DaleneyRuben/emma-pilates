@@ -12,7 +12,7 @@ export const methodLabels: Record<AdminPaymentDto["method"], string> = {
 };
 
 const stateLabels: Record<AdminPaymentDto["state"], string> = {
-  pending: "Pendiente",
+  pending: "Por revisar",
   confirmed: "Confirmado",
   rejected: "Rechazado",
   voided: "Anulado",
@@ -39,7 +39,7 @@ export const paymentsCsv = (rows: readonly AdminPaymentDto[]): string =>
   csvDocument([
     [
       "Fecha",
-      "Cliente",
+      "Clienta",
       "Tipo",
       "Plan",
       "Método",

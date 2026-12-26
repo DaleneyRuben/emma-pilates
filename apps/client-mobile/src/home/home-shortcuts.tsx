@@ -3,40 +3,65 @@ import {
   colors,
   Glyph,
   type GlyphName,
+  maxTextScale,
   SectionTitle,
   spacing,
   surfaces,
   Text,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type PropsWithChildren } from "react";
+import { type ComponentProps, createContext, type PropsWithChildren, useContext } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+
+/** Under Inicio's big drawing (follow-up 360) the rows are 58 pt high, larger on a tablet. */
+export const StageShortcuts = createContext<"none" | "phone" | "tablet">("none");
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
 // closed Rosa empolvado tiles (1.7.0 C02) with the icon on a 40 pt 100 disc and
-// a `titulo-fila` label; without a Plan, rows between two lines split by a
-// hairline (audit row 18), the booking row locked while a payment is pending.
+// a `titulo-fila` label; without a Plan, rows with a soft
+// line between them (follow-up 370), the booking row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
+  const stage = useContext(StageShortcuts);
   return (
     <View>
-      <SectionTitle>Accesos rápidos</SectionTitle>
+      {stage === "tablet" ? (
+        <Text accessibilityRole="header" style={styles.stageTitle} variant="hora-lista">
+          Accesos rápidos
+        </Text>
+      ) : (
+        <SectionTitle gap={stage === "phone" ? spacing.sm : undefined}>
+          Accesos rápidos
+        </SectionTitle>
+      )}
       <View style={styles.stack}>{children}</View>
     </View>
   );
 }
 
-/** Without a Plan (C02b–C02d): the rows between two lines (344u), a hairline between them. */
+/** Without a Plan (C02b–C02d): the rows, a soft line between them (follow-up 370). */
 export function ShortcutRows({ children }: PropsWithChildren) {
-  const rows = Children.toArray(children).filter(isValidElement);
+  const stage = useContext(StageShortcuts);
   return (
     <View style={styles.rowsCard} testID="shortcut-rows">
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} testID="shortcut-divider" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines
+        inset={40 + (stage === "none" ? spacing.smLg : spacing.md)}
+        testID="shortcut-divider"
+      >
+        {children}
+      </RowLines>
     </View>
   );
+}
+
+/** «nutricional», the tiles' longest word, in `compacto-600`. */
+const longestTileWord = 71;
+
+/** Whether two tiles side by side hold their words whole on a phone of this width. */
+export function tilesFit({ fontScale, width }: { fontScale: number; width: number }) {
+  // The screen's margins, the gap, and in each tile its padding, disc and gap.
+  const tile = (width - 2 * spacing.lg - spacing.smLg) / 2;
+  const label = tile - 2 * spacing.md - 40 - spacing.smLg;
+  return label >= longestTileWord * Math.min(fontScale, maxTextScale);
 }
 
 export function ShortcutTiles({
@@ -44,7 +69,8 @@ export function ShortcutTiles({
   stacked = false,
 }: PropsWithChildren<{ stacked?: boolean }>) {
   return (
-    // 02T: in the tablet's right column the tiles stand one under the other.
+    // 02T: in the tablet's right column the tiles stand one under the other, and
+    // so on a phone where a word would break (tester 5-18).
     <View style={[styles.tiles, stacked && styles.stacked]} testID="shortcut-tiles">
       {children}
     </View>
@@ -65,6 +91,7 @@ function TileIcon({ color = colors.text, icon }: { color?: string; icon: GlyphNa
  * it; C02d, C02n and C02n2 drop it).
  */
 export function LockedShortcutRow({ label, note }: { label: string; note?: string }) {
+  const stage = useContext(StageShortcuts);
   return (
     // The label hides the note from screen readers, so the hint carries it.
     <Pressable
@@ -73,12 +100,14 @@ export function LockedShortcutRow({ label, note }: { label: string; note?: strin
       accessibilityRole="button"
       accessibilityState={{ disabled: true }}
       disabled
-      style={styles.row}
+      style={[styles.row, stage !== "none" && styles.stageRow]}
     >
       <TileIcon icon="calendar" />
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{label}</Text>
-        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
+        {note === undefined ? null : (
+          <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
+        )}
       </View>
       <Glyph color={colors.text} name="lock" size={18} strokeWidth={1.7} testID="shortcut-lock" />
     </Pressable>
@@ -102,20 +131,27 @@ export function ShortcutRow({
   note?: string;
   onPress: () => void;
 }) {
+  const stage = useContext(StageShortcuts);
   return (
     <Pressable
       accessibilityHint={hint}
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        stage !== "none" && styles.stageRow,
+        pressed && styles.pressed,
+      ]}
     >
       <TileIcon icon={icon} />
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{label}</Text>
-        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
+        {note === undefined ? null : (
+          <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
+        )}
       </View>
-      <Chevron flush size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
+      <Chevron flush size={16} testID="shortcut-row-chevron" />
     </Pressable>
   );
 }
@@ -168,6 +204,38 @@ export function ShortcutTile({
   );
 }
 
+/**
+ * Follow-up 294 §2 (C02b): she may browse without a Plan; an observed payment,
+ * one in review or rejected, or a purchase to finish keeps its lock (C02c,
+ * C02d, I2-inicio-falta). Round 2: only C02c's lock keeps its note.
+ * Walkthrough n.º 22: only a paid plan can give a free class.
+ */
+export function WithoutPlanShortcuts({
+  closed,
+  evaluation,
+  locked,
+  lockedNote,
+  onBook,
+}: {
+  /** The studio has not opened booking yet: no booking row (boards AP). */
+  closed: boolean;
+  evaluation: ComponentProps<typeof ShortcutRow>;
+  locked: boolean;
+  lockedNote?: string;
+  onBook: () => void;
+}) {
+  return (
+    <ShortcutRows>
+      {closed ? null : locked ? (
+        <LockedShortcutRow label="Reservar una clase" note={lockedNote} />
+      ) : (
+        <ShortcutRow icon="calendar" label="Reservar una clase" onPress={onBook} />
+      )}
+      <ShortcutRow {...evaluation} />
+    </ShortcutRows>
+  );
+}
+
 const styles = StyleSheet.create({
   // Redesign (kit `icoDisc`): the icon on a 100 disc.
   disc: {
@@ -178,7 +246,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
   // Audit CB-16 (C02b fila): gap 10, padding 10/0 (344u), at least 48 pt.
   row: {
@@ -186,8 +253,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
+  stageRow: { gap: spacing.md, minHeight: 58, paddingVertical: spacing.sm },
+  stageTitle: { marginBottom: spacing.sm },
   rowBody: { flex: 1, gap: spacing.xxs },
   rowsCard: { ...surfaces.card, overflow: "hidden" },
   stack: { gap: spacing.smLg },

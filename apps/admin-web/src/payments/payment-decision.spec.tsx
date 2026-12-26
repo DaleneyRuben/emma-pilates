@@ -50,7 +50,9 @@ const openSofia = async (role = "region") => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Sofía Guzmán" }),
   );
-  const panel = await screen.findByRole(role, { name: "Revisar pago" });
+  const panel = await screen.findByRole(role, {
+    name: role === "region" ? "Sofía Guzmán" : "Revisar pago",
+  });
   await within(panel).findByText("Monto a verificar");
   return { ...rendered, panel };
 };
@@ -111,7 +113,7 @@ describe("AW29 decisions on a desktop browser", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: "Revisar pago" }),
+      screen.queryByRole("region", { name: "Sofía Guzmán" }),
     ).not.toBeInTheDocument();
     expect(sent).toEqual([{ path: confirmPath, body: null }]);
     await waitFor(() => expect(listReads).toBeGreaterThan(before));
@@ -205,7 +207,11 @@ describe("AW29 decisions on a desktop browser", () => {
       within(panel).getByRole("textbox", { name: "Motivo del rechazo" }),
     ).toHaveValue("No encuentro la transferencia");
 
-    await user.click(within(panel).getByRole("button", { name: "Cancelar" }));
+    // RW-pagos-rechazar: no «Cancelar»; the «×» goes back to the payment.
+    expect(
+      within(panel).queryByRole("button", { name: "Cancelar" }),
+    ).toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
     expect(
       within(panel).getByRole("button", { name: "Confirmar pago" }),
     ).toBeInTheDocument();
@@ -215,6 +221,8 @@ describe("AW29 decisions on a desktop browser", () => {
     expect(
       within(panel).getByRole("button", { name: "Rechazar" }),
     ).toHaveFocus();
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
   });
 
   it("shows the settled Payment when someone else decided it first", async () => {
@@ -290,7 +298,7 @@ describe("AW29 decisions on a desktop browser", () => {
 
       expect(await within(panel).findByText(message)).toBeInTheDocument();
       expect(
-        screen.getByRole("region", { name: "Revisar pago" }),
+        screen.getByRole("region", { name: "Sofía Guzmán" }),
       ).toBeInTheDocument();
     },
   );
@@ -360,5 +368,21 @@ describe("AW29 decisions on a narrow browser", () => {
         "Pago de Sofía Guzmán confirmado: su plan Paquete de 8 clases empieza hoy.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("goes back from the rejection with «Volver» and with Escape (W12)", async () => {
+    const { panel, user } = await openSofia("dialog");
+    const reason = () =>
+      within(panel).queryByRole("textbox", { name: "Motivo del rechazo" });
+
+    await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
+    await user.click(within(panel).getByRole("button", { name: /^Volver/ }));
+    expect(reason()).toBeNull();
+    expect(panel).toBeInTheDocument();
+
+    await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
+    await user.keyboard("{Escape}");
+    expect(reason()).toBeNull();
+    expect(panel).toBeInTheDocument();
   });
 });

@@ -30,14 +30,14 @@ export function OtherPayments({
   const receipts = useReceiptViewer();
   return (
     <View accessibilityLabel={title}>
-      <RowCard label={title}>
+      <RowCard label={title} inset={40 + spacing.md}>
         {payments.map((payment) => {
           const receiptUrl = payment.receiptUrl ?? null;
           if (receiptUrl === null) {
             return (
               <View key={payment.id} style={styles.row}>
                 <View style={styles.icon}>
-                  <Glyph name="card" size={20} />
+                  <Glyph color={colors.text} name="money" size={20} strokeWidth={1.7} />
                 </View>
                 <PaymentText payment={payment} />
               </View>
@@ -53,7 +53,7 @@ export function OtherPayments({
             >
               <ReceiptThumbnail url={receiptUrl} />
               <PaymentText payment={payment} />
-              <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+              <Chevron flush size={16} tone="muted" />
             </Pressable>
           );
         })}

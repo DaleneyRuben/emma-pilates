@@ -45,6 +45,12 @@ export class ContactAlertItemDto {
   startedOn!: string;
 
   @ApiPropertyOptional({
+    description:
+      'Still in her first 90 days: her reason goes after «Nueva». Older builds ignore it (1.7.0)',
+  })
+  isNew?: boolean;
+
+  @ApiPropertyOptional({
     type: String,
     format: 'date',
     nullable: true,
@@ -52,6 +58,19 @@ export class ContactAlertItemDto {
       'End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.',
   })
   planEndsOn?: string | null;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it.',
+  })
+  classesLeft?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it.',
+  })
+  promotionsRefused?: boolean;
 
   @ApiProperty({
     enum: earlyReasonValues,
@@ -80,7 +99,10 @@ export const toContactAlertItemDto = (
   photo: item.photo,
   phone: item.phone,
   startedOn: civil(item.startedOn),
+  isNew: item.isNew,
   planEndsOn: item.planEndsOn === null ? null : civil(item.planEndsOn),
+  classesLeft: item.classesLeft,
+  promotionsRefused: item.promotionsRefused,
   reasons: item.reasons.filter(
     (reason): reason is EarlyReason => !isPlanReason(reason),
   ),

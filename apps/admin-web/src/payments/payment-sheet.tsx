@@ -43,10 +43,10 @@ export function PaymentSheet({
       <SheetContent side="bottom" className="gap-3">
         <SheetHandle />
         <SheetTitle className="pr-10">{payment.clientName}</SheetTitle>
-        <SheetDescription>
+        <SheetDescription className="tipo-cuerpo">
           {`${payment.planName} · ${formatBolivianos(payment.amountDueCentavos)}`}
         </SheetDescription>
-        <ul className="flex flex-col divide-y divide-borde rounded-tarjeta border border-borde px-4">
+        <ul className="flex flex-col lineas-suaves [--linea-desde:50px] rounded-tarjeta border border-borde px-4">
           {paymentActions(payment).map(
             ({ kind, label, icon: Glyph, danger }) => (
               <li key={kind}>
@@ -65,7 +65,7 @@ export function PaymentSheet({
                     danger && "text-peligro",
                   )}
                 >
-                  <IconDisc>
+                  <IconDisc className={cn(danger && "text-peligro")}>
                     <Glyph size={20} aria-hidden="true" />
                   </IconDisc>
                   <span className="flex-1 tipo-titulo-fila">{label}</span>

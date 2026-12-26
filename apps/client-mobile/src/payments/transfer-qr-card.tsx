@@ -1,7 +1,5 @@
-import { getGetTransferQrImageUrl } from "@pilates/api-contracts";
 import {
   colors,
-  encodeBase64,
   FullScreenImage,
   Glyph,
   LineIcon,
@@ -11,60 +9,17 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { Path, Polyline } from "react-native-svg";
 
-import { imageSizeFromBytes } from "./image-size";
 import { QrBone } from "./payment-loading";
 import { QrSaveFailure, QrSavedNotice } from "./qr-save-outcome";
 import { useSaveQr } from "./save-qr";
+import { useQrImage } from "./use-qr-image";
 
 // Redesign C10: the QR on the left of its card, what to do with it on the right.
 const qrBox = 108;
-
-// The studio QR is a backend-owned, authenticated image; it is loaded through
-// the API fetcher and rendered inline instead of exposing a bucket URL. Its
-// proportions come from its own header: Android does not measure a data URI.
-function useQrImage(fetcher: typeof globalThis.fetch): {
-  failed: boolean;
-  qr: { ratio: number; uri: string } | null;
-  retry: () => void;
-} {
-  const [qr, setQr] = useState<{ ratio: number; uri: string } | null>(null);
-  // Walkthrough n.º 71: a QR that cannot load says so and offers Reintentar.
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.resolve()
-      .then(() => fetcher(getGetTransferQrImageUrl()))
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`QR ${response.status}`);
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const type = response.headers.get("Content-Type") ?? "image/png";
-        const size = imageSizeFromBytes(bytes);
-        const ratio = size === null || size.height === 0 ? 1 : size.width / size.height;
-        if (active) setQr({ ratio, uri: `data:${type};base64,${encodeBase64(bytes)}` });
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt, fetcher]);
-
-  return {
-    failed,
-    qr,
-    retry: () => {
-      setFailed(false);
-      setAttempt((count) => count + 1);
-    },
-  };
-}
 
 /** «Ampliar» and «Guardar QR»: quiet text actions with a line icon (follow-up 95). */
 function QrAction({
@@ -92,7 +47,7 @@ function QrAction({
 }
 
 /**
- * Client 10's studio QR (follow-up 95): drawn whole at its own proportions
+ * An evaluation's studio QR, as Client 10's was (follow-up 95): drawn whole at its own proportions
  * (a non-square bank QR loses its edges when cropped), and enlarged on a
  * light full-screen view from the QR itself or «Ampliar». «Guardar QR», under
  * the QR and in the view, adds it to the photo library (MOB-063). Round 2

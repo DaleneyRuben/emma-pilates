@@ -122,7 +122,7 @@ describe("AW03 Duración", () => {
     );
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
     expect(
-      await within(panel).findByText("Se cruza con el lunes a las 07:00."),
+      await within(panel).findByText("Se cruza con Lunes 07:00."),
     ).toBeVisible();
 
     await user.clear(within(panel).getByLabelText("Hora, fila 2"));

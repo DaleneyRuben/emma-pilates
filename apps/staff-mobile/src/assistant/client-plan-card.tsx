@@ -1,8 +1,8 @@
 import { formatListDate, type ClientOverviewDto } from "@pilates/api-contracts";
-import { colors, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
+import { spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { bookableClasses } from "./bookable-classes";
+import { bookableClasses, planToStartLabel } from "./bookable-classes";
 
 type Subscription = NonNullable<ClientOverviewDto["subscription"]["subscription"]>;
 
@@ -20,19 +20,22 @@ function unitLabel(count: number, active: boolean): string {
 /**
  * Staff pick E4 A (E-C08): S06's Plan as the screen's 600 hero, white text. The
  * name as an `etiqueta` and «Activa» while it runs, the classes she can still
- * book in `cifra-grande` with their unit in `destacado`, when the plan ends,
+ * book in `cifra-grande` with their unit in `valor`, when the plan ends,
  * her extra or campaign classes, and the next Plan when one is already paid.
  */
 export function ClientPlanCard({
   active,
   nextPlan,
   paused = false,
+  startsLater = false,
   subscription,
 }: {
   active: boolean;
   nextPlan: Subscription | null;
   /** «En pausa» from the first day of either pause to its last (E-C20). */
   paused?: boolean;
+  /** Boards E1-ficha: paid, with its first day still ahead. */
+  startsLater?: boolean;
   subscription: Subscription;
 }) {
   const available = bookableClasses(subscription);
@@ -43,17 +46,26 @@ export function ClientPlanCard({
           {subscription.planName}
         </Text>
         {/* Redesign E-C08: «Activa» as a plain label; E-C11 draws none once it ended. */}
-        {active ? <StatePill tone="onRose">{paused ? "En pausa" : "Activa"}</StatePill> : null}
+        {active ? (
+          <StatePill tone="onRose">
+            {startsLater ? planToStartLabel : paused ? "En pausa" : "Activa"}
+          </StatePill>
+        ) : null}
       </View>
       <View style={styles.count}>
         <Text tone="onRose" variant="cifra-grande">
           {String(available)}
         </Text>
-        <Text style={styles.unit} tone="onRose" variant="destacado">
+        <Text style={styles.unit} tone="onRose" variant="valor">
           {unitLabel(available, active)}
         </Text>
       </View>
-      <Text tone="onRose" variant="cuerpo">
+      {startsLater ? (
+        <Text tone="onRose" variant="cuerpo">
+          {`Empieza el ${formatListDate(subscription.startsOn)}`}
+        </Text>
+      ) : null}
+      <Text tone="onRose" variant="compacto">
         {endsLine(subscription, active)}
       </Text>
       {subscription.extraClassesLine ? (
@@ -63,9 +75,8 @@ export function ClientPlanCard({
       ) : null}
       {nextPlan === null ? null : (
         <>
-          <View style={styles.rule} testID="client-plan-next-rule" />
           {/* E-C09: which Plan is paid, with no sentence about selling. */}
-          <Text tone="onRose" variant="cuerpo">
+          <Text style={styles.next} tone="onRose" variant="compacto">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
           </Text>
         </>
@@ -75,15 +86,22 @@ export function ClientPlanCard({
 }
 
 const styles = StyleSheet.create({
+  // Board E-C09: 12 under the rule.
+  next: { marginTop: spacing.smd },
   card: {
     ...surfaces.emphasis,
     gap: spacing.smd,
     paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.lgXl,
+    paddingBottom: spacing.lgXl,
+    paddingTop: spacing.lg,
   },
-  count: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
+  count: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    marginTop: spacing.smd,
+  },
   plan: { flex: 1 },
-  rule: { backgroundColor: colors.border, height: 1, marginTop: spacing.sm },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   unit: { flexShrink: 1 },
 });

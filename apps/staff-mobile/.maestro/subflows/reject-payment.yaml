@@ -1,0 +1,48 @@
+# Rejects the payment under review with a reason. The actions are pinned on a
+# phone; beside the queue on a tablet they end the scrolling content.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element:
+      id: "review-reject"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "review-reject"
+- extendedWaitUntil:
+    visible:
+      id: "review-reject-reason"
+    timeout: 10000
+- tapOn:
+    id: "review-reject-reason"
+- waitForAnimationToEnd
+- inputText: "El monto no coincide con la transferencia."
+# The iPad keyboard has its own «Hide keyboard» key; the phone has none, and
+# Maestro's hideKeyboard taps the receipt there.
+- tapOn:
+    text: "Hide keyboard"
+    optional: true
+- waitForAnimationToEnd
+# A landscape Android tablet leaves less than half the screen to the form.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- waitForAnimationToEnd
+# iOS counts the button behind the keyboard as visible, and the form does not
+# scroll there: a tap outside the field puts the keyboard away.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Motivo del rechazo"
+      - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "review-reject-confirm"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: ${SHOT}
+- tapOn:
+    id: "review-reject-confirm"

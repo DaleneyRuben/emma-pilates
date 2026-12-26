@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { StaffPayRowDto } from "@pilates/api-contracts";
 import { formatListDate } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { isApiError } from "../../../api/problem";
@@ -31,7 +31,10 @@ import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
-import { attendancePendingMessage } from "../attendance-pending-message";
+import {
+  attendanceInReviewMessage,
+  attendancePendingMessage,
+} from "../attendance-pending-message";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
 import {
   SalaryReceiptField,
@@ -63,9 +66,15 @@ function failureOf(error: unknown, row: StaffPayRowDto): string {
       row.role === "nutritionist",
     );
   }
+  if (
+    isApiError(error) &&
+    error.code === "pay_statement_attendance_in_review"
+  ) {
+    return attendanceInReviewMessage;
+  }
   // Review: another Administrator paid her first.
   if (isApiError(error) && error.code === "pay_statement_already_paid") {
-    return "Este sueldo ya estaba pagado. Cierra y mira Pagado.";
+    return "Este sueldo ya estaba pagado. Cierra y mira Pagados.";
   }
   return backOfficeProblem(error).message;
 }
@@ -94,6 +103,15 @@ export function PayStaffForm({
       date: boliviaToday(),
     },
   });
+  // 2-148: an amount nobody touched is the one she is owed now.
+  const owed = row.statement.totalCentavos;
+  const shown = useRef(owed);
+  useEffect(() => {
+    if (shown.current === owed) return;
+    shown.current = owed;
+    if (form.getFieldState("amountCentavos").isDirty) return;
+    form.resetField("amountCentavos", { defaultValue: bolivianosText(owed) });
+  }, [form, owed]);
   const typed = parseBolivianos(
     useWatch({ control: form.control, name: "amountCentavos" }),
   );
@@ -116,6 +134,10 @@ export function PayStaffForm({
     onError: (error) => {
       const problem = backOfficeProblem(error);
       if (problem.code === "salary_receipt_not_ready") setReceipt(null);
+      // 3-A6-02: the review opened after the page loaded; its row says so now.
+      if (problem.code === "pay_statement_attendance_in_review") {
+        void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
+      }
       if (problem.field === "date") {
         form.setError("date", { message: problem.message });
       }
@@ -169,12 +191,17 @@ export function PayStaffForm({
                 )}
               />
             </div>
-            <p className="tipo-secundario text-texto">{calculatedHelp(row)}</p>
+            {Object.keys(form.formState.errors).length > 0 ? null : (
+              <p className="tipo-secundario text-texto">
+                {calculatedHelp(row)}
+              </p>
+            )}
           </div>
           <SalaryReceiptField
             value={receipt}
             onChange={setReceipt}
             action="guardar"
+            toldAtFoot
             hintId={receiptHintId}
             onUploadingChange={setUploading}
           />

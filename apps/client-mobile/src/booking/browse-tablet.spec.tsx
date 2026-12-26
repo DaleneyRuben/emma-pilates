@@ -38,7 +38,10 @@ function rowAround(element: Element): Element {
   throw new Error("no row");
 }
 
-async function openReservar(routes: Parameters<typeof routeFetcher>[0] = {}) {
+async function openReservar(
+  routes: Parameters<typeof routeFetcher>[0] = {},
+  shows: RegExp | string = /^Reformer Pilates \d/,
+) {
   const fetcher = routeFetcher({
     "/api/v1/clients/current": () => jsonResponse(profile),
     "/api/v1/clients/current/subscription": () => jsonResponse(subscription(5)),
@@ -53,9 +56,7 @@ async function openReservar(routes: Parameters<typeof routeFetcher>[0] = {}) {
     timeout: 10_000,
   });
   await fireEvent.press(screen.getByTestId("tab-booking", hidden));
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen(),
-  );
+  await waitFor(() => expect(screen.getByRole("button", { name: shows })).toBeOnTheScreen());
   return { fetcher, screen };
 }
 
@@ -99,7 +100,7 @@ describe("Reservar on a tablet", () => {
     });
     // Board 03Tc: a rosa 50 disc ringed in rosa 200 and a Work Sans 16/600 title.
     expect(empty.getByTestId("empty-state-disc", hidden)).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
       height: 64,

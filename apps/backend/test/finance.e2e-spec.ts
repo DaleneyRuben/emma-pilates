@@ -36,6 +36,14 @@ describe('finance endpoints (e2e)', () => {
       nutritionistCostCentavos: 15_000,
       resultCentavos: 2_495_000,
       breakEvenCentavos: 2_538_095,
+      costs: {
+        registeredCentavos: 0,
+        expectedCentavos: 2_132_000,
+        unpaidClasses: 73,
+        unpaidClassesMonth: new Date('2026-08-01T00:00:00.000Z'),
+        unpaidSalaryMonths: [new Date('2026-08-01T00:00:00.000Z')],
+        salaryMonths: [],
+      },
     });
     seedOpeningBudget.mockResolvedValue({ seeded: true });
 
@@ -85,6 +93,11 @@ describe('finance endpoints (e2e)', () => {
           cashIncomeCentavos: 4_000_000,
           contingencyPercent: 10,
           breakEvenCentavos: 2_538_095,
+          costs: {
+            unpaidClassesMonth: '2026-08-01',
+            unpaidSalaryMonths: ['2026-08-01'],
+            salaryMonths: [],
+          },
         }),
       );
     expect(monthResult).toHaveBeenCalledWith(

@@ -173,13 +173,19 @@ describe("AW03 Cada semana with several days", () => {
     expect(hour(panel, 2)).toHaveAccessibleDescription(
       "Ya está el lunes a las 07:00.",
     );
-    expect(day(panel, 2)).toHaveAttribute("aria-invalid", "true");
+    // RW-horario-nueva-repetidos: the hour alone in red, and the foot says so.
+    expect(day(panel, 2)).toHaveAttribute("aria-invalid", "false");
+    expect(
+      within(panel).getByText(
+        "Dos días se repiten o se cruzan. Revisa las filas.",
+      ),
+    ).toBeInTheDocument();
 
     await user.clear(hour(panel, 2));
     await user.type(hour(panel, 2), "07:30");
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
     expect(hour(panel, 2)).toHaveAccessibleDescription(
-      "Se cruza con el lunes a las 07:00.",
+      "Se cruza con Lunes 07:00.",
     );
     expect(posted).toBe(false);
   });

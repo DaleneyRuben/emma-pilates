@@ -243,7 +243,7 @@ export function AvailabilityBlockFormScreen({
             </View>
           </View>
         ) : branches[0] === undefined ? null : (
-          <View style={styles.card}>
+          <View style={styles.single}>
             <CardLabel>Sucursal</CardLabel>
             <Text variant="titulo-fila">{branches[0].name}</Text>
           </View>
@@ -364,6 +364,8 @@ export function AvailabilityBlockFormScreen({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.controls, gap: spacing.smLg },
+  // E-N07a: one Branch alone is a fact, between lines.
+  single: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.md },
   // Board N07: the day picker is a closed card; its strip fades at the border (344u).
   dateCard: {
     ...surfaces.outlined,

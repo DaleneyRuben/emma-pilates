@@ -111,8 +111,8 @@ function SheetBody({
 }
 
 const styles = StyleSheet.create({
-  body: { gap: spacing.lg },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  body: { gap: spacing.md },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.smd },
   clear: { alignSelf: "center" },
   group: { gap: spacing.sm },
 });

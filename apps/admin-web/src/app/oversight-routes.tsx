@@ -1,4 +1,5 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
+import { lazyPage } from "./lazy-page";
 import { feedbackSearchSchema } from "../feedback/feedback-search";
 import { evaluationSearchSchema } from "../oversight/evaluations/evaluation-search";
 import { nameSearchSchema } from "../oversight/oversight-search";
@@ -11,7 +12,7 @@ const evaluationsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/horario/nutricion",
   validateSearch: optionalSearch(evaluationSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../oversight/evaluations/evaluations-route"),
     "EvaluationsRoute",
   ),
@@ -20,7 +21,7 @@ const evaluationsRoute = createRoute({
 const promotionsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/promociones",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../promotions/promotions-route"),
     "PromotionsRoute",
   ),
@@ -30,7 +31,7 @@ const referralsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/promociones/referidos",
   validateSearch: optionalSearch(nameSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../oversight/referrals/referrals-route"),
     "ReferralsRoute",
   ),
@@ -41,7 +42,7 @@ const feedbackRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/comentarios",
   validateSearch: optionalSearch(feedbackSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../feedback/feedback-route"),
     "FeedbackRoute",
   ),

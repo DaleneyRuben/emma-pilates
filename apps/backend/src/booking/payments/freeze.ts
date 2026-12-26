@@ -1,4 +1,10 @@
-import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
+import { boliviaDate } from '../../time/bolivia-time';
+import {
+  addOpenDays,
+  noClosedDays,
+  openDaysIn,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
 
 export const bookingDuringFreezeMessage = (endsOn: Date): string =>
   `Booking is during a Freeze until ${endsOn.toISOString().slice(0, 10)}`;
@@ -32,7 +38,16 @@ export type FreezeRequestFacts = {
   subscriptionStartsOn?: Date;
   /** Booking ADR-0015: a live Observation holds the Subscription. */
   held?: boolean;
+  /** Days the studio closed and gave back: the Freeze never gives them. */
+  closedDays?: ClosedDays;
 };
+
+/** The plan's end once it has the days of that Freeze. */
+export const endWithFreeze = (
+  planEndsOn: Date,
+  freeze: { startsOn: Date; endsOn: Date },
+  closed: ClosedDays = noClosedDays,
+): Date => addOpenDays(planEndsOn, openDaysIn(freeze, closed), closed);
 
 const refused = (code: FreezeRefusalCode) =>
   ({ allowed: false, code }) as const;
@@ -94,6 +109,10 @@ export const decideFreezeRequest = (
   return {
     allowed: true,
     frozenDays,
-    extendedEndsOn: addCivilDays(facts.endsOn, frozenDays),
+    extendedEndsOn: endWithFreeze(
+      facts.endsOn,
+      { startsOn: facts.startsOn, endsOn: facts.endsOnRequest },
+      facts.closedDays,
+    ),
   };
 };

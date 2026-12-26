@@ -69,7 +69,9 @@ export function staffNotificationDestination(
     ];
   }
   if (
-    (role === "trainer" && destinationType === "trainer_schedule") ||
+    // A class administration cancelled names itself; her agenda is where it was (audit 2-170).
+    (role === "trainer" &&
+      (destinationType === "trainer_schedule" || destinationType === "session")) ||
     (role === "nutritionist" && destinationType === "nutritionist_agenda")
   ) {
     return ["AgendaTab", { screen: "Agenda" }];

@@ -37,7 +37,7 @@ export function PayGroupRows({
         </View>
       )}
       {lead}
-      <RowCard>
+      <RowCard inset={8 + spacing.md}>
         {groups.map((group) => {
           const selected = group.key === selectedKey;
           const ink = selected ? "onDark" : "ink";
@@ -71,10 +71,10 @@ export function PayGroupRows({
                   </Text>
                 )}
               </View>
-              <Text tone={ink} variant="cifra">
+              <Text tone={ink} variant="valor">
                 {formatMoney(group.centavos)}
               </Text>
-              {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
+              {selected ? null : <Chevron flush size={16} tone="muted" />}
             </Pressable>
           );
         })}

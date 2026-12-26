@@ -1,17 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
+import { InColumnContext } from "../components/panel/in-column-context";
 import { Button } from "../components/ui/button";
-import { CircleAlert, FileText, RefreshCw } from "../components/ui/icons";
-import { TextLink } from "../components/ui/text-link";
+import { ZoomIn } from "../components/ui/icons";
+import { cn } from "../lib/cn";
 import { ReceiptDialog } from "./receipt-dialog";
+import { receiptPlaceClass } from "./review-layout";
 
 const formats: Record<string, string> = {
   "image/jpeg": "JPG",
   "image/png": "PNG",
-  "image/webp": "WEBP",
+  "image/webp": "WebP",
 };
-
-const boxClass =
-  "flex items-start gap-2 rounded-control border border-borde bg-superficie p-3 tipo-compacto text-texto";
 
 type ReceiptViewerProps = {
   /** The authenticated, never-cached receipt route; null once deleted. */
@@ -20,100 +19,97 @@ type ReceiptViewerProps = {
   receiptMissing?: boolean;
   mediaType: string | undefined;
   clientName: string;
-  /** What to check on it: how it was sent, the amount and when. */
-  details: readonly string[];
+  /** Its height on the phone: less when there is more to read under it. */
+  room?: "whole" | "notice" | "reason";
   /** Reads the review again, so an ended session or a deleted receipt shows. */
   onRetry: () => Promise<unknown>;
 };
 
+const phoneHeights = {
+  whole: "max-h-[430px]",
+  notice: "max-h-[330px]",
+  reason: "max-h-[300px]",
+};
+
 /**
- * AW29 with follow-up 21: the receipt the Administrator checks against the
- * bank, and "Ver en grande" above the panel. The image comes straight from
- * the backend's private route with the session cookie and `no-store`
- * (ADR-0026, ADR-0063); nothing keeps a copy of it.
+ * AW29 (1A): the whole receipt the Administrator checks against the bank,
+ * with a magnifier that opens it large. The image comes straight from the
+ * backend's private route with the session cookie and `no-store` (ADR-0026,
+ * ADR-0063); nothing keeps a copy of it.
  */
 export function ReceiptViewer({
   receiptUrl,
   receiptMissing = false,
   mediaType,
   clientName,
-  details,
+  room = "whole",
   onRetry,
 }: ReceiptViewerProps) {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [enlarged, setEnlarged] = useState(false);
+  const place = receiptPlaceClass(useContext(InColumnContext));
   const label = `Comprobante de ${clientName}`;
   const caption = `Comprobante · ${formats[mediaType ?? ""] ?? "imagen"}`;
 
   if (receiptUrl === null) {
     return (
-      <ReceiptSection>
-        <p className={boxClass}>
-          <FileText size={18} aria-hidden="true" className="shrink-0" />
+      <EmptyPlace className={cn("h-[140px]", place)}>
+        <p>
           {receiptMissing
             ? "Todavía no hay comprobante."
             : "El comprobante ya no está disponible."}
         </p>
-      </ReceiptSection>
+      </EmptyPlace>
     );
   }
 
   if (failed) {
     return (
-      <ReceiptSection>
-        <div role="alert" className={boxClass}>
-          <CircleAlert size={18} aria-hidden="true" className="shrink-0" />
-          <div className="flex flex-col items-start gap-1.5">
-            <p>No pudimos mostrar el comprobante.</p>
-            <Button
-              variant="neutral"
-              size="sm"
-              onClick={() =>
-                void onRetry().then(() => {
-                  setAttempt((count) => count + 1);
-                  setFailed(false);
-                })
-              }
-            >
-              <RefreshCw aria-hidden="true" />
-              Reintentar
-            </Button>
-          </div>
-        </div>
-      </ReceiptSection>
+      <EmptyPlace alert className={cn("h-[220px]", place)}>
+        <p>No pudimos mostrar el comprobante.</p>
+        <Button
+          variant="neutral"
+          size="sm"
+          onClick={() =>
+            void onRetry().then(() => {
+              setAttempt((count) => count + 1);
+              setFailed(false);
+            })
+          }
+        >
+          Reintentar
+        </Button>
+      </EmptyPlace>
     );
   }
 
   return (
-    <ReceiptSection
-      action={
-        <TextLink onClick={() => setEnlarged(true)}>Ver en grande</TextLink>
-      }
+    <div
+      className={cn(
+        "relative flex justify-center min-[700px]:overflow-hidden min-[700px]:rounded-control min-[700px]:border min-[700px]:border-borde min-[700px]:bg-superficie-hundida",
+        place,
+      )}
     >
+      <img
+        key={attempt}
+        src={receiptUrl}
+        alt={label}
+        onError={() => setFailed(true)}
+        // The magnifier is the way in for the keyboard and screen readers.
+        onClick={() => setEnlarged(true)}
+        className={cn(
+          "max-w-full cursor-zoom-in rounded-control border border-borde min-[700px]:size-full min-[700px]:max-h-none min-[700px]:rounded-none min-[700px]:border-0 min-[700px]:object-contain",
+          phoneHeights[room],
+        )}
+      />
       <button
         type="button"
+        aria-label="Ver en grande"
         onClick={() => setEnlarged(true)}
-        className="flex items-center gap-3.5 rounded-tarjeta border border-borde bg-superficie p-3 text-left focus-visible:shadow-foco"
+        className="absolute right-2.5 bottom-2.5 flex size-11 items-center justify-center rounded-full border border-borde-fuerte bg-superficie text-texto focus-visible:shadow-foco"
       >
-        <img
-          key={attempt}
-          src={receiptUrl}
-          alt={label}
-          onError={() => setFailed(true)}
-          className="h-28 w-[84px] shrink-0 rounded-[10px] border border-borde object-cover"
-        />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 tipo-secundario tabular">
-          {details.map((detail, index) => (
-            <span
-              key={detail}
-              className={index === 0 ? "tipo-compacto-500" : undefined}
-            >
-              {detail}
-            </span>
-          ))}
-          <span>{caption}</span>
-        </span>
+        <ZoomIn size={20} aria-hidden="true" />
       </button>
       <ReceiptDialog
         open={enlarged}
@@ -122,24 +118,29 @@ export function ReceiptViewer({
         alt={`${label}, ampliado`}
         caption={caption}
       />
-    </ReceiptSection>
+    </div>
   );
 }
 
-function ReceiptSection({
-  action,
+/** The receipt's place when there is no picture in it. */
+function EmptyPlace({
+  alert = false,
+  className,
   children,
 }: {
-  action?: ReactNode;
+  alert?: boolean;
+  className: string;
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-1.5">
-      <div className="flex min-h-[44px] items-center justify-between gap-3">
-        <h3 className="tipo-titulo-bloque">Comprobante</h3>
-        {action}
-      </div>
+    <div
+      role={alert ? "alert" : undefined}
+      className={cn(
+        "flex flex-col items-center justify-center gap-3.5 rounded-control border border-borde bg-superficie-hundida px-[22px] text-center tipo-compacto text-texto",
+        className,
+      )}
+    >
       {children}
-    </section>
+    </div>
   );
 }

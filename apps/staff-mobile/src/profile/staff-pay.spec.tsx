@@ -50,8 +50,8 @@ describe("Staff Mis pagos", () => {
     expect(october.getByText("Pagado el dom 1 nov")).toBeOnTheScreen();
     // Audit SG-02 (E-M01): the history row's amount in Lora 18.
     expect(october.getByText("Bs 322")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 16,
     });
     // Board E-M01 (audit E26): each row starts with its state's disc, the
     // clock while open and the check once paid.

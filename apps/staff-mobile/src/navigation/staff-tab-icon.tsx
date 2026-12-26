@@ -69,15 +69,7 @@ const shapes = {
 
 export type StaffTabIconName = keyof typeof shapes;
 
-export function StaffTabIcon({
-  color,
-  focused,
-  name,
-}: {
-  color: string;
-  focused: boolean;
-  name: StaffTabIconName;
-}) {
+export function StaffTabIcon({ color, name }: { color: string; name: StaffTabIconName }) {
   return (
     <Svg
       accessibilityElementsHidden
@@ -87,7 +79,7 @@ export function StaffTabIcon({
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={focused ? 1.6 : 1.5}
+      strokeWidth={1.7}
       testID={`staff-tab-icon-${name}`}
       viewBox="0 0 24 24"
       width={22}

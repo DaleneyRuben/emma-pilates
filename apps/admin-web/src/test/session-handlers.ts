@@ -4,9 +4,13 @@ import { clientFileHandlers } from "./client-file-handlers";
 import { activeBranchesHandler } from "./booking-handlers";
 import { coordinatorHomeHandlers, homeHandlers } from "./home-handlers";
 import { apiUrl, jsonResponse, problemResponse } from "./msw";
+import { firstClassList } from "./first-class-fixtures";
+import { plansEndingList } from "./plans-ending-fixtures";
+import { unfinishedPurchaseList } from "./unfinished-purchase-fixtures";
 import { pendingBadgeHandler } from "./payment-fixtures";
 import { emptyRosterHandler } from "./roster-fixtures";
 import {
+  bookingAnnouncementHandler,
   studioRulesHandler,
   studioSettings,
   studioSettingsHandler,
@@ -47,6 +51,7 @@ export const paolaProfile = {
 export const signedInHandlers = () => [
   http.get(apiUrl(currentSessionPath), () => jsonResponse(paolaPrincipal)),
   http.get(apiUrl(staffProfilePath), () => jsonResponse(paolaProfile)),
+  bookingAnnouncementHandler(),
   activeBranchesHandler(),
   http.get(apiUrl("/api/v1/administrator/sessions"), () => jsonResponse([])),
   emptyRosterHandler(),
@@ -58,6 +63,9 @@ export const signedInHandlers = () => [
   http.get(apiUrl("/api/v1/administrator/contact-alerts"), () =>
     jsonResponse({ items: [], totalItems: 0 }),
   ),
+  unfinishedPurchaseList([]),
+  firstClassList([]),
+  plansEndingList([]),
   studioRulesHandler(),
   studioSettingsHandler(),
   ...homeHandlers(),
@@ -107,10 +115,15 @@ export const coordinatorHandlers = () => [
   http.get(apiUrl("/api/v1/administrator/contact-alerts"), () =>
     jsonResponse({ items: [], totalItems: 0 }),
   ),
+  unfinishedPurchaseList([]),
+  firstClassList([]),
+  plansEndingList([]),
   http.get(apiUrl("/api/v1/administrator/equipment-flags"), () =>
     jsonResponse([]),
   ),
   branchSuppliesHandler(),
+  // The Coordinator never reads the announcement, only the public rules.
+  studioRulesHandler(),
   studioSettingsHandler({
     ...studioSettings,
     evaluationPriceCentavos: null,

@@ -90,7 +90,9 @@ export function ExpenseCategoriesEditor() {
       <p className="tipo-secundario text-texto">Todo el estudio</p>
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
       {query.isPending ? (
-        <LoadingNotice rows={2}>Cargando categorías…</LoadingNotice>
+        <LoadingNotice rows={2} written>
+          Cargando categorías…
+        </LoadingNotice>
       ) : query.isError ? (
         <QueryFailure
           error={query.error}
@@ -104,7 +106,7 @@ export function ExpenseCategoriesEditor() {
       ) : (
         <ul
           aria-label="Categorías de gasto"
-          className="flex flex-col divide-y divide-borde border-y border-borde text-texto md:rounded-tarjeta md:border md:px-4"
+          className="flex flex-col lineas-suaves text-texto md:rounded-tarjeta md:border md:border-borde md:px-4"
         >
           {query.data.map((category) => (
             <CategoryRow

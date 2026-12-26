@@ -50,7 +50,7 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(rows.getAllByTestId("plain-row-disc", { includeHiddenElements: true })).toHaveLength(2);
     expect(rows.getByRole("button", { name: "Historial de clases" })).toBeOnTheScreen();
     expect(rows.queryByRole("button", { name: "Registrar pago" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "WhatsApp" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^WhatsApp a / })).toBeNull();
     expect(screen.queryByText("Contactos")).toBeNull();
   });
 

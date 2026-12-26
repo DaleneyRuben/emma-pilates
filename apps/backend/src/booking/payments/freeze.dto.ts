@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ClientPhotoDto } from '../client/client-discovery.dto';
+import { WholeHealthPauseDto } from '../health-pause/whole-health-pause.dto';
 
 // A shape match is not a calendar date: 2026-02-31 rolls into March.
 export const isCivilDate = (value: string): boolean =>
@@ -206,6 +207,13 @@ export class FreezeReviewDto {
     description: 'Why it was refused, as the Client was told (W16)',
   })
   refusalReason?: string | null;
+
+  @ApiPropertyOptional({
+    type: () => WholeHealthPauseDto,
+    description:
+      'Only with kind health, when a renewal split the pause between two plans: all of it, the same on each of its rows, to show it once (1.7.0)',
+  })
+  wholePause?: WholeHealthPauseDto;
 }
 
 export class FreezeSummaryDto {

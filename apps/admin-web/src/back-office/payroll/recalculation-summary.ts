@@ -1,9 +1,5 @@
 import type { PayStatementDto } from "@pilates/api-contracts";
-import { boliviaParts } from "../../lib/bolivia-time";
 import { formatBolivianos } from "../../lib/money";
-
-const lower = (text: string) =>
-  text.charAt(0).toLocaleLowerCase("es") + text.slice(1);
 
 type Owed = { name: string; totalCentavos: number };
 
@@ -35,13 +31,12 @@ const changeOf = (
   return `${after.name} pasó de ${formatBolivianos(before.totalCentavos)} a ${formatBolivianos(after.totalCentavos)}`;
 };
 
-// Finding 105: «Volver a calcular» says when it ran and whose pay changed,
+// Finding 105: «Volver a calcular» says whose pay changed (RW-sueldos-recalculado),
 // comparing the statements shown before and after it.
 export function recalculationSummary(
   periodLabel: string,
   before: PayStatementDto[],
   after: PayStatementDto[],
-  now: Date = new Date(),
 ): string {
   const owedBefore = owedByPerson(before);
   const owedAfter = owedByPerson(after);
@@ -50,7 +45,6 @@ export function recalculationSummary(
     const change = changeOf(owedBefore.get(id), owedAfter.get(id));
     return change === null ? [] : [change];
   });
-  const head = `Recalculamos ${lower(periodLabel)} a las ${boliviaParts(now).time}.`;
-  if (changes.length === 0) return `${head} Ningún sueldo cambió.`;
-  return `${head} Cambió ${changes.length} ${changes.length === 1 ? "sueldo" : "sueldos"}: ${changes.join("; ")}.`;
+  if (changes.length === 0) return `${periodLabel}: ningún sueldo cambió.`;
+  return `${periodLabel}: cambió ${changes.length} ${changes.length === 1 ? "sueldo" : "sueldos"}: ${changes.join("; ")}.`;
 }

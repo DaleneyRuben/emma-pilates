@@ -18,7 +18,9 @@ export type AdministrationErrorCode =
   | 'promotion_contact_not_found'
   | 'branch_in_use'
   | 'class_type_in_use'
+  | 'branch_name_taken'
   | 'class_type_name_taken'
+  | 'plan_name_taken'
   | 'invalid_catalog_value'
   | 'invalid_schedule'
   | 'trainer_not_assignable'
@@ -59,7 +61,9 @@ const statuses: Record<AdministrationErrorCode, number> = {
   promotion_contact_not_found: 404,
   branch_in_use: 409,
   class_type_in_use: 409,
+  branch_name_taken: 409,
   class_type_name_taken: 409,
+  plan_name_taken: 409,
   invalid_catalog_value: 400,
   invalid_schedule: 400,
   trainer_not_assignable: 409,

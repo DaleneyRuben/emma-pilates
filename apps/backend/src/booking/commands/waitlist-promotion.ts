@@ -2,13 +2,21 @@ import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import { WaitlistClosureReason } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import {
+  holderOf,
+  holderSelect,
+  waitlistPlaceNotice,
+} from '../sessions/class-notices';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { promoteWaitlist } from './promote-waitlist';
 import {
   findApprovedFreeze,
   findCoveringSubscription,
 } from './eligible-subscription';
 import { fundBooking } from './fund-booking';
+import { readBookingOpening } from '../studio-settings/booking-opening';
 import { overlappingBookingWhere } from './overlapping-booking';
+import { spendGuestPass, wouldSpendGuestPass } from './spend-guest-pass';
 
 export type WaitlistPromotionDependencies = {
   now: () => Date;
@@ -41,11 +49,13 @@ export const loadSession = async (
 
 // Promotes the oldest eligible Waitlist entries into a Session's free seats,
 // inside the caller's Serializable transaction.
-export const promoteWaitlistInTransaction = (
+export const promoteWaitlistInTransaction = async (
   transaction: Prisma.TransactionClient,
   sessionId: string,
   { now, recordNotification }: WaitlistPromotionDependencies,
 ): Promise<{ entryId: string; bookingId: string }[]> => {
+  // Nobody gets a class before booking opens (booking ADR-0022).
+  if (!(await readBookingOpening(transaction, now())).open) return [];
   return promoteWaitlist(
     { sessionId },
     {
@@ -74,7 +84,14 @@ export const promoteWaitlistInTransaction = (
           onDate,
           needsAllowance: true,
         });
-        return subscription === null ? null : { id: subscription.id };
+        if (subscription === null) return null;
+        return {
+          id: subscription.id,
+          spendsGuestPass: await wouldSpendGuestPass(transaction, {
+            clientId,
+            subscriptionId: subscription.id,
+          }),
+        };
       },
       hasOverlappingBooking: (window) =>
         transaction.booking
@@ -93,6 +110,7 @@ export const promoteWaitlistInTransaction = (
             transaction.booking.create({ data: input, select: { id: true } }),
         });
         if (booking === null) throw new Error('No eligible Subscription');
+        await spendGuestPass(transaction, { ...input, bookingId: booking.id });
         return booking;
       },
       closeAsPromoted: async ({ entryId, bookingId }) => {
@@ -109,20 +127,28 @@ export const promoteWaitlistInTransaction = (
           where: { id: bookingId },
           select: {
             client: { select: { account: { select: { id: true } } } },
-            session: { select: { classType: { select: { name: true } } } },
+            subscription: { select: holderSelect },
+            session: {
+              select: { startsAt: true, classType: { select: { name: true } } },
+            },
           },
         });
         if (promoted.client.account !== null) {
-          await recordNotification(transaction, {
-            accountId: promoted.client.account.id,
-            category: 'booking_schedule',
-            type: 'waitlist_promoted',
-            businessEventKey: `waitlist-promoted:${entryId}`,
-            title: 'Lugar liberado',
-            message: `¡Tienes un lugar! Te promovimos de la lista de espera para tu clase de ${promoted.session.classType.name}.`,
-            destination: { type: 'booking', id: bookingId },
-            occurredAt: closedAt,
-          });
+          await recordNotification(
+            transaction,
+            waitlistPlaceNotice({
+              accountId: promoted.client.account.id,
+              waitlistEntryId: entryId,
+              bookingId,
+              classTypeName: promoted.session.classType.name,
+              startsAt: promoted.session.startsAt,
+              now: now(),
+              occurredAt: closedAt,
+              cancellationWindowMinutes:
+                await readCancellationWindowMinutes(transaction),
+              holder: holderOf(promoted.subscription),
+            }),
+          );
         }
       },
       now,

@@ -1,6 +1,15 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render as renderNative } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { PaymentStatusView } from "./payment-status-view";
+
+const render = (screen: ReactElement) =>
+  renderNative(
+    <SafeAreaInsetsContext.Provider value={{ bottom: 34, left: 0, right: 0, top: 47 }}>
+      {screen}
+    </SafeAreaInsetsContext.Provider>,
+  );
 
 const hidden = { includeHiddenElements: true };
 
@@ -15,30 +24,43 @@ const payment = {
 // state block, a plain Rosa profundo line icon (no disc, FIX-089) over a Lora
 // 24 title, the note, the Plan's facts, and real buttons.
 describe("PaymentStatusView", () => {
-  it.each([
-    ["pending", "Tu pago está en revisión", "hourglass"],
-    ["confirmed", "¡Pago confirmado!", "check"],
-    ["rejected", "No pudimos confirmar tu pago", "alert"],
-  ] as const)("draws the %s state with its title in the band", async (state, title, icon) => {
+  it("draws the rejected state with its title in the band", async () => {
     const screen = await render(
       <PaymentStatusView
         endsOn="2026-12-01"
         onHome={jest.fn()}
         onPrimary={jest.fn()}
         payment={payment}
-        state={state}
+        state="rejected"
       />,
     );
 
-    // Rosa Emma C11: the band holds the Lora 30 title and the glyph on a white disc.
-    expect(screen.getByRole("header", { name: title })).toHaveStyle({ fontSize: 34 });
+    // Rosa Emma C11c: the band holds the title and the glyph on a white disc.
+    expect(screen.getByRole("header", { name: "No pudimos confirmar tu pago" })).toHaveStyle({
+      fontSize: 34,
+    });
     expect(screen.getByTestId("payment-status-disc")).toHaveStyle({ backgroundColor: "#FFFDFA" });
-    expect(screen.getByTestId(`payment-status-icon-${icon}`, hidden)).toHaveProp(
-      "stroke",
-      "#4A4A4A",
-    );
+    expect(screen.getByTestId("payment-status-icon-alert", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByTestId("payment-status-facts")).toBeOnTheScreen();
     expect(screen.getByText("12 clases")).toBeOnTheScreen();
+  });
+
+  // Follow-ups 361 and 380 (C11, 11T): the drawing over the layer, no hourglass nor branch.
+  it("draws a payment in review with its drawing over the layer", async () => {
+    const onHome = jest.fn();
+    const screen = await render(
+      <PaymentStatusView onHome={onHome} payment={payment} state="pending" />,
+    );
+
+    expect(screen.getByRole("header", { name: "Tu pago está en revisión" })).toBeOnTheScreen();
+    expect(screen.getByTestId("review-figure", hidden)).toBeOnTheScreen();
+    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
+    expect(screen.queryByTestId("review-figure")).toBeNull();
+    expect(screen.queryByTestId("payment-status-disc")).toBeNull();
+    expect(screen.getByTestId("payment-status-facts")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(screen.getByText("12 clases")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
+    expect(onHome).toHaveBeenCalledTimes(1);
   });
 
   it("shows the owner's pending copy and the amount", async () => {
@@ -51,6 +73,36 @@ describe("PaymentStatusView", () => {
     expect(screen.getByText("Bs 697")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
+  });
+
+  // Owner, 2026-12-23: a first Plan that starts later.
+  it.each([
+    [
+      { open: false, opensOn: "2026-12-01" },
+      ["Tu plan empieza el lun 7 dic.", "Podrás reservar desde el mar 1 dic."],
+      ["Listo"],
+    ],
+    [
+      { open: true, opensOn: "2026-11-24" },
+      ["Tu plan empieza el lun 7 dic.", "Ya puedes reservar tu primera clase."],
+      ["Reservar una clase", "Ir al inicio"],
+    ],
+    [null, ["Tu plan empieza el lun 7 dic."], ["Reservar una clase", "Ir al inicio"]],
+  ])("says when she can book a Plan that starts later: %j", async (booking, lines, buttons) => {
+    const screen = await render(
+      <PaymentStatusView
+        booking={booking}
+        onHome={jest.fn()}
+        onPrimary={jest.fn()}
+        payment={payment}
+        startsOn="2026-12-07"
+        state="confirmed"
+      />,
+    );
+
+    for (const line of lines) expect(screen.getByText(line)).toBeOnTheScreen();
+    expect(screen.getAllByRole("button")).toHaveLength(buttons.length);
+    for (const name of buttons) expect(screen.getByRole("button", { name })).toBeOnTheScreen();
   });
 
   it("offers booking and home once confirmed, with the end date", async () => {
@@ -67,8 +119,7 @@ describe("PaymentStatusView", () => {
     );
 
     expect(screen.getByText("Tu plan ya está activo.")).toBeOnTheScreen();
-    expect(screen.getByText("Vence")).toBeOnTheScreen();
-    expect(screen.getByText("mar 1 dic")).toBeOnTheScreen();
+    expect(screen.getByText("Vence: mar 1 dic")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
     await fireEvent.press(screen.getByRole("button", { name: "Ir al inicio" }));
     expect(onPrimary).toHaveBeenCalled();
@@ -91,7 +142,7 @@ describe("PaymentStatusView", () => {
 
     expect(screen.getByText("Tu plan empieza el sáb 9 ene.")).toBeOnTheScreen();
     expect(screen.queryByText("Tu plan ya está activo.")).toBeNull();
-    expect(screen.getByText("dom 7 feb")).toBeOnTheScreen();
+    expect(screen.getByText("Vence: dom 7 feb")).toBeOnTheScreen();
   });
 
   // FIX-090 (states review Y8): a reason without its full stop still ends

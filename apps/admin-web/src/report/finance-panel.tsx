@@ -1,100 +1,133 @@
-import type { MonthResultDto } from "@pilates/api-contracts";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { MonthCostsDto, MonthResultDto } from "@pilates/api-contracts";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { MonthStepper } from "../components/table/month-stepper";
 import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
-import { Button } from "../components/ui/button";
-import { EmptyState } from "../components/ui/empty-state";
-import { StatTile } from "../components/ui/stat-tile";
-import { InlineError } from "../components/ui/inline-error";
-import { FigureTable } from "../components/table/figure-table";
-import { RowGlyph } from "../components/ui/icon-disc";
-import { ChartColumn, FileText } from "../components/ui/icons";
-import { boliviaMonth } from "../lib/bolivia-time";
+import { AccountantDetail } from "../components/ui/accountant-detail";
+import { MoneyCard, moneyCardsClass } from "../components/ui/money-card";
+import { TextLink } from "../components/ui/text-link";
+import { boliviaMonth, monthName } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
-import {
-  monthResultQueryOptions,
-  seedOpeningBudgetRequest,
-} from "./finance-queries";
+import { BreakEvenPanel } from "./break-even-panel";
+import { costName } from "./cost-names";
+import { monthResultQueryOptions } from "./finance-queries";
+import { PlainTable } from "./plain-table";
+import { ReportBlock } from "./report-block";
 
-function BudgetTable({ result }: { result: MonthResultDto }) {
-  const lines = [
-    ...result.lines.map((line) => ({
-      name: line.name,
-      total: false,
-      budget: formatBolivianos(line.budgetCentavos),
-      spent: formatBolivianos(line.actualCentavos),
-    })),
-    {
-      name: `Imprevistos (${result.contingencyPercent} %)`,
-      total: false,
-      budget: formatBolivianos(result.contingencyCentavos),
-      spent: "—",
-    },
-    {
-      name: "Total",
-      total: true,
-      budget: formatBolivianos(result.budgetTotalCentavos),
-      spent: formatBolivianos(
-        result.lines.reduce((total, line) => total + line.actualCentavos, 0),
-      ),
-    },
-  ];
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="tipo-titulo-bloque text-texto">
-        Presupuesto frente a lo gastado
-      </h2>
-      <FigureTable
-        label="Presupuesto frente a lo gastado"
-        columns={[
-          { label: "Línea", text: true },
-          { label: "Presupuesto", width: "160px" },
-          { label: "Gastado", width: "160px" },
-        ]}
-        rows={lines.map((line) => ({
-          key: line.name,
-          total: line.total,
-          cells: [line.name, line.budget, line.spent],
-          card: {
-            avatar: <RowGlyph icon={line.total ? ChartColumn : FileText} />,
-            title: line.name,
-            lines: [`Presupuesto ${line.budget} · gastado ${line.spent}`],
-          },
-        }))}
-      />
-    </section>
-  );
-}
+const some = (centavos: number) =>
+  centavos === 0 ? null : formatBolivianos(centavos);
 
-function EmptyBudget({ month }: { month: string }) {
-  const queryClient = useQueryClient();
-  const seed = useMutation({
-    mutationFn: seedOpeningBudgetRequest,
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: monthResultQueryOptions(month).queryKey,
-      }),
-  });
+function CostsTable({ title, costs }: { title: string; costs: MonthCostsDto }) {
   return (
-    <EmptyState
-      title="Aún no hay presupuesto."
-      action={
-        <div className="flex flex-col items-center gap-2 max-md:items-stretch">
-          <Button busy={seed.isPending} onClick={() => seed.mutate()}>
-            Cargar presupuesto de apertura
-          </Button>
-          {seed.isError ? (
-            <InlineError>No pudimos cargar el presupuesto.</InlineError>
-          ) : null}
-        </div>
-      }
+    <PlainTable
+      label={title}
+      first="Costo"
+      columns={["Pagado", "Por pagar"]}
+      width="150px"
+      rows={[
+        ...(costs.lines ?? []).map((line, index) => ({
+          key: `${index}:${line.kind}`,
+          name: costName(line, costs.salaryMonths),
+          figures: [some(line.paidCentavos), some(line.pendingCentavos)],
+        })),
+        {
+          key: "total",
+          name: "Total",
+          total: true,
+          figures: [
+            formatBolivianos(costs.registeredCentavos),
+            formatBolivianos(costs.expectedCentavos),
+          ],
+        },
+      ]}
     />
   );
 }
 
-// Follow-up 201: one Bolivia month. Cash income, the tax, the budget against
-// what was spent, the Nutritionist's cost, the result, and the break-even.
+/** Each cost of the month, paid and to pay, and how they make the goal. */
+function MonthCosts({
+  result,
+  costs,
+}: {
+  result: MonthResultDto;
+  costs: MonthCostsDto;
+}) {
+  const [explaining, setExplaining] = useState(false);
+  const title = `Lo que cuesta ${monthName(result.month.slice(0, 7))}`;
+  return (
+    <ReportBlock
+      title={title}
+      aside={
+        <TextLink onClick={() => setExplaining(true)}>
+          Ver cómo se calcula
+        </TextLink>
+      }
+    >
+      <CostsTable title={title} costs={costs} />
+      <BreakEvenPanel
+        result={result}
+        open={explaining}
+        onClose={() => setExplaining(false)}
+      />
+    </ReportBlock>
+  );
+}
+
+/** What came in, what the month needs, and what is missing or left. */
+function GoalCards({ result }: { result: MonthResultDto }) {
+  const name = monthName(result.month.slice(0, 7));
+  const current = result.month.slice(0, 7) === boliviaMonth();
+  const { costs } = result;
+  // Finding 107 (h): the planned classes alone are no goal of a month.
+  const missing = result.breakEvenProgress?.missingCentavos ?? null;
+  return (
+    <div className={moneyCardsClass}>
+      <MoneyCard
+        lead
+        label="Entró"
+        figure={formatBolivianos(result.cashIncomeCentavos)}
+      >
+        <p>{`Pagos confirmados ${current ? "este mes" : `en ${name}`}.`}</p>
+      </MoneyCard>
+      <MoneyCard
+        label="Necesitas"
+        figure={
+          missing === null ? "—" : formatBolivianos(result.breakEvenCentavos)
+        }
+      >
+        {missing === null ? (
+          <p>Registra tus gastos del mes y te decimos cuánto falta cobrar.</p>
+        ) : costs === undefined ? undefined : (
+          <p>
+            {`Costos ${formatBolivianos(costs.registeredCentavos + costs.expectedCentavos)} · Impuesto ${formatBolivianos(costs.taxCentavos ?? 0)}`}
+          </p>
+        )}
+      </MoneyCard>
+      {missing === 0 ? (
+        <MoneyCard
+          label="Te queda"
+          figure={formatSignedBolivianos(result.resultCentavos)}
+        >
+          <p>después de los costos y el impuesto.</p>
+        </MoneyCard>
+      ) : (
+        <MoneyCard
+          label="Te falta cobrar"
+          figure={missing === null ? "—" : formatBolivianos(missing)}
+        >
+          {missing === null ? undefined : (
+            <p>{`para pagar todo lo de ${name}.`}</p>
+          )}
+        </MoneyCard>
+      )}
+    </div>
+  );
+}
+
+// Follow-up 201 (9F): one Bolivia month. What came in, what the month needs,
+// what is missing and each cost, all from the month's real costs (owner,
+// 2026-12-23): the opening budget is kept and no longer shown.
 export function FinancePanel({
   month,
   onMonthChange,
@@ -104,9 +137,10 @@ export function FinancePanel({
 }) {
   const query = useQuery(monthResultQueryOptions(month));
   const result = query.data;
+  const costs = result?.costs;
 
   return (
-    <div className="flex flex-col gap-3 md:gap-4">
+    <div className="flex flex-col gap-3.5">
       <MonthStepper
         month={month}
         latest={boliviaMonth()}
@@ -115,68 +149,40 @@ export function FinancePanel({
       {query.isError ? (
         <QueryFailure
           error={query.error}
-          what="las finanzas"
+          what="el dinero"
           onRetry={() => void query.refetch()}
         />
       ) : result === undefined ? (
-        <LoadingTiles count={4}>Cargando las finanzas…</LoadingTiles>
+        <LoadingTiles count={3}>Cargando el dinero…</LoadingTiles>
       ) : (
         <>
-          <div className="grid gap-2.5 md:grid-cols-2 md:gap-4 min-[1280px]:grid-cols-4">
-            <StatTile
-              bigLabel
-              size="large"
-              tone="destacado"
-              label="Ingresos en caja"
-              figure={formatBolivianos(result.cashIncomeCentavos)}
-              line="Pagos confirmados en el mes"
-            />
-            <StatTile
-              bigLabel
-              size="large"
-              label="Impuesto"
-              figure={formatBolivianos(result.taxCentavos)}
-              line={`${result.taxRatePercent} % de los ingresos en caja`}
-            />
-            <StatTile
-              bigLabel
-              size="large"
-              label="Resultado"
-              figure={formatSignedBolivianos(result.resultCentavos)}
-              line="Ingresos en caja menos impuesto, gastos, sueldos y nutricionista"
-            />
-            {/* Finding 107 (h): without a budget the break-even is only the
-                Nutritionist's cost, a number that would pass for a real one. */}
-            <StatTile
-              bigLabel
-              size="large"
-              label="Punto de equilibrio"
-              figure={
-                result.lines.length === 0
-                  ? "—"
-                  : formatBolivianos(result.breakEvenCentavos)
-              }
-              line={
-                result.lines.length === 0
-                  ? "Carga tu presupuesto para calcularlo"
-                  : "Ingreso en caja que cubre el presupuesto y la nutricionista"
-              }
-            />
-          </div>
-          <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde bg-superficie px-[18px] py-3 tipo-compacto text-texto tabular">
-            <p>
-              {`Costo de la nutricionista ${formatBolivianos(result.nutritionistCostCentavos)}`}
-            </p>
-            {/* H10: the month's Salary Payments are a cost of their own. */}
-            <p>
-              {`Sueldos pagados ${formatBolivianos(result.salariesCentavos ?? 0)}`}
-            </p>
-          </div>
-          {result.lines.length === 0 ? (
-            <EmptyBudget month={month} />
-          ) : (
-            <BudgetTable result={result} />
+          <GoalCards result={result} />
+          {costs === undefined ? null : (
+            <MonthCosts result={result} costs={costs} />
           )}
+          <AccountantDetail
+            rows={[
+              {
+                name: "Punto de equilibrio",
+                figure:
+                  (result.breakEvenProgress ?? null) === null
+                    ? "—"
+                    : formatBolivianos(result.breakEvenCentavos),
+                note: "Costos del mes más el impuesto.",
+              },
+              {
+                name: "Impuesto de lo cobrado",
+                figure: formatBolivianos(result.taxCentavos),
+                note: `${result.taxRatePercent} % de ${formatBolivianos(result.cashIncomeCentavos)}.`,
+              },
+              {
+                name:
+                  month === boliviaMonth() ? "Resultado de hoy" : "Resultado",
+                figure: formatSignedBolivianos(result.resultCentavos),
+                note: "Lo que entró, menos su impuesto y los costos del mes.",
+              },
+            ]}
+          />
         </>
       )}
     </div>

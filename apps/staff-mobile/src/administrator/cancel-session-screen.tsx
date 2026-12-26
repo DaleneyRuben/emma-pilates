@@ -1,4 +1,8 @@
-import { useGetSession, type SessionDetailDto } from "@pilates/api-contracts";
+import {
+  useGetSession,
+  type SessionCancellationDto,
+  type SessionDetailDto,
+} from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   colors,
@@ -26,10 +30,11 @@ import { BackBar } from "../ui/back-bar";
 import { capacityLine } from "../ui/capacity-text";
 import type { CancelSessionParams } from "../navigation/staff-route-params";
 import { dayHeading } from "../ui/session-time";
-import { useIsTablet } from "../ui/use-is-tablet";
 import { ValueRow } from "../ui/value-row";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import type { CancellableSession } from "./cancel-class-screen";
+import { UnreachedClientRow } from "./unreached-client-row";
+import { cancelledNote } from "./unreached-clients-copy";
 
 /** What Cancelar clase shows of the class, from the picker or loaded by its id. */
 type CancelTarget = Pick<
@@ -57,6 +62,9 @@ const targetOf = (session: SessionDetailDto): CancelTarget => ({
   trainerName: session.trainerName,
 });
 
+// A server before 1.7.0 does not say whom the notice cannot reach.
+type Cancelled = Pick<SessionCancellationDto, "affectedBookings"> & Partial<SessionCancellationDto>;
+
 type CancelSessionNavigation = { goBack: () => void };
 
 // Walkthrough 24: the app says the real reason for each refusal.
@@ -83,7 +91,8 @@ function refusal(error: unknown): string {
  */
 export function CancelSessionScreen({ route }: { route: { params: CancelSessionParams } }) {
   const { params } = route;
-  if ("session" in params) return <CancelSession session={params.session} />;
+  if ("session" in params)
+    return <CancelSession besideList={params.besideList} session={params.session} />;
   return <CancelSessionById sessionId={params.sessionId} />;
 }
 
@@ -91,7 +100,13 @@ function CancelSessionById({ sessionId }: { sessionId: string }) {
   const navigation = useNavigation<CancelSessionNavigation>();
   const fetcher = useStaffFetcher();
   const detail = useGetSession(sessionId, { fetcher });
-  if (detail.data?.status === 200) return <CancelSession session={targetOf(detail.data.data)} />;
+  const loaded = detail.data?.status === 200 ? detail.data.data : null;
+  // Once cancelled the server no longer finds the class: the one last read
+  // stays, or its confirmation and whom to write to would go with it.
+  const [last, setLast] = useState(loaded);
+  if (loaded !== null && loaded !== last) setLast(loaded);
+  const shown = loaded ?? last;
+  if (shown !== null) return <CancelSession session={targetOf(shown)} />;
   return (
     <Screen style={styles.screen}>
       <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />
@@ -104,24 +119,28 @@ function CancelSessionById({ sessionId }: { sessionId: string }) {
   );
 }
 
-function CancelSession({ session }: { session: CancelTarget }) {
+function CancelSession({
+  besideList,
+  session,
+}: {
+  besideList?: "every-branch" | "one-branch";
+  session: CancelTarget;
+}) {
   const navigation = useNavigation<CancelSessionNavigation>();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
-  // E-D14T: the filters beside the panel already name the Branch.
-  const tablet = useIsTablet();
   const [submitting, setSubmitting] = useState(false);
-  const [affected, setAffected] = useState<number | null>(null);
+  const [cancelled, setCancelled] = useState<Cancelled | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   const cancel = async () => {
     setSubmitting(true);
     setFailure(null);
     try {
-      const result = await api.cancelSession(session.id);
+      const result: Cancelled = await api.cancelSession(session.id);
       await queryClient.invalidateQueries();
-      setAffected(result.affectedBookings);
+      setCancelled(result);
     } catch (error) {
       setFailure(refusal(error));
     } finally {
@@ -133,8 +152,10 @@ function CancelSession({ session }: { session: CancelTarget }) {
   const time = formatTimeRange(session.startsAt, session.endsAt);
   const header = <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />;
 
-  // E-D15: the state card, what was cancelled, and one solid «Listo».
-  if (affected !== null) {
+  // E-D15: the state card, whom to write to (idea 7), what was cancelled, and
+  // one solid «Listo».
+  if (cancelled !== null) {
+    const unreached = cancelled.unreachedClients;
     return (
       <Screen style={styles.screen}>
         <BackBar onBack={() => navigation.goBack()} />
@@ -143,18 +164,19 @@ function CancelSession({ session }: { session: CancelTarget }) {
             discSize={56}
             icon="check"
             layout="result"
-            note={
-              affected === 0
-                ? undefined
-                : affected === 1
-                  ? "Avisamos a la clienta."
-                  : `Avisamos a las ${affected} clientas.`
-            }
+            note={cancelledNote(cancelled.affectedBookings, unreached)}
             testID="cancel-session-done"
             tightResult
             title="Clase cancelada"
           />
-          <RowCard joined>
+          <RowCard>
+            {unreached?.map((client) => (
+              <UnreachedClientRow
+                client={client}
+                key={client.clientId}
+                startsAt={session.startsAt}
+              />
+            ))}
             <ValueRow compact label="Clase" value={session.classTypeName} />
             <ValueRow compact label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
           </RowCard>
@@ -173,12 +195,15 @@ function CancelSession({ session }: { session: CancelTarget }) {
       {header}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.card}>
-          <Text variant="titulo-bloque">{session.classTypeName}</Text>
+          <Text variant="titulo-seccion">{session.classTypeName}</Text>
           <Text variant="cuerpo">{`${day} · ${time}`}</Text>
           <Text variant="cuerpo">
-            {tablet ? session.trainerName : `${session.trainerName} · ${session.branchName}`}
+            {/* E-D14T: the list beside it names the Branch in its filter and says the places. */}
+            {besideList === "one-branch"
+              ? session.trainerName
+              : `${session.trainerName} · ${session.branchName}`}
           </Text>
-          <Text variant="cuerpo">{capacityLine(session)}</Text>
+          {besideList === undefined ? <Text variant="cuerpo">{capacityLine(session)}</Text> : null}
         </View>
         {empty ? null : (
           <RowCard label="Qué va a pasar">
@@ -192,7 +217,7 @@ function CancelSession({ session }: { session: CancelTarget }) {
               }
             />
             <IconRow disc icon="check" label="Cada clienta recupera su clase" />
-            <IconRow disc icon="bell" label="Avisamos a cada clienta" />
+            <IconRow disc icon="bell" label="A cada una le queda el aviso en su app" />
           </RowCard>
         )}
         {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule (kept, OQ-24). */}

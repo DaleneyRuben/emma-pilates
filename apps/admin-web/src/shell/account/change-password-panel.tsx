@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { adminFetch } from "../../api/fetcher";
+import { useRequest } from "../../api/use-request";
 import { isApiError } from "../../api/problem";
 import {
   newPasswordField,
@@ -71,6 +72,7 @@ export function ChangePasswordPanel({
 
 function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
   const [failed, setFailed] = useState(false);
+  const request = useRequest();
   const form = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
@@ -85,13 +87,15 @@ function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
   const submit = form.handleSubmit(async (values) => {
     setFailed(false);
     try {
-      await changeCurrentAccountPassword(
-        {
-          currentPassword: values.currentPassword,
-          newPassword: values.newPassword,
-        },
-        undefined,
-        adminFetch,
+      await request(() =>
+        changeCurrentAccountPassword(
+          {
+            currentPassword: values.currentPassword,
+            newPassword: values.newPassword,
+          },
+          undefined,
+          adminFetch,
+        ),
       );
       onSaved();
     } catch (error) {

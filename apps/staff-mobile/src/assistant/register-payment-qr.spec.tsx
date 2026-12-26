@@ -62,7 +62,6 @@ describe("Registrar pago by QR (S10)", () => {
     await waitFor(() => expect(screen.getByText("Comprobante listo")).toBeOnTheScreen());
     expect(screen.queryByText("Todavía no se envió")).toBeNull();
     // 344u (E-P05c): right under the QR's line, «Cambiar» at its end.
-    expect(screen.getByTestId("studio-qr-card")).toHaveStyle({ borderBottomWidth: 1 });
     expect(screen.getByTestId("front-desk-change")).toHaveStyle({ paddingRight: 0 });
     expect(sent).not.toHaveBeenCalled();
 
@@ -190,6 +189,7 @@ describe("Registrar pago by QR (S10)", () => {
         jsonResponse({ code: "payment_pending_exists" }, 409),
     });
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 
     const notice = await screen.findByTestId("payment-in-review");

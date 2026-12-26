@@ -10,6 +10,9 @@ const civilDate = z.iso
   .date()
   .transform((value) => new Date(`${value}T00:00:00.000Z`));
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+export const civilMonth = month.transform(
+  (value) => new Date(`${value}-01T00:00:00.000Z`),
+);
 const paging = {
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
@@ -237,6 +240,18 @@ export class AdminExpenseDto {
   voidedAt!: Date | null;
   @ApiProperty({ type: String, nullable: true }) voidedByName!: string | null;
   @ApiProperty({ type: String, nullable: true }) voidReason!: string | null;
+  @ApiPropertyOptional({
+    description: '«Se repite cada mes»: expected again the months after',
+  })
+  repeatsMonthly?: boolean;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'First day of the month it pays, whatever its date; null when it never repeated',
+  })
+  recurringMonth?: string | null;
 }
 
 export class ExpenseVoidDto {
@@ -256,6 +271,11 @@ export class AdminExpensePageDto {
   @ApiProperty() totalItems!: number;
 }
 
+export class ExpensePaysDto {
+  @ApiProperty({ format: 'uuid' }) recurringExpenseId!: string;
+  @ApiProperty({ example: '2026-11' }) month!: string;
+}
+
 export class ExpenseInputDto {
   @ApiProperty({ format: 'uuid' }) branchId!: string;
   @ApiProperty({ format: 'uuid' }) expenseCategoryId!: string;
@@ -270,6 +290,14 @@ export class ExpenseInputDto {
     description: 'Optional detail; blank or null clears it (W11 A)',
   })
   detail?: string | null;
+  @ApiPropertyOptional({ description: '«Se repite cada mes»' })
+  repeatsMonthly?: boolean;
+  @ApiPropertyOptional({
+    type: ExpensePaysDto,
+    description:
+      'The month of a repeated expense it pays; never with repeatsMonthly',
+  })
+  pays?: ExpensePaysDto;
 }
 
 export class ExpenseChangeDto {
@@ -286,6 +314,11 @@ export class ExpenseChangeDto {
       'Optional detail; blank or null clears it, absent keeps it (W11 A)',
   })
   detail?: string | null;
+  @ApiPropertyOptional({
+    description:
+      '«Se repite cada mes», from the month after the one it pays; absent keeps it',
+  })
+  repeatsMonthly?: boolean;
 }
 
 // W11 A: a blank detail is no detail.
@@ -308,7 +341,13 @@ export const parseExpenseInput = (value: unknown) =>
       amountCentavos: centavos,
       incurredOn: civilDate,
       detail: expenseDetail,
+      repeatsMonthly: z.boolean().optional(),
+      pays: z
+        .strictObject({ recurringExpenseId: uuid, month: civilMonth })
+        .optional(),
     })
+    // An Expense that pays a repeated one already repeats.
+    .refine((input) => !(input.repeatsMonthly && input.pays))
     .safeParse(value);
 
 export const parseExpenseChange = (value: unknown) =>
@@ -318,6 +357,7 @@ export const parseExpenseChange = (value: unknown) =>
       amountCentavos: centavos,
       incurredOn: civilDate,
       detail: expenseDetail,
+      repeatsMonthly: z.boolean().optional(),
     })
     .safeParse(value);
 
@@ -328,6 +368,7 @@ export const parseExpenseQuery = (value: unknown) =>
       expenseCategoryId: uuid.optional(),
       from: civilDate.optional(),
       to: civilDate.optional(),
+      month: civilMonth.optional(),
       // FIX-091 (W11 B): only the standing or only the eliminated ones.
       voided: z
         .enum(['true', 'false'])

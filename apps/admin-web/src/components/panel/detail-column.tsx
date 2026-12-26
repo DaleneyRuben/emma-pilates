@@ -19,6 +19,8 @@ export type DetailHead = {
   status?: ReactNode;
   /** An action on the record («Revisar pago»): the title is a block's. */
   compact?: boolean;
+  /** A receipt stands at its left, beside the title too (1A). */
+  receipt?: boolean;
 };
 
 /**
@@ -39,6 +41,7 @@ export function DetailColumn({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const eyebrowId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -64,9 +67,11 @@ export function DetailColumn({
     <h2
       id={titleId}
       ref={heading}
+      // Focus lands here: say the line over it too («Clase cancelada»).
+      aria-describedby={head.eyebrow === undefined ? undefined : eyebrowId}
       tabIndex={-1}
       className={cn(
-        head.compact ? "tipo-titulo-bloque" : "tipo-titulo-seccion",
+        head.compact ? "tipo-titulo-seccion" : "tipo-titulo-seccion",
         "break-words outline-none focus-visible:shadow-none",
       )}
     >
@@ -91,10 +96,18 @@ export function DetailColumn({
       // A click on its text keeps the focus here, so Esc still closes it.
       tabIndex={-1}
       data-presentation="detail-column"
-      className="flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none"
+      className={cn(
+        "flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none",
+        head.receipt && "relative min-h-[600px] pl-[320px]",
+      )}
     >
       {head.eyebrow === undefined ? (
-        <div className="flex items-center gap-3.5">
+        <div
+          className={cn(
+            "flex gap-3.5",
+            head.receipt ? "items-start" : "items-center",
+          )}
+        >
           {head.avatar}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {name}
@@ -108,7 +121,9 @@ export function DetailColumn({
       ) : (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
-            <p className="flex-1 tipo-etiqueta">{head.eyebrow}</p>
+            <p id={eyebrowId} className="flex-1 tipo-etiqueta">
+              {head.eyebrow}
+            </p>
             {closing}
           </div>
           <div className="flex items-center justify-between gap-2.5">

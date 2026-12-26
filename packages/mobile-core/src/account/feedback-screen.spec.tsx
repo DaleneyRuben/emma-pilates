@@ -73,7 +73,7 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(screen.getByText("TIPO")).toBeOnTheScreen();
     for (const name of ["Problema", "Sugerencia", "Otro"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({
-        borderColor: colors.primary,
+        borderColor: colors.text,
         borderWidth: 2,
         flex: 1,
       });
@@ -242,7 +242,7 @@ describe("FeedbackScreen (REL-012)", () => {
     ).toHaveLength(1);
     expect(screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo.")).toHaveStyle({
       color: "#A04640",
-      fontSize: 15,
+      fontSize: 16,
     });
     await fireEvent.press(sendButton(screen));
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { assistant } from "../assistant/assistant-fixtures";
+import { assistant, sessionDetail } from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { sessionRoster } from "../test-support/usability-fixtures";
 import {
@@ -49,6 +49,22 @@ describe("Clase (E-H12/H13)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Audit 2-125: the server takes an arrival on the day of the class only.
+  it("offers no «Llegó» for a class of another day", async () => {
+    const day = 24 * 60 * 60_000;
+    const { screen } = await openClass("assistant", assistant, {
+      "/api/v1/sessions/session-1": () =>
+        jsonResponse({
+          ...sessionDetail,
+          startsAt: new Date(Date.parse(sessionDetail.startsAt) + 2 * day).toISOString(),
+          endsAt: new Date(Date.parse(sessionDetail.endsAt) + 2 * day).toISOString(),
+        }),
+    });
+
+    expect(screen.queryByRole("button", { name: "Mariana Peña: Llegó" })).toBeNull();
+    expect(screen.getAllByText("Sin llegar").length).toBeGreaterThan(0);
   });
 
   it("opens the class from Horario with who comes and «Llegó» for the Assistant", async () => {
@@ -143,6 +159,19 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.getByRole("button", { name: "Paola Méndez: Llegó" })).not.toBeSelected();
   });
 
+  // Audit 2-125: it was taking the arrival away, not marking it.
+  it("says the arrival could not be taken back", async () => {
+    const { screen } = await openClass("assistant", assistant, {
+      "DELETE /api/v1/assistant/bookings/booking-sofia/arrival": () =>
+        jsonResponse({ code: "server_error", status: 500 }, 500),
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" }));
+
+    expect(await screen.findByText("No pudimos quitar la llegada.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
+  });
+
   // E-H12 to E-H12d and their tablet twins draw the branch; E-H13T does not.
   it("keeps the ground's branch on the front desk's class only", async () => {
     const { screen } = await openClass("assistant", assistant);
@@ -187,6 +216,11 @@ describe("Clase (E-H12/H13)", () => {
           jsonResponse(sessionRoster([mariana, paola, sofia], { waitlist: [fabiola] })),
       });
 
+      // Audit 2-130 (E-H13): the count beside the day, no big figure or bar; how many wait.
+      const hero = within(screen.getByTestId("class-roster-hero"));
+      expect(hero.getByText(/^\d+\/\d+ reservas$/)).toBeOnTheScreen();
+      expect(hero.queryByTestId("capacity-track")).toBeNull();
+      expect(screen.getByText("Lista de espera · 1")).toBeOnTheScreen();
       expect(screen.queryByRole("button", { name: /: Llegó$/ })).toBeNull();
       const sofiaRow = within(screen.getByTestId("class-roster-booking-booking-sofia"));
       expect(sofiaRow.getByText("Llegó")).toBeOnTheScreen();

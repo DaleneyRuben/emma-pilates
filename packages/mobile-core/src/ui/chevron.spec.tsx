@@ -9,14 +9,14 @@ const hidden = { includeHiddenElements: true };
 // rosa on cards and lists (02, 16, S16), Icono tenue on the Perfil menus (18,
 // S23), and a 16 pt Texto tenue one pointing down on the Branch picker.
 describe("Chevron", () => {
-  it("points right in Palo de rosa at 19 pt by default", async () => {
+  it("points right in Palo de rosa at 16 pt by default", async () => {
     const screen = await render(<Chevron />);
 
     const icon = screen.getByTestId("chevron", hidden);
     expect(icon).toHaveProp("stroke", "#4A4A4A");
-    expect(icon).toHaveProp("strokeWidth", 1.3);
-    expect(icon).toHaveProp("width", 19);
-    expect(icon).toHaveProp("height", 19);
+    expect(icon).toHaveProp("strokeWidth", 1.7);
+    expect(icon).toHaveProp("width", 16);
+    expect(icon).toHaveProp("height", 16);
     expect(screen.getByTestId("chevron-right", hidden)).toHaveProp("d", "M9.5 5 16.5 12 9.5 19");
   });
 

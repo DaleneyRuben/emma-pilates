@@ -31,7 +31,10 @@ const valeria: OpenContactAlert = {
   photo: null,
   phone: '+591 70011005',
   startedOn,
+  coveredSince: null,
   planEndsOn: null,
+  classesLeft: 3,
+  promotionsRefused: true,
   reason: 'no_booking_7_days',
   openedAt,
   bookedAt: [],
@@ -49,7 +52,10 @@ describe('visibleContactAlerts', () => {
           photo: null,
           phone: null,
           startedOn: new Date('2026-10-05T00:00:00.000Z'),
+          coveredSince: null,
           planEndsOn: null,
+          classesLeft: 3,
+          promotionsRefused: false,
           reason: 'fewer_than_2_classes_by_day_15',
           openedAt: danielaOpened,
           bookedAt: [],
@@ -60,7 +66,10 @@ describe('visibleContactAlerts', () => {
           photo: null,
           phone: null,
           startedOn: new Date('2026-10-05T00:00:00.000Z'),
+          coveredSince: null,
           planEndsOn: null,
+          classesLeft: 3,
+          promotionsRefused: false,
           reason: 'no_booking_7_days',
           openedAt: new Date('2026-10-08T15:00:00.000Z'),
           bookedAt: [],
@@ -71,7 +80,10 @@ describe('visibleContactAlerts', () => {
           photo: null,
           phone: '+591 70011006',
           startedOn,
+          coveredSince: null,
           planEndsOn: null,
+          classesLeft: 3,
+          promotionsRefused: false,
           reason: 'no_booking_7_days',
           openedAt,
           bookedAt: [new Date('2026-10-08T12:00:01.000Z')],
@@ -92,6 +104,29 @@ describe('visibleContactAlerts', () => {
 });
 
 describe('plan reasons in «Para contactar»', () => {
+  it('drops a plan reason that a renewal or a voided sale answered before the next sweep', () => {
+    const renewed = { ...valeria, planEndsOn: new Date('2026-11-30') };
+    expect(
+      visibleContactAlerts(
+        [
+          { ...renewed, reason: 'plan_ends_within_5_days' },
+          {
+            ...renewed,
+            clientId: 'client-carla',
+            reason: 'plan_expired_not_renewed',
+          },
+          // Her only plan was voided.
+          {
+            ...valeria,
+            clientId: 'client-paola',
+            reason: 'plan_expired_not_renewed',
+          },
+        ],
+        today,
+      ),
+    ).toEqual([]);
+  });
+
   it('lists a plan ending past her first 90 days, even after she booked', () => {
     const late = new Date('2026-12-08T00:00:00.000Z');
     const bookedAt = [new Date('2026-12-08T13:00:00.000Z')];
@@ -102,6 +137,8 @@ describe('plan reasons in «Para contactar»', () => {
             ...valeria,
             reason: 'plan_ends_within_5_days',
             planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
+            classesLeft: 3,
+            promotionsRefused: false,
             bookedAt,
           },
           { ...valeria, reason: 'no_booking_7_days', bookedAt },
@@ -112,6 +149,8 @@ describe('plan reasons in «Para contactar»', () => {
       expect.objectContaining({
         reasons: ['plan_ends_within_5_days'],
         planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
+        classesLeft: 3,
+        promotionsRefused: false,
       }),
     ]);
   });
@@ -136,7 +175,10 @@ describe('listContactAlerts', () => {
           photo: null,
           phone: '+591 70011005',
           startedOn,
+          isNew: true,
           planEndsOn: null,
+          classesLeft: 3,
+          promotionsRefused: true,
           reasons: ['no_booking_7_days'],
         },
       ],
@@ -152,7 +194,10 @@ describe('listContactAlerts', () => {
           photo: null,
           phone: '+591 70011005',
           startedOn,
+          isNew: true,
           planEndsOn: null,
+          classesLeft: 3,
+          promotionsRefused: true,
           reasons: ['no_booking_7_days'],
         },
       ],

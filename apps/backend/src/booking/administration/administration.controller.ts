@@ -33,14 +33,11 @@ import {
   type AdministrationOperations,
 } from './administration-http';
 import {
-  AdminBranchDto,
   AdminClassTypeDto,
   AdminPlanDto,
   AdminSessionDto,
   AdminSessionScheduleDto,
-  BranchInputDto,
   ClassTypeInputDto,
-  parseBranchInput,
   parseClassTypeInput,
   parsePlanInput,
   toAdminPlanDto,
@@ -60,6 +57,11 @@ import {
   SessionScheduleInputDto,
   SessionScheduleReplacementDto,
 } from './administration.dto';
+import {
+  AdminBranchDto,
+  BranchInputDto,
+  parseBranchInput,
+} from './branch-administration.dto';
 import { AdministratorOversightController } from './oversight.controller';
 import { AdministratorScheduleBatchController } from './schedule-batch.controller';
 import { AdministratorSchedulePauseController } from './schedule-pause.controller';

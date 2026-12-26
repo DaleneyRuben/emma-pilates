@@ -80,6 +80,9 @@ describe("Glyph", () => {
       "walk",
       "chat",
       "list",
+      // E-C14, E-C20, E-K02: calling and writing to a Client.
+      "handset",
+      "whatsapp",
     ] as const;
     const screen = await render(
       <>

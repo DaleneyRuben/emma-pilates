@@ -29,12 +29,10 @@ describe("Client payment QR that cannot load", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     expect(await screen.findByText("No pudimos cargar el QR del estudio.")).toBeOnTheScreen();
-    // Board C10q2 (audit row 17): a compact row with a red line, then an
-    // outline «Reintentar» (round 2: one solid button per screen).
-    expect(screen.getByTestId("qr-failure")).toHaveStyle({ flexDirection: "row" });
-    expect(screen.getByText("No pudimos cargar el QR del estudio.")).toHaveStyle({
-      color: colors.destructivo,
-    });
+    // Follow-up 361 (13C): on the QR's own white card, then an outline
+    // «Reintentar»; until it loads there is no QR to save.
+    expect(screen.getByTestId("qr-failure")).toHaveStyle({ backgroundColor: colors.card });
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Reintentar" })).not.toHaveStyle({
       backgroundColor: colors.primary,
     });
@@ -44,5 +42,6 @@ describe("Client payment QR that cannot load", () => {
 
     await waitFor(() => expect(screen.getByLabelText("Código QR del estudio")).toBeOnTheScreen());
     expect(screen.queryByText("No pudimos cargar el QR del estudio.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeEnabled();
   });
 });

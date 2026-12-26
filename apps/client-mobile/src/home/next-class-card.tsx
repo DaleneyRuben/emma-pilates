@@ -11,7 +11,7 @@ import {
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { classDayWord } from "../booking/next-class-hero";
 import { daysUntilLabel } from "./home-format";
@@ -23,7 +23,7 @@ export { nextBookedClass } from "../booking/next-class-hero";
  * with the hour and the class, the branch and the trainer, the class's
  * drawing, «En 3 días» and «Ver mi reserva». No other client's initials
  * (rule 34). When a notice already leads Inicio (C02c2), the class turns
- * `quiet`: a row between lines with the class drawing and a chevron. With the
+ * `quiet`: a row with the class drawing and a chevron. With the
  * promotions strip on screen (C02p) the card is the `compact` one.
  */
 export function NextClassCard({
@@ -31,14 +31,22 @@ export function NextClassCard({
   compact = false,
   onPress,
   quiet = false,
+  wide = false,
 }: {
   booking: UpcomingBookingDto;
   compact?: boolean;
   onPress: () => void;
   quiet?: boolean;
+  /** 02T on an iPad: the larger drawing. */
+  wide?: boolean;
 }) {
   const today = boliviaCivilDate(new Date(useMountedAt()));
-  const eyebrow = `Tu próxima clase · ${classDayWord(booking.startsAt, today)}`;
+  const day = classDayWord(booking.startsAt, today);
+  const lead = "Tu próxima clase";
+  const eyebrow = `${lead} · ${day}`;
+  // 19A: at 320 pt and with large type the day takes its own line, without the dot.
+  const { fontScale, width } = useWindowDimensions();
+  const narrow = width < 360 || fontScale > 1.15;
   const title = `${formatStartTime(booking.startsAt)} · ${booking.classTypeName}`;
   const place = `${booking.branchName} · ${booking.trainerName}`;
   if (!quiet) {
@@ -49,7 +57,14 @@ export function NextClassCard({
         figure={
           compact
             ? { right: -30, source: classFigureWhite(booking.classTypeName), width: 170 }
-            : { source: classFigureWhite(booking.classTypeName), width: 200 }
+            : wide
+              ? {
+                  bottom: 56,
+                  right: -40,
+                  source: classFigureWhite(booking.classTypeName),
+                  width: 230,
+                }
+              : { source: classFigureWhite(booking.classTypeName), width: 200 }
         }
         lines={[{ icon: "pin", text: place }]}
         link={{ label: "Ver mi reserva", onPress, testID: "home-next-class-link" }}
@@ -70,11 +85,11 @@ export function NextClassCard({
     >
       <ClassThumb classType={booking.classTypeName} />
       <View style={styles.body}>
-        <Text variant="etiqueta">{eyebrow}</Text>
-        <Text variant="titulo-lista">{title}</Text>
+        <Text variant="etiqueta">{narrow ? `${lead}\n${day}` : eyebrow}</Text>
+        <Text variant="titulo-seccion">{title}</Text>
         <Text variant="secundario">{place}</Text>
       </View>
-      <Chevron flush size={18} strokeWidth={1.7} />
+      <Chevron flush size={18} />
     </Pressable>
   );
 }

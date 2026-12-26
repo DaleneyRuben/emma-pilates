@@ -7,6 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import { queryOptions } from "@tanstack/react-query";
 import { adminFetch } from "../../api/fetcher";
+import { wholeHealthPauses } from "./whole-health-pauses";
 
 export type FreezeList = {
   items: FreezeReviewDto[];
@@ -28,8 +29,10 @@ export const decidedFreezesQueryOptions = () =>
   queryOptions({
     queryKey: getListDecidedFreezesQueryKey(),
     queryFn: async ({ signal }): Promise<FreezeList> => {
-      const freezes = (await listDecidedFreezes({ signal }, adminFetch))
-        .data as FreezeReviewDto[];
+      const freezes = wholeHealthPauses(
+        (await listDecidedFreezes({ signal }, adminFetch))
+          .data as FreezeReviewDto[],
+      );
       return { items: freezes, totalItems: freezes.length };
     },
   });

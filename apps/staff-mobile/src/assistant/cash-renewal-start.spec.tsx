@@ -60,6 +60,7 @@ describe("Confirming cash for a renewal", () => {
     expect(screen.queryByText(/El nuevo empieza/)).toBeNull();
     expect(screen.queryByText(/Confirma con el efectivo en mano/)).toBeNull();
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 
     await waitFor(() => {
@@ -125,6 +126,7 @@ describe("Confirming cash for a renewal", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Registrar pago" }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: "Confirmar Bs 560 en efectivo" }),
     );

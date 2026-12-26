@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { ExpensePaysDto } from "./expensePaysDto";
 
 export interface ExpenseInputDto {
   branchId: string;
@@ -21,4 +22,8 @@ export interface ExpenseInputDto {
    * @nullable
    */
   detail?: string | null;
+  /** «Se repite cada mes» */
+  repeatsMonthly?: boolean;
+  /** The month of a repeated expense it pays; never with repeatsMonthly */
+  pays?: ExpensePaysDto;
 }

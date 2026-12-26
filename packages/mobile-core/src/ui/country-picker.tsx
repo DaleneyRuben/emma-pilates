@@ -8,6 +8,7 @@ import {
   type PhoneCountry,
 } from "../account/phone-number";
 import { fieldTextProps } from "./field-text";
+import { useFootFade } from "./foot-fade";
 import { Glyph } from "./glyph";
 import { PickerCheck } from "./picker-check";
 import { FormSheet } from "./form-sheet";
@@ -88,22 +89,29 @@ function CountryList({
   query: string;
   selected: PhoneCountry;
 }) {
+  const { fade, handlers } = useFootFade({}, { ground: "card" });
   return (
-    <FlatList
-      data={countryItems(query, selected)}
-      initialNumToRender={20}
-      keyExtractor={(item) => item.key}
-      keyboardShouldPersistTaps="handled"
-      renderItem={({ item }) =>
-        item.kind === "section" ? (
-          <Text style={styles.section} variant="etiqueta">
-            {item.title}
-          </Text>
-        ) : (
-          <CountryRow country={item.country} onPick={onPick} selected={item.selected} />
-        )
-      }
-    />
+    <>
+      <FlatList
+        {...handlers}
+        data={countryItems(query, selected)}
+        showsVerticalScrollIndicator={false}
+        testID="country-list"
+        initialNumToRender={20}
+        keyExtractor={(item) => item.key}
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item }) =>
+          item.kind === "section" ? (
+            <Text style={styles.section} variant="titulo-seccion">
+              {item.title}
+            </Text>
+          ) : (
+            <CountryRow country={item.country} onPick={onPick} selected={item.selected} />
+          )
+        }
+      />
+      {fade}
+    </>
   );
 }
 
@@ -155,7 +163,7 @@ function CountryRow({
       onPress={() => onPick(country)}
       style={[styles.row, selected ? styles.rowSelected : null]}
     >
-      <Text tone={selected ? "onDark" : "ink"} variant="destacado">
+      <Text tone={selected ? "onDark" : "ink"} variant="cifra">
         {country.flag}
       </Text>
       <Text style={styles.name} tone={selected ? "onDark" : "ink"} variant="cuerpo">
@@ -182,16 +190,16 @@ const styles = StyleSheet.create({
     borderRadius: radii.cell,
     flexDirection: "row",
     gap: spacing.md,
-    marginHorizontal: -spacing.sm,
+    // The flags line up with the title; the chosen fill runs past them.
+    marginHorizontal: -spacing.md,
     minHeight: 48,
     paddingHorizontal: spacing.md,
   },
   // Rule 32: the chosen country is filled rosa profundo, its words white.
   rowSelected: { backgroundColor: colors.primary },
   section: {
-    paddingBottom: spacing.smd,
-    paddingHorizontal: spacing.xs,
-    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxs,
+    paddingTop: spacing.smLg,
   },
   searchInput: { flex: 1, minHeight: 50 },
   // Kit `field` with its icon: white, a 1 pt 400 rule, 52 pt tall.

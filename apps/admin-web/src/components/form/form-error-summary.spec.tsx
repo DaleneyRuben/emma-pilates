@@ -17,7 +17,11 @@ import { FormErrorSummary, FormErrorSummaryBox } from "./form-error-summary";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Escribe el nombre."),
-  address: z.string().trim().min(1, "Escribe la dirección."),
+  address: z
+    .string()
+    .trim()
+    .min(1, "Escribe la dirección.")
+    .refine((text) => text.startsWith("Av."), "Empieza con Av."),
 });
 
 type Values = z.infer<typeof schema>;
@@ -62,7 +66,7 @@ describe("FormErrorSummary (FIX-089, FormB)", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("counts and names the missing fields at the top on save", async () => {
+  it("counts the missing fields at the top on save", async () => {
     const user = userEvent.setup();
     render(<BranchForm />);
 
@@ -70,7 +74,8 @@ describe("FormErrorSummary (FIX-089, FormB)", () => {
 
     const summary = await screen.findByRole("alert");
     expect(summary).toHaveTextContent("Faltan 2 datos para guardar");
-    expect(summary).toHaveTextContent("Nombre · Dirección");
+    // W8: each field already says it is missing, so the box names none.
+    expect(summary).not.toHaveTextContent("Nombre");
     expect(screen.getByLabelText("Nombre")).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -88,26 +93,39 @@ describe("FormErrorSummary (FIX-089, FormB)", () => {
     await user.type(screen.getByLabelText("Nombre"), "Equipetrol");
     const summary = await screen.findByRole("alert");
     expect(summary).toHaveTextContent("Falta 1 dato para guardar");
-    expect(summary).toHaveTextContent("Dirección");
-    expect(summary).not.toHaveTextContent("Nombre");
 
     await user.type(screen.getByLabelText("Dirección"), "Av. Busch");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
 
+describe("FormErrorSummary, a value that is not valid (W8)", () => {
+  it("is not counted as missing", async () => {
+    const user = userEvent.setup();
+    render(<BranchForm />);
+    await user.type(screen.getByLabelText("Dirección"), "Busch");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Falta 1 dato para guardar",
+    );
+
+    await user.type(screen.getByLabelText("Nombre"), "Equipetrol");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Empieza con Av.")).toBeVisible();
+  });
+});
+
 describe("FormErrorSummaryBox", () => {
-  it("draws the labels it is given, for forms outside React Hook Form", () => {
-    render(<FormErrorSummaryBox labels={["Número"]} />);
+  it("draws the count it is given, for forms outside React Hook Form", () => {
+    render(<FormErrorSummaryBox count={1} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Falta 1 dato para guardar",
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("Número");
   });
 
-  it("draws nothing without labels", () => {
-    render(<FormErrorSummaryBox labels={[]} />);
+  it("draws nothing when no field is missing", () => {
+    render(<FormErrorSummaryBox count={0} />);
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

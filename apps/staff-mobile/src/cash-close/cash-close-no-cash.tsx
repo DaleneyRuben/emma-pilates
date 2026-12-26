@@ -37,7 +37,7 @@ export function CashCloseNoCash({
   root: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
-  const { failure, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
+  const { failure, left, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
   const footer = (
     <>
       <PrimaryButton
@@ -88,6 +88,8 @@ export function CashCloseNoCash({
           })
         }
         onDismiss={() => setConfirming(false)}
+        onDismissed={left}
+        testID="cash-close-confirmation"
         title="¿Cerrar la caja de hoy?"
         tone="primary"
         visible={confirming}

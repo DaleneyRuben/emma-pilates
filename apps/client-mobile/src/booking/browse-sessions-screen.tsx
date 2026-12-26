@@ -1,8 +1,19 @@
-import { Screen, ScreenHeader, spacing, useWideScreen } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
-import { StyleSheet } from "react-native";
+import {
+  bookingClosure,
+  Screen,
+  ScreenHeader,
+  spacing,
+  useStudioRulesQuery,
+  useWideScreen,
+} from "@pilates/mobile-core";
 
+import { useNavigation } from "@react-navigation/native";
+import { StyleSheet, View } from "react-native";
+
+import { useClientFetcher } from "../client-fetcher";
+import { FirstClassPath } from "../presale/first-class-path";
 import { BranchLine } from "./browse-filters";
+import { BrowseLoading } from "./booking-loading";
 import {
   BrowseBody,
   BrowseBranchSheet,
@@ -10,8 +21,9 @@ import {
   BrowseOtherDate,
   BrowseTypes,
 } from "./browse-parts";
+import { BrowseNotOpen } from "./browse-not-open";
 import { BrowseSplit } from "./browse-split";
-import { useBrowseSessions } from "./use-browse-sessions";
+import { type BrowseOpening, useBrowseSessions } from "./use-browse-sessions";
 
 type BrowseNavigation = {
   navigate: {
@@ -20,9 +32,33 @@ type BrowseNavigation = {
   };
 };
 
-export function BrowseSessionsScreen({ route }: { route?: { params?: { openedAt?: number } } }) {
+type BrowseRoute = { params?: BrowseOpening };
+
+export function BrowseSessionsScreen({ route }: { route?: BrowseRoute }) {
+  const query = useStudioRulesQuery(useClientFetcher());
+  // The days never flash before what says that there are none.
+  if (query.isLoading) {
+    return (
+      <Screen>
+        <ScreenHeader testID="browse-header" title="Reservar" />
+        <BrowseLoading />
+      </Screen>
+    );
+  }
+  const closure = bookingClosure(query.data?.status === 200 ? query.data.data : undefined);
+  if (closure !== null) {
+    return closure.until === null ? (
+      <FirstClassPath />
+    ) : (
+      <BrowseNotOpen openingDate={closure.until} />
+    );
+  }
+  return <BrowseSessions route={route} />;
+}
+
+function BrowseSessions({ route }: { route?: BrowseRoute }) {
   const navigation = useNavigation<BrowseNavigation>();
-  const state = useBrowseSessions();
+  const state = useBrowseSessions(route?.params);
   const wide = useWideScreen();
   const openFreeze = () => navigation.navigate("Subscription");
 
@@ -51,19 +87,23 @@ export function BrowseSessionsScreen({ route }: { route?: { params?: { openedAt?
         <BrowseDays state={state} />
       </ScreenHeader>
       <BrowseBranchSheet state={state} />
-      <BrowseTypes state={state} />
-      <BrowseBody
-        onOpen={(sessionId) => navigation.navigate("SessionDetail", { sessionId })}
-        onOpenFreeze={openFreeze}
-        state={state}
-      />
+      <View style={styles.classes}>
+        <BrowseTypes state={state} />
+        <BrowseBody
+          onOpen={(sessionId) => navigation.navigate("SessionDetail", { sessionId })}
+          onOpenFreeze={openFreeze}
+          state={state}
+        />
+      </View>
       <BrowseOtherDate state={state} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.md },
+  classes: { flex: 1, gap: spacing.md },
+  // C03: the header and the strip already leave 10 under the days (audit 1-44).
+  screen: { gap: 0 },
   // 03T: the split starts right under the band and reaches the tab bar.
   wideScreen: { gap: 0, paddingBottom: 0 },
 });

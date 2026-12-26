@@ -1,4 +1,4 @@
-import { act, fireEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
@@ -53,6 +53,31 @@ describe("Pausa por salud on a tablet", () => {
     expect(screen.getByTestId("client-search-panel")).toBeOnTheScreen();
   });
 
+  // E-C18T, E-C19T: the branch would cross «Elegir» and «Cambiar».
+  it("draws no branch behind the steps, and the notice over the whole screen", async () => {
+    const hidden = { includeHiddenElements: true };
+    const { screen } = await openPauseForm("coordinator", {
+      [`${pausesPath}/preview`]: () => jsonResponse(grantPreview),
+      [`POST ${pausesPath}`]: () => jsonResponse({ id: "pause-1" }, 201),
+    });
+    // The other tabs stay mounted with theirs.
+    const branches = () => screen.queryAllByTestId("ground-decoration-rama", hidden).length;
+    const elsewhere = branches();
+    await pickDay(screen, /Primer día en pausa/, "mar 17 de noviembre");
+    await pickDay(screen, /Último día en pausa/, "dom 20 de diciembre", 1);
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    await screen.findByRole("header", { name: "Revisa la pausa" });
+    expect(branches()).toBe(elsewhere);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Dar la pausa" }));
+    await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
+    expect(
+      within(screen.getByTestId("notice-layer")).getByText("Le avisamos a Andrea."),
+    ).toBeOnTheScreen();
+    // The file keeps the search screen's branch (E-C14T).
+    expect(branches()).toBe(elsewhere + 1);
+  });
+
   it("stays on another Client's file when a pause is saved after leaving", async () => {
     let answer: (response: Response) => void = () => undefined;
     const { screen } = await openPauseForm("coordinator", {
@@ -71,7 +96,7 @@ describe("Pausa por salud on a tablet", () => {
     await pickDay(screen, /Último día en pausa/, "dom 20 de diciembre", 1);
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Dar la pausa" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Carolina Andrade" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Carolina Andrade/ }));
     await waitFor(() => expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen());
     await act(async () => answer(jsonResponse({ id: "pause-1" }, 201)));
 

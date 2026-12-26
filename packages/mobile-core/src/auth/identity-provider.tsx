@@ -46,8 +46,12 @@ export type MobileBiometrics = {
   enabled: boolean;
   /** Set once biometrics were turned on, for the confirming toast. */
   enabledNotice: boolean;
-  /** Offered right after a password sign-in, until enabled or dismissed. */
+  /** Keeps `enabledNotice` back while a screen covers the app. */
+  holdEnabledNotice: (held: boolean) => void;
+  /** Offered after a password sign-in and before the app, until answered. */
   offer: boolean;
+  /** It was offered since the app opened, answered or not. */
+  offeredThisLaunch: boolean;
   disable: () => Promise<void>;
   dismissEnabledNotice: () => void;
   /** «Ahora no»: never offered again on this phone. */
@@ -81,6 +85,10 @@ type MobileIdentity = MobileIdentityState & {
   unlockWithBiometrics: () => Promise<void>;
 };
 
+/** FUT-001: whoever sees the app as somebody else is never asked in their name. */
+const mayOffer = (session: MobileSession | null) =>
+  session !== null && session.impersonation === undefined;
+
 const MobileIdentityContext = createContext<MobileIdentity | undefined>(undefined);
 
 type MobileIdentityProviderProps = PropsWithChildren<{
@@ -95,7 +103,10 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
   const [signOutNotice, setSignOutNotice] = useState<string | null>(null);
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
   const [biometricOffer, setBiometricOffer] = useState(false);
+  const [offeredThisLaunch, setOfferedThisLaunch] = useState(false);
+  if (biometricOffer && !offeredThisLaunch) setOfferedThisLaunch(true);
   const [enabledNotice, setEnabledNotice] = useState(false);
+  const [noticeHeld, holdEnabledNotice] = useState(false);
   const [autoPrompt, setAutoPrompt] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const availability = useBiometricAvailability(manager);
@@ -106,12 +117,52 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     setAttempt((current) => current + 1);
   }, []);
 
+  const shouldOfferBiometrics = useCallback(async () => {
+    if (!manager.canUseBiometrics()) return false;
+    try {
+      const [enabled, declined] = await Promise.all([
+        manager.isBiometricsEnabled(),
+        manager.wasBiometricOfferDeclined(),
+      ]);
+      return !enabled && !declined;
+    } catch (error) {
+      // The sign-in itself succeeded; an unreadable keychain only skips the offer.
+      reportRecoveredError(error);
+      return false;
+    }
+  }, [manager]);
+
+  // An offer she has not answered yet comes back at the next launch.
+  const keepOfferPending = useCallback(
+    (pending: boolean) =>
+      void manager.setBiometricOfferPending?.(pending).catch(reportRecoveredError),
+    [manager],
+  );
+  const offerStillPending = useCallback(
+    async () =>
+      ((await manager.isBiometricOfferPending?.().catch(() => false)) ?? false) &&
+      (await shouldOfferBiometrics()),
+    [manager, shouldOfferBiometrics],
+  );
+
   useEffect(() => {
     let active = true;
+    const restore = async () => {
+      const [session, hasBiometricSession] = await Promise.all([
+        manager.restore(),
+        manager.hasBiometricSession(),
+      ]);
+      return [
+        session,
+        hasBiometricSession,
+        mayOffer(session) && (await offerStillPending()),
+      ] as const;
+    };
 
-    Promise.all([manager.restore(), manager.hasBiometricSession()]).then(
-      ([session, hasBiometricSession]) => {
+    restore().then(
+      ([session, hasBiometricSession, offer]) => {
         if (active) {
+          setBiometricOffer(offer);
           setBiometricsEnabled(hasBiometricSession);
           setAutoPrompt(session === null && hasBiometricSession);
           setIdentity({
@@ -143,39 +194,43 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     return () => {
       active = false;
     };
-  }, [manager, attempt]);
+  }, [manager, attempt, offerStillPending]);
 
-  const shouldOfferBiometrics = useCallback(async () => {
-    if (!manager.canUseBiometrics()) return false;
-    try {
-      const [enabled, declined] = await Promise.all([
-        manager.isBiometricsEnabled(),
-        manager.wasBiometricOfferDeclined(),
-      ]);
-      return !enabled && !declined;
-    } catch (error) {
-      // The sign-in itself succeeded; an unreadable keychain only skips the offer.
-      reportRecoveredError(error);
-      return false;
-    }
-  }, [manager]);
+  // Audit 5-07: the server ended the session while the app was open.
+  useEffect(
+    () =>
+      manager.onSessionEnded?.(() => {
+        void manager
+          .hasBiometricSession()
+          .catch(() => false)
+          .then((locked) => {
+            setAutoPrompt(false);
+            setBiometricsEnabled(locked);
+            setBiometricOffer(false);
+            setEnabledNotice(false);
+            setIdentity({ session: null, status: locked ? "biometric-locked" : "signed-out" });
+          });
+      }),
+    [manager],
+  );
 
   const start = useCallback(
     async (credential: string, options: StartOptions = {}) => {
       const { offerBiometrics = false } = options;
       const session = await manager.start(credential);
-      const offer = session !== null && offerBiometrics && (await shouldOfferBiometrics());
+      const offer = mayOffer(session) && offerBiometrics && (await shouldOfferBiometrics());
 
       setSignOutNotice(null);
       setUnlockError(null);
       setBiometricsEnabled(false);
       setBiometricOffer(offer);
+      if (offer) keepOfferPending(true);
       setIdentity({
         session,
         status: session === null ? "signed-out" : "signed-in",
       });
     },
-    [manager, shouldOfferBiometrics],
+    [keepOfferPending, manager, shouldOfferBiometrics],
   );
 
   const unlockWithBiometrics = useCallback(async () => {
@@ -202,8 +257,9 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     const reoffer = result.keyLost === true && manager.canUseBiometrics();
     setBiometricsEnabled(result.keyLost !== true);
     setBiometricOffer(reoffer);
+    keepOfferPending(reoffer);
     setIdentity({ session: result.session, status: "signed-in" });
-  }, [manager]);
+  }, [keepOfferPending, manager]);
 
   const logout = useCallback(async () => {
     if (identity.session === null) {
@@ -215,6 +271,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     const locked = await manager.hasBiometricSession().catch(() => false);
     setBiometricsEnabled(locked);
     setBiometricOffer(false);
+    setEnabledNotice(false);
     setIdentity({ session: null, status: locked ? "biometric-locked" : "signed-out" });
   }, [identity.session, manager]);
 
@@ -247,6 +304,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
       }
       setBiometricsEnabled(false);
       setBiometricOffer(false);
+      setEnabledNotice(false);
       setSignOutNotice(notice);
       setIdentity({ session: null, status: "signed-out" });
     },
@@ -261,21 +319,24 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
       reportRecoveredError(error);
     }
     setBiometricOffer(false);
+    keepOfferPending(false);
     setBiometricsEnabled(enabled);
     setEnabledNotice(enabled);
     return enabled;
-  }, [manager]);
+  }, [keepOfferPending, manager]);
 
   const disableBiometrics = useCallback(async () => {
     await manager.disableBiometrics();
+    keepOfferPending(false);
     setBiometricsEnabled(false);
     setEnabledNotice(false);
-  }, [manager]);
+  }, [keepOfferPending, manager]);
 
   const dismissOffer = useCallback(async () => {
     setBiometricOffer(false);
+    keepOfferPending(false);
     await manager.declineBiometricOffer();
-  }, [manager]);
+  }, [keepOfferPending, manager]);
 
   const forgetAfterPasswordChange = useCallback(async () => {
     try {
@@ -297,8 +358,10 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     dismissOffer,
     enable: enableBiometrics,
     enabled: biometricsEnabled,
-    enabledNotice,
+    enabledNotice: enabledNotice && !noticeHeld,
+    holdEnabledNotice,
     offer: biometricOffer,
+    offeredThisLaunch,
     unlockError,
     useAnotherAccount,
   };
@@ -327,13 +390,9 @@ export function useOptionalMobileIdentity(): MobileIdentity | undefined {
   return useContext(MobileIdentityContext);
 }
 
-/**
- * Testing session (#5, Staff): whether «¿Entrar con Face ID?» is up. iOS
- * presents one modal at a time, so another sheet waits for it. False outside
- * the identity provider.
- */
-export function useBiometricOfferOpen(): boolean {
-  return useContext(MobileIdentityContext)?.biometrics.offer ?? false;
+/** Whether Face ID or the fingerprint was offered in this launch. False outside the provider. */
+export function useBiometricsOfferedThisLaunch(): boolean {
+  return useContext(MobileIdentityContext)?.biometrics.offeredThisLaunch ?? false;
 }
 
 export function useMobileIdentity(): MobileIdentity {

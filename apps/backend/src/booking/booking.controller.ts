@@ -105,6 +105,7 @@ export class BookingController {
       from: parsed.from,
       until: parsed.until,
       limit: parsed.limit,
+      forClient: true,
     });
   }
 

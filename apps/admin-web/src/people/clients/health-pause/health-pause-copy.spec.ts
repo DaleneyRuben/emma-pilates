@@ -5,6 +5,7 @@ import {
   endCopy,
   firstDayProblem,
   pauseRefusal,
+  canBookFromLine,
 } from "./health-pause-copy";
 import {
   healthPause,
@@ -46,7 +47,7 @@ describe("the days of a health pause (347)", () => {
   it("sends the Coordinator to the Administrator before her limit", () => {
     const limited = { ...rules, earliestStartsOn: "2026-11-26" };
     expect(firstDayProblem("2026-11-25", limited, undefined)).toBe(
-      "Antes del jue 26 nov, solo la administradora puede empezarla.",
+      "Antes del jue 26 nov, solo Administración puede empezarla.",
     );
     // A pause already given keeps the first day it has.
     expect(firstDayProblem("2026-11-25", limited, "2026-11-25")).toBeNull();
@@ -84,7 +85,7 @@ describe("the words of a health pause (347)", () => {
       "Hay un pago por regularizar. Resuélvelo primero.",
     );
     expect(blockedLine("health_pause_payment_observed", "coordinator")).toBe(
-      "Hay un pago por regularizar. Lo resuelve la administradora.",
+      "Hay un pago por regularizar. Lo resuelve Administración.",
     );
   });
 
@@ -117,5 +118,21 @@ describe("the words of a health pause (347)", () => {
     ).toEqual({ aboutDates: false, text: "No puedes." });
     expect(pauseRefusal(refusal("internal_error", "x"), false)).toBeNull();
     expect(pauseRefusal(new Error("offline"), false)).toBeNull();
+  });
+
+  // Booking ADR-0022: back before the studio opens, she still cannot book.
+  it("says when she can book only once booking is open", () => {
+    const rules = { bookingOpen: false, openingDate: "2026-12-22" } as never;
+    expect(canBookFromLine("2026-12-20", rules)).toBeNull();
+    expect(canBookFromLine("2026-12-21", rules)).toBe(
+      "Puede reservar desde el mar 22 dic.",
+    );
+    // Owner, 2026-12-26: with no opening date yet, no day can be promised.
+    expect(
+      canBookFromLine("2026-12-20", { bookingOpen: false } as never),
+    ).toBeNull();
+    expect(canBookFromLine("2026-12-20")).toBe(
+      "Puede reservar desde el lun 21 dic.",
+    );
   });
 });

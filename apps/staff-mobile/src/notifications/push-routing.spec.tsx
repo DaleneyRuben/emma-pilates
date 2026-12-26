@@ -45,6 +45,21 @@ async function renderAdministrator(device = createMemoryPushPlatform()) {
   return { device, fetcher, screen };
 }
 
+async function renderBiometricStep(device = createMemoryPushPlatform(), enabled = true) {
+  const runtime = createStaffRuntime(administratorFetcher(), "administrator", {
+    installationIdentifier: () => Promise.resolve("installation-1"),
+    pushPlatform: device.platform,
+  });
+  Object.assign(runtime.sessionManager, {
+    canUseBiometrics: () => true,
+    enableBiometrics: async () => enabled,
+    isBiometricOfferPending: async () => true,
+  });
+  const screen = await render(<App runtime={runtime} />);
+  await screen.findByRole("header", { name: "Entra con Face ID" });
+  return { screen };
+}
+
 describe("Staff push notifications (NOT-002)", () => {
   afterEach(async () => {
     await cleanup();
@@ -102,6 +117,43 @@ describe("Staff push notifications (NOT-002)", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Activar notificaciones" })).toBeOnTheScreen(),
     );
+  });
+
+  // Follow-up 377 (owner, 2026-12-25): Face ID first, alone; then this sheet, in the same launch.
+  it.each([
+    ["Usar Face ID", true],
+    ["Ahora no", false],
+  ])("offers them alone on the home after «%s»", async (answer, enabled) => {
+    const { screen } = await renderBiometricStep(createMemoryPushPlatform("undetermined"), enabled);
+    expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
+    expect(screen.queryByTestId("tab-profile", { includeHiddenElements: true })).toBeNull();
+
+    await act(async () => {
+      await fireEvent.press(screen.getByRole("button", { name: answer }));
+    });
+    await waitFor(() => expect(screen.getByTestId("push-permission-sheet")).toBeOnTheScreen(), {
+      timeout: 10_000,
+    });
+    expect(screen.queryByRole("header", { name: "Entra con Face ID" })).toBeNull();
+  });
+
+  it("opens the push that waited for Face ID", async () => {
+    const { screen } = await renderBiometricStep(
+      createMemoryPushPlatform("granted", {
+        launchTap: {
+          notificationId,
+          type: "payment_submitted",
+          destinationType: "payment",
+          destinationId: paymentId,
+        },
+      }),
+    );
+    await act(async () => {
+      await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+    });
+    await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen(), {
+      timeout: 10_000,
+    });
   });
 
   it("offers nothing to Staff who already decided", async () => {

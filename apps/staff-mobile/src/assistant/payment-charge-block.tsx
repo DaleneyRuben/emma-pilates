@@ -41,12 +41,14 @@ export function PaymentChargeBlock({
 }) {
   const fetcher = useStaffFetcher();
   const discount = quoteDiscount(quote);
+  // Past the last day that keeps her discount: the amount alone (idea 9).
+  const amountOnly = quote.discountStartsBy !== undefined && quote.listPriceCentavos === undefined;
   return (
     <View style={styles.block} testID="payment-charge-block">
       <View style={styles.who}>
         {clientPhoto === null ? (
           <View style={styles.circle}>
-            <Text allowFontScaling={false} tone="onRose" variant="pastilla">
+            <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
               {initials(clientName)}
             </Text>
           </View>
@@ -63,7 +65,7 @@ export function PaymentChargeBlock({
         ) : null}
       </View>
       <View style={styles.bottom}>
-        <View>
+        <View style={styles.charge}>
           <Text tone="onRose" variant="etiqueta">
             A cobrar
           </Text>
@@ -72,9 +74,11 @@ export function PaymentChargeBlock({
           </Text>
         </View>
         <View style={styles.detail}>
-          <Text style={styles.detailLine} tone="onRose" variant="compacto">
-            {staffPlanPrice(quote)}
-          </Text>
+          {amountOnly ? null : (
+            <Text style={styles.detailLine} tone="onRose" variant="compacto">
+              {staffPlanPrice(quote)}
+            </Text>
+          )}
           {discount > 0 ? (
             <Text style={styles.detailLine} tone="onRose" variant="compacto">
               {`Descuento · −${formatMoney(discount)}`}
@@ -89,7 +93,7 @@ export function PaymentChargeBlock({
 const styles = StyleSheet.create({
   block: {
     ...surfaces.emphasis,
-    gap: spacing.md,
+    gap: spacing.lg,
     paddingHorizontal: spacing.lgXl,
     paddingVertical: spacing.lg,
   },
@@ -100,6 +104,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
   },
+  charge: { gap: spacing.xs },
   // 1.7.0: cacao initials on a #EFE1DD disc, as on every rose card.
   circle: {
     alignItems: "center",
@@ -109,7 +114,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.sm },
+  detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.xxs },
   detailLine: { textAlign: "right" },
   name: { flex: 1 },
   tag: { alignSelf: "center" },

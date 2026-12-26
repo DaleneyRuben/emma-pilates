@@ -1,21 +1,19 @@
+import { withClosedDays } from '../studio-closures/plan-with-closed-days';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   PaymentMethod,
   PaymentState,
   SubscriptionState,
 } from '../../generated/prisma/client';
-import {
-  addCivilDays,
-  boliviaDate,
-  boliviaMonth,
-} from '../../time/bolivia-time';
+import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
-import { decideInvitation } from './guest-pass';
+import { readMonthlyInvites } from './monthly-invites';
 
 type Transaction = Prisma.TransactionClient;
 
 const details = {
-  guest_pass_monthly_limit: 'A host invites one friend each calendar month',
+  guest_pass_monthly_limit:
+    'The host has no invitation left this calendar month',
   guest_pass_already_used: 'A Guest Pass is once in a lifetime',
 } as const;
 
@@ -64,9 +62,9 @@ const findOrCreatePassPlan = async (transaction: Transaction, now: Date) => {
   });
 };
 
-// BKM-014: registering with a Client's code opens one Guest Pass. A second
-// invitation by the same host in the same La Paz month is refused, and so is
-// a second pass for the same friend. The class is a courtesy adjustment on a
+// BKM-014: registering with a Client's code opens one Guest Pass. One more
+// than the host may give in a La Paz month is refused, and so is a second
+// pass for the same friend. The class is a courtesy adjustment on a
 // hidden Subscription, so it is never a first Plan.
 const lockHost = (transaction: Transaction, hostClientId: string) =>
   transaction.$queryRaw`
@@ -81,30 +79,23 @@ export const openGuestPass = async (
     friendClientId: string;
     authorAccountId: string;
     now: Date;
+    /**
+     * When a friend whose class waited registered: `readWaitingInvitations`
+     * says her invitation counts, so her month is not asked again.
+     */
+    registeredAt?: Date;
   },
 ): Promise<{ id: string }> => {
   // Two verifications of the same host must not both spend the month.
   await lockHost(transaction, input.hostClientId);
-  const earlier = await transaction.guestPass.findMany({
-    where: { hostClientId: input.hostClientId, deletedAt: null },
-    select: { createdAt: true },
-  });
-  const settings = await transaction.studioSettingsVersion.findFirstOrThrow({
-    orderBy: { version: 'desc' },
-    select: { invitesPerHostPerMonth: true },
-  });
-  const month = boliviaMonth(input.now);
-  const decision = decideInvitation({
-    now: input.now,
-    earlierInvitations: earlier
-      .map((pass) => pass.createdAt)
-      .filter(
-        (createdAt) =>
-          boliviaMonth(createdAt).toISOString() === month.toISOString(),
-      ),
-    invitesPerMonth: settings.invitesPerHostPerMonth,
-  });
-  if (decision !== null) throw new GuestPassError(decision.code);
+  if (input.registeredAt === undefined) {
+    const { left } = await readMonthlyInvites(transaction, {
+      hostClientId: input.hostClientId,
+      at: input.now,
+      friendClientId: input.friendClientId,
+    });
+    if (left === 0) throw new GuestPassError('guest_pass_monthly_limit');
+  }
 
   const plan = await findOrCreatePassPlan(transaction, input.now);
   const today = boliviaDate(input.now);
@@ -129,6 +120,10 @@ export const openGuestPass = async (
     },
     select: { id: true },
   });
+  const closed = await withClosedDays(transaction, {
+    startsOn: today,
+    endsOn: addCivilDays(today, plan.durationDays - 1),
+  });
   const subscription = await transaction.subscription.create({
     data: {
       clientId: input.friendClientId,
@@ -139,7 +134,8 @@ export const openGuestPass = async (
       originalClassAllowance: plan.classAllowance,
       remainingClassAllowance: 0,
       startsOn: today,
-      endsOn: addCivilDays(today, plan.durationDays - 1),
+      endsOn: closed.endsOn,
+      studioClosureMoves: { create: closed.moves },
       state: SubscriptionState.ACTIVE,
       activatedAt: input.now,
     },
@@ -159,7 +155,8 @@ export const openGuestPass = async (
       hostClientId: input.hostClientId,
       friendClientId: input.friendClientId,
       courtesySubscriptionId: subscription.id,
-      createdAt: input.now,
+      // The monthly limit reads it: the day of the invitation, not of the class.
+      createdAt: input.registeredAt ?? input.now,
     },
     select: { id: true },
   });

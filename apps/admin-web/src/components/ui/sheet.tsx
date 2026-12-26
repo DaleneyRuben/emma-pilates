@@ -3,7 +3,9 @@ import { X } from "./icons";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import { useRef, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
+import { ownEvents } from "../panel/own-events";
 import { BodyScrollLock } from "./body-scroll-lock";
+import { useFocusReturn } from "./use-focus-return";
 
 // Side panels, the phone's full screens and its bottom sheets share the
 // Dialog behavior: scrim, focus trap, Esc to close.
@@ -45,6 +47,7 @@ export function SheetContent({
   ...props
 }: SheetContentProps) {
   const content = useRef<HTMLDivElement>(null);
+  const focus = useFocusReturn(props);
 
   return (
     <SheetPrimitive.Portal>
@@ -68,6 +71,11 @@ export function SheetContent({
           }
         }}
         {...props}
+        {...focus}
+        onInteractOutside={(event) => {
+          if (ownEvents.has(event.detail.originalEvent)) event.preventDefault();
+          else props.onInteractOutside?.(event);
+        }}
       >
         <BodyScrollLock />
         {children}
@@ -103,7 +111,7 @@ export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex min-h-[68px] flex-col justify-center gap-1 px-6 pt-6",
+        "flex min-h-[68px] shrink-0 flex-col justify-center gap-1 px-6 pt-6",
         className,
       )}
       {...props}

@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { boliviaDate } from '../../time/bolivia-time';
 
 type Reader = Pick<Prisma.TransactionClient, 'evaluation'>;
 
@@ -20,4 +21,40 @@ export const nutritionistCostOfMonth = async (
     (total, row) => total + (row.nutritionistCostCentavos ?? 0),
     0,
   );
+};
+
+export type ConsultationCost = {
+  evaluationId: string;
+  staffMemberId: string;
+  /** The Bolivia civil day it is held. */
+  day: Date;
+  costCentavos: number;
+};
+
+// The month's consultations one by one, so Back Office can tell which are
+// already paid. One whose slot was released for another day is never owed,
+// as her pay counts it (nutritionist-month-evaluations.ts).
+export const consultationCostsOfMonth = async (
+  reader: Reader,
+  month: Date,
+): Promise<ConsultationCost[]> => {
+  const rows = await reader.evaluation.findMany({
+    where: {
+      nutritionistCostCentavos: { not: null },
+      state: { not: 'CANCELLED' },
+      slotReleasedAt: null,
+      slot: { localMonth: month },
+    },
+    select: {
+      id: true,
+      nutritionistCostCentavos: true,
+      slot: { select: { startsAt: true, nutritionistStaffMemberId: true } },
+    },
+  });
+  return rows.map((row) => ({
+    evaluationId: row.id,
+    staffMemberId: row.slot.nutritionistStaffMemberId,
+    day: boliviaDate(row.slot.startsAt),
+    costCentavos: row.nutritionistCostCentavos ?? 0,
+  }));
 };

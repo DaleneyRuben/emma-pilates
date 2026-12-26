@@ -157,7 +157,7 @@ describe("AW28 Pagos on a desktop browser", () => {
         ),
       ),
     );
-    const { router, user } = renderAdmin("/dinero/pagos?page=2");
+    const { router, user } = renderAdmin("/dinero/pagos?status=all&page=2");
     await rowOf(/Lucía Fernández/);
 
     await user.type(
@@ -178,10 +178,10 @@ describe("AW28 Pagos on a desktop browser", () => {
     });
   });
 
-  it("opens only pending rows; a settled row is the whole record", async () => {
+  it("opens a pending row, never a rejected one", async () => {
     server.use(
       paymentTable(() =>
-        jsonResponse(paymentPage([sofiaPayment, valeriaPayment])),
+        jsonResponse(paymentPage([sofiaPayment, marianaPayment])),
       ),
       http.get(apiUrl(`${paymentsPath}/:paymentId`), () =>
         problemResponse(500, "unexpected_error"),
@@ -189,15 +189,15 @@ describe("AW28 Pagos on a desktop browser", () => {
     );
     const { user } = renderAdmin("/dinero/pagos?status=all");
 
-    await user.click(await rowOf(/Valeria Quiroga/));
+    await user.click(await rowOf(/Mariana Paz/));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Valeria Quiroga" }),
+      screen.queryByRole("button", { name: "Mariana Paz" }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Sofía Guzmán" }));
     expect(
-      await screen.findByRole("region", { name: "Revisar pago" }),
+      await screen.findByRole("region", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
   });
 
@@ -219,7 +219,7 @@ describe("AW28 Pagos on a desktop browser", () => {
     );
 
     expect(
-      await screen.findByRole("region", { name: "Revisar pago" }),
+      await screen.findByRole("region", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
   });
 
@@ -367,9 +367,8 @@ describe("AW28 Pagos on a narrow browser", () => {
     );
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("Paquete de 8 clases");
-    expect(
-      screen.getByRole("searchbox", { name: "Buscar por clienta" }),
-    ).toBeVisible();
+    // RW-pagos-cel: the few to review have no search (3-A5-04).
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     expect(statusChip("Por revisar · 6")).toHaveAttribute(
       "aria-pressed",
       "true",

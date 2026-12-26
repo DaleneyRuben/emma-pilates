@@ -12,6 +12,7 @@ export type PaymentRuleCode =
   | 'payment_receipt_required'
   | 'credit_insufficient'
   | 'plan_not_purchasable'
+  | 'opening_date_not_set'
   | 'branch_not_assigned'
   | 'referral_code_invalid'
   | 'referral_self_reference'
@@ -25,8 +26,10 @@ export type PaymentRuleCode =
   | 'freeze_start_in_past'
   | 'freeze_outside_term'
   | 'freeze_already_decided'
+  | 'freeze_not_requested'
   | 'freeze_next_plan_paused'
-  | 'invalid_civil_date';
+  | 'invalid_civil_date'
+  | 'price_changed';
 
 const statuses: Record<PaymentRuleCode, number> = {
   subscription_not_expired: 409,
@@ -42,6 +45,7 @@ const statuses: Record<PaymentRuleCode, number> = {
   payment_receipt_required: 409,
   credit_insufficient: 409,
   plan_not_purchasable: 409,
+  opening_date_not_set: 409,
   branch_not_assigned: 403,
   referral_code_invalid: 400,
   referral_self_reference: 400,
@@ -55,8 +59,10 @@ const statuses: Record<PaymentRuleCode, number> = {
   freeze_start_in_past: 409,
   freeze_outside_term: 409,
   freeze_already_decided: 409,
+  freeze_not_requested: 409,
   freeze_next_plan_paused: 409,
   invalid_civil_date: 400,
+  price_changed: 409,
 };
 
 export class PaymentRuleError extends Error {
@@ -65,6 +71,8 @@ export class PaymentRuleError extends Error {
   constructor(
     readonly code: PaymentRuleCode,
     message: string,
+    /** Members the problem carries beside the code (RFC 9457 § 3.2). */
+    readonly extensions: Readonly<Record<string, string | number>> = {},
   ) {
     super(message);
     this.name = 'PaymentRuleError';
@@ -73,11 +81,9 @@ export class PaymentRuleError extends Error {
 }
 
 /** A review tells a next plan already queued as a conflict of its own. */
-export const conflictIfQueued = async <Result>(
-  work: Promise<Result>,
-): Promise<Result> => {
+export const conflictIfQueued = <Result>(allocate: () => Result): Result => {
   try {
-    return await work;
+    return allocate();
   } catch (error) {
     if (
       error instanceof PaymentRuleError &&

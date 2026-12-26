@@ -30,16 +30,7 @@ export function StaffPhotoBlock({ member }: { member: StaffMemberDto }) {
         photo={status.kind === "removing" ? null : photo}
         src={status.kind === "uploading" ? status.previewUrl : undefined}
         size={64}
-      >
-        {status.kind === "uploading" ? (
-          <span className="absolute inset-0 flex items-center justify-center bg-superficie/55">
-            <span
-              aria-hidden="true"
-              className="size-6 animate-[spin_0.9s_linear_infinite] rounded-full border-[3px] border-suave border-t-primario"
-            />
-          </span>
-        ) : null}
-      </StaffPhoto>
+      ></StaffPhoto>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {editable ? (
           <>
@@ -59,8 +50,12 @@ export function StaffPhotoBlock({ member }: { member: StaffMemberDto }) {
             {busy ? (
               <span
                 role="status"
-                className="inline-flex min-h-[44px] items-center tipo-compacto-500 text-texto"
+                className="inline-flex min-h-[44px] items-center gap-2 tipo-compacto-500 text-texto"
               >
+                <span
+                  aria-hidden="true"
+                  className="size-4 animate-[spin_0.9s_linear_infinite] rounded-full border-2 border-suave border-t-primario"
+                />
                 {busyLabels[status.kind]}
               </span>
             ) : (
@@ -84,14 +79,13 @@ export function StaffPhotoBlock({ member }: { member: StaffMemberDto }) {
               <p role="alert" className={fieldMessageClass}>
                 {status.message}
               </p>
-            ) : (
-              <span className="tipo-secundario text-texto">
-                JPG, PNG o WebP, hasta 5 MB.
-              </span>
-            )}
+            ) : null}
+            <span className="tipo-secundario text-texto">
+              JPG, PNG o WebP, hasta 5 MB.
+            </span>
           </>
         ) : (
-          <span className="tipo-titulo-bloque break-words text-texto">
+          <span className="tipo-titulo-seccion break-words text-texto">
             {member.name}
           </span>
         )}

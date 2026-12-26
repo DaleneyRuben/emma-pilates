@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { StaffNavigation } from "./navigation";
 
@@ -104,11 +104,14 @@ describe("StaffNavigation", () => {
   ] as const)("confirms a new email from its link (role %s)", async (role, done) => {
     const authenticationApi = createAuthenticationApiMock();
     authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
+    const link = { token: "change-secret", type: "confirm-email-change" } as const;
+    const onHandled = jest.fn();
     const screen = await render(
       <StaffNavigation
         {...defaultProps}
         authenticationApi={authenticationApi}
-        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        authenticationIntent={link}
+        onAuthenticationIntentHandled={onHandled}
         role={role}
       />,
     );
@@ -117,5 +120,45 @@ describe("StaffNavigation", () => {
     expect(authenticationApi.completeEmailChange).toHaveBeenCalledWith("change-secret");
     await fireEvent.press(screen.getByRole("button", { name: done }));
     expect(screen.queryByText("Correo confirmado")).not.toBeOnTheScreen();
+    // Or it would open again after Face ID's own screen (follow-up 377).
+    expect(onHandled).toHaveBeenCalledWith(link);
+  });
+
+  it("tries the same link again when it is opened again (audit 1-57)", async () => {
+    const authenticationApi = createAuthenticationApiMock();
+    authenticationApi.completeEmailChange.mockResolvedValue({ status: "changed" });
+    const link = () => (
+      <StaffNavigation
+        {...defaultProps}
+        authenticationApi={authenticationApi}
+        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        role="assistant"
+      />
+    );
+    const screen = await render(link());
+    await fireEvent.press(await screen.findByRole("button", { name: "Ir a Hoy" }));
+    await screen.rerender(link());
+
+    await waitFor(() => expect(authenticationApi.completeEmailChange).toHaveBeenCalledTimes(2));
+  });
+
+  it("asks again when an unanswered link is opened again (audit 1-57)", async () => {
+    const authenticationApi = createAuthenticationApiMock();
+    authenticationApi.completeEmailChange
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValueOnce({ status: "changed" });
+    const link = () => (
+      <StaffNavigation
+        {...defaultProps}
+        authenticationApi={authenticationApi}
+        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        role="assistant"
+      />
+    );
+    const screen = await render(link());
+    expect(await screen.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+    await screen.rerender(link());
+
+    expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
   });
 });

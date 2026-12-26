@@ -18,6 +18,10 @@ export function formatCancellationWindow(minutes: number): string {
 const count = (value: number, singular: string, plural: string) =>
   `${value} ${value === 1 ? singular : plural}`;
 
+/** 356 (R22): the free classes a host gives, not the friends she invites. */
+export const freeClassesLabel =
+  "Clases gratis que cada clienta puede regalar por mes";
+
 type Rule = { label: string; value: string };
 
 // The Paid Evaluation's price and fee, which the Coordinator reads as null
@@ -57,7 +61,7 @@ export const fixedRules = (settings: StudioSettingsDto): Rule[] => [
   },
   {
     label: "Invita a una amiga",
-    value: `${count(settings.guestPassesPerClient, "clase de invitada", "clases de invitada")} por persona · ${count(settings.invitesPerHostPerMonth, "invitación", "invitaciones")} al mes · +${count(settings.inviteRewardClasses, "clase", "clases")} cuando la amiga compra`,
+    value: `${count(settings.guestPassesPerClient, "clase de invitada", "clases de invitada")} por persona · +${count(settings.inviteRewardClasses, "clase", "clases")} cuando la amiga compra`,
   },
   evaluationRule(settings),
 ];
@@ -72,6 +76,10 @@ export const configurableRules = (settings: StudioSettingsDto): Rule[] => [
   {
     label: "Días adelante que una clienta puede reservar",
     value: count(settings.bookingWindowDays, "día", "días"),
+  },
+  {
+    label: freeClassesLabel,
+    value: count(settings.invitesPerHostPerMonth, "clase", "clases"),
   },
   {
     label: "Impuestos sobre las ventas",

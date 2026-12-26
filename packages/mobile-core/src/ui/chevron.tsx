@@ -26,12 +26,12 @@ const tones = {
   link: colors.primary,
 } as const;
 
-/** The frames' row chevron (MOB-041): 19 pt, stroke 1.3, hidden from screen readers. */
+/** The frames' row chevron (MOB-041): 16 pt, stroke 1.7, hidden from screen readers. */
 export function Chevron({
   direction = "right",
   flush = false,
-  size = 19,
-  strokeWidth = 1.3,
+  size = 16,
+  strokeWidth = 1.7,
   testID = "chevron",
   tone = "primary",
 }: {
@@ -39,7 +39,7 @@ export function Chevron({
   /** Last in a row between lines: the tip, not its transparent box, ends with the line (344u). */
   flush?: boolean;
   size?: number;
-  /** v2's icon rows draw it at 1.5 (follow-up 225). */
+  /** The boards' row arrows are 1.7 (follow-up 375); a mistake row and the phone's country are 1.8. */
   strokeWidth?: number;
   testID?: string;
   tone?: keyof typeof tones;

@@ -10,16 +10,19 @@ const isBooking = (item: AssistantClientBookingDto) => item.kind === "booking";
 // opens that tab. A place on a waitlist is not hers yet.
 export function ClientNextClass({
   clientId,
-  paused,
+  quiet,
   onOpen,
 }: {
   clientId: string;
-  /** On pause she has none to miss: the block shows only one she kept. */
-  paused: boolean;
+  /**
+   * On pause, or before her Plan starts, she has none to miss: the block shows
+   * only one she has.
+   */
+  quiet: boolean;
   onOpen: () => void;
 }) {
   const bookings = useQuery(clientBookingsQueryOptions(clientId));
-  if (paused && bookings.data !== undefined && !bookings.data.some(isBooking)) {
+  if (quiet && bookings.data !== undefined && !bookings.data.some(isBooking)) {
     return null;
   }
   return (

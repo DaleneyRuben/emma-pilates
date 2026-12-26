@@ -57,6 +57,7 @@ import {
   WithdrawalPageDto,
 } from './back-office.dto';
 import { cashCloseControllers } from './cash-close/cash-close.controller';
+import { AdministratorRepeatedExpensesController } from './expenses/repeated-expenses.controller';
 import { payoutQrControllers } from './payout-qr/payout-qr.controller';
 import { AdministratorFinanceController } from './finance/finance.controller';
 import { payrollControllers } from './payroll/pay-statements.controller';
@@ -73,9 +74,16 @@ export {
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
-const toExpenseDto = <Expense extends { incurredOn: Date }>(
+const toExpenseDto = <
+  Expense extends { incurredOn: Date; recurringMonth: Date | null },
+>(
   expense: Expense,
-) => ({ ...expense, incurredOn: civil(expense.incurredOn) });
+) => ({
+  ...expense,
+  incurredOn: civil(expense.incurredOn),
+  recurringMonth:
+    expense.recurringMonth === null ? null : civil(expense.recurringMonth),
+});
 
 @Controller({ path: 'administrator/withdrawals', version: '1' })
 @ApiBearerAuth()
@@ -201,6 +209,12 @@ export class AdministratorExpensesController extends BackOfficeController {
   })
   @ApiQuery({ name: 'from', required: false, format: 'date' })
   @ApiQuery({ name: 'to', required: false, format: 'date' })
+  @ApiQuery({
+    name: 'month',
+    required: false,
+    example: '2026-11',
+    description: 'Its Expenses, a repeated one by the month it pays',
+  })
   @ApiQuery({
     name: 'voided',
     required: false,
@@ -333,6 +347,7 @@ export const backOfficeControllers = [
   AdministratorSalaryPaymentsController,
   AdministratorExpenseCategoriesController,
   AdministratorExpensesController,
+  AdministratorRepeatedExpensesController,
   AdministratorExpenseReportController,
   AdministratorFinanceController,
   ...payrollControllers,

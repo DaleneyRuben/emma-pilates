@@ -32,6 +32,8 @@ export type HealthPausePreview = {
     endsOn: Date;
     endsOnAfter: Date;
   };
+  /** The other plan of a pause two plans share. */
+  otherPlans: HealthPausePreview['plan'][];
   nextPlans: {
     planName: string;
     /** Its payment is not confirmed yet. */
@@ -266,6 +268,7 @@ export const describeHealthPause = async (
       endsOn: loaded.stored.get(subscriptionId)!.endsOn,
       endsOnAfter: decision.planDates.get(subscriptionId)!.endsOn,
     },
+    otherPlans: [],
     nextPlans: await readNextPlans(transaction, decision),
     freezes: decision.freezes,
     ...(await readClasses(transaction, decision)),

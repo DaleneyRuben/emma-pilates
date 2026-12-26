@@ -109,8 +109,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    minHeight: 64,
-    paddingVertical: spacing.md,
+    minHeight: 48,
+    paddingVertical: 5,
   },
   tag: { alignSelf: "center" },
 });

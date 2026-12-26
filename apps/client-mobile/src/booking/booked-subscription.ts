@@ -22,7 +22,7 @@ export function holdsPaidPlan(
  * The Subscription a Booking consumed, which is not always the one in force
  * today: a Plan bought over a Guest Pass starts after its class (FIX-019) and
  * covers the classes from then on. Owner's iPhone, 2026-11-28: each of those
- * bookings confirmed «Usaste tu pase de invitada». Without the API's id (a server
+ * bookings confirmed «Usaste tu clase de invitada». Without the API's id (a server
  * older than 1.3.1), the one in force today, as before. Null when neither
  * Subscription she holds is the one named.
  */
@@ -39,9 +39,16 @@ export function bookedSubscription(
   );
 }
 
+/** The server keeps the pass's older name; she reads «Clase de invitada». */
+const serverPassName = "Pase de invitada";
+
+export function shownPlanName(planName: string): string {
+  return planName === serverPassName ? "Clase de invitada" : planName;
+}
+
 export function isGuestPass(subscription: ClientSubscriptionSummaryDto | null): boolean {
   return (
     subscription !== null &&
-    (subscription.guestPass !== undefined || subscription.planName === "Pase de invitada")
+    (subscription.guestPass !== undefined || subscription.planName === serverPassName)
   );
 }

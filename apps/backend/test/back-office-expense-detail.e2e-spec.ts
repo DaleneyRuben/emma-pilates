@@ -28,6 +28,7 @@ const expense = {
   voidedAt: null,
   voidedByName: null,
   voidReason: null,
+  recurringMonth: null,
 };
 
 type Operation = jest.Mock<(...args: unknown[]) => Promise<unknown>>;

@@ -44,8 +44,10 @@ describe("ClassHistoryList", () => {
     expect(screen.getByText("Has asistido a")).toHaveStyle({ color: "#6A4643", fontSize: 14 });
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle({
       color: "#6A4643",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 26,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 20,
+      // 1-77: it wraps before the drawing.
+      maxWidth: 210,
     });
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#DABDB8",
@@ -84,6 +86,23 @@ describe("ClassHistoryList", () => {
     jest.restoreAllMocks();
   });
 
+  // Audit 2-140 (E-R10T): the staff app's tablet stretches the phone's list.
+  it("draws the phone's joined months on a tablet without month cards", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(
+      <WideScreens>
+        <ClassHistoryList entries={history} lead="Asistió a" monthCards={false} />
+      </WideScreens>,
+    );
+
+    expect(screen.queryByTestId("class-history-grid")).toBeNull();
+    expect(screen.getAllByTestId("class-history-card").length).toBeGreaterThan(0);
+    expect(screen.getByText("Agosto 2026")).toHaveStyle({ fontSize: 20 });
+    jest.restoreAllMocks();
+  });
+
   // Audit CD-21 (07T): the tablet's month strip is a crema card.
   it("draws the tablet's month strip as a crema card", async () => {
     jest
@@ -96,10 +115,9 @@ describe("ClassHistoryList", () => {
     );
 
     const heading = screen.getByText("Agosto 2026");
-    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 14 });
+    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 20 });
     expect(heading.parent).toHaveStyle({
       backgroundColor: "#FAF7F2",
-      borderColor: "#DABDB8",
       paddingVertical: 14,
     });
     expect(screen.getByText("2 clases")).toHaveStyle({
@@ -115,7 +133,7 @@ describe("ClassHistoryList", () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
     const heading = screen.getByRole("header", { name: "Agosto 2026" });
-    expect(heading).toHaveStyle({ fontFamily: "CrimsonPro_600SemiBold", fontSize: 20 });
+    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 20 });
     expect(heading.parent).not.toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByText("2 clases")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",
@@ -143,12 +161,11 @@ describe("ClassHistoryList", () => {
       expect(flat(row)).not.toHaveProperty("paddingHorizontal");
     }
     // The last row of a group has no rule under it.
-    expect(flat(rows[1])).toMatchObject({ borderBottomColor: "#DABDB8", borderBottomWidth: 1 });
     expect(flat(rows[2])).not.toHaveProperty("borderBottomWidth");
 
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);
     expect(screen.getByText("sáb 5 sept · 09:00")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,
     });
     expect(screen.queryByText("05")).toBeNull();

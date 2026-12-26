@@ -176,14 +176,10 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     ).not.toMatchObject({ maxWidth: 560 });
     expect(panel.getByTestId("roster-footer")).toBeOnTheScreen();
     // 1.7.0 E-I01T: the hero, rows and actions stand on the ground, flush with
-    // the column, under one line; no shadow and no closed panel.
+    // the column; no line over them (owner, 2026-12-25), no shadow and no closed panel.
     const sheet = panel.getByTestId("roster-sheet");
-    expect(sheet).toHaveStyle({
-      borderColor: "#DABDB8",
-      borderTopWidth: 1,
-      gap: 12,
-      paddingVertical: 14,
-    });
+    expect(sheet).toHaveStyle({ gap: 12, paddingVertical: 14 });
+    expect(StyleSheet.flatten(sheet.props.style)).not.toHaveProperty("borderTopWidth");
     expect(StyleSheet.flatten(sheet.props.style)).not.toHaveProperty("boxShadow");
     expect(within(sheet).getByTestId("roster-block")).toBeOnTheScreen();
     expect(within(sheet).getByTestId("roster-footer")).toBeOnTheScreen();

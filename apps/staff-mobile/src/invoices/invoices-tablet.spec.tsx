@@ -58,7 +58,7 @@ describe("Facturas on a tablet", () => {
         )}
       />,
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 2" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 2, Por subir" }));
 
     const detail = () => within(screen.getByTestId("list-detail-detail"));
     await waitFor(() => expect(detail().getAllByText(/Mariana Quiroga/).length).toBeGreaterThan(0));

@@ -1,9 +1,5 @@
-import {
-  createPurchaseIntent,
-  getCurrentPurchaseIntent,
-  getGetCurrentPurchaseIntentQueryKey,
-} from "@pilates/api-contracts";
-import { boliviaCivilDate, type InvoiceData } from "@pilates/mobile-core";
+import { createPurchaseIntent, getCurrentPurchaseIntent } from "@pilates/api-contracts";
+import { boliviaCivilDate, type InvoiceData, priceChangeOf } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
@@ -11,13 +7,16 @@ import { useRef, useState } from "react";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
+import { rememberOpenPurchase } from "./open-purchase";
+import { openingDateNotSet, useOpeningRemoved } from "./use-opening-removed";
 import type { PaymentParams } from "./payment-screen";
+import type { PlanDetailParams } from "../plans/plan-detail-params";
 
 type ResendNavigation = {
   navigate: {
     (screen: "Payment", params: PaymentParams): void;
     (screen: "Plans", params: { rejectedPlanGone: true }): void;
-    (screen: "PlanDetail", params: { planId: string }): void;
+    (screen: "PlanDetail", params: PlanDetailParams): void;
   };
 };
 
@@ -28,6 +27,8 @@ type ResendNavigation = {
 export type ResendablePayment = {
   planId: string;
   startsOn?: string;
+  /** The amount she saw, sent so a new price is never charged unseen (ADR-0019). */
+  amountDueCentavos: number;
   invoiceData?: InvoiceData | null;
 };
 
@@ -48,13 +49,19 @@ export function useResendReceipt() {
   const navigation = useNavigation<ResendNavigation>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
+  const openingRemoved = useOpeningRemoved();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // State updates land after a re-render; a second tap before it must not
   // start a second Purchase Intent.
   const inFlight = useRef(false);
 
-  const resend = async ({ planId, startsOn, invoiceData }: ResendablePayment) => {
+  const resend = async ({
+    amountDueCentavos,
+    planId,
+    startsOn,
+    invoiceData,
+  }: ResendablePayment) => {
     const invoice = invoiceData === undefined ? {} : { invoice: invoiceData };
     if (inFlight.current) return;
     inFlight.current = true;
@@ -64,13 +71,22 @@ export function useResendReceipt() {
       const keptStart =
         startsOn !== undefined && startsOn >= boliviaCivilDate(new Date()) ? startsOn : undefined;
       const created = await createPurchaseIntent(
-        keptStart === undefined ? { planId } : { planId, startsOn: keptStart },
+        {
+          planId,
+          ...(keptStart === undefined ? {} : { startsOn: keptStart }),
+          expectedAmountCentavos: amountDueCentavos,
+        },
         { headers: { "idempotency-key": randomUUID() } },
         fetcher,
       );
       if (created.status === 201) {
-        await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
+        await rememberOpenPurchase(queryClient, created);
         navigation.navigate("Payment", { purchaseIntentId: created.data.id, ...invoice });
+        return;
+      }
+      const priceChange = priceChangeOf(created.data, amountDueCentavos);
+      if (priceChange !== null) {
+        navigation.navigate("PlanDetail", { planId, priceChange, startsOn: keptStart });
         return;
       }
       const code = problemCode(created.data);
@@ -83,12 +99,18 @@ export function useResendReceipt() {
         navigation.navigate("PlanDetail", { planId });
         return;
       }
-      if (code === "purchase_intent_open_exists") {
+      // One already open is still finished, with no opening date too.
+      if (code === "purchase_intent_open_exists" || code === openingDateNotSet) {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
+          await rememberOpenPurchase(queryClient, open);
           navigation.navigate("Payment", { purchaseIntentId: open.data.id, ...invoice });
           return;
         }
+      }
+      if (code === openingDateNotSet) {
+        await openingRemoved();
+        return;
       }
       setError(failure);
     } catch {

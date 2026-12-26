@@ -28,6 +28,14 @@ export class ClientFreezeDto {
   nextPlanStartsOnAfter?: string;
 }
 
+export class ClientOtherPauseDto {
+  @ApiProperty({ format: 'date', description: 'The first paused day' })
+  startsOn!: string;
+
+  @ApiProperty({ format: 'date', description: 'The last paused day' })
+  endsOn!: string;
+}
+
 // Booking ADR-0015 (follow-up 331): an Observation holds her current Plan
 // until a new receipt for the same Payment is approved.
 export class ClientPauseDto {

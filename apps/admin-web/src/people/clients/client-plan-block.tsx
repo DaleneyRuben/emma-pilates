@@ -41,6 +41,8 @@ export function ClientPlanBlock({
       </SummaryBlock>
     );
   }
+  // W1-ficha: a paid Plan that starts later is the «Próximo plan», said once.
+  const startsLater = view.startsLater === true;
   const left = current.remainingClassAllowance;
   const total = current.originalClassAllowance ?? left;
   return (
@@ -53,7 +55,11 @@ export function ClientPlanBlock({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="tipo-etiqueta">
-            {paused ? "Plan actual · en pausa" : "Plan actual"}
+            {startsLater
+              ? "Próximo plan"
+              : paused
+                ? "Plan actual · en pausa"
+                : "Plan actual"}
           </p>
           <p className="tipo-titulo-fila">{current.planName}</p>
           <p className="tipo-secundario tabular">
@@ -67,12 +73,12 @@ export function ClientPlanBlock({
       </div>
       {pause === null ? null : (
         <NeutralNotice icon="pause">
-          <span className="tipo-compacto-500">En pausa</span> del{" "}
+          <strong className="tipo-boton-chico">En pausa</strong> del{" "}
           {formatDayRange(pause.startsOn, pause.endsOn)}. Vence ahora el{" "}
           {formatListDate(current.endsOn)}.
         </NeutralNotice>
       )}
-      {view.nextSubscription == null ? null : (
+      {startsLater || view.nextSubscription == null ? null : (
         <SummaryRows>
           <SummaryRow label="Próximo plan">
             {`${view.nextSubscription.planName} · empieza el ${formatListDate(view.nextSubscription.startsOn)}`}

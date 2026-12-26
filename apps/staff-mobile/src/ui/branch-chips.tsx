@@ -1,12 +1,24 @@
-import { useGetCurrentStaffMemberProfile, useListBranches } from "@pilates/api-contracts";
+import {
+  getGetCurrentStaffMemberProfileQueryKey,
+  getListBranchesQueryKey,
+  useGetCurrentStaffMemberProfile,
+  useListBranches,
+} from "@pilates/api-contracts";
 import { Chip, spacing, surfaces } from "@pilates/mobile-core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { CardLabel } from "./card-pieces";
 
 type Branch = { id: string; name: string };
+
+/** For the pull of a screen that counts by Branch: without these it stays with nothing to ask for. */
+export const cashBranchesQueryKeys = () => [
+  getGetCurrentStaffMemberProfileQueryKey(),
+  getListBranchesQueryKey(),
+];
 
 // The Branches a person handles cash at: an Assistant's assignments, or every
 // Branch for an Administrator, who has none. The first is chosen until she
@@ -27,11 +39,7 @@ export function useCashBranches() {
   const branch = options.find((option) => option.id === selectedId) ?? options[0] ?? null;
   const isPending =
     profile.isPending || (needsAllBranches && branches.isPending && options.length === 0);
-  // A failed refetch over data already loaded keeps the screen as it is: only
-  // a request with no usable answer is an error.
-  const failed = (query: { isError: boolean; data?: { status: number } }) =>
-    query.data?.status !== 200 && (query.isError || query.data !== undefined);
-  const isError = failed(profile) || (needsAllBranches && failed(branches));
+  const isError = readFailed(profile) || (needsAllBranches && readFailed(branches));
   const refetch = () => {
     void profile.refetch();
     if (needsAllBranches || (profile.data?.status === 200 && assigned.length === 0)) {

@@ -1,3 +1,4 @@
+import { shownPlanName } from "../booking/booked-subscription";
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
 
@@ -7,6 +8,7 @@ export type ClosureInputs = {
   latestPayment: { method: string; state: string } | null;
   subscription: {
     status: "active" | "expiring_soon" | "expired" | "none";
+    startsLater?: boolean;
     subscription?: {
       planName: string;
       remainingClassAllowance: number;
@@ -50,7 +52,8 @@ const planLine = (subscription: ClosureInputs["subscription"]): string[] => {
   // Walkthrough n.º 61 and 78: her live extras are lost too, and so is a
   // Plan already paid that has not started.
   const { left } = planClasses(current);
-  const next = subscription.nextSubscription;
+  // A Plan yet to start is also the next one: say it once.
+  const next = subscription.startsLater === true ? null : subscription.nextSubscription;
   const queued =
     next == null
       ? ""
@@ -61,7 +64,9 @@ const planLine = (subscription: ClosureInputs["subscription"]): string[] => {
       : left === 1
         ? " y pierdes la clase que te queda"
         : ` y pierdes las ${left} clases que te quedan`;
-  return [`Tu plan ${current.planName} termina hoy${queued}. No se devuelve dinero${forfeited}.`];
+  return [
+    `Tu plan ${shownPlanName(current.planName)} termina hoy${queued}. No se devuelve dinero${forfeited}.`,
+  ];
 };
 
 // What BE-007 G3–G6 do to this Client, drawn from data the app already loads

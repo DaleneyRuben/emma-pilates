@@ -36,6 +36,7 @@ import {
   AttachReceiptDto,
   CreatePurchaseIntentDto,
   CreditDto,
+  expectedAmountOf,
   PaymentDto,
   parseAttachReceipt,
   parseCreatePurchaseIntent,
@@ -64,7 +65,11 @@ const notFound = (code: string, detail: string): NotFoundException =>
 const asProblem = (error: unknown): HttpException | null => {
   if (error instanceof PaymentRuleError) {
     return new HttpException(
-      { code: error.code, detail: error.message },
+      {
+        code: error.code,
+        detail: error.message,
+        extensions: error.extensions,
+      },
       error.status,
     );
   }
@@ -156,6 +161,7 @@ export class PurchaseIntentsController extends AuthenticatedPaymentController {
           ...(parsed.startsOn === undefined
             ? {}
             : { startsOn: parsed.startsOn }),
+          ...expectedAmountOf(parsed),
         },
         principal,
         key,

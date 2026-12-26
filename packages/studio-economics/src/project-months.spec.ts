@@ -17,6 +17,7 @@ const owner = {
     extraStudentCentavos: 800,
   },
   fixedCostsCentavos: 2_117_500,
+  nutritionistCostCentavos: 0,
   taxRatePercent: 16,
 };
 
@@ -70,8 +71,11 @@ describe('studio projections', () => {
 
     expect(low?.revenueCentavos).toBeLessThan(base?.revenueCentavos ?? 0);
     expect(base?.revenueCentavos).toBeLessThan(high?.revenueCentavos ?? 0);
-    // 4 * 1.2 = 4.8, so the month's class-students round to 5.
-    expect(high?.revenueCentavos).toBe(143 * 5 * 7_000 * 3);
+    // Exactly 80 % and 120 % of the 4: 3.2 and 4.8, not whole Clients.
+    expect(low?.revenueCentavos).toBe(143 * 3.2 * 7_000 * 3);
+    expect(high?.revenueCentavos).toBe(143 * 4.8 * 7_000 * 3);
+    // 0.8 of a Client over the 4 included.
+    expect(high?.costCentavos).toBe((2_117_500 + 143 * (6_500 + 640)) * 3);
 
     const crowded = projectMonths({ ...owner, studentsPerClass: 11 });
     const capped = horizon(crowded, 3, 'high');
@@ -112,6 +116,17 @@ describe('studio projections', () => {
     expect(twenty?.revenueCentavos).toBe(sixteen?.revenueCentavos);
   });
 
+  it('adds the Nutritionist to every month and to the break-even', () => {
+    const withNutritionist = { ...owner, nutritionistCostCentavos: 15_000 };
+    const before = horizon(projectMonths(owner), 3, 'base');
+    const after = horizon(projectMonths(withNutritionist), 3, 'base');
+
+    expect(after?.costCentavos).toBe((before?.costCentavos ?? 0) + 45_000);
+    expect(after?.resultCentavos).toBe((before?.resultCentavos ?? 0) - 45_000);
+    // (21,175 + 9,295 + 150) / 0.84.
+    expect(after?.breakEvenCentavos).toBe(3_645_238);
+  });
+
   // FIX-008 (review 2026-10-28): one price stood for both what a Client pays
   // and what a Trainer earns, and the Bs 8 per extra student was ignored.
   it('charges the Client price and pays the Trainer Bs 65 plus Bs 8 from the fifth student', () => {
@@ -122,14 +137,14 @@ describe('studio projections', () => {
 
     expect(base?.revenueCentavos).toBe(143 * 4 * 7_000 * 3);
     expect(base?.costCentavos).toBe((2_117_500 + 143 * 6_500) * 3);
-    // High has 5 students: Bs 65 + 1 extra × Bs 8 = Bs 73 a class.
-    expect(high?.costCentavos).toBe((2_117_500 + 143 * 7_300) * 3);
-    // Low has 3 students, still the Bs 65 class rate.
+    // High has 4.8 students: Bs 65 + 0.8 extra × Bs 8 = Bs 71.40 a class.
+    expect(high?.costCentavos).toBe((2_117_500 + 143 * 7_140) * 3);
+    // Low has 3.2 students, still the Bs 65 class rate.
     expect(low?.costCentavos).toBe((2_117_500 + 143 * 6_500) * 3);
     expect(high?.breakEvenCentavos).toBe(
       breakEven({
         fixedCostsCentavos: 2_117_500,
-        variableCostsCentavos: 143 * 7_300,
+        variableCostsCentavos: 143 * 7_140,
         taxRatePercent: 16,
       }).breakEvenCentavos,
     );

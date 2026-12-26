@@ -4,8 +4,8 @@ import { Glyph } from "./glyph";
 import { SheetTitle } from "./sheet-title";
 import type { TextLayoutStyle } from "./text";
 
-/** Rosa profundo at 70 %, the X of every sheet (design principles §2). */
-export const sheetCloseColor = "rgba(147,97,93,0.7)";
+/** Plomo at 70 %, the X of every sheet (344j, row 14). */
+export const sheetCloseColor = "rgba(74,74,74,0.7)";
 
 /**
  * The sheet's small X (boards `cerrar-hoja`): a 20 pt cross in a 44 pt
@@ -38,7 +38,7 @@ export function SheetClose({
 }
 
 /**
- * The title of the sheet's title row, the serif `titulo-bloque` with 40 pt
+ * The title of the sheet's title row, the `titulo-seccion` with 40 pt
  * of room on its right so it never runs under the X. `centred` keeps the
  * same room on both sides (the lead-disc sheets).
  */

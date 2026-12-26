@@ -7,6 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosure,
   BrandToast,
   dayChipLabel,
   EmptyState,
@@ -16,7 +17,6 @@ import {
   formatTimeRange,
   illustrations,
   isInsideCancellationWindow,
-  joinedCard,
   LoadingState,
   NoticeRow,
   PrimaryButton,
@@ -61,22 +61,22 @@ function DateDisc({ startsAt }: { startsAt: string }) {
       <Text variant="pastilla">
         {today ? "Hoy" : weekday.charAt(0).toUpperCase() + weekday.slice(1)}
       </Text>
-      <Text variant="cifra">{day}</Text>
+      <Text variant="numero-dia">{day}</Text>
     </View>
   );
 }
 
 function BookingCard({
   cancellationWindowMinutes,
-  first,
+  closed,
   item,
   onCancel,
   onLeave,
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
-  /** The next ones share the line of the booking over them (344u). */
-  first: boolean;
+  /** Before the studio opens booking there is no class to change to. */
+  closed: boolean;
   item: AssistantClientBookingDto;
   onCancel: () => void;
   onLeave: () => void;
@@ -94,7 +94,7 @@ function BookingCard({
   const id = item.bookingId ?? item.waitlistEntryId ?? item.sessionId;
 
   return (
-    <View style={[styles.card, !first && joinedCard()]} testID={`booking-${id}`}>
+    <View style={styles.card} testID={`booking-${id}`}>
       <View style={styles.cardBody}>
         <DateDisc startsAt={item.startsAt} />
         <View style={styles.cardText}>
@@ -118,20 +118,22 @@ function BookingCard({
           <TextButton disabled label="Cancelar reserva" onPress={onCancel} style={styles.action} />
         ) : (
           <>
-            <TextButton
-              disabled={!insideWindow}
-              // Tester OBS18: off outside the window, it says from when it opens.
-              disabledReason={
-                windowKnown
-                  ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
-                  : undefined
-              }
-              label="Cambiar de clase"
-              onPress={onReschedule}
-              style={styles.secondAction}
-              testID={`booking-reschedule-${id}`}
-              textAlign="right"
-            />
+            {closed ? null : (
+              <TextButton
+                disabled={!insideWindow}
+                // Tester OBS18: off outside the window, it says from when it opens.
+                disabledReason={
+                  windowKnown
+                    ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
+                    : undefined
+                }
+                label="Cambiar de clase"
+                onPress={onReschedule}
+                style={styles.secondAction}
+                testID={`booking-reschedule-${id}`}
+                textAlign="right"
+              />
+            )}
             <TextButton
               disabled={!windowKnown}
               label="Cancelar"
@@ -157,6 +159,7 @@ export function ClientBookingsScreen({
   const queryClient = useQueryClient();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const studioRules = useStudioRules(fetcher);
+  const closed = bookingClosure(studioRules) !== null;
   const dismissNotice = () => navigation.setParams({ confirmed: undefined });
   const notice = useStickyNotice(route.params.confirmed, dismissNotice);
   const [cancelling, setCancelling] = useState<CancelChoice | null>(null);
@@ -244,22 +247,24 @@ export function ClientBookingsScreen({
       ) : items.length === 0 ? (
         <EmptyState
           action={
-            <PrimaryButton
-              label="Reservar una clase"
-              onPress={() => navigation.navigate("BrowseSessions", context)}
-            />
+            closed ? undefined : (
+              <PrimaryButton
+                label="Reservar una clase"
+                onPress={() => navigation.navigate("BrowseSessions", context)}
+              />
+            )
           }
           icon="calendar"
-          illustration={illustrations.side}
+          illustration={illustrations.empty}
           title="No tiene reservas próximas"
           variant="plain"
         />
       ) : (
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
-          {items.map((item, index) => (
+          {items.map((item) => (
             <BookingCard
               cancellationWindowMinutes={windowMinutes}
-              first={index === 0}
+              closed={closed}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
               onCancel={() => {

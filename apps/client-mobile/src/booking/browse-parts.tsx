@@ -16,6 +16,7 @@ import { BrowseLoading } from "./booking-loading";
 import { BrowseEmptyState } from "./browse-empty-state";
 import { BranchSheet, ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 import { dayBackFromFreeze, FrozenDayCard, FrozenLegend, isFrozen } from "./frozen-day";
+import { pauseOn } from "./paused-days";
 import { placesWords, SessionRow } from "./session-row";
 import { allClassTypes, type BrowseState } from "./use-browse-sessions";
 
@@ -25,13 +26,16 @@ function capitalized(text: string): string {
 
 /** C03's days, with «Otra» past seven and the Freeze's legend. */
 export function BrowseDays({ state }: { state: BrowseState }) {
-  const { dates, freeze, frozenDay, later, pickedLater, selectedDate } = state;
+  const { dates, later, pause, pauses, pickedLater, selectedDate } = state;
+  // The nearest one she can see, while the chosen day is free.
+  const named =
+    pause === null ? pauses.find((span) => dates.some((date) => isFrozen(date, span))) : undefined;
   return (
     <>
       <DayStrip
         booked={(date) => state.booked.has(date)}
         dates={state.strip}
-        frozen={(date) => isFrozen(date, freeze)}
+        frozen={(date) => pauseOn(date, pauses) !== null}
         onSelect={state.setSelectedDate}
         selected={selectedDate}
         today={state.today}
@@ -46,9 +50,7 @@ export function BrowseDays({ state }: { state: BrowseState }) {
           )
         }
       />
-      {freeze !== null && !frozenDay && dates.some((date) => isFrozen(date, freeze)) ? (
-        <FrozenLegend freeze={freeze} />
-      ) : null}
+      {named === undefined ? null : <FrozenLegend freeze={named} />}
     </>
   );
 }
@@ -68,7 +70,7 @@ export function BrowseBranchSheet({ state }: { state: BrowseState }) {
   );
 }
 
-/** The Class Type chips; a tablet wraps them instead of scrolling (03T). */
+/** The Class Type chips; a tablet wraps them (03T). */
 export function BrowseTypes({ state, wrap }: { state: BrowseState; wrap?: boolean }) {
   return (
     <ClassTypeStrip
@@ -88,7 +90,6 @@ export function BrowseOtherDate({ state }: { state: BrowseState }) {
   return (
     <OtherDateSheet
       dates={state.later}
-      dayVariant="titulo-lista"
       onClose={() => state.setChoosingDate(false)}
       onSelect={(date) => {
         state.setSelectedDate(date);
@@ -119,7 +120,7 @@ export function BrowseBody({
   selectedId?: string | null;
   state: BrowseState;
 }) {
-  const { freeze, refreshControl, selectedDate, visibleSessions } = state;
+  const { pause, refreshControl, selectedDate, visibleSessions } = state;
   const scrolled = (style: object, child: ReactNode, testID?: string) =>
     scroll ? (
       <FootScrollView contentContainerStyle={style} refreshControl={refreshControl} testID={testID}>
@@ -129,14 +130,14 @@ export function BrowseBody({
       <Fragment>{child}</Fragment>
     );
 
-  if (state.frozenDay && freeze !== null) {
+  if (pause !== null) {
     return scrolled(
       styles.list,
       <FrozenDayCard
-        backOn={dayBackFromFreeze(freeze, state.dates)}
+        backOn={dayBackFromFreeze(pause, state.dates)}
         day={selectedDate}
-        freeze={freeze}
-        onOpenFreeze={onOpenFreeze}
+        freeze={pause}
+        onOpenFreeze={state.pauseOnPlan ? onOpenFreeze : null}
         onShowDay={state.setSelectedDate}
       />,
     );
@@ -166,6 +167,7 @@ export function BrowseBody({
       {/* Redesign C03: the day as the list's title, its count on the right on a
           phone; round 2 (03T, 03Tr) drops the count on a tablet. */}
       <SectionTitle
+        gap={0}
         right={
           !scroll
             ? undefined
@@ -207,5 +209,5 @@ export function BrowseBody({
 const styles = StyleSheet.create({
   // C03: the day's date is a white strip card above its classes.
   empty: { flexGrow: 1, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
-  list: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
+  list: { gap: spacing.smLg, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
 });

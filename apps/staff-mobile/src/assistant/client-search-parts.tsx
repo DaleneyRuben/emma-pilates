@@ -23,14 +23,16 @@ import {
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useEffect, useState, type ReactElement } from "react";
 import { Circle, Path } from "react-native-svg";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 import { contactLines } from "./assistant-format";
+import { planToStartLabel } from "./bookable-classes";
 import { FootColumnScrollView } from "../ui/foot-column";
 
 const minimumQueryLength = 2;
@@ -88,8 +90,8 @@ export function NewClientLink({
       ]}
       testID="client-search-new-client"
     >
-      <PlusIcon size={small ? 18 : 20} />
-      <Text variant={small ? "boton-chico" : "boton"}>{newClientLabel}</Text>
+      <PlusIcon size={18} />
+      <Text variant={small ? "boton-chico" : "boton-contorno"}>{newClientLabel}</Text>
     </Pressable>
   );
 }
@@ -112,35 +114,37 @@ export function ClientSearchShortcuts({
   onInvoices,
   onNewClient,
 }: {
-  invoiceCount: number;
+  /** How many wait, «—» when unknown; undefined with none. */
+  invoiceCount: string | undefined;
   /** Omitted for the Coordinator, whose «Facturas por subir» is on Inicio (E-C04). */
   onInvoices?: () => void;
   onNewClient: () => void;
 }) {
   return (
     <View style={styles.shortcuts}>
-      <Pressable
-        accessibilityLabel="Nueva clienta"
-        accessibilityRole="button"
-        onPress={onNewClient}
-        style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
-        testID="client-search-new-client"
-      >
-        <View style={styles.disc}>
-          <PlusIcon />
-        </View>
-        {/* E-C01: the title alone, no hint under it. */}
-        <Text style={styles.shortcutBody} variant="titulo-fila">
-          Nueva clienta
-        </Text>
-        <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
-      </Pressable>
-      {onInvoices === undefined ? null : (
-        <>
-          <View style={styles.hairline} />
+      <RowLines inset={personRowLine}>
+        <Pressable
+          accessibilityLabel="Nueva clienta"
+          accessibilityRole="button"
+          onPress={onNewClient}
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
+          testID="client-search-new-client"
+        >
+          <View style={styles.disc}>
+            <PlusIcon />
+          </View>
+          {/* E-C01: the title alone, no hint under it. */}
+          <Text style={styles.shortcutBody} variant="titulo-fila">
+            Nueva clienta
+          </Text>
+          <Chevron flush size={16} tone="muted" />
+        </Pressable>
+        {onInvoices === undefined ? null : (
           <Pressable
             accessibilityLabel={
-              invoiceCount > 0 ? `Facturas por subir, ${invoiceCount}` : "Facturas por subir"
+              invoiceCount === undefined
+                ? "Facturas por subir"
+                : `Facturas por subir, ${invoiceCount}`
             }
             accessibilityRole="button"
             onPress={onInvoices}
@@ -154,15 +158,15 @@ export function ClientSearchShortcuts({
               Facturas por subir
             </Text>
             {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
-            {invoiceCount > 0 ? (
+            {invoiceCount === undefined ? null : (
               <StatePill style={styles.count} testID="client-search-invoice-count">
-                {String(invoiceCount)}
+                {invoiceCount}
               </StatePill>
-            ) : null}
-            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
+            )}
+            <Chevron flush size={16} tone="muted" />
           </Pressable>
-        </>
-      )}
+        )}
+      </RowLines>
     </View>
   );
 }
@@ -174,7 +178,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
   // focus rings it in 600 (E-S03). Its example stands upright (audit E12, kit `field`).
   return (
     <View style={[styles.field, (focused || text !== "") && styles.fieldActive]}>
-      <LineIcon color={colors.text} size={20} strokeWidth={1.7}>
+      <LineIcon color={colors.text} size={18} strokeWidth={1.7}>
         <Circle cx={11} cy={11} r={6.5} />
         <Path d="M16 16l4 4" />
       </LineIcon>
@@ -201,7 +205,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
           onPress={() => setText("")}
           style={styles.clear}
         >
-          <Glyph color={colors.textMuted} name="cross" size={16} strokeWidth={1.6} />
+          <Glyph color={colors.textMuted} name="cross" size={20} strokeWidth={1.6} />
         </Pressable>
       )}
     </View>
@@ -233,10 +237,16 @@ export function ClientSearchResults({
   }
   if (results.isError || results.data.status !== 200) {
     return (
-      <>
+      // Scrolled, so the button stands right under the failure (E-C01b), never behind the bar.
+      <Scroll
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+        testID="client-search-failure"
+      >
         <QueryFailure label="No pudimos buscar clientas." onRetry={() => void results.refetch()} />
         {newClientLink}
-      </>
+      </Scroll>
     );
   }
   const clients = results.data.data;
@@ -244,7 +254,7 @@ export function ClientSearchResults({
     return (
       <StateScreen
         icon="person"
-        illustration={illustrations.side}
+        illustration={illustrations.empty}
         layout="inList"
         primaryAction={{
           label: "Nueva clienta",
@@ -265,9 +275,20 @@ export function ClientSearchResults({
       <IconRowGroup>
         {clients.map((client) => {
           const [contact, email] = contactLines(client.phone, client.email);
+          const tag =
+            client.accountStatus === "pending"
+              ? "Pendiente"
+              : client.pausedUntil
+                ? // E-C20c: whichever pause it is.
+                  "En pausa"
+                : client.planStartsOn
+                  ? planToStartLabel
+                  : undefined;
           return (
             <PersonRow
-              accessibilityLabel={`Ver clienta ${client.name}`}
+              accessibilityLabel={[`Ver clienta ${client.name}`, contact, email, tag]
+                .filter(Boolean)
+                .join(", ")}
               detail={contact}
               detailSecond={email}
               face={
@@ -279,12 +300,9 @@ export function ClientSearchResults({
               selected={client.id === selectedId}
               testID={`client-result-${client.id}`}
               trailing={
-                client.accountStatus === "pending" ? (
-                  <ExceptionPill>Pendiente</ExceptionPill>
-                ) : client.pausedUntil ? (
-                  // E-C20c: whichever pause it is.
-                  <ExceptionPill>En pausa</ExceptionPill>
-                ) : undefined
+                tag === undefined ? undefined : (
+                  <ExceptionPill style={styles.tag}>{tag}</ExceptionPill>
+                )
               }
             />
           );
@@ -341,6 +359,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   count: { alignSelf: "center" },
+  // E-C02, E-C20c: at the middle of the row.
+  tag: { alignSelf: "center" },
   // Kit `icoDisc` (audit E16): rosa 100, no outline.
   disc: {
     alignItems: "center",
@@ -350,7 +370,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   newClient: {
     alignItems: "center",
     backgroundColor: colors.card,

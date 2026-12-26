@@ -58,7 +58,7 @@ export function FadeScrollView(props: ScrollViewProps) {
   const { fade, handlers } = useScrollFade(props);
   return (
     <>
-      <ScrollView {...props} {...handlers} />
+      <ScrollView showsVerticalScrollIndicator={false} {...props} {...handlers} />
       {fade}
     </>
   );

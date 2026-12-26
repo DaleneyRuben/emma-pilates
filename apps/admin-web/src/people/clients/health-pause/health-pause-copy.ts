@@ -2,6 +2,7 @@ import {
   formatListDate,
   type ClientHealthPausesDto,
   type HealthPauseDto,
+  type StudioRulesDto,
 } from "@pilates/api-contracts";
 import { isApiError } from "../../../api/problem";
 import type { AdminRole } from "../../../session/admin-role";
@@ -13,8 +14,23 @@ export const noteMaxLength = 500;
 export const firstNameOf = (name: string): string =>
   name.trim().split(/\s+/)[0] ?? "";
 
-export const canBookFromLine = (endsOn: string): string =>
-  `Puede reservar desde el ${formatListDate(addDays(endsOn, 1))}.`;
+/** Booking ADR-0022: false when she is back before the studio opens booking. */
+export const canBookOn = (
+  day: string,
+  rules: StudioRulesDto | undefined,
+): boolean =>
+  rules?.bookingOpen !== false ||
+  (rules.openingDate != null && day >= rules.openingDate);
+
+export const canBookFromLine = (
+  endsOn: string,
+  rules?: StudioRulesDto,
+): string | null => {
+  const back = addDays(endsOn, 1);
+  return canBookOn(back, rules)
+    ? `Puede reservar desde el ${formatListDate(back)}.`
+    : null;
+};
 
 /** Running, or still to start: what the file shows and lets change. */
 export const isLivePause = (pause: HealthPauseDto): boolean =>
@@ -33,7 +49,7 @@ export function blockedLine(
     case "health_pause_payment_observed":
       return role === "administrator"
         ? "Hay un pago por regularizar. Resuélvelo primero."
-        : "Hay un pago por regularizar. Lo resuelve la administradora.";
+        : "Hay un pago por regularizar. Lo resuelve Administración.";
   }
 }
 
@@ -63,7 +79,7 @@ type DateRules = Pick<
 const attendedLine = (day: string) =>
   `Vino a clase el ${formatListDate(day)}. Elige otro primer día.`;
 const tooEarlyLine = (day: string) =>
-  `Antes del ${formatListDate(day)}, solo la administradora puede empezarla.`;
+  `Antes del ${formatListDate(day)}, solo Administración puede empezarla.`;
 
 /** The first day the calendar offers, and why not one before it. */
 export function firstDayLimit({

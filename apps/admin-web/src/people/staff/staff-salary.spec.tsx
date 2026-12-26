@@ -160,9 +160,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
     const from = within(section).getByLabelText("Desde");
     expect(from).toHaveDisplayValue(long(nextMonth));
     expect(
-      within(section).getByText(
-        `${long(thisMonth).split(" ")[0]} y los meses anteriores se siguen pagando con Bs 2.800.`,
-      ),
+      within(section).getByText(`${long(thisMonth).split(" ")[0]}: Bs 2.800.`),
     ).toBeVisible();
     await user.type(
       within(section).getByLabelText("Nuevo sueldo mensual"),
@@ -202,6 +200,12 @@ describe("AW24 Editar miembro › Sueldo", () => {
       within(section).getByRole("button", { name: "Cambiar sueldo base" }),
     );
     expect(within(section).getByLabelText("Nuevo sueldo base")).toBeVisible();
+    // One amount since the start: no earlier month had another.
+    expect(
+      within(section).getByText(
+        `${long(thisMonth).split(" ")[0]} y los meses anteriores se siguen pagando con Bs 3.500.`,
+      ),
+    ).toBeVisible();
   });
 
   it("says a Nutritionist has no pay per evaluation yet and sets one", async () => {
@@ -231,6 +235,35 @@ describe("AW24 Editar miembro › Sueldo", () => {
         },
       ]),
     );
+  });
+
+  it("says only the month before when an evaluation paid another amount earlier", async () => {
+    server.use(
+      http.get(apiUrl(salariesPath(sofia.id)), () =>
+        jsonResponse({
+          kind: "per_evaluation",
+          history: [
+            {
+              amountCentavos: 5_000,
+              effectiveFrom: thisMonth,
+              effectiveUntil: null,
+            },
+            {
+              amountCentavos: 4_000,
+              effectiveFrom: earlier,
+              effectiveUntil: thisMonth,
+            },
+          ],
+        }),
+      ),
+    );
+    const { panel } = await openMember("Sofía Mercado");
+    const section = within(panel).getByRole("region", { name: "Sueldo" });
+    expect(
+      await within(section).findByText(
+        `${long(thisMonth).split(" ")[0]}: Bs 50 por evaluación.`,
+      ),
+    ).toBeVisible();
   });
 
   it("explains a refused month and keeps the panel open", async () => {

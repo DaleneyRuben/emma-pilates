@@ -174,6 +174,12 @@ export function addMonths(month: string, count: number): string {
 export const monthName = (month: string): string =>
   months[Number(month.slice(5, 7)) - 1] ?? "";
 
+/** «Ago», under a bar of a chart. */
+export const shortMonthName = (month: string): string => {
+  const name = monthName(month);
+  return `${name.charAt(0).toLocaleUpperCase("es")}${name.slice(1, 3)}`;
+};
+
 /** "agosto de 2026", as AW31 names the month. */
 export const formatMonth = (month: string): string =>
   `${months[Number(month.slice(5, 7)) - 1] ?? ""} de ${month.slice(0, 4)}`;

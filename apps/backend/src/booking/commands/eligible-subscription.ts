@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
+import { readWholePause } from '../health-pause/live-pauses';
 import { hasSpendableExtra } from './net-allowance';
 
 type Transaction = Prisma.TransactionClient;
@@ -74,22 +75,12 @@ export const findApprovedFreeze = async (
   transaction: Transaction,
   input: { clientId: string; onDate: Date },
 ): Promise<{ endsOn: Date } | null> => {
-  const covering = {
-    clientId: input.clientId,
-    deletedAt: null,
-    startsOn: { lte: boliviaDate(input.onDate) },
-    endsOn: { gte: boliviaDate(input.onDate) },
-  };
-  return (
-    (await transaction.freeze.findFirst({
-      where: { ...covering, state: 'APPROVED' },
-      select: { endsOn: true },
-    })) ??
-    (await transaction.healthPause.findFirst({
-      where: covering,
-      select: { endsOn: true },
-    }))
+  const pause = await readWholePause(
+    transaction,
+    input.clientId,
+    boliviaDate(input.onDate),
   );
+  return pause && { endsOn: pause.endsOn };
 };
 
 export const findNotYetStartedSubscription = (

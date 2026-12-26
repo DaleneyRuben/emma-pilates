@@ -22,8 +22,9 @@ export function ClassItem({
   return (
     <ClientFileItem
       lead={<ClassDrawing classTypeName={item.classTypeName} />}
+      wideLead
       title={
-        <span className="tipo-hora tabular">
+        <span className="tipo-titulo-seccion tabular">
           {boliviaParts(item.startsAt).time}
         </span>
       }

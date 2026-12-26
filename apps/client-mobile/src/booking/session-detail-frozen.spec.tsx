@@ -21,6 +21,7 @@ function openFrozen(
   endsOn: string,
   routes: Parameters<typeof openDetail>[0] = {},
   availableSeats = 3,
+  onOpen: () => void = () => undefined,
 ) {
   let approved = false;
   return openDetail(
@@ -43,6 +44,7 @@ function openFrozen(
     startsAt,
     () => {
       approved = true;
+      onOpen();
     },
   );
 }
@@ -64,6 +66,47 @@ describe("Client Session detail on a frozen day", () => {
     expect(screen.queryByText(/^En pausa hasta/)).toBeNull();
     expect(screen.queryByText(/^Usarás/)).toBeNull();
     expectNoCancelRow(screen);
+  });
+
+  // The server's `otherPauses` (ADR-0017): another approved pause blocks its days too.
+  it.each([
+    ["alone", undefined, 2],
+    ["followed by another with no free day between", 5, 5],
+  ])("says until when with her other pause %s", async (_name, freezeEnds, ends) => {
+    const other = { startsOn: addCivilDays(classDay, -1), endsOn: addCivilDays(classDay, 2) };
+    let approved = false;
+    const { screen } = await openFrozen(
+      classDay,
+      classDay,
+      {
+        "/api/v1/clients/current/subscription": () =>
+          jsonResponse(
+            approved
+              ? {
+                  ...subscription(5),
+                  freeze:
+                    freezeEnds === undefined
+                      ? null
+                      : {
+                          id: "freeze-1",
+                          state: "approved",
+                          startsOn: addCivilDays(classDay, 3),
+                          endsOn: addCivilDays(classDay, freezeEnds),
+                        },
+                  otherPauses: [other],
+                }
+              : subscription(5),
+          ),
+      },
+      3,
+      () => {
+        approved = true;
+      },
+    );
+
+    const until = formatCivilDate(addCivilDays(classDay, ends));
+    expectNeutralReason(screen, `Tu plan está en pausa hasta el ${until}.`);
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 
   // Follow-up 337j: C04j's hero is the dark card every other C04 board has.

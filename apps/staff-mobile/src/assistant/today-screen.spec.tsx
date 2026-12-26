@@ -4,12 +4,7 @@ import { clearMobileQueryCache, boliviaCivilDate, civilDateRange } from "@pilate
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import {
-  createStaffRuntime,
-  insideCenteredColumn,
-  jsonResponse,
-  routeFetcher,
-} from "../test-support";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { assistant, assistantRoutes, minute, session } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
@@ -63,6 +58,21 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Common cause A: with no answer about the cash, the row does not ask to close it.
+  it("does not ask to close a cash it could not read", async () => {
+    const screen = await openToday(
+      todayRoutes({
+        "/api/v1/cash-closes/today?branchId=branch-centro": () =>
+          jsonResponse({ code: "internal_error", status: 500 }, 500),
+      }),
+    );
+
+    const row = within(await screen.findByTestId("today-cash-close"));
+    await waitFor(() => expect(row.getByText("Caja de hoy")).toBeOnTheScreen());
+    expect(row.queryByText("Cerrar caja")).toBeNull();
+    expect(row.queryByText("Ya está cerrada")).toBeNull();
   });
 
   it("opens on «Hoy en <sucursal>» with the search, the bell and five tabs", async () => {
@@ -133,7 +143,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }),
+      await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
     );
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
   });
@@ -152,7 +162,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     expect(link()).toHaveStyle({ minHeight: 44 });
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
-    await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" });
+    await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ });
 
     expect(link()).toHaveStyle({ minHeight: 52 });
   });
@@ -195,12 +205,36 @@ describe("Hoy on the Assistant's tablet", () => {
     const screen = await openToday();
 
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 640 });
-    // E-S01T: the header spans the screen at the gutter; only the day is centred.
-    expect(insideCenteredColumn(screen.getByTestId("root-header"))).toBe(false);
+    // 10A: the header keeps the day's edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 640 });
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }),
+      await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
     );
+    await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
+    expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
+  });
+
+  // Audit 5-05: the form went back to Hoy with no sign that it worked.
+  it("opens in Clientas the file of the Client created from Hoy", async () => {
+    const screen = await openToday(
+      todayRoutes({
+        "POST /api/v1/assistant/client-invitations": () =>
+          jsonResponse(
+            { status: "invited", clientId: "client-lucia", email: "ana@example.com" },
+            201,
+          ),
+      }),
+    );
+
+    await fireEvent.press(screen.getByText("Crear clienta nueva"));
+    await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Lucía Fernández");
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Celular"), "70000001");
+    await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
     expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
   });

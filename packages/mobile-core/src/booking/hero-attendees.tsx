@@ -22,8 +22,8 @@ export function HeroAttendees({ initials }: { initials: readonly string[] }) {
     <View style={styles.row} testID="hero-attendees">
       {circles.map((text, index) => (
         <View key={`${text}-${index}`} style={styles.circle} testID="hero-attendee">
-          {/* Initials in a fixed 32 pt disc: pastilla, never scaled out of it. */}
-          <Text allowFontScaling={false} tone="onRose" variant="pastilla">
+          {/* Initials in a fixed 32 pt disc: 14 SemiBold (E-S01), never scaled out of it. */}
+          <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
             {text}
           </Text>
         </View>
@@ -42,5 +42,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.smd },
 });

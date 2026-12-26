@@ -44,6 +44,12 @@ export const CalendarDays = icon(
     <path d="M4 10h16M9 3v4M15 3v4" />
   </>,
 );
+export const CalendarX = icon(
+  <>
+    <rect x="4" y="5" width="16" height="15" rx="3" />
+    <path d="M4 10h16M9 3v4M15 3v4M10 13l4 4M14 13l-4 4" />
+  </>,
+);
 export const Users = icon(
   <>
     <circle cx="9" cy="8.5" r="3" />
@@ -85,6 +91,12 @@ export const Search = icon(
   <>
     <circle cx="11" cy="11" r="6.5" />
     <path d="M16 16l4.5 4.5" />
+  </>,
+);
+export const ZoomIn = icon(
+  <>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5" />
   </>,
 );
 export const Mail = icon(

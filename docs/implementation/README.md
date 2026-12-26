@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Status: active
+Status: active for the order of the work. The business rules are in [the owner's decisions](../decisiones-emma-pilates.md) and the glossaries.
 
 This roadmap converts the accepted architecture, domain language, and generated
 screen inventory into an execution order. The trackable work items live in

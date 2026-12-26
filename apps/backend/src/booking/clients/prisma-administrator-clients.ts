@@ -1,3 +1,4 @@
+import { countReferralsOfHost } from '../payments/listed-referrals';
 import { randomUUID } from 'node:crypto';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/enums';
@@ -10,6 +11,7 @@ import { toSubscriptionSummary } from '../client/client-subscription';
 import { readPlanPauses } from '../health-pause/live-pauses';
 import { containsPattern } from '../search-pattern';
 import { readLastClassDates } from './directory-last-class';
+import { readEvaluationBuyers, readLastPlans } from './directory-history';
 import { directoryPlan, directoryPlanSelect } from './directory-plan';
 import type {
   AdministratorClientDirectory,
@@ -33,6 +35,14 @@ const activeOn = (today: Date) =>
     state: 'ACTIVE',
     startsOn: { lte: today },
     endsOn: { gte: today },
+  }) satisfies Prisma.SubscriptionWhereInput;
+
+// A paid Plan whose start is still ahead; a voided sale's is not coming.
+const startingAfter = (today: Date) =>
+  ({
+    state: 'ACTIVE',
+    endedByVoid: false,
+    startsOn: { gt: today },
   }) satisfies Prisma.SubscriptionWhereInput;
 
 // A reserved place is not hers yet and a lost one is no longer.
@@ -106,7 +116,13 @@ export const createPrismaAdministratorClients = (
             WHERE c.deleted_at IS NULL AND NOT a.store_review ${search}`,
         prisma.client.count({ where: withAccount }),
         prisma.client.count({
-          where: { ...withAccount, subscriptions: { some: activeOn(today) } },
+          where: {
+            ...withAccount,
+            OR: [
+              { subscriptions: { some: activeOn(today) } },
+              { subscriptions: { some: startingAfter(today) } },
+            ],
+          },
         }),
         prisma.client.count({
           where: { ...withAccount, founderMembership: liveFounderPlace },
@@ -116,7 +132,7 @@ export const createPrismaAdministratorClients = (
         chipCount('presale'),
       ]);
       const pageIds = matches.map(({ id }) => id);
-      const [rows, lastEnds, nextPlans, lastClasses, paused] =
+      const [rows, lastPlans, nextPlans, lastClasses, paused, evaluated] =
         await Promise.all([
           prisma.client.findMany({
             where: { id: { in: pageIds } },
@@ -126,6 +142,7 @@ export const createPrismaAdministratorClients = (
               createdAt: true,
               profileImageAssetId: true,
               phone: true,
+              promotionsRefusedAt: true,
               account: accountSelect,
               subscriptions: {
                 where: activeOn(today),
@@ -152,30 +169,22 @@ export const createPrismaAdministratorClients = (
               },
             },
           }),
-          prisma.subscription.groupBy({
-            by: ['clientId'],
-            where: { clientId: { in: pageIds } },
-            _max: { endsOn: true },
-          }),
+          readLastPlans(prisma, pageIds),
           prisma.subscription.findMany({
             where: {
               clientId: { in: pageIds },
-              state: 'ACTIVE',
-              endedByVoid: false,
-              startsOn: { gt: today },
+              ...startingAfter(today),
             },
             orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
             select: { clientId: true, ...directoryPlanSelect },
           }),
           readLastClassDates(prisma, pageIds, now),
           readPlanPauses(prisma, pageIds, today),
+          readEvaluationBuyers(prisma, pageIds),
         ]);
       // The earliest later Plan wins: rows come latest first.
       const nextPlanOf = new Map(
         nextPlans.map((plan) => [plan.clientId, plan]),
-      );
-      const lastEndOf = new Map(
-        lastEnds.map((group) => [group.clientId, group._max.endsOn]),
       );
       const byId = new Map(
         rows.flatMap((row): [string, AdministratorClientRow][] => {
@@ -184,7 +193,7 @@ export const createPrismaAdministratorClients = (
             row.subscriptions[0],
             nextPlanOf.get(row.id),
           );
-          const lastEnd = lastEndOf.get(row.id) ?? null;
+          const lastPlan = lastPlans.get(row.id) ?? null;
           const founder = row.founderMembership;
           const acquisition = row.acquisitions[0];
           return [
@@ -201,14 +210,16 @@ export const createPrismaAdministratorClients = (
                 subscriptionStatus:
                   plan !== null
                     ? 'active'
-                    : lastEnd !== null
+                    : lastPlan !== null
                       ? 'expired'
                       : 'none',
                 remainingClassAllowance: plan?.remainingClassAllowance ?? null,
                 originalClassAllowance: plan?.originalClassAllowance ?? null,
                 extraClasses: plan?.extraClasses ?? null,
                 planStartsOn: plan?.planStartsOn ?? null,
-                planEndsOn: plan?.planEndsOn ?? lastEnd,
+                planEndsOn: plan?.planEndsOn ?? lastPlan?.endsOn ?? null,
+                lastPlanName: plan === null ? (lastPlan?.name ?? null) : null,
+                hasPaidEvaluation: evaluated.has(row.id),
                 founderNumber:
                   founder !== null &&
                   founder.status === 'ACTIVE' &&
@@ -230,6 +241,7 @@ export const createPrismaAdministratorClients = (
                   row.presaleInterest.deletedAt !== null
                     ? null
                     : row.presaleInterest.requestedAt,
+                promotionsRefused: row.promotionsRefusedAt !== null,
               },
             ],
           ];
@@ -257,10 +269,10 @@ export const createPrismaAdministratorClients = (
           name: true,
           profileImageAssetId: true,
           phone: true,
+          promotionsRefusedAt: true,
           referralCode: true,
           createdAt: true,
           account: accountSelect,
-          _count: { select: { referralsMade: true } },
         },
       });
       if (row === null || row.account === null) return null;
@@ -273,7 +285,8 @@ export const createPrismaAdministratorClients = (
         accountStatus: accountStatus(row.account),
         clientSince: boliviaDate(row.createdAt),
         referralCode: row.referralCode,
-        referredClientCount: row._count.referralsMade,
+        referredClientCount: await countReferralsOfHost(prisma, row.id),
+        promotionsRefused: row.promotionsRefusedAt !== null,
       };
     },
 
@@ -310,16 +323,31 @@ export const createPrismaAdministratorClients = (
       };
     },
 
-    // The audit names which fields changed, never their values (ADR-0055).
+    // The audit names which fields changed, never their values (ADR-0055),
+    // except whether she does not want promotions.
     saveProfile: async (input) => {
+      const { promotionsRefused } = input;
+      const promotionsChanged =
+        input.previous.promotionsRefused !== promotionsRefused;
       const changedFields = [
         ...(input.previous.name === input.name ? [] : ['name']),
         ...(input.previous.phone === input.phone ? [] : ['phone']),
+        ...(promotionsChanged ? ['promotions'] : []),
       ];
       await prisma.$transaction(async (transaction) => {
         await transaction.client.update({
           where: { id: input.clientId },
-          data: { name: input.name, phone: input.phone },
+          data: {
+            name: input.name,
+            phone: input.phone,
+            ...(promotionsChanged
+              ? {
+                  promotionsRefusedAt: promotionsRefused
+                    ? input.occurredAt
+                    : null,
+                }
+              : {}),
+          },
         });
         await transaction.auditRecord.create({
           data: {
@@ -333,7 +361,9 @@ export const createPrismaAdministratorClients = (
             targetId: input.clientId,
             correlationId: randomUUID(),
             occurredAt: input.occurredAt,
-            metadata: { changedFields },
+            metadata: promotionsChanged
+              ? { changedFields, promotionsRefused }
+              : { changedFields },
           },
         });
       });

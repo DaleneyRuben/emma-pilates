@@ -53,13 +53,13 @@ describe("EvaluationSlotPicker prices", () => {
   });
 });
 
-// Audit CG-12 (C13): the Nutritionist's disc is 40 pt with 12 pt initials.
+// Audit CG-12 (C13): the Nutritionist's disc is 40 pt with 14 pt initials (344j).
 describe("SoleNutritionist", () => {
   it("draws a 40 pt disc with small initials", async () => {
     const screen = await render(<SoleNutritionist days={[{ date: firstDay, slots: [paid] }]} />);
 
     const initials = screen.getByText(/^[A-ZÁÉÍÓÚ]{2}$/);
-    expect(StyleSheet.flatten(initials.props.style)).toMatchObject({ fontSize: 12 });
+    expect(StyleSheet.flatten(initials.props.style)).toMatchObject({ fontSize: 14 });
     let disc = initials.parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({ width: 40, height: 40 });

@@ -43,7 +43,7 @@ describe("FormSheet", () => {
     });
   });
 
-  it("puts a 44 pt «Cerrar» X with a 20 pt glyph at rosa profundo 70 % on the title row", async () => {
+  it("puts a 44 pt «Cerrar» X with a 20 pt glyph at Plomo 70 % on the title row", async () => {
     const screen = await renderSheet({ closeTestID: "sample-close" });
 
     const close = screen.getByRole("button", { name: "Cerrar" });
@@ -51,7 +51,7 @@ describe("FormSheet", () => {
     expect(close).toHaveStyle({ height: 44, position: "absolute", right: 8, top: 6, width: 44 });
     const glyph = within(close).getByTestId("glyph-cross", hidden);
     expect(glyph).toHaveProp("width", 20);
-    expect(glyph).toHaveProp("stroke", "rgba(147,97,93,0.7)");
+    expect(glyph).toHaveProp("stroke", "rgba(74,74,74,0.7)");
     expect(screen.getByRole("header", { name: "¿Cancelar esta reserva?" })).toHaveStyle({
       paddingRight: 40,
     });

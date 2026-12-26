@@ -8,6 +8,7 @@ import { StaffPhotoDto } from '../staff/photo/staff-photo.dto';
 import type { ClientSubscriptionStatus } from './client-subscription';
 import {
   ClientFreezeDto,
+  ClientOtherPauseDto,
   ClientPauseDto,
 } from './client-subscription-state.dto';
 
@@ -156,9 +157,30 @@ export class ClientSubscriptionSummaryDto {
   guestPass?: ClientGuestPassDto;
 }
 
+export class ClientPreviousPlanDto {
+  @ApiProperty({ example: '8 clases' })
+  planName!: string;
+
+  @ApiProperty({ format: 'date' })
+  endsOn!: string;
+}
+
 export class ClientSubscriptionDto {
   @ApiProperty({ enum: clientSubscriptionStatuses })
   status!: ClientSubscriptionStatus;
+
+  @ApiPropertyOptional({
+    description:
+      'True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise.',
+  })
+  startsLater?: boolean;
+
+  @ApiPropertyOptional({
+    type: ClientPreviousPlanDto,
+    description:
+      'With startsLater: the last Plan that ended before it. Absent when it is her first Plan.',
+  })
+  previousPlan?: ClientPreviousPlanDto;
 
   @ApiPropertyOptional({ type: ClientSubscriptionSummaryDto, nullable: true })
   subscription!: ClientSubscriptionSummaryDto | null;
@@ -176,7 +198,7 @@ export class ClientSubscriptionDto {
     format: 'date',
     nullable: true,
     description:
-      'A founder renews before this date. Absent when she is not a founder or has no current Subscription.',
+      'The last day her next Plan may start and keep her discount, also after her Plan ended. Absent when she has no discount to keep.',
   })
   founderRenewalDeadline?: string | null;
 
@@ -187,6 +209,14 @@ export class ClientSubscriptionDto {
       'The one Freeze of the current Subscription. Absent when there is none.',
   })
   freeze?: ClientFreezeDto | null;
+
+  @ApiPropertyOptional({
+    type: ClientOtherPauseDto,
+    isArray: true,
+    description:
+      'Her other approved pauses that are not over, in the current Plan or the next one, the nearest first. They may come before or after the one in freeze, or be there without it. She cannot book on their days either. Absent when there is none (1.7.0)',
+  })
+  otherPauses?: ClientOtherPauseDto[];
 
   @ApiPropertyOptional({
     description:
@@ -201,6 +231,12 @@ export class ClientSubscriptionDto {
       'The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today.',
   })
   renewalStartsOn?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'True when the current paid Plan has no class left, base or extra, and no class booked, and she can renew it today: Inicio then offers the renewal instead of a booking (1.7.0). Absent otherwise, and for a single class.',
+  })
+  classesRanOut?: boolean;
 
   @ApiPropertyOptional({
     type: String,
@@ -304,6 +340,13 @@ export class PlanDto {
       'Launch-price places left, present only on a discounted Plan when 10 or fewer remain (BKM-019). Absent otherwise.',
   })
   launchPlacesLeft?: number;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount.',
+  })
+  discountStartsBy?: string;
 }
 
 export class BranchDto {

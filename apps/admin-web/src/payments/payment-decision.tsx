@@ -19,11 +19,10 @@ import {
   FormMessage,
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
-import { SidePanelFooter } from "../components/panel/side-panel";
+import { usePanelBack } from "../components/panel/panel-back";
 import { Button } from "../components/ui/button";
 import { Check } from "../components/ui/icons";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
-import { InlineError } from "../components/ui/inline-error";
 import { Textarea } from "../components/ui/textarea";
 import { boliviaToday, formatLongDay } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
@@ -91,6 +90,7 @@ export function PaymentDecision({
   clientId,
   rejecting,
   onRejecting: setRejecting,
+  onFailure: setFailure,
   onDone,
 }: {
   review: PaymentReviewDto;
@@ -98,12 +98,13 @@ export function PaymentDecision({
   /** The reason is being written, in the buttons' place. */
   rejecting: boolean;
   onRejecting: (rejecting: boolean) => void;
+  /** Why it did not go through, said over the buttons. */
+  onFailure: (failure: string | null) => void;
   onDone: (notice: string) => void;
 }) {
   const { mutation, afterConflict } = useDecision(review, clientId);
   const [confirming, setConfirming] = useState(false);
   const [cancelled, setCancelled] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<RejectionInput, unknown, RejectionOutput>({
     resolver: zodResolver(rejectionSchema),
     defaultValues: { reason: "" },
@@ -144,19 +145,27 @@ export function PaymentDecision({
     }
   };
 
+  // RW-pagos-rechazar has no «Cancelar»: closing goes back to the payment.
+  // While the rejection is being sent, it closes the panel as before.
+  usePanelBack(rejecting && !mutation.isPending, () => {
+    form.reset();
+    setFailure(null);
+    setRejecting(false);
+    setCancelled(true);
+  });
+
   const submitRejection = form.handleSubmit((values) =>
     decide({ kind: "reject", reason: values.reason }),
   );
 
   return (
-    <SidePanelFooter>
-      {failure === null ? null : <InlineError>{failure}</InlineError>}
+    <>
       {rejecting ? (
         <Form {...form}>
           <form
             onSubmit={submitRejection}
             noValidate
-            className="flex flex-col gap-3"
+            className="flex flex-1 flex-col gap-3"
           >
             <FormErrorSummary />
             <FormField
@@ -181,29 +190,18 @@ export function PaymentDecision({
                 </FormItem>
               )}
             />
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-2.5">
-              <Button
-                type="submit"
-                variant="destructive"
-                busy={mutation.isPending}
-              >
-                Confirmar rechazo
-              </Button>
-              <Button
-                variant="link"
-                onClick={() => {
-                  form.reset();
-                  setRejecting(false);
-                  setCancelled(true);
-                }}
-              >
-                Cancelar
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              variant="destructive"
+              busy={mutation.isPending}
+              className="min-[700px]:mt-auto min-[700px]:self-start"
+            >
+              Confirmar rechazo
+            </Button>
           </form>
         </Form>
       ) : (
-        <>
+        <div className="mt-auto flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap">
           <Button
             disabled={mutation.isPending}
             onClick={() => setConfirming(true)}
@@ -223,7 +221,7 @@ export function PaymentDecision({
           >
             Rechazar
           </Button>
-        </>
+        </div>
       )}
       <ConfirmDialog
         open={confirming}
@@ -242,6 +240,6 @@ export function PaymentDecision({
           {startsWhen} y le avisamos.
         </p>
       </ConfirmDialog>
-    </SidePanelFooter>
+    </>
   );
 }

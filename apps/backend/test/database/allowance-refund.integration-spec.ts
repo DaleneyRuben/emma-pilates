@@ -143,6 +143,7 @@ describe('extra-funded refund and reschedule', () => {
               id: booking.id,
               clientId: fixture.clientId,
               subscriptionId: fixture.subscriptionId,
+              subscription: { guestPasses: [] },
               client: { account: { id: fixture.accountId } },
             },
           ],

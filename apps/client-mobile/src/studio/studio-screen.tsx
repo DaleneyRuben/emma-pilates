@@ -8,6 +8,8 @@ import {
   spacing,
   FootScrollView,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
@@ -25,6 +27,7 @@ type StudioNavigation = { goBack: () => void; navigate: (route: "StudioRules") =
  * No opening hours: the schedule is in Reservar.
  */
 export function StudioScreen() {
+  const titleGap = useTitleGap({ tablet: spacing.smd });
   const navigation = useNavigation<StudioNavigation>();
   const fetcher = useClientFetcher();
   const branches = useListBranches({ fetcher });
@@ -44,7 +47,7 @@ export function StudioScreen() {
   );
 
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       <ScreenTopBar
         backLabel="Perfil"
         fullBleed
@@ -69,7 +72,12 @@ export function StudioScreen() {
                 <SectionTitle>Tu primera clase</SectionTitle>
                 <ProfileRowCard>
                   {Object.values(firstClassTips).map((tip) => (
-                    <RuleRow key={tip.title} {...tip} />
+                    <RuleRow
+                      detail={tip.detail}
+                      icon={tip.icon}
+                      key={tip.title}
+                      title={tip.title}
+                    />
                   ))}
                 </ProfileRowCard>
               </View>
@@ -94,5 +102,4 @@ const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
   // 344u: 24 pt under the block above, each with its own lines.
   rulesLink: { marginTop: spacing.mdLg },
-  screen: { gap: spacing.lg },
 });

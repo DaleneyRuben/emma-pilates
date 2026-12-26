@@ -17,7 +17,7 @@ import { Keyboard, StyleSheet, View } from "react-native";
 
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { BranchField } from "../ui/branch-field";
-import { useCashBranches } from "../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { RootHeader } from "../ui/root-header";
 import { CenteredCard } from "./assistant-layout";
 import { useAssistantWorkspace } from "./assistant-workspace";
@@ -30,6 +30,7 @@ import {
 import { TodayAgenda } from "./today-agenda";
 import { TodayPending } from "./today-pending";
 import { FootColumnScrollView } from "../ui/foot-column";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 const refreshKeys = [
   getListSessionAvailabilityQueryKey(),
@@ -52,12 +53,13 @@ type TodayNavigation = {
  * coming, what is still to do, and the classes later in the day.
  */
 export function TodayScreen() {
+  const tablet = useIsTablet();
   const navigation = useNavigation<TodayNavigation>();
   const search = useClientSearch();
   const workspace = useAssistantWorkspace();
   const branches = useCashBranches();
   const roleLabel = useOwnRoleLabel();
-  const refreshControl = usePullToRefresh(refreshKeys);
+  const refreshControl = usePullToRefresh([...refreshKeys, ...cashBranchesQueryKeys()]);
   const branch = branches.branch;
   const eyebrow = `${roleLabel} · ${formatTitleDate(boliviaCivilDate(new Date()))}`;
   // E-S01a: with several Branches the field under the title names the one picked.
@@ -93,7 +95,7 @@ export function TodayScreen() {
   } else {
     day = (
       <FootColumnScrollView
-        contentContainerStyle={styles.day}
+        contentContainerStyle={[styles.day, tablet && styles.spaced]}
         refreshControl={refreshControl}
         style={styles.scroll}
       >
@@ -115,12 +117,12 @@ export function TodayScreen() {
 
   return (
     <Screen style={styles.screen}>
-      {/* E-S01T: the header spans the screen at the gutter; the day is centred. */}
+      {/* E-S01T, 10A: the header keeps the edges of the centred day. */}
       <View style={styles.header}>
-        <RootHeader bell eyebrow={eyebrow} title={title} />
+        <RootHeader bell eyebrow={eyebrow} tabletWidth={640} title={title} />
       </View>
       <CenteredCard maxWidth={640} reachesFoot>
-        <View style={styles.top}>
+        <View style={[styles.top, tablet && styles.spaced]}>
           {branch !== null && branches.options.length > 1 ? (
             <BranchField
               block={{ style: styles.branchCard, testID: "today-branch-card" }}
@@ -139,10 +141,10 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  branchCard: { paddingVertical: spacing.smLg },
+  branchCard: { paddingVertical: spacing.xs },
   header: { marginBottom: spacing.md },
   day: {
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
@@ -150,5 +152,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.lg },
   // The day reaches the screen's sides so the cards' shadows show.
   scroll: { marginHorizontal: -spacing.lg },
-  top: { gap: spacing.md },
+  // The tablet boards keep 12 between the blocks (E-S01T), the phone 8.
+  spaced: { gap: spacing.md },
+  top: { gap: spacing.sm },
 });

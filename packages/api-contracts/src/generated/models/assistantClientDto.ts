@@ -24,4 +24,9 @@ export interface AssistantClientDto {
    * @nullable
    */
   pausedUntil?: string | null;
+  /**
+   * In a search: the day her paid Plan starts while no other is in force; null otherwise (1.7.0)
+   * @nullable
+   */
+  planStartsOn?: string | null;
 }

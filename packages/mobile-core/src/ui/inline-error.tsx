@@ -15,6 +15,7 @@ export function InlineError({
   field = false,
   centered = false,
   icon = "alert",
+  row = false,
   style,
   testID,
 }: {
@@ -23,6 +24,8 @@ export function InlineError({
   children: string;
   field?: boolean;
   icon?: GlyphName;
+  /** In a list's own row (C12g2–C12g4): an 18 pt icon, 8 from a 14 pt sentence. */
+  row?: boolean;
   style?: StyleProp<TextLayoutStyle>;
   testID?: string;
 }) {
@@ -32,17 +35,17 @@ export function InlineError({
       style={[styles.sentence, style]}
       testID={testID}
       tone="destructivo"
-      variant={field ? "secundario" : "cuerpo"}
+      variant={field ? "secundario" : row ? "compacto" : "cuerpo"}
     >
       {children}
     </Text>
   );
   return (
-    <View style={[styles.row, centered && styles.centered]}>
+    <View style={[styles.row, centered && styles.centered, row && styles.inRow]}>
       <Glyph
         color={colors.destructivo}
         name={icon}
-        size={16}
+        size={row ? 18 : 16}
         strokeWidth={1.7}
         testID={`inline-error-icon-${icon}`}
       />
@@ -52,6 +55,7 @@ export function InlineError({
 }
 
 const styles = StyleSheet.create({
+  inRow: { gap: spacing.sm },
   centered: { justifyContent: "center" },
   row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smd },
   sentence: { flexShrink: 1 },

@@ -120,7 +120,7 @@ export function PayoutQrCard({
           >
             <BodyScrollLock />
             <div className="flex items-center gap-2.5">
-              <Dialog.Title className="flex-1 tipo-titulo-bloque">
+              <Dialog.Title className="flex-1 tipo-titulo-seccion">
                 {label}
               </Dialog.Title>
               <Dialog.Close

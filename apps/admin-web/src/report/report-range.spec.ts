@@ -1,6 +1,6 @@
 import {
-  chartScale,
   defaultReportRange,
+  monthTitle,
   monthTotals,
   reportMonths,
 } from "./report-range";
@@ -56,19 +56,8 @@ describe("the report's range", () => {
     ]);
   });
 
-  it("rounds the chart's top to a clean figure with three reference lines", () => {
-    // Bs 45.123 at most → a top of Bs 50.000, lines at 0, 25.000, 50.000.
-    expect(chartScale(4_512_300)).toEqual({
-      topCentavos: 5_000_000,
-      ticksCentavos: [0, 2_500_000, 5_000_000],
-    });
-    expect(chartScale(180_000)).toEqual({
-      topCentavos: 200_000,
-      ticksCentavos: [0, 100_000, 200_000],
-    });
-    expect(chartScale(0)).toEqual({
-      topCentavos: 100_000,
-      ticksCentavos: [0, 50_000, 100_000],
-    });
+  it("names a month, with its year when the range crosses one", () => {
+    expect(monthTitle("2026-11")).toBe("Noviembre");
+    expect(monthTitle("2026-11", true)).toBe("Noviembre de 2026");
   });
 });

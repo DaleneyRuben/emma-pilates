@@ -16,6 +16,13 @@ const bookingWindow = {
     'Días para reservar por adelantado: a Session is bookable from today through this many La Paz days, counting today (FIX-026)',
 } as const;
 
+const invitesPerMonth = {
+  minimum: 1,
+  maximum: 10,
+  description:
+    'How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it',
+} as const;
+
 // GET /studio-rules: what the apps show Clients, read instead of hard-coded
 // copy (BKM-004, ADR-0101). Public and briefly cached.
 export class StudioRulesDto {
@@ -43,8 +50,18 @@ export class StudioRulesDto {
   @ApiProperty(bookingWindow)
   bookingWindowDays!: number;
 
+  @ApiProperty({ ...invitesPerMonth, required: false })
+  invitesPerHostPerMonth?: number;
+
   @ApiProperty(civilDate)
   openingDate!: string | null;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'False before the studio opens booking: no classes are listed and none can be booked; without an openingDate no Plan is sold either. Absent means open',
+  })
+  bookingOpen?: boolean;
 }
 
 // The values the Administrator may change on the admin web.
@@ -52,7 +69,7 @@ export class StudioSettingsValuesDto {
   @ApiProperty({ minimum: 1, maximum: 20 })
   minimumBookings!: number;
 
-  @ApiProperty({ minimum: 0, maximum: 100 })
+  @ApiProperty({ minimum: 0, maximum: 99 })
   taxRatePercent!: number;
 
   @ApiProperty({ minimum: 0, maximum: 100 })
@@ -68,6 +85,14 @@ export class StudioSettingsValuesDto {
   openingDate!: string | null;
 }
 
+export class OpeningMovesDto {
+  @ApiProperty({
+    description:
+      'Paid Plans, confirmed or in review, that would start on that day if it were saved as the Opening Date',
+  })
+  plans!: number;
+}
+
 export class UpdateStudioSettingsDto extends StudioSettingsValuesDto {
   @ApiProperty({ description: 'The version the form was read from' })
   expectedVersion!: number;
@@ -78,6 +103,13 @@ export class UpdateStudioSettingsDto extends StudioSettingsValuesDto {
     description: `${bookingWindow.description}; left out, the value in force stays`,
   })
   bookingWindowDays?: number;
+
+  @ApiProperty({
+    ...invitesPerMonth,
+    required: false,
+    description: `${invitesPerMonth.description}; left out, the value in force stays`,
+  })
+  invitesPerHostPerMonth?: number;
 }
 
 // Every Studio Setting, the read-only ones included, for «Reglas del estudio».
@@ -109,7 +141,7 @@ export class StudioSettingsDto extends StudioSettingsValuesDto {
   @ApiProperty()
   guestPassesPerClient!: number;
 
-  @ApiProperty()
+  @ApiProperty(invitesPerMonth)
   invitesPerHostPerMonth!: number;
 
   @ApiProperty()
@@ -152,6 +184,7 @@ const updateSchema = z.strictObject({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
   bookingWindowDays: z.number().optional(),
+  invitesPerHostPerMonth: z.number().optional(),
 });
 
 // Shapes only; the ranges are the domain's (studio-settings.ts).
@@ -160,12 +193,20 @@ export const parseUpdateStudioSettings = (
 ): { expectedVersion: number; values: EditableStudioSettings } | null => {
   const result = updateSchema.safeParse(value);
   if (!result.success) return null;
-  const { expectedVersion, bookingWindowDays, ...values } = result.data;
+  const {
+    expectedVersion,
+    bookingWindowDays,
+    invitesPerHostPerMonth,
+    ...values
+  } = result.data;
   return {
     expectedVersion,
-    values:
-      bookingWindowDays === undefined
-        ? values
-        : { ...values, bookingWindowDays },
+    values: {
+      ...values,
+      ...(bookingWindowDays === undefined ? {} : { bookingWindowDays }),
+      ...(invitesPerHostPerMonth === undefined
+        ? {}
+        : { invitesPerHostPerMonth }),
+    },
   };
 };

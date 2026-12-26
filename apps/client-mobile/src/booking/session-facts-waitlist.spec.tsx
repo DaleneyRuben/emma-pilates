@@ -43,10 +43,10 @@ describe("SessionFacts beside the list", () => {
   });
 });
 
-// C04, C04b (1.7.0): compact rows flush with their lines (padding 11/0), labels
+// C04, C04b (1.7.0): compact rows without lines (padding 11/0), labels
 // in compacto, values in compacto-600.
 describe("SessionFacts rows", () => {
-  it("draws compact rows flush with their hairlines", async () => {
+  it("draws compact rows with no lines between a label and the next", async () => {
     const screen = await render(
       <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full />,
     );
@@ -67,8 +67,6 @@ describe("SessionFacts rows", () => {
       fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
-    const divider = screen.getAllByTestId("session-fact-divider")[0];
-    expect(divider).toHaveStyle({ height: 1 });
-    expect(divider).not.toHaveStyle({ marginHorizontal: 14 });
+    expect(screen.queryByTestId("session-fact-divider")).toBeNull();
   });
 });

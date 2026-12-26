@@ -228,7 +228,7 @@ describe("Cerrar caja (S25)", () => {
     // E-S07a: the ruled kit aviso, its words in cuerpo ink.
     expect(screen.getByText("No pudimos cerrar la caja. Inténtalo de nuevo.")).toHaveStyle({
       color: "#4A4A4A",
-      fontSize: 15,
+      fontSize: 16,
     });
     expect(screen.queryByLabelText("Caja cerrada")).toBeNull();
   });

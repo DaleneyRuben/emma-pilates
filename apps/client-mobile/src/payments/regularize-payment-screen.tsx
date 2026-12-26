@@ -5,17 +5,10 @@ import {
   useGetCurrentClientSubscription,
 } from "@pilates/api-contracts";
 import {
-  FormScrollView,
-  NoticeRow,
-  PrimaryButton,
   QueryFailure,
   Screen,
   ScreenTopBar,
-  SectionTitle,
   spacing,
-  surfaces,
-  TabletColumn,
-  TabletColumns,
   usePushNotifications,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -27,13 +20,14 @@ import { useClientFetcher } from "../client-fetcher";
 import { pauseInReviewLine } from "../subscription/pause-copy";
 import { useBackLabel } from "../ui/back-label";
 import { idempotency, uploadImage } from "../uploads/image-upload";
+import { PaymentAction } from "./payment-action";
 import { PaymentLoading } from "./payment-loading";
+import { PaymentAmount, PaymentPage, usePaymentLayout } from "./payment-page";
+import { PaymentQrLayer, usePaymentQr } from "./payment-qr";
+import { PaymentReceiptLayer } from "./payment-receipt";
 import { paymentPermissionCopy } from "./payment-screen";
 import { ReceiptFullScreen } from "./receipt-full-screen";
-import { ReceiptRow } from "./receipt-row";
-import { TransferAmountHero } from "./transfer-amount-hero";
-import { TransferQrCard } from "./transfer-qr-card";
-import { useReceiptAttachment } from "./use-receipt-attachment";
+import { stoppable, useReceiptAttachment } from "./use-receipt-attachment";
 
 type RegularizeNavigation = {
   canGoBack: () => boolean;
@@ -42,7 +36,7 @@ type RegularizeNavigation = {
 };
 
 /**
- * Follow-up 331 (C-regulariza-tu-pago, C10b's layout): an observed payment
+ * Follow-up 331 (C-regulariza-tu-pago; Pago's layers since 362): an observed payment
  * held her Plan, so she pays the same amount again with the studio's QR and
  * sends the new receipt on that same payment.
  */
@@ -58,11 +52,11 @@ export function RegularizePaymentScreen() {
   const { attach, receipt, remove, rowState, uploading } = useReceiptAttachment({
     onError: setError,
     onStart: () => setError(null),
-    upload: async (picked, onProgress) => {
+    upload: async (picked, onProgress, stopped) => {
       const imageAssetId = await uploadImage(
         picked,
         "transfer_receipt",
-        fetcher,
+        stoppable(fetcher, stopped),
         undefined,
         onProgress,
       );
@@ -70,6 +64,9 @@ export function RegularizePaymentScreen() {
       return { imageAssetId, localUri: picked.uri };
     },
   });
+  const layout = usePaymentLayout();
+  const paused = view.data?.status === 200 ? view.data.data.pause : undefined;
+  const qr = usePaymentQr(fetcher, paused?.paymentId ?? "");
   const backLabel = useBackLabel();
   const header = (
     <ScreenTopBar
@@ -135,70 +132,62 @@ export function RegularizePaymentScreen() {
       ? `Tu comprobante fue rechazado: ${pause.rejectionReason}`
       : null;
 
+  const amount = (
+    <PaymentAmount
+      amountCentavos={pause.amountDueCentavos}
+      extra="el mismo monto de tu compra"
+      layout={layout}
+      planName={planName}
+      refused={refused}
+      title="Regulariza tu pago"
+    />
+  );
+  const back = () => navigation.goBack();
+  if (pause.regularization === "in_review") {
+    return <PaymentPage amount={amount} layout={layout} onBack={back} review={pauseInReviewLine} />;
+  }
   return (
-    <Screen style={styles.screen}>
-      {header}
-      <FormScrollView contentContainerStyle={styles.content}>
-        <TransferAmountHero
-          amountCentavos={pause.amountDueCentavos}
-          line={`${planName === undefined ? "" : `Plan ${planName} · `}el mismo monto de tu compra`}
+    <PaymentPage
+      action={
+        <View style={styles.action}>
+          <PaymentAction
+            error={error}
+            hasPhoto={receipt !== null}
+            onChoose={() => void attach()}
+            onSend={() => void submit()}
+            qr={qr}
+            sending={submitting}
+            uploading={uploading}
+          />
+        </View>
+      }
+      amount={amount}
+      layout={layout}
+      notice={
+        <ReceiptFullScreen
+          onChange={() => void attach()}
+          onClose={() => setViewing(false)}
+          uri={receipt?.localUri ?? null}
+          visible={viewing}
         />
-        {pause.regularization === "in_review" ? (
-          <NoticeRow icon="clock" message={pauseInReviewLine} testID="regularize-in-review" />
-        ) : (
-          <>
-            {refused === null ? null : <NoticeRow danger message={refused} />}
-            <TabletColumns
-              left={
-                <View>
-                  <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
-                  <TransferQrCard fetcher={fetcher} />
-                </View>
-              }
-              right={
-                <View>
-                  <SectionTitle>2 · Sube tu comprobante</SectionTitle>
-                  <View style={styles.group}>
-                    <ReceiptRow
-                      onAttach={() => void attach()}
-                      onOpen={() => setViewing(true)}
-                      onRemove={remove}
-                      receipt={rowState}
-                    />
-                  </View>
-                </View>
-              }
-            />
-            {error === null ? null : <NoticeRow danger message={error} />}
-            <View style={styles.footer} testID="regularize-footer">
-              <TabletColumn gap={spacing.smd} width={480}>
-                {/* Round 2 (C10r): no line around it; off, it is just disabled. */}
-                <PrimaryButton
-                  busy={submitting}
-                  disabled={receipt === null || uploading}
-                  label="Enviar comprobante"
-                  onPress={() => void submit()}
-                  testID="regularize-submit"
-                />
-              </TabletColumn>
-            </View>
-          </>
-        )}
-      </FormScrollView>
-      <ReceiptFullScreen
-        onChange={() => void attach()}
-        onClose={() => setViewing(false)}
-        uri={receipt?.localUri ?? null}
-        visible={viewing}
-      />
-    </Screen>
+      }
+      onBack={back}
+      qr={<PaymentQrLayer amountCentavos={pause.amountDueCentavos} layout={layout} qr={qr} />}
+      receipt={
+        <PaymentReceiptLayer
+          layout={layout}
+          onAttach={() => void attach()}
+          onOpen={() => setViewing(true)}
+          onRemove={remove}
+          receipt={rowState}
+        />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.sm, paddingBottom: spacing.lg },
-  group: { ...surfaces.card, overflow: "hidden" },
-  // «pie-de-accion»: 2 pt more above the line than the page's gap.
-  footer: { marginTop: spacing.xxs },
-  screen: { gap: spacing.lg },
+  // No invoice over the button here.
+  action: { paddingBottom: 14, paddingTop: 4 },
+  screen: { gap: spacing.xs },
 });

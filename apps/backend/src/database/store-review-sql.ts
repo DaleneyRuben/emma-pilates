@@ -14,6 +14,16 @@ export const realBranchSql = (branchIdColumn: string): string =>
      WHERE store_review_branch.id = ${branchIdColumn}
        AND store_review_branch.store_review)`;
 
+// For raw SQL that runs on either side of the wall: the current scope's
+// Clients, like the Prisma extension does.
+export const scopedClientSql = (clientIdColumn: string): string => {
+  const scope = currentStoreReviewScope();
+  if (scope === 'all') return 'TRUE';
+  return scope === 'real'
+    ? realClientSql(clientIdColumn)
+    : `NOT ${realClientSql(clientIdColumn)}`;
+};
+
 // For a worker job whose raw SQL runs on either side of the wall: the
 // current scope's Branches, like the Prisma extension does.
 export const scopedBranchSql = (branchIdColumn: string): string => {

@@ -77,7 +77,7 @@ export function EquipmentTypes({
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2.5 text-texto">
-        <h2 id={titleId} className="tipo-titulo-bloque">
+        <h2 id={titleId} className="tipo-titulo-seccion">
           Equipos de la sucursal
         </h2>
         {holdings.length === 0 ? null : (

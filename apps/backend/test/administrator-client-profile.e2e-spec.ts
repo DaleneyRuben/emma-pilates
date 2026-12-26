@@ -26,6 +26,7 @@ const detail = {
   clientSince: new Date('2025-07-02T00:00:00.000Z'),
   referralCode: 'LUCIA25',
   referredClientCount: 2,
+  promotionsRefused: false,
   planPause: null,
   subscription: {
     status: 'none',
@@ -110,6 +111,26 @@ describe('administrator Client profile corrections (e2e)', () => {
     expect(operations.updateProfile).toHaveBeenCalledWith(
       { clientId, name: 'Lucía Fernández Paz', phone: null },
       expect.objectContaining({ accountId: 'coordinator-account' }),
+    );
+  });
+
+  it('takes whether she does not want promotions', async () => {
+    operations.updateProfile.mockResolvedValue({
+      ...detail,
+      promotionsRefused: true,
+    });
+    const body = { name: 'Lucía', phone: null, promotionsRefused: true };
+    await request(app.getHttpServer())
+      .patch(`/api/v1/administrator/clients/${clientId}`)
+      .set('authorization', bearer)
+      .send(body)
+      .expect(200)
+      .expect(({ body: answer }) =>
+        expect(answer).toMatchObject({ promotionsRefused: true }),
+      );
+    expect(operations.updateProfile).toHaveBeenCalledWith(
+      { clientId, ...body },
+      expect.anything(),
     );
   });
 

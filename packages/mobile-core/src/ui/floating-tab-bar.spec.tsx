@@ -44,6 +44,12 @@ function props(
 // and the open one in a filled 600 disc; 16 pt from the sides on a phone and
 // 460 pt wide, centred, on a tablet.
 describe("FloatingTabBar", () => {
+  const usual = { screen: Dimensions.get("screen"), window: Dimensions.get("window") };
+  // The screen's size is shared by the whole file.
+  afterEach(async () => {
+    await act(() => Dimensions.set(usual));
+  });
+
   it("floats a white capsule 16 pt from the sides with every tab labelled", async () => {
     const screen = await render(<FloatingTabBar {...props()} />);
 
@@ -54,6 +60,19 @@ describe("FloatingTabBar", () => {
     });
     expect(screen.getByTestId("floating-tab-bar-area")).toHaveStyle({ paddingHorizontal: 16 });
     for (const title of titles) expect(screen.getByText(title)).toBeOnTheScreen();
+  });
+
+  it("keeps every name whole with the largest type on a narrow phone", async () => {
+    const window = { fontScale: 2, height: 640, scale: 3, width: 320 };
+    Dimensions.set({ screen: window, window });
+    const screen = await render(<FloatingTabBar {...props()} />);
+
+    const caps = titles.map(
+      (title) => screen.getByText(title).props.maxFontSizeMultiplier as number,
+    );
+    expect(new Set(caps).size).toBe(1);
+    expect(caps[0]).toBeGreaterThanOrEqual(1.2);
+    expect(caps[0]).toBeLessThan(1.27);
   });
 
   it("puts the open tab's icon in a filled disc with a white tint", async () => {

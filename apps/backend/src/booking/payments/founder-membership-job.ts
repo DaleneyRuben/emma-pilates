@@ -1,10 +1,14 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { readClosedDays } from '../studio-closures/read-closed-days';
+import { readOpeningDays } from './opening-date-moves';
 import {
   AuditActorKind,
   AuditOutcome,
   FounderMembershipStatus,
+  PaymentKind,
   PaymentMethod,
   PaymentState,
+  PurchaseIntentState,
 } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
@@ -15,12 +19,14 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
-import { saleStartsOn } from '../health-pause/load-health-pause';
+import { saleStartForGap } from '../health-pause/sale-starts';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
 } from './founder-plan-history';
 import { pausesMadeTheGap } from './founder-gap-by-pauses';
+import { discountLostKey, discountLostNotice } from './founder-notices';
+import { remindDiscountDeadline } from './remind-discount-deadline';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
@@ -59,13 +65,14 @@ const realEnd = (
     endsOn: Date;
     startsOn: Date;
     state: string;
+    /** What a later Opening Date added to its start. */
+    openingDays: number;
     payment: {
       decidedAt: Date | null;
       createdAt: Date;
       purchaseIntent: { createdAt: Date } | null;
     } | null;
   }[],
-  pendingStarts: NextStart[],
   today: Date,
 ): {
   latestRealEnd: Date | null;
@@ -85,18 +92,17 @@ const realEnd = (
         : latest,
     null,
   );
-  const next = earliest([
-    ...subscriptions
+  const next = earliest(
+    subscriptions
       .filter(
         (subscription) => subscription.startsOn.getTime() > today.getTime(),
       )
       .map((subscription) => ({
-        startsOn: subscription.startsOn,
+        startsOn: addDays(subscription.startsOn, -subscription.openingDays),
         soldAt: soldAt(subscription.payment),
         confirmedAt: subscription.payment?.decidedAt ?? null,
       })),
-    ...pendingStarts,
-  ]);
+  );
   return {
     latestRealEnd,
     nextStart: next?.startsOn ?? null,
@@ -125,11 +131,12 @@ export const createFounderMembershipJob = (
       },
     });
     if (version === null) throw new Error('Studio Settings have no version');
+    const rules = { ...version, closedDays: await readClosedDays(prisma) };
 
     return endLapsedFounderMemberships({
       today,
       occurredAt,
-      rules: version,
+      rules,
       findActive: async () => {
         const rows = await prisma.founderMembership.findMany({
           where: { status: FounderMembershipStatus.ACTIVE, deletedAt: null },
@@ -149,12 +156,15 @@ export const createFounderMembershipJob = (
                     },
                   },
                   select: {
+                    id: true,
                     startsOn: true,
                     endsOn: true,
                     state: true,
                     payment: {
                       select: {
                         ...founderGapPaymentSelect,
+                        id: true,
+                        purchaseIntentId: true,
                         decidedAt: true,
                         purchaseIntent: { select: { createdAt: true } },
                       },
@@ -162,7 +172,10 @@ export const createFounderMembershipJob = (
                   },
                 },
                 payments: {
-                  where: { state: PaymentState.PENDING },
+                  where: {
+                    state: PaymentState.PENDING,
+                    kind: PaymentKind.PLAN,
+                  },
                   select: {
                     id: true,
                     purchaseIntentId: true,
@@ -171,6 +184,13 @@ export const createFounderMembershipJob = (
                     purchaseIntent: { select: { createdAt: true } },
                   },
                 },
+                purchaseIntents: {
+                  where: {
+                    state: PurchaseIntentState.OPEN,
+                    expiresAt: { gt: instant },
+                  },
+                  select: { id: true, startsOn: true, createdAt: true },
+                },
               },
             },
           },
@@ -178,16 +198,39 @@ export const createFounderMembershipJob = (
         return Promise.all(
           rows.map(async (row) => {
             const ends = realEnd(
-              row.client.subscriptions.filter(({ payment }) =>
-                countsInFounderGap(payment, row.since),
-              ),
               await Promise.all(
-                row.client.payments.map(async (payment) => ({
-                  startsOn: await saleStartsOn(prisma, payment),
-                  soldAt: soldAt(payment),
-                })),
+                row.client.subscriptions
+                  .filter(({ payment }) =>
+                    countsInFounderGap(payment, row.since),
+                  )
+                  .map(async (subscription) => ({
+                    ...subscription,
+                    openingDays:
+                      subscription.startsOn > today
+                        ? await readOpeningDays(prisma, [
+                            subscription.id,
+                            subscription.payment?.id ?? null,
+                            subscription.payment?.purchaseIntentId ?? null,
+                          ])
+                        : 0,
+                  })),
               ),
               today,
+            );
+            const undecided = await Promise.all(
+              [
+                ...row.client.payments,
+                ...row.client.purchaseIntents.map((intent) => ({
+                  ...intent,
+                  purchaseIntentId: intent.id,
+                  purchaseIntent: null,
+                })),
+              ].map(async (sale) => ({
+                startsOn: civil(await saleStartForGap(prisma, sale)),
+                soldOn: boliviaDate(
+                  sale.purchaseIntent?.createdAt ?? sale.createdAt,
+                ),
+              })),
             );
             return {
               id: row.id,
@@ -199,6 +242,7 @@ export const createFounderMembershipJob = (
               nextStart: ends.nextStart === null ? null : civil(ends.nextStart),
               nextSoldOn: ends.nextSoldOn,
               nextConfirmedAt: ends.nextConfirmedAt,
+              undecided,
             };
           }),
         );
@@ -210,6 +254,12 @@ export const createFounderMembershipJob = (
           clientId,
           nextConfirmedAt,
         }),
+      remindDeadline: remindDiscountDeadline(
+        prisma,
+        recordNotification,
+        rules,
+        { today, occurredAt },
+      ),
       markLost: (input) =>
         prisma.$transaction(async (transaction) => {
           const changed = await transaction.founderMembership.updateMany({
@@ -238,9 +288,8 @@ export const createFounderMembershipJob = (
             accountId: input.accountId,
             category: 'reminder',
             type: 'founder_membership_lost',
-            businessEventKey: `founder-membership-lost:${input.id}`,
-            title: 'Membresía fundadora',
-            message: `Pasaron más de ${version.founderGapDays} días sin plan, así que tu membresía fundadora se perdió.`,
+            businessEventKey: discountLostKey(input.id, input.occurredAt),
+            ...discountLostNotice(rules),
             destination: { type: 'subscription', id: null },
             occurredAt,
           });
@@ -249,5 +298,3 @@ export const createFounderMembershipJob = (
     });
   },
 });
-
-export const founderCoveredUntil = addDays;

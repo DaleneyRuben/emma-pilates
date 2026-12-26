@@ -215,7 +215,7 @@ describe('Prisma evaluation booking commands (races and reminders)', () => {
         businessEventKey: `evaluation-cancelled:${ids.isabelSeptember}`,
         title: 'Evaluación cancelada',
         message:
-          'El estudio canceló tu evaluación nutricional del lunes 28 de septiembre, 10:30. Ya puedes reservar otra este mes.',
+          'El estudio canceló la del lun 28 sep, 10:30. Ya puedes reservar otra.',
         destinationType: 'evaluation',
         destinationId: ids.isabelSeptember,
       },

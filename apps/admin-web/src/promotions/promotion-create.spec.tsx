@@ -87,7 +87,8 @@ describe("AW18 Nueva promoción (follow-up 39)", () => {
     expect(
       within(panel).getByRole("button", { name: "Sube una imagen" }),
     ).toHaveAccessibleDescription(
-      "Arrastra el archivo o haz clic · JPG, PNG o WEBP horizontal, mínimo 1200 × 675 px",
+      // A mouse reads the first words and a touch screen the second ones.
+      "Arrastra el archivo o haz clic Elige un archivo · JPG, PNG o WebP horizontal, mínimo 1200 × 675 px",
     );
     expect(within(panel).getByLabelText("Título")).toHaveAttribute(
       "maxlength",

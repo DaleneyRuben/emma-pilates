@@ -3,6 +3,7 @@ import {
   listEquipmentIssues,
   type EquipmentIssuePageDto,
 } from "@pilates/api-contracts";
+import { ApiReadError } from "@pilates/mobile-core";
 import { useQueries } from "@tanstack/react-query";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -57,8 +58,13 @@ export function busiestBranch(
  * per Branch (no new endpoint). Undefined until all have answered.
  */
 export function useOpenFaults(): OpenFaults | undefined {
+  return useOpenFaultsRead().faults;
+}
+
+/** The same, telling a failed read from one still on its way. */
+export function useOpenFaultsRead(): { faults: OpenFaults | undefined; failed: boolean } {
   const fetcher = useStaffFetcher();
-  const { options } = useCashBranches();
+  const { isError, options } = useCashBranches();
   const pages = useQueries({
     queries: options.map((branch) => {
       const params = openFaultsParams(branch.id);
@@ -72,15 +78,22 @@ export function useOpenFaults(): OpenFaults | undefined {
       };
     }),
   });
-  if (options.length === 0 || pages.some((page) => page.data === undefined)) return undefined;
+  if (options.length === 0 || pages.some((page) => page.data === undefined)) {
+    const failed = isError || pages.some((page) => page.data === undefined && page.isError);
+    return { faults: undefined, failed };
+  }
   const loaded = options.map((branch, index) => ({
     branchId: branch.id,
     page: pages[index]?.data as EquipmentIssuePageDto,
   }));
   return {
-    count: loaded.reduce((sum, { page }) => sum + page.totalItems, 0),
-    perBranch: new Map(loaded.map(({ branchId, page }) => [branchId, page.totalItems])),
-    busiestBranchId: busiestBranch(loaded),
+    faults: {
+      count: loaded.reduce((sum, { page }) => sum + page.totalItems, 0),
+      perBranch: new Map(loaded.map(({ branchId, page }) => [branchId, page.totalItems])),
+      busiestBranchId: busiestBranch(loaded),
+    },
+    // A saved count the server just refused to confirm is said, as in `readFailed`.
+    failed: pages.some((page) => page.error instanceof ApiReadError),
   };
 }
 

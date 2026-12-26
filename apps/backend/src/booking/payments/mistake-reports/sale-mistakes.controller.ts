@@ -42,6 +42,13 @@ export class SaleMistakeDto {
     description: 'The Staff Member who reported the mistake (BG-12)',
   })
   reportedByName?: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The Branch that collected a sale in cash; null for a transfer',
+  })
+  branchName?: string | null;
 }
 
 export class SaleMistakeStateDto {

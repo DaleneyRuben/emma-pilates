@@ -6,6 +6,8 @@ import {
   type SessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import {
+  colors,
+  radii,
   boliviaCivilDate,
   civilDateRange,
   ClassRow,
@@ -14,7 +16,6 @@ import {
   formatTimeRange,
   hasStarted,
   InlineError,
-  joinedCard,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -22,7 +23,6 @@ import {
   spacing,
   surfaces,
   Text,
-  underCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,6 +32,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
+import { bookingRefusalOf } from "./booking-refusals";
 import { BackBar } from "../ui/back-bar";
 import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
@@ -56,7 +57,9 @@ async function loadSameDayAlternatives(
     undefined,
     fetcher,
   );
-  return (response.status === 200 ? response.data : [])
+  // A failed read is an error, never a day with no other classes.
+  if (response.status !== 200) throw new Error("same_day_classes_failed");
+  return response.data
     .filter(
       (session) =>
         session.id !== booking.sessionId &&
@@ -121,7 +124,7 @@ export function AssistantRescheduleScreen({
       setFailure(
         code === "booking_access_denied"
           ? "Solo puedes reprogramar entre tus sucursales."
-          : "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
+          : (bookingRefusalOf(error) ?? "No pudimos reprogramar la reserva. Inténtalo de nuevo."),
       );
     } finally {
       setSubmitting(false);
@@ -160,14 +163,7 @@ export function AssistantRescheduleScreen({
             <Text variant="cuerpo">No hay otras clases disponibles ese día.</Text>
           </View>
         ) : (
-          <RowCard
-            style={[
-              underCard,
-              // E-R12: a lone chosen class is its fill, with no line under it.
-              options.length === 1 && selectedId !== null && styles.filledAlone,
-            ]}
-            testID="reschedule-options"
-          >
+          <RowCard testID="reschedule-options">
             {options.map((session) => (
               <RescheduleOption
                 key={session.id}
@@ -178,15 +174,14 @@ export function AssistantRescheduleScreen({
             ))}
           </RowCard>
         )}
-        {/* The error closes the block over it. */}
         {failure !== null && !offered ? (
-          <View style={[styles.card, joinedCard()]}>
+          <View style={styles.card}>
             <InlineError>{failure}</InlineError>
           </View>
         ) : null}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         {offered ? (
-          <View style={bodyScroll.endTight} testID="reschedule-actions">
+          <View style={bodyScroll.end} testID="reschedule-actions">
             {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
             <PrimaryButton
               busy={submitting}
@@ -240,15 +235,16 @@ function RescheduleOption({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, ...underCard, paddingVertical: spacing.md },
+  card: { ...surfaces.card, paddingVertical: spacing.md },
   // The booking she leaves: a soft 50 inset, not a card to tap.
   current: {
     ...surfaces.soft,
+    backgroundColor: colors.background,
+    borderRadius: radii.card,
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
-  filledAlone: { borderBottomWidth: 0 },
   failure: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

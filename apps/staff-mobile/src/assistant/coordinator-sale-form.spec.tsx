@@ -32,6 +32,8 @@ function openCoordinatorSale(paid: jest.Mock) {
     "/api/v1/transfer-instructions/qr": png,
     "/api/v1/assistant/clients/client-valeria/invoice-data": () =>
       jsonResponse({ invoiceData: { taxId: "6123457", name: "Valeria Mendoza" } }),
+    "POST /api/v1/assistant/clients/client-valeria/qr-hold": () =>
+      jsonResponse({ amountDueCentavos: 47_600, heldUntil: null }),
     "POST /api/v1/assistant/clients/client-valeria/cash-payments": (init) => {
       paid(JSON.parse(String(init?.body)));
       return jsonResponse({ code: "service_unavailable" }, 503);
@@ -69,9 +71,10 @@ describe("the Coordinator's sale form", () => {
     const paid = jest.fn();
     const screen = await openCoordinatorSale(paid);
 
-    await waitFor(() =>
-      expect(screen.getByText("Sucursal donde recibes el efectivo")).toBeOnTheScreen(),
-    );
+    // 15A: the Branch is the sale's until she says it is cash.
+    expect(await screen.findByText("Sucursal de la venta")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
+    expect(screen.getByText("Sucursal donde recibes el efectivo")).toBeOnTheScreen();
     expect(screen.getByText("Datos de su última compra.")).toBeOnTheScreen();
     expect(screen.queryByText(/Confírmalos con la clienta/)).toBeNull();
     const block = within(screen.getByTestId("payment-charge-block"));

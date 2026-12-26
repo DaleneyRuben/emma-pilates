@@ -4,7 +4,6 @@ import {
   formatCountdown,
   FormErrorSummary,
   FormField,
-  FormScrollView,
   bolivia,
   phoneProblem,
   storedPhone,
@@ -23,9 +22,10 @@ import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel } from "../ui/card-pieces";
+import { CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { CenteredCard } from "./assistant-layout";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import {
@@ -40,6 +40,7 @@ import { SelfRegisteredNotice } from "./self-registered-notice";
 type NewClientNavigation = {
   goBack: () => void;
   popToTop: () => void;
+  navigate: (tab: "ClientsTab", params: { screen: "ClientSearch" }) => void;
   // The form is done once the account exists, so the overview replaces it.
   replace: (screen: "ClientOverview", params: { clientId: string; reopened?: boolean }) => void;
 };
@@ -105,8 +106,9 @@ export function NewClientScreen() {
       // Tester 5b: the search beside her ficha no longer shows what found no one.
       workspace.resetSearch();
       workspace.show({ view: "overview", clientId, reopened });
-      // Back to the tab's root: Clientas' search, or Hoy when the sale began there (E7).
+      // Her file stands in Clientas, also when the form was opened from Hoy (audit 5-05).
       navigation.popToTop();
+      navigation.navigate("ClientsTab", { screen: "ClientSearch" });
       return;
     }
     navigation.replace("ClientOverview", { clientId, reopened });
@@ -204,85 +206,82 @@ export function NewClientScreen() {
       {/* E-C05T: the header keeps the page margin; only the form is centred. */}
       <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
-        <View style={bodyScroll.clip}>
-          <FormScrollView
-            contentContainerStyle={bodyScroll.content}
-            revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
-          >
-            {selfRegistered !== null ? (
-              <SelfRegisteredNotice
-                clientId={selfRegistered.clientId}
-                email={selfRegistered.email}
-                onOpen={() => openClient(selfRegistered.clientId)}
-              />
-            ) : (
-              <>
-                {accountLimited && waitSeconds > 0 ? (
-                  <WaitNotice
-                    message={accountEmailLimitMessage}
-                    remainingSeconds={waitSeconds}
-                    waitLabel="Podrás intentarlo en"
-                  />
-                ) : null}
-                {missing.length >= 3 ? <FormErrorSummary fields={missing} /> : null}
-                <View style={styles.card}>
-                  <CardLabel>Datos</CardLabel>
+        <ClippedFormScrollView
+          revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
+        >
+          {selfRegistered !== null ? (
+            <SelfRegisteredNotice
+              clientId={selfRegistered.clientId}
+              email={selfRegistered.email}
+              onOpen={() => openClient(selfRegistered.clientId)}
+            />
+          ) : (
+            <>
+              {accountLimited && waitSeconds > 0 ? (
+                <WaitNotice
+                  message={accountEmailLimitMessage}
+                  remainingSeconds={waitSeconds}
+                  waitLabel="Podrás intentarlo en"
+                />
+              ) : null}
+              {missing.length >= 3 ? <FormErrorSummary fields={missing} /> : null}
+              <View style={styles.card}>
+                <CardLabel>Datos</CardLabel>
+                <FormField
+                  autoCapitalize="words"
+                  error={nameError}
+                  label="Nombre"
+                  onChangeText={setName}
+                  testID="new-client-name"
+                  value={name}
+                />
+                <FormField
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  error={emailError}
+                  keyboardType="email-address"
+                  label="Correo electrónico"
+                  onChangeText={(value) => {
+                    setEmail(value);
+                    setEmailInUse(false);
+                  }}
+                  testID="new-client-email"
+                  value={email}
+                />
+                <PhoneField
+                  error={phoneError}
+                  onChange={setPhone}
+                  testID="new-client-phone"
+                  value={phone}
+                />
+              </View>
+              <View style={styles.card}>
+                <CardLabel>¿Cómo nos conoció?</CardLabel>
+                <ChannelGrid
+                  error={channelError}
+                  label="¿Cómo nos conoció?"
+                  onChange={setChannel}
+                  value={channel}
+                />
+                {referralLabel === undefined ? null : (
                   <FormField
-                    autoCapitalize="words"
-                    error={nameError}
-                    label="Nombre"
-                    onChangeText={setName}
-                    testID="new-client-name"
-                    value={name}
-                  />
-                  <FormField
-                    autoCapitalize="none"
+                    autoCapitalize="characters"
                     autoCorrect={false}
-                    error={emailError}
-                    keyboardType="email-address"
-                    label="Correo electrónico"
+                    error={codeUnknown ? "No encontramos ese código." : undefined}
+                    label={referralLabel}
                     onChangeText={(value) => {
-                      setEmail(value);
-                      setEmailInUse(false);
+                      setReferralCode(value);
+                      setCodeUnknown(false);
                     }}
-                    testID="new-client-email"
-                    value={email}
+                    testID="new-client-referral-code"
+                    value={referralCode}
                   />
-                  <PhoneField
-                    error={phoneError}
-                    onChange={setPhone}
-                    testID="new-client-phone"
-                    value={phone}
-                  />
-                </View>
-                <View style={styles.card}>
-                  <CardLabel>¿Cómo nos conoció?</CardLabel>
-                  <ChannelGrid
-                    error={channelError}
-                    label="¿Cómo nos conoció?"
-                    onChange={setChannel}
-                    value={channel}
-                  />
-                  {referralLabel === undefined ? null : (
-                    <FormField
-                      autoCapitalize="characters"
-                      autoCorrect={false}
-                      error={codeUnknown ? "No encontramos ese código." : undefined}
-                      label={referralLabel}
-                      onChangeText={(value) => {
-                        setReferralCode(value);
-                        setCodeUnknown(false);
-                      }}
-                      testID="new-client-referral-code"
-                      value={referralCode}
-                    />
-                  )}
-                </View>
-                {footer}
-              </>
-            )}
-          </FormScrollView>
-        </View>
+                )}
+              </View>
+              {footer}
+            </>
+          )}
+        </ClippedFormScrollView>
       </CenteredCard>
     </Screen>
   );

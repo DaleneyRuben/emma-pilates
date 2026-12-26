@@ -41,19 +41,33 @@ export function ZoomablePages(props: PagesProps) {
 }
 
 /**
- * Final round 2, 11.5: the pages are the column's width and the native zoom
- * centres them while narrower than the view, so a zoomed page never shows
- * the gutter beside it and moves only to its own edges.
+ * Final round 2, 11.5: the pages are the column's width, centred while
+ * narrower than the view, so a zoomed page never shows the gutter beside it
+ * and moves only to its own edges.
+ *
+ * Never with `centerContent`: iOS hands a closed scroll view to the next
+ * screen, and React Native (0.86) leaves that centring's side inset on it, so
+ * a sheet opened after an invoice stood 16 pt to the right, cut at its edge
+ * (owner's iPhone, 2026-12-26). An inset given as a prop is cleared. It starts
+ * at none and follows the layout, so one equal to the last invoice's applies.
  */
 function NativeZoom({ children, column, contentContainerStyle, gutter, onView }: PagesProps) {
+  const [view, setView] = useState({ width: 0, zoom: minZoom });
+  const side = column === undefined ? 0 : sideOf(view.width, column * view.zoom);
   return (
-    <View style={styles.viewport} testID="pdf-invoice-viewport">
+    <View
+      onLayout={({ nativeEvent }) => {
+        const { width } = nativeEvent.layout;
+        setView((known) => ({ ...known, width }));
+      }}
+      style={styles.viewport}
+      testID="pdf-invoice-viewport"
+    >
       <ScrollView
-        centerContent
+        contentInset={{ bottom: 0, left: side, right: side, top: 0 }}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           contentContainerStyle,
-          // flexGrow: at least the view's height, so centerContent centres the
-          // pages only across, never a single page down the middle.
           column === undefined ? { paddingHorizontal: gutter } : { flexGrow: 1, width: column },
         ]}
         maximumZoomScale={maxZoom}
@@ -61,12 +75,20 @@ function NativeZoom({ children, column, contentContainerStyle, gutter, onView }:
         onScroll={({ nativeEvent }) => {
           // 1.B: a zoomed offset is in zoomed points.
           const zoom = nativeEvent.zoomScale ?? minZoom;
+          if (column !== undefined) {
+            // Only while the pages are narrower than the view does it move them.
+            setView((known) =>
+              sideOf(known.width, column * known.zoom) === sideOf(known.width, column * zoom)
+                ? known
+                : { ...known, zoom },
+            );
+          }
           onView({
             top: nativeEvent.contentOffset.y / zoom,
             height: nativeEvent.layoutMeasurement.height / zoom,
           });
         }}
-        scrollEventThrottle={64}
+        scrollEventThrottle={16}
         testID="pdf-invoice-pages"
       >
         {children}
@@ -74,6 +96,9 @@ function NativeZoom({ children, column, contentContainerStyle, gutter, onView }:
     </View>
   );
 }
+
+/** What is left on each side of pages narrower than the view. */
+const sideOf = (view: number, pages: number) => Math.max(0, (view - pages) / 2);
 
 function AndroidZoomablePages({ children, contentContainerStyle, gutter, onView }: PagesProps) {
   // Held as state, not a ref: the gestures built here call it later.
@@ -117,6 +142,7 @@ function AndroidZoomablePages({ children, contentContainerStyle, gutter, onView 
         <Animated.View style={[styles.zoom, zoom.style]} testID="pdf-invoice-zoom">
           <GestureDetector gesture={pages}>
             <ScrollView
+              showsVerticalScrollIndicator={false}
               contentContainerStyle={[contentContainerStyle, { paddingHorizontal: gutter }]}
               onContentSizeChange={(_, height) => {
                 contentHeight.value = height;

@@ -1,42 +1,62 @@
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import {
+  formatListDate,
+  type AdministratorSessionAvailabilityDto,
+  type SessionCancellationDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { Bell, Info, Users } from "../components/ui/icons";
 import { NeutralNotice } from "../components/ui/neutral-notice";
+import { boliviaParts } from "../lib/bolivia-time";
 import { formatCancellationWindow } from "../studio-rules/studio-rules-format";
 import {
   studioRulesQueryOptions,
   studioSettingsQueryOptions,
 } from "../studio-rules/studio-rules-queries";
+import { ClassToEnd, Consequences } from "./class-to-end";
 import { cancelledNotice } from "./schedule-notices";
 import { scheduleProblem } from "./schedule-problems";
 import { useScheduleChange } from "./use-schedule-change";
 
 // The window comes from the Studio Settings (BKM-004); while it is unknown
-// the sentence leaves it out rather than guess.
-const refundCopy = (
+// the row leaves it out rather than guess.
+const consequences = (
   session: AdministratorSessionAvailabilityDto,
   cancellationWindowMinutes: number | undefined,
 ) => {
   if (session.bookedCount === 0 && session.waitlistCount === 0) {
-    return "No tiene reservas. Se cancela y desaparece de la app.";
+    return [
+      {
+        icon: Info,
+        text: "No tiene reservas. Se cancela y desaparece de la app.",
+      },
+    ];
   }
   const bookings =
     session.bookedCount === 1
       ? "Se cancela la reserva y la clienta recupera su clase"
       : `Se cancelan las ${session.bookedCount} reservas y cada clienta recupera su clase`;
-  const waitlist =
+  const single = session.bookedCount === 1;
+  const waiting =
+    session.waitlistCount === 1
+      ? "la persona en lista de espera"
+      : `las ${session.waitlistCount} personas en lista de espera`;
+  const notice = `El aviso queda en ${single ? "su app" : "la app de cada una"}${
     session.waitlistCount === 0
-      ? "Avisamos a cada clienta."
-      : session.waitlistCount === 1
-        ? "Avisamos a cada clienta y a la persona en lista de espera."
-        : `Avisamos a cada clienta y a las ${session.waitlistCount} personas en lista de espera.`;
+      ? ""
+      : ` y ${single ? "en la de" : "de"} ${waiting}`
+  }.`;
   const window =
     cancellationWindowMinutes === undefined
       ? ""
-      : `, aunque falten menos de ${formatCancellationWindow(cancellationWindowMinutes)}`;
-  return `${bookings}${window}. ${waitlist} No se puede deshacer.`;
+      : `, aunque falten menos de ${formatCancellationWindow(cancellationWindowMinutes).replaceAll(" ", "\u00a0")}`;
+  return [
+    { icon: Users, text: `${bookings}${window}.` },
+    { icon: Bell, text: notice },
+    { icon: Info, text: "No se puede deshacer." },
+  ];
 };
 
 type MinimumCheck = { minimumBookings: number; leadMinutes: number };
@@ -64,20 +84,26 @@ const minimumNote = (
 // AW03 and S14: cancelling a Session that has not started (FIX-027). Every
 // Booking is refunded, even inside the Cancellation Window, and booked and
 // waitlisted Clients are notified; an empty Session simply leaves the apps.
+// When some phone gets no notice, `onUnreached` keeps the class open to write
+// to them (idea 7); a server before 1.7.0 does not say.
 export function CancelSessionAction({
   session,
   branchId,
   onDone,
+  onUnreached,
   onFailure,
 }: {
   session: AdministratorSessionAvailabilityDto;
   branchId: string;
   onDone: (notice: string) => void;
+  onUnreached: (result: SessionCancellationDto) => void;
   onFailure: (message: string) => void;
 }) {
   const change = useScheduleChange(branchId);
   const studioRules = useQuery(studioRulesQueryOptions());
   const settings = useQuery(studioSettingsQueryOptions());
+  const start = boliviaParts(session.startsAt);
+  const [weekday = "", day = "", month] = formatListDate(start.date).split(" ");
   const [confirming, setConfirming] = useState(false);
   const note = minimumNote(
     session.bookedCount,
@@ -97,7 +123,13 @@ export function CancelSessionAction({
       });
       setConfirming(false);
       if (outcome.kind === "cancel-session") {
-        onDone(cancelledNotice(outcome.result.affectedBookings));
+        const { result } = outcome;
+        const unreached:
+          SessionCancellationDto["unreachedClients"] | undefined =
+          result.unreachedClients;
+        if (unreached !== undefined && unreached.length > 0)
+          onUnreached(result);
+        else onDone(cancelledNotice(result.affectedBookings));
       }
     } catch (error) {
       setConfirming(false);
@@ -121,15 +153,27 @@ export function CancelSessionAction({
       </Button>
       <ConfirmDialog
         open={confirming}
-        onOpenChange={setConfirming}
+        // The answer names whom to write to only once: wait for it here.
+        onOpenChange={(open) => {
+          if (!change.isPending) setConfirming(open);
+        }}
         title="¿Cancelar esta clase?"
         confirmLabel="Sí, cancelar la clase"
         busy={change.isPending}
         onConfirm={() => void cancel()}
       >
-        <p>
-          {refundCopy(session, studioRules.data?.cancellationWindowMinutes)}
-        </p>
+        <ClassToEnd
+          day={{ above: weekday, large: day, below: month }}
+          name={session.classTypeName}
+          hours={`${start.time} – ${boliviaParts(session.endsAt).time}`}
+          trainer={session.trainerName}
+        />
+        <Consequences
+          rows={consequences(
+            session,
+            studioRules.data?.cancellationWindowMinutes,
+          )}
+        />
       </ConfirmDialog>
     </>
   );

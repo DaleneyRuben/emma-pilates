@@ -5,6 +5,7 @@ import {
 import { runsOperations } from '../staff-access';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { BookingAccessDeniedError } from './create-booking';
+import type { UnreachedClient } from './unreached-clients';
 
 export type SessionForCancellation = {
   id: string;
@@ -13,7 +14,11 @@ export type SessionForCancellation = {
   state: 'scheduled' | 'cancelled';
 };
 
-export type SessionCancellationResult = { affectedBookings: number };
+export type SessionCancellationResult = {
+  affectedBookings: number;
+  /** The refunded Clients whose phone cannot receive the notice (idea 7). */
+  unreachedClients: UnreachedClient[];
+};
 
 type CancelSessionDependencies = {
   principal: AuthenticatedPrincipal;

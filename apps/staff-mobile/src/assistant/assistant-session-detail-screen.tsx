@@ -1,3 +1,4 @@
+import { PlainRow } from "../ui/plain-rows";
 import {
   getGetAssistantClientOverviewQueryKey,
   getListAssistantClientBookingsQueryKey,
@@ -9,9 +10,9 @@ import {
 } from "@pilates/api-contracts";
 import {
   formatTimeRange,
-  IconRow,
   IconRowGroup,
   LoadingState,
+  noOpeningDate,
   NoticeRow,
   OutlinedButton,
   PrimaryButton,
@@ -20,6 +21,7 @@ import {
   spacing,
   StaffFace,
   Text,
+  useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -27,15 +29,17 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
 import { CenteredCard } from "./assistant-layout";
-import { bookingRefusal } from "./booking-refusals";
+import { bookingRefusal, bookingRefusalOf } from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
-import { canBookFor, classesLeftLabel } from "./bookable-classes";
+import { canBookFor, classesLeftLabel, planStartsAfter } from "./bookable-classes";
 import { ClientBanner } from "./client-banner";
+import { noPlanSaleLine } from "./plan-sale-line";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
@@ -65,6 +69,7 @@ export function AssistantSessionDetailScreen({
   const navigation = useNavigation<DetailNavigation>();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
+  const studioRules = useStudioRules(fetcher);
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const session = useGetSession(sessionId, {
     fetcher,
@@ -116,7 +121,9 @@ export function AssistantSessionDetailScreen({
 
   const detail = session.data.data;
   const view = overview.data?.status === 200 ? overview.data.data.subscription : null;
+  const inReview = overview.data?.status === 200 && overview.data.data.pendingPayment !== undefined;
   const hasAllowance = canBookFor(view);
+  const planStartsOn = planStartsAfter(view, detail.startsAt);
   const full = forcedFull || detail.availableSeats === 0;
   const booked = bookedSessionIds.has(detail.id);
 
@@ -129,24 +136,6 @@ export function AssistantSessionDetailScreen({
         queryKey: getListAssistantClientBookingsQueryKey(clientId),
       }),
     ]);
-
-  const describe = (error: unknown): string => {
-    if (error instanceof AssistantApiError && error.code === "booking_during_freeze") {
-      const date =
-        error.detail === null ? null : /until (\d{4}-\d{2}-\d{2})$/.exec(error.detail)?.[1];
-      if (date !== undefined && date !== null) {
-        return `Su plan está en pausa hasta el ${formatListDate(date)}.`;
-      }
-    }
-    if (error instanceof AssistantApiError && error.code === "booking_before_start_date") {
-      const date = error.detail === null ? null : /: (\d{4}-\d{2}-\d{2})$/.exec(error.detail)?.[1];
-      if (date !== undefined && date !== null) {
-        return `Podrás reservar a partir del ${formatListDate(date)}.`;
-      }
-    }
-    const code = error instanceof AssistantApiError ? error.code : null;
-    return bookingRefusal(code) ?? fallback;
-  };
 
   const book = async () => {
     setSubmitting(true);
@@ -170,7 +159,7 @@ export function AssistantSessionDetailScreen({
         setForcedFull(true);
         return;
       }
-      setMessage(describe(error));
+      setMessage(bookingRefusalOf(error) ?? fallback);
     } finally {
       setSubmitting(false);
     }
@@ -188,7 +177,7 @@ export function AssistantSessionDetailScreen({
         setWaitlisted(true);
         return;
       }
-      setMessage(describe(error));
+      setMessage(bookingRefusalOf(error) ?? fallback);
     } finally {
       setSubmitting(false);
     }
@@ -225,11 +214,11 @@ export function AssistantSessionDetailScreen({
               testID="session-trainer-row"
               value={staffRoleLabel("trainer", detail.trainerGender)}
             />
-            <IconRow icon="pin" label={`Sucursal ${detail.branch.name}`} />
-            <IconRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
+            <PlainRow icon="pin" label={`Sucursal ${detail.branch.name}`} />
+            <PlainRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
           </IconRowGroup>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-          <View style={bodyScroll.endTight} testID="session-detail-actions">
+          <View style={bodyScroll.end} testID="session-detail-actions">
             {message !== null ? (
               <View accessibilityLabel={message} accessibilityRole="alert">
                 <NoticeRow bordered danger message={message} />
@@ -240,6 +229,11 @@ export function AssistantSessionDetailScreen({
               <Text style={styles.note} variant="secundario">
                 {alreadyBooked}
               </Text>
+            ) : planStartsOn !== null && !waitlisted ? (
+              <NoticeRow
+                icon="info"
+                message={`Su plan empieza el ${formatListDate(planStartsOn)}.`}
+              />
             ) : full ? (
               waitlisted ? (
                 <Text style={styles.note} variant="secundario">
@@ -260,16 +254,32 @@ export function AssistantSessionDetailScreen({
                 onPress={() => void book()}
                 testID="session-book"
               />
+            ) : view === null ? (
+              // Until her file is read nobody knows whether she has classes left.
+              readFailed(overview) ? (
+                <QueryFailure
+                  label="No pudimos cargar a la clienta."
+                  onRetry={() => void overview.refetch()}
+                  variant="card"
+                />
+              ) : (
+                <LoadingState label="Cargando a la clienta" />
+              )
             ) : (
               <>
                 {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
                 <NoticeRow icon="info" message={`${firstName} no tiene clases disponibles.`} />
-                <OutlinedButton
-                  label="Registrar pago"
-                  onPress={() =>
-                    navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
-                  }
-                />
+                {/* The API refuses a second sale while one is in review (audit 5-02). */}
+                {inReview ? null : noOpeningDate(studioRules) ? (
+                  <NoticeRow icon="info" message={noPlanSaleLine} />
+                ) : (
+                  <OutlinedButton
+                    label="Registrar pago"
+                    onPress={() =>
+                      navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
+                    }
+                  />
+                )}
               </>
             )}
           </View>

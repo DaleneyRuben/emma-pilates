@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
 import { redraftTrainerPayOfSession } from '../../back-office/payroll/trainer-statement-redraft';
+import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
 import { AdministrationError } from '../administration/administration-errors';
@@ -182,6 +183,11 @@ export const createPrismaAttendanceReviews = (
             decidedAt: instant,
           },
         });
+        await settleResolvedNotices(
+          transaction,
+          ['attendance_review'],
+          instant,
+        );
       }),
 
     reopen: (reviewId, principal) =>

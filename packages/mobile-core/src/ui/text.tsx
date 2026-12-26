@@ -1,4 +1,6 @@
 import {
+  PixelRatio,
+  Platform,
   StyleSheet,
   Text as NativeText,
   type StyleProp,
@@ -10,6 +12,7 @@ import {
   maxTextScale,
   textTones,
   textVariants,
+  typeFaces,
   type TextTone,
   type TextVariant,
 } from "./type-scale";
@@ -50,6 +53,27 @@ function layoutOnly(style: StyleProp<TextLayoutStyle>) {
   return flat as TextLayoutStyle;
 }
 
+/** Oranienbaum's own line over its size (0.895 up, 0.26 down). */
+const displayLine = 1.155;
+
+/**
+ * Tester 5-19: the titles are set tighter than their face, and Android cuts
+ * what the last line leaves out of its box (the «p» and «g» of «por cada
+ * amiga»). Padding under it is drawn on, and the same margin less keeps what
+ * follows in its place.
+ */
+function roomUnderLastLine(variant: TextVariant, layout: TextLayoutStyle) {
+  const { fontFamily, fontSize, lineHeight } = textVariants[variant];
+  if (Platform.OS !== "android" || fontFamily !== typeFaces.display) return null;
+  const cut = (fontSize * displayLine - lineHeight) / 2;
+  const margin = layout.marginBottom ?? layout.marginVertical ?? layout.margin ?? 0;
+  const padding = layout.paddingBottom ?? layout.paddingVertical ?? layout.padding ?? 0;
+  if (cut <= 0 || typeof margin !== "number" || typeof padding !== "number") return null;
+  // Whole pixels: a box one pixel off its lines is clipped at its padding.
+  const room = PixelRatio.roundToNearestPixel(Math.ceil(cut * maxTextScale));
+  return { marginBottom: margin - room, paddingBottom: padding + room };
+}
+
 /** Layout only: margins, flex, alignment, width. Never type or colour. */
 export type TextLayoutStyle = Omit<TextStyle, TypographyKey>;
 
@@ -78,6 +102,7 @@ export function Text({
 }: TextProps) {
   // A link on Marfil is Rosa profundo unless the caller names its surface (344j).
   const color = textTones[tone ?? (linkVariants.has(variant) ? "link" : "ink")];
+  const layout = layoutOnly(style);
   return (
     <NativeText
       {...props}
@@ -85,7 +110,8 @@ export function Text({
       // The caller's layout only: a loosely typed style can never set the
       // face, size, colour or opacity.
       style={[
-        layoutOnly(style),
+        layout,
+        roomUnderLastLine(variant, layout),
         textVariants[variant],
         { color },
         strike && { textDecorationLine: "line-through" },

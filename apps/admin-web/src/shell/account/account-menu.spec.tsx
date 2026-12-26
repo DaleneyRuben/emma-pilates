@@ -186,6 +186,34 @@ describe("AW33 user menu on a desktop browser", () => {
     expect(loggedOut).toBe(true);
     expect(router.state.location.search).toEqual({});
   });
+
+  // 3-A1-01: the question opens again without the last try's failure.
+  it("forgets a failed «Cerrar sesión» once the question is closed", async () => {
+    server.use(
+      http.delete(apiUrl(currentSessionPath), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+    );
+    const { user } = renderAdmin("/dinero/gastos");
+    const ask = async () => {
+      await user.click(
+        within(await openMenu(user)).getByRole("button", {
+          name: "Cerrar sesión",
+        }),
+      );
+      return screen.findByRole("alertdialog", { name: "¿Cerrar sesión?" });
+    };
+    const failure = "No pudimos cerrar la sesión. Inténtalo de nuevo.";
+
+    const dialog = await ask();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Cerrar sesión" }),
+    );
+    expect(await within(dialog).findByText(failure)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
+
+    expect(within(await ask()).queryByText(failure)).not.toBeInTheDocument();
+  });
 });
 
 describe("AW33 user menu on a narrow browser", () => {

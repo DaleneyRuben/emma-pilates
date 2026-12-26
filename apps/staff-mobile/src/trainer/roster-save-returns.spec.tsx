@@ -78,7 +78,7 @@ describe("saving the Trainer's attendance", () => {
     // E-I06b (tester Android A2): the ruled kit aviso, its words in Destructivo
     // and announced as an alert, as the other round 2 errors.
     const error = await screen.findByText("No pudimos guardar la asistencia.");
-    expect(error).toHaveStyle({ color: "#A04640", fontSize: 15 });
+    expect(error).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(error).toHaveProp("accessibilityRole", "alert");
     expect(screen.getByTestId("roster-block")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeSelected();

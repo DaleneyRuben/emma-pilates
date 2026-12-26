@@ -46,9 +46,7 @@ describe("the Assistant's class list for a Client", () => {
     expect(screen.getByRole("button", { name: /^Volver a \S/ })).toBeOnTheScreen();
 
     expect(
-      within(screen.getByTestId("session-card-s-next")).getByText(
-        "10/12 reservas · quedan 2 lugares",
-      ),
+      within(screen.getByTestId("session-card-s-next")).getByText("Quedan 2 lugares"),
     ).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("session-card-s-four")).getByText("8/12 reservas"),

@@ -1,28 +1,25 @@
 import { brand, rosa } from "./tokens";
 
 /**
- * The Rosa Emma type scale (follow-up 285, owner 2026-11-20): the same
- * thirteen styles as the web, with the apps' sizes, plus the named variants.
- * Every text in both apps is one of these and nothing else; `Text` is the only
- * place that reads this table.
+ * The type scale (follow-up 371, owner 2026-12-25): Oranienbaum for titles and
+ * the one main figure of a block, never under 30; Fira Sans for the rest; eight
+ * sizes on a phone (44, 38, 34, 20, 17, 16, 14 and 12), and 64 for a tablet's
+ * big titles. Mi plan's ring keeps its own size (follow-up 372). Every text in
+ * both apps is one of these and nothing else; `Text` is the only place that
+ * reads this table.
  *
  * Each style names its face file, which carries the weight. A custom font
  * with a separate `fontWeight` makes Android synthesise a bolder face or fall
  * back to the system font, so no style sets `fontWeight`.
  */
 export const typeFaces = {
-  /** Brand Book 1.7.0 (344j): Oranienbaum, for titles from 30 px up. */
   display: "Oranienbaum_400Regular",
-  /** Crimson Pro SemiBold: section, card and list titles under 30 px. */
-  serif: "CrimsonPro_600SemiBold",
   regular: "FiraSans_400Regular",
   /** The example text of an empty field: the same ink, in italic. */
   italic: "FiraSans_400Regular_Italic",
   /** Row titles, strong compact text and the closed tabs' labels. */
   medium: "FiraSans_500Medium",
   semibold: "FiraSans_600SemiBold",
-  /** The primary button's label only (344j). */
-  bold: "FiraSans_700Bold",
 } as const;
 
 type FaceName = (typeof typeFaces)[keyof typeof typeFaces];
@@ -42,39 +39,60 @@ function face(fontFamily: FaceName, fontSize: number, ratio: number) {
   return { fontFamily, fontSize, lineHeight: Math.round(fontSize * ratio) };
 }
 
+/** The title of a screen with one big drawing: 1 % less between its letters. */
+function moment(fontSize: number) {
+  return { ...face(typeFaces.display, fontSize, 1.04), letterSpacing: -fontSize / 100 };
+}
+
+/** A code read letter by letter: 4 % between them. */
+function spaced(style: ReturnType<typeof face>) {
+  return { ...style, letterSpacing: Math.round(style.fontSize * 4) / 100 };
+}
+
 export const textVariants = {
+  /** The title of a screen with one big drawing; on a 320 pt phone, `titulo-pagina`. */
+  momento: moment(44),
+  "momento-tableta": moment(64),
   "titulo-pagina": face(typeFaces.display, 34, 1.1),
-  /** Redesign (option 3): the hour, the first thing read on a class or booking. */
-  // Audit: proportional figures, as the kit draws them; tabular ones spread Lora's digits.
-  "hora-grande": face(typeFaces.display, 54, 1),
-  "titulo-seccion": face(typeFaces.serif, 26, 1.15),
-  "titulo-bloque": face(typeFaces.serif, 24, 1.2),
-  /** Redesign: a section's title over a list. */
-  "titulo-lista": face(typeFaces.serif, 20, 1.2),
-  /** The main card's hour (344e, 344j): Crimson Pro SemiBold 28. */
-  "hora-tarjeta": face(typeFaces.serif, 28, 1.15),
-  /** A list's hour (344e, 344j): Crimson Pro SemiBold 22, read before the row's title. */
-  "hora-lista": face(typeFaces.serif, 22, 1.2),
+  /** The main amount or figure, one per block. */
   "cifra-grande": face(typeFaces.display, 38, 1.1),
-  /** The referral code (344p): Crimson Pro SemiBold, 34 / 30 / 28 by length. */
-  "codigo-34": face(typeFaces.serif, 34, 1.15),
-  "codigo-30": face(typeFaces.serif, 30, 1.15),
-  "codigo-28": face(typeFaces.serif, 28, 1.15),
-  cifra: face(typeFaces.serif, 26, 1.2),
-  destacado: face(typeFaces.semibold, 19, 1.3),
-  "titulo-fila": face(typeFaces.medium, 16, 1.35),
-  // 1.2, as the boards: at 1 iOS cut the accents and the dots of «sesión».
-  boton: face(typeFaces.bold, 19, 1.2),
-  "boton-chico": face(typeFaces.semibold, 14, 1.2),
-  /** The large outlined button's label (open question 7). */
+  // Follow-up 372, each one on its own so it is easy to change: the hour of one class, Mi plan's
+  // count on a phone and on a tablet, and an invitation code by its length.
+  "hora-grande": face(typeFaces.display, 38, 1.1),
+  anillo: face(typeFaces.display, 80, 1),
+  "anillo-tableta": face(typeFaces.display, 104, 1),
+  codigo: spaced(face(typeFaces.display, 34, 1.1)),
+  "codigo-largo": spaced(face(typeFaces.semibold, 20, 1.25)),
+  /** The hour on a card and in a list (follow-up 372). */
+  "hora-tarjeta": face(typeFaces.semibold, 20, 1.25),
+  "hora-lista": face(typeFaces.semibold, 20, 1.25),
+  /** The title over a group of rows, of a card and of a sheet. */
+  "titulo-seccion": face(typeFaces.semibold, 20, 1.25),
+  /** A total or a count. An amount in a list is `valor`. */
+  cifra: face(typeFaces.semibold, 20, 1.25),
+  /** The primary button's label. */
+  boton: face(typeFaces.semibold, 17, 1.2),
+  /** The day's number in a day tile. */
+  "numero-dia": face(typeFaces.semibold, 17, 1.2),
+  /** The large outlined button's label. */
   "boton-contorno": face(typeFaces.semibold, 16, 1.2),
-  cuerpo: face(typeFaces.regular, 15, 1.5),
+  /** An amount in a list and strong text. */
+  valor: face(typeFaces.semibold, 16, 1.3),
+  "titulo-fila": face(typeFaces.medium, 16, 1.35),
+  cuerpo: face(typeFaces.regular, 16, 1.4),
+  "boton-chico": face(typeFaces.semibold, 14, 1.2),
   compacto: face(typeFaces.regular, 14, 1.45),
-  /** A field's label: the one weight variant outside the table. */
   "compacto-600": face(typeFaces.medium, 14, 1.45),
   secundario: face(typeFaces.regular, 14, 1.5),
+  /** The label over one figure or one field; a group of rows takes `titulo-seccion`. */
   etiqueta: {
     ...face(typeFaces.semibold, 14, 1.2),
+    letterSpacing: 1.4,
+    textTransform: "uppercase" as const,
+  },
+  /** The role over a staff home's title (344q, E-I01): a `pastilla` in tracked capitals. */
+  "etiqueta-chica": {
+    ...face(typeFaces.semibold, 12, 1.2),
     letterSpacing: 1.4,
     textTransform: "uppercase" as const,
   },
@@ -86,15 +104,11 @@ export const textVariants = {
   /** A link standing on its own, such as «Volver» or «Ver horario». */
   enlace: face(typeFaces.semibold, 14, 1.45),
   /** A link inside a `cuerpo` sentence: the sentence's size, bold, underlined. */
-  "enlace-cuerpo": face(typeFaces.semibold, 15, 1.5),
+  "enlace-cuerpo": face(typeFaces.semibold, 16, 1.4),
   /** A link inside a `secundario` line or a row. */
   "enlace-secundario": face(typeFaces.semibold, 14, 1.45),
-  /**
-   * Perfil's footer on Fondo, in `texto-pie` (follow-up 293): an exception to
-   * the scale that appears nowhere else.
-   */
+  /** Perfil's footer, in `texto-pie` (follow-up 293), and a link in it. */
   pie: face(typeFaces.regular, 14, 1.6),
-  /** A footer link: the same regular weight, underlined. */
   "enlace-pie": face(typeFaces.semibold, 14, 1.6),
 } satisfies Record<string, TextVariantStyle>;
 
@@ -105,16 +119,16 @@ export type TextVariant = keyof typeof textVariants;
  * redesign's ground is the near-white 50, where any style may sit).
  */
 export const largeTextVariants: readonly TextVariant[] = [
+  "momento",
+  "momento-tableta",
   "titulo-pagina",
   "hora-grande",
-  "titulo-seccion",
-  "titulo-bloque",
-  "titulo-lista",
   "hora-tarjeta",
   "hora-lista",
+  "titulo-seccion",
   "cifra-grande",
   "cifra",
-  "destacado",
+  "valor",
 ];
 
 /** One ink, and white on 600 (rule 5: never transparent). */
@@ -142,3 +156,9 @@ export type TextTone = keyof typeof textTones;
 
 /** Text grows with the phone's text size up to 1.3 times (rule 9). */
 export const maxTextScale = 1.3;
+
+/** A style's measures, for a layout that keeps room for its words. */
+export const textMeasures = (variant: TextVariant) => {
+  const { fontSize, lineHeight } = textVariants[variant];
+  return { fontSize, lineHeight };
+};

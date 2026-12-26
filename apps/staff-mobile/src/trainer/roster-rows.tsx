@@ -3,7 +3,7 @@ import { ClientFace, spacing, StatePill, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { AttendanceChoice, type AttendanceOutcome } from "../ui/attendance-choice";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 
 const isFirstClass = (booking: TrainerRosterBookingDto) => booking.classNumber === 1;
 
@@ -44,6 +44,8 @@ export function ComingRow({
     />
   );
 }
+
+ComingRow.rowLine = personRowLine;
 
 /** Board I05: «Nueva» is the list's one solid 600 state label. */
 function NewPill() {
@@ -94,6 +96,8 @@ export function AttendanceRow({
     </View>
   );
 }
+
+AttendanceRow.rowLine = 40 + spacing.md;
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs, minWidth: 0 },

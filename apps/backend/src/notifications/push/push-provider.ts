@@ -17,6 +17,8 @@ export type PushMessage = {
   badge: number;
   channelId: 'actionable' | 'updates';
   priority: 'high' | 'normal';
+  /** Seconds a phone out of reach may still receive it; the provider's own if absent. */
+  ttl?: number;
   data: PushData;
 };
 

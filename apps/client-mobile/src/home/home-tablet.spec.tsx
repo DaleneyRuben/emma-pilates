@@ -42,6 +42,13 @@ const booking = {
   bookedCount: 3,
   attendeeInitials: ["LM", "SP"],
 };
+const laterBooking = {
+  ...booking,
+  bookingId: "booking-2",
+  sessionId: "session-2",
+  startsAt: "2099-11-05T23:00:00.000Z",
+  endsAt: "2099-11-05T23:50:00.000Z",
+};
 const rejectedPayment = {
   ...payment,
   state: "rejected",
@@ -135,7 +142,7 @@ describe("Client Inicio on a tablet (02T)", () => {
   // promotion, then «Tus próximas clases» beside the shortcuts.
   it("puts the next class beside the Plan and the button, and the next classes beside the shortcuts", async () => {
     useWidth(834);
-    const screen = await openHome([booking]);
+    const screen = await openHome([booking, laterBooking]);
 
     await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
     const [topLeft, bottomLeft] = screen.getAllByTestId("tablet-columns-left");
@@ -170,6 +177,16 @@ describe("Client Inicio on a tablet (02T)", () => {
       "promotions-carousel",
       "home-upcoming",
     ]);
+  });
+
+  // Follow-up 361 (19A): her only class is already «Tu próxima clase».
+  it.each([800, 1194])("does not list her only class again at %i pt", async (width) => {
+    useWidth(width);
+    const screen = await openHome([booking]);
+
+    await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
+    expect(screen.queryByText("Tus próximas clases")).toBeNull();
+    expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
   });
 
   // Board 02T Android (800 pt, audit row 31): one column where only the next

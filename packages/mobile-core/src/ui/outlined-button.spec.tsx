@@ -50,7 +50,7 @@ describe("OutlinedButton", () => {
     expect(screen.getByRole("button", { name: "Ver" })).toHaveStyle({ borderColor: "#C8A09D" });
   });
 
-  it("shows a spinner in place of the label and ignores taps while busy", async () => {
+  it("shows a spinner beside its words and ignores taps while busy", async () => {
     const onPress = jest.fn();
     const screen = await render(<OutlinedButton busy label="Cerrar sesión" onPress={onPress} />);
 
@@ -58,7 +58,7 @@ describe("OutlinedButton", () => {
     expect(button).toBeBusy();
     expect(button).toBeDisabled();
     expect(screen.getByTestId("button-spinner")).toBeOnTheScreen();
-    expect(screen.getByTestId("button-label-hidden")).toHaveStyle({ opacity: 0 });
+    expect(screen.getByText("Cerrar sesión")).toBeVisible();
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
   });

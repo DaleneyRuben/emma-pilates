@@ -39,6 +39,20 @@ describe("describeAccountClosure", () => {
     ]);
   });
 
+  it("names a guest's class as the rest of the app does", () => {
+    expect(
+      describeAccountClosure({
+        ...nothing,
+        subscription: {
+          status: "active",
+          subscription: { planName: "Pase de invitada", remainingClassAllowance: 1 },
+        },
+      }).lines[0],
+    ).toBe(
+      "Tu plan Clase de invitada termina hoy. No se devuelve dinero y pierdes la clase que te queda.",
+    );
+  });
+
   it("uses the singular for one Booking, one class, and several Waitlists and Evaluations", () => {
     expect(
       describeAccountClosure({
@@ -102,6 +116,24 @@ describe("describeAccountClosure", () => {
 
   // Walkthrough n.º 78: closing also loses a Plan already paid that has not
   // started, and the classes she loses include her live extras (n.º 61).
+  it("names a Plan yet to start once", () => {
+    const plan = { planName: "8 clases", remainingClassAllowance: 8, startsOn: "2026-12-07" };
+    expect(
+      describeAccountClosure({
+        ...nothing,
+        subscription: {
+          status: "active",
+          startsLater: true,
+          subscription: plan,
+          nextSubscription: plan,
+        },
+      }).lines,
+    ).toEqual([
+      "Tu plan 8 clases termina hoy. No se devuelve dinero y pierdes las 8 clases que te quedan.",
+      ...always,
+    ]);
+  });
+
   it("names the queued Plan and counts extra classes", () => {
     expect(
       describeAccountClosure({

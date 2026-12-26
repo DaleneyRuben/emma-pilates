@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { boliviaDate } from '../../time/bolivia-time';
 import { requireOperations } from '../administration/administration-errors';
 import {
   clientNameAndPhoto,
@@ -10,6 +11,9 @@ import {
   listHealthPauseReviews,
   readHealthPauseReview,
 } from '../health-pause/health-pause-freeze-list';
+import { noClosedDays, type ClosedDays } from '../studio-closures/closed-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
+import { endWithFreeze } from './freeze';
 import { readFreezeEffects, type FreezeEffects } from './freeze-moves';
 import { PaymentRuleError } from './payment-errors';
 
@@ -108,6 +112,7 @@ const toReview = (
     };
   },
   recorded: DecisionEnds = {},
+  closed: ClosedDays = noClosedDays,
 ) => {
   // Walkthrough finding 52: the plan's end before this Freeze and the end
   // approving it produces. An approved Freeze already moved the stored end
@@ -120,7 +125,9 @@ const toReview = (
   const after =
     row.state === FreezeState.REFUSED || row.state === FreezeState.WITHDRAWN
       ? null
-      : addCivil(before, days);
+      : approved
+        ? addCivil(before, days)
+        : endWithFreeze(before, row, closed);
   // The Client withdraws her own request; a health pause or a voided sale
   // takes one off by the staff member who did that.
   const decidedByName =
@@ -170,11 +177,12 @@ export const createFreezeReads = (
       orderBy: { createdAt: 'asc' },
       select: reviewSelect,
     });
+    const closed = await readClosedDays(prisma);
     // One at a time: each reads all her plans, and the list is short.
     const reviews: ReturnType<typeof toReview>[] = [];
     for (const row of rows) {
       reviews.push(
-        toReview(row, await readFreezeEffects(prisma, row.id, now())),
+        toReview(row, await readFreezeEffects(prisma, row.id, now()), closed),
       );
     }
     return reviews;
@@ -198,7 +206,10 @@ export const createFreezeReads = (
     });
     const ends = await loadDecisionEnds(prisma, rows);
     // Booking ADR-0017: the pauses for health, in the same list.
-    const forHealth = await listHealthPauseReviews(prisma, decidedListLimit);
+    const forHealth = await listHealthPauseReviews(prisma, {
+      limit: decidedListLimit,
+      today: boliviaDate(now()),
+    });
     const instant = (review: { decidedAt: string | null }) =>
       review.decidedAt ?? '';
     return [
@@ -220,7 +231,10 @@ export const createFreezeReads = (
       select: reviewSelect,
     });
     if (row === null) {
-      const forHealth = await readHealthPauseReview(prisma, command.freezeId);
+      const forHealth = await readHealthPauseReview(prisma, {
+        id: command.freezeId,
+        today: boliviaDate(now()),
+      });
       if (forHealth !== null) return forHealth;
       throw new PaymentRuleError(
         'freeze_not_allowed',
@@ -228,7 +242,11 @@ export const createFreezeReads = (
       );
     }
     if (row.state === FreezeState.REQUESTED) {
-      return toReview(row, await readFreezeEffects(prisma, row.id, now()));
+      return toReview(
+        row,
+        await readFreezeEffects(prisma, row.id, now()),
+        await readClosedDays(prisma),
+      );
     }
     const ends = await loadDecisionEnds(prisma, [row]);
     return toReview(row, ends.get(row.auditRecordId ?? '') ?? {});

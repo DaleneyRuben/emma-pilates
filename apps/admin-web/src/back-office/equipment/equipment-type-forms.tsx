@@ -6,6 +6,7 @@ import {
 } from "../../components/panel/side-panel";
 import { fieldMessageClass } from "../../components/form/form";
 import { FormErrorSummaryBox } from "../../components/form/form-error-summary";
+import { isMissing } from "../../components/form/form-errors";
 import { OptionBox } from "../../components/form/option-box";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
@@ -125,12 +126,12 @@ export function NewTypeForm({
       <SidePanelBody>
         <FormErrorSummaryBox
           announce={false}
-          labels={[
-            ...(nameError === null ? [] : ["Nombre"]),
-            ...(quantityError === null
-              ? []
-              : [`Cantidad en Sucursal ${branch.name}`]),
-          ]}
+          count={
+            [
+              nameError !== null && isMissing(name),
+              quantityError !== null && isMissing(quantity),
+            ].filter(Boolean).length
+          }
         />
         <NameField
           id={nameId}
@@ -256,7 +257,7 @@ export function EditTypeForm({
         <SidePanelBody>
           <FormErrorSummaryBox
             announce={false}
-            labels={nameError === null ? [] : ["Nombre"]}
+            count={nameError !== null && isMissing(name) ? 1 : 0}
           />
           <NameField
             id={nameId}

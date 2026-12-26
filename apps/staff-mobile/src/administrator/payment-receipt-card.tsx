@@ -1,7 +1,6 @@
 import {
   colors,
   FullScreenImage,
-  joinedCard,
   QueryFailure,
   radii,
   RemoteImageFrame,
@@ -9,6 +8,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
+import { firstName } from "../notifications/review-notices";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -34,28 +34,29 @@ export function usePaymentReceipt(api: AdministratorApi, paymentId: string, url:
 export type PaymentReceipt = ReturnType<typeof usePaymentReceipt>;
 
 /**
- * E-D04 «Comprobante»: right under the hero (decision 5.5), its fixed 320 pt
- * box (follow-up 325) with the skeleton until the photo fades in, «Ampliar»
+ * E-D04 «Comprobante»: right under the hero (decision 5.5), its fixed 240 pt
+ * box (follow-ups 325 and 384) with the skeleton until the photo fades in, «Ampliar»
  * opening it full screen (E-D04g); E-D04c with none sent yet, E-D04e when it
- * fails to load, when its full-width «Reintentar» leaves the block no lines.
- * `joined` is right under the panel's amount (E-D04T): one line between them.
+ * fails to load.
  */
 export function PaymentReceiptCard({
+  clientName,
   hasReceipt,
-  joined = false,
   receipt,
 }: {
+  clientName: string;
   hasReceipt: boolean;
-  joined?: boolean;
   receipt: PaymentReceipt;
 }) {
   const [enlarged, setEnlarged] = useState(false);
   const uri = receipt.data?.uri ?? null;
   const body = receipt.isError ? (
-    <QueryFailure
-      label="No pudimos mostrar el comprobante."
-      onRetry={() => void receipt.refetch()}
-    />
+    <View style={styles.failedBlock}>
+      <QueryFailure
+        label="No pudimos mostrar el comprobante."
+        onRetry={() => void receipt.refetch()}
+      />
+    </View>
   ) : hasReceipt ? (
     <Pressable
       accessibilityLabel="Ampliar comprobante"
@@ -66,7 +67,7 @@ export function PaymentReceiptCard({
       <RemoteImageFrame
         accessibilityLabel="Comprobante de transferencia"
         failureLabel="No pudimos mostrar el comprobante."
-        height={320}
+        height={240}
         onRetry={() => void receipt.refetch()}
         style={styles.receipt}
         testID="receipt-frame"
@@ -77,13 +78,10 @@ export function PaymentReceiptCard({
     <Text variant="secundario">Todavía no hay comprobante.</Text>
   );
   return (
-    <View
-      style={[styles.card, joined && joinedCard(), receipt.isError && styles.failed]}
-      testID="review-receipt-card"
-    >
+    <View style={[styles.card, receipt.isError && styles.failed]} testID="review-receipt-card">
       <View style={styles.top}>
         <View style={styles.label}>
-          <CardLabel>Comprobante</CardLabel>
+          <CardLabel title>Comprobante</CardLabel>
         </View>
         {uri === null ? null : (
           <Pressable
@@ -101,6 +99,8 @@ export function PaymentReceiptCard({
         aspectRatio={receipt.data?.aspectRatio ?? 1}
         label="Comprobante ampliado"
         onClose={() => setEnlarged(false)}
+        // E-D04g
+        title={`Confirmar pago de ${firstName(clientName)} · comprobante`}
         uri={uri}
         visible={enlarged}
       />
@@ -109,6 +109,8 @@ export function PaymentReceiptCard({
 }
 
 const styles = StyleSheet.create({
+  // E-D04e: 4 over and 2 under, not the 24 of a whole screen's failure.
+  failedBlock: { marginBottom: -22, marginTop: -20 },
   card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
   failed: {
     borderBottomWidth: 0,
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   label: { flex: 1 },
-  // Follow-up 325 (E-D04): the receipt's 320 pt box, crema with a rosa 200 rule.
+  // Follow-ups 325 and 384 (E-D04): the receipt's 240 pt box, crema with a rosa 200 rule.
   receipt: {
     backgroundColor: colors.surface,
     borderColor: colors.borderSoft,

@@ -116,7 +116,10 @@ describe("Client Session detail when Reservar is off", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Subir otro comprobante" }));
     await waitFor(() => {
-      expect(created).toHaveBeenCalledWith({ planId: payment.planId });
+      expect(created).toHaveBeenCalledWith({
+        planId: payment.planId,
+        expectedAmountCentavos: payment.amountDueCentavos,
+      });
     });
   });
 });

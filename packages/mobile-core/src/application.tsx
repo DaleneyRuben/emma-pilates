@@ -7,7 +7,8 @@ import { type ComponentType, useCallback, useMemo, useState } from "react";
 
 import { createAuthenticationApi, type AuthenticationApi } from "./auth/authentication-api";
 import { createBiometricKeyApi } from "./auth/biometric-key-api";
-import { BiometricOffer } from "./auth/biometric-offer";
+import { BiometricStep } from "./auth/biometric-step";
+import { BiometricsEnabledToast } from "./auth/biometrics-enabled-toast";
 import { signInAfterPasswordReset } from "./auth/sign-in-after-reset";
 import { MobileIdentityProvider, useMobileIdentity } from "./auth/identity-provider";
 import type { BiometricLock, LoginSubmissionResult, LoginValues } from "./auth/login-screen";
@@ -33,6 +34,8 @@ import {
   getOrCreateInstallationIdentifier,
 } from "./config/runtime";
 import { createApiFetcher } from "./api/fetcher";
+import { failUnansweredReads } from "./api/read-failures";
+import { reportUnauthorizedAnswers } from "./api/session-watch";
 import { clearPersistedAccountCache } from "./query/persistence";
 import { clearMobileQueryCache, MobileQueryProvider } from "./query/provider";
 import { fontAssets } from "./ui/fonts";
@@ -127,10 +130,15 @@ export function createDefaultMobileRuntime({
   });
   // The session manager's credential: the active one first, so a biometric
   // unlock is used even before the plain copy is written.
-  const apiFetcher = createApiFetcher({
-    baseUrl: apiBaseUrl,
-    getCredential: sessionManager.getCredential,
-  });
+  const apiFetcher = failUnansweredReads(
+    reportUnauthorizedAnswers(
+      createApiFetcher({
+        baseUrl: apiBaseUrl,
+        getCredential: sessionManager.getCredential,
+      }),
+      () => void sessionManager.reportUnauthorized?.(),
+    ),
+  );
 
   return {
     allowedLinkHosts: getAllowedLinkHosts(apiBaseUrl),
@@ -158,6 +166,7 @@ function IdentityNavigation({
   authenticationApi,
   apiBaseUrl,
   apiFetcher,
+  identityKind,
   installationIdentifier,
   login,
   pendingRegistrationStore,
@@ -167,6 +176,7 @@ function IdentityNavigation({
   authenticationApi: AuthenticationApi;
   apiBaseUrl?: string;
   apiFetcher?: typeof globalThis.fetch;
+  identityKind: "client" | "staff";
   installationIdentifier?: () => Promise<string>;
   login: MobileRuntime["login"];
   pendingRegistrationStore?: PendingRegistrationStore;
@@ -227,6 +237,9 @@ function IdentityNavigation({
     );
   }
 
+  // Before the app, so a link or a tapped push waits for it (follow-up 377).
+  if (identity.session !== null && identity.biometrics.offer) return <BiometricStep />;
+
   return (
     <>
       <Navigation
@@ -256,7 +269,7 @@ function IdentityNavigation({
         role={identity.session?.role}
         signOutNotice={identity.signOutNotice}
       />
-      <BiometricOffer />
+      <BiometricsEnabledToast app={identityKind} />
     </>
   );
 }
@@ -295,6 +308,7 @@ export function MobileApplication({
                   authenticationApi={mobileRuntime.authenticationApi}
                   apiBaseUrl={mobileRuntime.apiBaseUrl}
                   apiFetcher={mobileRuntime.apiFetcher}
+                  identityKind={mobileRuntime.linkIdentityKind}
                   installationIdentifier={mobileRuntime.installationIdentifier}
                   login={mobileRuntime.login}
                   pendingRegistrationStore={mobileRuntime.pendingRegistrationStore}
@@ -305,7 +319,8 @@ export function MobileApplication({
           </MobileQueryProvider>
         </RenderErrorBoundary>
       </RecoveryCopyProvider>
-      <StatusBar style="auto" />
+      {/* Every screen is light: «auto» drew a white clock in Android's dark theme. */}
+      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }

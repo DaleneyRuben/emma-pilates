@@ -6,10 +6,10 @@ import {
 } from "@pilates/api-contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 import { useMountedAt } from "../time/mounted-at";
-import { Text } from "../ui/text";
+import { Text, type TextLayoutStyle } from "../ui/text";
 import { TextButton } from "../ui/text-button";
 import { spacing } from "../ui/tokens";
 import { type CodeStatus, ReferralCodeSheet } from "./referral-code-sheet";
@@ -26,6 +26,8 @@ type EditReferralCodeProps = {
   fetcher: typeof fetch;
   /** Who registers with the code: «amigas» for a client, «clientas» for staff (E45). */
   invitees?: "amigas" | "clientas";
+  /** «word»: «Editar» beside the code, with the wait line left to `ReferralCodeWaitLine`. */
+  look?: "link" | "word";
   /** On the 600 hero card (E-F13): the link and the wait line in white. */
   onDark?: boolean;
   /** The new code is saved: the screen shows «Código actualizado» and reloads. */
@@ -34,6 +36,33 @@ type EditReferralCodeProps = {
 
 type Step = "closed" | "confirming" | "editing";
 
+/** Her code and, inside the 30 days, the day she can change it again. */
+function useOwnCode(fetcher: typeof fetch) {
+  const own = useGetOwnReferralCode({ fetcher });
+  const mountedAt = useMountedAt();
+  if (own.data?.status !== 200) return null;
+  const { editableFrom, referralCode } = own.data.data;
+  if (referralCode === null) return null;
+  const waiting = editableFrom !== null && new Date(editableFrom).getTime() > mountedAt;
+  return { code: referralCode, waitsUntil: waiting ? editableFrom : null };
+}
+
+/** «Podrás cambiarlo de nuevo el …» on its own, under a card whose row has no room for it. */
+export function ReferralCodeWaitLine({
+  fetcher,
+  style,
+}: {
+  fetcher: typeof fetch;
+  style?: TextLayoutStyle;
+}) {
+  const until = useOwnCode(fetcher)?.waitsUntil ?? null;
+  return until === null ? null : (
+    <Text style={style} variant="secundario">
+      Podrás cambiarlo de nuevo el {formatListDate(until)}
+    </Text>
+  );
+}
+
 /**
  * C16 / S30's «Editar código», its sheet and its confirmation (follow-ups 228
  * and 229). Inside the 30 days it shows when she can change the code again.
@@ -41,24 +70,23 @@ type Step = "closed" | "confirming" | "editing";
 export function EditReferralCode({
   fetcher,
   invitees = "amigas",
+  look = "link",
   onChanged,
   onDark = false,
 }: EditReferralCodeProps) {
   const queryClient = useQueryClient();
-  const own = useGetOwnReferralCode({ fetcher });
+  const own = useOwnCode(fetcher);
   const change = useChangeOwnReferralCode({ fetcher });
   const [step, setStep] = useState<Step>("closed");
   const [code, setCode] = useState("");
   const [refusal, setRefusal] = useState<CodeStatus | null>(null);
-  const mountedAt = useMountedAt();
 
-  if (own.data?.status !== 200) return null;
-  const { editableFrom, referralCode: current } = own.data.data;
-  if (current === null) return null;
-  if (editableFrom !== null && new Date(editableFrom).getTime() > mountedAt) {
-    return (
+  if (own === null) return null;
+  const { code: current, waitsUntil } = own;
+  if (waitsUntil !== null) {
+    return look === "word" ? null : (
       <Text style={styles.waitLine} tone={onDark ? "onRose" : "ink"} variant="secundario">
-        Podrás cambiarlo de nuevo el {formatListDate(editableFrom)}
+        Podrás cambiarlo de nuevo el {formatListDate(waitsUntil)}
       </Text>
     );
   }
@@ -91,13 +119,27 @@ export function EditReferralCode({
   return (
     // E-F13: each app sets «Editar código» on its own white card.
     <>
-      <TextButton
-        label="Editar código"
-        onPress={open}
-        style={styles.edit}
-        tone={onDark ? "onRose" : "ink"}
-        trailingChevron
-      />
+      {look === "word" ? (
+        <Pressable
+          accessibilityLabel="Editar código"
+          accessibilityRole="button"
+          hitSlop={spacing.sm}
+          onPress={open}
+          style={({ pressed }) => [styles.word, pressed && styles.pressed]}
+        >
+          <Text tone="link" variant="boton-contorno">
+            Editar
+          </Text>
+        </Pressable>
+      ) : (
+        <TextButton
+          label="Editar código"
+          onPress={open}
+          style={styles.edit}
+          tone={onDark ? "onRose" : "ink"}
+          trailingChevron
+        />
+      )}
       <ReferralCodeSheet
         code={code}
         invitees={invitees}
@@ -127,5 +169,7 @@ export function EditReferralCode({
 
 const styles = StyleSheet.create({
   edit: { minHeight: 44, paddingHorizontal: 0 },
+  pressed: { opacity: 0.7 },
   waitLine: { paddingVertical: spacing.sm, width: "100%" },
+  word: { justifyContent: "center", minHeight: 44 },
 });

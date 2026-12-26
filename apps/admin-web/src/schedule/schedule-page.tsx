@@ -1,6 +1,10 @@
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+  UnreachedClientDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "../components/ui/icons";
+import { CalendarX, Plus } from "../components/ui/icons";
 import { useMemo, useState } from "react";
 import { sectionNameOf } from "../app/navigation";
 import { isForbidden } from "../components/page/is-forbidden";
@@ -17,6 +21,8 @@ import { addDays, boliviaToday, weekStartOf } from "../lib/bolivia-time";
 import type { Branch } from "../shell/branch/branch-context";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
 import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
+import { BookingAnnouncementBand } from "./booking-announcement-band";
+import { CloseDaysPanel } from "./close-days-panel";
 import { DayList } from "./day-list";
 import {
   EquipmentFlagsContext,
@@ -32,15 +38,19 @@ import {
 } from "./session-panel";
 import { useReturnFocus } from "./use-return-focus";
 import type { SessionStart } from "./session-create-form";
+import { TypeKey } from "./type-key";
 import { WeekGrid } from "./week-grid";
 import { Link } from "@tanstack/react-router";
-import { TextLink } from "../components/ui/text-link";
 import { useAdminRole } from "../session/admin-role";
 
 type Session = AdministratorSessionAvailabilityDto;
 
-// The seven days and the 420 px column fit side by side from here on.
-const tightWeekQuery = "(max-width: 1359px)";
+// The seven days, with their class types whole, and the 420 px column fit
+// side by side from here on (3-A12-02).
+const tightWeekQuery = "(max-width: 1439px)";
+
+/** Seven days with no room for a whole name (4A). */
+const tabletWeekQuery = "(max-width: 1279px)";
 
 const sessionCount = (count: number) =>
   count === 1 ? "1 clase esta semana" : `${count} clases esta semana`;
@@ -76,10 +86,12 @@ function BranchSchedule({
   const monday = weekStartOf(search.week ?? today);
   const narrow = useIsNarrowViewport();
   const [panel, setPanel] = useState<SessionPanelState>({ mode: "closed" });
-  const [notice, setNotice] = useState<string | null>(
-    search.aviso === "sin-acceso" ? noAccessNotice(search.seccion) : null,
-  );
+  const refusal =
+    search.aviso === "sin-acceso" ? noAccessNotice(search.seccion) : null;
+  const [notice, setNotice] = useState<string | null>(refusal);
   const [day, setDay] = useState<string | null>(null);
+  const mayCloseDays = useAdminRole() === "administrator";
+  const [closingDays, setClosingDays] = useState(false);
   const sessions = useQuery(
     weekSessionsQueryOptions(branch.id, monday, { includeCancelled: true }),
   );
@@ -102,11 +114,43 @@ function BranchSchedule({
   };
   const count = sessions.data?.length ?? 0;
   const beside = !useMediaQuery(tightWeekQuery);
-  const opened = panel.mode === "edit" ? panel.session : undefined;
+  const tablet = useMediaQuery(tabletWeekQuery);
+  // Where the open class goes beside the week; it is drawn once, below, so
+  // a narrower window moves it over the week with what was typed (3-A12-03).
+  const [column, setColumn] = useState<HTMLElement | null>(null);
+  // Idea 7: whom to write to about each class cancelled on this visit. The
+  // server says it once, so opening the class again still shows them.
+  const [unreached, setUnreached] = useState<
+    ReadonlyMap<string, readonly UnreachedClientDto[]>
+  >(new Map());
+  const chosen = panel.mode === "edit" ? panel.session : undefined;
+  // A class cancelled here is the week's own once the week is read again.
+  const opened =
+    chosen !== undefined && unreached.has(chosen.id)
+      ? (sessions.data?.find(
+          ({ id, cancellation }) => id === chosen.id && cancellation != null,
+        ) ?? chosen)
+      : chosen;
   const close = () => setPanel({ mode: "closed" });
   const done = (message: string | null) => {
     close();
     setNotice(message);
+  };
+  const writeTo = (session: Session, result: SessionCancellationDto) => {
+    setUnreached((known) =>
+      new Map(known).set(session.id, result.unreachedClients),
+    );
+    setPanel({
+      mode: "edit",
+      session: {
+        ...session,
+        cancellation: {
+          cause: "studio",
+          cancelledAt: new Date().toISOString(),
+          bookedCount: result.affectedBookings,
+        },
+      },
+    });
   };
   useReturnFocus(beside ? opened?.id : undefined);
   const create = (start?: SessionStart) => {
@@ -119,9 +163,12 @@ function BranchSchedule({
         key={opened.id}
         session={opened}
         beside={beside}
+        column={column}
         branch={branch}
         onClose={close}
         onDone={done}
+        unreached={unreached.get(opened.id)}
+        onUnreached={(result) => writeTo(opened, result)}
       />
     );
   const equipment = sessions.isSuccess ? (
@@ -146,15 +193,43 @@ function BranchSchedule({
           }
           actions={
             isForbidden(sessions.error) ? undefined : (
-              <Button className={yieldingClass} onClick={() => create()}>
-                <Plus size={16} aria-hidden="true" />
-                Nueva clase
-              </Button>
+              <>
+                {mayCloseDays ? (
+                  <Button
+                    variant="secondary"
+                    className="border border-primario text-primario"
+                    onClick={() => {
+                      close();
+                      setNotice(null);
+                      setClosingDays(true);
+                    }}
+                  >
+                    <CalendarX size={16} aria-hidden="true" />
+                    Cerrar días
+                  </Button>
+                ) : null}
+                <Button
+                  variant={panel.mode === "create" ? "secondary" : "primary"}
+                  className={yieldingClass}
+                  onClick={() => create()}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  Nueva clase
+                </Button>
+              </>
             )
           }
         />
-        <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
-        {notice === null ? null : <PageNotice>{notice}</PageNotice>}
+        <WeekStepper
+          monday={monday}
+          today={today}
+          onChange={onWeekChange}
+          aside={count > 0 ? <TypeKey /> : undefined}
+        />
+        {notice === null ? null : (
+          <PageNotice refused={notice === refusal}>{notice}</PageNotice>
+        )}
+        {narrow ? null : <BookingAnnouncementBand />}
         {sessions.isPending ? (
           <LoadingNotice>Cargando el horario…</LoadingNotice>
         ) : sessions.isError ? (
@@ -173,6 +248,7 @@ function BranchSchedule({
             onOpen={openSession}
             notice={
               <>
+                <BookingAnnouncementBand />
                 {equipment}
                 {cut}
               </>
@@ -207,14 +283,27 @@ function BranchSchedule({
                 today={today}
                 sessions={sessions.data}
                 selectedId={opened?.id}
+                room={
+                  beside && opened !== undefined
+                    ? "first"
+                    : tablet
+                      ? "initial"
+                      : "whole"
+                }
                 onOpen={openSession}
                 onCreate={create}
               />
-              {beside ? detail : null}
+              <div ref={setColumn} className="contents" />
             </div>
           </>
         )}
-        {beside ? null : detail}
+        {detail}
+        {closingDays ? (
+          <CloseDaysPanel
+            branch={branch}
+            onClose={() => setClosingDays(false)}
+          />
+        ) : null}
         <CreateSessionPanel
           state={panel}
           branch={branch}
@@ -258,9 +347,14 @@ export function SchedulePage({
         // who alone creates Branches, goes straight to Sucursales.
         emptyAction={
           role === "administrator" ? (
-            <TextLink asChild className="justify-center">
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              className="max-md:hidden"
+            >
               <Link to="/ajustes/sucursales">Ir a Sucursales</Link>
-            </TextLink>
+            </Button>
           ) : undefined
         }
       />

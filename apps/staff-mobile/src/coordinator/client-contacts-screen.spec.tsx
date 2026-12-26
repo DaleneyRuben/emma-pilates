@@ -57,7 +57,9 @@ async function openLuciaAsCoordinator(extra: Parameters<typeof routeFetcher>[0] 
   await fireEvent.press(await screen.findByTestId("tab-clients"));
   await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
-  await fireEvent.press(await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }));
+  await fireEvent.press(
+    await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+  );
   await waitFor(() => expect(screen.getByLabelText(lucia.name)).toBeOnTheScreen());
   return screen;
 }
@@ -74,7 +76,7 @@ describe("the Coordinator's contacts on the ficha", () => {
     const screen = await openLuciaAsCoordinator();
 
     const actions = within(screen.getByTestId("client-overview-actions"));
-    await fireEvent.press(actions.getByRole("button", { name: "WhatsApp" }));
+    await fireEvent.press(actions.getByRole("button", { name: /^WhatsApp a / }));
     expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011001");
     await fireEvent.press(actions.getByRole("button", { name: `Llamar a ${lucia.name}` }));
     expect(Linking.openURL).toHaveBeenCalledWith("tel:+59170011001");
@@ -96,12 +98,7 @@ describe("the Coordinator's contacts on the ficha", () => {
     });
 
     expect(screen.getByText("Sin teléfono: háblale en el estudio.")).toBeOnTheScreen();
-    // 344u (E-C14a): one line between the note and «Contactos».
-    expect(screen.getByTestId("client-contacts-card")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
-    expect(screen.queryByRole("button", { name: "WhatsApp" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^WhatsApp a / })).toBeNull();
     expect(await screen.findByText("Todavía no hay contactos anotados.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Anotar contacto" })).toBeOnTheScreen();
   });

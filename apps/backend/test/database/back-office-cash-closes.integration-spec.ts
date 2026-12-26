@@ -91,6 +91,7 @@ describe('Prisma Back Office cash closes', () => {
       voidedCashCentavos: before.voidedCashCentavos,
       blindCount: false,
       close: null,
+      toExplain: null,
     });
   });
 
@@ -125,6 +126,7 @@ describe('Prisma Back Office cash closes', () => {
       note: 'Faltó cambio',
       closedAt: evening,
       closedByName: 'Camila Rojas',
+      explanation: null,
     });
     // A lost response replays; the same close is never written twice.
     await expect(
@@ -158,6 +160,7 @@ describe('Prisma Back Office cash closes', () => {
           expectedCentavos: today.expectedCentavos,
           countedCentavos: today.expectedCentavos - 1_000,
           differenceCentavos: -1_000,
+          asksExplanation: true,
         },
       },
     ]);
@@ -285,6 +288,7 @@ describe('Prisma Back Office cash closes', () => {
       close: {
         ...close,
         adjustmentCentavos: late.amountDueCentavos,
+        unexplained: false,
       },
     });
     expect(byDate.get(civil('2026-09-20').toISOString())).toMatchObject({

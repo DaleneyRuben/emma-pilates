@@ -1,12 +1,12 @@
 import type { PrismaClient } from '../../generated/prisma/client';
-import { hasActivePaidPlan } from '../payments/host-paid-plan';
+import { hasPaidPlan } from '../payments/host-paid-plan';
 
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? '';
 
 /**
  * Walkthrough n.º 22 (C02j): she registered with a Client's code, no Guest
- * Pass was ever opened for her, and that host still has no paid Plan in
- * force, so the code was not active. Read when she has never had a Plan;
+ * Pass was ever opened for her, and that host still has no paid Plan,
+ * so the code was not active. Read when she has never had a Plan;
  * nothing is stored, so once the host pays the notice goes away.
  */
 export const readInactiveInvite = async (
@@ -29,6 +29,6 @@ export const readInactiveInvite = async (
     where: { friendClientId: clientId },
   });
   if (passes > 0) return null;
-  if (await hasActivePaidPlan(prisma, host.id, now)) return null;
+  if (await hasPaidPlan(prisma, host.id, now)) return null;
   return { hostFirstName: firstName(host.name) };
 };

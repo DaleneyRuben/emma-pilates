@@ -8,6 +8,7 @@ import type {
   HealthPausePreviewDto,
 } from './health-pause.dto';
 import type { HealthPauses } from './health-pauses';
+import { wholePauseField } from './whole-health-pause.dto';
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 const civilOrNull = (date: Date | null): string | null =>
@@ -15,6 +16,12 @@ const civilOrNull = (date: Date | null): string | null =>
 const classLine = (line: HealthPauseClassLine): HealthPauseClassDto => ({
   ...line,
   startsAt: line.startsAt.toISOString(),
+});
+
+const planLine = (plan: HealthPausePreview['plan']) => ({
+  ...plan,
+  endsOn: civil(plan.endsOn),
+  endsOnAfter: civil(plan.endsOnAfter),
 });
 
 export const toHealthPausePreviewDto = (
@@ -25,11 +32,8 @@ export const toHealthPausePreviewDto = (
   endsOn: civil(preview.endsOn),
   days: preview.days,
   canBookFrom: civil(preview.canBookFrom),
-  plan: {
-    ...preview.plan,
-    endsOn: civil(preview.plan.endsOn),
-    endsOnAfter: civil(preview.plan.endsOnAfter),
-  },
+  plan: planLine(preview.plan),
+  otherPlans: preview.otherPlans.map(planLine),
   nextPlans: preview.nextPlans.map((plan) => ({
     ...plan,
     startsOn: civil(plan.startsOn),
@@ -60,8 +64,9 @@ export const toClientHealthPausesDto = (
   observedPaymentId: read.observedPaymentId,
   lastAttendedOn: civilOrNull(read.lastAttendedOn),
   earliestStartsOn: civilOrNull(read.earliestStartsOn),
-  pauses: read.pauses.map((pause) => ({
+  pauses: read.pauses.map(({ wholePause, ...pause }) => ({
     ...pause,
+    ...wholePauseField(wholePause),
     startsOn: civil(pause.startsOn),
     endsOn: civil(pause.endsOn),
     canBookFrom: civil(pause.canBookFrom),

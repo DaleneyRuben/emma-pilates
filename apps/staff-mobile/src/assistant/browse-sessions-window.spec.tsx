@@ -25,9 +25,9 @@ async function openBooking(bookingWindowDays: number | Promise<number>, routes: 
   await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
   await waitFor(() =>
-    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen(),
+    expect(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ })).toBeOnTheScreen(),
   );
-  await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
+  await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }));
   await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole("button", { name: "Reservar clase" }));
   await waitFor(() => expect(screen.getByTestId("assistant-day-strip")).toBeOnTheScreen());

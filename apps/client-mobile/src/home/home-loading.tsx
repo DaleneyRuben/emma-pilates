@@ -6,6 +6,8 @@ import {
   BoneMainCard,
   LoadingState,
   radii,
+  Screen,
+  ScreenHeader,
   spacing,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
@@ -40,6 +42,16 @@ export function HomeLoading() {
         ))}
       </View>
     </LoadingState>
+  );
+}
+
+/** Owner decision 9 (C02i): the title and the shape of Inicio. */
+export function LoadingHome() {
+  return (
+    <Screen>
+      <ScreenHeader title="Inicio" />
+      <HomeLoading />
+    </Screen>
   );
 }
 

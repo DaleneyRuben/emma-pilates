@@ -10,6 +10,7 @@ import { HomePauseNotice } from "./home-pause-notice";
  * (follow-up 331, C2), a receipt in review (C02c) or a rejected one (C02d).
  */
 export function HomeStandingNotice({
+  closed,
   hasActivePlan,
   onOpenPayment,
   onOpenSubscription,
@@ -18,6 +19,8 @@ export function HomeStandingNotice({
   planName,
   standing,
 }: {
+  /** The studio has not opened booking. */
+  closed: boolean;
   hasActivePlan: boolean;
   onOpenPayment: () => void;
   onOpenSubscription: () => void;
@@ -31,6 +34,7 @@ export function HomeStandingNotice({
     return (
       // C5: Mi plan says where the new receipt stands.
       <HomePauseNotice
+        closed={closed}
         onOpenStatus={onOpenSubscription}
         onRegularize={onRegularize}
         pause={pause}

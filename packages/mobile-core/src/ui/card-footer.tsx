@@ -1,9 +1,9 @@
 import type { PropsWithChildren } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { colors, spacing } from "./tokens";
+import { spacing } from "./tokens";
 
-/** A card's last row under a Regla rule (MOB-042): 03, S02, S07, S11, S13. */
+/** A card's last row (MOB-042), with no line over it (follow-up 370): 03, S02, S07, S11, S13. */
 export function CardFooter({
   children,
   paddingTop = spacing.md,
@@ -19,8 +19,6 @@ export function CardFooter({
 const styles = StyleSheet.create({
   footer: {
     alignItems: "center",
-    borderTopColor: colors.rule,
-    borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",

@@ -118,7 +118,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flex: 1,
     justifyContent: "center",
-    margin: spacing.lg,
     padding: spacing.xl,
   },
 });

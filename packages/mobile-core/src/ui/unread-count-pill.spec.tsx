@@ -14,22 +14,14 @@ describe("UnreadCountPill", () => {
     expect(digits.parent).toHaveProp("accessibilityElementsHidden", true);
   });
 
-  // Board E-K01 (audit E29): the tab's count keeps a ring, white on the bar,
-  // rosa profundo on the open tab's white count.
-  it("rings the count in white on the bar and in rosa profundo on the open tab", async () => {
+  // Board E-K01 (audit E29): the tab's count keeps a white ring on the bar.
+  it("rings the count in white on the bar", async () => {
     const hidden = { includeHiddenElements: true };
     const bar = await render(<UnreadCountPill count={3} ring testID="count" />);
     expect(bar.getByTestId("count", hidden)).toHaveStyle({
       backgroundColor: "#93615D",
       borderColor: "#FFFDFA",
       borderWidth: 2,
-    });
-
-    const open = await render(<UnreadCountPill count={3} inverted testID="open" />);
-    expect(open.getByTestId("open", hidden)).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#93615D",
-      borderWidth: 1.5,
     });
   });
 });

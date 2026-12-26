@@ -9,7 +9,7 @@ import {
 } from "../../app/navigation";
 import { branchSuppliesQueryOptions } from "../../back-office/supplies/supply-queries";
 import { countFormat } from "../../components/table/pagination";
-import { contactAlertCountQueryOptions } from "../../people/contact-alerts/contact-alert-queries";
+import { useContactCount } from "../../people/contact-alerts/use-contact-count";
 import { pendingPaymentCountQueryOptions } from "../../payments/payment-queries";
 import { useAdminRole } from "../../session/admin-role";
 import { staffProfileQueryOptions } from "../../session/staff-profile-query";
@@ -27,13 +27,6 @@ const badgeLabels: Record<Badge, string> = {
 // count cannot be read.
 function usePendingPaymentCount(enabled: boolean): number {
   const { data } = useQuery({ ...pendingPaymentCountQueryOptions(), enabled });
-  return data ?? 0;
-}
-
-// AW39: people waiting on «Para contactar»; the Coordinator sees it too
-// because the count is people, never money (ADR-0102).
-function useContactAlertCount(): number {
-  const { data } = useQuery(contactAlertCountQueryOptions());
   return data ?? 0;
 }
 
@@ -86,7 +79,9 @@ export function useRail(): Rail {
   const counts: Record<Badge, number> = {
     pendingPayments: usePendingPaymentCount(seesMoney),
     lowStock: useLowStockCount(runsStudio),
-    contactAlerts: useContactAlertCount(),
+    // AW39: the Coordinator sees it too, because the count is people, never
+    // money (ADR-0102).
+    contactAlerts: useContactCount(),
   };
   const place = useRouterState({
     select: (state) => placeOf(state.location.pathname),

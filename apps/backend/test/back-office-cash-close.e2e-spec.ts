@@ -27,6 +27,19 @@ const close = {
   note: 'Faltó cambio',
   closedAt: new Date('2026-10-23T23:05:00.000Z'),
   closedByName: 'Camila Rojas',
+  explanation: null,
+};
+const explanationId = '44444444-4444-4444-8444-444444444444';
+const explanation = {
+  id: explanationId,
+  reason: 'wrong_change',
+  detail: null,
+  explainedAt: new Date('2026-10-23T23:06:00.000Z'),
+  explainedByName: 'Camila Rojas',
+};
+const explanationBody = {
+  ...explanation,
+  explainedAt: '2026-10-23T23:06:00.000Z',
 };
 const closeBody = {
   ...close,
@@ -51,6 +64,7 @@ describe('cash close endpoints (e2e)', () => {
     readToday: operation(),
     recordCashClose: operation(),
     listCashCloses: operation(),
+    explainCashClose: operation(),
   };
 
   beforeEach(async () => {
@@ -70,8 +84,10 @@ describe('cash close endpoints (e2e)', () => {
       expectedCentavos: 52_000,
       cashPaymentCount: 3,
       close: null,
+      toExplain: close,
     });
     cashCloses.recordCashClose.mockResolvedValue(close);
+    cashCloses.explainCashClose.mockResolvedValue(explanation);
     cashCloses.listCashCloses.mockResolvedValue({
       branchId,
       month: '2026-10',
@@ -82,7 +98,12 @@ describe('cash close endpoints (e2e)', () => {
           status: 'closed',
           cashSalesCentavos: 47_000,
           cashPaymentCount: 2,
-          close: { ...close, adjustmentCentavos: -5_000 },
+          close: {
+            ...close,
+            explanation,
+            adjustmentCentavos: -5_000,
+            unexplained: false,
+          },
         },
         {
           businessDate: new Date('2026-10-22T00:00:00.000Z'),
@@ -126,6 +147,7 @@ describe('cash close endpoints (e2e)', () => {
           expectedCentavos: 52_000,
           cashPaymentCount: 3,
           close: null,
+          toExplain: closeBody,
         }),
       );
     expect(cashCloses.readToday).toHaveBeenCalledWith(
@@ -195,6 +217,86 @@ describe('cash close endpoints (e2e)', () => {
     }
   });
 
+  it('explains a difference once per Idempotency-Key, and maps each refusal (17B)', async () => {
+    const path = `/api/v1/cash-closes/${closeId}/explanations`;
+    const explain = (body: object, idempotencyKey: string | null = key) => {
+      const call = request(app.getHttpServer())
+        .post(path)
+        .set('authorization', bearer);
+      return (
+        idempotencyKey === null
+          ? call
+          : call.set('idempotency-key', idempotencyKey)
+      ).send(body);
+    };
+    await explain({ reason: 'wrong_change' })
+      .expect(201)
+      .expect('cache-control', 'no-store')
+      .expect(({ body }) => expect(body).toEqual(explanationBody));
+    expect(cashCloses.explainCashClose).toHaveBeenLastCalledWith(
+      {
+        cashCloseId: closeId,
+        reason: 'wrong_change',
+        detail: null,
+        replacesId: null,
+      },
+      expect.anything(),
+      key,
+    );
+    const correction = {
+      reason: 'other',
+      detail: 'Compré agua',
+      replacesId: explanationId,
+    };
+    await explain(correction).expect(201);
+    expect(cashCloses.explainCashClose).toHaveBeenLastCalledWith(
+      { cashCloseId: closeId, ...correction },
+      expect.anything(),
+      key,
+    );
+
+    cashCloses.explainCashClose.mockClear();
+    await explain({ reason: 'wrong_change' }, null).expect(400);
+    for (const invalid of [
+      {},
+      { reason: 'stolen' },
+      { reason: 'other', detail: 5 },
+      { reason: 'unknown', replacesId: 'anterior' },
+    ]) {
+      await explain(invalid)
+        .expect(400)
+        .expect(({ body }: { body: { code: string } }) =>
+          expect(body.code).toBe('invalid_request'),
+        );
+    }
+    await request(app.getHttpServer())
+      .post('/api/v1/cash-closes/ayer/explanations')
+      .set('authorization', bearer)
+      .set('idempotency-key', key)
+      .send({ reason: 'unknown' })
+      .expect(400);
+    expect(cashCloses.explainCashClose).not.toHaveBeenCalled();
+
+    for (const [code, status] of [
+      ['invalid_back_office_value', 400],
+      ['back_office_access_denied', 403],
+      ['branch_not_assigned', 403],
+      ['cash_close_not_found', 404],
+      ['cash_close_without_difference', 409],
+      ['cash_close_explanation_changed', 409],
+      ['idempotency_key_reused', 409],
+    ] as const) {
+      cashCloses.explainCashClose.mockRejectedValueOnce(
+        new BackOfficeError(code),
+      );
+      await explain({ reason: 'unknown' })
+        .expect(status)
+        .expect(({ body }: { body: { code: string } }) =>
+          expect(body.code).toBe(code),
+        );
+    }
+  });
+
   it('maps a Branch outside the Assistant’s assignments to 403', async () => {
     cashCloses.readToday.mockRejectedValueOnce(
       new BackOfficeError('branch_not_assigned'),
@@ -226,7 +328,12 @@ describe('cash close endpoints (e2e)', () => {
               status: 'closed',
               cashSalesCentavos: 47_000,
               cashPaymentCount: 2,
-              close: { ...closeBody, adjustmentCentavos: -5_000 },
+              close: {
+                ...closeBody,
+                explanation: explanationBody,
+                adjustmentCentavos: -5_000,
+                unexplained: false,
+              },
             },
             {
               businessDate: '2026-10-22',

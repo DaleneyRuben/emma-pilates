@@ -1,5 +1,7 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, clearMobileQueryCache, upcomingCivilDates } from "@pilates/mobile-core";
+
+import { focusManager } from "@tanstack/react-query";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
@@ -21,15 +23,13 @@ const routes = {
   "/api/v1/class-types": () => jsonResponse([]),
 };
 
-async function openBrowse(bookingWindowDays: number | Promise<number>) {
+async function openBrowse(bookingWindowDays: number | (() => number)) {
   const base = routeFetcher(routes);
-  // The rules may answer late, so a spec can choose a day before the window
-  // is known.
+  const days = () =>
+    typeof bookingWindowDays === "number" ? bookingWindowDays : bookingWindowDays();
   const fetcher = ((input: RequestInfo | URL, init?: RequestInit) =>
     String(input) === "/api/v1/studio-rules"
-      ? Promise.resolve(bookingWindowDays).then((days) =>
-          jsonResponse({ ...studioRules, bookingWindowDays: days }),
-        )
+      ? Promise.resolve(jsonResponse({ ...studioRules, bookingWindowDays: days() }))
       : base(input, init)) as typeof globalThis.fetch;
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
   await waitFor(() => expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen(), {
@@ -44,6 +44,8 @@ async function openBrowse(bookingWindowDays: number | Promise<number>) {
 // instead of a fixed week.
 describe("Client Reservar booking window (FIX-026)", () => {
   afterEach(async () => {
+    jest.restoreAllMocks();
+    focusManager.setFocused(undefined);
     await cleanup();
     clearMobileQueryCache();
   });
@@ -96,8 +98,8 @@ describe("Client Reservar booking window (FIX-026)", () => {
     expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.queryByText("Cerrar")).toBeNull();
     expect(within(screen.getByTestId(`browse-other-${dates[6]}`)).getByText(/^\d+$/)).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 17,
     });
     expect(screen.getByTestId(`browse-other-${dates[13]}`)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`browse-other-${dates[10]}`));
@@ -111,12 +113,19 @@ describe("Client Reservar booking window (FIX-026)", () => {
   });
 
   it("goes back to today when the window turns out shorter than the chosen day", async () => {
-    let answer: (days: number) => void = () => undefined;
-    const screen = await openBrowse(new Promise<number>((resolve) => (answer = resolve)));
+    let days = 7;
+    const screen = await openBrowse(() => days);
     const [today, , , , , sixthDay] = upcomingCivilDates(boliviaCivilDate(new Date()), 6);
 
     await fireEvent.press(screen.getByTestId(`browse-day-${sixthDay}`));
-    await answer(3);
+    // Back in the app later, the rules are read again.
+    days = 3;
+    const later = Date.now() + 2 * 60_000;
+    jest.spyOn(Date, "now").mockReturnValue(later);
+    await act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
 
     await waitFor(() =>
       expect(screen.queryByTestId(`browse-day-${sixthDay}`)).not.toBeOnTheScreen(),

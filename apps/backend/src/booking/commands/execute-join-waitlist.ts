@@ -1,10 +1,8 @@
 import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import {
-  readBookingWindowDays,
-  readCancellationWindowMinutes,
-} from '../studio-settings/prisma-studio-settings';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
+import { readOpenBookingWindowDays } from './open-booking-window';
 import {
   findApprovedFreeze,
   findNotYetStartedSubscription,
@@ -59,6 +57,6 @@ export function executeJoinWaitlist(
       }),
     now,
     cancellationWindowMinutes: () => readCancellationWindowMinutes(transaction),
-    bookingWindowDays: () => readBookingWindowDays(transaction),
+    bookingWindowDays: () => readOpenBookingWindowDays(transaction, now()),
   });
 }

@@ -27,6 +27,32 @@ const kindText = (kind: (typeof lineKinds)[LineKind]): LineKind =>
   (Object.entries(lineKinds).find(([, value]) => value === kind)?.[0] ??
     'class') as LineKind;
 
+/**
+ * The Coordinator's own reading leaves the renewal bonus out until the day it
+ * is decided: a renewal or a void may still change it. The draft keeps it for
+ * the Administrator, who approves from that day.
+ */
+export const withoutUndecidedBonus = <
+  Row extends Parameters<typeof approvableOn>[0] & {
+    state: string;
+    totalCentavos: number;
+    lines: { kind: string; amountCentavos: number }[];
+  },
+>(
+  row: Row,
+  today: Date,
+): Row => {
+  if (row.state === 'APPROVED' || approvableOn(row) <= today) return row;
+  const undecided = row.lines
+    .filter((line) => line.kind === lineKinds.bonus)
+    .reduce((total, line) => total + line.amountCentavos, 0);
+  return {
+    ...row,
+    totalCentavos: row.totalCentavos - undecided,
+    lines: row.lines.filter((line) => line.kind !== lineKinds.bonus),
+  };
+};
+
 export const statementSelect = {
   id: true,
   staffMemberId: true,
@@ -145,7 +171,8 @@ const classesWithoutAttendanceOf = (
 // «Mis pagos» lists only what pays (owner, round 4): a Nutritionist's
 // unmarked Evaluations and a Trainer's classes without Attendance stay out of
 // her own statement and show as the count. The admin web keeps every line.
-export const toOwnView = (row: StatementRow) => {
+export const toOwnView = (stored: StatementRow, today: Date) => {
+  const row = withoutUndecidedBonus(stored, today);
   const view = toView(row);
   if (
     row.staffMember.role !== 'NUTRITIONIST' &&

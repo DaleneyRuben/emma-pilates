@@ -10,7 +10,6 @@ import {
   EmptyState,
   formatBolivianos,
   FormScrollView,
-  joinedCard,
   loadPrivateImageWithRatio,
   NoticeRow,
   PdfInvoice,
@@ -25,7 +24,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { Fragment, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -35,7 +34,7 @@ import { invoiceDate } from "./invoice-parts";
 import { InvoiceLoading } from "./invoices-loading";
 import { useInInvoicePanel } from "./invoice-panel-context";
 
-function Details({ invoice, joined = false }: { invoice: ClientInvoiceDto; joined?: boolean }) {
+function Details({ invoice }: { invoice: ClientInvoiceDto }) {
   const rows: [string, string][] = [
     ["Compra", `${invoice.purchaseLabel} · ${formatBolivianos(invoice.amountDueCentavos)}`],
     ["NIT o CI", invoice.invoiceData.taxId],
@@ -44,17 +43,14 @@ function Details({ invoice, joined = false }: { invoice: ClientInvoiceDto; joine
   if (invoice.file !== null) rows.push(["Emitida", invoiceDate(invoice.file.uploadedAt)]);
   if (invoice.voided) rows.push(["Estado", "Pago anulado"]);
   return (
-    <View style={[styles.card, joined && styles.joined]} testID="invoice-details">
-      {rows.map(([label, value], index) => (
-        <Fragment key={label}>
-          {index === 0 ? null : <View style={styles.hairline} testID="invoice-fact-divider" />}
-          <View style={styles.kv} testID="invoice-fact">
-            <Text variant="compacto">{label}</Text>
-            <Text style={styles.kvValue} variant="compacto-600">
-              {value}
-            </Text>
-          </View>
-        </Fragment>
+    <View style={styles.card} testID="invoice-details">
+      {rows.map(([label, value]) => (
+        <View key={label} style={styles.kv} testID="invoice-fact">
+          <Text variant="compacto">{label}</Text>
+          <Text style={styles.kvValue} variant="compacto-600">
+            {value}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -196,6 +192,11 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     }
   };
 
+  const failedNotice = failed ? (
+    <View accessibilityRole="alert">
+      <NoticeRow danger message="No pudimos descargar la factura. Inténtalo de nuevo." />
+    </View>
+  ) : null;
   const downloadButton = (
     <PrimaryButton busy={busy} label="Descargar" onPress={() => void download()} />
   );
@@ -208,26 +209,31 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
           {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
               primary button on its light ground. */}
           <Preview
-            footer={downloadButton}
+            // 1-89: the viewer covers the screen, so it says how the download ended.
+            footer={
+              <View style={styles.actions}>
+                {failedNotice}
+                {saved === null ? null : (
+                  <BrandToast inline onClose={() => setSaved(null)} title={saved} />
+                )}
+                {downloadButton}
+              </View>
+            }
             invoice={invoice}
             // Tester item 5: the failure notice belongs to the last try.
             onOpen={() => setFailed(false)}
           />
         </View>
-        <Details invoice={invoice} joined />
+        <Details invoice={invoice} />
         {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
             follow the data card in the content, with no panel of their own. */}
         <View style={styles.actions} testID="invoice-actions">
-          {failed ? (
-            <View accessibilityRole="alert">
-              <NoticeRow danger message="No pudimos descargar la factura. Inténtalo de nuevo." />
-            </View>
-          ) : null}
+          {failedNotice}
           {downloadButton}
         </View>
       </FormScrollView>
       {saved === null ? null : (
-        <BrandToast onClose={() => setSaved(null)} style={styles.toast} title={saved} />
+        <BrandToast onClose={() => setSaved(null)} testID="invoice-toast" title={saved} />
       )}
     </Screen>
   );
@@ -237,10 +243,7 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.sm, marginTop: 2 },
   card: { ...surfaces.card, overflow: "hidden" },
   content: { gap: spacing.md, paddingBottom: spacing.xl },
-  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/0, a hairline as wide as the lines (344u).
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  // 344u (C17c): under the preview, whose closing line is theirs too.
-  joined: joinedCard(spacing.md),
+  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/0, no lines (follow-up 370).
   kv: {
     flexDirection: "row",
     gap: spacing.md,
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
   // C17c4: the photo small and whole, 150 × 200 on rosa 100 with a 200 rule.
   photo: {
     alignSelf: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderColor: colors.borderSoft,
     borderRadius: 10,
     borderWidth: 1,
@@ -261,5 +264,4 @@ const styles = StyleSheet.create({
   },
   previewCard: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { gap: spacing.md },
-  toast: { bottom: spacing.xl * 4, left: 0, position: "absolute", right: 0 },
 });

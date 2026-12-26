@@ -9,23 +9,18 @@ import {
   surfaces,
   Text,
   ClassThumb,
+  RowLines,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
-import { Children, Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { placesWords } from "./session-row";
 
-/** C06's «Otras clases de hoy»: one block between lines, its rows divided by 100 hairlines. */
+/** C06's «Otras clases de hoy»: a list, a soft line between its rows. */
 export function RescheduleOptions({ children }: { children: ReactNode }) {
   return (
     <View style={styles.group} testID="reschedule-options">
-      {Children.toArray(children).map((child, index) => (
-        <Fragment key={index}>
-          {index === 0 ? null : <View style={styles.hairline} />}
-          {child}
-        </Fragment>
-      ))}
+      <RowLines inset={48 + spacing.smLg}>{children}</RowLines>
     </View>
   );
 }
@@ -67,7 +62,7 @@ export function RescheduleOption({
         </Text>
       </View>
       <View style={[styles.radio, selected && styles.radioOn]} testID="reschedule-radio">
-        {selected ? <Glyph color={colors.primary} name="check" size={14} strokeWidth={2} /> : null}
+        {selected ? <Glyph color={colors.text} name="check" size={14} strokeWidth={2} /> : null}
       </View>
     </Pressable>
   );
@@ -76,10 +71,9 @@ export function RescheduleOption({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   radio: {
     alignItems: "center",
-    borderColor: colors.border,
+    borderColor: colors.primary,
     borderRadius: radii.pill,
     borderWidth: 1.5,
     height: 24,
@@ -92,7 +86,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   rowOn: {
     backgroundColor: colors.primary,

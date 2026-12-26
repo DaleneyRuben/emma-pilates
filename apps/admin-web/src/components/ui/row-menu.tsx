@@ -36,7 +36,7 @@ export function RowMenu({
           align="end"
           sideOffset={4}
           onClick={(event) => event.stopPropagation()}
-          className="z-50 min-w-[240px] rounded-tarjeta border border-borde bg-superficie p-1.5 text-texto shadow-popover"
+          className="z-50 min-w-[240px] rounded-tarjeta bg-superficie p-2 text-texto shadow-popover"
         >
           {items.map(({ icon: Glyph, ...item }) => (
             <DropdownMenu.Item

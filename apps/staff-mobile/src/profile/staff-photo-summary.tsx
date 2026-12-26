@@ -141,10 +141,10 @@ export function StaffPhotoSummary({
           size={avatarSize}
           uploading={state.status === "uploading" || state.status === "removing"}
         >
-          <PersonAvatar name={member.name} photoUri={shownUri} serif size={avatarSize} />
+          <PersonAvatar name={member.name} photoUri={shownUri} large size={avatarSize} />
         </PhotoUploadRing>
         <View style={styles.body}>
-          <Text variant="titulo-bloque">{member.name}</Text>
+          <Text variant="titulo-seccion">{member.name}</Text>
           <Text variant="compacto-600">{roleLine}</Text>
           <Text variant="secundario">{member.email}</Text>
           {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}
@@ -183,9 +183,10 @@ export function StaffPhotoSummary({
 }
 
 const styles = StyleSheet.create({
-  block: { gap: spacing.md },
+  // The link's own 8 pt make the 8 over it and the 18 between two (E-F01a).
+  block: { gap: spacing.xs },
   body: { flex: 1, gap: spacing.xxs },
-  buttons: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  buttons: { alignItems: "center", flexDirection: "row", gap: 2 },
   capsule: {
     alignItems: "center",
     backgroundColor: colors.card,

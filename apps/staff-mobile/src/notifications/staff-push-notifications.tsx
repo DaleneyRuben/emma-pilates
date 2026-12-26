@@ -61,6 +61,7 @@ export function StaffPushNotifications({
   return (
     <PushNotificationsProvider
       fetcher={fetcher}
+      offerAfterBiometrics
       installationId={installationIdentifier}
       onOpen={opener.deliver}
       permissionReason="Te avisamos cuando cambie una clase o haya algo por revisar."

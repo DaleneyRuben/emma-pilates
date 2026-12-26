@@ -231,6 +231,8 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
     expect(
       await within(panel).findByText("Esta clienta ya no existe."),
     ).toBeInTheDocument();
+    // RW-clientas-ficha-no-existe: no tabs that would not answer either.
+    expect(within(panel).queryByRole("tablist")).not.toBeInTheDocument();
 
     await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
     server.use(...handlers(() => problemResponse(500, "unexpected_error")));

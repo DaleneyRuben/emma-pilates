@@ -66,14 +66,14 @@ describe("RW-horario: today, the classes and the cancelled ones", () => {
       name: /^Reformer Pilates, 07:00/,
     });
     expect([...reformer.children].map((line) => line.textContent)).toEqual([
-      "07:00",
-      "Reformer",
+      "07:00 Reformer",
+      "Valeria Peña",
       `${mondayReformer.capacity - 4} lugares`,
     ]);
     const full = screen.getByRole("button", { name: /^Mat Pilates, 16:00/ });
     expect([...full.children].map((line) => line.textContent)).toEqual([
-      "16:00",
-      "Mat",
+      "16:00 Mat",
+      "Daniela Ortiz",
       "Llena · 3",
     ]);
   });
@@ -89,7 +89,9 @@ describe("RW-horario: today, the classes and the cancelled ones", () => {
     const block = await screen.findByRole("button", {
       name: "Mat Pilates, 16:00, Daniela Ortiz, Cancelada · mínimo no alcanzado",
     });
-    expect(within(block).getByText("16:00")).toHaveClass("line-through");
+    expect(within(block).getByText("16:00").parentElement).toHaveClass(
+      "line-through",
+    );
     expect(block).toHaveClass("border-dashed");
 
     await user.click(block);

@@ -1,8 +1,9 @@
 import {
   decideGuestPassBooking,
-  decideInvitation,
   decideInviteReward,
   isMonthlyInviteSpent,
+  monthlyInvites,
+  nextInviteMonth,
 } from './guest-pass';
 
 // BKM-014, decisions §5.3: a Guest Pass is one free class in a lifetime, and
@@ -31,31 +32,32 @@ describe('decideGuestPassBooking', () => {
   });
 });
 
-// A host invites one friend a calendar month, in America/La_Paz.
-describe('decideInvitation', () => {
+// The month is the calendar one, in America/La_Paz.
+describe('monthlyInvites', () => {
   const october = new Date('2026-10-15T15:00:00.000Z');
+  const left = (at: Date, invitations: Date[], limit = 1) =>
+    monthlyInvites({ at, invitations, limit }).left;
 
-  it('refuses a second invitation in the same calendar month', () => {
-    expect(
-      decideInvitation({
-        now: october,
-        earlierInvitations: [new Date('2026-10-01T04:00:00.000Z')],
-        invitesPerMonth: 1,
-      }),
-    ).toEqual({
-      code: 'guest_pass_monthly_limit',
-      detail: 'A host invites one friend each calendar month',
-    });
+  it('has none left after an invitation in the same calendar month', () => {
+    expect(left(october, [new Date('2026-10-01T04:00:00.000Z')])).toBe(0);
   });
 
-  it('allows an invitation in the next month', () => {
-    expect(
-      decideInvitation({
-        now: new Date('2026-11-01T04:30:00.000Z'),
-        earlierInvitations: [october],
-        invitesPerMonth: 1,
-      }),
-    ).toBeNull();
+  it('starts again the next month', () => {
+    expect(left(new Date('2026-11-01T04:30:00.000Z'), [october])).toBe(1);
+  });
+
+  it('counts an invitation at 20:30 La Paz on the last day as this month', () => {
+    const lastEvening = new Date('2026-11-01T00:30:00.000Z');
+    expect(left(lastEvening, [new Date('2026-10-01T04:30:00.000Z')])).toBe(0);
+    expect(nextInviteMonth(lastEvening)).toEqual(new Date('2026-11-01'));
+    expect(nextInviteMonth(new Date('2026-12-31T15:00:00.000Z'))).toEqual(
+      new Date('2027-01-01'),
+    );
+  });
+
+  it('follows the number, and never goes below none', () => {
+    expect(left(october, [october], 3)).toBe(2);
+    expect(left(october, [october, october], 1)).toBe(0);
   });
 
   it('treats a changed monthly-limit sentence as the same refusal', () => {
@@ -65,19 +67,6 @@ describe('decideInvitation', () => {
         message: 'The studio changed how it explains the monthly invite',
       }),
     ).toBe(true);
-  });
-
-  it('counts an invitation at 20:30 La Paz on the last day as this month', () => {
-    expect(
-      decideInvitation({
-        now: new Date('2026-11-01T00:30:00.000Z'),
-        earlierInvitations: [new Date('2026-10-01T04:30:00.000Z')],
-        invitesPerMonth: 1,
-      }),
-    ).toEqual({
-      code: 'guest_pass_monthly_limit',
-      detail: 'A host invites one friend each calendar month',
-    });
   });
 });
 

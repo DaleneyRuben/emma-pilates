@@ -4,6 +4,7 @@ import {
   useGetCurrentClientHome,
   useGetCurrentClientProfile,
 } from "@pilates/api-contracts";
+import { useHoldBiometricsEnabledToast } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -23,6 +24,8 @@ export function WelcomeGate({ children, onRules }: { children: ReactNode; onRule
   const profile = useGetCurrentClientProfile({ fetcher });
   const [left, setLeft] = useState(false);
   const unseen = home.data?.status === 200 && !home.data.data.welcomeSeen;
+  // «Listo: la próxima vez entras con Face ID.» stands over the tab bar (C02l), not on «Empezar».
+  useHoldBiometricsEnabledToast(home.isPending || (unseen && !left));
   const name = profile.data?.status === 200 ? profile.data.data.name : null;
 
   const leave = (then?: () => void) => {

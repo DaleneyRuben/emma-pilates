@@ -35,7 +35,9 @@ describe('Client invitation unit of work with a pending self-registration', () =
   let prisma: PrismaClient;
   let boss: PgBoss;
   let assistant: AuthenticatedPrincipal;
-  const now = new Date(Date.now() + 60_000);
+  // PostgreSQL stamps each link with its own clock: an hour ahead, a slow run
+  // never reaches this one.
+  const now = new Date(Date.now() + 60 * 60 * 1_000);
 
   const dependencies = (): ClientInvitationDependencies => ({
     unitOfWork: new PrismaClientInvitationUnitOfWork({

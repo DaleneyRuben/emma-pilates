@@ -56,6 +56,8 @@ function NoticeRow({
   const row = (
     <PlainRow
       accessibilityLabel={unread ? `${line.title}, sin leer` : line.title}
+      // E-F06: only a group carries an arrow, down or up.
+      chevron="none"
       detail={line.detail}
       dot={unread}
       icon={indent ? undefined : notificationIcon(notification.type)}
@@ -79,18 +81,18 @@ function NoticeRow({
   );
 }
 
+/** Under its group a notice starts where the group's words do: past the disc. */
+NoticeRow.rowLine = rowIndent;
+
 /** Every entry between two lines: a group opens in place to list its notices. */
 export function NotificationEntries({
   entries,
-  joined = false,
   now = new Date(),
   onOpen,
   onRemove,
   onSeeAllComments,
 }: {
   entries: NotificationEntry[];
-  /** Right under `ReviewSections`, which closes with its line (E-F07, 344u). */
-  joined?: boolean;
   now?: Date;
   onOpen: (notification: NotificationDto) => void;
   onRemove?: (notification: NotificationDto) => void;
@@ -107,7 +109,7 @@ export function NotificationEntries({
     });
 
   return (
-    <RowCard joined={joined} testID="notification-entries">
+    <RowCard testID="notification-entries">
       {entries.flatMap((entry) => {
         if (entry.kind === "single") {
           return [
@@ -129,12 +131,14 @@ export function NotificationEntries({
             accessibilityState={{ expanded: open }}
             chevron={open ? "up" : "down"}
             // E-F06b: an opened group drops the time; its notices carry theirs.
-            detail={[
-              entry.unreadCount > 0 ? `${entry.unreadCount} sin leer` : null,
-              open || newest === undefined ? null : formatNotificationTime(newest.createdAt, now),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            detail={
+              [
+                entry.unreadCount > 0 ? `${entry.unreadCount} sin leer` : null,
+                open || newest === undefined ? null : formatNotificationTime(newest.createdAt, now),
+              ]
+                .filter(Boolean)
+                .join(" · ") || undefined
+            }
             dot={entry.unreadCount > 0}
             icon={notificationIcon(entry.key)}
             key={entry.key}

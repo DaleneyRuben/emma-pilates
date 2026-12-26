@@ -43,6 +43,14 @@ export function capacityLine(seats: SessionSeats): string {
   return [reservationsLabel(seats), placesLeftNote(seats)].filter(Boolean).join(" · ");
 }
 
+/** The next class's card (E-R01, E-R01a): «Quedan 3 lugares» alone, or «3/8 reservas». */
+export function fewPlacesOrBooked(seats: SessionSeats): string {
+  const note = placesLeftNote(seats);
+  return note === undefined
+    ? reservationsLabel(seats)
+    : note.charAt(0).toUpperCase() + note.slice(1);
+}
+
 /** A class row's pieces: the places, whether «Llena» replaces them, the note and the a11y words. */
 export function sessionCapacity(seats: SessionSeats): {
   full: boolean;

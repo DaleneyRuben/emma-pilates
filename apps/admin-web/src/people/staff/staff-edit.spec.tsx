@@ -214,6 +214,26 @@ describe("AW24 Editar miembro", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  // 3-A7-01: the API keeps sending the date of a link that already ended.
+  it("says the last link no longer works once its date passed", async () => {
+    server.use(
+      http.get(apiUrl(staffMembersPath), () =>
+        jsonResponse(
+          staffPage([
+            { ...valentina, activationExpiresAt: "2026-01-02T15:00:00.000Z" },
+          ]),
+        ),
+      ),
+    );
+    const { panel } = await openMember("Valentina Soria");
+    expect(
+      within(panel).getByText(
+        "El último enlace ya no es válido; envía uno nuevo.",
+      ),
+    ).toBeVisible();
+    expect(within(panel).queryByText(/El enlace vence/)).toBeNull();
+  });
+
   it("resends the Activation Link of a pending member and says when it is too soon", async () => {
     let resends = 0;
     server.use(
@@ -225,7 +245,7 @@ describe("AW24 Editar miembro", () => {
           return resends === 1
             ? jsonResponse({
                 ...valentina,
-                activationExpiresAt: "2026-10-02T15:00:00.000Z",
+                activationExpiresAt: "2099-10-02T15:00:00.000Z",
               })
             : problemResponse(429, "email_throttled", {
                 headers: { "Retry-After": "60" },

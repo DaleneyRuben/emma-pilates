@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { createPresaleStartedJob } from '../../src/booking/presale/presale-started-job';
+import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
@@ -77,7 +78,7 @@ describe('the preventa notice worker (PostgreSQL)', () => {
     });
 
   beforeAll(async () => {
-    context = await startDatabaseTestContext();
+    context = await startDatabaseTestContext({ opened: false });
     prisma = new PrismaClient({
       adapter: createPrismaAdapter(context.databaseUrl),
     });
@@ -92,7 +93,24 @@ describe('the preventa notice worker (PostgreSQL)', () => {
     await context?.stop();
   });
 
-  it('waits for a visible Plan, then tells each Client once', async () => {
+  const setOpening = async (openingDate: Date | null) => {
+    const { id } = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com', deletedAt: null },
+      select: { id: true },
+    });
+    const current = await readCurrentStudioSettings(prisma);
+    await prisma.studioSettingsVersion.create({
+      data: {
+        ...current,
+        version: current.version + 1,
+        openingDate,
+        createdByAccountId: id,
+      },
+    });
+  };
+
+  it('waits for a visible Plan and an opening date, then tells each Client once', async () => {
+    await setOpening(null);
     await hideEveryPlan();
     const gilian = await newClient('Gilian Torres');
     const natalia = await newClient('Natalia Vaca');
@@ -104,6 +122,10 @@ describe('the preventa notice worker (PostgreSQL)', () => {
     expect(await noticesOf(gilian.accountId)).toEqual([]);
 
     await showOnePlan();
+    // Owner, 2026-12-26: nothing is sold before there is an opening date.
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+    expect(await noticesOf(gilian.accountId)).toEqual([]);
+    await setOpening(new Date('2027-01-18'));
     await expect(job().execute()).resolves.toEqual({ sent: 2 });
     await expect(job().execute()).resolves.toEqual({ sent: 0 });
 

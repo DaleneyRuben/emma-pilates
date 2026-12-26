@@ -1,9 +1,13 @@
 import { X } from "../components/ui/icons";
 import { Dialog } from "radix-ui";
+import { useState } from "react";
 import { BodyScrollLock } from "../components/ui/body-scroll-lock";
 import { closeButtonClass } from "../components/ui/sheet";
 import { cn } from "../lib/cn";
 import { useIsNarrowViewport } from "../shell/use-media-query";
+
+/** From here on a whole photo is too thin to read on a laptop. */
+const longRatio = 3;
 
 /**
  * AW29's «Ver en grande»: the receipt full screen at a narrow width, centred
@@ -23,6 +27,8 @@ export function ReceiptDialog({
   caption: string;
 }) {
   const narrow = useIsNarrowViewport();
+  // 1A: a very long capture scrolls at a width that reads.
+  const [long, setLong] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -57,7 +63,12 @@ export function ReceiptDialog({
             </div>
           ) : null}
           <div
+            // The keyboard scrolls it too.
+            tabIndex={long ? 0 : undefined}
             className={cn(
+              !narrow &&
+                long &&
+                "max-h-[calc(90vh-60px)] overflow-y-auto rounded-[16px] focus-visible:shadow-foco",
               narrow &&
                 "min-h-0 flex-1 overflow-auto rounded-[8px] border border-borde-fuerte bg-superficie",
             )}
@@ -65,10 +76,16 @@ export function ReceiptDialog({
             <img
               src={src}
               alt={alt}
+              data-long={long ? "" : undefined}
+              onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
+                setLong(naturalHeight > naturalWidth * longRatio)
+              }
               className={cn(
                 narrow
                   ? "min-h-full w-full object-contain"
-                  : "max-h-[calc(90vh-60px)] max-w-full rounded-[16px] bg-superficie object-contain",
+                  : long
+                    ? "w-[420px] max-w-full bg-superficie"
+                    : "max-h-[calc(90vh-60px)] max-w-full rounded-[16px] bg-superficie object-contain",
               )}
             />
           </div>

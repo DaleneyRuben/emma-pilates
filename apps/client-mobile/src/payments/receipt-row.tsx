@@ -35,12 +35,15 @@ export const receiptStateOf = (
  * buttons: the row itself no longer is.
  */
 export function ReceiptRow({
+  note,
   onAttach,
   onOpen,
   onRemove,
   receipt,
   testID = "payment-receipt",
 }: {
+  /** Under «Comprobante listo»: «Falta enviarlo» (I2-pago-foto). */
+  note?: string;
   onAttach: () => void;
   /** Opens the receipt big (C10v); without it the thumbnail is only a picture. */
   onOpen?: () => void;
@@ -64,7 +67,7 @@ export function ReceiptRow({
         <Text style={styles.body} variant="titulo-fila">
           Elegir comprobante
         </Text>
-        <Chevron flush size={16} strokeWidth={1.7} tone="muted" />
+        <Chevron flush size={16} tone="muted" />
       </Pressable>
     );
   }
@@ -100,16 +103,12 @@ export function ReceiptRow({
           {thumbnail}
         </Pressable>
       )}
-      {/* Shrinks a little rather than cut on a narrow phone or a large text size. */}
-      <Text
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        numberOfLines={1}
-        style={styles.body}
-        variant="compacto-600"
-      >
-        Comprobante listo
-      </Text>
+      {/* On a narrow phone or a large text size the title takes a second line:
+          Android shrinks a text set to fit even when it has room (1.7.0). */}
+      <View style={styles.body}>
+        <Text variant="compacto-600">Comprobante listo</Text>
+        {note === undefined ? null : <Text variant="compacto">{note}</Text>}
+      </View>
       <View style={styles.readyActions} testID="receipt-ready-actions">
         <Pressable
           accessibilityLabel="Cambiar"
@@ -159,7 +158,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   readyActions: { alignItems: "center", flexDirection: "row" },
   readyRow: { gap: spacing.sm },
-  // C10b (344u): a bare × ending with the lines. Its 44 pt target stays inside
+  // C10b (344u): a bare × ending with the row. Its 44 pt target stays inside
   // the row, as the scroll view cuts any touch past the column.
   remove: { alignItems: "flex-end", height: 44, justifyContent: "center", width: 44 },
   removeGlyph: { marginRight: -spacing.xs },

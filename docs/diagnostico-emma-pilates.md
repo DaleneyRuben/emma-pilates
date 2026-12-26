@@ -2,6 +2,8 @@
 
 Fecha: 22 de octubre de 2026. Base analizada: rama `main` en el commit `18a62f58`. Análisis de sólo lectura: no se modificó ningún archivo de código.
 
+> Documento histórico: describe el sistema del 22 de octubre de 2026. Las reglas de hoy están en [Decisiones de negocio](./decisiones-emma-pilates.md).
+
 ## Resumen ejecutivo
 
 1. **El sistema existe, funciona y está en producción.** Tres aplicaciones (clientas, staff, administración), un backend con 130 endpoints y 50 tablas, worker de tareas, notificaciones push, correos, backups, monitoreo y despliegue continuo a staging y producción. 3.382 commits en diez semanas, 427 archivos de pruebas, 100 ADRs, código limpio y consistente. Del backlog original de 232 ítems quedan la ronda de tienda y pulido visual.

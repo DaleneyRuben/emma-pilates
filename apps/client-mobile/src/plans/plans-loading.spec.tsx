@@ -2,8 +2,10 @@ import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
 import { PaymentLoading, PaymentStatusLoading } from "../payments/payment-loading";
+import { planLayout } from "./plan-layout";
 import { PlanDetailLoading, PlansLoading } from "./plans-loading";
 
+const phone = { fontScale: 1, height: 844, insetTop: 46, width: 390 };
 const hidden = { includeHiddenElements: true };
 
 async function loading(element: ReactElement, label: string) {
@@ -13,11 +15,11 @@ async function loading(element: ReactElement, label: string) {
 
 // C08x, C09a, C10l, C11a: each purchase screen loads in its own shape.
 describe("purchase loading shapes", () => {
-  it("C08x: a banner and plan rows with a price and no thumbnail", async () => {
-    const area = await loading(<PlansLoading />, "Cargando planes");
+  it("C08x: the offer and three layers with a price and no thumbnail", async () => {
+    const area = await loading(<PlansLoading layout={planLayout(phone)} />, "Cargando planes");
 
     expect(area.getByTestId("plans-loading-banner", hidden)).toBeOnTheScreen();
-    expect(area.getAllByTestId("plans-loading-row")).toHaveLength(6);
+    expect(area.getAllByTestId("plans-loading-row")).toHaveLength(3);
     expect(area.queryByTestId("skeleton-row")).toBeNull();
   });
 

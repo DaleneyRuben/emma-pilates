@@ -25,4 +25,6 @@ export interface AdminClientExportRowDto {
    * @nullable
    */
   presaleRequestedAt?: string | null;
+  /** The team noted that she does not want promotions; false says nothing of what she wants */
+  promotionsRefused?: boolean;
 }

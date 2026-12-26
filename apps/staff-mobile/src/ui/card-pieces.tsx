@@ -1,7 +1,6 @@
 import {
   colors,
   Glyph,
-  joinedCard,
   radii,
   type GlyphName,
   SectionTitle,
@@ -9,8 +8,10 @@ import {
   spacing,
   surfaces,
   Text,
+  type RowLine,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode, useContext } from "react";
+import { Children, isValidElement, type ReactNode, type Ref, useContext } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -20,11 +21,26 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
  * screen; a fixed footer is a white panel with rounded top corners.
  */
 
-/** The `etiqueta` at the top of a white card («TU CUENTA», «ACCESOS»), a count at its end. */
-export function CardLabel({ children, end }: { children: string; end?: string }) {
+/**
+ * The `etiqueta` at the top of a white card («EMPIEZA», «MOTIVO»), a count at
+ * its end; `title` over a group of rows, which never takes capitals (371).
+ */
+export function CardLabel({
+  children,
+  end,
+  title = false,
+}: {
+  children: string;
+  end?: string;
+  title?: boolean;
+}) {
   return (
     <View style={styles.labelRow}>
-      <Text accessibilityRole="header" style={styles.label} variant="etiqueta">
+      <Text
+        accessibilityRole="header"
+        style={styles.label}
+        variant={title ? "titulo-seccion" : "etiqueta"}
+      >
         {children}
       </Text>
       {end === undefined ? null : <Text variant="pastilla">{end}</Text>}
@@ -33,18 +49,17 @@ export function CardLabel({ children, end }: { children: string; end?: string })
 }
 
 /**
- * One white card of rows split by full hairlines (the kit's `rows`). Its
- * label is the group's Lora title above the card (redesign `sec`), with an
- * optional count at its end; a `heading` is the group's title in small
- * capitals inside the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
+ * The rows of one list, a soft line between them (follow-up 370). Its
+ * label is the group's title above them (redesign `sec`), with an
+ * optional count at its end; a `heading` is the group's title inside
+ * the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
  * Children are the rows themselves.
  */
 export function RowCard({
   children,
   heading,
-  headingLine = true,
   headingRoom = spacing.xs,
-  joined = false,
+  inset,
   label,
   labelEnd,
   style,
@@ -52,42 +67,34 @@ export function RowCard({
 }: {
   children: ReactNode;
   heading?: string;
-  /** The line between the heading and the first row. */
-  headingLine?: boolean;
   /** What stands under the heading's words. */
   headingRoom?: number;
-  /** Right under another block of rows on a `bodyScroll`: one line between the two (344u). */
-  joined?: boolean;
+  /** For rows that do not say in `rowLine` where their words start. */
+  inset?: RowLine;
   label?: string;
   labelEnd?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
+  const empty = !Children.toArray(children).some(isValidElement);
   // With no rows (a day whose one class is the «Próxima» hero) there is no
   // empty white card under the title (walk of #437).
-  const card =
-    rows.length === 0 ? null : (
-      <View style={[styles.card, joined && joinedCard(), style]} testID={testID}>
-        {heading === undefined ? null : (
-          <Text
-            accessibilityRole="header"
-            style={[styles.heading, { paddingBottom: headingRoom }]}
-            variant="etiqueta"
-          >
-            {heading}
-          </Text>
-        )}
-        {rows.map((row, index) => (
-          <Fragment key={row.key ?? index}>
-            {index === 0 && (heading === undefined || !headingLine) ? null : (
-              <View style={styles.hairline} testID="row-card-hairline" />
-            )}
-            {row}
-          </Fragment>
-        ))}
-      </View>
-    );
+  const card = empty ? null : (
+    <View style={[styles.card, style]} testID={testID}>
+      {heading === undefined ? null : (
+        <Text
+          accessibilityRole="header"
+          style={[styles.heading, { paddingBottom: headingRoom }]}
+          variant="titulo-seccion"
+        >
+          {heading}
+        </Text>
+      )}
+      <RowLines inset={inset} testID="row-card-hairline">
+        {children}
+      </RowLines>
+    </View>
+  );
   if (label === undefined) return card;
   return (
     <View>
@@ -113,7 +120,7 @@ export function SoftNote({
   return (
     <View style={[styles.note, onCard && styles.noteOnCard]} testID={testID}>
       <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
-      <Text style={styles.noteText} variant="compacto">
+      <Text style={styles.noteText} variant={onCard ? "cuerpo" : "compacto"}>
         {message}
       </Text>
     </View>
@@ -151,31 +158,45 @@ export function FooterPanel({
  * A screen's actions (action block §6): the 52 pt primary, then at most one
  * secondary (an outline button or one link) 12 below, 24 under the content.
  * `pinned` is D04's «pie de acción»: a rosa 50 panel with a rubor rule on top,
- * pinned at the foot for a task whose actions must stay in reach.
+ * pinned at the foot for a task whose actions must stay in reach. It goes
+ * through the `Screen`'s 16 pt of padding and its bottom safe area to the edges.
  */
 export function ActionBlock({
   children,
   pinned = false,
+  ref,
   testID,
 }: {
   children: ReactNode;
   pinned?: boolean;
+  /** For a form that keeps them above the keyboard (`revealAboveKeyboard`). */
+  ref?: Ref<View>;
   testID?: string;
 }) {
   // Like `Screen`, it also stands outside a safe area provider (in tests).
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   if (!pinned)
     return (
-      <View style={bodyScroll.end} testID={testID}>
+      <View ref={ref} style={bodyScroll.end} testID={testID}>
         {children}
       </View>
     );
   return (
-    <View style={[styles.pinned, { paddingBottom: Math.max(spacing.lg, bottom) }]} testID={testID}>
+    <View
+      ref={ref}
+      style={[
+        styles.pinned,
+        { marginBottom: -(spacing.lg + bottom), paddingBottom: Math.max(spacing.lg, bottom) },
+      ]}
+      testID={testID}
+    >
       {children}
     </View>
   );
 }
+
+/** The 600 card of a total alone, 20/20/8 (E-D01, E-D31). */
+export const totalCard = { paddingBottom: spacing.sm, paddingTop: spacing.xlSm };
 
 /** A task screen whose bottom belongs to its `FooterPanel`. */
 export const taskEdges = ["top", "left", "right"] as const;
@@ -186,7 +207,8 @@ export const bodyScroll = StyleSheet.create({
     gap: spacing.smLg,
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    // 12 under the header, 8 of them its own (audit 2-21).
+    paddingTop: spacing.xs,
   },
   scroll: { marginHorizontal: -spacing.lg },
   // For `FormScrollView`, whose scroll lets content overflow: this clips it
@@ -194,12 +216,9 @@ export const bodyScroll = StyleSheet.create({
   clip: { flex: 1, marginHorizontal: -spacing.lg, overflow: "hidden" },
   // `taskEdges`' screen: the footer panel pads the bottom itself.
   taskScreen: { paddingBottom: 0 },
-  // Redesign (rule 27, action block §6): a screen's actions end its content,
-  // 24 under it (the content's 10 plus 14), 12 between them.
-  end: { gap: spacing.md, marginTop: spacing.mdLg },
-  // The Assistant's class boards (E-R03–E-R06, E-R12 and their T twins)
-  // draw their «pie-de-accion» 4 under the content, 8 between its parts.
-  endTight: { gap: spacing.sm, marginTop: spacing.xs },
+  // «pie-de-accion» of the 1.7.0 boards: a screen's actions end its content,
+  // 14 under it (the content's 10 plus 4), 8 between them.
+  end: { gap: spacing.sm, marginTop: spacing.xs },
 });
 
 const styles = StyleSheet.create({
@@ -213,7 +232,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.mdLg,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   heading: { paddingTop: spacing.mdLg },
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
@@ -226,15 +244,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  noteOnCard: { backgroundColor: colors.surfaceSubtle },
+  // Board E-C12: 14/400 grows to 15 and the strip takes its rule.
+  noteOnCard: {
+    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
   noteText: { flex: 1 },
   // Board E-D04 «pie de acción».
   pinned: {
     ...shadows.footer,
     backgroundColor: colors.background,
     borderTopColor: colors.hairline,
+    // A pinned footer: the content passes under it.
+    // eslint-disable-next-line no-restricted-syntax
     borderTopWidth: 1,
     gap: spacing.sm,
+    marginHorizontal: -spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
   },

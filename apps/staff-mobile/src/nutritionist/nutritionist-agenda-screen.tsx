@@ -19,6 +19,7 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
@@ -90,11 +91,13 @@ export function NutritionistAgendaScreen() {
   }, [openId, tablet]);
 
   const firstName = profile.data?.status === 200 ? profile.data.data.name.split(" ")[0] : undefined;
-  const header = (
+  // 10A: over her one column the greeting keeps its edges; over the list beside an evaluation, the screen's.
+  const header = (beside: boolean) => (
     <RootHeader
       bell
       eyebrow={`Nutricionista · ${dayHeading(today)}`}
       label="Mi agenda"
+      tabletWidth={beside ? undefined : 560}
       title={firstName === undefined ? "Hola" : `Hola, ${firstName}`}
     />
   );
@@ -102,8 +105,10 @@ export function NutritionistAgendaScreen() {
   if (agenda.isPending) {
     return (
       <Screen style={styles.screen}>
-        {header}
-        <LoadingState label="Cargando agenda" />
+        {header(false)}
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <LoadingState label="Cargando agenda" />
+        </View>
       </Screen>
     );
   }
@@ -111,8 +116,13 @@ export function NutritionistAgendaScreen() {
   if (agenda.isError || agenda.data.status !== 200) {
     return (
       <Screen style={styles.screen}>
-        {header}
-        <QueryFailure label="No pudimos cargar tu agenda." onRetry={() => void agenda.refetch()} />
+        {header(false)}
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <QueryFailure
+            label="No pudimos cargar tu agenda."
+            onRetry={() => void agenda.refetch()}
+          />
+        </View>
       </Screen>
     );
   }
@@ -193,7 +203,7 @@ export function NutritionistAgendaScreen() {
   if (opened !== undefined) {
     return (
       <Screen style={styles.screen}>
-        {header}
+        {header(true)}
         <FootScrollView
           contentContainerStyle={bodyScroll.content}
           refreshControl={refreshControl}
@@ -214,7 +224,7 @@ export function NutritionistAgendaScreen() {
 
   return (
     <Screen style={styles.screen}>
-      {header}
+      {header(false)}
       <FootScrollView
         contentContainerStyle={bodyScroll.content}
         refreshControl={refreshControl}
@@ -228,7 +238,7 @@ export function NutritionistAgendaScreen() {
             <View style={tablet && styles.tablet} testID="agenda-empty-column">
               <StateScreen
                 icon="calendar"
-                illustration={illustrations.side}
+                illustration={illustrations.empty}
                 layout="card"
                 primaryAction={{
                   label: "Ver mi disponibilidad",
@@ -250,16 +260,11 @@ export function NutritionistAgendaScreen() {
               {later.length === 0 ? null : (
                 <View>
                   <SectionTitle>Después</SectionTitle>
-                  <View style={styles.cards}>
-                    {later.map((entry, index) => (
-                      <LaterAppointmentCard
-                        entry={entry}
-                        joined={index > 0}
-                        key={entry.evaluationId}
-                        today={today}
-                      />
+                  <RowLines>
+                    {later.map((entry) => (
+                      <LaterAppointmentCard entry={entry} key={entry.evaluationId} today={today} />
                     ))}
-                  </View>
+                  </RowLines>
                 </View>
               )}
             </>
@@ -272,9 +277,9 @@ export function NutritionistAgendaScreen() {
 }
 
 const styles = StyleSheet.create({
-  cards: { gap: spacing.md },
   column: { gap: spacing.md },
   half: { flex: 1, minWidth: 0 },
+  fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   // Board N13aT: two equal columns 24 apart.
   split: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xl },

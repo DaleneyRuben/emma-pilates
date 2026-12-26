@@ -14,7 +14,7 @@ export function VoidedSales({ sales }: { sales: VoidedSale[] }) {
     >
       <h2 className="tipo-titulo-fila text-texto">Ventas anuladas</h2>
       <p className="tipo-secundario text-texto">
-        Fuera de los totales. Una anulación corrige un error y no devuelve
+        No se cuentan en los totales. Anular corrige un error y no devuelve
         dinero.
       </p>
       <ul className="flex flex-col gap-2">

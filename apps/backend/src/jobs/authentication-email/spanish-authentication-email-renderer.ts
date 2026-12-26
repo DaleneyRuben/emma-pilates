@@ -1,15 +1,15 @@
 import type { AuthenticationEmailJob } from './authentication-email-job';
 import type { AuthenticationEmailMessage } from './authentication-email-delivery';
+import { authenticationEmailHtml } from './authentication-email-html';
 import type {
   AuthenticationEmailRenderInput,
   AuthenticationEmailRenderer,
 } from './process-authentication-email';
 
 // EML-001: the accepted copy of follow-ups 33–38 and the IDN-008 rule in
-// neutral Bolivian Spanish («tú»). Each message is plain text plus a simple
-// HTML version in the design palette; the link is a button and a bare URL,
-// and nothing else secret is ever written. Built from the follow-ups while
-// the DES-001 export stays pending, as MOB-004 did.
+// neutral Bolivian Spanish («tú»). Each message is plain text plus HTML in the
+// look approved for 1.7.0 (`authentication-email-html.ts`); the link is a
+// button and a bare URL, and nothing else secret is ever written.
 type Purpose = AuthenticationEmailJob['purpose'];
 
 type Template = {
@@ -105,16 +105,6 @@ const staffTemplates: Partial<Record<Purpose, Template>> = {
 
 const studio = 'Emma Pilates Studio';
 
-const escapeHtml = (value: string): string =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-const paragraph = (text: string): string =>
-  `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#4A4A4A;">${escapeHtml(text)}</p>`;
-
 export class SpanishAuthenticationEmailRenderer implements AuthenticationEmailRenderer {
   constructor(private readonly options: { linkBaseUrl: string }) {}
 
@@ -140,24 +130,16 @@ export class SpanishAuthenticationEmailRenderer implements AuthenticationEmailRe
       studio,
     ];
 
-    const button =
-      link === null || template.button === null
-        ? ''
-        : `<p style="margin:24px 0;"><a href="${link}" style="display:inline-block;background:#B78380;color:#FFFFFF;text-decoration:none;font-weight:500;padding:14px 24px;border-radius:8px;">${escapeHtml(template.button)}</a></p>` +
-          `<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#6E6663;">Si el botón no funciona, copia este enlace en tu navegador:<br><a href="${link}" style="color:#B78380;word-break:break-all;">${link}</a></p>`;
-
-    const html =
-      `<!doctype html><html lang="es"><body style="margin:0;padding:0;background:#F2ECE5;font-family:'Work Sans',Helvetica,Arial,sans-serif;">` +
-      `<div style="max-width:560px;margin:0 auto;padding:32px 16px;">` +
-      `<div style="background:#FFFFFF;border:1px solid #E4D8CC;border-radius:12px;padding:32px 24px;">` +
-      `<h1 style="margin:0 0 24px;font-family:Lora,Georgia,serif;font-weight:500;font-size:22px;line-height:1.3;color:#4A4A4A;">${escapeHtml(template.subject)}</h1>` +
-      paragraph('Hola,') +
-      paragraph(intro) +
-      button +
-      template.after.map(paragraph).join('') +
-      `</div>` +
-      `<p style="margin:24px 0 0;text-align:center;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#8A807C;">${escapeHtml(studio)}</p>` +
-      `</div></body></html>`;
+    const html = authenticationEmailHtml({
+      title: template.subject,
+      intro,
+      action:
+        link === null || template.button === null
+          ? null
+          : { label: template.button, link },
+      after: template.after,
+      signature: studio,
+    });
 
     return {
       recipient: input.recipient,

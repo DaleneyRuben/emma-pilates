@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useInDetailPanel } from "./detail-panel-context";
 import type { GlyphName } from "./glyph";
@@ -30,8 +30,10 @@ export type EmphasisCardProps = {
   note?: string;
   /** A short fact such as «15 % de descuento», white `pastilla` (no pill, FIX-089). */
   pill?: string;
+  /** A board's own padding, such as 20/20/8 in «Por confirmar» (E-D01). */
+  style?: StyleProp<ViewStyle>;
   testID?: string;
-  /** A white `titulo-bloque` title. */
+  /** The title at 26. */
   title?: string;
   /** Beside its list (a `DetailPanel`), a white card with ink words (D32T). */
   whiteInPanel?: boolean;
@@ -47,7 +49,7 @@ export function useHeroTone(whiteInPanel = true): "ink" | "onRose" {
 }
 
 /**
- * The screen's one solid 600 hero (Rosa Emma): radius 24, padding 20, white text.
+ * The screen's one solid 600 hero (Rosa Emma): radius 24, padding 18/20/20, white text.
  * With `whiteInPanel`, beside a list that already has the hero it is a white
  * card with ink words (rule 19; board D32T draws it so, D16T and M06T do not).
  */
@@ -58,13 +60,14 @@ export function EmphasisCard({
   lead,
   note,
   pill,
+  style,
   testID,
   title,
   whiteInPanel = false,
 }: EmphasisCardProps) {
   const tone = useHeroTone(whiteInPanel);
   const card = (
-    <View style={[styles.card, tone === "ink" && styles.cardInPanel]} testID={testID}>
+    <View style={[styles.card, tone === "ink" && styles.cardInPanel, style]} testID={testID}>
       {lead}
       {eyebrow === undefined ? null : (
         <Text tone={tone} variant="etiqueta">
@@ -79,7 +82,7 @@ export function EmphasisCard({
         </View>
       )}
       {title === undefined ? null : (
-        <Text tone={tone} variant="titulo-bloque">
+        <Text tone={tone} variant="titulo-seccion">
           {title}
         </Text>
       )}
@@ -110,7 +113,14 @@ export function OnEmphasisButton({ icon, label, onPress, testID }: Action) {
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
+  // E-R03, E-H13: 18 over, 20 at the sides and under, 6 between lines.
+  card: {
+    ...surfaces.emphasis,
+    gap: spacing.smd,
+    paddingBottom: spacing.xlSm,
+    paddingHorizontal: spacing.xlSm,
+    paddingTop: spacing.lgXl,
+  },
   // The hero's gradient is an image over its colour: clear it, or it paints over the white.
   cardInPanel: { ...surfaces.card, paddingHorizontal: 0, experimental_backgroundImage: [] },
   withAction: { gap: spacing.md },

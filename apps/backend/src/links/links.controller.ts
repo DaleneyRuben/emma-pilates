@@ -10,6 +10,7 @@ import {
   VERSION_NEUTRAL,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { publicLogo } from '../config/public-logo';
 import {
   androidApps,
   androidAssetLinks,
@@ -29,7 +30,8 @@ const LinkPageHeaders = () =>
     Header('X-Robots-Tag', 'noindex'),
     Header(
       'Content-Security-Policy',
-      "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      // The logo is the only file the page may load (3B).
+      `default-src 'none'; style-src 'unsafe-inline'; img-src ${publicLogo.url}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
     ),
   );
 

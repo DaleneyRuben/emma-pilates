@@ -21,8 +21,9 @@ import {
   surfaces,
   TabletColumn,
   Text,
-  underCard,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -49,6 +50,7 @@ const genericRefusal = "No pudimos pausar tu plan con esas fechas.";
  * moved end before sending.
  */
 export function FreezePlanScreen() {
+  const titleGap = useTitleGap({ phone: 0, tablet: spacing.smd });
   const navigation = useNavigation<{ goBack: () => void }>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
@@ -72,7 +74,7 @@ export function FreezePlanScreen() {
 
   if (view.isPending) {
     return (
-      <Screen>
+      <Screen style={titleGap}>
         {header}
         <FreezePlanLoading />
       </Screen>
@@ -82,7 +84,7 @@ export function FreezePlanScreen() {
   const subscription = data?.subscription ?? null;
   if (view.isError || data === null || subscription === null) {
     return (
-      <Screen>
+      <Screen style={titleGap}>
         {header}
         <TabletColumn width={560}>
           <QueryFailure label="No pudimos cargar tu plan." onRetry={() => void view.refetch()} />
@@ -101,12 +103,10 @@ export function FreezePlanScreen() {
   // Review: reached by a stale back stack or a link, the screen checks what
   // Mi plan checked before offering the row.
   const blocked =
-    data.canRequestFreeze === true
-      ? window.unavailableReason
-      : data.freeze?.state === "requested" || data.freeze?.state === "approved"
-        ? "Ya pediste una pausa para este plan."
-        : "Solo los planes de 90 días se pueden pausar.";
-  const open = window.available && data.canRequestFreeze === true;
+    data.freeze?.state === "requested" || data.freeze?.state === "approved"
+      ? "Ya pediste una pausa para este plan."
+      : "Solo los planes de 90 días se pueden pausar.";
+  const open = data.canRequestFreeze === true;
   const choosingEnd = start !== null && end === null;
   const summary =
     start !== null && end !== null ? freezeSummary(subscription.endsOn, start, end) : null;
@@ -206,17 +206,17 @@ export function FreezePlanScreen() {
   // one neutral line says why and nothing else; the form would be dead.
   if (!open) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <TabletColumn width={560}>
-          <NoticeRow icon="info" message={blocked ?? genericRefusal} testID="freeze-blocked" />
+          <NoticeRow icon="info" message={blocked} testID="freeze-blocked" />
         </TabletColumn>
       </Screen>
     );
   }
 
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {header}
       <FormScrollView contentContainerStyle={styles.content} testID="freeze-form">
         {/* A tablet keeps the form in a centred 560 pt column. */}
@@ -252,10 +252,9 @@ export function FreezePlanScreen() {
           </View>
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
-              <Text variant="titulo-bloque">{summary.range}</Text>
+              <Text variant="titulo-seccion">{summary.range}</Text>
               <View style={styles.summaryRows}>
                 <SummaryRow label="Días en pausa" value={summary.days} />
-                <View style={styles.hairline} />
                 <SummaryRow label="Tu plan vencerá el" value={summary.newEnd} />
               </View>
               <Text style={styles.was} variant="secundario">
@@ -340,7 +339,6 @@ const styles = StyleSheet.create({
   },
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   end: { marginTop: spacing.xxs },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   infoText: { flex: 1 },
   // C12i10: the last line of the card, whose own padding ends it.
@@ -357,12 +355,10 @@ const styles = StyleSheet.create({
   },
   reasonCard: { ...surfaces.controls, gap: spacing.smLg },
   reasonText: { flex: 1 },
-  screen: { gap: spacing.lg },
   // Redesign C12j: the range, then its two facts, under the calendar's
   // closed card, whose border is the line over them (344u).
   summary: {
     ...surfaces.card,
-    ...underCard,
     gap: spacing.sm,
     paddingVertical: spacing.mdLg,
   },

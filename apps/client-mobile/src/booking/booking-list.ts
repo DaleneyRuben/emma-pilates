@@ -7,11 +7,12 @@ let opened = 0;
  *
  * R3-1: React Navigation applies a params object to a nested navigator only
  * once, so each press builds a new one; its `openedAt` also clears the
- * tablet split's chosen class.
+ * tablet split's chosen class. A `day` opens the list on it, such as the one
+ * she is back from a pause (19A).
  */
-export function bookingList() {
+export function bookingList(day?: string) {
   opened += 1;
-  return { params: { openedAt: opened }, pop: true, screen: "Browse" } as const;
+  return { params: { day, openedAt: opened }, pop: true, screen: "Browse" } as const;
 }
 
 export type BookingListParams = ReturnType<typeof bookingList>;

@@ -1,5 +1,5 @@
 import { StateScreen } from "@pilates/mobile-core";
-import { Fragment, useEffect, useEffectEvent, type ReactElement, type ReactNode } from "react";
+import { useEffect, useEffectEvent, type ReactElement, type ReactNode } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -27,7 +27,7 @@ export function SaleResultFrame({
   after?: ReactNode;
   /** The card's last row (E-P06 «¿Te equivocaste?»), after one hairline. */
   cardEnd?: ReactElement | null;
-  note: string;
+  note?: string;
   /** To the tab's root (Clientas, or Hoy when the sale began there). */
   onBack: () => void;
   rows: ReactElement[];
@@ -46,23 +46,10 @@ export function SaleResultFrame({
     });
     return () => subscription.remove();
   }, []);
-  // RowCard draws a hairline between its rows and the mistake row draws its
-  // own, so the last row and it travel as one child: one hairline between.
-  const last = rows.at(-1);
-  const cardRows =
-    cardEnd === undefined || cardEnd === null || last === undefined
-      ? rows
-      : [
-          ...rows.slice(0, -1),
-          <Fragment key="card-end">
-            {last}
-            {cardEnd}
-          </Fragment>,
-        ];
   return (
     <>
-      {/* E-P06T: the back link spans the screen at the gutter; the result is centred. */}
-      <BackBar back={root} onBack={onBack} />
+      {/* E-P06T, 15A: the back link keeps the edges of the centred result. */}
+      <BackBar back={root} onBack={onBack} tabletWidth={520} />
       <CenteredCard maxWidth={520} reachesFoot style={styles.column}>
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen
@@ -73,8 +60,9 @@ export function SaleResultFrame({
             testID="payment-done-result"
             title={title}
           />
-          <RowCard joined testID="payment-done-rows">
-            {cardRows}
+          <RowCard testID="payment-done-rows">
+            {rows}
+            {cardEnd}
           </RowCard>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end} testID="payment-done-actions">

@@ -221,7 +221,7 @@ export function salarySubtitle(row: StaffPayRowDto, today: string): SalarySubtit
     if (missing > 0) {
       return {
         text: `${label} · ${missing === 1 ? "falta 1 asistencia" : `faltan ${missing} asistencias`}`,
-        icon: "clock",
+        icon: "info",
       };
     }
     if (ofKind(row, "attendance_in_review").length > 0) {

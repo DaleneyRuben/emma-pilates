@@ -1,5 +1,7 @@
 # BKO-001 — Back Office schema proposal
 
+> Historical: it records what was approved then. For today's rules read [the owner's decisions](../decisiones-emma-pilates.md), [ADR-0105](../adr/0105-calculate-staff-pay-in-the-system.md) and [ADR-0116](../adr/0116-pay-each-trainer-by-her-own-pay-period.md).
+
 Status: **approved 2026-09-23 as proposed.** The user approved this proposal
 and the migration review package as they stand, which accepts decisions
 D1–D20, the new Restock movement, and the provisional answers to

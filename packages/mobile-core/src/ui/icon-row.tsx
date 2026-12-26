@@ -1,9 +1,10 @@
-import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Chevron } from "./chevron";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
+import { RowLines } from "./row-lines";
 import { colors, spacing, surfaces } from "./tokens";
 
 export type IconRowProps = {
@@ -19,12 +20,14 @@ export type IconRowProps = {
   /** «error» for «Cerrar sesión», the Error last row (follow-up 256 § 2): the
    * same ink and weight, without a chevron; its words say what it does. */
   tone?: "default" | "error";
+  /** A shorter row with no padding of its own (C14: 40; 14T: 44). */
+  height?: number;
   /** A `compacto` value on the right, such as «Activadas». */
   value?: string;
 };
 
 /**
- * A fact as a row instead of a paragraph (follow-up 225 §3): an 18 pt line
+ * A fact as a row instead of a paragraph (follow-up 225 §3): a 20 pt line
  * glyph alone (FIX-089), or in a disc where a board draws one (`disc`), the label in `titulo-fila`, an
  * optional `compacto` value and chevron (follow-up 285). Put rows in an
  * `IconRowGroup`.
@@ -32,6 +35,7 @@ export type IconRowProps = {
 export function IconRow({
   chevron = false,
   disc = false,
+  height,
   icon,
   label,
   onPress,
@@ -44,10 +48,10 @@ export function IconRow({
     <>
       {disc ? (
         <View style={styles.disc} testID="icon-row-disc">
-          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+          <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
         </View>
       ) : (
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       )}
       <Text style={[styles.label, value === undefined && styles.labelAlone]} variant="titulo-fila">
         {label}
@@ -57,12 +61,15 @@ export function IconRow({
           {value}
         </Text>
       )}
-      {chevron && !error ? <Chevron flush size={16} strokeWidth={1.5} tone="muted" /> : null}
+      {chevron && !error ? <Chevron flush size={16} tone="muted" /> : null}
     </>
   );
   if (onPress === undefined) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View
+        style={[styles.row, height !== undefined && { minHeight: height, paddingVertical: 0 }]}
+        testID={testID}
+      >
         {content}
       </View>
     );
@@ -80,7 +87,10 @@ export function IconRow({
   );
 }
 
-/** Rows on a Crema card with an Arcilla outline and Rubor dividers (FIX-089). */
+/** 20 pt of glyph, or its 40 pt disc, and the gap: the words start there. */
+IconRow.rowLine = ({ disc = false }: IconRowProps) => (disc ? 40 : 20) + spacing.md;
+
+/** Rows of one list, a soft line between them (follow-up 370). */
 export function IconRowGroup({
   children,
   style,
@@ -92,15 +102,9 @@ export function IconRowGroup({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={[styles.group, style]} testID={testID}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} testID="icon-row-hairline" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines testID="icon-row-hairline">{children}</RowLines>
     </View>
   );
 }
@@ -115,7 +119,6 @@ const styles = StyleSheet.create({
     width: 40,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   // The label keeps its width; a long value wraps under itself instead.
   label: { flexGrow: 1, flexShrink: 0 },
   // Without a value the label is the row's note: it wraps instead of running off.

@@ -44,11 +44,11 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     const screen = await openRegistration(jest.fn().mockResolvedValue("lucia"));
 
     expect(await screen.findByText("¿Te invitó Lucía?")).toBeOnTheScreen();
-    expect(screen.getByText("Usa su código y tu primera clase es gratis.")).toBeOnTheScreen();
+    expect(screen.getByText("Usa su código al crear tu cuenta.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Usar código LUCIA" }));
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Código de referido")).toHaveProp("value", "LUCIA"),
+      expect(screen.getByLabelText("Código de tu amiga (opcional)")).toHaveProp("value", "LUCIA"),
     );
     expect(screen.queryByText("¿Te invitó Lucía?")).toBeNull();
   });
@@ -68,7 +68,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     });
     expect(screen.getByTestId("glyph-gift", hidden)).toHaveProp("width", 28);
     expect(title).toHaveStyle({ textAlign: "center" });
-    expect(screen.getByText("Usa su código y tu primera clase es gratis.")).toHaveStyle({
+    expect(screen.getByText("Usa su código al crear tu cuenta.")).toHaveStyle({
       textAlign: "center",
     });
   });
@@ -78,7 +78,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
 
-    expect(screen.queryByLabelText("Código de referido")).toBeNull();
+    expect(screen.queryByLabelText("Código de tu amiga (opcional)")).toBeNull();
   });
 
   it("offers nothing for text that is not a code", async () => {

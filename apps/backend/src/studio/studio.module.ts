@@ -13,7 +13,8 @@ import {
 } from './prisma-recommendations';
 import { readRevenueMonth } from './prisma-revenue-report';
 import type { AuthenticatedPrincipal } from '../system-identity/authentication/resolve-authenticated-principal';
-import { narrativeFromReads, questionFromCounts } from './narrate-month';
+import { answerMonthQuestion } from './answer-month-question';
+import { narrativeFromReads } from './narrate-month';
 import { studioOperations, type StudioOperations } from './studio-operations';
 import { studioControllers } from './studio.controller';
 
@@ -109,10 +110,10 @@ export const createStudioOperations = (deps: {
     prisma: PrismaClient,
   ) => {
     requireStudioAdministrator(principal);
-    const counts = await deps.readKpis(prisma, {
+    const kpis = await deps.readKpis(prisma, {
       month: monthDate(input.month),
     });
-    return questionFromCounts(input.question, counts);
+    return answerMonthQuestion({ ...input, kpis });
   },
 });
 

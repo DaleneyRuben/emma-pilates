@@ -153,11 +153,8 @@ describe("AW21 Clientes on a desktop browser", () => {
       await screen.findByText("No se encontró ninguna clienta."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Revisa cómo escribiste el nombre o el teléfono."),
-    ).toBeInTheDocument();
-    expect(
       screen.getByText(
-        "Las cuentas se crean desde la app del personal o cuando la clienta se registra.",
+        "Revisa cómo escribiste el nombre o el teléfono. Las cuentas se crean desde la app del personal o cuando la clienta se registra.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();

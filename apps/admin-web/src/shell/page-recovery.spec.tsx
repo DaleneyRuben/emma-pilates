@@ -76,8 +76,10 @@ describe("a page that fails while drawing (WEB-032, follow-up 105)", () => {
     const main = await screen.findByRole("main");
     const alert = await within(main).findByRole("alert");
     expect(
-      within(alert).getByRole("heading", { level: 1, name: "Algo salió mal" }),
+      within(alert).getByRole("heading", { level: 2, name: "Algo salió mal" }),
     ).toBeInTheDocument();
+    // RW-marco-algo-salio-mal: the page keeps its name over the message.
+    expect(within(main).getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(alert).toHaveTextContent(
       "No pudimos mostrar esta página. Inténtalo de nuevo; si vuelve a pasar, recarga la página.",
     );

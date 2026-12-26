@@ -108,7 +108,7 @@ describe("Mis facturas", () => {
     ).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 20, height: 40, width: 40 });
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
-    ).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 10 });
+    ).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 12 });
 
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov, Bs 502, Lista/ }),
@@ -159,9 +159,7 @@ describe("Mis facturas", () => {
       paddingVertical: 12,
     });
     expect(screen.getAllByTestId("invoice-fact")[1]).not.toHaveStyle({ borderTopWidth: 1 });
-    expect(screen.getAllByTestId("invoice-fact-divider")[0]).toHaveStyle({
-      height: 1,
-    });
+    expect(screen.queryByTestId("invoice-fact-divider")).toBeNull();
     // Audit CH-06 (C17c): the back control names Mis facturas.
     expect(screen.getByRole("button", { name: "Volver a Mis facturas" })).toBeOnTheScreen();
 
@@ -286,6 +284,23 @@ describe("Mis facturas", () => {
 
   // Follow-up 289 (17T, S04): the list in the 392 pt panel, the chosen invoice
   // beside it with «Descargar» under its data.
+  // The notice of a panel stands on the whole screen, right over the tab bar.
+  it("says over the tab bar where a tablet saved the invoice", async () => {
+    mockDownloadInvoice.mockResolvedValue("downloads");
+    const screen = await openInvoices([ready], true);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Descargar" }));
+
+    const layer = within(await screen.findByTestId("notice-layer"));
+    expect(layer.getByTestId("invoice-toast")).toHaveStyle({
+      bottom: 22 + 68 + 16,
+      left: 16,
+      right: 16,
+    });
+  });
+
   it("opens an invoice beside the list on a tablet", async () => {
     mockDownloadInvoice.mockResolvedValue("shared");
     const screen = await openInvoices([ready, preparing], true);
@@ -300,7 +315,7 @@ describe("Mis facturas", () => {
     ).toBeOnTheScreen();
     expect(
       within(detail).getByTestId("empty-state-disc", { includeHiddenElements: true }),
-    ).toHaveStyle({ backgroundColor: "#EFE1DD", borderColor: "#DABDB8" });
+    ).toHaveStyle({ backgroundColor: "#FAF7F2", borderColor: "#DABDB8" });
     expect(within(detail).getByText("Elige una factura")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",
       fontSize: 16,

@@ -16,6 +16,9 @@ export function freezeToAnnounce(
   return freeze.startsOn <= addCivilDays(today, announceDays) ? freeze : null;
 }
 
+/** «dom 20 dic» stays on one line where the title breaks (19A). */
+const unbrokenDates = (range: string) => range.replace(/(\S+) (\d+) (\S+)/g, "$1\u00a0$2\u00a0$3");
+
 /**
  * C1 C (owner 2026-11-19): «Plan en pausa» on Inicio with its days. Round 2
  * (C02g): the days are the whole message, without «No puedes reservar…»;
@@ -35,7 +38,7 @@ export function HomeFreezeNotice({
       link={{ label: "Ver mi pausa", onPress: onOpen, testID: "home-freeze-open" }}
       onPress={onOpen}
       testID="home-freeze-notice"
-      title={pauseDays(freeze)}
+      title={unbrokenDates(pauseDays(freeze))}
     />
   );
 }

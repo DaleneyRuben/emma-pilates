@@ -1,4 +1,5 @@
 import { formatMoney } from "@pilates/api-contracts";
+import { renewalFigure } from "../indicators/renewal";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -16,17 +17,26 @@ import { TextLink } from "../components/ui/text-link";
 import { cn } from "../lib/cn";
 import { monthKpisQueryOptions } from "../indicators/indicator-queries";
 import { incomeReportQueryOptions } from "../report/report-queries";
+import type { ReportSearch } from "../report/report-search";
 
-/** The card beside the rose one: a glyph, its name and where to follow. */
-function SummaryCard({
+/**
+ * A card of figures: a glyph, its name, what it covers at the right, and
+ * where to follow.
+ */
+export function SummaryCard({
   title,
   icon: Icon,
+  aside,
   link,
+  action,
   children,
 }: {
   title: string;
   icon: Icon;
-  link: { to: AdminPath; label: string };
+  aside?: ReactNode;
+  link?: { to: AdminPath; search?: ReportSearch; label: string };
+  /** What opens over the page, in the link's place. */
+  action?: { label: string; onClick: () => void };
   children: ReactNode;
 }) {
   const id = `inicio-${title.replaceAll(" ", "-").toLowerCase()}`;
@@ -42,16 +52,28 @@ function SummaryCard({
         <h2 id={id} className="tipo-etiqueta">
           {title}
         </h2>
+        {aside === undefined ? null : (
+          <p className="ml-auto text-right tipo-secundario">{aside}</p>
+        )}
       </div>
       {children}
-      <TextLink asChild className="mt-auto -mb-1 self-start">
-        <Link to={link.to}>{link.label}</Link>
-      </TextLink>
+      {link === undefined ? null : (
+        <TextLink asChild className="mt-auto -mb-1 self-start">
+          <Link to={link.to} search={link.search}>
+            {link.label}
+          </Link>
+        </TextLink>
+      )}
+      {action === undefined ? null : (
+        <TextLink className="mt-auto -mb-1 self-start" onClick={action.onClick}>
+          {action.label}
+        </TextLink>
+      )}
     </section>
   );
 }
 
-function CardFailure({ children }: { children: string }) {
+export function CardFailure({ children }: { children: string }) {
   return (
     <p
       role="alert"
@@ -63,7 +85,7 @@ function CardFailure({ children }: { children: string }) {
   );
 }
 
-const bone = "block rounded-[8px] bg-suave";
+export const bone = "block rounded-[8px] bg-suave";
 
 function Method({ label, centavos }: { label: string; centavos: number }) {
   return (
@@ -96,14 +118,14 @@ export function MoneyCard({
           <p className="mt-1 tipo-cifra-grande">
             {formatMoney(income.data.totalCentavos)}
           </p>
-          <dl className="flex flex-col divide-y divide-borde">
+          <dl className="flex flex-col">
             <Method label="Efectivo" centavos={income.data.byMethod.cash} />
             <Method label="QR" centavos={income.data.byMethod.transfer} />
           </dl>
           {pendingPayments === 0 ? null : (
             <NeutralNotice still icon="clock">
-              {countFormat.format(pendingPayments)} QR por revisar, aún no
-              cuentan
+              {countFormat.format(pendingPayments)} QR por revisar, aún no{" "}
+              {pendingPayments === 1 ? "cuenta" : "cuentan"}
             </NeutralNotice>
           )}
         </>
@@ -123,7 +145,7 @@ export function MoneyCard({
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="tipo-cifra">{value}</span>
+      <span className="tipo-titulo-seccion">{value}</span>
       <span className="tipo-secundario">{label}</span>
     </div>
   );
@@ -148,7 +170,7 @@ export function ClientsCard({ month }: { month: string }) {
             value={countFormat.format(kpis.data.newClients)}
             label="nuevas este mes"
           />
-          <Figure value={`${kpis.data.renewalPercent} %`} label="renovación" />
+          <Figure value={renewalFigure(kpis.data)} label="renovación" />
         </div>
       ) : kpis.isError ? (
         <CardFailure>No pudimos cargar las clientas.</CardFailure>

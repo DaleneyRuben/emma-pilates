@@ -35,11 +35,11 @@ const tabOptions =
   ({ contactsBadge, icon, root, title }: StaffTab) =>
   ({ route }: { route: RouteProp<ParamListBase> }) => ({
     tabBarButtonTestID: `tab-${icon}`,
-    tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) =>
+    tabBarIcon: ({ color }: { color: string }) =>
       contactsBadge ? (
-        <ContactsHomeTabIcon color={color} focused={focused} />
+        <ContactsHomeTabIcon color={color} />
       ) : (
-        <StaffTabIcon color={color} focused={focused} name={icon} />
+        <StaffTabIcon color={color} name={icon} />
       ),
     // A drawn label gives the tab no name of its own.
     tabBarAccessibilityLabel: title,

@@ -18,7 +18,7 @@ export type RecommendationGroup = {
 };
 
 /** «lunes, martes y jueves». */
-const spoken = (words: readonly string[]) =>
+export const spoken = (words: readonly string[]) =>
   words.length <= 1
     ? (words[0] ?? "")
     : `${words.slice(0, -1).join(", ")} y ${words[words.length - 1]}`;

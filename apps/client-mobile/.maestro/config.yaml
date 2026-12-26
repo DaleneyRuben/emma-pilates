@@ -1,7 +1,10 @@
-# Run from apps/client-mobile with the app served, the API and the worker up
-# on a freshly rebuilt fixtures database, and one photo in the device library:
+# Run the whole suite on one device, on a freshly rebuilt fixtures database
+# with the API and the worker up and one photo in the device's library, with
+#   apps/staff-mobile/.maestro/scripts/run-flows.mjs client
+# (its header has the arguments). By hand, from apps/client-mobile with the app
+# served, after `API_URL=http://127.0.0.1:3100 node .maestro/seed.mjs`:
 #   maestro test -e APP_ID=host.exp.Exponent -e APP_LINK=exp://127.0.0.1:8083 \
-#     -e PASSWORD=emma-local-2026 -e API_URL=http://127.0.0.1:3100 .maestro
+#     -e PASSWORD=... -e API_URL=http://127.0.0.1:3100 .maestro
 # Flows that seed their own classes call the API at API_URL
 # (scripts/seed.js). Test 19 lists what each flow needs beyond the fixtures.
 flows:

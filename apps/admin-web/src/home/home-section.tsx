@@ -17,7 +17,7 @@ export function HomeSection({
       className="flex min-w-0 flex-col gap-3 pt-1.5 text-texto"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={id} className="tipo-titulo-bloque">
+        <h2 id={id} className="tipo-titulo-seccion">
           {title}
         </h2>
         {aside}

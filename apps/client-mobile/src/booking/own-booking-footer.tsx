@@ -1,5 +1,6 @@
 import { cancelBooking, type SessionOwnBookingDto } from "@pilates/api-contracts";
 import {
+  boliviaCivilDate,
   ConfirmationSheet,
   formatCancellationWindow,
   formatStartTime,
@@ -8,12 +9,21 @@ import {
   useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
-import { StyleSheet } from "react-native";
+import { View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { BlockedFooter } from "./blocked-footer";
 import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
+import { type MovingBooking, useSameDayAlternatives } from "./same-day-alternatives";
+
+/** Idea 14: her class as Reprogramar moves it, and what the server lets move. */
+export type MoveOffer = {
+  booking: MovingBooking;
+  /** Whether the Subscription that holds the class lets it move (never a Guest Pass). */
+  movable: (subscriptionId: string | undefined) => boolean;
+  onOpen: (booking: MovingBooking) => void;
+};
 
 /** Why she cannot book while she holds another class at that time (C04q, follow-up 337h). */
 const overlappingReason = (booking: SessionOwnBookingDto) =>
@@ -27,7 +37,9 @@ export function OwnBookingFooter({
   booking,
   cancellationWindowMinutes,
   guest = false,
+  move = null,
   onCancelled,
+  onFailureShown,
   onLateHandled,
   onOpenBooking,
   openLateCancel = false,
@@ -36,7 +48,11 @@ export function OwnBookingFooter({
   cancellationWindowMinutes: number | undefined;
   /** C04z4: her class came from her Guest Pass, which a late cancel loses. */
   guest?: boolean;
+  /** Null when the server would refuse any move: a guest, a Freeze, a plan on hold. */
+  move?: MoveOffer | null;
   onCancelled: () => Promise<unknown>;
+  /** The failure's sentence has its place on the screen, which may be out of sight. */
+  onFailureShown?: () => void;
   /** Kept by the screen, so a remounted footer does not open the sheet again. */
   onLateHandled?: () => void;
   onOpenBooking: () => void;
@@ -56,7 +72,9 @@ export function OwnBookingFooter({
       booking={booking}
       cancellationWindowMinutes={cancellationWindowMinutes}
       guest={guest}
+      move={move}
       onCancelled={onCancelled}
+      onFailureShown={onFailureShown}
       onLateHandled={onLateHandled}
       openLateCancel={openLateCancel}
     />
@@ -67,14 +85,18 @@ function BookedFooter({
   booking,
   cancellationWindowMinutes,
   guest,
+  move,
   onCancelled,
+  onFailureShown,
   onLateHandled = () => undefined,
   openLateCancel,
 }: {
   booking: SessionOwnBookingDto;
   cancellationWindowMinutes: number | undefined;
   guest: boolean;
+  move: MoveOffer | null;
   onCancelled: () => Promise<unknown>;
+  onFailureShown?: () => void;
   onLateHandled?: () => void;
   openLateCancel: boolean;
 }) {
@@ -100,6 +122,36 @@ function BookedFooter({
       deadline !== null &&
       deadline.getTime() <= arrivedAt);
 
+  // Idea 14: asked for as soon as a cancel would be late, so the sheet opens
+  // with it. Until it is read, or when it fails, the sheet is the usual one.
+  const late = confirming === "late" || (deadline !== null && deadline.getTime() <= arrivedAt);
+  const today =
+    boliviaCivilDate(new Date(booking.startsAt)) === boliviaCivilDate(new Date(arrivedAt));
+  const { alternatives } = useSameDayAlternatives(move?.booking ?? null, {
+    enabled: late && today,
+  });
+  const offer =
+    move !== null &&
+    !alternatives.isError &&
+    alternatives.data !== undefined &&
+    alternatives.data.options.length > 0 &&
+    move.movable(alternatives.data.subscriptionId)
+      ? move
+      : null;
+  const lateNote = () => {
+    if (cancellationWindowMinutes === undefined) return undefined;
+    const soon = `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}:`;
+    if (guest) return `${soon} pierdes tu clase de invitada.`;
+    return offer === null
+      ? `${soon} se descuenta de tu plan.`
+      : `${soon} si cancelas, se descuenta de tu plan. Si la pasas a otra hora de hoy, no la pierdes.`;
+  };
+
+  const askLate = () => {
+    setConfirming("late");
+    // The places may have gone since the class opened.
+    if (alternatives.data !== undefined) void alternatives.refetch();
+  };
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
@@ -133,25 +185,25 @@ function BookedFooter({
         busy={busy}
         label="Cancelar reserva"
         onPress={() =>
-          setConfirming(deadline !== null && deadline.getTime() <= Date.now() ? "late" : "usual")
+          deadline !== null && deadline.getTime() <= Date.now() ? askLate() : setConfirming("usual")
         }
         testID="session-cancel"
         tone="error"
       />
       {failure === null ? null : (
         // C04p6, C04p7: a 13 pt sentence under the footer's action.
-        <InlineError centered field style={styles.centered}>
-          {failure}
-        </InlineError>
+        <View onLayout={onFailureShown} testID="session-cancel-failure">
+          <InlineError centered field>
+            {failure}
+          </InlineError>
+        </View>
       )}
       <ConfirmationSheet
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="session-cancel-confirm"
         // Left open until the window started, it warns first (ADR-0016).
         onConfirm={() =>
-          deadline !== null && deadline.getTime() <= Date.now()
-            ? setConfirming("late")
-            : void cancel()
+          deadline !== null && deadline.getTime() <= Date.now() ? askLate() : void cancel()
         }
         onDismiss={() => setConfirming(null)}
         testID="session-cancel-sheet"
@@ -159,13 +211,23 @@ function BookedFooter({
         visible={confirming === "usual"}
       />
       <ConfirmationSheet
+        alternative={
+          offer === null
+            ? undefined
+            : {
+                label: "Ver otras clases de hoy",
+                onPress: () => {
+                  onLateHandled();
+                  setConfirming(null);
+                  offer.onOpen(offer.booking);
+                },
+                testID: "session-late-cancel-move",
+              }
+        }
         confirmLabel={guest ? "Cancelar y perder mi clase" : "Cancelar y descontar la clase"}
         confirmTestID="session-late-cancel-confirm"
-        note={
-          cancellationWindowMinutes === undefined
-            ? undefined
-            : `Faltan menos de ${formatCancellationWindow(cancellationWindowMinutes)}: ${guest ? "pierdes tu clase de invitada" : "se descuenta de tu plan"}.`
-        }
+        note={lateNote()}
+        smallNote
         onConfirm={() => void cancel()}
         onDismiss={() => {
           onLateHandled();
@@ -178,7 +240,3 @@ function BookedFooter({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  centered: { textAlign: "center" },
-});

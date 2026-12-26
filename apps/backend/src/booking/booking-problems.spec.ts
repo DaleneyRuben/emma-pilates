@@ -26,6 +26,8 @@ describe('Reschedule problems', () => {
     ],
     ['Booking is not reschedulable', 'booking_not_reschedulable'],
     ['Session is beyond the Booking Window', 'booking_window_exceeded'],
+    // Booking ADR-0022: the studio has not opened booking.
+    ['Booking is not open yet', 'booking_not_open'],
     // Booking ADR-0015: an Observation holds her Subscription.
     ['Subscription is on hold', 'subscription_paused'],
   ])('answers 409 for «%s»', async (message, code) => {

@@ -1,6 +1,7 @@
 import { isApiError } from "../api/problem";
 
-export type ScheduleField = "trainerStaffMemberId" | "capacity" | "date";
+export type ScheduleField =
+  "trainerStaffMemberId" | "capacity" | "date" | "time" | "classTypeId";
 
 type Problem = { field?: ScheduleField; message: string };
 
@@ -8,6 +9,7 @@ type Problem = { field?: ScheduleField; message: string };
 // (ADM-001 and the Session cancellation command), by its stable code.
 const problems: Record<string, Problem> = {
   session_overlap: {
+    field: "time",
     message:
       "Se cruza con otra clase de esta sucursal o con otra clase de la instructora.",
   },
@@ -37,6 +39,7 @@ const problems: Record<string, Problem> = {
       "Esta serie semanal ya no existe. Cierra el panel y actualiza el horario.",
   },
   class_type_not_found: {
+    field: "classTypeId",
     message: "Ese tipo de clase ya no está activo. Elige otro.",
   },
   branch_not_found: {

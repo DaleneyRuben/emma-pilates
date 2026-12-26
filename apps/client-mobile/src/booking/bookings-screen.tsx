@@ -1,9 +1,8 @@
 import {
   cancelBooking,
+  getGetCurrentClientHomeQueryKey,
   getGetCurrentClientSubscriptionQueryKey,
   getListUpcomingBookingsQueryKey,
-  formatDateTime,
-  formatListDate,
   leaveWaitlist,
   useGetCurrentClientSubscription,
   useListUpcomingBookings,
@@ -11,6 +10,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosure,
   BrandToast,
   ConfirmationSheet,
   illustrations,
@@ -36,6 +36,8 @@ import {
   FootScrollView,
   TabletColumns,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -45,17 +47,19 @@ import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
+import { BookedNotice } from "./booked-notice";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
 import { ClassHistoryTab } from "./class-history-tab";
+import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { laterInDateOrder } from "./later-bookings";
 import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
-import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
-import { classesLeftNote, usedFreeClass } from "./free-class-notice";
+import { planClasses } from "../home/plan-classes";
+import { classesLeftNote } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
 
@@ -64,6 +68,7 @@ type BookingsNavigation = {
     (screen: "ClassHistory"): void;
     (screen: "Booking", params: BookingListParams): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
+    (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
     (screen: "SessionDetail", params: { sessionId: string; lateCancel?: boolean }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
@@ -84,6 +89,7 @@ export function BookingsScreen({
 }: {
   route: { params?: { confirmed?: ConfirmedBooking; tab?: BookingsTab } };
 }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<BookingsNavigation>();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
@@ -112,7 +118,12 @@ export function BookingsScreen({
     query: { refetchOnMount: "always" },
   });
   const studioRules = useStudioRules(fetcher);
-  const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
+  const closed = bookingClosure(studioRules) !== null;
+  const queryKeys = [
+    getListUpcomingBookingsQueryKey(),
+    getGetCurrentClientSubscriptionQueryKey(),
+    getGetCurrentClientHomeQueryKey(),
+  ];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const connectionLost = useConnectionLost();
@@ -121,12 +132,7 @@ export function BookingsScreen({
   useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
   const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
-      queryClient.invalidateQueries({
-        queryKey: getGetCurrentClientSubscriptionQueryKey(),
-      }),
-    ]);
+    Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 
   const lateNow = (item: UpcomingBookingDto) =>
     insideWindowNow(item, studioRules?.cancellationWindowMinutes);
@@ -205,6 +211,9 @@ export function BookingsScreen({
   const items = upcoming.data?.status === 200 ? upcoming.data.data : [];
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
+  const nextIsFirst = useIsFirstBooking(next?.bookingId);
+  const openGuide = () =>
+    navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false });
   const today = boliviaCivilDate(new Date(useMountedAt()));
   // AFT-016: a guest class returns to no plan; until her plan is read, no line.
   const paidPlanFor = (item: UpcomingBookingDto) => {
@@ -214,6 +223,7 @@ export function BookingsScreen({
   };
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
+    closed,
     item,
     onCancel: () => (lateNow(item) ? openLateCancel(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
@@ -243,14 +253,22 @@ export function BookingsScreen({
   ) : upcoming.isPending ? (
     <BookingsLoading />
   ) : items.length === 0 ? (
-    <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
+    <ListScroll
+      contentContainerStyle={styles.empty}
+      refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
-        illustration={illustrations.side}
-        primaryAction={{
-          label: "Reservar una clase",
-          onPress: () => navigation.navigate("Booking", bookingList()),
-        }}
+        illustration={illustrations.empty}
+        primaryAction={
+          closed
+            ? undefined
+            : {
+                label: "Reservar una clase",
+                onPress: () => navigation.navigate("Booking", bookingList()),
+              }
+        }
         title="Aún no tienes reservas"
       />
     </ListScroll>
@@ -258,21 +276,26 @@ export function BookingsScreen({
     <ListScroll
       contentContainerStyle={[styles.list, wide && styles.wideList]}
       refreshControl={refreshControl}
+      showsVerticalScrollIndicator={false}
       testID="bookings-scroll"
     >
       {next === undefined ? null : (
         <NextBookingHero {...cardProps(next)} paidPlan={paidPlanFor(next)} today={today} />
       )}
+      {nextIsFirst ? <FirstClassCard onOpenGuide={openGuide} /> : null}
       {/* Redesign C05 (decision 6, C05l2): «Después» over the following
           bookings and waitlist places, one list in date order. */}
       {/* C05l: with only waitlist places there is no next booking, and the
           list stands without «Después». */}
-      {later.length === 0 || next === undefined ? null : <SectionTitle>Después</SectionTitle>}
+      {later.length === 0 || next === undefined ? null : (
+        <SectionTitle gap={0}>Después</SectionTitle>
+      )}
       {later.length === 0 ? null : (
         <ClassList testID="bookings-later">
           {later.map((item) => (
             <BookingRow
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              closed={closed}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
               onLeave={() => setLeaving(item)}
@@ -284,15 +307,17 @@ export function BookingsScreen({
         </ClassList>
       )}
       {/* Redesign C05 (decision 6): one more class from the end of the list. */}
-      <OutlinedButton
-        label="Reservar otra clase"
-        onPress={() => navigation.navigate("Booking", bookingList())}
-        testID="bookings-book-another"
-      />
+      {closed ? null : (
+        <OutlinedButton
+          label="Reservar otra clase"
+          onPress={() => navigation.navigate("Booking", bookingList())}
+          testID="bookings-book-another"
+        />
+      )}
     </ListScroll>
   );
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
           they sit at the end of the title's row, 340 pt wide (05T, 07T). */}
       <ScreenHeader testID="bookings-header" title="Mis reservas">
@@ -300,7 +325,7 @@ export function BookingsScreen({
       </ScreenHeader>
       {failure !== null ? (
         // C05i, C05o: the refusal on the white aviso strip, one Destructivo alert.
-        <NoticeRow danger message={failure} testID="bookings-failure" />
+        <NoticeRow danger message={failure} style={styles.failure} testID="bookings-failure" />
       ) : null}
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
@@ -308,15 +333,16 @@ export function BookingsScreen({
         // Review: the two columns scroll together, so a long list stays reachable.
         <FootScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
-                <SectionTitle>Próximas</SectionTitle>
+                <SectionTitle gap={0}>Próximas</SectionTitle>
                 {upcomingView}
               </>
             }
             right={
               <>
-                <SectionTitle>Historial</SectionTitle>
+                <SectionTitle gap={0}>Historial</SectionTitle>
                 <ClassHistoryTab onSeeAll={() => navigation.navigate("ClassHistory")} />
               </>
             }
@@ -356,35 +382,22 @@ export function BookingsScreen({
         title="¿Salir de la lista de espera?"
         visible={leaving !== null}
       />
-      {confirmed?.rescheduled === true ? (
-        <BrandToast
-          note={`${confirmed.classTypeName} · ${formatDateTime(confirmed.startsAt)}`}
-          onClose={dismissConfirmed}
-          title="Clase cambiada"
-        />
-      ) : confirmed !== null ? (
-        <BrandToast
-          note={
-            isGuestPass(booked)
-              ? usedFreeClass()
-              : booked !== null
-                ? classesLeftNote(booked.remainingClassAllowance)
-                : `${confirmed.classTypeName} · ${formatListDate(confirmed.startsAt)} · ${formatTimeRange(confirmed.startsAt, confirmed.endsAt)}`
-          }
-          onClose={dismissConfirmed}
-          title="Reserva confirmada"
-        />
-      ) : null}
+      <BookedNotice
+        booked={booked}
+        confirmed={confirmed}
+        onClose={dismissConfirmed}
+        onOpenGuide={openGuide}
+      />
       {cancelledNotice !== null && confirmed === null ? (
         <BrandToast
           // This sheet only cancels outside the window, where the class comes
           // back (restoreBookedClass); a late one goes through the class detail.
           note={
             isGuestPass(freed)
-              ? "Tu pase de invitada vuelve a estar disponible."
+              ? "Tu clase de invitada vuelve a estar disponible."
               : freed === null
                 ? "La clase volvió a tu plan"
-                : `La clase volvió a tu plan · Te ${freed.remainingClassAllowance === 1 ? "queda 1 clase" : `quedan ${freed.remainingClassAllowance} clases`}`
+                : `La clase volvió a tu plan · ${classesLeftNote(planClasses(freed).left)}`
           }
           onClose={() => setCancelled(undefined)}
           title="Reserva cancelada"
@@ -398,9 +411,9 @@ export function BookingsScreen({
 }
 
 const styles = StyleSheet.create({
+  failure: { marginBottom: spacing.sm },
   wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
-  screen: { gap: spacing.md },
-  wideList: { gap: spacing.lg },
+  wideList: { gap: spacing.md },
 });

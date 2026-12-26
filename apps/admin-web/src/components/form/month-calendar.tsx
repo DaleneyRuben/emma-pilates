@@ -246,7 +246,7 @@ export function MonthCalendar({
           {reason}
         </p>
       )}
-      <div className="mt-0.5 flex items-center justify-between gap-2 border-t border-borde">
+      <div className="mt-0.5 -mb-2.5 flex items-center justify-between gap-2 border-t border-borde">
         <button
           type="button"
           onClick={() => pick(today)}

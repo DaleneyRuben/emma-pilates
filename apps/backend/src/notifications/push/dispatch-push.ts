@@ -27,6 +27,8 @@ export type DispatchNotification = {
   message: string;
   destinationType: string | null;
   destinationId: string | null;
+  /** From then on its text is no longer true; null for one that keeps. */
+  expiresAt: Date | null;
 };
 
 export type DispatchPushDependencies = {
@@ -65,6 +67,7 @@ const toMessage = (
   notification: DispatchNotification,
   delivery: PendingDelivery,
   unread: number,
+  at: Date,
 ): PushMessage => {
   const { sound, lockScreen } = presentNotification(notification.type);
   const text =
@@ -86,6 +89,16 @@ const toMessage = (
     badge: unread,
     channelId: sound ? 'actionable' : 'updates',
     priority: sound ? 'high' : 'normal',
+    ...(notification.expiresAt === null
+      ? {}
+      : {
+          ttl: Math.max(
+            0,
+            Math.floor(
+              (notification.expiresAt.getTime() - at.getTime()) / 1_000,
+            ),
+          ),
+        }),
     // ADR-0036: identifiers only, never a URL or the entry's text.
     data: {
       notificationId: notification.id,
@@ -103,7 +116,13 @@ export const dispatchPush = async (
   dependencies: DispatchPushDependencies,
 ): Promise<DispatchPushResult> => {
   const notification = await dependencies.findNotification(job);
-  if (notification === null) return { outcome: 'stale' };
+  if (
+    notification === null ||
+    (notification.expiresAt !== null &&
+      notification.expiresAt <= dependencies.now())
+  ) {
+    return { outcome: 'stale' };
+  }
 
   const deliveries = await dependencies.prepareDeliveries({
     notificationId: notification.id,
@@ -121,7 +140,7 @@ export const dispatchPush = async (
     let tickets: PushTicket[];
     try {
       tickets = await dependencies.send(
-        batch.map((delivery) => toMessage(notification, delivery, unread)),
+        batch.map((delivery) => toMessage(notification, delivery, unread, at)),
       );
     } catch (error) {
       if (

@@ -12,6 +12,15 @@ const activeSubscription = (today: Date) => Prisma.sql`EXISTS (
     AND s.starts_on <= ${civil(today)}::date
     AND s.ends_on >= ${civil(today)}::date)`;
 
+// A paid Plan whose start is still ahead, as the row's `planStartsOn` says.
+const subscriptionToStart = (today: Date) => Prisma.sql`EXISTS (
+  SELECT 1 FROM booking.subscriptions s
+  WHERE s.client_id = c.id AND s.state = 'active' AND NOT s.ended_by_void
+    AND s.starts_on > ${civil(today)}::date)`;
+
+const withPlan = (today: Date) =>
+  Prisma.sql`(${activeSubscription(today)} OR ${subscriptionToStart(today)})`;
+
 // The renewal reminder's window: her Mi plan says «expiring soon» while 3
 // days or fewer remain (client-subscription.ts).
 const expiringWindowDays = 3;
@@ -49,8 +58,8 @@ export const livePresaleInterest = Prisma.sql`EXISTS (
 
 // WEB-040: Clientas › Todas's chips as a condition on the directory's
 // `booking.clients c`. `expired` and `none` mirror the row's
-// `subscriptionStatus`; FIX-091's «Sin reservar» is an active Plan with no
-// class ahead of `now`.
+// `subscriptionStatus`, and `active` holds a Plan yet to start too; FIX-091's
+// «Sin reservar» is a Plan in force with no class ahead of `now`.
 export const directoryFilterCondition = (
   filter: ClientDirectoryFilter | undefined,
   today: Date,
@@ -58,9 +67,9 @@ export const directoryFilterCondition = (
 ): Prisma.Sql => {
   switch (filter) {
     case 'active':
-      return Prisma.sql`AND ${activeSubscription(today)}`;
+      return Prisma.sql`AND ${withPlan(today)}`;
     case 'expired':
-      return Prisma.sql`AND NOT ${activeSubscription(today)} AND ${anySubscription}`;
+      return Prisma.sql`AND NOT ${withPlan(today)} AND ${anySubscription}`;
     case 'none':
       return Prisma.sql`AND NOT ${anySubscription}`;
     case 'founder':

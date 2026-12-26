@@ -1,6 +1,7 @@
 # Critical journey (FIX-040): the Coordinator creates a Client's account with
 # the Assistant's form (S05), lands on her overview with the invitation
-# pending (S06), and is offered no cash sale. A fresh email on every run.
+# pending (S06), and is offered the first sale (E-C10b). A fresh email on
+# every run.
 appId: ${APP_ID}
 env:
   EMAIL: carolina.rivas@example.com
@@ -68,5 +69,9 @@ env:
 # shows it after its flag.
 - assertVisible: ".*\\+591 70012345 · .*"
 - assertVisible: "Reenviar enlace"
-- assertNotVisible: "Registrar pago"
 - takeScreenshot: staff-coordinator-new-client-2-pending
+- scrollUntilVisible:
+    element:
+      id: "client-overview-cash-payment"
+    direction: DOWN
+- takeScreenshot: staff-coordinator-new-client-3-sale

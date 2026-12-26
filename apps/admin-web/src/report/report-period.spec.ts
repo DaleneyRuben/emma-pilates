@@ -1,6 +1,7 @@
 import {
   changeLine,
   comparedMonths,
+  isOneMonth,
   periodOf,
   periodRange,
 } from "./report-period";
@@ -50,9 +51,32 @@ describe("the report's period", () => {
   });
 
   it("says how much more or less came in than the month before", () => {
-    expect(changeLine(674_000, 601_000, "2026-10")).toBe("+12 % que octubre");
-    expect(changeLine(570_950, 601_000, "2026-10")).toBe("−5 % que octubre");
-    expect(changeLine(601_000, 601_000, "2026-10")).toBe("Igual que octubre");
+    expect(changeLine(674_000, 601_000, "2026-10")).toBe(
+      "12 % más que en octubre.",
+    );
+    expect(changeLine(570_950, 601_000, "2026-10")).toBe(
+      "5 % menos que en octubre.",
+    );
+    expect(changeLine(601_000, 601_000, "2026-10")).toBe(
+      "Igual que en octubre.",
+    );
+    // 3-A10-11: not the same, though it rounds to 0 %.
+    expect(changeLine(602_000, 601_000, "2026-10")).toBeNull();
     expect(changeLine(674_000, 0, "2026-10")).toBeNull();
+  });
+});
+
+describe("isOneMonth", () => {
+  const today = "2026-12-24";
+  it.each([
+    ["2026-12-01", "2026-12-24", true],
+    ["2026-10-01", "2026-10-31", true],
+    ["2026-12-01", "2026-12-23", false],
+    ["2026-10-01", "2026-10-15", false],
+    ["2026-10-05", "2026-10-31", false],
+    ["2026-10-01", "2026-12-24", false],
+    ["2026-10-01", "2026-11-30", false],
+  ])("says of %s to %s: %s", (from, to, expected) => {
+    expect(isOneMonth({ from, to }, today)).toBe(expected);
   });
 });

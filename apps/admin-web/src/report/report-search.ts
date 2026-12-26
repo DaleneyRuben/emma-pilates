@@ -7,7 +7,8 @@ export const reportSearchSchema = z.object({
   branch: z.union([z.literal("all"), z.uuid()]).catch("all"),
   from: z.iso.date().optional().catch(undefined),
   to: z.iso.date().optional().catch(undefined),
-  // Follow-up 201: Reporte stays the page; Finanzas is the month result.
+  // Follow-up 201: «Entró y salió» stays the page; «Meta del mes» is the month result
+  // (9F). The address keeps their first names.
   vista: z.enum(["reporte", "finanzas"]).catch("reporte"),
   month: z
     .string()

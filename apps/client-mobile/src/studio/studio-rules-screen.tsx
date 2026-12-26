@@ -5,7 +5,10 @@ import {
   SectionTitle,
   spacing,
   Text,
+  useStudioRules,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
@@ -17,12 +20,14 @@ import { studioRuleSections, useCancellationWindow, useIsGuest } from "./studio-
 
 /** Follow-up 332 (M1): «Cómo funciona el estudio», every rule in one place. */
 export function StudioRulesScreen() {
+  const titleGap = useTitleGap({ tablet: spacing.smd });
   const navigation = useNavigation();
   const fetcher = useClientFetcher();
   const window = useCancellationWindow(fetcher);
   const guest = useIsGuest(fetcher);
+  const freeClassesPerMonth = useStudioRules(fetcher)?.invitesPerHostPerMonth;
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       <ScreenTopBar
         backLabel="Perfil"
         fullBleed
@@ -30,7 +35,7 @@ export function StudioRulesScreen() {
         title="Cómo funciona el estudio"
       />
       <FootScrollView contentContainerStyle={styles.content}>
-        {studioRuleSections(window, guest).map((section) => (
+        {studioRuleSections(window, guest, freeClassesPerMonth).map((section) => (
           <View key={section.title} testID={`studio-rules-${section.title}`}>
             <SectionTitle>{section.title}</SectionTitle>
             <ProfileRowCard>
@@ -57,5 +62,4 @@ export function StudioRulesScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
   note: { paddingVertical: spacing.smLg },
-  screen: { gap: spacing.lg },
 });

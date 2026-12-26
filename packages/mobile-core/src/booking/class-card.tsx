@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "../ui/chevron";
@@ -6,6 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
+import { RowLines } from "../ui/row-lines";
 import { colors, figureOnRose, radii, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
@@ -54,9 +55,11 @@ export function NextClassHero({
   figure,
   onPress,
   places,
+  placesAtFoot = false,
   placesChevron = false,
   placesPill = false,
   selected = false,
+  smallFigure = false,
   testID = "next-class-hero",
   title,
 }: {
@@ -65,6 +68,8 @@ export function NextClassHero({
   detailIcon?: GlyphName;
   /** Redesign E-S01: the class's white drawing on the right of the card. */
   figure?: number;
+  /** The places on their own line at the foot, the chevron at its end (E-R01, E-R01a). */
+  placesAtFoot?: boolean;
   /** Redesign E-D12a: an 18 pt white chevron after the places label. */
   placesChevron?: boolean;
   /** Redesign E-S01: the places as a plain label, top right. */
@@ -80,6 +85,8 @@ export function NextClassHero({
   places?: string;
   /** Rule 32 beside a panel: the hero's class is the one open there, ringed in rosa 300. */
   selected?: boolean;
+  /** The drawing at 64, beside two short facts (E-D12a). */
+  smallFigure?: boolean;
   testID?: string;
   title: string;
 }) {
@@ -91,11 +98,11 @@ export function NextClassHero({
           importantForAccessibility="no-hide-descendants"
           resizeMode="contain"
           source={figure}
-          style={styles.heroFigure}
+          style={[styles.heroFigure, smallFigure && styles.heroFigureSmall]}
           testID={`${testID}-figure`}
         />
       )}
-      {eyebrow === undefined && places === undefined ? null : (
+      {eyebrow === undefined && (places === undefined || placesAtFoot) ? null : (
         <View style={styles.heroTop} testID="next-class-hero-top">
           {eyebrow === undefined ? (
             <View style={styles.heroEyebrow} />
@@ -104,13 +111,13 @@ export function NextClassHero({
               {eyebrow}
             </Text>
           )}
-          {places === undefined ? null : placesPill ? (
+          {places === undefined || placesAtFoot ? null : placesPill ? (
             <View style={styles.heroPlaces}>
               <Text tone="onRose" variant="etiqueta">
                 {places}
               </Text>
               {placesChevron ? (
-                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
+                <Chevron size={18} testID="hero-places-chevron" tone="onRose" />
               ) : null}
             </View>
           ) : (
@@ -120,24 +127,38 @@ export function NextClassHero({
           )}
         </View>
       )}
-      <Text tone="onRose" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
+      <Text
+        style={figure !== undefined && styles.heroText}
+        tone="onRose"
+        variant={figure === undefined ? "titulo-seccion" : "hora-tarjeta"}
+      >
         {title}
       </Text>
       {detail === undefined ? null : (
-        <View style={styles.heroDetail}>
+        <View style={[styles.heroDetail, figure !== undefined && styles.heroText]}>
           {detailIcon === undefined ? null : (
             <Glyph color={colors.onEmphasis} name={detailIcon} size={16} strokeWidth={1.7} />
           )}
           <Text
             style={styles.heroDetailText}
             tone="onRose"
-            variant={detailIcon === undefined ? "cuerpo" : "compacto"}
+            variant={detailIcon === undefined && figure === undefined ? "cuerpo" : "compacto"}
           >
             {detail}
           </Text>
         </View>
       )}
       <HeroAttendees initials={attendees} />
+      {places === undefined || !placesAtFoot ? null : (
+        <View style={styles.heroFoot} testID="next-class-hero-foot">
+          <Text style={styles.heroEyebrow} tone="onRose" variant="etiqueta">
+            {places}
+          </Text>
+          {onPress === undefined ? null : (
+            <Chevron size={18} testID="hero-places-chevron" tone="onRose" />
+          )}
+        </View>
+      )}
     </>
   );
   const label = [
@@ -148,7 +169,12 @@ export function NextClassHero({
     .join(", ");
   const group =
     onPress === undefined ? (
-      <View accessibilityLabel={label} accessible style={styles.hero} testID={testID}>
+      <View
+        accessibilityLabel={label}
+        accessible
+        style={[styles.hero, smallFigure && styles.heroSmall]}
+        testID={testID}
+      >
         {content}
       </View>
     ) : (
@@ -159,6 +185,7 @@ export function NextClassHero({
         onPress={onPress}
         style={({ pressed }) => [
           styles.hero,
+          smallFigure && styles.heroSmall,
           pressed && styles.pressed,
           selected && styles.heroChosen,
         ]}
@@ -177,7 +204,10 @@ export function NextClassHero({
   );
 }
 
-/** Rows of classes on one white card with 100 dividers. */
+/** The drawing and the gap: a class row's words start here. */
+export const classRowInset = 48 + spacing.smLg;
+
+/** Rows of classes, a soft line between them (follow-up 370). */
 export function ClassList({
   children,
   testID = "class-list",
@@ -185,22 +215,18 @@ export function ClassList({
   children: ReactNode;
   testID?: string;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={styles.list} testID={testID}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.divider} testID="class-list-divider" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines inset={classRowInset} testID="class-list-divider">
+        {children}
+      </RowLines>
     </View>
   );
 }
 
 /**
  * Any other class (kit `row` with its type; audit E30, E11): the class's
- * thumbnail, the hour in `titulo-lista`, the class and one quiet line, the
+ * thumbnail, the hour in `hora-lista`, the class and one quiet line, the
  * places «N de M» at the end. `standalone` gives a lone row its own card;
  * `tile` makes it a closed card in a tablet grid (344q);
  * otherwise put rows in a `ClassList`.
@@ -244,6 +270,14 @@ export function ClassRow({
 }) {
   // The chosen row beside a tablet's detail is filled 600: its words turn white.
   const tone = selected ? "onDark" : "ink";
+  // E-I01: «quedan 3 lugares» reads under «5/8 reservas», on the right.
+  const noteUnderPlaces = end === undefined && places !== undefined;
+  const noteLine =
+    note === undefined ? null : (
+      <Text testID="class-row-note" tone={tone} variant="secundario">
+        {note}
+      </Text>
+    );
   const content = (
     <>
       <ClassThumb classType={typeName ?? title} />
@@ -260,22 +294,19 @@ export function ClassRow({
             {detail}
           </Text>
         )}
-        {note === undefined ? null : (
-          <Text testID="class-row-note" tone={tone} variant="pastilla">
-            {note}
-          </Text>
-        )}
+        {noteUnderPlaces ? null : noteLine}
       </View>
       {end ??
         (places === undefined ? null : (
-          <Text tone={tone} variant="compacto-600">
-            {places}
-          </Text>
+          <View style={styles.places} testID="class-row-places">
+            <Text tone={tone} variant="compacto-600">
+              {places}
+            </Text>
+            {noteLine}
+          </View>
         ))}
       {/* The chosen row needs no way in: its panel already shows it (H01T). */}
-      {onPress === undefined || selected ? null : (
-        <Chevron flush={!tile} size={16} strokeWidth={1.5} tone="muted" />
-      )}
+      {onPress === undefined || selected ? null : <Chevron flush={!tile} size={16} tone="muted" />}
     </>
   );
   const label =
@@ -343,7 +374,6 @@ export function CancelledFold({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  divider: { backgroundColor: colors.hairline, height: 1 },
   fold: { gap: spacing.sm },
   foldLine: {
     alignItems: "center",
@@ -370,14 +400,19 @@ const styles = StyleSheet.create({
   // Tester Android A1: a shrink-only line is measured one line tall on Android
   // and the hidden overflow clipped «reservas»; filling the row it wraps.
   heroDetailText: { flex: 1, minWidth: 0 },
+  // E-I05: the words stop before the drawing.
+  heroText: { maxWidth: 220 },
   heroFigure: {
-    height: 112 / 1.07,
+    height: 118 / 1.07,
     ...figureOnRose,
     position: "absolute",
-    right: 4,
-    top: 46,
-    width: 112,
+    right: 0,
+    top: 40,
+    width: 118,
   },
+  // E-D12a.
+  heroFigureSmall: { height: 64 / 1.07, right: 10, top: 44, width: 64 },
+  heroSmall: { paddingBottom: spacing.lgXl, paddingTop: spacing.mdLg },
   heroAction: {
     alignItems: "flex-end",
     paddingBottom: spacing.lg,
@@ -385,9 +420,17 @@ const styles = StyleSheet.create({
   },
   heroWithAction: { ...surfaces.emphasis },
   heroEyebrow: { flexShrink: 1 },
+  heroFoot: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+    marginTop: spacing.smLg,
+  },
   heroPlaces: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   heroTop: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   list: { ...surfaces.card, overflow: "hidden" },
+  places: { alignItems: "flex-end" },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

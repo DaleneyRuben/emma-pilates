@@ -12,12 +12,15 @@ import { cn } from "../../lib/cn";
 /** One row of a Client file list: a circle, what and when, and a tag. */
 export function ClientFileItem({
   lead,
+  wideLead = false,
   title,
   children,
   aside,
   onOpen,
 }: {
   lead: ReactNode;
+  /** The class drawing, 48 px where a disc is 40. */
+  wideLead?: boolean;
   title: ReactNode;
   /** The lines under the title. */
   children: ReactNode;
@@ -36,10 +39,11 @@ export function ClientFileItem({
     </>
   );
   const row = "flex min-h-12 items-center gap-2.5 py-2.5";
+  const line = wideLead ? "[--linea-desde:58px]" : "[--linea-desde:50px]";
   return onOpen === undefined ? (
-    <li className={row}>{content}</li>
+    <li className={cn(row, line)}>{content}</li>
   ) : (
-    <li>
+    <li className={line}>
       <button
         type="button"
         onClick={onOpen}
@@ -88,7 +92,7 @@ export function ClientFileSection<Data>({
       ) : rows === null || rows.length === 0 ? (
         <NeutralNotice icon="info">{empty}</NeutralNotice>
       ) : (
-        <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+        <ul className="flex flex-col lineas-suaves md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
           {rows}
         </ul>
       )}

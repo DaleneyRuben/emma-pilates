@@ -50,6 +50,7 @@ export function FormField({
   // An uncontrolled field keeps its own text: follow it so the example's
   // italic leaves once something is typed (follow-up 285 rule 7).
   const [typed, setTyped] = useState(inputProps.defaultValue ?? "");
+  const [focused, setFocused] = useState(false);
   const fieldText = fieldTextProps(inputProps.value ?? typed);
 
   return (
@@ -63,7 +64,12 @@ export function FormField({
           {...inputProps}
           onFocus={(event) => {
             inputProps.onFocus?.(event);
+            setFocused(true);
             reveal();
+          }}
+          onBlur={(event) => {
+            inputProps.onBlur?.(event);
+            setFocused(false);
           }}
           ref={ref}
           onChangeText={(text) => {
@@ -81,6 +87,7 @@ export function FormField({
           style={[
             styles.input,
             isPassword ? styles.passwordInput : null,
+            focused ? styles.inputFocused : null,
             error === undefined ? null : styles.inputError,
             style,
             fieldText.style,
@@ -127,15 +134,17 @@ const styles = StyleSheet.create({
   field: {
     gap: spacing.smd,
   },
-  // Rosa Emma: white, a 1.5 pt 400 outline, radius 14, 52 pt high.
+  // 344j: white, a 1 pt outline, radius 14, 52 pt high.
   input: {
     backgroundColor: colors.card,
     borderColor: colors.fieldBorder,
     borderRadius: radii.inset,
-    borderWidth: 1.5,
+    borderWidth: 1,
     minHeight: 52,
     paddingHorizontal: spacing.mdLg,
   },
+  // C01b3, C01b4: the field being written.
+  inputFocused: { borderColor: colors.text, borderWidth: 2 },
   inputError: {
     borderColor: colors.destructivo,
     borderWidth: 2,

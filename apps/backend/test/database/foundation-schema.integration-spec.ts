@@ -27,6 +27,7 @@ describe('foundation migration', () => {
 
     expect(result.rows.map(({ table_name: tableName }) => tableName)).toEqual([
       'back_office.attendance_reviews',
+      'back_office.cash_close_explanations',
       'back_office.cash_closes',
       'back_office.cost_budget_lines',
       'back_office.equipment',
@@ -38,6 +39,7 @@ describe('foundation migration', () => {
       'back_office.pay_rate_rules',
       'back_office.pay_statement_lines',
       'back_office.pay_statements',
+      'back_office.recurring_expenses',
       'back_office.salary_payments',
       'back_office.staff_pay_periods',
       'back_office.staff_payout_qrs',
@@ -90,6 +92,8 @@ describe('foundation migration', () => {
       'booking.sessions',
       'booking.staff_branch_assignments',
       'booking.staff_members',
+      'booking.studio_closure_moves',
+      'booking.studio_closures',
       'booking.studio_settings_versions',
       'booking.subscriptions',
       'booking.waitlist_entries',

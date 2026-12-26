@@ -1,3 +1,4 @@
+import { ApiReadError } from "../api/read-failures";
 import {
   profilePhotoMaxEdge,
   uploadReadinessPollMilliseconds,
@@ -43,6 +44,16 @@ describe("waitForUploadReady", () => {
     const waited = sleep.mock.calls.length * uploadReadinessPollMilliseconds;
     expect(waited).toBeGreaterThanOrEqual(27_000);
     expect(waited).toBeLessThanOrEqual(28_000);
+  });
+
+  it("asks again after a read the server failed to answer", async () => {
+    const readState = jest
+      .fn()
+      .mockRejectedValueOnce(new ApiReadError(503, "unexpected_error"))
+      .mockResolvedValueOnce("ready");
+
+    await expect(waitForUploadReady(readState, async () => undefined)).resolves.toBeUndefined();
+    expect(readState).toHaveBeenCalledTimes(2);
   });
 
   it("sends a profile photo at 1024 px", () => {

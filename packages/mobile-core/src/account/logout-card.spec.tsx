@@ -26,7 +26,7 @@ describe("LogoutCard", () => {
       minHeight: 52,
     });
     expect(screen.getByText("Cerrar sesión")).toHaveStyle({
-      ...textVariants.boton,
+      ...textVariants["boton-contorno"],
       color: "#A04640",
     });
     const glyph = screen.getByTestId("glyph-logout", hidden);

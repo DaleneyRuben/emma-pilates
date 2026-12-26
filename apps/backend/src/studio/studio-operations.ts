@@ -20,6 +20,7 @@ export type MonthKpiReport = {
   activeClients: number;
   newClients: number;
   renewedClients: number;
+  renewalBase: number;
   renewalPercent: number;
   minimumCancellations: number;
   cashCentavos?: number;

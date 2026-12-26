@@ -63,6 +63,42 @@ describe("what a health pause does, row by row", () => {
     ]);
   });
 
+  // R14: ending a pause a renewal split shortens both plans, told apart by name.
+  it("says when each plan ends when the pause is split between two", () => {
+    expect(
+      rows({
+        ...bare,
+        action: "end",
+        plan: { ...grantPreview.plan, endsOn: "2026-12-20", endsOnAfter: "2026-12-11" },
+        otherPlans: [
+          {
+            subscriptionId: "plan-2",
+            planName: "Paquete de 8 clases",
+            endsOn: "2027-01-20",
+            endsOnAfter: "2027-01-11",
+          },
+        ],
+        cancelledBookings: [
+          { ...grantPreview.cancelledBookings[0]!, startsAt: "2027-01-05T22:00:00.000Z" },
+        ],
+      }),
+    ).toEqual([
+      [
+        "El plan vence el vie 11 dic",
+        grantPreview.plan.planName,
+        "Con la pausa completa, el dom 20 dic",
+      ],
+      [
+        "El plan vence el lun 11 ene",
+        "Paquete de 8 clases",
+        "Con la pausa completa, el mié 20 ene",
+      ],
+      // The second plan still reaches that day.
+      ["Se cancela 1 reserva", "mar 5 ene · 18:00 · vuelve a su plan"],
+      notice,
+    ]);
+  });
+
   // Owner, 2026-12-22 (rule 38): taking the health pause away gives the other one back.
   it("says her 15-day pause comes back", () => {
     expect(
@@ -243,6 +279,9 @@ describe("the pause's own words", () => {
       "Del mar 17 nov al dom 20 dic · 34 días",
       "Puede reservar desde el lun 21 dic",
     ]);
+    // Booking ADR-0022: back before the studio opens, she still cannot book.
+    expect(pauseHeroLines("2026-11-17", "2026-12-20", { until: "2026-12-22" })).toHaveLength(1);
+    expect(pauseHeroLines("2026-11-17", "2026-12-20", { until: "2026-12-21" })).toHaveLength(2);
     expect(pauseHeroLines("2026-12-07", "2026-12-20")[0]).toBe("Del lun 7 al dom 20 dic · 14 días");
   });
 

@@ -9,7 +9,11 @@ const openNewSession = async (page: Page) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Horario" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Nueva clase", exact: true }).click();
+  // A week with no classes left, as on a weekend, offers the button twice.
+  await page
+    .getByRole("button", { name: "Nueva clase", exact: true })
+    .first()
+    .click();
   const panel = page.getByRole("dialog", { name: "Nueva clase" });
   await expect(panel.getByLabel("Fecha")).toBeVisible();
   return panel;
@@ -59,6 +63,21 @@ test.describe("AW36 Fecha de apertura", () => {
 
       await date.pressSequentially("01122026");
 
+      await expect(date).toHaveValue("01/12/2026");
+
+      // With a date there: a click anywhere, then from its start.
+      await page.keyboard.press("Tab");
+      await date.click();
+      await page.keyboard.type("15102027");
+      await expect(date).toHaveValue("15/10/2027");
+      for (let step = 0; step < 10; step += 1) {
+        await page.keyboard.press("ArrowLeft");
+      }
+      await page.keyboard.type("01122026");
+      await expect(date).toHaveValue("01/12/2026");
+
+      await date.clear();
+      await page.keyboard.type("01122026");
       await expect(date).toHaveValue("01/12/2026");
     });
   }

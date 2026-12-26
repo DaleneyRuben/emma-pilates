@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Since FIX-060 every active Client is a promotions contact without being asked, except who carries the mark «No quiere promociones»: she is left out of the list, its search and its file until the mark is removed (owner, 2026-12-24).
+
 [ADR-0097](./0097-erase-personal-data-when-a-client-account-closes.md) keeps a Promotion Contact only for a former Client who ticks the box while closing their own Account, so the studio has nobody else it may send promotions to. BE-023 lets a Client with an open Account give or withdraw the same consent from Perfil:
 
 - Each period of consent is a **Promotions Consent** row (`booking.client_promotions_consents`): the Client, when they agreed, and when they stopped. A partial unique index allows one open consent per Client. Turning the switch on again starts a new row, so earlier periods stay as the record of what the person agreed to and when. The rows hold no personal data of their own; the name, email, and phone are read from the Client and Account while the consent is open.

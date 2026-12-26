@@ -25,6 +25,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { CardLabel } from "../ui/card-pieces";
 import { createCoordinatorApi } from "./coordinator-api";
 import { contactOutcomeLabels } from "./contact-list-copy";
+import { firstClassQueryKey } from "./first-class/use-first-class";
 
 /** Who a contact is logged with: enough for the sheet's line and the banner. */
 export type ContactTarget = { clientId: string; name: string; phone: string | null };
@@ -38,6 +39,7 @@ const outcomes = Object.keys(contactOutcomeLabels) as LogClientContactDtoOutcome
 export function refreshClientContacts(queryClient: QueryClient, clientId: string) {
   for (const queryKey of [
     getListContactAlertsQueryKey(),
+    firstClassQueryKey(),
     getListClientContactsQueryKey(clientId),
     getGetAssistantClientOverviewQueryKey(clientId),
   ]) {

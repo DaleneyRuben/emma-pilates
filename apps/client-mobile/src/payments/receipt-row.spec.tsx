@@ -56,8 +56,8 @@ describe("ReceiptRow", () => {
 
   // Testing session: «Comprobante l…» on a 402 pt iPhone. The board's
   // measures leave the title whole: no row sides (344u), «Cambiar» in 14 pt bold
-  // with 14 pt sides, 8 pt between it and the ×, and the title shrinks a
-  // little rather than cut on a narrower phone or a larger text size.
+  // with 14 pt sides, 8 pt between it and the ×, and the title takes a second
+  // line rather than cut on a narrower phone or a larger text size.
   it("lays the ready row out as C10b so the title is never cut", async () => {
     const screen = await render(
       <ReceiptRow {...handlers()} receipt={{ localUri: "file:///r.jpg", status: "ready" }} />,
@@ -78,7 +78,8 @@ describe("ReceiptRow", () => {
       width: 44,
     });
     const title = screen.getByText("Comprobante listo");
-    expect(title).toHaveProp("adjustsFontSizeToFit", true);
-    expect(title).toHaveProp("numberOfLines", 1);
+    // It wraps when it does not fit: Android shrank it under its own note.
+    expect(title.props.adjustsFontSizeToFit).toBeUndefined();
+    expect(title.props.numberOfLines).toBeUndefined();
   });
 });

@@ -132,6 +132,16 @@ describe("createCredentialStore biometric key", () => {
     await expect(store.wasBiometricOfferDeclined()).resolves.toBe(true);
     expect(values.get("client.biometric-offer-declined")).toBe("true");
   });
+
+  it("remembers an offer she has not answered, until she does", async () => {
+    const store = createCredentialStore(memoryStorage().storage, "client");
+
+    await expect(store.isBiometricOfferPending()).resolves.toBe(false);
+    await store.setBiometricOfferPending(true);
+    await expect(store.isBiometricOfferPending()).resolves.toBe(true);
+    await store.setBiometricOfferPending(false);
+    await expect(store.isBiometricOfferPending()).resolves.toBe(false);
+  });
 });
 
 // PR #372 kept the session itself behind the prompt; those phones move to a

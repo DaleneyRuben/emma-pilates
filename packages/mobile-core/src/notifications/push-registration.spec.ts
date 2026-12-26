@@ -1,4 +1,9 @@
-import { releasePushRegistration, syncPushRegistration } from "./push-registration";
+import { answerTimeoutMs } from "../api/answered-in-time";
+import {
+  createPushRegistrar,
+  releasePushRegistration,
+  syncPushRegistration,
+} from "./push-registration";
 import type { PushPlatform } from "./push-platform";
 
 const installationId = "3f0d4c1e-7c1b-4a8e-9a55-5d7c3b2a1f00";
@@ -109,5 +114,95 @@ describe("releasePushRegistration", () => {
     expect(url).toBe("/api/v1/notifications/devices/current/deactivate");
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body as string)).toEqual({ installationId, reason: "logout" });
+  });
+});
+
+describe("createPushRegistrar", () => {
+  const registrar = (fetcher: jest.Mock, device: PushPlatform, now?: () => number) =>
+    createPushRegistrar({
+      fetcher,
+      installationId: async () => installationId,
+      now,
+      platform: device,
+    });
+
+  it("tells the server again after a day", async () => {
+    let at = 0;
+    const fetcher = respond(204);
+    const register = registrar(fetcher, platform(), () => at);
+    await register();
+    at = 23 * 60 * 60 * 1000;
+    await register();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    at = 24 * 60 * 60 * 1000;
+    await register();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("registers again when the sign-out that released the phone failed", async () => {
+    const fetcher = respond(204);
+    const register = registrar(fetcher, platform());
+    await register();
+    await releasePushRegistration({ fetcher, installationId: async () => installationId });
+    await register();
+
+    expect(fetcher.mock.calls.map(([, init]) => (init as RequestInit).method)).toEqual([
+      "PUT",
+      "POST",
+      "PUT",
+    ]);
+  });
+
+  it("sends the answer she gave while an earlier check was running", async () => {
+    const fetcher = respond(204);
+    let answer: (status: "undetermined") => void = () => undefined;
+    const getPermissionStatus = jest
+      .fn()
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+      )
+      .mockResolvedValue("granted");
+    const register = registrar(fetcher, platform({ getPermissionStatus }));
+
+    const first = register();
+    const afterHerYes = register();
+    answer("undetermined");
+    await Promise.all([first, afterHerYes]);
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing again after a refusal the server took, and says so when it did not", async () => {
+    const fetcher = respond(500);
+    const register = registrar(
+      fetcher,
+      platform({ getPermissionStatus: jest.fn().mockResolvedValue("denied") }),
+    );
+    await register();
+    fetcher.mockResolvedValue(new Response(null, { status: 204 }));
+    await register();
+    await register();
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("tries again after a server that never answered", async () => {
+    jest.useFakeTimers();
+    try {
+      const fetcher = jest.fn(() => new Promise(() => undefined));
+      const register = registrar(fetcher, platform());
+      const first = register();
+      await jest.advanceTimersByTimeAsync(answerTimeoutMs);
+      await first;
+
+      void register();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

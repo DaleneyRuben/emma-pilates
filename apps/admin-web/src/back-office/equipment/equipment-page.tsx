@@ -5,10 +5,8 @@ import { useState } from "react";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { PageHeader } from "../../components/page/page-header";
 import { PageNotice } from "../../components/page/page-notice";
-import {
-  LoadingNotice,
-  QueryFailure,
-} from "../../components/page/query-failure";
+import { LoadingLists } from "../../components/page/loading-tiles";
+import { QueryFailure } from "../../components/page/query-failure";
 import { PageWithPanel } from "../../components/panel/page-with-panel";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
@@ -157,7 +155,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
             onRetry={() => reads.forEach((read) => void read.refetch())}
           />
         ) : holdings === undefined ? (
-          <LoadingNotice>Cargando equipos…</LoadingNotice>
+          <LoadingLists rows={[2, 4]}>Cargando equipos…</LoadingLists>
         ) : (
           <>
             <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />

@@ -50,7 +50,7 @@
   animation: carga-aparece 300ms ease-out 400ms both;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (not ((pointer: coarse) and (orientation: portrait))) {
   .carga-logo {
     width: 260px;
   }

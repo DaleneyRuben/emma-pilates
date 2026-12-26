@@ -1,0 +1,29 @@
+# After typing in Editar perfil: the open keyboard covers «Guardar cambios» on
+# an iPhone and on a landscape Android tablet. Call this only with the keyboard
+# open: hideKeyboard is Back on Android.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - scrollUntilVisible:
+          element: "Guardar cambios"
+          direction: DOWN
+          timeout: 15000
+# iOS counts the button behind the keyboard as visible, and a tap there types a
+# key. Drag the form instead, starting above the keyboard on any screen; where
+# the whole form already fits (iPad), it only bounces back.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: "50%,45%"
+          end: "50%,20%"
+          duration: 600
+      - waitForAnimationToEnd:
+          timeout: 3000

@@ -37,7 +37,7 @@ describe("«Crea tu cuenta» with a code it was given", () => {
     );
 
     expect(screen.getByText("Crea tu cuenta")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Código de referido")).toHaveProp("value", "LUCIA");
+    expect(screen.getByLabelText("Código de tu amiga (opcional)")).toHaveProp("value", "LUCIA");
     expect(await screen.findByText("Código de Lucía")).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Recomendación de una amiga" })).toBeChecked();
 
@@ -53,7 +53,7 @@ describe("«Crea tu cuenta» with a code it was given", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Código de referido")).toHaveProp("value", "LUCIA"),
+      expect(screen.getByLabelText("Código de tu amiga (opcional)")).toHaveProp("value", "LUCIA"),
     );
     expect(await screen.findByText("Código de Lucía")).toBeOnTheScreen();
   });

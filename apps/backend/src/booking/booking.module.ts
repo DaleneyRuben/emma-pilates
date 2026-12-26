@@ -24,6 +24,7 @@ import {
   TrainerSessionRosterController,
 } from './trainer.controller';
 import { boliviaDate } from '../time/bolivia-time';
+import { createSessionDetail } from './client/session-detail';
 import { createCatalogRepository } from './catalog/prisma-catalog-repository';
 import {
   BranchCatalogController,
@@ -77,8 +78,14 @@ import {
 } from './payments/payments.controller';
 import { TransferInstructionsController } from './transfer-qr/transfer-instructions.controller';
 import { createPrismaPaymentCommands } from './payments/prisma-payment-commands';
-import { readFounderRenewal } from './payments/prisma-founder-membership';
+import { readFounderRenewalDeadline } from './payments/founder-gap';
+import { createQrHolds } from './payments/qr-hold/qr-hold';
+import {
+  QrHoldController,
+  qrHolds,
+} from './payments/qr-hold/qr-hold.controller';
 import { priceFounderPlanList } from './payments/founder-plan-quote';
+import { isOutOfClasses } from './payments/classes-ran-out';
 import { readRenewalStartsOn } from './payments/prisma-start-date-allocation';
 import {
   ClientEvaluationsController,
@@ -175,14 +182,18 @@ import { daysOffWiring } from './evaluations/days-off/days-off-wiring';
 import { clientContactsWiring } from './first-90-days/client-contacts-wiring';
 import { saleMistakesWiring } from './payments/mistake-reports/sale-mistakes-wiring';
 import { trainerPendingAttendanceWiring } from './trainer-pending-attendance.controller';
+import { unfinishedPurchasesWiring } from './payments/unfinished-purchases/unfinished-purchases-wiring';
 import { clientSalesWiring } from './payments/client-sales/client-sales.controller';
 import { clientPhotoWiring } from './client/client-photo-wiring';
 import { clientHomeWiring } from './client/home/client-home-wiring';
 import { staffPhotoWiring } from './staff/photo/staff-photo-wiring';
+import { firstClassWiring } from './first-class/first-class-wiring';
+import { plansEndingWiring } from './plans-ending/plans-ending-wiring';
 import { first90DaysWiring } from './first-90-days/first-90-days-wiring';
 import { invoiceDataWiring } from './payments/invoice-data/invoice-data-wiring';
 import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
 import { healthPauseWiring } from './health-pause/health-pause-wiring';
+import { studioClosureWiring } from './studio-closures/studio-closure-wiring';
 import { observationWiring } from './payments/observation/observation-wiring';
 
 @Module({
@@ -218,6 +229,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ClientFreezesController,
     AdministratorSessionsController,
     AssistantClientsController,
+    QrHoldController,
     ...adminWebReads.controllers,
     ...accountClosure.controllers,
     ...promotionsWiring.controllers,
@@ -233,6 +245,9 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...saleMistakesWiring.controllers,
     ...trainerPendingAttendanceWiring.controllers,
     ...clientSalesWiring.controllers,
+    ...unfinishedPurchasesWiring.controllers,
+    ...firstClassWiring.controllers,
+    ...plansEndingWiring.controllers,
     ...acquisitionWiring.controllers,
     ...clientPhotoWiring.controllers,
     ...clientHomeWiring.controllers,
@@ -242,6 +257,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...invoiceFileWiring.controllers,
     ...observationWiring.controllers,
     ...healthPauseWiring.controllers,
+    ...studioClosureWiring.controllers,
     EvaluationSlotsController,
     ClientEvaluationsController,
     NutritionistEvaluationsController,
@@ -464,10 +480,16 @@ import { observationWiring } from './payments/observation/observation-wiring';
               repository
                 .findFutureSubscription(clientId, after)
                 .then((found) => (found === null ? null : toSummary(found))),
-            readFounderRenewal: (clientId) =>
-              readFounderRenewal(prisma, clientId),
+            readFounderRenewalDeadline: (clientId) =>
+              readFounderRenewalDeadline(
+                prisma,
+                clientId,
+                boliviaDate(new Date()),
+              ),
             readRenewalStartsOn: (clientId) =>
               readRenewalStartsOn(prisma, clientId, new Date()),
+            readClassesRanOut: (subscriptionId) =>
+              isOutOfClasses(prisma, { subscriptionId, now: new Date() }),
             ...clientSubscriptionFreezeReads(prisma),
           });
         },
@@ -518,8 +540,12 @@ import { observationWiring } from './payments/observation/observation-wiring';
     {
       provide: sessionDetail,
       inject: [PRISMA_CLIENT],
-      useFactory: (prisma: PrismaClient) => (sessionId: string) =>
-        createCatalogRepository(prisma).findSessionDetail(sessionId),
+      useFactory: (prisma: PrismaClient) =>
+        createSessionDetail(
+          prisma,
+          createCatalogRepository(prisma),
+          () => new Date(),
+        ),
     },
     {
       provide: paymentCommands,
@@ -545,6 +571,12 @@ import { observationWiring } from './payments/observation/observation-wiring';
           payments,
           now: () => new Date(),
         }),
+    },
+    {
+      provide: qrHolds,
+      inject: [PRISMA_CLIENT],
+      useFactory: (prisma: PrismaClient) =>
+        createQrHolds(prisma, { now: () => new Date() }),
     },
     {
       provide: receiptObjectStorage,
@@ -608,6 +640,9 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...saleMistakesWiring.providers(PRISMA_CLIENT),
     ...trainerPendingAttendanceWiring.providers(PRISMA_CLIENT),
     ...clientSalesWiring.providers(PRISMA_CLIENT),
+    ...unfinishedPurchasesWiring.providers(PRISMA_CLIENT),
+    ...firstClassWiring.providers(PRISMA_CLIENT),
+    ...plansEndingWiring.providers(PRISMA_CLIENT),
     ...acquisitionWiring.providers(PRISMA_CLIENT),
     ...clientPhotoWiring.providers(PRISMA_CLIENT),
     ...clientHomeWiring.providers(PRISMA_CLIENT),
@@ -617,6 +652,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...invoiceFileWiring.providers(PRISMA_CLIENT),
     ...observationWiring.providers(PRISMA_CLIENT),
     ...healthPauseWiring.providers(PRISMA_CLIENT),
+    ...studioClosureWiring.providers(PRISMA_CLIENT),
   ],
 })
 export class BookingModule {}

@@ -181,4 +181,43 @@ describe('promoteWaitlist', () => {
       await expect(promoteAt('2026-09-10T16:00:00Z')).resolves.toEqual([]);
     });
   });
+
+  // Owner, 2026-12-23: guests wait like everyone, but never for the last place.
+  it.each([
+    [1, ['plan-1']],
+    [2, ['guest-1', 'plan-1']],
+    [3, ['guest-1', 'guest-2', 'plan-1']],
+  ])('with %i places free promotes %j', async (free, expected) => {
+    const promoted = await promoteWaitlist(
+      { sessionId: 'session-id' },
+      {
+        loadSession: jest.fn().mockResolvedValue({
+          id: 'session-id',
+          startsAt: new Date('2026-09-10T16:00:00Z'),
+          endsAt: new Date('2026-09-10T17:00:00Z'),
+          capacity: free,
+          state: 'scheduled',
+        }),
+        countLiveBookings: jest.fn().mockResolvedValue(0),
+        loadActiveEntries: jest.fn().mockResolvedValue(
+          ['guest-1', 'guest-2', 'plan-1'].map((clientId) => ({
+            id: clientId,
+            clientId,
+            joinedByAccountId: 'account-id',
+          })),
+        ),
+        findEligibleSubscription: ({ clientId }) =>
+          Promise.resolve({
+            id: `subscription-${clientId}`,
+            spendsGuestPass: clientId.startsWith('guest'),
+          }),
+        hasOverlappingBooking: jest.fn().mockResolvedValue(false),
+        createBooking: ({ clientId }) => Promise.resolve({ id: clientId }),
+        closeAsPromoted: jest.fn().mockResolvedValue(undefined),
+        now: () => new Date('2026-09-10T12:00:00Z'),
+      },
+    );
+
+    expect(promoted.map(({ entryId }) => entryId)).toEqual(expected);
+  });
 });

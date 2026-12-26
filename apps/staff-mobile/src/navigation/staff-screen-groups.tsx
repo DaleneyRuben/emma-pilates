@@ -38,6 +38,7 @@ import { NutritionistAgendaScreen } from "../nutritionist/nutritionist-agenda-sc
 import { RequestDaysOffScreen } from "../nutritionist/request-days-off-screen";
 import { MonthEarningsScreen } from "../profile/earnings/month-earnings-screen";
 import { PayGroupScreen } from "../profile/pay-group-screen";
+import { PaidEvaluationsScreen } from "../profile/paid-evaluations-screen";
 import { PayStatementScreen } from "../profile/pay-statement-screen";
 import { PayoutQrScreen } from "../profile/payout-qr/payout-qr-screen";
 import { StaffChangePasswordScreen } from "../profile/staff-change-password-screen";
@@ -154,6 +155,8 @@ const payScreens = {
   PayStatement: PayStatementScreen,
   // Follow-up 339a: «Lo que ganaste por mes», from Mis pagos; `{ month?: "YYYY-MM" }`.
   MonthEarnings: MonthEarningsScreen,
+  // R19: a Nutritionist's paid Evaluations of a week or a month.
+  PaidEvaluations: PaidEvaluationsScreen,
   PayGroup: PayGroupScreen,
 };
 const cancelClassScreens = { CancelClass: CancelClassScreen, CancelSession: CancelSessionScreen };

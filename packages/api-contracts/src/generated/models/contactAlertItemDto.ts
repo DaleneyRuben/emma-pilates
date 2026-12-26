@@ -20,11 +20,20 @@ export interface ContactAlertItemDto {
   phone: string | null;
   /** Start Date of the first real Plan, Bolivia civil date */
   startedOn: string;
+  /** Still in her first 90 days: her reason goes after «Nueva». Older builds ignore it (1.7.0) */
+  isNew?: boolean;
   /**
    * End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it.
    * @nullable
    */
   planEndsOn?: string | null;
+  /**
+   * Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it.
+   * @minimum 0
+   */
+  classesLeft?: number;
+  /** The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it. */
+  promotionsRefused?: boolean;
   /** Her first-90-days reasons; empty when only a plan reason lists her */
   reasons: ContactAlertItemDtoReasonsItem[];
   /** Her plan reasons (staff usability 4.1). Older builds ignore them */

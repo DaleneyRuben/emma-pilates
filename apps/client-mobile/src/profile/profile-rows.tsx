@@ -8,8 +8,9 @@ import {
   type StatePillTone,
   surfaces,
   Text,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
@@ -68,28 +69,32 @@ export function ProfileRow({
       ) : (
         <Text variant="pastilla">{value}</Text>
       )}
-      {chevron ? <Chevron flush size={16} strokeWidth={1.5} /> : null}
+      {chevron ? <Chevron flush size={16} /> : null}
     </Pressable>
   );
 }
 
-/** A Perfil section's rows between lines, split by hairlines. */
-export function ProfileRowCard({ children }: { children: ReactNode }) {
-  const rows = Children.toArray(children).filter(isValidElement);
+/** A Perfil section's rows, a soft line between them. */
+export function ProfileRowCard({
+  children,
+  closed = false,
+}: {
+  children: ReactNode;
+  /** C18p3: «Plan actual» alone, as the closed card her plan would fill. */
+  closed?: boolean;
+}) {
   return (
-    <View style={styles.card}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} testID="profile-row-divider" />}
-          {row}
-        </Fragment>
-      ))}
+    <View style={closed ? styles.closed : styles.card}>
+      <RowLines inset={40 + spacing.smLg} testID="profile-row-divider">
+        {children}
+      </RowLines>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
+  closed: { ...surfaces.outlined, justifyContent: "center", minHeight: 64, paddingHorizontal: 14 },
   // Redesign (kit `menu`): the icon on a 40 pt 100 disc.
   disc: {
     alignItems: "center",
@@ -100,8 +105,6 @@ const styles = StyleSheet.create({
     width: 40,
   },
   endPill: { alignSelf: "center" },
-  // C18 (344u): the hairline as wide as the lines.
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
   labels: { flex: 1, gap: 1 },
   pressed: { backgroundColor: colors.rowHover },

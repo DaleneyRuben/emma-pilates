@@ -18,14 +18,14 @@ import {
 
 const updatedLine = (updatedAt: string | null): string =>
   updatedAt === null
-    ? "Es el QR de prueba del servidor"
+    ? "Es un QR de prueba: sube el del estudio"
     : `Actualizado el ${formatListDate(boliviaParts(updatedAt).date)}`;
 
 function QrImage() {
   const image = useQuery(studioQrImageQueryOptions());
 
   return (
-    <div className="flex size-[220px] shrink-0 items-center justify-center overflow-hidden rounded-tarjeta border border-borde bg-suave p-4 text-texto">
+    <div className="flex size-[220px] shrink-0 items-center justify-center overflow-hidden rounded-hero border border-borde bg-suave p-4 text-texto">
       {image.data !== undefined ? (
         <img
           src={image.data}
@@ -41,7 +41,7 @@ function QrImage() {
           size={120}
           strokeWidth={1}
           aria-hidden="true"
-          className="text-primario"
+          className="stroke-borde-fuerte"
         />
       )}
     </div>
@@ -106,10 +106,11 @@ export function StudioQrPage() {
             />
             <Button
               busy={upload.isPending}
+              busyLabel="Subiendo el QR…"
               onClick={() => picker.current?.click()}
             >
               <Upload size={18} aria-hidden="true" />
-              {upload.isPending ? "Subiendo el QR…" : "Subir un QR nuevo"}
+              Subir un QR nuevo
             </Button>
             {upload.isError ? (
               <InlineError>{qrUploadMessage(upload.error)}</InlineError>

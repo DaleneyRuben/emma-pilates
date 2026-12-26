@@ -1,17 +1,21 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { branchSuppliesQueryOptions } from "../back-office/supplies/supply-queries";
-import { payStatementsQueryOptions } from "../back-office/payroll/pay-statement-queries";
+import { peopleIn } from "../back-office/payroll/staff-pay/staff-pay-format";
+import { staffPayQueryOptions } from "../back-office/payroll/staff-pay/staff-pay-queries";
 import { feedbackTableQueryOptions } from "../feedback/feedback-queries";
 import { requestedFreezesQueryOptions } from "../oversight/freezes/freeze-queries";
-import { contactAlertCountQueryOptions } from "../people/contact-alerts/contact-alert-queries";
+import {
+  contactCountOf,
+  useContactLists,
+} from "../people/contact-alerts/use-contact-count";
 import { pendingPaymentCountQueryOptions } from "../payments/payment-queries";
 import type { PendingCounts } from "./home-pending";
 
 /**
  * What waits on Inicio, from the reads the tabs already make. The
  * Coordinator also reads freezes, new comments and low stock (ADR-0108),
- * never payments or pay; a read that fails counts nothing rather than
- * blocking Inicio.
+ * never payments or pay. A read that fails counts nothing and is named in
+ * `failure`, so Inicio never says nothing waits without knowing it (6-09).
  */
 export function usePendingCounts({
   seesMoney,
@@ -21,13 +25,18 @@ export function usePendingCounts({
   seesMoney: boolean;
   branchId: string | undefined;
   month: string;
-}): PendingCounts & { loading: boolean } {
+}): {
+  counts: PendingCounts;
+  loading: boolean;
+  /** The first read that never answered, and how to ask for them again. */
+  failure: { error: unknown; retry: () => void } | undefined;
+} {
   const payments = useQuery({
     ...pendingPaymentCountQueryOptions(),
     enabled: seesMoney,
   });
   const freezes = useQuery(requestedFreezesQueryOptions());
-  const contactAlerts = useQuery(contactAlertCountQueryOptions());
+  const contactLists = useContactLists();
   const feedback = useQuery(
     feedbackTableQueryOptions({
       page: 1,
@@ -44,31 +53,49 @@ export function usePendingCounts({
     // so Inicio keeps its cards instead of going back to the logo.
     placeholderData: keepPreviousData,
   });
-  const statements = useQuery({
-    ...payStatementsQueryOptions({ month }),
+  // 6-01: Sueldos' own month, which also brings a closed month still unpaid.
+  const salaries = useQuery({
+    ...staffPayQueryOptions(month),
     enabled: seesMoney,
   });
+
+  const reads = [
+    payments,
+    freezes,
+    ...contactLists,
+    feedback,
+    lowStock,
+    salaries,
+  ];
+  const failed = reads.filter(
+    (query) => query.isError && query.data === undefined,
+  );
+  const [first] = failed;
 
   return {
     // WEB-045: until every read Inicio counts has answered (or failed), it
     // cannot say «Todo al día»; it shows the branded loading state instead.
     // A paused read (offline) still counts as loading; a disabled one does
     // not.
-    loading: [
-      payments,
-      freezes,
-      contactAlerts,
-      feedback,
-      lowStock,
-      statements,
-    ].some((query) => query.isPending && query.fetchStatus !== "idle"),
-    payments: payments.data ?? 0,
-    freezes: freezes.data?.totalItems ?? 0,
-    contactAlerts: contactAlerts.data ?? 0,
-    feedback: feedback.data?.newCount ?? 0,
-    lowStock: lowStock.data ?? 0,
-    statements:
-      statements.data?.filter((statement) => statement.state === "draft")
-        .length ?? 0,
+    loading: reads.some(
+      (query) => query.isPending && query.fetchStatus !== "idle",
+    ),
+    failure:
+      first === undefined
+        ? undefined
+        : {
+            error: first.error,
+            retry: () => failed.forEach((query) => void query.refetch()),
+          },
+    counts: {
+      payments: payments.data ?? 0,
+      freezes: freezes.data?.totalItems ?? 0,
+      contactAlerts: contactCountOf(contactLists),
+      feedback: feedback.data?.newCount ?? 0,
+      lowStock: lowStock.data ?? 0,
+      statements: peopleIn(
+        salaries.data?.rows.filter((row) => row.standing === "to_pay") ?? [],
+      ),
+    },
   };
 }

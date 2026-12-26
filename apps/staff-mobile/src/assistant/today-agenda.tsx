@@ -21,6 +21,7 @@ import { StyleSheet, View } from "react-native";
 import { RowCard } from "../ui/card-pieces";
 import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
 import { ScheduleClassRow } from "../schedule/schedule-class-card";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { splitNextClass } from "../trainer/next-class";
 import { minutesLabel, startTime } from "../ui/session-time";
@@ -91,7 +92,7 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
         <BoneMainCard height={150} />
       </LoadingState>,
     );
-  if (sessions.isError || sessions.data.status !== 200) {
+  if (sessions.data?.status !== 200 || readFailed(sessions)) {
     return frame(
       <QueryFailure
         label="No pudimos cargar las clases de hoy."

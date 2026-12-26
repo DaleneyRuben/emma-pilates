@@ -1,4 +1,4 @@
-import { ScreenHeader } from "@pilates/mobile-core";
+import { ScreenHeader, type TabletColumnWidth } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 
 import { NotificationBell } from "./notification-bell";
@@ -17,6 +17,7 @@ export function RootHeader({
   eyebrow,
   label,
   note,
+  tabletWidth,
   title,
 }: {
   action?: ReactNode;
@@ -26,6 +27,8 @@ export function RootHeader({
   eyebrow?: string;
   label?: string;
   note?: string;
+  /** The width of the centred column under it on a tablet (10A). */
+  tabletWidth?: TabletColumnWidth;
   title: string;
 }) {
   const accessory =
@@ -39,6 +42,7 @@ export function RootHeader({
     <ScreenHeader
       eyebrow={eyebrow}
       subtitle={note}
+      tabletWidth={tabletWidth}
       testID="root-header"
       title={title}
       titleAccessory={accessory}

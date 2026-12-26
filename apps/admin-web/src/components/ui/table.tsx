@@ -2,8 +2,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 // Follow-up 345: a list on a closed card with a fine line; its columns'
-// names in small capitals over 72 px rows divided by the same line. On the
-// phone a table drawn by hand stacks each row's cells with their column
+// names in small capitals over rows of at least 52 px (W25) divided by the
+// same line. On the phone a table drawn by hand stacks each row's cells with their column
 // name (`data-label`); DataTable's lists draw ListRow there instead.
 export function Table({
   className,
@@ -14,7 +14,7 @@ export function Table({
 }: ComponentProps<"table"> & {
   lead?: ReactNode;
   footer?: ReactNode;
-  /** The phone's list of rows: no card, between two lines. */
+  /** The phone's list of rows, with no card. */
   flat?: boolean;
 }) {
   return (
@@ -22,7 +22,7 @@ export function Table({
       data-slot="table-container"
       className={
         flat
-          ? "border-y border-borde md:overflow-hidden md:rounded-tarjeta md:border md:bg-superficie"
+          ? "md:overflow-hidden md:rounded-tarjeta md:border md:border-borde md:bg-superficie"
           : "w-full overflow-hidden rounded-tarjeta border border-borde bg-superficie"
       }
     >
@@ -34,7 +34,7 @@ export function Table({
       <table
         data-slot="table"
         className={cn(
-          "w-full caption-bottom border-collapse tipo-compacto text-texto max-md:block",
+          "w-full caption-bottom border-collapse tipo-cuerpo text-texto max-md:block",
           className,
         )}
         {...props}
@@ -102,7 +102,7 @@ export function TableCell({ className, ...props }: ComponentProps<"td">) {
       data-slot="table-cell"
       className={cn(
         cellSides,
-        "h-[72px] py-2.5 align-middle max-md:flex max-md:h-auto max-md:empty:hidden max-md:justify-between max-md:gap-4 max-md:px-0! max-md:py-1.5 max-md:before:tipo-etiqueta max-md:before:text-texto max-md:before:content-[attr(data-label)]",
+        "h-[52px] py-2.5 align-middle max-md:flex max-md:h-auto max-md:empty:hidden max-md:justify-between max-md:gap-4 max-md:px-0! max-md:py-1.5 max-md:before:tipo-etiqueta max-md:before:text-texto max-md:before:content-[attr(data-label)]",
         className,
       )}
       {...props}

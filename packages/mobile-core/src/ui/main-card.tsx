@@ -35,7 +35,7 @@ export type MainCardProps = {
   /** The text column's width, so a long title wraps before the drawing (kit `textW`). */
   textWidth?: number;
   title: string;
-  /** The title starts with the class's hour (344e, 344j): Crimson 28, read first. */
+  /** The title starts with the class's hour (344e, 344j), read first. */
   titleIsHour?: boolean;
 };
 
@@ -157,7 +157,7 @@ export function MainCard({
               <Text tone="onRose" variant="boton-chico">
                 {link.label}
               </Text>
-              <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+              <Chevron size={16} tone="onRose" />
             </Pressable>
           )}
         </View>

@@ -13,26 +13,25 @@ const addDays = (civilDate: string, days: number): string => {
   return date.toISOString().slice(0, 10);
 };
 
-// booking ADR-0005: today through today plus the Studio Settings limit, and
-// the Opening Date itself while it is still ahead, even past the limit.
+/** The Opening Date while it is still ahead: no first Plan starts before it. */
+export function openingAhead(today: string, openingDate: string | null): string | null {
+  return openingDate !== null && openingDate > today ? openingDate : null;
+}
+
+// booking ADR-0005 and ADR-0018: today through today plus the Studio Settings
+// limit; before the opening, the opening day through that many days after it.
 export function startDateOptions(input: {
   today?: string;
   startDateLimitDays: number;
   openingDate: string | null;
 }): StartDateOption[] {
   const today = input.today ?? boliviaCivilDate(new Date());
-  const window = upcomingCivilDates(today, input.startDateLimitDays + 1);
-  const latest = window[window.length - 1] ?? today;
-  const presale =
-    input.openingDate !== null && input.openingDate > today && input.openingDate > latest
-      ? input.openingDate
-      : null;
-  const dates = presale === null ? window : [...window, presale];
+  const first = openingAhead(today, input.openingDate) ?? today;
 
-  return dates.map((date, index) => ({
+  return upcomingCivilDates(first, input.startDateLimitDays + 1).map((date) => ({
     date,
-    label: index === 0 ? "Hoy" : presale === date ? "Día de apertura" : date,
-    weekday: index === 0 ? "Hoy" : presale === date ? "Día de apertura" : "",
+    label: date === today ? "Hoy" : date,
+    weekday: date === today ? "Hoy" : "",
     day: date.slice(8, 10).replace(/^0/, ""),
   }));
 }

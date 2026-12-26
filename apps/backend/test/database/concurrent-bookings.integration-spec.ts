@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { BookingState, PrismaClient } from '../../src/generated/prisma/client';
+import { prismaTransactionOptions } from '../../src/database/prisma-transaction-options';
 import { commandProblem } from '../../src/booking/booking-command-problems';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import {
@@ -20,7 +21,11 @@ describe('concurrent Bookings into one Session', () => {
 
   beforeAll(async () => {
     context = await startDatabaseTestContext();
-    prisma = new PrismaClient({ adapter: new PrismaPg(context.pool) });
+    // As in production: Prisma's own 5 s end every racer on a busy machine.
+    prisma = new PrismaClient({
+      adapter: new PrismaPg(context.pool),
+      transactionOptions: prismaTransactionOptions,
+    });
   });
 
   afterAll(async () => {

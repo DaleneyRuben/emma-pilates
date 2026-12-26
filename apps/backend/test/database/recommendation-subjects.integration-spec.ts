@@ -107,7 +107,7 @@ describe('recommendation subjects', () => {
     expect(reopened.find((row) => row.subject === clientId)?.state).toBe('new');
   });
 
-  it('resolves every open finding when a month has none left', async () => {
+  it('resolves every open finding when the current month has none left, and no client of a past one', async () => {
     const month = new Date('2026-08-01T00:00:00.000Z');
     const clientId = randomUUID();
     await context.pool.query(
@@ -117,11 +117,19 @@ describe('recommendation subjects', () => {
       [randomUUID(), clientId],
     );
 
-    const result = await recomputeRecommendations(prisma, { month, today });
+    const recompute = async (today: string) => {
+      const result = await recomputeRecommendations(prisma, {
+        month,
+        today: new Date(`${today}T00:00:00.000Z`),
+      });
+      expect(result.written).toBe(0);
+      return (await readRecommendations(prisma, { month })).map(
+        (row) => row.state,
+      );
+    };
 
-    expect(result.written).toBe(0);
-    const listed = await readRecommendations(prisma, { month });
-    expect(listed.map((row) => row.state)).toEqual(['resolved']);
+    await expect(recompute('2026-09-01')).resolves.toEqual(['seen']);
+    await expect(recompute('2026-08-23')).resolves.toEqual(['resolved']);
   });
 
   it('counts classes cancelled for the minimum toward a weak schedule', async () => {

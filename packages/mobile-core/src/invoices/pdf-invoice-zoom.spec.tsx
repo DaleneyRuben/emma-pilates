@@ -128,6 +128,10 @@ describe("The PDF viewer's zoom on Android", () => {
 
     expect(transformValue(viewer, "scale")).toBe(1);
     expect(viewer.getByTestId("pdf-invoice-pages")).toHaveProp("scrollEnabled", true);
+    expect(viewer.getByTestId("pdf-invoice-pages")).toHaveProp(
+      "showsVerticalScrollIndicator",
+      false,
+    );
 
     await pinch(2.5);
 

@@ -53,8 +53,8 @@ env:
             id: "pay-group"
           timeout: 10000
       - takeScreenshot: e2-concepto-por-dia
-      - tapOn: "Volver"
+      - tapOn: "Volver.*"
       - assertVisible:
           id: "pay-statement"
-      - tapOn: "Volver"
+      - tapOn: "Volver.*"
       - assertVisible: "Historial"

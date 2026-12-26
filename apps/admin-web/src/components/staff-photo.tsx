@@ -6,7 +6,7 @@ import { type ReactNode, useState } from "react";
 import { cn } from "../lib/cn";
 import { initials } from "../lib/initials";
 
-// Initials are 12 px, 14 on a row's circle and 20 on the portrait; the 18 and 20 px dots are too small for any text on
+// Initials are 12 px, 14 on a row's circle and 24 on the portrait; the 18 and 20 px dots are too small for any text on
 // the scale, so they show the colour alone.
 const sizes = {
   18: "size-[18px]",
@@ -14,7 +14,7 @@ const sizes = {
   32: "size-8 tipo-pastilla",
   36: "size-9 tipo-pastilla",
   40: "size-10 tipo-boton-chico",
-  64: "size-16 tipo-titulo-bloque",
+  64: "size-16 tipo-titulo-seccion",
 } as const;
 const tiny = new Set([18, 20]);
 

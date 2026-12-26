@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import { expectButtonBlock } from "../block-test-support";
+import { expectOpenBlock } from "../block-test-support";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
 
 function section(booked: boolean) {
@@ -29,7 +29,7 @@ describe("Evaluation slots failure", () => {
   it("draws the failure on the ground under «Reserva tu evaluación»", async () => {
     const screen = await render(section(false));
 
-    expectButtonBlock(screen.getByTestId("query-failure"));
+    expectOpenBlock(screen.getByTestId("query-failure"));
     expect(screen.getByTestId("query-failure-disc")).toHaveStyle({
       backgroundColor: "#EFE1DD",
       height: 56,

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, Keyboard } from "react-native";
 
-import { insideCenteredColumn, jsonResponse } from "../test-support";
+import { jsonResponse } from "../test-support";
 import {
   assistantRoutes,
   expiredOverview,
@@ -35,9 +35,9 @@ async function selectLucia(routes: Parameters<typeof openClientSearch>[0]) {
   expect(screen.getByText(emptyPanel)).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByPlaceholderText(searchField), "luc");
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ })).toBeOnTheScreen();
   });
-  await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
+  await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }));
   await waitFor(() => {
     expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
   });
@@ -94,7 +94,7 @@ describe("Assistant flows on a tablet", () => {
       paddingVertical: 28,
     });
     expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
     });
     expect(screen.getByText(emptyPanel)).toHaveStyle({
@@ -114,7 +114,7 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByPlaceholderText(searchField)).toBeOnTheScreen();
     expect(screen.queryByText(emptyPanel)).toBeNull();
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeSelected();
+    expect(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ })).toBeSelected();
 
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
     await waitFor(() => {
@@ -197,13 +197,15 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 520,
     });
-    // E-P02T, E-P06T: the back link spans the screen; only the body is centred.
-    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
+    // 15A: the back link and the title keep the form's edges.
+    expect(screen.getByTestId("back-bar-block-content")).toHaveStyle({ maxWidth: 520 });
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
     });
-    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
+    // 15A: the result's back link keeps the same edges.
+    expect(screen.getByTestId("back-bar-block-content")).toHaveStyle({ maxWidth: 520 });
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 520 });
 
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));

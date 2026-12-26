@@ -7,7 +7,7 @@ import {
   maintenanceSeptember,
   repairSeptember,
   voidedRepair,
-  expenseReportHandler,
+  expenseMonthHandler,
 } from "../../test/expense-fixtures";
 import {
   apiUrl,
@@ -34,7 +34,7 @@ describe("Gastos: editing and eliminating an Expense", () => {
   beforeEach(() => {
     items = [repairSeptember, maintenanceSeptember];
     voidBody = undefined;
-    server.use(...signedInHandlers(), expenseReportHandler());
+    server.use(...signedInHandlers(), expenseMonthHandler());
     server.use(
       categoriesHandler(),
       http.get(apiUrl(expensesPath), () => jsonResponse(expensePage(items))),
@@ -203,7 +203,7 @@ describe("Gastos on a narrow browser: the row actions", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => {
-    server.use(...signedInHandlers(), expenseReportHandler());
+    server.use(...signedInHandlers(), expenseMonthHandler());
     server.use(
       categoriesHandler(),
       http.get(apiUrl(expensesPath), () =>

@@ -16,4 +16,6 @@ export interface UpdateAdminClientProfileDto {
    * @nullable
    */
   phone: string | null;
+  /** Whether she does not want promotions; left as it is when absent */
+  promotionsRefused?: boolean;
 }

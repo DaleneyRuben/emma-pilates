@@ -222,6 +222,29 @@ describe('client discovery (e2e)', () => {
       });
   });
 
+  // The app on 1.6.0 reads `freeze` alone, so it stays as it was.
+  it('serves the pauses besides the one in freeze', async () => {
+    const freeze = {
+      id: 'freeze-id',
+      state: 'approved',
+      startsOn: '2026-09-20',
+      endsOn: '2026-09-24',
+    };
+    const otherPauses = [{ startsOn: '2026-09-28', endsOn: '2026-10-02' }];
+    subscriptionView.mockResolvedValueOnce({
+      ...planView,
+      freeze,
+      otherPauses,
+    });
+    await request(app.getHttpServer())
+      .get('/api/v1/clients/current/subscription')
+      .set('authorization', bearer)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ freeze, otherPauses });
+      });
+  });
+
   // Walkthrough n.º 56: the app tells a Guest Pass from a Plan with no
   // classes left, and shows when its class was used.
   it('serves a Guest Pass with the start of the class it was used for', async () => {

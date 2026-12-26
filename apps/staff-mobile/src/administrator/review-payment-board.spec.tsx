@@ -77,7 +77,7 @@ describe("Confirmar pago as the board draws it", () => {
     );
     await openToConfirm(screen);
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Confirmar pago de Carla Mendoza" }),
+      await screen.findByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }),
     );
 
     await waitFor(() => expect(screen.getByTestId("review-facts")).toBeOnTheScreen());
@@ -85,10 +85,7 @@ describe("Confirmar pago as the board draws it", () => {
     expect(
       within(screen.getByTestId("review-facts")).getAllByTestId("plain-row-disc").length,
     ).toBeGreaterThan(1);
-    // 344u: receipt, breakdown and facts share one line, and the fold arrow ends with it.
-    for (const block of ["payment-breakdown", "review-facts"]) {
-      expect(screen.getByTestId(block)).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
-    }
+    // 344u: the fold arrow ends with its block.
     const fold = within(screen.getByTestId("payment-breakdown")).getByTestId("chevron", {
       includeHiddenElements: true,
     });
@@ -96,6 +93,12 @@ describe("Confirmar pago as the board draws it", () => {
     // E-D04: «Podrás subir la factura…» is gone.
     expect(screen.queryByText(/^Podrás subir la factura/)).toBeNull();
     expect(screen.getByTestId("review-actions")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    // Follow-up 379: the facts wait under the receipt, over the pinned buttons.
+    await fireEvent(screen.getByTestId("review-facts"), "layout", {
+      nativeEvent: { layout: { height: 400, width: 390, x: 0, y: 0 } },
+    });
+    await fireEvent(screen.getByTestId("review-facts"), "contentSizeChange", 390, 700);
+    expect(screen.getByTestId("foot-fade")).toHaveProp("pointerEvents", "none");
 
     expect(screen.queryByText("Total")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver desglose" }));

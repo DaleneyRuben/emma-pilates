@@ -21,11 +21,17 @@ export const trimmed = <Input extends Record<string, unknown>>(
     ]),
   ) as Input;
 
+const takenNames = [
+  ['branches_active_normalized_name_key', 'branch_name_taken'],
+  ['class_types_active_normalized_name_key', 'class_type_name_taken'],
+  ['plans_visible_normalized_name_key', 'plan_name_taken'],
+] as const;
+
 // Database checks guard every catalog value; their violations map to one code.
 const translate = (error: unknown): never => {
   const cause = databaseCause(error);
-  if (cause.includes('class_types_active_normalized_name_key')) {
-    throw new AdministrationError('class_type_name_taken');
+  for (const [index, code] of takenNames) {
+    if (cause.includes(index)) throw new AdministrationError(code);
   }
   if (cause.includes('violates check constraint') || cause.includes('23514')) {
     throw new AdministrationError('invalid_catalog_value');

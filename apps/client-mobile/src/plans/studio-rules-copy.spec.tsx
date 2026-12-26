@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -48,12 +48,12 @@ const booking = {
   endsAt: new Date(startsAt.getTime() + 50 * 60 * 1_000).toISOString(),
 };
 
-const withoutPlan = (rules: () => Response) =>
+const withoutPlan = (rules: () => Response, plans: () => Response = () => jsonResponse([plan])) =>
   routeFetcher({
     "/api/v1/clients/current": () => jsonResponse(profile),
     "/api/v1/clients/current/subscription": () =>
       jsonResponse({ status: "none", subscription: null }),
-    "/api/v1/plans": () => jsonResponse([plan]),
+    "/api/v1/plans": plans,
     "/api/v1/plans/plan-8": () => jsonResponse(plan),
     "/api/v1/studio-rules": rules,
   });
@@ -64,29 +64,45 @@ describe("Client copy from the Studio Settings", () => {
     clearMobileQueryCache();
   });
 
-  it("prices «Paquetes desde» from the cheapest visible Plan", async () => {
+  // Device round 5-15: the single class is no package, and the list already
+  // carries the price this client pays while the launch discount holds.
+  const single = {
+    ...plan,
+    id: "plan-1",
+    name: "1 clase",
+    classAllowance: 1,
+    priceCentavos: 9_000,
+  };
+
+  it.each([
+    ["the cheapest package, never the single class", [single, plan], "Desde Bs 590"],
+    [
+      "her launch price",
+      [single, { ...plan, listPriceCentavos: 59_000, priceCentavos: 50_200 }],
+      "Desde Bs 502",
+    ],
+    ["nothing with only the single class", [single], null],
+    ["nothing while the plans cannot be read", null, null],
+  ])("prices Inicio from %s", async (_, plans, line) => {
     const screen = await render(
       <App
         runtime={createClientRuntime(
-          withoutPlan(() => jsonResponse({ ...studioRules, plansFromPriceCentavos: 8_000 })),
+          withoutPlan(
+            () => jsonResponse({ ...studioRules, plansFromPriceCentavos: 9_000 }),
+            () => (plans === null ? jsonResponse({}, 503) : jsonResponse(plans)),
+          ),
         )}
       />,
     );
 
-    await waitFor(() => {
-      expect(screen.getByText("Desde Bs 80")).toBeOnTheScreen();
-    });
-  });
-
-  it("leaves the price out while the rules cannot be read", async () => {
-    const screen = await render(
-      <App runtime={createClientRuntime(withoutPlan(() => jsonResponse({}, 503)))} />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText("Elige tu plan y empieza a moverte")).toBeOnTheScreen();
-    });
-    expect(screen.queryByText(/^Desde Bs/)).toBeNull();
+    expect(await screen.findByText("Elige tu plan y empieza a moverte")).toBeOnTheScreen();
+    if (line === null) {
+      // Time for the answer to arrive and draw the wrong price.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(screen.queryByText(/^Desde Bs/)).toBeNull();
+    } else {
+      expect(await screen.findByText(line)).toBeOnTheScreen();
+    }
   });
 
   it("writes the configured Cancellation Window in the Plan detail", async () => {

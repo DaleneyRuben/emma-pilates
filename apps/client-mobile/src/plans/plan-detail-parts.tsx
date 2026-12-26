@@ -9,6 +9,7 @@ import {
   spacing,
   surfaces,
   Text,
+  SoftLine,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -41,7 +42,7 @@ export function PlanIncludes({
   const recommendation = planRecommendation(plan);
   return (
     <View>
-      <SectionTitle>Qué incluye</SectionTitle>
+      <SectionTitle gap={spacing.sm}>Qué incluye</SectionTitle>
       {/* Redesign C09: icon and words, nothing to tap, compact rows without dividers. */}
       <View style={styles.includes} testID="plan-includes">
         {branches === null ? null : <Fact icon="calendar" text={branches} />}
@@ -84,7 +85,7 @@ function BreakdownRow({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * C09's «Desglose»: between lines, the list price, the discount, and the
+ * C09's «Desglose», one line over the total (follow-up 370): the list price, the discount, and the
  * total in `cifra`. Round 2 (C09s): without a discount, only the total.
  */
 export function PlanBreakdown({ plan }: { plan: PlanDto }) {
@@ -107,15 +108,15 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
   }
   return (
     <View>
-      <SectionTitle>Desglose</SectionTitle>
+      <SectionTitle gap={spacing.sm}>Desglose</SectionTitle>
       <View style={styles.group}>
         <BreakdownRow label="Precio del plan" value={formatBolivianos(list)} />
-        <View style={styles.hairline} />
+
         <BreakdownRow
           label={`Descuento ${percent} %`}
           value={`−${formatBolivianos(list - plan.priceCentavos)}`}
         />
-        <View style={styles.hairline} />
+        <SoftLine />
         {total}
       </View>
     </View>
@@ -123,11 +124,10 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
 }
 
 const styles = StyleSheet.create({
-  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 28 },
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 32 },
   factText: { flex: 1 },
   group: { ...surfaces.card, overflow: "hidden" },
   includes: { ...surfaces.card, paddingVertical: spacing.smd },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   row: {
     alignItems: "center",
     flexDirection: "row",

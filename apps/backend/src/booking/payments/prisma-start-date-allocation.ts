@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { pausedDaysOf } from '../health-pause/absorbed-days';
 import { SubscriptionState } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/client';
 import {
@@ -7,14 +8,22 @@ import {
 } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
-import { decideRenewal } from './early-renewal';
+import {
+  decideRenewal,
+  type ClassesThatMove,
+  type RenewalDecision,
+} from './early-renewal';
 import { PaymentRuleError } from './payment-errors';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { resolveStartDate } from './start-date';
 import { loadActiveSubscription } from './subscription-allocation';
 import { computeSubscriptionTerm } from './subscription-term';
+import { usableDaysIn } from './usable-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 
 type Transaction = Prisma.TransactionClient;
+
+const dayMilliseconds = 24 * 60 * 60 * 1_000;
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
@@ -92,11 +101,23 @@ export const allocateStartDate = (input: {
   startsOn: Date;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
+  classesMove?: ClassesThatMove;
 } => {
   const running =
     input.active !== null &&
     input.active.endsOn.getTime() >= input.today.getTime();
   if (input.sold === true && input.requested !== null && !running) {
+    // A later Opening Date may have moved the Plan before this one ahead of
+    // today, and the database takes one future Subscription per Client.
+    if (
+      input.futureSubscriptionId !== null &&
+      input.requested.getTime() > input.today.getTime()
+    ) {
+      throw rule(
+        'future_subscription_exists',
+        'A future Subscription already exists',
+      );
+    }
     return { startsOn: input.requested, subscriptionIdToEndEarly: null };
   }
   if (input.active === null) {
@@ -110,12 +131,17 @@ export const allocateStartDate = (input: {
     };
   }
 
-  const renewal = decideRenewal({
+  const decided = decideRenewal({
     today: input.today,
     current: input.active,
     futureSubscriptionId: input.futureSubscriptionId,
     requested: input.requested,
+    sold: input.sold,
   });
+  const renewal =
+    decided.chosen && input.sold !== true
+      ? startInsideWindow(decided, input.today, input.rules)
+      : decided;
   // A Guest Pass or Courtesy Access ends the day before the paid Plan, so a
   // class it still holds must fall before that start (FIX-019, owner
   // 2026-10-30): the class keeps its pass instead of hanging on an ended one.
@@ -125,19 +151,38 @@ export const allocateStartDate = (input: {
     lastBookedOn !== null &&
     renewal.startsOn.getTime() <= lastBookedOn.getTime()
   ) {
+    // Paid already, for a day her pass could not know when she booked: the
+    // class passes to the Plan with what pays for it (owner, 2026-12-24).
+    if (input.sold === true && input.active.guestPass === true) {
+      return { ...renewal, classesMove: 'booked' };
+    }
     throw rule(
       'start_date_before_booked_class',
       'The Plan must start after the class the current pass holds',
     );
   }
-  if (renewal.chosen && input.sold !== true) {
-    resolveStartDate({
-      today: input.today,
-      requested: renewal.startsOn,
-      ...input.rules,
-    });
-  }
   return renewal;
+};
+
+// Before the opening the window moves the start, and with it the last day of
+// the pass or Plan that ends on its eve.
+const startInsideWindow = (
+  decided: RenewalDecision,
+  today: Date,
+  rules: StartDateRules,
+): RenewalDecision => {
+  const { startsOn } = resolveStartDate({
+    today,
+    requested: decided.startsOn,
+    ...rules,
+  });
+  return {
+    ...decided,
+    startsOn,
+    ...(decided.endsOn === undefined
+      ? {}
+      : { endsOn: new Date(startsOn.getTime() - dayMilliseconds) }),
+  };
 };
 
 const rule = (code: PaymentRuleError['code'], message: string) =>
@@ -163,6 +208,8 @@ type PlanCut = {
   actor: AuditActor;
   now: Date;
   paymentId: string;
+  /** It takes only closed days, so her pauses keep what they gave the Plan. */
+  keepsPausedDays?: true;
 };
 
 // The audit is what a void reads to give the days back.
@@ -189,6 +236,15 @@ export const cutSubscription = async (
     });
   }
   const { actor } = input;
+  const usableDays = await usableDaysIn(
+    transaction,
+    { id: input.subscriptionId, ...current },
+    await readClosedDays(transaction),
+  );
+  const pausedDays =
+    input.keepsPausedDays === true
+      ? {}
+      : await pausedDaysOf(transaction, input.subscriptionId);
   await transaction.auditRecord.create({
     data: {
       actionCode: 'subscription.ended_early',
@@ -208,6 +264,8 @@ export const cutSubscription = async (
         expired,
         renewalStartsOn: civil(input.startsOn),
         paymentId: input.paymentId,
+        usableDays,
+        ...pausedDays,
       },
     },
   });

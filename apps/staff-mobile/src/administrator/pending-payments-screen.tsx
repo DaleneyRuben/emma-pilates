@@ -213,7 +213,16 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
         <RowCard>
           {payments.map((payment) => (
             <PersonRow
-              accessibilityLabel={`Confirmar pago de ${payment.clientName}`}
+              // A screen reader hears the plan, the time and the amount the row shows.
+              accessibilityLabel={[
+                `Confirmar pago de ${payment.clientName}`,
+                describeSale(payment),
+                formatNotificationTime(payment.submittedAt, now, { short: true }),
+                formatMoney(payment.amountDueCentavos),
+                payment.regularization === true ? "Nuevo comprobante" : undefined,
+              ]
+                .filter(Boolean)
+                .join(", ")}
               amount={formatMoney(payment.amountDueCentavos)}
               // §4 and S10 (E-D02a): one line, «hace 34 min».
               detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now, { short: true })}`}
@@ -230,8 +239,9 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
               onPress={() => open(payment.id)}
               selected={split && payment.id === panel.chosenId}
               testID={`pending-payment-${payment.id}`}
-              amountTag={
-                // Follow-up 331 S4, E-D02e: a new receipt for an observed sale.
+              foot={
+                // Follow-up 331 S4, E-D02e: a new receipt for an observed sale; beside
+                // the amount the tag cut the plan and the time (audit 2-32).
                 payment.regularization === true ? (
                   <StatePill testID={`pending-payment-tag-${payment.id}`} tone="soft">
                     Nuevo comprobante

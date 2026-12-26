@@ -8,18 +8,24 @@ import {
   HttpException,
   Inject,
   Put,
+  Query,
+  Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { authenticatedPrincipalResolver } from '../../system-identity/authentication/authentication.controller';
 import {
   authenticateBearer,
   type PrincipalResolver,
 } from '../../system-identity/authentication/bearer-principal';
+import { isCivilDate } from '../payments/freeze.dto';
 import { run } from '../administration/administration-http';
 import type {
   StudioSettingsOperations,
@@ -27,6 +33,7 @@ import type {
 } from './prisma-studio-settings';
 import { StudioSettingsError } from './studio-settings';
 import {
+  OpeningMovesDto,
   parseUpdateStudioSettings,
   StudioRulesDto,
   StudioSettingsDto,
@@ -87,6 +94,30 @@ export class AdministratorStudioSettingsController {
     return toDto(await runSettings(() => this.operations.read(principal)));
   }
 
+  @Get('opening-moves')
+  @ApiOperation({ operationId: 'getOpeningMoves' })
+  @ApiQuery({ name: 'openingDate', type: String, format: 'date' })
+  @ApiOkResponse({ type: OpeningMovesDto })
+  @Header('Cache-Control', 'no-store')
+  async openingMoves(
+    @Headers('authorization') authorization: string | undefined,
+    @Query('openingDate') openingDate: unknown,
+  ): Promise<OpeningMovesDto> {
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    if (typeof openingDate !== 'string' || !isCivilDate(openingDate)) {
+      throw new BadRequestException({
+        code: 'invalid_request',
+        detail: 'Invalid Opening Date',
+      });
+    }
+    return runSettings(() =>
+      this.operations.openingMoves(openingDate, principal),
+    );
+  }
+
   @Put()
   @ApiOperation({ operationId: 'updateStudioSettings' })
   @ApiBody({ type: UpdateStudioSettingsDto })
@@ -121,14 +152,46 @@ export class StudioRulesController {
   constructor(
     @Inject(studioSettingsOperations)
     private readonly operations: StudioSettingsOperations,
+    @Inject(authenticatedPrincipalResolver)
+    private readonly principalResolver: PrincipalResolver,
   ) {}
 
   @Get()
   @ApiOperation({ operationId: 'getStudioRules' })
   @ApiOkResponse({ type: StudioRulesDto })
-  @Header('Cache-Control', 'public, max-age=60')
-  rules(): Promise<StudioRulesDto> {
-    return this.operations.rules();
+  async rules(
+    @Headers('authorization') authorization: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StudioRulesDto> {
+    const storeReview = await this.isStoreReviewer(authorization);
+    const rules = await this.operations.rules();
+    // Whoever taps «Ya puedes reservar» must not be told it is closed, and
+    // what a store reviewer reads is not for anybody else.
+    response.setHeader(
+      'Cache-Control',
+      rules.bookingOpen && !storeReview ? 'public, max-age=60' : 'no-store',
+    );
+    return rules;
+  }
+
+  // Anybody may read the rules, so a credential is never required and a dead
+  // one is no error. A store reviewer's puts the request on her side of the
+  // wall, where the studio is open (ADR-0114).
+  private async isStoreReviewer(
+    authorization: string | undefined,
+  ): Promise<boolean> {
+    if (authorization === undefined) return false;
+    try {
+      const principal = await authenticateBearer(
+        this.principalResolver,
+        authorization,
+        false,
+      );
+      return principal.storeReview === true;
+    } catch (error) {
+      if (error instanceof UnauthorizedException) return false;
+      throw error;
+    }
   }
 }
 

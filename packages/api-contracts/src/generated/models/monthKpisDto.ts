@@ -18,6 +18,8 @@ export interface MonthKpisDto {
   newClients: number;
   renewedClients: number;
   renewalPercent: number;
+  /** How many Plans ended in the month, which renewalPercent divides by; 0 when none did (1.7.0) */
+  renewalBase?: number;
   /** Classes cancelled for low demand (minimum not met or no booking) */
   minimumCancellations: number;
   cashCentavos?: number;

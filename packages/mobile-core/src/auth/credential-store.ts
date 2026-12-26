@@ -49,6 +49,8 @@ export function createCredentialStore(
   const legacyMarkerKey = `${prefix}authentication-session-biometric-enabled`;
   // Per device, so «Ahora no» outlives sign-out: `clear` never deletes it.
   const offerDeclinedKey = `${prefix}biometric-offer-declined`;
+  // Offered and not answered yet: the next launch offers again.
+  const offerPendingKey = `${prefix}biometric-offer-pending`;
   // Per device too: iOS later refuses Face ID to an app whose permission is off.
   const supportedKey = `${prefix}biometrics-supported`;
   function canUseBiometrics(): boolean {
@@ -118,6 +120,12 @@ export function createCredentialStore(
 
       await storage.setItemAsync(unlockSecretKey, unlockSecret, biometricOptions);
       await storage.setItemAsync(deviceKeyKey, deviceKey);
+    },
+    isBiometricOfferPending: async () => (await storage.getItemAsync(offerPendingKey)) === "true",
+    async setBiometricOfferPending(pending: boolean): Promise<void> {
+      await (pending
+        ? storage.setItemAsync(offerPendingKey, "true")
+        : storage.deleteItemAsync(offerPendingKey));
     },
     wasBiometricOfferDeclined: async () =>
       (await storage.getItemAsync(offerDeclinedKey)) === "true",

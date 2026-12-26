@@ -35,6 +35,13 @@ describe("contactRowLine", () => {
     );
   });
 
+  // Audit finding 3-A11-03: the reason holds later too, but she is not new.
+  it("leaves «Nueva» out after her first 90 days", () => {
+    expect(contactRowLine(item({ isNew: false, reasons: ["no_booking_7_days"] }))).toBe(
+      "7 días sin reservar",
+    );
+  });
+
   it("says when her plan ends or ended", () => {
     expect(
       contactRowLine(

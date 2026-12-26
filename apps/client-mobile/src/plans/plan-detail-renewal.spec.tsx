@@ -77,7 +77,11 @@ describe("Renewing from the Plan detail", () => {
 
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
     await waitFor(() => {
-      expect(created).toHaveBeenCalledWith({ planId: "plan-8", startsOn: "2026-10-01" });
+      expect(created).toHaveBeenCalledWith({
+        planId: "plan-8",
+        startsOn: "2026-10-01",
+        expectedAmountCentavos: 56_000,
+      });
     });
   });
 

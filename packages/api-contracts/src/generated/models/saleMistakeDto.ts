@@ -18,4 +18,9 @@ export interface SaleMistakeDto {
    * @nullable
    */
   reportedByName?: string | null;
+  /**
+   * The Branch that collected a sale in cash; null for a transfer
+   * @nullable
+   */
+  branchName?: string | null;
 }

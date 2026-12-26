@@ -6,6 +6,7 @@ import { InlineError } from "../../../components/ui/inline-error";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { PauseEffectRows } from "../../../plan-pause/pause-effect-rows";
 import { healthPauseEffects } from "../../../plan-pause/pause-effects";
+import { studioRulesQueryOptions } from "../../../studio-rules/studio-rules-queries";
 import {
   endCopy,
   firstNameOf,
@@ -34,6 +35,9 @@ export function EndPauseDialog({
   const today = boliviaToday();
   const firstName = firstNameOf(clientName);
   const copy = endCopy(pause, firstName, today);
+  // Ended before the studio opens booking, she still cannot book.
+  const rules = useQuery(studioRulesQueryOptions());
+  const closed = rules.data?.bookingOpen === false;
   const query = useQuery(endPreviewQueryOptions(pause));
   const preview = query.data;
   const end = useMutation({
@@ -87,7 +91,7 @@ export function EndPauseDialog({
       busy={end.isPending}
       onConfirm={() => end.mutate()}
     >
-      <p>{copy.line}</p>
+      {closed && !copy.removes ? null : <p>{copy.line}</p>}
       <SummaryRows boxed>
         <PauseEffectRows
           effects={healthPauseEffects(preview, firstName, today)}

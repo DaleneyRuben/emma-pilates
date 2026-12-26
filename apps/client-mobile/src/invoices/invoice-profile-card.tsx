@@ -3,7 +3,15 @@ import {
   saveCurrentClientInvoiceData,
   useGetCurrentClientInvoiceData,
 } from "@pilates/api-contracts";
-import { colors, Glyph, InlineError, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  colors,
+  Glyph,
+  InlineError,
+  spacing,
+  surfaces,
+  Text,
+  type InvoiceData,
+} from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -22,6 +30,9 @@ export function InvoiceProfileCard() {
   const read = useGetCurrentClientInvoiceData({ fetcher });
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  // C17h: the card says it failed, with the sheet closed (1-88); what she typed
+  // waits for the next «Editar».
+  const [draft, setDraft] = useState<{ data: InvoiceData | null; every: boolean } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const view = read.data?.status === 200 ? read.data.data : null;
   if (view === null || view.invoiceEveryPayment === undefined) return null;
@@ -38,10 +49,12 @@ export function InvoiceProfileCard() {
       );
       if (response.status !== 200) throw new Error("save_failed");
       await queryClient.invalidateQueries({ queryKey: getGetCurrentClientInvoiceDataQueryKey() });
-      setEditing(false);
+      setDraft(null);
     } catch {
+      setDraft({ data: invoiceData, every: invoiceEveryPayment });
       setFailure("No pudimos guardar tus datos. Inténtalo de nuevo.");
     } finally {
+      setEditing(false);
       setSaving(false);
     }
   };
@@ -73,8 +86,8 @@ export function InvoiceProfileCard() {
         <InvoiceDataSheet
           busy={saving}
           confirmLabel="Guardar"
-          initial={saved ?? view.invoiceData ?? null}
-          initialSwitch={view.invoiceEveryPayment}
+          initial={draft === null ? (saved ?? view.invoiceData ?? null) : draft.data}
+          initialSwitch={draft?.every ?? view.invoiceEveryPayment}
           onConfirm={(data, every) => void save(data, every)}
           onDismiss={() => setEditing(false)}
           requireData={false}

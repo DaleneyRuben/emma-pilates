@@ -4,8 +4,11 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { UnreachedClientDto } from "./unreachedClientDto";
 
 export interface SessionCancellationDto {
   /** @minimum 0 */
   affectedBookings: number;
+  /** The refunded Clients whose phone cannot receive the push notice: notices off, never signed in, or signed out. The notice still waits for them in the app. */
+  unreachedClients: UnreachedClientDto[];
 }

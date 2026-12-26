@@ -2,7 +2,8 @@
 # «El estudio» (C29/C29b) from Perfil › Ayuda (C18u). Mariana has never signed
 # in on a fresh fixtures database, so she sees the welcome; the flow seeds
 # Centro's Maps link and two WhatsApp numbers (scripts/seed.js
-# «studio-contact»), so it needs API_URL. Leaves Mariana's welcome seen.
+# «studio-contact»), so it needs API_URL. Leaves Mariana's welcome seen, so it
+# needs a fresh database and to run before her other flows (config.yaml).
 appId: ${APP_ID}
 env:
   EMAIL: mariana@example.com

@@ -6,13 +6,13 @@ import {
 } from "@pilates/api-contracts";
 import { useQueries } from "@tanstack/react-query";
 
+import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { useCashBranches } from "../../ui/branch-chips";
+import type { BoxState } from "./home-box";
 
 /** Today's cash of every Branch, summed for E-D01's «Caja de hoy». */
 export type CashToday = {
-  /** Branches closed today. */
-  closedCount: number;
   /** What the closed Branches counted. */
   countedCentavos: number;
   /** Closed Branches whose count differs from what was expected. */
@@ -29,9 +29,9 @@ export type CashToday = {
  * still open, and once all closed what they counted (decision 5.10).
  * Undefined until every Branch has answered.
  */
-export function useCashToday(): CashToday | undefined {
+export function useCashToday(): { cash: CashToday | undefined; failed: boolean } {
   const fetcher = useStaffFetcher();
-  const { options } = useCashBranches();
+  const { isError, options } = useCashBranches();
   const days = useQueries({
     queries: options.map((branch) => ({
       queryKey: getGetTodayCashCloseQueryKey({ branchId: branch.id }),
@@ -42,54 +42,50 @@ export function useCashToday(): CashToday | undefined {
   const loaded = days.map((day) =>
     day.data?.status === 200 ? (day.data.data as CashTodayDto) : null,
   );
-  if (options.length === 0 || loaded.some((day) => day === null)) return undefined;
+  if (options.length === 0 || loaded.some((day) => day === null)) {
+    return { cash: undefined, failed: isError || days.some(readFailed) };
+  }
   const all = loaded as CashTodayDto[];
   const closes = all.flatMap((day) => (day.close === null ? [] : [day.close]));
-  return {
-    closedCount: closes.length,
+  const cash = {
     countedCentavos: closes.reduce((sum, close) => sum + close.countedCentavos, 0),
     differingCount: closes.filter((close) => close.differenceCentavos !== 0).length,
     differenceCentavos: closes.reduce((sum, close) => sum + close.differenceCentavos, 0),
     expectedCentavos: all.reduce((sum, day) => sum + day.expectedCentavos, 0),
     open: closes.length < all.length,
   };
+  return { cash, failed: days.some(readFailed) };
 }
 
 const branchCount = (count: number) => (count === 1 ? "1 sucursal" : `${count} sucursales`);
 
 /**
- * The tile's words (decision 5.10): «Sin cerrar» over the expected cash with
- * «Esperado»; once all closed, the counted cash with «Cuadra ✓» and «Contado ·
- * 2 sucursales», or the difference as the tag («Faltan Bs 20», E-D01f), which
- * the tablet explains as «1 sucursal con diferencia» (E-D01fT).
+ * The box's words (8D): the expected cash until every Branch closes, then
+ * «Cuadra», or the counted cash with the difference in red («Faltan Bs 20»),
+ * which a tablet follows with how many Branches differ (E-D01fT).
  */
-export function cashTile(
-  cash: CashToday | undefined,
-  tablet: boolean,
-): { figure: string; pill: string; pillTone?: "destructivo"; sub?: string } {
-  if (cash === undefined) return { figure: formatMoney(0), pill: "Sin cerrar" };
+export function cashBox(cash: CashToday | undefined, tablet: boolean): BoxState {
+  if (cash === undefined) return { kind: "unknown" };
   if (cash.open) {
-    return { figure: formatMoney(cash.expectedCentavos), pill: "Sin cerrar", sub: "Esperado" };
+    return {
+      figure: formatMoney(cash.expectedCentavos),
+      kind: "waiting",
+      sub: "Esperado · sin cerrar",
+    };
   }
-  const figure = formatMoney(cash.countedCentavos);
-  if (cash.differingCount === 0) {
-    return { figure, pill: "Cuadra ✓", sub: `Contado · ${branchCount(cash.closedCount)}` };
-  }
+  if (cash.differingCount === 0) return { kind: "calm", words: "Cuadra" };
   const net = cash.differenceCentavos;
-  const pill =
+  const difference =
     net < 0
       ? `Faltan ${formatMoney(-net)}`
       : net > 0
         ? `Sobran ${formatMoney(net)}`
         : // Branches whose differences cancel out still differ.
           "Con diferencia";
-  // E-D01f: a difference is a solid Destructivo tag.
-  return tablet
-    ? {
-        figure,
-        pill,
-        pillTone: "destructivo",
-        sub: `${branchCount(cash.differingCount)} con diferencia`,
-      }
-    : { figure, pill, pillTone: "destructivo" };
+  return {
+    figure: formatMoney(cash.countedCentavos),
+    kind: "waiting",
+    sub: tablet ? `${difference} · ${branchCount(cash.differingCount)}` : difference,
+    urgent: true,
+  };
 }

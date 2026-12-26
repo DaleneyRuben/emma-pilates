@@ -3,6 +3,7 @@ import {
   createOneOffSession,
   createSessionSchedules,
   endSessionSchedule,
+  getGetBookingAnnouncementQueryKey,
   getListSessionSchedulesQueryKey,
   pauseSessionSchedule,
   resumeSessionSchedule,
@@ -140,6 +141,10 @@ export function useScheduleChange(branchId: string) {
         }),
         queryClient.invalidateQueries({
           queryKey: getListSessionSchedulesQueryKey({ branchId }),
+        }),
+        // The first week's classes (booking ADR-0022).
+        queryClient.invalidateQueries({
+          queryKey: getGetBookingAnnouncementQueryKey(),
         }),
       ]),
   });

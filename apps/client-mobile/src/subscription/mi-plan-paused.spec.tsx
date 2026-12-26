@@ -62,7 +62,9 @@ describe("Mi plan on hold or voided", () => {
     // Board C12s (follow-up 346): no label beside the name; the red line below says it.
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.queryByText("Pago por regularizar")).toBeNull();
-    expect(hero.queryByText(/^(Activo|Por vencer|En pausa)$/)).toBeNull();
+    expect(hero.getByText("Mi plan")).toBeOnTheScreen();
+    expect(hero.queryByText(/Activo|Por vencer|En pausa/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
     const card = within(screen.getByTestId("subscription-pause"));
     // Round 2 C12s (S9): the heading is red on the white card.
     expect(card.getByText("No pudimos confirmar tu pago")).toHaveStyle({ color: "#A04640" });
@@ -92,7 +94,7 @@ describe("Mi plan on hold or voided", () => {
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();
   });
 
-  it("says a voided Plan's day once, under the ring (C8, round 2 C12t)", async () => {
+  it("says a voided Plan's day once, in its rows (C8, C12t)", async () => {
     const screen = await openMiPlan(voided, (perfil) => {
       expect(perfil.getByText("Anulada")).toBeOnTheScreen();
       expect(
@@ -101,11 +103,11 @@ describe("Mi plan on hold or voided", () => {
       expect(perfil.queryByText("Plan vencido")).toBeNull();
     });
 
-    const hero = within(screen.getByTestId("subscription-hero"));
-    expect(hero.getByText("Último plan · 8 clases")).toBeOnTheScreen();
-    expect(hero.queryByText("Anulada")).toBeNull();
-    expect(hero.getByText(`Compra anulada el ${formatCivilDate("2026-12-04")}`)).toBeOnTheScreen();
-    expect(hero.queryByText("Plan vencido")).toBeNull();
+    const last = within(screen.getByTestId("detail-rows-Último plan · 8 clases"));
+    expect(last.getByText("Compra anulada")).toBeOnTheScreen();
+    expect(last.getByText(formatCivilDate("2026-12-04"))).toBeOnTheScreen();
+    expect(last.getByText("0 de 8")).toBeOnTheScreen();
+    expect(screen.queryByText("Plan vencido")).toBeNull();
     expect(screen.getByText("Empezó")).toBeOnTheScreen();
     expect(screen.getByText(formatCivilDate("2026-10-27"))).toBeOnTheScreen();
     expect(screen.queryByText("Anulada")).toBeNull();

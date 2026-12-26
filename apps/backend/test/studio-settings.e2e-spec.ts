@@ -1,3 +1,4 @@
+import { AuthenticationRequiredError } from '../src/system-identity/authentication/resolve-authenticated-principal';
 import { INestApplication } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -75,6 +76,7 @@ describe('studio settings (e2e)', () => {
     read: jest.fn<StudioSettingsOperations['read']>(),
     update: jest.fn<StudioSettingsOperations['update']>(),
     rules: jest.fn<StudioSettingsOperations['rules']>(),
+    openingMoves: jest.fn<StudioSettingsOperations['openingMoves']>(),
   };
 
   beforeEach(async () => {
@@ -88,7 +90,9 @@ describe('studio settings (e2e)', () => {
       plansFromPriceCentavos: 8_000,
       startDateLimitDays: 14,
       bookingWindowDays: 7,
+      invitesPerHostPerMonth: 2,
       openingDate: null,
+      bookingOpen: true,
     });
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -120,9 +124,45 @@ describe('studio settings (e2e)', () => {
         plansFromPriceCentavos: 8000,
         startDateLimitDays: 14,
         bookingWindowDays: 7,
+        invitesPerHostPerMonth: 2,
         openingDate: null,
+        bookingOpen: true,
       });
     expect(resolvePrincipal).not.toHaveBeenCalled();
+  });
+
+  it('never lets the closed booking be cached, since it opens at any moment', async () => {
+    operations.rules.mockResolvedValue({
+      cancellationWindowMinutes: 150,
+      evaluationPriceCentavos: 7_000,
+      plansFromPriceCentavos: 8_000,
+      startDateLimitDays: 14,
+      bookingWindowDays: 7,
+      invitesPerHostPerMonth: 2,
+      openingDate: '2027-01-18',
+      bookingOpen: false,
+    });
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .expect(200)
+      .expect('cache-control', 'no-store');
+  });
+
+  it('reads the credential it is given, without needing a live one', async () => {
+    resolvePrincipal.mockResolvedValue({ ...administrator, storeReview: true });
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .set('authorization', `Bearer ${'r'.repeat(43)}`)
+      .expect(200)
+      .expect('cache-control', 'no-store');
+    expect(resolvePrincipal).toHaveBeenCalledTimes(1);
+
+    resolvePrincipal.mockRejectedValue(new AuthenticationRequiredError());
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .set('authorization', `Bearer ${'e'.repeat(43)}`)
+      .expect(200)
+      .expect('cache-control', 'public, max-age=60');
   });
 
   it('reads every setting for the Administrator without caching', async () => {
@@ -133,6 +173,23 @@ describe('studio settings (e2e)', () => {
       .expect('cache-control', 'no-store')
       .expect({ ...view, updatedAt: '2026-10-23T15:00:00.000Z' });
     expect(operations.read).toHaveBeenCalledWith(administrator);
+  });
+
+  it('says how many Plans a new Opening Date would move', async () => {
+    operations.openingMoves.mockResolvedValue({ plans: 12 });
+    await request(app.getHttpServer())
+      .get(`${adminPath}/opening-moves?openingDate=2027-01-18`)
+      .set('authorization', bearer)
+      .expect(200)
+      .expect({ plans: 12 });
+    expect(operations.openingMoves).toHaveBeenCalledWith(
+      '2027-01-18',
+      administrator,
+    );
+    await request(app.getHttpServer())
+      .get(`${adminPath}/opening-moves?openingDate=2027-02-31`)
+      .set('authorization', bearer)
+      .expect(400);
   });
 
   it('saves the configurable values against the version the form read', async () => {
@@ -167,9 +224,24 @@ describe('studio settings (e2e)', () => {
     );
   });
 
+  // R22: how many friends a month, optional for the same reason.
+  it('passes the invitations a month on when the form sends them', async () => {
+    await request(app.getHttpServer())
+      .put(adminPath)
+      .set('authorization', bearer)
+      .send({ ...body, invitesPerHostPerMonth: 3 })
+      .expect(200);
+    const { expectedVersion, ...values } = body;
+    expect(operations.update).toHaveBeenCalledWith(
+      { expectedVersion, values: { ...values, invitesPerHostPerMonth: 3 } },
+      administrator,
+    );
+  });
+
   it.each([
     {},
     { ...body, bookingWindowDays: '7' },
+    { ...body, invitesPerHostPerMonth: '2' },
     { ...body, minimumBookings: '3' },
     { ...body, openingDate: 'mañana' },
     { ...body, cancellationWindowMinutes: 240 },

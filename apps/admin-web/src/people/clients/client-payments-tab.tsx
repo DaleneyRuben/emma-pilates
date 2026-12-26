@@ -43,7 +43,7 @@ export function ClientPaymentsTab({
               }
               aside={
                 <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
-                  <span className="tipo-titulo-bloque whitespace-nowrap tabular">
+                  <span className="tipo-valor whitespace-nowrap tabular">
                     {formatBolivianos(payment.amountDueCentavos)}
                   </span>
                   <PaymentStatePill state={payment.state} />
@@ -58,14 +58,16 @@ export function ClientPaymentsTab({
           ))
         }
       </ClientFileSection>
-      <TextLink asChild className="self-start">
-        <Link
-          to="/dinero/pagos"
-          search={{ page: 1, pageSize: 20, status: "all", q: clientName }}
-        >
-          Ver en Dinero
-        </Link>
-      </TextLink>
+      {payments.data?.items.length === 0 ? null : (
+        <TextLink asChild className="self-start">
+          <Link
+            to="/dinero/pagos"
+            search={{ page: 1, pageSize: 20, status: "all", q: clientName }}
+          >
+            Ver en Dinero
+          </Link>
+        </TextLink>
+      )}
     </>
   );
 }

@@ -153,9 +153,7 @@ describe("AW09 Supply form on a desktop browser", () => {
     ).not.toBeInTheDocument();
     expect(within(panel).getByText("2 unid.")).toBeInTheDocument();
     expect(
-      within(panel).getByText(
-        "Cambia solo con «Registrar retiro» y «Registrar reposición».",
-      ),
+      within(panel).getByText("Cambia solo con «Retiro» y «Reposición»."),
     ).toBeInTheDocument();
 
     await user.clear(within(panel).getByLabelText("Umbral de alerta"));

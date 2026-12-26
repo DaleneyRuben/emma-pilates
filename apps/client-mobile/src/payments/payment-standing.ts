@@ -18,12 +18,18 @@ export function paymentStandingOf(payment: PaymentDto | undefined): PaymentStand
 }
 
 /**
- * Reads `GET /payments/current`; a 404 (no Payment yet) or a failure is «none».
+ * Reads `GET /payments/current`; a 404 (no Payment yet) is «none». `failed`
+ * (audit 1.7.0, cause A) says it could not be read, so «none» is not known.
  * `pending` is true only while the first read is in flight: offline, the read
  * pauses and Inicio must still render from its cached answers (FIX-011).
  */
 export function usePaymentStanding(fetcher: typeof globalThis.fetch) {
   const current = useGetCurrentPayment({ fetcher, query: { refetchOnMount: "always" } });
   const payment = current.data?.status === 200 ? current.data.data : undefined;
-  return { pending: current.isLoading, standing: paymentStandingOf(payment) };
+  return {
+    failed: current.isError && current.data === undefined,
+    pending: current.isLoading,
+    query: current,
+    standing: paymentStandingOf(payment),
+  };
 }

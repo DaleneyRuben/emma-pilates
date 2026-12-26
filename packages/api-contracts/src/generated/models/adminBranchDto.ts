@@ -12,6 +12,8 @@ export interface AdminBranchDto {
   address: string;
   /** @nullable */
   mapsUrl?: string | null;
+  /** @nullable */
+  reviewUrl?: string | null;
   whatsappNumbers?: BranchWhatsappNumberDto[];
   /** @nullable */
   archivedAt: string | null;

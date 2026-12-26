@@ -26,7 +26,9 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useImpersonation } from "../impersonation/impersonation-context";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
+import { unknownFigure } from "../ui/home-tile";
 import { RootHeader } from "../ui/root-header";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { payPlacement } from "./pay-placement";
@@ -128,7 +130,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
             the Administrator's «Administración», everyone else's «Tus pagos». */}
         {administrator ? (
           <View testID="profile-group-admin">
-            <SectionTitle>Administración</SectionTitle>
+            <SectionTitle gap={spacing.sm}>Administración</SectionTitle>
             <RowCard>
               <ProfileRow
                 icon="eye"
@@ -147,7 +149,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           </View>
         ) : (
           <View testID="profile-group-pay">
-            <SectionTitle>Tus pagos</SectionTitle>
+            <SectionTitle gap={spacing.sm}>Tus pagos</SectionTitle>
             <RowCard>
               {/* E8 (ADR-0111): everyone who is paid reaches her pay from
                   here: her tab, or for the Assistant the screen itself. */}
@@ -162,22 +164,24 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
                 />
               )}
               <PayoutQrRow onPress={() => navigation.navigate("PayoutQr")} />
-              {trainer && referralCode !== null ? (
+              {/* A code that did not load keeps its row: its screen says so and tries again. */}
+              {trainer && (referralCode !== null || readFailed(ownCode)) ? (
                 <ProfileRow
                   icon="gift"
                   label="Tu código de referido"
                   onPress={() => navigation.navigate("ReferralCode")}
-                  value={referralCode}
+                  value={referralCode ?? undefined}
                 />
               ) : null}
             </RowCard>
           </View>
         )}
         <View testID="profile-group-settings">
-          <SectionTitle>Ajustes</SectionTitle>
+          <SectionTitle gap={spacing.sm}>Ajustes</SectionTitle>
           <RowCard>
             <ProfileRow
-              badge={unreadCount}
+              badge={readFailed(unread) ? 0 : unreadCount}
+              value={readFailed(unread) ? unknownFigure : undefined}
               icon="bell"
               label="Notificaciones"
               onPress={() => navigation.navigate("Notifications")}
@@ -205,7 +209,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
             «Preguntas frecuentes» alone would be a single row (E-D26). */}
         {administrator || viewingAs !== null ? null : (
           <View testID="profile-group-help">
-            <SectionTitle>Ayuda</SectionTitle>
+            <SectionTitle gap={spacing.sm}>Ayuda</SectionTitle>
             <RowCard>
               {reportsFaults ? (
                 // E-F01a, E-F02 (E-I17): first in Ayuda for the Trainer and the
@@ -240,6 +244,8 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
         {viewingAs === null ? (
           <LogoutCard
             onPress={() => setConfirmingLogout(true)}
+            // E-F01a.
+            room={spacing.xlSm}
             screenGap={bodyScroll.content.gap}
           />
         ) : null}

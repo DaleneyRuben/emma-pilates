@@ -3,7 +3,7 @@ import { delay, http } from "msw";
 import {
   categoriesHandler,
   expensePage,
-  expenseReportHandler,
+  expenseMonthHandler,
   expensesPath,
   repairSeptember,
   voidedRepair,
@@ -13,13 +13,13 @@ import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 
 // W11 (verification, 2026-11-20): the month's only Expense, once
-// eliminated, is under «Ver gastos borrados», and the confirmation says so.
-describe("Gastos: an eliminated Expense under «Ver gastos borrados»", () => {
+// eliminated, is under «Ver gastos eliminados», and the confirmation says so.
+describe("Gastos: an eliminated Expense under «Ver gastos eliminados»", () => {
   useMockServer();
   let voided = false;
   beforeEach(() => {
     voided = false;
-    server.use(...signedInHandlers(), expenseReportHandler());
+    server.use(...signedInHandlers(), expenseMonthHandler());
     server.use(
       categoriesHandler(),
       http.get(apiUrl(expensesPath), async ({ request }) => {
@@ -54,7 +54,7 @@ describe("Gastos: an eliminated Expense under «Ver gastos borrados»", () => {
     });
     expect(
       within(confirm).getByText(
-        "Deja de contar en los totales y en Informes › Dinero. Sale de la lista y queda en «Ver gastos borrados» del mes, con quién y cuándo, y ya no se puede editar.",
+        "Deja de contar en los totales y en Informes › Dinero. Sale de la lista y queda en «Ver gastos eliminados» del mes, con quién y cuándo, y ya no se puede editar.",
       ),
     ).toBeVisible();
     expect(
@@ -66,11 +66,11 @@ describe("Gastos: an eliminated Expense under «Ver gastos borrados»", () => {
     ).toBeVisible();
 
     await user.click(
-      screen.getByRole("button", { name: "Ver gastos borrados" }),
+      screen.getByRole("button", { name: "Ver gastos eliminados" }),
     );
 
     expect(
-      screen.queryByText("No hay gastos borrados en septiembre de 2026."),
+      screen.queryByText("No hay gastos eliminados en septiembre de 2026."),
     ).not.toBeInTheDocument();
     expect(
       await screen.findByText(/Eliminado por Paola Mendoza/),

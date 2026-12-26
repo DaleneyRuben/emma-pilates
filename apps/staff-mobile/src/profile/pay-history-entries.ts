@@ -8,8 +8,10 @@ import { payPeriodHeading, periodKind } from "./pay-period-heading";
 /** One row of «Historial»: a statement, or a Nutritionist's paid week. */
 export type HistoryEntry = {
   key: string;
-  /** The statement it opens; a week of paid Evaluations opens none. */
+  /** The statement it opens; a week of paid Evaluations has none. */
   statementId: string | null;
+  /** The Monday of the paid week it opens instead (EP-semana-fila). */
+  week?: string;
   title: string;
   line: string;
   centavos: number;
@@ -71,6 +73,42 @@ function statementEntry(
   };
 }
 
+/** «EP-semana» and «EP-mes»: the paid Evaluations of a week, by its Monday, or of a month. */
+export type PaidPeriod = { month: string } | { week: string };
+
+const isPaidEvaluation = (statement: PayStatementDto) =>
+  periodKind(statement) === "evaluation" && statement.state === "approved";
+
+export const paidEvaluations = (
+  statements: PayStatementDto[],
+  period: PaidPeriod,
+): PayStatementDto[] =>
+  statements.filter(
+    (statement) =>
+      isPaidEvaluation(statement) &&
+      ("week" in period
+        ? mondayOf(statement.periodStart) === period.week
+        : statement.periodStart.startsWith(period.month)),
+  );
+
+/** One row per paid Evaluation, as in «Historial», newest first. */
+export const paidEvaluationEntries = (
+  members: PayStatementDto[],
+  payments: OwnSalaryPaymentDto[],
+  today: string = boliviaCivilDate(new Date()),
+): HistoryEntry[] => members.map((member) => statementEntry(member, payments, today, null));
+
+/** «7–12 dic»: from the first to the last of the week's Evaluations. */
+export function weekTitle(members: PayStatementDto[], week: string): string {
+  const days = members.map((member) => member.periodStart).sort();
+  const first = days[0] ?? week;
+  const last = days.at(-1) ?? first;
+  if (first === last) return dayMonth(first);
+  return first.slice(0, 7) === last.slice(0, 7)
+    ? `${civilUtc(first).getUTCDate()}–${dayMonth(last)}`
+    : `${dayMonth(first)} – ${dayMonth(last)}`;
+}
+
 /**
  * Finding 111 and AFT-027: «Historial», newest first. A Nutritionist's
  * Evaluations of this week, or not paid yet, are one row each; each earlier
@@ -86,10 +124,7 @@ export function historyEntries(
   const entries: HistoryEntry[] = [];
   const weeks = new Map<string, PayStatementDto[]>();
   for (const statement of statements) {
-    const grouped =
-      periodKind(statement) === "evaluation" &&
-      statement.state === "approved" &&
-      mondayOf(statement.periodStart) < thisWeek;
+    const grouped = isPaidEvaluation(statement) && mondayOf(statement.periodStart) < thisWeek;
     if (!grouped) {
       entries.push(statementEntry(statement, payments, today, summaryId));
       continue;
@@ -105,6 +140,7 @@ export function historyEntries(
     entries.push({
       key: `week-${week}`,
       statementId: null,
+      week,
       title: week,
       line: "",
       centavos: 0,
@@ -113,17 +149,9 @@ export function historyEntries(
     });
   }
   return entries.map((entry) => {
-    if (entry.statementId !== null) return entry;
-    const members = weeks.get(entry.title) ?? [];
-    const days = members.map((member) => member.periodStart).sort();
-    const first = days[0] ?? entry.title;
-    const last = days.at(-1) ?? first;
-    const title =
-      first === last
-        ? dayMonth(first)
-        : first.slice(0, 7) === last.slice(0, 7)
-          ? `${civilUtc(first).getUTCDate()}–${dayMonth(last)}`
-          : `${dayMonth(first)} – ${dayMonth(last)}`;
+    if (entry.week === undefined) return entry;
+    const members = weeks.get(entry.week) ?? [];
+    const title = weekTitle(members, entry.week);
     const count = members.length;
     return {
       ...entry,

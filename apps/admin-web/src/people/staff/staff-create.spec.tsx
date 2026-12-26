@@ -104,6 +104,10 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
     ).toBeVisible();
     expect(within(panel).getByText("Elige un rol.")).toBeVisible();
     expect(within(panel).getByText("Elige el género.")).toBeVisible();
+    // Her phone counts too, though its value keeps a country (W8).
+    expect(
+      within(panel).getByText("Faltan 5 datos para guardar"),
+    ).toBeVisible();
 
     await user.click(within(genders).getByRole("radio", { name: "Masculino" }));
     await user.click(within(roles).getByRole("radio", { name: "Instructor" }));
@@ -301,7 +305,7 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
 
     expect(
       await within(panel).findByText(
-        "Ya enviamos un correo a esa dirección hace poco. Inténtalo de nuevo en un momento.",
+        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
       ),
     ).toBeVisible();
   });

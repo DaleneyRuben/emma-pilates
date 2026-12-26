@@ -124,6 +124,27 @@ describe("PdfInvoice", () => {
     });
   });
 
+  // Audit 2-141: a later page that fails says so and loads again on request.
+  it("offers «Reintentar» in the place of a page that failed", async () => {
+    let broken = true;
+    const pages = pageFetcher(2);
+    const fetcher = jest.fn((input: RequestInfo | URL) =>
+      broken && String(input).endsWith("/pages/2")
+        ? Promise.resolve(new Response(null, { status: 500 }))
+        : pages(input),
+    ) as unknown as typeof globalThis.fetch;
+    const screen = await renderInvoice(fetcher, false, { footer });
+    await fireEvent.press(await screen.findByRole("button", { name: "Ver la factura, 2 páginas" }));
+
+    const retry = await screen.findByRole("button", { name: "Reintentar" }, { timeout: 4000 });
+    expect(screen.getByText("No pudimos mostrar la factura.")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Página 1 de 2")).toBeOnTheScreen();
+
+    broken = false;
+    await fireEvent.press(retry);
+    expect(await screen.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
+  });
+
   // Review of FIX-051: when the first page cannot be drawn, the file's name
   // shows instead of a spinner that never ends.
   it("falls back to the file's name when the first page fails", async () => {

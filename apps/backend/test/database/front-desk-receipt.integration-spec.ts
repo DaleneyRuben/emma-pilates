@@ -220,4 +220,123 @@ describe('a front-desk transfer receipt', () => {
       }),
     ).resolves.toBe(0);
   });
+
+  // Presale fix B: the answer of a sale got lost and reception taps again.
+  // Under the same key nothing may be charged a second time, whatever she
+  // changed on the form in between.
+  describe('a desk sale sent again under its key', () => {
+    const sale = async (name: string) => {
+      const buyer = await world.newClient(name);
+      const assistant = await world.staffPrincipal('camila.rojas@example.com');
+      const centro = fixtures.branches.find(
+        (branch) => branch.name === 'Centro',
+      )!;
+      const receipt = await world.readyReceipt(assistant.accountId);
+      const cash = {
+        clientId: buyer.clientId,
+        planId: plan.id,
+        branchId: centro.id,
+      };
+      const payments = () =>
+        world.prisma.payment.count({ where: { clientId: buyer.clientId } });
+      return {
+        assistant,
+        cash,
+        payments,
+        transfer: { ...cash, imageAssetId: receipt.id },
+      };
+    };
+
+    it('answers the first sale again, in cash and by QR', async () => {
+      const first = await sale('Repetida en efectivo');
+      const second = await sale('Repetida por QR');
+      const key = randomUUID();
+      const otherKey = randomUUID();
+
+      const cash = await world
+        .commands()
+        .recordCashPayment(first.cash, first.assistant, key);
+      const transfer = await world
+        .commands()
+        .recordFrontDeskTransfer(second.transfer, second.assistant, otherKey);
+
+      await expect(
+        world.commands().recordCashPayment(first.cash, first.assistant, key),
+      ).resolves.toMatchObject({ id: cash.id });
+      await expect(
+        world
+          .commands()
+          .recordFrontDeskTransfer(second.transfer, second.assistant, otherKey),
+      ).resolves.toMatchObject({ id: transfer.id });
+      await expect(first.payments()).resolves.toBe(1);
+      await expect(second.payments()).resolves.toBe(1);
+    });
+
+    it('refuses it with other data, in cash and by QR', async () => {
+      const first = await sale('Cambiada en efectivo');
+      const second = await sale('Cambiada por QR');
+      const key = randomUUID();
+      const otherKey = randomUUID();
+      const invoiceData = { taxId: '4567891', name: 'Ana Pérez' };
+      await world
+        .commands()
+        .recordCashPayment(first.cash, first.assistant, key);
+      await world
+        .commands()
+        .recordFrontDeskTransfer(second.transfer, second.assistant, otherKey);
+
+      await expect(
+        codeOf(
+          world
+            .commands()
+            .recordCashPayment(
+              { ...first.cash, invoiceData },
+              first.assistant,
+              key,
+            ),
+        ),
+      ).resolves.toBe('idempotency_key_reused');
+      await expect(
+        codeOf(
+          world
+            .commands()
+            .recordFrontDeskTransfer(
+              { ...second.transfer, invoiceData },
+              second.assistant,
+              otherKey,
+            ),
+        ),
+      ).resolves.toBe('idempotency_key_reused');
+    });
+
+    it('refuses it when she changed from cash to QR, or from QR to cash', async () => {
+      const first = await sale('De efectivo a QR');
+      const second = await sale('De QR a efectivo');
+      const key = randomUUID();
+      const otherKey = randomUUID();
+      await world
+        .commands()
+        .recordCashPayment(first.cash, first.assistant, key);
+      await world
+        .commands()
+        .recordFrontDeskTransfer(second.transfer, second.assistant, otherKey);
+
+      await expect(
+        codeOf(
+          world
+            .commands()
+            .recordFrontDeskTransfer(first.transfer, first.assistant, key),
+        ),
+      ).resolves.toBe('idempotency_key_reused');
+      await expect(
+        codeOf(
+          world
+            .commands()
+            .recordCashPayment(second.cash, second.assistant, otherKey),
+        ),
+      ).resolves.toBe('idempotency_key_reused');
+      await expect(first.payments()).resolves.toBe(1);
+      await expect(second.payments()).resolves.toBe(1);
+    });
+  });
 });

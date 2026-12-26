@@ -1,13 +1,14 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
+  getGetSessionQueryKey,
   getListUpcomingBookingsQueryKey,
   useGetCurrentClientSubscription,
   useGetSession,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   isInsideCancellationWindow,
   NoticeRow,
+  planToStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -16,30 +17,33 @@ import {
   spacing,
   surfaces,
   Text,
+  useLoadFailed,
   useStudioRules,
   useWideScreen,
   FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { type ScrollView, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { awaitsReceipt } from "../subscription/pause-copy";
-import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
 import { BlockedFooter, refusalAction } from "./blocked-footer";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
+import { classCover } from "./class-cover";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
+import { moveOffer } from "./move-offer";
 import { OwnBookingFooter } from "./own-booking-footer";
 import { PausedBookingFooter } from "./paused-booking-footer";
-import { usesLine } from "./session-detail-copy";
+import { planStartsLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
@@ -55,6 +59,8 @@ export type ConfirmedBooking = {
   subscriptionId?: string;
   /** FIX-090: a Reschedule moved her Booking; the toast says so. */
   rescheduled?: boolean;
+  /** Her first class: the welcome sheet takes the place of the notice. */
+  firstClass?: boolean;
 };
 
 export function SessionDetailScreen({
@@ -70,7 +76,14 @@ export function SessionDetailScreen({
     fetcher,
     query: { refetchOnMount: "always" },
   });
+  // Offline the class already saved stays, as in Mis reservas; without the
+  // error's «Reintentar» it asks again until the server answers.
+  const loadFailed = useLoadFailed(session);
+  useRetryCachedHome(session.isError && !loadFailed, [
+    getGetSessionQueryKey(route.params.sessionId),
+  ]);
   const studioRules = useStudioRules(fetcher);
+  const scroller = useRef<ScrollView>(null);
   // AFT-017a: asked for once, until she closes or answers the late sheet.
   const [lateAsked, setLateAsked] = useState(route.params.lateCancel === true);
   const ownBookingId =
@@ -79,7 +92,8 @@ export function SessionDetailScreen({
       : undefined;
   const firstBooking = useIsFirstBooking(ownBookingId);
   const subscription = useGetCurrentClientSubscription({ fetcher });
-  const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const payment = usePaymentStanding(fetcher);
+  const { pending: paymentPending, standing } = payment;
   const resendReceipt = useResendReceipt();
   const actions = useSessionActions(
     navigation,
@@ -125,7 +139,7 @@ export function SessionDetailScreen({
     />
   );
 
-  if (session.isPending) {
+  if (session.isPending && !loadFailed) {
     return (
       <Screen {...screenProps}>
         {header}
@@ -134,7 +148,7 @@ export function SessionDetailScreen({
     );
   }
 
-  if (session.isError || session.data.status !== 200) {
+  if (loadFailed || session.data?.status !== 200) {
     return (
       <Screen {...screenProps}>
         {header}
@@ -144,55 +158,42 @@ export function SessionDetailScreen({
   }
 
   const detail = session.data.data;
+  // Audit 1.7.0, cause A: a Plan or a Payment that could not be read is not
+  // «no Plan», which sent a Client with one to buy another.
+  const planFailed = subscription.isError && subscription.data?.status !== 200;
+  const retryPlan = () => {
+    if (planFailed) void subscription.refetch();
+    if (payment.failed) void payment.query.refetch();
+  };
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
-  const hasPlan =
-    view !== null &&
-    (view.status === "active" || view.status === "expiring_soon") &&
-    view.subscription !== null &&
-    view.subscription !== undefined;
-  // A spent Guest Pass covers no other class (walkthrough n.º 57).
-  const spentGuestPass = (view?.subscription?.guestPass?.usedClassStartsAt ?? null) !== null;
-  // The Plan bought after it covers a class from its start, as the server
-  // books against the Subscription that covers the class's day.
-  const next = view?.nextSubscription;
-  const nextCovers =
-    next != null &&
-    next.remainingClassAllowance > 0 &&
-    boliviaCivilDate(new Date(detail.startsAt)) >= next.startsOn;
-  const hasAllowance =
-    hasPlan &&
-    (nextCovers ||
-      (!spentGuestPass &&
-        ((view.subscription?.remainingClassAllowance ?? 0) > 0 ||
-          (view.subscription?.extraClassesLine ?? null) !== null)));
+  const cover = classCover(view, detail.startsAt);
+  const { classDay, guestClass, hasAllowance, hasPlan, pausedUntil, usesNote } = cover;
+  const frozenOnClassDay = pausedUntil !== null;
   const full = forcedFull || detail.availableSeats === 0;
   // Joining inside the window is refused (the server answers 403), so the
   // offer stays hidden until the window length is known and still open.
   const waitlistOpen =
     studioRules !== undefined &&
     !isInsideCancellationWindow(detail.startsAt, new Date(), studioRules.cancellationWindowMinutes);
-  // Walkthrough finding 53 (owner 2026-11-08): the server refuses a Booking
-  // or a waitlist entry inside an approved Freeze, so say it before the tap.
-  const classDay = boliviaCivilDate(new Date(detail.startsAt));
-  const frozenOnClassDay =
-    view?.freeze?.state === "approved" &&
-    classDay >= view.freeze.startsOn &&
-    classDay <= view.freeze.endsOn;
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
-  const pause = hasPlan ? view.pause : undefined;
-  const paidPlan = view === null ? undefined : holdsPaidPlan(view) || nextCovers;
-  // C04z4, C04k6: the class falls on her Guest Pass, before any Plan bought over it.
-  const guestClass =
-    view !== null &&
-    !holdsPaidPlan(view) &&
-    isGuestPass(view.subscription ?? null) &&
-    (next == null || classDay < next.startsOn);
+  const pause = hasPlan ? view?.pause : undefined;
   // Follow-up 337h (owner): a class she cannot book drops the cancel row.
   const ownBooking = detail.yourBooking ?? null;
+  const move = moveOffer({
+    detail,
+    frozen: frozenOnClassDay,
+    guest: guestClass,
+    onOpen: (booking) => navigation.navigate("Reschedule", { booking }),
+    view,
+  });
+  // Board I1-clase-antes: a class before her Plan starts is not covered by it.
+  const ahead = planToStart(view);
+  const beforePlan = ahead !== null && !waitlisted && classDay < ahead.startsOn;
   const blocked =
     ownBooking === null
       ? refusal !== null ||
+        beforePlan ||
         (pause !== undefined
           ? !awaitsReceipt(pause)
           : frozenOnClassDay ||
@@ -202,31 +203,26 @@ export function SessionDetailScreen({
                 !paymentPending &&
                 bookingOffReason(standing, hasPlan) !== "no_plan"))
       : ownBooking.relation === "overlapping";
-  // A paid Plan covering the day books first (owner, 2026-11-28). C04u keeps
-  // the guest line; C04t (OQ-5) only the last class; C04 nothing else.
-  const usesNote = nextCovers
-    ? usesLine(next)
-    : view?.subscription?.guestPass?.usedClassStartsAt === null
-      ? "Es tu clase gratis de invitada"
-      : usesLine(view?.subscription ?? null);
-
   return (
     <Screen {...screenProps}>
       {header}
       <FootScrollView
         contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
+        ref={scroller}
         testID="session-detail-scroll"
       >
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
-          aboveCard={firstBooking && pause === undefined}
+          booked={ownBooking?.relation === "this_class"}
+          canBook={hasAllowance}
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
           cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}
           full={full}
+          guest={guestClass}
           hideBranch={inPanel}
           // AFT-016: the class returns to a paid Plan, the one in force or the next one.
-          paidPlan={paidPlan}
+          paidPlan={cover.paidPlan}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.
@@ -261,6 +257,7 @@ export function SessionDetailScreen({
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
               // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
               guest={guestClass}
+              move={move}
               onLateHandled={() => setLateAsked(false)}
               openLateCancel={lateAsked}
               onCancelled={() =>
@@ -272,6 +269,8 @@ export function SessionDetailScreen({
                   queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
                 ])
               }
+              // C04p7: her failed cancellation ends the class, under the bar until it scrolls.
+              onFailureShown={() => scroller.current?.scrollToEnd({ animated: true })}
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
             />
           ) : refusal !== null ? (
@@ -288,11 +287,10 @@ export function SessionDetailScreen({
               onRegularize={() => navigation.navigate("RegularizePayment")}
               pause={pause}
             />
-          ) : frozenOnClassDay && view?.freeze != null ? (
-            <FrozenBookingFooter
-              endsOn={view.freeze.endsOn}
-              onOtherDay={() => navigation.goBack()}
-            />
+          ) : beforePlan ? (
+            <BlockedFooter reason={planStartsLine(ahead.startsOn)} />
+          ) : pausedUntil !== null ? (
+            <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
           ) : full ? (
             <WaitlistFooter
               canLeave={actions.canLeaveWaitlist}
@@ -316,8 +314,10 @@ export function SessionDetailScreen({
                 </Text>
               )}
             </>
-          ) : paymentPending ? (
-            // The reason waits for the Payment, so «Necesitas un plan» never
+          ) : planFailed || (!hasPlan && payment.failed) ? (
+            <QueryFailure label="No pudimos cargar tu plan." onRetry={retryPlan} variant="flush" />
+          ) : paymentPending || view === null ? (
+            // The reason waits for the Plan and the Payment, so «Necesitas un plan» never
             // flashes for a Client whose receipt is in review.
             <PrimaryButton disabled label="Reservar esta clase" />
           ) : (
@@ -343,8 +343,6 @@ const styles = StyleSheet.create({
   // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
   aboutCard: {
     ...surfaces.card,
-    // C04 (1.7.0): flush, with the facts' last line as the one between them.
-    borderTopWidth: 0,
     gap: spacing.xs,
     paddingHorizontal: 0,
     paddingVertical: spacing.md,

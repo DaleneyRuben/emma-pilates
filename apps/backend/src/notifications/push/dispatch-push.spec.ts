@@ -19,6 +19,7 @@ const notification = {
   message: '¡Tienes un cupo para Reformer!',
   destinationType: 'booking',
   destinationId: 'booking-1',
+  expiresAt: null,
 };
 const delivery = (n: number) => ({
   deliveryId: `delivery-${n}`,
@@ -48,12 +49,14 @@ const dependencies = (
 
 describe('dispatchPush', () => {
   it('keeps what an approved Freeze cancelled off the lock screen', async () => {
-    const short = 'Del 30 nov al 5 dic: tu plan ahora vence el 20 dic.';
+    const nothingCancelled =
+      'Del 30 nov al 5 dic: tu plan ahora vence el 20 dic.';
+    const planEnd = 'Tu plan ahora vence el 20 dic.';
     const messages = [
-      short,
-      `${short} Se canceló 1 reserva y la clase volvió a tu plan.`,
+      [nothingCancelled, nothingCancelled],
+      [`${planEnd} Se canceló 1 reserva y la clase volvió a tu plan.`, planEnd],
     ];
-    for (const message of messages) {
+    for (const [message, lockScreen] of messages) {
       const send = jest.fn().mockResolvedValue([{ status: 'ok', id: 'one' }]);
       await dispatchPush(
         job,
@@ -67,7 +70,7 @@ describe('dispatchPush', () => {
         }),
       );
       expect(send).toHaveBeenCalledWith([
-        expect.objectContaining({ body: short }),
+        expect.objectContaining({ body: lockScreen }),
       ]);
     }
   });
@@ -81,6 +84,36 @@ describe('dispatchPush', () => {
       outcome: 'stale',
     });
     expect(deps.prepareDeliveries).not.toHaveBeenCalled();
+  });
+
+  // 11C: «Nos vemos mañana» must not reach a phone the next day.
+  describe('an entry that expires', () => {
+    const expiring = (expiresAt: Date) =>
+      dependencies({
+        findNotification: jest
+          .fn()
+          .mockResolvedValue({ ...notification, expiresAt }),
+      });
+
+    it('is kept for the phone only until then, in seconds', async () => {
+      const deps = expiring(new Date(at.getTime() + 90_900));
+
+      await dispatchPush(job, deps);
+
+      expect(deps.send).toHaveBeenCalledWith([
+        expect.objectContaining({ ttl: 90 }),
+      ]);
+    });
+
+    it('is not sent once that moment has come', async () => {
+      const deps = expiring(at);
+
+      await expect(dispatchPush(job, deps)).resolves.toEqual({
+        outcome: 'stale',
+      });
+      expect(deps.prepareDeliveries).not.toHaveBeenCalled();
+      expect(deps.send).not.toHaveBeenCalled();
+    });
   });
 
   it('does nothing when the Account has no device to reach', async () => {
@@ -133,6 +166,28 @@ describe('dispatchPush', () => {
       ],
       at,
     );
+  });
+
+  // ADR-0119: what asks her to act is heard.
+  it.each([
+    'payment_observed',
+    'payment_regularization_rejected',
+    'evaluation_reschedule_required',
+  ])('sends %s with sound on the actionable channel', async (type) => {
+    const deps = dependencies({
+      findNotification: jest.fn().mockResolvedValue({ ...notification, type }),
+    });
+
+    await dispatchPush(job, deps);
+
+    const [[messages]] = (deps.send as jest.Mock).mock.calls as [
+      [PushMessage[]],
+    ];
+    expect(messages[0]).toMatchObject({
+      sound: 'default',
+      channelId: 'actionable',
+      priority: 'high',
+    });
   });
 
   it('sends a silent private type with generic copy on the updates channel', async () => {

@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { retrySerializable } from '../../../database/retry-serializable';
 import type { NotificationRecorder } from '../../../notifications/prisma-notification-store';
+import { settleResolvedNotices } from '../../../notifications/resolved-notices';
 import type { AuthenticatedPrincipal } from '../../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../../time/bolivia-time';
 import { AdministrationError } from '../../administration/administration-errors';
@@ -264,6 +265,11 @@ export const createPrismaDaysOff = (
             decidedAt: instant,
           },
         });
+        await settleResolvedNotices(
+          transaction,
+          ['day_off_requested'],
+          instant,
+        );
         await withdrawFreeSlots(transaction, row, instant);
         if (row.nutritionist.account !== null) {
           await dependencies.recordNotification(
@@ -313,6 +319,11 @@ export const createPrismaDaysOff = (
             rejectionReason: text,
           },
         });
+        await settleResolvedNotices(
+          transaction,
+          ['day_off_requested'],
+          instant,
+        );
         if (row.nutritionist.account !== null) {
           await dependencies.recordNotification(
             transaction,
@@ -346,6 +357,11 @@ export const createPrismaDaysOff = (
           where: { id: row.id },
           data: { endedAt: instant, endedByAccountId: principal.accountId },
         });
+        await settleResolvedNotices(
+          transaction,
+          ['day_off_requested'],
+          instant,
+        );
       });
     },
   };

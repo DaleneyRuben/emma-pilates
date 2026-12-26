@@ -20,7 +20,11 @@ import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { useAdminRole } from "../../session/admin-role";
 import type { ClientFilter, ClientSearch } from "../people-search";
 import { clientCard } from "./client-card";
-import { clientColumns, clientTemplate } from "./client-columns";
+import {
+  clientColumns,
+  clientTemplate,
+  presaleTemplate,
+} from "./client-columns";
 import { ClientFilterChips } from "./client-filter-chips";
 import { clientTableQueryOptions } from "./client-queries";
 import { ClientDetailPanel } from "./client-detail-panel";
@@ -119,8 +123,7 @@ function EmptyDirectory({
     return (
       <span className="flex flex-col items-center gap-1">
         <span>No se encontró ninguna clienta.</span>
-        <span>Revisa cómo escribiste el nombre o el teléfono.</span>
-        <span>{origin}</span>
+        <span>Revisa cómo escribiste el nombre o el teléfono. {origin}</span>
       </span>
     );
   }
@@ -300,6 +303,7 @@ export function ClientsPage({
       openRowId={search.cliente}
       onLinkSettled={onLinkedClientSettled}
       beside
+      wideTable
       detailHead={(client) => ({
         avatar: (
           <ClientPhoto name={client.name} photo={client.photo} size={64} />
@@ -308,7 +312,7 @@ export function ClientsPage({
         status: <ClientFileStatus client={client} />,
       })}
       panelDescription={since}
-      template={clientTemplate}
+      template={presale ? presaleTemplate : clientTemplate}
       columns={(open) => clientColumns(open, { presale })}
       card={(client, open) => clientCard(client, open, { presale })}
       renderForm={(client, done) =>

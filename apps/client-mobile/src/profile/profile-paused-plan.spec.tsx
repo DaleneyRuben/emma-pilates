@@ -8,15 +8,15 @@ jest.setTimeout(20_000);
 
 const today = boliviaCivilDate(new Date());
 
-const openWithPause = (startsOn: string) =>
+const openWithPause = (startsOn: string, daysLeft = 5) =>
   openProfile(
     createClientRuntime(
       routeFetcher({
         ...readRoutes,
         "/api/v1/clients/current/subscription": () =>
           jsonResponse({
-            status: "expiring_soon",
-            subscription: { ...expired.subscription, endsOn: addCivilDays(today, 6) },
+            status: "active",
+            subscription: { ...expired.subscription, endsOn: addCivilDays(today, daysLeft) },
             nextSubscription: null,
             freeze: {
               id: "pause-1",
@@ -47,5 +47,12 @@ describe("Perfil and a paused plan", () => {
     const screen = await openWithPause(addCivilDays(today, 1));
     expect(await screen.findByText(/Por vencer/)).toBeOnTheScreen();
     expect(screen.queryByText(/En pausa/)).toBeNull();
+  });
+
+  // Owner, 2026-12-24: five days before the end, whatever the server calls it.
+  it("says nothing six days before the end", async () => {
+    const screen = await openWithPause(addCivilDays(today, 1), 6);
+    expect(await screen.findByTestId("profile-plan")).toBeOnTheScreen();
+    expect(screen.queryByText(/Por vencer/)).toBeNull();
   });
 });

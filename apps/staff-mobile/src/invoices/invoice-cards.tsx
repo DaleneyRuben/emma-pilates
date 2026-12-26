@@ -8,14 +8,13 @@ import {
   colors,
   FullScreenImage,
   Glyph,
-  joinedCard,
   loadPrivateImageWithRatio,
   PdfInvoice,
   radii,
   spacing,
   surfaces,
   Text,
-  TextButton,
+  Chevron,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -105,9 +104,15 @@ export function InvoiceFileCard({
         </View>
       </View>
       {photo ? (
-        <View style={styles.action}>
-          <TextButton label="Ver factura" onPress={() => setOpen(true)} style={styles.view} />
-        </View>
+        <Pressable
+          accessibilityLabel="Ver factura"
+          accessibilityRole="button"
+          onPress={() => setOpen(true)}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+          <Text variant="boton-chico">Ver factura</Text>
+          <Chevron flush size={16} />
+        </Pressable>
       ) : null}
       <FullScreenImage
         aspectRatio={image.data?.aspectRatio ?? 1}
@@ -122,12 +127,13 @@ export function InvoiceFileCard({
 
 const styles = StyleSheet.create({
   action: {
-    alignItems: "flex-end",
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    minHeight: 48,
   },
-  // E-D21: right under «Datos de la factura», with one line between them (344u).
-  card: { ...surfaces.card, ...joinedCard(), gap: spacing.md, paddingVertical: spacing.mdLg },
+  // E-D21: right under «Datos de la factura».
+  card: { ...surfaces.card, gap: spacing.md, paddingVertical: spacing.mdLg },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", minWidth: 28 },
   // E-D19 (344u): the dashed 400 line alone, as wide as the content.

@@ -1,5 +1,7 @@
 # BOOK-001 — Booking workflow schema proposal
 
+> Historical: it records what was approved then. For today's rules read [the owner's decisions](../decisiones-emma-pilates.md), [booking ADR-0007](../../booking/docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md) and [booking ADR-0016](../../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md).
+
 Status: revised after review on September 9, 2026. This is a review document
 only: it does not create a Prisma model, migration, endpoint, job, or seed data.
 

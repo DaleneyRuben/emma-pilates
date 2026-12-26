@@ -1,3 +1,4 @@
+import { answerTimeoutMs } from "../api/answered-in-time";
 import { createBiometricKeyApi } from "./biometric-key-api";
 
 const baseUrl = "https://api.example.com/api/v1";
@@ -95,5 +96,40 @@ describe("createBiometricKeyApi", () => {
       expect.objectContaining({ body: JSON.stringify({ deviceKey: "device-key" }) }),
     );
     expect(header(fetchMock, "x-client-identifier")).toBe("installation-1");
+  });
+
+  // iPhone test of 1.7.0: a slow server left the Face ID button loading.
+  it.each([
+    [
+      "issue",
+      (api: ReturnType<typeof createBiometricKeyApi>) =>
+        api.issue({ clientIdentifier: "installation-1", credential: "session-credential" }),
+    ],
+    [
+      "exchange",
+      (api: ReturnType<typeof createBiometricKeyApi>) =>
+        api.exchange({
+          clientIdentifier: "installation-1",
+          deviceKey: "device-key",
+          unlockSecret: "unlock-secret",
+        }),
+    ],
+  ] as const)("stops waiting for a server that never answers (%s)", async (_name, ask) => {
+    jest.useFakeTimers();
+    try {
+      const fetchMock = jest.fn(
+        (_input: unknown, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          }),
+      );
+      const api = createBiometricKeyApi({ baseUrl, fetch: fetchMock as never });
+
+      const settled = expect(ask(api)).rejects.toThrow("aborted");
+      await jest.advanceTimersByTimeAsync(answerTimeoutMs);
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

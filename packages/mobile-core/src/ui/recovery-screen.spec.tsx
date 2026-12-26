@@ -23,7 +23,7 @@ describe("RecoveryScreen", () => {
     });
     const icon = screen.getByTestId("recovery-screen-icon-alert", hidden);
     expect(icon).toHaveProp("width", 30);
-    expect(screen.getByText("Algo salió mal")).toHaveStyle(textVariants["titulo-bloque"]);
+    expect(screen.getByText("Algo salió mal")).toHaveStyle(textVariants["titulo-seccion"]);
   });
 
   it("stretches the solid «Reintentar» across the block, 8 under the sentence", async () => {

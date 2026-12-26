@@ -31,7 +31,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
 import { reservationsLabel } from "../ui/capacity-text";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import { FailureNotice, firstNameOf, ReviewColumn, RowTag } from "./review-pieces";
 
@@ -190,6 +190,8 @@ function MarkRow({
     />
   );
 }
+
+MarkRow.rowLine = personRowLine;
 
 const styles = StyleSheet.create({
   choices: { gap: spacing.sm },

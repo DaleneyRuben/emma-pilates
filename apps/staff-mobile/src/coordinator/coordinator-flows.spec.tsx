@@ -65,9 +65,11 @@ async function openClient(
 ) {
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), query);
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: `Ver clienta ${name}` })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: new RegExp(`^Ver clienta ${name}`) }),
+    ).toBeOnTheScreen();
   });
-  await fireEvent.press(screen.getByRole("button", { name: `Ver clienta ${name}` }));
+  await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^Ver clienta ${name}`) }));
   await waitFor(() => {
     expect(screen.getByLabelText(name)).toBeOnTheScreen();
   });

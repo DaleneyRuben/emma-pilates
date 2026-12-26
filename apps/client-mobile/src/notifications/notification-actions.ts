@@ -15,6 +15,7 @@ export type ClientNotificationActionRoute =
           | "Subscription";
       },
     ]
+  | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
   | readonly ["ProfileTab", { screen: "InvoiceDetail"; params: { paymentId: string } }];
 
 export type ClientNotificationAction = { label: string; route: ClientNotificationActionRoute };
@@ -54,6 +55,14 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
         ? ["ProfileTab", { screen: "MyInvoices" }]
         : ["ProfileTab", { screen: "InvoiceDetail", params: { paymentId: destinationId } }],
   }),
+  // Booking ADR-0020: her purchase ends soon (I2-aviso).
+  purchase_unfinished: ({ destinationId }) => ({
+    label: "Enviar comprobante",
+    route: [
+      "ProfileTab",
+      { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
+    ],
+  }),
   payment_observed: () => regularize,
   payment_regularization_rejected: () => regularize,
   payment_regularized: () => myPlan,
@@ -66,11 +75,19 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   plan_pause_changed: () => myPlan,
   plan_pause_ended: () => book,
   founder_membership_recovered: () => myPlan,
+  // Idea 17: the class won by an invitation, in her plan or in the next one.
+  guest_pass_reward: ({ destinationType }) => (destinationType === "plans" ? plans : myPlan),
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
+  // Idea 13 (owner, 2026-12-23).
+  classes_ran_out: () => ({ ...plans, label: "Renovar mi plan" }),
+  // Idea 9 (owner, 2026-12-23): two days left to keep her 15 %.
+  founder_discount_ending: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
   presale_started: () => ({ ...plans, label: "Ver los planes" }),
   session_cancelled: () => ({ ...book, label: "Reservar otra clase" }),
+  // «Cerrar días» (owner, 2026-12-23).
+  studio_closed: () => myPlan,
   session_rescheduled_by_studio: () => myBookings,
   waitlist_promoted: () => myBookings,
   class_reminder_day: () => myBookings,
@@ -80,6 +97,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   evaluation_reminder_day: () => myEvaluation,
   evaluation_reminder_hour: () => myEvaluation,
   lifecycle_day_2: () => book,
+  // Booking ADR-0022: the studio opened booking.
+  booking_opened: () => book,
   lifecycle_day_90: () => plans,
 };
 
@@ -87,9 +106,14 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
  * C2 C (owner 2026-11-19): the direct action under a Client notice, on a
  * screen the Client app has; a notice with nothing sensible to do has none.
  */
-export function clientNotificationAction(notice: Notice): ClientNotificationAction | null {
+export function clientNotificationAction(
+  notice: Notice,
+  /** Her paid Plan starts so late that none of its classes is open (I1-aviso-pago-lejos). */
+  cannotBookYet = false,
+): ClientNotificationAction | null {
   if (!Object.hasOwn(byType, notice.type)) return null;
-  const { label, route } = byType[notice.type](notice);
+  const action = byType[notice.type](notice);
+  const { label, route } = cannotBookYet && action.route === book.route ? myPlan : action;
   // Walkthrough n.º 55: React Navigation applies a params object only once,
   // so each notice gets its own copy.
   return { label, route: [route[0], { ...route[1] }] as ClientNotificationActionRoute };

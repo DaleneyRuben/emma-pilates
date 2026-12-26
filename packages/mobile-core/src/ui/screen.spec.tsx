@@ -94,6 +94,19 @@ describe("Screen ground", () => {
     expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
 
+  // Follow-ups 357 and 358: smaller beside a drawing that needs the room.
+  it("puts the branch where a screen asks for it", async () => {
+    const screen = await render(
+      <Screen branch={{ right: -12, top: 34, width: 69.4 }} decoration="rama" />,
+    );
+
+    expect(screen.getByTestId("ground-decoration-rama")).toHaveStyle({
+      right: -12,
+      top: 34,
+      width: 69.4,
+    });
+  });
+
   it("lets a screen leave the branch out", async () => {
     const screen = await render(<Screen decoration="none" testID="app-screen" />);
 

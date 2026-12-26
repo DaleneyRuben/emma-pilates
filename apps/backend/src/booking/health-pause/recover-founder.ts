@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { readOpeningDays } from '../payments/opening-date-moves';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
@@ -16,7 +17,8 @@ import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
-import { saleStartsOn } from './load-health-pause';
+import { saleStartForGap } from './sale-starts';
+import { discountRecoveredNotice } from '../payments/founder-notices';
 import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';
 import { civilDaysBetween } from './stored-health-pause';
@@ -116,9 +118,20 @@ export const findFounderToRecover = async (
   const reviewDelay = new Map<string, number>();
   for (const { id, payment } of real) {
     if (payment === null || payment.decidedAt === null) continue;
-    const soldFor = await saleStartsOn(transaction, payment);
+    // Nor is a later opening: what it added in review, then to her Plan.
+    const inReview = await readOpeningDays(transaction, [
+      payment.id,
+      payment.purchaseIntentId,
+    ]);
+    const soldFor = addCivilDays(
+      await saleStartForGap(transaction, payment),
+      inReview,
+    );
     const late = civilDaysBetween(soldFor, boliviaDate(payment.decidedAt));
-    reviewDelay.set(id, Math.max(0, late));
+    reviewDelay.set(
+      id,
+      Math.max(0, late) + inReview + (await readOpeningDays(transaction, [id])),
+    );
   }
   const asNext = (row: (typeof real)[number]) => ({
     startsOn: addCivilDays(
@@ -196,8 +209,7 @@ export const recoverFounderPlace = async (
       category: 'subscription_payment',
       type: 'founder_membership_recovered',
       businessEventKey: `founder-membership-recovered:${lost.id}:${input.correlationId}`,
-      title: 'Membresía fundadora',
-      message: 'Tu membresía fundadora sigue activa.',
+      ...discountRecoveredNotice(await readFounderRules(transaction)),
       destination: { type: 'subscription', id: null },
       occurredAt: now,
     });

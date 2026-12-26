@@ -1,7 +1,6 @@
 import {
-  colors,
-  joinedCard,
   PrimaryButton,
+  Screen,
   spacing,
   StatusLayout,
   surfaces,
@@ -9,11 +8,14 @@ import {
   TextButton,
   type GlyphName,
 } from "@pilates/mobile-core";
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
+import { bookingOpensLine } from "../home/plan-to-start-card";
 import { formatBolivianos } from "../plans/plan-format";
+import { PaymentPaidScreen } from "./payment-paid";
+import { PaymentReviewScreen } from "./payment-review";
 
 export type PaymentStatusState = "pending" | "confirmed" | "rejected";
 
@@ -24,28 +26,18 @@ type StatusPayment = {
   rejectionReason?: string | null;
 };
 
-function Facts({
-  joined = true,
-  rows,
-}: {
-  /** Right under the note, whose closing line is theirs too (344u, C11). */
-  joined?: boolean;
-  rows: readonly [string, string][];
-}) {
+function Facts({ rows }: { rows: readonly [string, string][] }) {
   return (
-    <View style={[styles.facts, joined && styles.joined]} testID="payment-status-facts">
-      {rows.map(([label, value], index) => (
-        <Fragment key={label}>
-          {index === 0 ? null : <View style={styles.hairline} />}
-          <View style={styles.row}>
-            <Text style={styles.label} variant="compacto">
-              {label}
-            </Text>
-            <Text style={styles.value} variant="compacto-600">
-              {value}
-            </Text>
-          </View>
-        </Fragment>
+    <View style={styles.facts} testID="payment-status-facts">
+      {rows.map(([label, value]) => (
+        <View key={label} style={styles.row}>
+          <Text style={styles.label} variant="compacto">
+            {label}
+          </Text>
+          <Text style={styles.value} variant="compacto-600">
+            {value}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -61,7 +53,8 @@ function sentence(text: string | null | undefined): string {
 type Action = { busy?: boolean; label: string; onPress: () => void; testID?: string };
 
 /**
- * 11's three states (walkthrough n.º 15, Rosa Emma C11, C11b, C11c): the band
+ * 11's rejected state (walkthrough n.º 15, Rosa Emma C11c); one in review and a
+ * confirmed one have pages of their own (follow-ups 362 and 360): the band
  * holds the line icon on a white disc and the `titulo-pagina` title; the owner's copy and
  * the Plan's facts share one line between them (344u); the buttons end the page.
  */
@@ -79,20 +72,36 @@ function PaymentLayout({
   title: string;
 }) {
   return (
-    <StatusLayout
-      {...layout}
-      actions={
-        <>
-          {primaryAction === undefined ? null : <PrimaryButton {...primaryAction} />}
-          {textAction === undefined ? null : <TextButton {...textAction} />}
-        </>
-      }
-      testID="payment-status"
-    />
+    <Screen style={styles.screen}>
+      <StatusLayout
+        {...layout}
+        actions={
+          <>
+            {primaryAction === undefined ? null : <PrimaryButton {...primaryAction} />}
+            {textAction === undefined ? null : <TextButton {...textAction} />}
+          </>
+        }
+        testID="payment-status"
+      />
+    </Screen>
   );
 }
 
+/** A Plan that starts later: when it starts, and whether she can book in it. */
+function laterStartLines(startsOn: string, booking: LaterBooking | null): string[] {
+  const starts = `Tu plan empieza el ${formatCivilDate(startsOn)}.`;
+  if (booking === null) return [starts];
+  return [
+    starts,
+    booking.open ? "Ya puedes reservar tu primera clase." : bookingOpensLine(booking.opensOn),
+  ];
+}
+
+/** `opensOn` is null while the studio has not opened booking. */
+type LaterBooking = { open: boolean; opensOn: string | null };
+
 export function PaymentStatusView({
+  booking = null,
   busy = false,
   endsOn,
   error,
@@ -102,6 +111,8 @@ export function PaymentStatusView({
   startsOn,
   state,
 }: {
+  /** Her first classes, in a Plan that starts later; null while another one books. */
+  booking?: LaterBooking | null;
   busy?: boolean;
   /** The active Plan's end, once confirmed. */
   endsOn?: string;
@@ -121,32 +132,18 @@ export function PaymentStatusView({
   const home = { label: "Ir al inicio", onPress: onHome, testID: "payment-status-home" };
 
   if (state === "confirmed") {
+    // Owner, 2026-12-23: only «Listo» while there is no class she can book.
+    const waits = booking !== null && !booking.open;
+    const lines =
+      startsOn === undefined ? ["Tu plan ya está activo."] : laterStartLines(startsOn, booking);
     return (
-      <PaymentLayout
-        error={error}
-        icon="check"
-        note={
-          startsOn === undefined
-            ? "Tu plan ya está activo."
-            : `Tu plan empieza el ${formatCivilDate(startsOn)}.`
-        }
-        primaryAction={
-          onPrimary === undefined ? undefined : { label: "Reservar una clase", onPress: onPrimary }
-        }
-        textAction={home}
-        title="¡Pago confirmado!"
-      >
-        <Facts
-          rows={
-            endsOn === undefined
-              ? [["Plan", payment.planName]]
-              : [
-                  ["Plan", payment.planName],
-                  ["Vence", formatCivilDate(endsOn)],
-                ]
-          }
-        />
-      </PaymentLayout>
+      <PaymentPaidScreen
+        endsOn={endsOn}
+        lines={lines}
+        onBook={waits ? undefined : onPrimary}
+        onHome={onHome}
+        planName={payment.planName}
+      />
     );
   }
 
@@ -168,7 +165,6 @@ export function PaymentStatusView({
         title="No pudimos confirmar tu pago"
       >
         <Facts
-          joined={reason !== ""}
           rows={[
             ["Plan", payment.planName],
             ["Monto esperado", amount],
@@ -178,28 +174,11 @@ export function PaymentStatusView({
     );
   }
 
-  return (
-    <PaymentLayout
-      error={error}
-      icon="hourglass"
-      note="Suele tomar unos minutos en horario de atención."
-      primaryAction={{ ...home, label: "Listo" }}
-      title="Tu pago está en revisión"
-    >
-      <Facts
-        rows={[
-          ["Plan", payment.planName],
-          ["Monto", amount],
-        ]}
-      />
-    </PaymentLayout>
-  );
+  return <PaymentReviewScreen amount={amount} onHome={onHome} planName={payment.planName} />;
 }
 
 const styles = StyleSheet.create({
   facts: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  joined: joinedCard(spacing.md),
   label: { flex: 1 },
   // Redesign kit `facts`: key in compacto, value in compacto-600, 12 above and below.
   row: {
@@ -209,5 +188,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: spacing.md,
   },
+  screen: { gap: spacing.xs },
   value: { flexShrink: 1, textAlign: "right" },
 });

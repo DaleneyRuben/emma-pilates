@@ -44,7 +44,10 @@ describe("Assistant booking empty states (S07)", () => {
     await waitFor(() => expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen());
     expect(screen.queryByText("Elige otro día de la semana para reservar.")).toBeNull();
     // Boards E-R02/E-R02a/E-R02b: the side drawing in its 148 pt disc.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     await fireEvent.press(screen.getByRole("button", { name: "Ver mañana" }));
     expect(screen.getByLabelText(/^Hoy /)).toHaveProp("accessibilityState", { selected: false });
   });

@@ -102,11 +102,6 @@ describe("Fallas de equipos for the Coordinator", () => {
       borderBottomColor: "#C8A09D",
       borderTopColor: "#C8A09D",
     });
-    // 344u: one line between it and what the trainer wrote.
-    expect(screen.getByTestId("fault-description")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
     // Audit SD-06 (E-D38 datos): each fact on its own row, the label in
@@ -120,10 +115,7 @@ describe("Fallas de equipos for the Coordinator", () => {
       fontSize: 14,
     });
     expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({ paddingVertical: 12 });
-    expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(1);
-    expect(screen.getAllByTestId("fault-fact-divider")[0]).not.toHaveStyle({
-      marginHorizontal: 14,
-    });
+    expect(screen.queryByTestId("fault-fact-divider")).toBeNull();
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
     expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();
@@ -144,6 +136,23 @@ describe("Fallas de equipos for the Coordinator", () => {
       expect(screen.getByRole("tab", { name: "Abiertas · 1" })).toBeOnTheScreen(),
     );
     expect(screen.queryByTestId("fault-issue-reformer")).toBeNull();
+  });
+
+  // Audit 2-156: trying again can never work, so the list comes back without it.
+  it("goes back to the list when somebody else resolved it first", async () => {
+    const { api, screen } = await openFaults({
+      "branch-centro": { open: [reformerFault, balonesFault], resolved: [] },
+    });
+    await fireEvent.press(await screen.findByTestId("fault-issue-reformer"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar resuelta" }));
+    api.handle("/api/v1/administrator/equipment-issues/issue-reformer/resolve", { method: "POST" });
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
+
+    await waitFor(() => expect(screen.queryByTestId("fault-issue-reformer")).toBeNull());
+    expect(screen.getByTestId("fault-issue-balones")).toBeOnTheScreen();
+    expect(await screen.findByText("Esta falla ya estaba resuelta.")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Marcamos resuelta/)).toBeNull();
+    expect(screen.queryByTestId("fault-resolve-failure")).toBeNull();
   });
 
   it("draws a failed resolve as the ruled kit aviso with ink words (E-D38b)", async () => {
@@ -176,7 +185,7 @@ describe("Fallas de equipos for the Coordinator", () => {
     });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#4A4A4A", fontSize: 15 });
+    ).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
   });
 
   it("asks about a counted type in its own words", async () => {
@@ -204,16 +213,25 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.getByText("Balones · 2 dañados")).toBeOnTheScreen();
   });
 
+  // Audit 2-123: the empty tab said nothing.
+  it("says when nothing was resolved in the Branch", async () => {
+    const { screen } = await openFaults({ "branch-centro": { open: [], resolved: [] } });
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Resueltas" }));
+
+    expect(await screen.findByText("Sin fallas resueltas")).toBeOnTheScreen();
+    expect(screen.queryByText("No hay fallas abiertas")).toBeNull();
+  });
+
   it("says when nothing is open in the Branch (E-H11)", async () => {
     const { screen } = await openFaults({ "branch-centro": { open: [], resolved: [] } });
 
     expect(screen.getByRole("tab", { name: "Abiertas · 0" })).toBeOnTheScreen();
     expect(await screen.findByText("No hay fallas abiertas")).toBeOnTheScreen();
     // Board E-H11: the empty block sits in the kit's white tarjeta.
-    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 168, width: 240 });
     expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
     });
     // §3.6: an empty state is its drawing and one sentence, no second line.

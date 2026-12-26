@@ -24,6 +24,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import type { DaysOffRequestParams } from "../navigation/staff-route-params";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
@@ -141,6 +142,7 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
     );
   }
   const pending = dayOff.state === "pending" && done === null;
+  const evaluationsUnread = readFailed(evaluations);
   const affected =
     evaluations.data?.status === 200 ? evaluations.data.data.items : ([] as AdminEvaluationDto[]);
   return frame(
@@ -178,12 +180,20 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
           ))}
         </RowCard>
       ) : null}
+      {pending && evaluationsUnread ? (
+        <QueryFailure
+          label="No pudimos cargar las evaluaciones."
+          onRetry={() => void evaluations.refetch()}
+          variant="card"
+        />
+      ) : null}
       {pending ? (
         <ActionBlock>
           <FailureNotice message={failure} />
           <PrimaryButton
             busy={busy === "approve"}
-            disabled={busy !== null}
+            // Approving cancels them: never before she can see which ones.
+            disabled={busy !== null || evaluations.data?.status !== 200}
             label="Aprobar"
             onPress={() => void decide("approve")}
           />

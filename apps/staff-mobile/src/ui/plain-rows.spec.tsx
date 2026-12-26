@@ -45,15 +45,16 @@ describe("PlainRow", () => {
     expect(order).toEqual(["plain-row-disc", "notification-unread-dot"]);
   });
 
-  // Audit SE-07 (E-F06, E-C08): the rules between rows are inset, not full width.
-  it("rules a group's rows from side to side", async () => {
+  // Follow-up 370: the line starts where the row's words do.
+  it("parts a group's rows with a soft line", async () => {
     const screen = await render(
       <PlainRowGroup>
-        <PlainRow key="a" label="Uno" />
-        <PlainRow key="b" label="Dos" />
+        <PlainRow key="a" label="Uno" onPress={jest.fn()} />
+        <PlainRow key="b" label="Dos" onPress={jest.fn()} />
       </PlainRowGroup>,
     );
 
-    expect(screen.getByTestId("row-hairline")).not.toHaveStyle({ marginHorizontal: 14 });
+    expect(screen.getAllByTestId("row-hairline")).toHaveLength(1);
+    expect(screen.getByTestId("row-hairline")).toHaveStyle({ backgroundColor: "#EADAD6" });
   });
 });

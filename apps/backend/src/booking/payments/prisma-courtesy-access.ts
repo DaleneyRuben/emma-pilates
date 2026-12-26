@@ -36,6 +36,7 @@ import {
   endSubscriptionEarly,
   loadPlanBlockingCourtesy,
   readStartDateRules,
+  type StartDateRules,
 } from './prisma-start-date-allocation';
 import {
   expireSubscription,
@@ -97,6 +98,20 @@ const findOrCreateCourtesyPlan = async (
 // confirmed Bs 0 courtesy Payment and a Subscription of 16 classes from today
 // to the chosen date, audits it, and sends the usual «Pago confirmado» push.
 // It never qualifies a Referral, because it is not a first real Subscription.
+// Free access is not a sale, so the Opening Date holds back no start before
+// it: the testers' access runs while the studio is still closed.
+const courtesyStartRules = async (
+  transaction: Transaction,
+  startsOn: Date | undefined,
+): Promise<StartDateRules> => {
+  const rules = await readStartDateRules(transaction);
+  const beforeOpening =
+    rules.openingDate !== null &&
+    (startsOn === undefined ||
+      startsOn.getTime() < rules.openingDate.getTime());
+  return beforeOpening ? { ...rules, openingDate: null } : rules;
+};
+
 export const createPrismaCourtesyAccess = (
   prisma: PrismaClient,
   dependencies: CourtesyAccessDependencies,
@@ -173,7 +188,7 @@ export const createPrismaCourtesyAccess = (
     const allocated = allocateStartDate({
       today,
       requested: command.startsOn ?? today,
-      rules: await readStartDateRules(transaction),
+      rules: await courtesyStartRules(transaction, command.startsOn),
       active: current,
       futureSubscriptionId,
     });
@@ -210,11 +225,25 @@ export const createPrismaCourtesyAccess = (
       },
       select: { id: true },
     });
-    // Before the new Subscription, which may not overlap the pass.
+    // Before the new Subscription, which may overlap neither the pass nor a
+    // Plan with no classes left.
     if (replacedGuestPassId !== null) {
       await endSubscriptionEarly(transaction, {
         subscriptionId: replacedGuestPassId,
         endsOn: addCivilDays(allocated.startsOn, -1),
+        startsOn: allocated.startsOn,
+        principal,
+        now,
+        paymentId: payment.id,
+      });
+    }
+    if (
+      allocated.subscriptionIdToEndEarly !== null &&
+      allocated.endsOn !== undefined
+    ) {
+      await endSubscriptionEarly(transaction, {
+        subscriptionId: allocated.subscriptionIdToEndEarly,
+        endsOn: allocated.endsOn,
         startsOn: allocated.startsOn,
         principal,
         now,
@@ -265,7 +294,8 @@ export const createPrismaCourtesyAccess = (
       hidden: true,
       priceCentavos: 0,
       founder: false,
-      earlierRealPayment: false,
+      classAllowance: plan.classAllowance,
+      earlierPlan: false,
       authorAccountId: principal.accountId,
       authorRole: auditActorOf(principal).role,
       now,
@@ -295,19 +325,6 @@ export const createPrismaCourtesyAccess = (
         },
       },
     });
-    if (
-      allocated.subscriptionIdToEndEarly !== null &&
-      allocated.endsOn !== undefined
-    ) {
-      await endSubscriptionEarly(transaction, {
-        subscriptionId: allocated.subscriptionIdToEndEarly,
-        endsOn: allocated.endsOn,
-        startsOn: allocated.startsOn,
-        principal,
-        now,
-        paymentId: payment.id,
-      });
-    }
     await notifyPaymentConfirmed(recordNotification, transaction, {
       clientId: command.clientId,
       paymentId: payment.id,
@@ -339,6 +356,7 @@ export const createPrismaCourtesyAccess = (
     });
     return {
       id: row.id,
+      purchaseIntentId: null,
       method: 'courtesy',
       state: 'confirmed',
       planId: row.planId,

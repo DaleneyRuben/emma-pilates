@@ -31,7 +31,7 @@ Words (owner, 2026-11-19): **Clientas** (never Clientes or Alumnas), **Clase** (
 - Text is always Rosa profundo; hierarchy comes from size and weight. Rosa profundo on Crema (about 4.8:1) is the only pair readable at small sizes.
 - State is said with words, weight, a Rubor pill or Rosa profundo — never green, amber or red.
 - The scrim behind sheets is Rosa profundo at 35 % alpha.
-- Token names in `packages/mobile-core/src/ui/tokens.ts`, `apps/admin-web/src/index.css` (`@theme`) and `apps/public-site/estilos.css` predate palette B; each keeps its role and takes one of the five colours.
+- Token names in `packages/mobile-core/src/ui/tokens.ts` and `apps/admin-web/src/index.css` (`@theme`) predate palette B; each keeps its role and takes one of the five colours.
 
 ## Typography
 
@@ -99,7 +99,9 @@ Plans & Payment, Subscription detail, Evaluations, and Referrals are not top-lev
 
 ### Staff App
 
-**One app, four Roles.** Trainers, Assistants, Administrators, and the Nutritionist share a single mobile app and a single login (Prompt S01) — there is no separate install per Role and no role picker, since every Staff Member has exactly one Role. After authenticating, the app routes straight to the home screen for that account's Role:
+**One app, one login per Role.** Since [ADR-0102](../adr/0102-coordinator-role-without-money.md) there is a fifth Role, the Coordinator, and the Administrator does more than the two tasks below; the boards in `design/` rule over this table.
+
+**The first four Roles.** Trainers, Assistants, Administrators, and the Nutritionist share a single mobile app and a single login (Prompt S01) — there is no separate install per Role and no role picker, since every Staff Member has exactly one Role. After authenticating, the app routes straight to the home screen for that account's Role:
 
 | Role | Home screen | Scope |
 |---|---|---|
@@ -118,7 +120,7 @@ This is a website, opened in any browser — including a phone's browser — not
 
 Reference width **1440px**; every screen also has a 420px narrow-browser variant.
 
-A persistent left sidebar (236px, not a mobile tab bar), grouped into five sections. **This is the canonical, complete item list — every admin-web prompt and every regenerated screen must render all of it, not a subset:**
+A persistent left sidebar (236px, not a mobile tab bar), grouped into five sections. Credits no longer exist ([booking ADR-0009](../../booking/docs/adr/0009-invite-a-friend-replaces-referral-credit.md)) and the menu was reorganised since; the boards in `design/` rule over this table. **This was the canonical, complete item list — every admin-web prompt and every regenerated screen must render all of it, not a subset:**
 
 | Group | Contains |
 |---|---|

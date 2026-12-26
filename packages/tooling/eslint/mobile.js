@@ -104,6 +104,31 @@ const restrictedTypographySyntax = [
   },
 ];
 
+// Follow-up 370 (owner, 2026-12-25): a line only parts two rows of one list,
+// or stands over a total. `RowLines` and `SoftLine` draw both.
+const looseLineMessage =
+  "A line comes from <RowLines> or <SoftLine> in @pilates/mobile-core (follow-up 370); a block takes none around it.";
+
+const restrictedLineSyntax = [
+  {
+    selector:
+      "ObjectExpression > Property[key.name=/^border(Top|Bottom)Width$/][value.value=1]",
+    message: looseLineMessage,
+  },
+  {
+    selector:
+      "ObjectExpression:has(> Property[key.name='backgroundColor']) > Property[key.name='height'][value.value=1]",
+    message: looseLineMessage,
+  },
+];
+
+// The row line itself, the pinned footer and the calendar's band.
+const lineFiles = [
+  "src/ui/row-lines.tsx",
+  "src/ui/footer-panel.tsx",
+  "src/ui/calendar.tsx",
+];
+
 const typeScaleFiles = [
   "src/ui/type-scale.ts",
   "src/ui/text.tsx",
@@ -156,12 +181,22 @@ export default tseslint.config(
           patterns: restrictedImportPatterns,
         },
       ],
-      "no-restricted-syntax": ["error", ...restrictedTypographySyntax],
+      "no-restricted-syntax": [
+        "error",
+        ...restrictedTypographySyntax,
+        ...restrictedLineSyntax,
+      ],
       // Coding standards «File size and reuse»: 400 lines of code per file.
       "max-lines": [
         "error",
         { max: 400, skipBlankLines: true, skipComments: true },
       ],
+    },
+  },
+  {
+    files: lineFiles,
+    rules: {
+      "no-restricted-syntax": ["error", ...restrictedTypographySyntax],
     },
   },
   {

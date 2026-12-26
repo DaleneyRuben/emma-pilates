@@ -24,7 +24,11 @@ const needsBranches = (role: unknown): boolean =>
 const staffSchema = (phone: z.ZodType<string | null, PhoneValue>) =>
   z
     .object({
-      name: z.string().trim().min(1, "Escribe el nombre.").max(120),
+      name: z
+        .string()
+        .trim()
+        .min(1, "Escribe el nombre.")
+        .max(120, "Escribe hasta 120 caracteres."),
       email: z.string().trim().pipe(z.email("Escribe un correo válido.")),
       phone,
       role: z.enum(staffRoles, "Elige un rol."),

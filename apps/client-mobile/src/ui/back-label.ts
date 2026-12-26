@@ -11,6 +11,7 @@ const screenNames: Record<string, string> = {
   PlanDetail: "Detalle del plan",
   Plans: "Elige tu plan",
   Profile: "Perfil",
+  Referrals: "Invita a una amiga",
   Subscription: "Mi plan",
 };
 

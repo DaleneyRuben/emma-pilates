@@ -19,20 +19,6 @@ export function UnconfirmedEmailCard({ email, onResend }: { email: string; onRes
   );
 }
 
-/**
- * C01c3 (walkthrough n.º 2): Resend reported the verification email bounced,
- * so «Revisa tu correo» asks her to check the address instead of waiting. It
- * fills the result card under the envelope disc (kit `resultado`).
- */
-export function BouncedEmailCard({ email }: { email: string }) {
-  return (
-    <View accessibilityRole="alert" style={styles.bounced} testID="check-email-bounced">
-      <Text variant="titulo-bloque">El correo rebotó</Text>
-      <Text variant="cuerpo">{`No pudimos entregar el correo a ${email}.`}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   // C01e2: the aviso on 50, a 200 rule, radius 14, padding 14, gap 8.
   card: {
@@ -43,6 +29,4 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.mdLg,
   },
-  // C01c3: the title and the sentence keep the result card's 10 pt gap.
-  bounced: { gap: spacing.smLg },
 });

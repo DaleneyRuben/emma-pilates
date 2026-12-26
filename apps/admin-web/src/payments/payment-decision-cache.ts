@@ -1,11 +1,13 @@
 import {
   getGetAdminClientQueryKey,
   getGetIncomeReportQueryKey,
+  getGetMonthResultQueryKey,
   getGetPaymentReviewQueryKey,
   getListAdminClientsQueryKey,
   getListAdminPaymentsQueryKey,
 } from "@pilates/api-contracts";
 import type { QueryClient } from "@tanstack/react-query";
+import { refreshContactLists } from "../people/contact-alerts/contact-lists";
 
 export type DecisionOutcome = "confirmed" | "rejected" | "unknown";
 
@@ -40,6 +42,8 @@ export async function refreshAfterDecision(
     queryClient.invalidateQueries({
       queryKey: getGetAdminClientQueryKey(change.clientId),
     }),
+    // A rejected transfer may bring her back to a list to contact.
+    refreshContactLists(queryClient),
   ];
   if (change.outcome !== "rejected") {
     refreshes.push(
@@ -48,6 +52,10 @@ export async function refreshAfterDecision(
         exact: false,
       }),
       queryClient.invalidateQueries({ predicate: isStudioIncomeKey }),
+      // Inicio's goal counts what was collected.
+      queryClient.invalidateQueries({
+        queryKey: [getGetMonthResultQueryKey()[0]],
+      }),
     );
   }
   await Promise.all(refreshes);

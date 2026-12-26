@@ -1,10 +1,13 @@
-import type { Prisma } from '../../generated/prisma/client';
-import { PaymentMethod, PaymentState } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
+import { singleClassAllowance } from './founder-membership';
+import { standingPlanWhere } from './gift-class-history';
 
 type Transaction = Prisma.TransactionClient;
 
-// A single class is not a Plan, so it leaves the first real Plan eligible.
-// The Gift Class keeps its own history: a single class still counts there.
+/**
+ * Another Plan of hers still standing, which uses up both the founder's place
+ * of a first Plan and the Gift Class.
+ */
 export const hasEarlierPlanPayment = async (
   transaction: Transaction,
   input: { clientId: string; paymentId?: string },
@@ -15,15 +18,20 @@ export const hasEarlierPlanPayment = async (
       ...(input.paymentId === undefined
         ? {}
         : { id: { not: input.paymentId } }),
-      state: PaymentState.CONFIRMED,
-      method: { not: PaymentMethod.COURTESY },
-      planPriceCentavos: { gt: 0 },
-      classAllowanceSnapshot: { gt: 1 },
+      ...standingPlanWhere,
     },
     select: { id: true },
   });
   return earlier !== null;
 };
+
+// Its SQL twin, for booking.payments under `alias`.
+export const earlierPlanPaymentSql = (alias: string): Prisma.Sql =>
+  Prisma.raw(`${alias}.kind = 'plan'
+    AND ${alias}.state = 'confirmed'
+    AND ${alias}.method <> 'courtesy'
+    AND ${alias}.plan_price_centavos > 0
+    AND ${alias}.class_allowance_snapshot > ${singleClassAllowance}`);
 
 /** What the founder gap reads of a Subscription's Payment. */
 export const founderGapPaymentSelect = {

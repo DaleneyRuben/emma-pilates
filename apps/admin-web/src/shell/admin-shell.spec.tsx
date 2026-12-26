@@ -168,7 +168,7 @@ describe("admin shell", () => {
     it("titles the document after the page and moves focus to the content on navigation, behind a skip link", async () => {
       const { user } = renderShell("/");
       await heading(/^Buen/);
-      expect(document.title).toBe("Inicio · Emma");
+      expect(document.title).toBe("Inicio · Emma Pilates Studio");
       const skip = screen.getByRole("link", { name: "Saltar al contenido" });
       expect(skip).toHaveAttribute("href", "#contenido");
       expect(screen.getByRole("main")).toHaveAttribute("id", "contenido");
@@ -176,7 +176,7 @@ describe("admin shell", () => {
       await user.click(within(rail()).getByRole("link", { name: "Horario" }));
       await heading("Horario");
 
-      expect(document.title).toBe("Horario · Clases · Emma");
+      expect(document.title).toBe("Horario · Clases · Emma Pilates Studio");
       await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
     });
 
@@ -252,7 +252,7 @@ describe("admin shell", () => {
 
       await user.click(within(rail()).getByRole("link", { name: "Más" }));
       await heading("Más");
-      expect(document.title).toBe("Más · Emma");
+      expect(document.title).toBe("Más · Emma Pilates Studio");
       expect(within(rail()).getByRole("link", { name: "Más" })).toHaveAttribute(
         "aria-current",
         "page",

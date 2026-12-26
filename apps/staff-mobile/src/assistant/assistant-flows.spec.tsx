@@ -31,7 +31,10 @@ describe("Assistant Client flows", () => {
       expect(screen.getByText("No encontramos a nadie")).toBeOnTheScreen();
     });
     // Board E-C03: the side drawing in its 148 pt disc.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     // E-C03: the empty search offers the new file directly, with no second line.
     expect(screen.queryByText("Revisa cómo lo escribiste o crea una ficha nueva.")).toBeNull();
     expect(screen.getByTestId("client-search-empty-new-client")).toBeOnTheScreen();
@@ -39,11 +42,13 @@ describe("Assistant Client flows", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+      ).toBeOnTheScreen();
     });
     expect(screen.getByText("🇧🇴 +591 70011001")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
@@ -271,11 +276,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Elige un plan")).toBeOnTheScreen();
     });
-    // E-P01: on a phone, small capitals joined to the client's row.
-    expect(await screen.findByText("Planes disponibles")).toHaveStyle({
-      textTransform: "uppercase",
-    });
-    expect(screen.getByTestId("assistant-plan-grid")).toHaveStyle({ borderTopWidth: 0 });
+    expect(await screen.findByText("Planes disponibles")).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText("Registrando pago para Lucía Fernández")).toBeOnTheScreen();
     // The quotes may still carry an older Credit figure; the screen ignores it.
     await waitFor(() => {
@@ -293,7 +294,7 @@ describe("Assistant Client flows", () => {
       expect(screen.getByLabelText("Registrar pago")).toBeOnTheScreen();
     });
     expect(screen.getByRole("radio", { name: /^Efectivo/ })).toHaveProp("accessibilityState", {
-      checked: true,
+      checked: false,
       disabled: false,
     });
     expect(screen.getByText("Lucía Fernández · Paquete de 8 clases")).toBeOnTheScreen();
@@ -301,6 +302,7 @@ describe("Assistant Client flows", () => {
     expect(screen.getByText("A cobrar")).toBeOnTheScreen();
     expect(screen.getByText("Precio · Bs 560")).toBeOnTheScreen();
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
@@ -311,6 +313,7 @@ describe("Assistant Client flows", () => {
         branchId: "branch-centro",
         invoiceData: null,
         startsOn: "2026-10-08",
+        expectedAmountCentavos: 56_000,
       },
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });

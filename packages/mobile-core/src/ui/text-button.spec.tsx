@@ -74,3 +74,17 @@ describe("TextButton", () => {
     expect(screen.getByText("Cambiar de clase · desde 2 h 30 antes")).toBeOnTheScreen();
   });
 });
+
+// Follow-up 360: the link under Inicio's one solid button is as big as its words.
+describe("TextButton large", () => {
+  it("writes the label in boton-contorno, in the link's colour", async () => {
+    const screen = await render(
+      <TextButton label="Ir al inicio" onPress={jest.fn()} size="large" />,
+    );
+
+    expect(screen.getByText("Ir al inicio")).toHaveStyle({
+      ...textVariants["boton-contorno"],
+      color: "#93615D",
+    });
+  });
+});

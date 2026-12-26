@@ -81,23 +81,25 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "cancel").getByText(formatDateTime(deadline))).toBeOnTheScreen();
   });
 
-  // C04 (1.7.0): the facts and «Sobre la clase» sit flush with their lines, with one line between.
+  // C04 (owner, 2026-12-25): the facts and «Sobre la clase» sit flush, with no line between.
   it("draws «Sobre la clase» flush under the facts", async () => {
     const { screen } = await openDetail({});
 
     expect(screen.getByTestId("session-about")).toHaveStyle({
       gap: 4,
-      borderTopWidth: 0,
       paddingHorizontal: 0,
       paddingVertical: 12,
     });
+    expect(StyleSheet.flatten(screen.getByTestId("session-about").props.style)).not.toHaveProperty(
+      "borderTopWidth",
+    );
     expect(screen.getByTestId("session-fact-trainer")).toHaveStyle({
       paddingHorizontal: 0,
       paddingVertical: 11,
     });
     expect(
       screen.getByText("Clase de Pilates con Reformer, ideal para tonificar todo el cuerpo."),
-    ).toHaveStyle({ fontFamily: "FiraSans_400Regular", fontSize: 15 });
+    ).toHaveStyle({ fontFamily: "FiraSans_400Regular", fontSize: 16 });
   });
 
   it.each([

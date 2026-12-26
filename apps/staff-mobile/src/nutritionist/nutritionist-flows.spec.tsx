@@ -78,7 +78,10 @@ describe("Nutritionist agenda and availability", () => {
       expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen();
     });
     // Board E-N04: the empty block stands around its button, with no lines (344u).
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      height: 168,
+      width: 240,
+    });
     const empty = screen.getByText("No tienes evaluaciones").parent?.parent;
     expect(empty).toHaveStyle({ backgroundColor: "transparent", paddingTop: 6 });
     expect(empty).not.toHaveStyle({ borderTopWidth: 1 });
@@ -120,10 +123,10 @@ describe("Nutritionist agenda and availability", () => {
     await waitFor(() => {
       expect(screen.getByText("Horarios semanales · 3 horarios")).toBeOnTheScreen();
     });
-    // E-N05: in small capitals inside the block, 10 over its line.
+    // E-N05: a section title inside the block.
     expect(screen.getByText("Horarios semanales · 3 horarios")).toHaveStyle({
+      fontSize: 20,
       paddingBottom: 10,
-      textTransform: "uppercase",
     });
     const cards = screen.getAllByRole("button", { name: /^Editar horario/ });
     expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([

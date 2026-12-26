@@ -255,7 +255,7 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
     expect(within(notice).queryByText(/^No puedes reservar/)).toBeNull();
 
     await fireEvent.press(notice);
-    expect(await screen.findByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+    expect(await screen.findByTestId("subscription-hero")).toBeOnTheScreen();
   });
 
   // Owner, 2026-12-22 (C02g, C02w): once it started, only until when, for either pause.
@@ -276,5 +276,55 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
 
     const over = await openHome(frozen(addCivilDays(today, -5), addCivilDays(today, -1)));
     expect(over.queryByTestId("home-freeze-notice")).toBeNull();
+  });
+
+  // Follow-up 361 (19A): the button shows only when some day can be booked.
+  it("offers no booking while the pause covers every day she could book", async () => {
+    const screen = await openHome(frozen(today, addCivilDays(today, 6)));
+
+    await screen.findByTestId("home-freeze-notice");
+    expect(screen.queryByTestId("home-book")).toBeNull();
+    expect(screen.getByTestId("home-plan-card")).toBeOnTheScreen();
+  });
+
+  it("offers it on the days before the pause", async () => {
+    const screen = await openHome(frozen(addCivilDays(today, 1), addCivilDays(today, 20)));
+
+    await screen.findByTestId("home-freeze-notice");
+    expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeOnTheScreen();
+  });
+
+  it("opens Reservar on the day she is back", async () => {
+    const back = addCivilDays(today, 6);
+    const screen = await openHome({
+      ...frozen(today, addCivilDays(today, 5)),
+      "/api/v1/branches": () =>
+        jsonResponse([{ id: "branch-1", name: "Norte", address: "Calle 1" }]),
+      "/api/v1/class-types": () => jsonResponse([]),
+    });
+
+    await fireEvent.press(await screen.findByTestId("home-book"));
+
+    expect(await screen.findByTestId(`browse-day-${back}`)).toBeSelected();
+    expect(screen.getByTestId(`browse-day-${today}`)).not.toBeSelected();
+  });
+
+  it("keeps «Renovar mi plan» without classes left, also in a pause", async () => {
+    const screen = await openHome({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({
+          ...active,
+          classesRanOut: true,
+          freeze: {
+            id: "freeze-1",
+            state: "approved",
+            startsOn: today,
+            endsOn: addCivilDays(today, 20),
+          },
+          subscription: { ...subscription, remainingClassAllowance: 0 },
+        }),
+    });
+
+    expect(await screen.findByRole("button", { name: "Renovar mi plan" })).toBeOnTheScreen();
   });
 });

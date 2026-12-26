@@ -10,4 +10,4 @@ export const wholeNumberField = (min: number, max: number, message: string) =>
     .trim()
     .regex(/^\d+$/, message)
     .transform(Number)
-    .pipe(z.number().int().min(min, message).max(max, message));
+    .pipe(z.number().int(message).min(min, message).max(max, message));

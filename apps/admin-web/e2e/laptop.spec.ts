@@ -12,7 +12,7 @@ const fullType = async (page: Page) => {
     .getByRole("button", { name: /Reformer Pilates, 07:00/ })
     .first();
   await expect(block).toBeVisible();
-  const type = block.getByText("Reformer", { exact: true });
+  const type = block.getByText(/^(07:00 )?Reformer$/);
   await expect(type).toBeVisible();
   await expect(block.getByText(/^(\d+ lugares?|Llena.*)$/)).toBeVisible();
   const fitted = await type.evaluate(
@@ -22,13 +22,16 @@ const fullType = async (page: Page) => {
 };
 
 const nowrapFigures = async (page: Page) => {
-  const months = page.getByRole("table", { name: "Totales por mes" });
-  const month = months.getByText(/de 20\d\d/).first();
+  // 9F: only several months have their table; the fixture's payments fall in
+  // the last six.
+  await page.getByRole("button", { name: "Últimos 6 meses" }).click();
+  const months = page.getByRole("table", { name: "Mes por mes" });
   // FIX-090: whole amounts drop «,00».
-  // The figure alone: on a phone a row's line joins two of them and may wrap.
-  const amount = months.getByText(/^\D?Bs [\d.]+(,\d{2})?$/).first();
-  await expect(month).toBeVisible();
-  await expect(month).toHaveCSS("white-space", "nowrap");
+  // On a phone a row's line joins its figures and wraps between them.
+  const amount = months
+    .getByText(/^(Entró )?\D?Bs [\d.]+(,\d{2})?( ·)?$/)
+    .first();
+  await expect(amount).toBeVisible();
   await expect(amount).toHaveCSS("white-space", "nowrap");
   // FIX-091 (W5 B): the three figures are Entró, Salió and Quedó.
   for (const name of ["Entró", "Salió", "Quedó"]) {

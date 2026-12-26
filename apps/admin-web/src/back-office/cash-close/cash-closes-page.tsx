@@ -149,6 +149,7 @@ export function CashClosesPage({
         title="Caja"
         pending={status === "pending"}
         loadingMessage="Cargando cierres de caja…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas."
       />
     );

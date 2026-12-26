@@ -6,6 +6,22 @@
  * Tailwind's 4px scale, which already covers the 2–40px design steps
  * (2 = 0.5, 6 = 1.5, 10 = 2.5, 14 = 3.5, 18 = 4.5, 26 = 6.5).
  */
+/*
+ * Upright, a tablet has the phone's design at any width (W16): the largest
+ * iPads are 1024 px and more. Only touch screens; a computer goes by width.
+ * `narrowViewportQuery` (src/shell/use-media-query.ts) says the same.
+ */
+@custom-variant md {
+  @media (width >= 1024px) and (not ((pointer: coarse) and (orientation: portrait))) {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media (width < 1024px) or ((pointer: coarse) and (orientation: portrait)) {
+    @slot;
+  }
+}
+
 @theme {
   --color-*: initial;
 
@@ -18,6 +34,7 @@
   --color-calido: #fffdfa;
   --color-blanco: #ffffff;
   --color-suave: #efe1dd;
+  --color-nata: #f8f0eb;
   --color-empolvado: #dabdb8;
   --color-rosa-linea: #c8a09d;
   --color-profundo: #93615d;
@@ -32,6 +49,8 @@
   --color-superficie-hundida: var(--color-marfil);
   --color-texto: var(--color-plomo);
   --color-borde: var(--color-empolvado);
+  /* Between two rows of one list, and nowhere else (follow-up 370). */
+  --color-linea: #eadad6;
   --color-borde-fuerte: var(--color-rosa-linea);
   --color-primario: var(--color-profundo);
   --color-sobre-primario: var(--color-calido);
@@ -46,6 +65,11 @@
   --color-tipo-mat: var(--color-empolvado);
   --color-tipo-cadillac: var(--color-rosa-linea);
 
+  /* A class in the week by its type (4A); any other type is white. */
+  --color-clase-reformer: #ebd9d5;
+  --color-clase-mat: var(--color-calido);
+  --color-clase-barre: #eae0d4;
+
   --color-scrim: rgba(74, 74, 74, 0.5);
   /* The enlarged receipt, the one overlay above another. */
   --color-scrim-fuerte: rgba(74, 74, 74, 0.8);
@@ -53,63 +77,62 @@
   --color-current: currentColor;
 
   /*
-   * The phone's design reaches a tablet held upright (345, P8): `md` and
-   * `lg` are the same step, 1024 px, so nothing mixes both designs.
+   * The phone's design reaches a tablet held upright (345, P8; W16): the
+   * `md` variant above says when. Use `md`, never `lg`, which goes by width
+   * only and would mix both designs on a large tablet.
    */
-  --breakpoint-md: 64rem;
+  --breakpoint-md: 1024px;
 
   /*
-   * The closed type scale: three families and no weight, leading or tracking
+   * The closed type scale: two families and no weight, leading or tracking
    * tokens. Every text takes all of them from one `tipo-*` class below
    * (src/components/ui/typography.ts describes the scale; src/theme.spec.ts
-   * keeps this list exact).
+   * keeps this list exact). In rem, so they follow the browser's own text
+   * size (6-15); the steps of the page stay in px, like the ones in code.
    */
   --font-*: initial;
   --font-titular: "Oranienbaum", ui-serif, Georgia, serif;
-  --font-serif: "Crimson Pro", ui-serif, Georgia, serif;
   --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
   --font-weight-*: initial;
   --leading-*: initial;
   --tracking-*: initial;
 
   --text-*: initial;
-  --text-titulo-pagina: 34px;
+  --text-titulo-pagina: 2.125rem;
   --text-titulo-pagina--line-height: 1.1;
-  --text-cifra-grande: 38px;
-  --text-cifra-grande--line-height: 1;
-  --text-cifra: 26px;
-  --text-cifra--line-height: 1;
-  --text-titulo-seccion: 24px;
-  --text-titulo-seccion--line-height: 1.2;
-  --text-hora: 22px;
-  --text-hora--line-height: 1.15;
-  --text-titulo-bloque: 20px;
-  --text-titulo-bloque--line-height: 1.2;
-  --text-titulo-fila: 16px;
-  --text-titulo-fila--line-height: 1.25;
-  --text-boton: 16px;
+  --text-cifra-grande: 2.375rem;
+  --text-cifra-grande--line-height: 1.1;
+  --text-titulo-seccion: 1.25rem;
+  --text-titulo-seccion--line-height: 1.25;
+  --text-marca: 1.0625rem;
+  --text-marca--line-height: 1.2;
+  --text-titulo-fila: 0.9375rem;
+  --text-titulo-fila--line-height: 1.35;
+  --text-valor: 0.9375rem;
+  --text-valor--line-height: 1.3;
+  --text-boton: 1rem;
   --text-boton--line-height: 1.2;
-  --text-boton-borde: 15px;
+  --text-boton-borde: 1rem;
   --text-boton-borde--line-height: 1.2;
-  --text-boton-chico: 14px;
+  --text-boton-chico: 0.875rem;
   --text-boton-chico--line-height: 1.2;
-  --text-cuerpo: 15px;
+  --text-cuerpo: 0.9375rem;
   --text-cuerpo--line-height: 1.45;
-  --text-compacto: 14px;
+  --text-compacto: 0.875rem;
   --text-compacto--line-height: 1.4;
-  --text-compacto-500: 14px;
+  --text-compacto-500: 0.875rem;
   --text-compacto-500--line-height: 1.4;
-  --text-secundario: 14px;
+  --text-secundario: 0.875rem;
   --text-secundario--line-height: 1.35;
-  --text-etiqueta: 14px;
+  --text-etiqueta: 0.875rem;
   --text-etiqueta--line-height: 1.2;
-  --text-etiqueta-cifra: 11px;
+  --text-etiqueta-cifra: 0.75rem;
   --text-etiqueta-cifra--line-height: 1.2;
-  --text-columna: 12px;
+  --text-columna: 0.75rem;
   --text-columna--line-height: 1.2;
-  --text-pastilla: 12px;
+  --text-pastilla: 0.75rem;
   --text-pastilla--line-height: 1.2;
-  --text-enlace: 14px;
+  --text-enlace: 0.875rem;
   --text-enlace--line-height: 1.3;
 
   /* Fields 14, buttons 18, cards and menus 20, dialogs and the rose card 24. */
@@ -199,6 +222,20 @@
   }
 }
 
+/*
+ * The rows of one list (follow-up 370): a soft line over every row but the
+ * first, from where the words start (`--linea-desde`, set on the list or on
+ * a row). Labels with their values and long accounts of money take none.
+ */
+@utility lineas-suaves {
+  & > * + * {
+    background-image: linear-gradient(var(--color-linea), var(--color-linea));
+    background-position: right top;
+    background-repeat: no-repeat;
+    background-size: calc(100% - var(--linea-desde, 0px)) 1px;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -245,7 +282,7 @@
   text-transform: none;
 }
 
-/* A figure that leads a card. */
+/* The main amount or figure, one per block. */
 @utility tipo-cifra-grande {
   font-family: var(--font-titular);
   font-size: var(--text-cifra-grande);
@@ -256,19 +293,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A figure in a small card, and a section title. */
-@utility tipo-cifra {
-  font-family: var(--font-serif);
-  font-size: var(--text-cifra);
-  font-weight: 600;
-  line-height: var(--text-cifra--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* The title of a panel, a dialog, a block. */
+/* The title of a section, a panel, a dialog; a total; the hour in a list. */
 @utility tipo-titulo-seccion {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-titulo-seccion);
   font-weight: 600;
   line-height: var(--text-titulo-seccion--line-height);
@@ -276,22 +303,12 @@
   text-transform: none;
 }
 
-/* The hour in a list. */
-@utility tipo-hora {
-  font-family: var(--font-serif);
-  font-size: var(--text-hora);
+/* The studio's name over the side menu. */
+@utility tipo-marca {
+  font-family: var(--font-sans);
+  font-size: var(--text-marca);
   font-weight: 600;
-  line-height: var(--text-hora--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-/* A list's title, a month, an amount in a row. */
-@utility tipo-titulo-bloque {
-  font-family: var(--font-serif);
-  font-size: var(--text-titulo-bloque);
-  font-weight: 600;
-  line-height: var(--text-titulo-bloque--line-height);
+  line-height: var(--text-marca--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
@@ -306,17 +323,24 @@
   text-transform: none;
 }
 
-/* The main button. */
+/* An amount in a list. */
+@utility tipo-valor {
+  font-family: var(--font-sans);
+  font-size: var(--text-valor);
+  font-weight: 600;
+  line-height: var(--text-valor--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The main button and the number of a day. */
 @utility tipo-boton {
   font-family: var(--font-sans);
   font-size: var(--text-boton);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--text-boton--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @media (width < 64rem) {
-    font-size: 19px;
-  }
 }
 
 /* An outlined button. */
@@ -327,12 +351,9 @@
   line-height: var(--text-boton-borde--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @media (width < 64rem) {
-    font-size: 16px;
-  }
 }
 
-/* A small pill button, a tab. */
+/* A small pill button, a tab, a filter. */
 @utility tipo-boton-chico {
   font-family: var(--font-sans);
   font-size: var(--text-boton-chico);
@@ -342,7 +363,7 @@
   text-transform: none;
 }
 
-/* Body text and what a field holds. */
+/* Body text and a table's cells. */
 @utility tipo-cuerpo {
   font-family: var(--font-sans);
   font-size: var(--text-cuerpo);
@@ -352,7 +373,20 @@
   text-transform: none;
 }
 
-/* Cells and short lines. */
+/* What a field holds: under 16, Safari on an iPhone zooms into it. */
+@utility tipo-campo {
+  font-family: var(--font-sans);
+  font-size: var(--text-cuerpo);
+  font-weight: 400;
+  line-height: var(--text-cuerpo--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @variant max-md {
+    font-size: 1rem;
+  }
+}
+
+/* Short lines. */
 @utility tipo-compacto {
   font-family: var(--font-sans);
   font-size: var(--text-compacto);
@@ -402,7 +436,7 @@
   text-transform: uppercase;
 }
 
-/* A name in the phone's tab bar, under its icon. */
+/* A name in the phone's tab bar. */
 @utility tipo-pestana {
   font-family: var(--font-sans);
   font-size: var(--text-etiqueta);
@@ -422,7 +456,7 @@
   text-transform: uppercase;
 }
 
-/* A tag, a filter, a counter. */
+/* A tag, a counter, the name of a day. */
 @utility tipo-pastilla {
   font-family: var(--font-sans);
   font-size: var(--text-pastilla);
@@ -442,12 +476,19 @@
   text-transform: none;
 }
 
-/* A link inside a sentence or a row: the size of the text around it. */
+/* A link inside a sentence or a row, at the size of the text around it. */
 @utility tipo-enlace-en-linea {
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* The four lines of a class in a narrow day of the week (4A). */
+@utility lineas-juntas {
+  & > :is(span, i) {
+    line-height: 1.15;
+  }
 }
 
 /*
@@ -467,7 +508,7 @@
       rgba(216, 201, 187, 0.75),
       rgba(216, 201, 187, 0) 70%
     );
-  @media (width < 64rem) {
+  @variant max-md {
     background-image:
       radial-gradient(
         110% 360px at 100% 0,

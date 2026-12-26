@@ -4,13 +4,10 @@ import {
   civilDateRange,
   hasStarted,
   illustrations,
-  OutlinedButton,
   StateScreen,
 } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { seeWhatsComing, useNoVisiblePlan } from "../presale/coming-soon";
 
 const weekdayFormatter = new Intl.DateTimeFormat("es-BO", { timeZone: "UTC", weekday: "long" });
 
@@ -85,8 +82,6 @@ export function BrowseEmptyState({
   today: string;
 }) {
   const filtered = classTypeName !== undefined;
-  const comingSoon = useNoVisiblePlan() === true;
-  const navigation = useNavigation<{ navigate: (screen: "Plans") => void }>();
   const nextWithType = useNextDayWithClassType({
     branchId,
     classTypeId,
@@ -100,7 +95,7 @@ export function BrowseEmptyState({
     return (
       <StateScreen
         // Boards C03b, C03c, 03Tc (audit row 20): the side drawing, not a disc.
-        illustration={illustrations.side}
+        illustration={illustrations.empty}
         primaryAction={{ label: "Ver todas las clases", onPress: onShowAll }}
         testID="browse-empty"
         textAction={
@@ -116,24 +111,10 @@ export function BrowseEmptyState({
     );
   }
 
-  // Follow-up 338b (C03s, 03Ts): before any Plan is visible there is no
-  // schedule to look through; the coming-soon page says what is on the way.
-  if (comingSoon) {
-    return (
-      <StateScreen
-        illustration={illustrations.side}
-        testID="browse-empty"
-        title="El horario llega muy pronto."
-      >
-        <OutlinedButton label={seeWhatsComing} onPress={() => navigation.navigate("Plans")} />
-      </StateScreen>
-    );
-  }
-
   const next = dates[dates.indexOf(selectedDate) + 1];
   return (
     <StateScreen
-      illustration={illustrations.side}
+      illustration={illustrations.empty}
       primaryAction={
         next === undefined
           ? undefined

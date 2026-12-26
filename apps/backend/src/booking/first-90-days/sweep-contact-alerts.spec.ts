@@ -7,7 +7,8 @@ const state = (
 ): Parameters<typeof reasonsToOpen>[0] => ({
   clientId: 'client-1',
   startsOn,
-  lastBookedOn: null,
+  lastClassOn: null,
+  coveredSince: startsOn,
   lastBookedAt: null,
   hasUpcomingBooking: false,
   bookedClassCount: 0,

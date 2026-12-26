@@ -1,5 +1,7 @@
 # Booking catalog database review
 
+> Historical: it records what was approved then. For today's rules read [the owner's decisions](../decisiones-emma-pilates.md) and [booking ADR-0005](../../booking/docs/adr/0005-validity-in-days-with-a-chosen-start-date.md).
+
 Status: approved by the user on September 8, 2026 for BKM-002 implementation
 and migration testing on disposable databases. Normal development and production
 databases are not authorized migration targets.

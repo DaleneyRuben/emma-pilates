@@ -10,7 +10,10 @@ import {
 import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
 import { classTypesPath } from "../test/schedule-fixtures";
-import { signedInHandlers } from "../test/session-handlers";
+import {
+  coordinatorHandlers,
+  signedInHandlers,
+} from "../test/session-handlers";
 import {
   studioSettings,
   studioSettingsPath,
@@ -18,6 +21,7 @@ import {
 
 const saved: unknown[] = [];
 let current = { ...studioSettings };
+let movedBy: Record<string, number> = {};
 
 const settingsHandlers = (
   save: (body: Record<string, unknown>) => Response = (body) => {
@@ -31,12 +35,18 @@ const settingsHandlers = (
   },
 ) => [
   http.get(apiUrl(studioSettingsPath), () => jsonResponse(current)),
+  http.get(apiUrl(`${studioSettingsPath}/opening-moves`), ({ request }) => {
+    const day = new URL(request.url).searchParams.get("openingDate");
+    return jsonResponse({ plans: movedBy[day ?? ""] ?? 0 });
+  }),
   http.put(apiUrl(studioSettingsPath), async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     saved.push(body);
     return save(body);
   }),
 ];
+
+const freeClasses = "Clases gratis que cada clienta puede regalar por mes";
 
 const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Reglas del estudio" });
@@ -46,6 +56,7 @@ describe("AW36 Reglas del estudio", () => {
   beforeEach(() => {
     saved.length = 0;
     current = { ...studioSettings };
+    movedBy = {};
     server.use(...signedInHandlers());
   });
 
@@ -72,7 +83,9 @@ describe("AW36 Reglas del estudio", () => {
     );
 
     await heading();
-    expect(document.title).toBe("Ajustes · Reglas del estudio · Emma");
+    expect(document.title).toBe(
+      "Ajustes · Reglas del estudio · Emma Pilates Studio",
+    );
   });
 
   it("shows the branded loading state while the rules load (WEB-045)", async () => {
@@ -102,6 +115,21 @@ describe("AW36 Reglas del estudio", () => {
     expect(
       screen.getByLabelText("Días adelante que una clienta puede reservar"),
     ).toHaveValue("7");
+    // RW-ajustes-reglas (follow-up 356, R22): under the days to book ahead.
+    expect(screen.getByLabelText(freeClasses)).toHaveValue("1");
+    expect(screen.getByLabelText(freeClasses)).toHaveAccessibleDescription(
+      "Una por amiga.",
+    );
+    expect(
+      screen
+        .getAllByRole("textbox")
+        .map((input) => (input as HTMLInputElement).labels?.[0]?.textContent)
+        .slice(1, 4),
+    ).toEqual([
+      "Días adelante que una clienta puede reservar",
+      freeClasses,
+      "Impuestos sobre las ventas (%)",
+    ]);
 
     const fixed = screen.getByRole("region", { name: "Reglas fijas" });
     // RW-ajustes-reglas-sin-tope (follow-up 333, owner 2026-12-17): no
@@ -137,6 +165,11 @@ describe("AW36 Reglas del estudio", () => {
       within(fixed).getByText("Bs 70 · Bs 50 para la nutricionista"),
     ).toBeVisible();
     expect(
+      within(fixed).getByText(
+        "1 clase de invitada por persona · +1 clase cuando la amiga compra",
+      ),
+    ).toBeVisible();
+    expect(
       screen.getByText("Versión 3 · guardada el vie 23 oct por Paola Mendoza"),
     ).toBeVisible();
   });
@@ -161,6 +194,9 @@ describe("AW36 Reglas del estudio", () => {
     );
     await user.clear(window);
     await user.type(window, "14");
+    const invites = screen.getByLabelText(freeClasses);
+    await user.clear(invites);
+    await user.type(invites, "3");
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(
@@ -176,6 +212,7 @@ describe("AW36 Reglas del estudio", () => {
         renewalTargetFromMonth13Percent: 90,
         openingDate: "2026-12-01",
         bookingWindowDays: 14,
+        invitesPerHostPerMonth: 3,
       },
     ]);
     expect(await screen.findByText(/^Versión 4 ·/)).toBeVisible();
@@ -195,6 +232,55 @@ describe("AW36 Reglas del estudio", () => {
     await waitFor(() =>
       expect(saved).toEqual([expect.objectContaining({ openingDate: null })]),
     );
+  });
+
+  // Owner, 2026-12-23 (boards AP): said before saving, never when none moves.
+  it("says how many Plans sold go along with a later opening", async () => {
+    current = { ...studioSettings, openingDate: "2027-01-11" };
+    movedBy = { "2027-01-18": 12, "2027-01-19": 1 };
+    server.use(...settingsHandlers());
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const opening = await screen.findByLabelText("Fecha de apertura");
+    const type = async (day: string) => {
+      await user.clear(opening);
+      await user.type(opening, day);
+    };
+
+    await type("18012027");
+    expect(
+      await screen.findByText("12 planes pasarán al lun 18 ene."),
+    ).toBeVisible();
+    expect(saved).toEqual([]);
+    await type("19012027");
+    expect(
+      await screen.findByText("1 plan pasará al mar 19 ene."),
+    ).toBeVisible();
+    await type("11012027");
+    await waitFor(() =>
+      expect(screen.queryByText(/pasará/)).not.toBeInTheDocument(),
+    );
+  });
+
+  it("says so when it cannot tell which Plans would move", async () => {
+    current = { ...studioSettings, openingDate: "2027-01-11" };
+    server.use(...settingsHandlers());
+    server.use(
+      http.get(apiUrl(`${studioSettingsPath}/opening-moves`), () =>
+        problemResponse(403, "forbidden"),
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const opening = await screen.findByLabelText("Fecha de apertura");
+    await user.clear(opening);
+    await user.type(opening, "18012027");
+
+    expect(
+      await screen.findByText(
+        "No pudimos revisar si algún plan vendido cambia de fecha.",
+      ),
+    ).toBeVisible();
   });
 
   it("refuses an opening date that is not a real day before sending", async () => {
@@ -234,8 +320,48 @@ describe("AW36 Reglas del estudio", () => {
 
     expect(await screen.findByText("Entre 1 y 20 reservas.")).toBeVisible();
     expect(screen.getByText("Un porcentaje entre 0 y 100.")).toBeVisible();
+    // 6-08: a tax of 100 % would leave the break-even at Bs 0.
+    await user.clear(tax);
+    await user.type(tax, "100");
+    expect(
+      await screen.findByText("El impuesto tiene que ser menor que 100."),
+    ).toBeVisible();
     expect(screen.getByText("Entre 1 y 30 días.")).toBeVisible();
     expect(saved).toEqual([]);
+  });
+
+  it.each(["0", "11", "1,5", ""])(
+    "refuses «%s» free classes a month before sending",
+    async (typed) => {
+      server.use(...settingsHandlers());
+      const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+      await heading();
+
+      const invites = await screen.findByLabelText(freeClasses);
+      await user.clear(invites);
+      if (typed !== "") await user.type(invites, typed);
+      await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+      expect(await screen.findByText("Entre 1 y 10 clases.")).toBeVisible();
+      expect(saved).toEqual([]);
+    },
+  );
+
+  it.each([
+    [1, "1 clase"],
+    [3, "3 clases"],
+  ])("lets the Coordinator read %i a month, not change it", async (n, read) => {
+    current = { ...studioSettings, invitesPerHostPerMonth: n };
+    server.use(...settingsHandlers(), ...coordinatorHandlers());
+    renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+
+    const rules = await screen.findByRole("region", {
+      name: "Reglas configurables",
+    });
+    const row = within(rules).getByText(freeClasses).closest("div")!;
+    expect(within(row).getByText(read)).toBeVisible();
+    expect(screen.queryByLabelText(freeClasses)).not.toBeInTheDocument();
   });
 
   it("reloads the current values when someone saved first", async () => {
@@ -282,5 +408,27 @@ describe("AW36 Reglas del estudio", () => {
     expect(
       screen.queryByRole("button", { name: "Guardar cambios" }),
     ).not.toBeInTheDocument();
+  });
+
+  // 3-A9-03: the notice hides by itself, so a second save draws a new one.
+  it("confirms every save, not only the first", async () => {
+    server.use(...settingsHandlers());
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const save = async (value: string) => {
+      const minimum = await screen.findByLabelText(
+        "Mínimo de reservas por clase",
+      );
+      await user.clear(minimum);
+      await user.type(minimum, value);
+      await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    };
+    const notice = () => screen.getByText("Guardamos las reglas del estudio.");
+
+    await save("3");
+    await screen.findByText("Guardamos las reglas del estudio.");
+    const first = notice();
+    await save("4");
+    await waitFor(() => expect(notice()).not.toBe(first));
   });
 });

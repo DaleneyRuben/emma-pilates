@@ -10,6 +10,8 @@ import {
   spacing,
   surfaces,
   Text,
+  useChosenInView,
+  RowLines,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -88,7 +90,7 @@ export function DayStrip({
             <Text tone={isSelected ? "onDark" : "ink"} variant="pastilla">
               {date === today ? "Hoy" : label.weekday}
             </Text>
-            <Text tone={isSelected ? "onDark" : "ink"} variant="titulo-lista">
+            <Text tone={isSelected ? "onDark" : "ink"} variant="numero-dia">
               {label.day}
             </Text>
             {isFrozen ? (
@@ -139,7 +141,7 @@ export function DayStripOther({
       testID="browse-day-other"
     >
       {selected ? (
-        <Text tone="onDark" variant="titulo-lista">
+        <Text tone="onDark" variant="numero-dia">
           {label}
         </Text>
       ) : (
@@ -164,25 +166,31 @@ export function BranchSheet({
 }) {
   return (
     <View style={styles.branchSheet}>
-      <Text accessibilityRole="header" variant="etiqueta">
+      <Text accessibilityRole="header" variant="titulo-seccion">
         Elige una sucursal
       </Text>
-      {branches.map((branch, index) => (
-        <Pressable
-          accessibilityLabel={branch.name}
-          accessibilityRole="button"
-          accessibilityState={{ selected: branch.id === selectedId }}
-          key={branch.id}
-          onPress={() => onSelect(branch.id)}
-          style={[styles.branchRow, index > 0 && styles.branchRule]}
-        >
-          <View style={styles.branchText}>
-            <Text variant="titulo-fila">{branch.name}</Text>
-            <Text variant="secundario">{branch.address}</Text>
-          </View>
-          <PickerCheck selected={branch.id === selectedId} testID={`picker-check-${branch.id}`} />
-        </Pressable>
-      ))}
+      <RowLines>
+        {branches.map((branch) => (
+          <Pressable
+            accessibilityLabel={branch.name}
+            accessibilityRole="button"
+            accessibilityState={{ selected: branch.id === selectedId }}
+            key={branch.id}
+            onPress={() => onSelect(branch.id)}
+            style={styles.branchRow}
+          >
+            <View style={styles.branchText}>
+              <Text variant="titulo-fila">{branch.name}</Text>
+              <Text variant="secundario">{branch.address}</Text>
+            </View>
+            <PickerCheck
+              disc
+              selected={branch.id === selectedId}
+              testID={`picker-check-${branch.id}`}
+            />
+          </Pressable>
+        ))}
+      </RowLines>
     </View>
   );
 }
@@ -202,10 +210,12 @@ export function ClassTypeStrip({
   selected: string;
   wrap?: boolean;
 }) {
+  const { onChipLayout, strip } = useChosenInView(selected);
   const chips = options.map((option) => (
     <Chip
       key={option.id}
       label={option.label}
+      onLayout={onChipLayout(option.id)}
       onPress={() => onSelect(option.id)}
       selected={option.id === selected}
     />
@@ -219,6 +229,7 @@ export function ClassTypeStrip({
   }
   return (
     <ScrollView
+      {...strip}
       contentContainerStyle={[styles.tabRow, styles.tabRowToEdge]}
       horizontal
       showsHorizontalScrollIndicator={false}
@@ -255,9 +266,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingVertical: spacing.mdLg,
+    minHeight: 48,
+    paddingVertical: spacing.sm,
   },
-  branchRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   branchSheet: {
     ...surfaces.card,
     gap: spacing.xxs,
@@ -272,7 +283,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.card,
     borderRadius: radii.inset,
-    gap: 3,
+    gap: 1,
     flex: 1,
     justifyContent: "center",
     minHeight: 58,
@@ -284,8 +295,7 @@ const styles = StyleSheet.create({
   // Horizontal strips keep their natural height: spare tablet height would
   // stretch them and an open Branch list would squash them.
   strip: { flexGrow: 0, flexShrink: 0 },
-  // The chips' 38 pt plus their hit slop reach 44 pt; the row keeps the room.
-  tabRow: { alignItems: "center", flexGrow: 1, gap: spacing.sm, paddingVertical: spacing.xxs },
+  tabRow: { alignItems: "center", flexGrow: 1, gap: spacing.smd, paddingVertical: spacing.xxs },
   // C03: the chips run to the screen's edges, past the column's side margin.
   tabRowToEdge: { paddingHorizontal: spacing.lg },
   toEdge: { marginHorizontal: -spacing.lg },

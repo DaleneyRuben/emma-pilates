@@ -4,14 +4,13 @@ import { StyleSheet, View } from "react-native";
 import { Glyph, type GlyphName } from "./glyph";
 import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
-import { FadeScrollView } from "./scroll-fade";
-import { TabletColumn, useWideScreen } from "./tablet-layout";
+import { FootScrollView } from "./foot-scroll";
+import { TabletColumn } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, shadows, spacing, surfaces } from "./tokens";
 
 /**
- * An outcome page (Rosa Emma C11, C11b, C11c and, since walkthrough n.º 8,
- * C01k): the band holds the line icon on a white disc and the
+ * A payment's outcome page (Rosa Emma C11, C11b, C11c): the band holds the line icon on a white disc and the
  * `titulo-pagina` title on the screen's one 16 pt edge; the line is a white
  * card; the buttons end the page (redesign, rule 27). The caller's `Screen`
  * keeps the default edges. `testID` prefixes the disc, the icon and the footer.
@@ -22,7 +21,6 @@ export function StatusLayout({
   error,
   icon,
   note,
-  result = false,
   testID = "status",
   title,
 }: {
@@ -31,52 +29,32 @@ export function StatusLayout({
   children?: ReactNode;
   error?: string | null;
   icon: GlyphName;
-  /** The line's card; left out when the title says it all (C01k3, C11c2). On a
-   * phone's `result` page the disc goes with it. */
+  /** The line's card; left out when the title says it all (C11c2). */
   note?: string;
-  /**
-   * Kit `resultado` (C01k): on a phone the title stands alone on the band and
-   * the 56 pt rosa 100 disc opens the line's card; a tablet (01Tk) keeps a
-   * 64 pt white disc on the band.
-   */
-  result?: boolean;
   testID?: string;
   title: string;
 }) {
-  const wide = useWideScreen();
-  const inCard = result && !wide;
-  const disc = (
-    <View
-      style={[
-        styles.disc,
-        inCard ? styles.resultDisc : styles.whiteDisc,
-        result && wide && styles.wideDisc,
-      ]}
-      testID={`${testID}-disc`}
-    >
-      <Glyph
-        color={colors.text}
-        name={icon}
-        size={28}
-        strokeWidth={1.6}
-        testID={`${testID}-icon-${icon}`}
-      />
-    </View>
-  );
   return (
     <>
       <ScreenHeader>
-        {inCard ? null : disc}
+        <View style={styles.disc} testID={`${testID}-disc`}>
+          <Glyph
+            color={colors.text}
+            name={icon}
+            size={28}
+            strokeWidth={1.6}
+            testID={`${testID}-icon-${icon}`}
+          />
+        </View>
         <Text accessibilityRole="header" variant="titulo-pagina">
           {title}
         </Text>
       </ScreenHeader>
-      <FadeScrollView contentContainerStyle={styles.content} style={styles.scroll}>
+      <FootScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 11T: the result in a centred 480 pt column. */}
         <TabletColumn gap={spacing.md} width={480}>
           {note === undefined ? null : (
-            <View style={[styles.noteCard, inCard && styles.resultCard]} testID={`${testID}-card`}>
-              {inCard ? disc : null}
+            <View style={styles.noteCard} testID={`${testID}-card`}>
               <Text variant="cuerpo">{note}</Text>
             </View>
           )}
@@ -87,7 +65,7 @@ export function StatusLayout({
             {actions}
           </View>
         </TabletColumn>
-      </FadeScrollView>
+      </FootScrollView>
     </>
   );
 }
@@ -97,7 +75,9 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   // Redesign C11: the icon on a 56 pt disc, white with the card shadow on the band.
   disc: {
+    ...shadows.card,
     alignItems: "center",
+    backgroundColor: colors.card,
     borderRadius: 28,
     height: 56,
     justifyContent: "center",
@@ -105,16 +85,5 @@ const styles = StyleSheet.create({
     width: 56,
   },
   noteCard: { ...surfaces.card, paddingVertical: spacing.mdLg },
-  // Kit `resultado` (C01k): left-aligned, 18/18/20, gap 10, the disc first.
-  resultCard: {
-    alignItems: "flex-start",
-    gap: spacing.smLg,
-    paddingBottom: spacing.xlSm,
-    paddingTop: spacing.lgXl,
-  },
-  resultDisc: { backgroundColor: colors.secondaryTint, marginTop: 0 },
-  whiteDisc: { ...shadows.card, backgroundColor: colors.card },
-  // 01Tk: the band's white disc is 64 pt on a tablet.
-  wideDisc: { borderRadius: 32, height: 64, width: 64 },
   scroll: { flex: 1 },
 });

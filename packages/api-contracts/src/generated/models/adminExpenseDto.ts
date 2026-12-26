@@ -28,4 +28,11 @@ export interface AdminExpenseDto {
   voidedByName: string | null;
   /** @nullable */
   voidReason: string | null;
+  /** «Se repite cada mes»: expected again the months after */
+  repeatsMonthly?: boolean;
+  /**
+   * First day of the month it pays, whatever its date; null when it never repeated
+   * @nullable
+   */
+  recurringMonth?: string | null;
 }

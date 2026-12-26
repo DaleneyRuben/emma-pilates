@@ -16,20 +16,8 @@ describe("start date options", () => {
     expect(options.at(-1)?.date).toBe("2026-11-06");
   });
 
-  it("offers the Opening Date when it sits past the limit", () => {
-    const options = startDateOptions({
-      today,
-      startDateLimitDays: 14,
-      openingDate: "2026-11-22",
-    });
-
-    expect(options.at(-1)).toMatchObject({
-      date: "2026-11-22",
-      weekday: "Día de apertura",
-    });
-  });
-
-  it("does not add a presale chip when the Opening Date is already in the window", () => {
+  // Owner, 2026-12-23 (ADR-0018): neither «Hoy» nor a day before the opening.
+  it("starts on the opening day while it is ahead, with the limit counted from it", () => {
     const options = startDateOptions({
       today,
       startDateLimitDays: 14,
@@ -37,7 +25,16 @@ describe("start date options", () => {
     });
 
     expect(options).toHaveLength(15);
-    expect(options.some((option) => option.weekday === "Día de apertura")).toBe(false);
+    expect(options[0]).toMatchObject({ date: "2026-10-30", weekday: "" });
+    expect(options.at(-1)?.date).toBe("2026-11-13");
+    expect(options.some(({ weekday }) => weekday === "Hoy")).toBe(false);
+  });
+
+  it("is today's strip again on the opening day", () => {
+    const options = startDateOptions({ today, startDateLimitDays: 14, openingDate: today });
+
+    expect(options[0]).toMatchObject({ date: today, weekday: "Hoy" });
+    expect(options.at(-1)?.date).toBe("2026-11-06");
   });
 
   it("starts a renewal with classes left the day after the current plan ends", () => {

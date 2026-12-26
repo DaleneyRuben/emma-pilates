@@ -129,6 +129,26 @@ describe("AW28 Pagos invoices", () => {
     expect(within(invoiceCell(plain)).getByText("Sin factura")).toBeVisible();
   });
 
+  // 3-A5-01: its panel said «Confirmado» and offered an upload the API refuses.
+  it("offers no invoice of a rejected transfer that asked for one", async () => {
+    const rejected = paymentRow("25", "Rosa Lima", {
+      state: "rejected",
+      decidedAt: "2026-10-20T14:00:00.000Z",
+      invoiceData: ana,
+    });
+    server.use(paymentTable(() => jsonResponse(paymentPage([rejected]))));
+    const { user } = renderAdmin("/dinero/pagos?status=rejected");
+
+    const row = await rowOf(/Rosa Lima/);
+    expect(within(invoiceCell(row)).getByText("Sin factura")).toBeVisible();
+    expect(
+      within(row).queryByRole("button", { name: "Acciones de Rosa Lima" }),
+    ).not.toBeInTheDocument();
+    await user.click(row);
+    expect(screen.queryByRole("region", { name: /Factura/ })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("filters the sales still unbilled and keeps the filter in the address", async () => {
     server.use(
       paymentTable((params) =>
@@ -234,5 +254,34 @@ describe("AW28 Pagos invoices", () => {
       expect(text.split("\r\n")).toHaveLength(4);
       expect(text).toContain("Estudio Valeria SRL");
     });
+  });
+
+  // 3-A5-05 (RW-pagos-factura-no-pidio)
+  it("opens a sale whose Client asked for no invoice", async () => {
+    server.use(
+      paymentTable(() => jsonResponse(paymentPage([plainCash]))),
+      http.get(apiUrl(`/api/v1/staff/payments/${plainCash.id}/invoice`), () =>
+        jsonResponse({
+          paymentId: plainCash.id,
+          clientId: plainCash.clientId,
+          clientName: "Isabel Arce",
+          purchaseLabel: "Paquete de 8 clases",
+          amountDueCentavos: 56_000,
+          method: "cash",
+          confirmedAt: "2026-10-20T14:00:00.000Z",
+          voided: false,
+          invoiceData: null,
+          invoiceIssued: null,
+          file: null,
+        }),
+      ),
+    );
+    const { user } = renderAdmin("/dinero/pagos?status=all");
+    await user.click(
+      await screen.findByRole("button", { name: "Isabel Arce" }),
+    );
+    expect(
+      await screen.findByText("La clienta no la pidió al pagar."),
+    ).toBeVisible();
   });
 });

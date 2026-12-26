@@ -144,8 +144,7 @@ describe('payout QR problems (PostgreSQL)', () => {
       {
         type: 'payout_qr_problem',
         title: 'Tu QR de cobro tiene un problema',
-        message:
-          'Administración avisó: «No se puede leer» Sube uno nuevo para que puedan pagarte.',
+        message: '«No se puede leer» Sube uno nuevo para que puedan pagarte.',
         destinationType: 'payout_qr',
       },
     ]);
@@ -194,8 +193,7 @@ describe('payout QR problems (PostgreSQL)', () => {
         select: { message: true },
       }),
     ).resolves.toEqual({
-      message:
-        'Administración avisó que tu QR de cobro tiene un problema. Sube uno nuevo para que puedan pagarte.',
+      message: 'Sube uno nuevo para que puedan pagarte.',
     });
   });
 

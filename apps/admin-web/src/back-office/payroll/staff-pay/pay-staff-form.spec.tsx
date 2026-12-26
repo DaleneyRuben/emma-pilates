@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { boliviaToday, formatCivilDate } from "../../../lib/bolivia-time";
 import {
@@ -25,6 +25,7 @@ import {
   valeria,
 } from "../../../test/staff-pay-fixtures";
 import { uploadedAssetId } from "../../../test/upload-fixtures";
+import { staffPayKeyPrefix } from "./staff-pay-queries";
 
 const qrHandler = (staffMemberId: string) =>
   http.get(
@@ -58,8 +59,8 @@ describe("Sueldos › Personal › Pagar", () => {
   const paid: unknown[] = [];
   beforeEach(() => {
     paid.length = 0;
+    server.use(...signedInHandlers());
     server.use(
-      ...signedInHandlers(),
       payrollStaffHandler(),
       ...salaryReceiptHandlers(),
       http.get(apiUrl(staffPayPath), () =>
@@ -157,9 +158,12 @@ describe("Sueldos › Personal › Pagar", () => {
     const { panel, user } = await openPanel("Sofía Mercado");
 
     await attachSalaryReceipt(user, panel);
-    // Any Role is paid here, so the receipt's hint names nobody's Role.
+    // 3-A6-16: only the foot says where it is seen, not the receipt too.
     expect(
-      within(panel).getByText("Lo ve en su app, en Mis pagos."),
+      within(panel).queryByText("Lo ve en su app, en Mis pagos."),
+    ).not.toBeInTheDocument();
+    expect(
+      within(panel).getByText(/recibe un aviso y lo ve en Mis pagos\.$/),
     ).toBeVisible();
     await user.clear(within(panel).getByLabelText("Monto"));
     await user.type(within(panel).getByLabelText("Monto"), "400");
@@ -269,8 +273,116 @@ describe("Sueldos › Personal › Pagar", () => {
     );
     expect(
       await within(panel).findByText(
-        "Este sueldo ya estaba pagado. Cierra y mira Pagado.",
+        "Este sueldo ya estaba pagado. Cierra y mira Pagados.",
       ),
     ).toBeInTheDocument();
+  });
+
+  // 3-A6-02, 6-02: the review may open after the page loaded.
+  it("says an Attendance is in review and reads the month again", async () => {
+    server.use(
+      http.post(
+        apiUrl(`${payStatementsPath}/${sofiaMercado.statement.id}/approve`),
+        () => problemResponse(409, "pay_statement_attendance_in_review"),
+      ),
+    );
+    const { panel, user, queryClient } = await openPanel("Sofía Mercado");
+    const invalidate = jest.spyOn(queryClient, "invalidateQueries");
+
+    await attachSalaryReceipt(user, panel);
+    await user.click(
+      within(panel).getByRole("button", { name: "Pagar Bs 450" }),
+    );
+    expect(
+      await within(panel).findByText(
+        "Resuelve las asistencias en revisión antes de pagar este sueldo.",
+      ),
+    ).toBeInTheDocument();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: staffPayKeyPrefix });
+  });
+
+  // 6-17: the month under it changes; the payment being written does not.
+  it.each([
+    { typed: null, sends: "420,00" },
+    { typed: "400", sends: "400" },
+  ])(
+    "follows a new total unless an amount was typed ($typed) (2-148)",
+    async ({ typed, sends }) => {
+      const { panel, user, queryClient } = await openPanel("Sofía Mercado");
+      const amount = within(panel).getByLabelText("Monto");
+      if (typed !== null) {
+        await user.clear(amount);
+        await user.type(amount, typed);
+      }
+      server.use(
+        http.get(apiUrl(staffPayPath), () =>
+          jsonResponse(
+            staffPay([
+              {
+                ...sofiaMercado,
+                statement: {
+                  ...sofiaMercado.statement,
+                  totalCentavos: 42_000,
+                },
+              },
+            ]),
+          ),
+        ),
+      );
+      await act(() => queryClient.invalidateQueries());
+
+      expect(await within(panel).findByText("Bs 420")).toBeVisible();
+      expect(amount).toHaveValue(sends);
+    },
+  );
+
+  it("keeps the amount and the receipt when another month is read", async () => {
+    const { panel, user } = await openPanel("Sofía Mercado");
+    await attachSalaryReceipt(user, panel);
+    const amount = within(panel).getByLabelText("Monto");
+    await user.clear(amount);
+    await user.type(amount, "55");
+
+    await user.click(screen.getByRole("button", { name: "Mes anterior" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("status", { name: /Cargando/ }),
+      ).not.toBeInTheDocument(),
+    );
+    const same = screen.getByRole("region", { name: "Pagar a Sofía Mercado" });
+    expect(within(same).getByLabelText("Monto")).toHaveValue("55");
+    expect(
+      within(same).getByRole("button", { name: "Pagar Bs 55" }),
+    ).toBeEnabled();
+  });
+
+  it("follows the total of its own month while another is shown (2-148)", async () => {
+    const { user, queryClient } = await openPanel("Sofía Mercado");
+    await user.click(screen.getByRole("button", { name: "Mes anterior" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("status", { name: /Cargando/ }),
+      ).not.toBeInTheDocument(),
+    );
+    const { statement } = sofiaMercado;
+    server.use(
+      http.get(apiUrl(staffPayPath), ({ request }) =>
+        jsonResponse(
+          staffPay(
+            new URL(request.url).searchParams.get("month") === "2026-11"
+              ? [
+                  {
+                    ...sofiaMercado,
+                    statement: { ...statement, totalCentavos: 42_000 },
+                  },
+                ]
+              : [],
+          ),
+        ),
+      ),
+    );
+    await act(() => queryClient.invalidateQueries());
+    const panel = screen.getByRole("region", { name: "Pagar a Sofía Mercado" });
+    expect(await within(panel).findByText("Bs 420")).toBeVisible();
   });
 });

@@ -1,4 +1,4 @@
-import { addMonths } from "../lib/bolivia-time";
+import { addMonths, formatMonth, monthName } from "../lib/bolivia-time";
 
 type MonthTotal = { month: string; totalCentavos: number };
 
@@ -54,21 +54,9 @@ export function monthTotals(
   });
 }
 
-const niceSteps = [1, 2, 2.5, 5, 10];
+const capital = (words: string) =>
+  `${words.charAt(0).toLocaleUpperCase("es")}${words.slice(1)}`;
 
-/**
- * The chart's linear scale: the largest bar rounded up to 1, 2, 2.5, or 5
- * times a power of ten, in whole bolivianos, with reference lines at zero,
- * half, and the top (design README, AW16: three gridlines).
- */
-export function chartScale(maxCentavos: number) {
-  const bolivianos = Math.max(maxCentavos / 100, 1_000);
-  const power = 10 ** Math.floor(Math.log10(bolivianos));
-  const step =
-    niceSteps.find((candidate) => candidate * power >= bolivianos) ?? 10;
-  const topCentavos = step * power * 100;
-  return {
-    topCentavos,
-    ticksCentavos: [0, topCentavos / 2, topCentavos],
-  };
-}
+/** «Noviembre», or «Noviembre de 2026» when the range crosses a year. */
+export const monthTitle = (month: string, withYear = false): string =>
+  capital(withYear ? formatMonth(month) : monthName(month));

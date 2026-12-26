@@ -18,14 +18,17 @@ export function useAccountDialogs(): {
   dialogs: ReactNode;
 } {
   const [opened, setOpened] = useState<Opened>(null);
-  const { logout, failed, pending } = useLogout();
+  const { logout, failed, pending, forget } = useLogout();
   const close = (open: boolean) => {
     if (!open) setOpened(null);
   };
 
   return {
     changePassword: () => setOpened("password"),
-    askLogout: () => setOpened("logout"),
+    askLogout: () => {
+      forget();
+      setOpened("logout");
+    },
     dialogs: (
       <>
         <ChangePasswordPanel

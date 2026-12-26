@@ -90,7 +90,7 @@ function routes(overrides: Parameters<typeof routeFetcher>[0] = {}) {
     "/api/v1/notifications?limit=50": () =>
       jsonResponse(
         page([
-          notification("n1", "evaluation", "El estudio canceló tu evaluación nutricional."),
+          notification("n1", "evaluation", "El estudio canceló la del vie 27 nov, 10:00."),
           notification("n2", "session", "Tu clase de Reformer Pilates fue cancelada."),
         ]),
       ),
@@ -160,8 +160,10 @@ describe("Client Home quick actions and notification destinations", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByHintText("Agenda tu cita del mes")).toBeOnTheScreen();
+      expect(screen.getByHintText("Agenda tu cita")).toBeOnTheScreen();
     });
+    // R22: her friends' free classes of the month may be gone, so it promises none.
+    expect(screen.getByHintText("Comparte tu código")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Evaluación nutricional" }));
     await waitFor(() => {
@@ -177,10 +179,10 @@ describe("Client Home quick actions and notification destinations", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Notificaciones, 2 sin leer" }));
     await waitFor(() => {
-      expect(screen.getByText("El estudio canceló tu evaluación nutricional.")).toBeOnTheScreen();
+      expect(screen.getByText("El estudio canceló la del vie 27 nov, 10:00.")).toBeOnTheScreen();
     });
 
-    await fireEvent.press(screen.getByText("El estudio canceló tu evaluación nutricional."));
+    await fireEvent.press(screen.getByText("El estudio canceló la del vie 27 nov, 10:00."));
     await waitFor(() => {
       expect(screen.getByTestId("next-evaluation")).toBeOnTheScreen();
     });

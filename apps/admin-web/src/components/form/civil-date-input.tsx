@@ -1,11 +1,23 @@
 import { formatListDate } from "@pilates/api-contracts";
 import { CalendarDays } from "../ui/icons";
-import { useRef, useState, type ChangeEvent, type ComponentProps } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+} from "react";
 import { boliviaToday } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";
 import { Input } from "../ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover";
-import { displayCivilDate, maskCivilDate, parseCivilDate } from "./civil-date";
+import {
+  caretAfterMask,
+  displayCivilDate,
+  maskCivilDate,
+  overtype,
+  parseCivilDate,
+} from "./civil-date";
 import { MonthCalendar } from "./month-calendar";
 
 type CivilDateInputProps = Omit<
@@ -35,6 +47,10 @@ const isKeystroke = (event: ChangeEvent<HTMLInputElement>): boolean =>
   event.nativeEvent.inputType === "insertText" &&
   (event.nativeEvent.data ?? "").length <= 1;
 
+const isDeletion = (event: ChangeEvent<HTMLInputElement>): boolean =>
+  event.nativeEvent instanceof InputEvent &&
+  event.nativeEvent.inputType.startsWith("delete");
+
 const isoOrNull = (value: string | undefined): string | null =>
   value === undefined ? null : parseCivilDate(value);
 
@@ -56,6 +72,7 @@ export function CivilDateInput({
   onChange,
   onBlur,
   onClick,
+  onFocus,
   placeholder = "dd/mm/aaaa",
   min,
   max,
@@ -72,6 +89,8 @@ export function CivilDateInput({
 }: CivilDateInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  // The calendar is painted outside the form: a locked field closes it.
+  if (disabled === true && open) setOpen(false);
   // Opened from the field, focus stays there for typing; from the button,
   // it moves to the day.
   const [fromButton, setFromButton] = useState(false);
@@ -79,6 +98,15 @@ export function CivilDateInput({
   const anchor = useRef<HTMLDivElement>(null);
   const returnFocus = useRef(false);
   const shown = draft ?? displayCivilDate(value);
+  // The mask rewrites the text, and the browser then leaves the caret at the
+  // end: the digits of a day typed over a date already there were lost.
+  // A new object each time: a digit equal to the one it replaces moves it too.
+  const [caret, setCaret] = useState<{ at: number } | null>(null);
+  useLayoutEffect(() => {
+    if (caret !== null) field.current?.setSelectionRange(caret.at, caret.at);
+  }, [caret]);
+  // Entering the field selects its date, so what she types takes its place.
+  const entering = useRef(false);
 
   const write = (next: string) => {
     setDraft(null);
@@ -105,16 +133,39 @@ export function CivilDateInput({
             disabled={disabled}
             value={shown}
             className={cn("pl-[42px]", inputClassName)}
+            onFocus={(event) => {
+              onFocus?.(event);
+              entering.current = true;
+              event.currentTarget.select();
+            }}
             onClick={(event) => {
               onClick?.(event);
+              // The press that focused it put the caret where it landed.
+              const { selectionStart, selectionEnd } = event.currentTarget;
+              if (entering.current && selectionStart === selectionEnd) {
+                event.currentTarget.select();
+              }
+              entering.current = false;
               setFromButton(false);
               setOpen(true);
             }}
             onChange={(event) => {
-              const raw = event.target.value;
-              const filled = !isKeystroke(event) ? parseCivilDate(raw) : null;
-              const text =
+              entering.current = false;
+              const typed = isKeystroke(event);
+              const at =
+                event.target.selectionStart ?? event.target.value.length;
+              const raw = typed
+                ? overtype(event.target.value, at)
+                : event.target.value;
+              const filled = typed ? null : parseCivilDate(raw);
+              const masked =
                 filled === null ? maskCivilDate(raw) : displayCivilDate(filled);
+              // A slash she has just deleted does not come back.
+              const text =
+                isDeletion(event) && !raw.endsWith("/")
+                  ? masked.replace(/\/$/, "")
+                  : masked;
+              setCaret({ at: caretAfterMask(raw, at, text) });
               const parsed = parseCivilDate(text);
               setDraft(parsed === null ? text : null);
               onChange(parsed ?? text);

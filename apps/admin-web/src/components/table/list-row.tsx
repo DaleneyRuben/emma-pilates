@@ -15,7 +15,7 @@ export type RowCard = {
   tagBeside?: boolean;
   /** On the laptop too, the tag under the lines. */
   tagBelow?: boolean;
-  /** Money in Crimson at the right; the tag then stays beside it. */
+  /** Money at the right; the tag then stays beside it. */
   amount?: ReactNode;
   /** A tag; `selected` asks for the plain word on the solid row. */
   status?: (selected: boolean) => ReactNode;
@@ -27,10 +27,10 @@ export type RowCard = {
   foot?: ReactNode;
 };
 
-// A fine line over every row but the first and the two that touch the solid
-// one, inset inside the laptop's card.
+// A soft line over every row but the first and the two that touch the solid
+// one, from where its words start (follow-up 370).
 const lineClass =
-  "relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-borde before:content-[''] first:before:hidden data-selected:before:hidden md:before:inset-x-4 [[data-selected]+&]:before:hidden";
+  "relative before:absolute before:top-0 before:right-0 before:left-(--linea-desde) before:h-px before:bg-linea before:content-[''] first:before:hidden data-selected:before:hidden md:before:right-4 md:before:left-[calc(16px+var(--linea-desde))] [[data-selected]+&]:before:hidden";
 
 const cell = "block p-0";
 
@@ -84,6 +84,7 @@ export function ListRow({
       className={cn(
         "flex min-h-12 items-center gap-2.5 py-2.5 tipo-secundario md:px-4",
         lineClass,
+        avatar === undefined ? "[--linea-desde:0px]" : "[--linea-desde:50px]",
         foot !== undefined && "flex-wrap",
         onClick !== undefined && "cursor-pointer",
         selected &&
@@ -130,10 +131,7 @@ export function ListRow({
       {amount === undefined ? null : (
         <td
           data-part="amount"
-          className={cn(
-            cell,
-            "shrink-0 tipo-titulo-bloque whitespace-nowrap tabular",
-          )}
+          className={cn(cell, "shrink-0 tipo-valor whitespace-nowrap tabular")}
         >
           {amount}
         </td>

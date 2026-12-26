@@ -24,6 +24,7 @@ const routes = {
     jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" }]),
   "/api/v1/class-types": () => jsonResponse([]),
   "/api/v1/administrator/sessions": () => jsonResponse([]),
+  "/api/v1/sessions": () => jsonResponse([]),
 };
 
 const openCancelClass = async (extra: Record<string, () => Response> = {}) => {
@@ -60,6 +61,17 @@ describe("Cancelar una clase (S13)", () => {
     expect(screen.queryByRole("button", { name: /^Sucursal/ })).toBeNull();
   });
 
+  // Audit 2-132 (common cause A): a server error is not a day with no classes.
+  it("says the classes did not load when the server fails", async () => {
+    const screen = await openCancelClass({
+      "/api/v1/sessions": () => jsonResponse({ code: "internal_error", status: 500 }, 500),
+    });
+
+    expect(await screen.findByText("No pudimos cargar las clases.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
+    expect(screen.queryByText("Hoy no hay clases para cancelar")).toBeNull();
+  });
+
   it("reaches a class 30 days ahead from «Otra»", async () => {
     const screen = await openCancelClass();
 
@@ -73,7 +85,9 @@ describe("Cancelar una clase (S13)", () => {
     );
     expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen();
     // Boards E-D13*: the side drawing in a 104 pt disc.
-    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 104 });
+    expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
+      width: (240 * 104) / 148,
+    });
   });
 
   // FIX-090 (audit S8): a day whose classes were all cancelled says so.

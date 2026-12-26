@@ -32,7 +32,7 @@ describe("ClientBanner", () => {
       fontSize: 14,
     });
     expect(screen.getByText("Lucía Fernández")).toHaveStyle({
-      fontFamily: "FiraSans_500Medium",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 14,
     });
   });

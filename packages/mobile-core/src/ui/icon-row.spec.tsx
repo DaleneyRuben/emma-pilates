@@ -8,7 +8,7 @@ const hidden = { includeHiddenElements: true };
 
 // Follow-up 225 §3 and the system board's «05 · Filas con ícono».
 describe("IconRow", () => {
-  it("puts an 18 pt Rosa profundo glyph alone, no disc, before a titulo-fila label", async () => {
+  it("puts a 20 pt Rosa profundo glyph alone, no disc, before a titulo-fila label", async () => {
     const screen = await render(
       <IconRow icon="calendar" label="30 días desde la fecha de inicio" />,
     );
@@ -25,9 +25,9 @@ describe("IconRow", () => {
     expect(StyleSheet.flatten(label.parent?.props.style)).not.toHaveProperty("paddingHorizontal");
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
     const glyph = screen.getByTestId("glyph-calendar", hidden);
-    expect(glyph).toHaveProp("width", 18);
+    expect(glyph).toHaveProp("width", 20);
     expect(glyph).toHaveProp("stroke", "#4A4A4A");
-    expect(glyph).toHaveProp("strokeWidth", 1.5);
+    expect(glyph).toHaveProp("strokeWidth", 1.7);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByTestId("chevron", hidden)).toBeNull();
   });
@@ -97,8 +97,9 @@ describe("IconRowGroup", () => {
     });
     const hairlines = screen.getAllByTestId("icon-row-hairline");
     expect(hairlines).toHaveLength(2);
-    expect(hairlines[0]).toHaveStyle({ backgroundColor: "#DABDB8", height: 1 });
-    expect(StyleSheet.flatten(hairlines[0].props.style)).not.toHaveProperty("marginLeft");
+    expect(hairlines[0]).toHaveStyle({ backgroundColor: "#EADAD6", height: 1 });
+    // From where the words start, past the icon (follow-up 370).
+    expect(hairlines[0]).toHaveStyle({ marginLeft: 32 });
   });
 
   // Verification n.º 44 (follow-up 256 § 2): «Cerrar sesión» is the Error last
@@ -121,7 +122,7 @@ describe("IconRowGroup", () => {
 // group draws the glyph alone in Texto tenue, opt-in so the Staff app keeps
 // its rows until its own pass.
 describe("IconRowGroup plain", () => {
-  it("draws each glyph without a disc and runs the hairline from side to side", async () => {
+  it("draws each glyph without a disc and starts the line at the words", async () => {
     const screen = await render(
       <IconRowGroup plain>
         <IconRow icon="pin" label="Sucursal" value="Achumani" />
@@ -132,8 +133,7 @@ describe("IconRowGroup plain", () => {
     expect(screen.queryByTestId("icon-row-disc", hidden)).toBeNull();
     expect(screen.getByTestId("glyph-pin", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByTestId("glyph-logout", hidden)).toHaveProp("stroke", "#4A4A4A");
-    const hairline = screen.getByTestId("icon-row-hairline");
-    expect(StyleSheet.flatten(hairline.props.style)).not.toHaveProperty("marginLeft");
+    expect(screen.getByTestId("icon-row-hairline")).toHaveStyle({ height: 1, marginLeft: 32 });
   });
 });
 

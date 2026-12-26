@@ -140,14 +140,17 @@ export function SessionCreateForm({
       onDone(createdNotice(outcome));
     } catch (error) {
       const problem = scheduleProblem(error);
-      if (problem.field === undefined) {
+      const weekly = values.frequency === "weekly";
+      // Of several weekly hours, the API does not say which one crosses.
+      if (problem.field === undefined || (problem.field === "time" && weekly)) {
         setFailure(problem.message);
         return;
       }
+      if (problem.field === "classTypeId") {
+        setFailure("Revisa los datos: hay un valor que no es válido.");
+      }
       const field =
-        problem.field === "date" && values.frequency === "weekly"
-          ? "effectiveFrom"
-          : problem.field;
+        problem.field === "date" && weekly ? "effectiveFrom" : problem.field;
       form.setError(field, { message: problem.message });
     }
   });

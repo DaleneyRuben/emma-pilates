@@ -178,6 +178,33 @@ describe('Promotion Contacts with live Clients (PostgreSQL)', () => {
     ]);
   });
 
+  // Owner, 2026-12-24: the mark «No quiere promociones» of her file.
+  it('leaves out who wants no promotions, until the mark goes away', async () => {
+    const mark = (promotionsRefusedAt: Date | null) =>
+      prisma.client.update({
+        where: { id: ids.marta },
+        data: { promotionsRefusedAt },
+      });
+    const read = async () => ({
+      listed: (await store().list({ page: 1, pageSize: 20 })).items,
+      found: (await store().list({ page: 1, pageSize: 20, query: 'marta' }))
+        .totalItems,
+      exported: await store().listAll(),
+    });
+    await mark(occurredAt);
+    await expect(read()).resolves.toEqual({
+      listed: [valeria, lucia],
+      found: 0,
+      exported: [valeria, lucia],
+    });
+    await mark(null);
+    await expect(read()).resolves.toEqual({
+      listed: [valeria, lucia, marta],
+      found: 1,
+      exported: [valeria, lucia, marta],
+    });
+  });
+
   it('leaves a live Client and her consent alone when asked to withdraw her', async () => {
     await expect(
       store().withdraw({ contactId: ids.lucia, actor, occurredAt }),

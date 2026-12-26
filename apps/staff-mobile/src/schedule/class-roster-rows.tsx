@@ -20,6 +20,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import { fullLabel } from "../ui/capacity-text";
+import { personRowLine } from "../ui/person-row";
 
 /** «9.ª clase», or «Primera clase» for her first (E-H12). */
 export const classLine = (classNumber: number) =>
@@ -74,7 +75,7 @@ export function ClassRosterHero({
       ) : null}
       <View style={styles.count}>
         <Text tone="onRose" variant="cifra-grande">{`${booked}/${capacity}`}</Text>
-        <Text style={styles.of} tone="onRose" variant="destacado">
+        <Text style={styles.of} tone="onRose" variant="valor">
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>
@@ -82,6 +83,37 @@ export function ClassRosterHero({
         <View style={[styles.bar, { width: `${share * 100}%` }]} />
       </View>
     </EmphasisCard>
+  );
+}
+
+/** E-H13, E-H13T: the day and the count on one line, then the class (a tablet) and who gives it. */
+export function ClassSummaryHero({
+  count,
+  detail,
+  eyebrow,
+  title,
+}: {
+  count: string;
+  detail: string;
+  eyebrow: string;
+  title?: string;
+}) {
+  return (
+    <EmphasisCard
+      lead={
+        <View style={styles.summary}>
+          <Text style={styles.summaryDay} tone="onRose" variant="etiqueta">
+            {eyebrow}
+          </Text>
+          <Text tone="onRose" variant="etiqueta">
+            {count}
+          </Text>
+        </View>
+      }
+      note={detail}
+      testID="class-roster-hero"
+      title={title}
+    />
   );
 }
 
@@ -114,7 +146,7 @@ export function BookedRows({
     );
   }
   return (
-    <RowCard label="Reservadas">
+    <RowCard inset={personRowLine} label="Reservadas">
       {bookings.map((booking) => {
         const arrived = (booking.arrivedAt ?? null) !== null;
         return (
@@ -156,15 +188,21 @@ export function BookedRows({
 
 /** «Lista de espera» (E-H12d/H13): her place; nothing while empty (tester OBS6). */
 export function WaitlistRows({
+  counted = false,
   entries,
   fetcher,
 }: {
+  /** The Administrator's label says how many wait (E-H13). */
+  counted?: boolean;
   entries: readonly AdministratorRosterWaitlistEntryDto[];
   fetcher: typeof globalThis.fetch;
 }) {
   if (entries.length === 0) return null;
   return (
-    <RowCard label="Lista de espera">
+    <RowCard
+      inset={personRowLine}
+      label={counted ? `Lista de espera · ${entries.length}` : "Lista de espera"}
+    >
       {[...entries]
         .sort((a, b) => a.position - b.position)
         .map((entry) => (
@@ -255,6 +293,13 @@ function ArrivalToggle({
 }
 
 const styles = StyleSheet.create({
+  summary: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+  },
+  summaryDay: { flex: 1, minWidth: 0 },
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   body: { flex: 1, gap: spacing.xxs },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
@@ -267,12 +312,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 64,
-    paddingVertical: spacing.smLg,
+    minHeight: 56,
+    paddingVertical: spacing.smd,
   },
   toggle: {
     alignItems: "center",
     borderRadius: radii.pill,
+    borderWidth: 1,
     flexDirection: "row",
     gap: spacing.xs,
     justifyContent: "center",

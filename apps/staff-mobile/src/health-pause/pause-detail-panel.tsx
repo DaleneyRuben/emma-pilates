@@ -35,9 +35,11 @@ const changeBehind = (review: HealthPauseReviewParams, pauseId: string): Step =>
  */
 export function PauseDetailPanel({
   onClose,
+  onErased,
   params,
 }: {
   onClose: () => void;
+  onErased: () => void;
   params: HealthPauseDetailParams;
 }) {
   const parent = useNavigation<NavigationProp<ParamListBase>>();
@@ -80,7 +82,7 @@ export function PauseDetailPanel({
     <NavigationContext.Provider value={navigation}>
       <BesideList value>
         {step === null ? (
-          <HealthPauseDetailScreen route={{ params }} />
+          <HealthPauseDetailScreen onErased={onErased} route={{ params }} />
         ) : step.name === "ChangeHealthPause" ? (
           <ChangeHealthPauseScreen route={step} />
         ) : (

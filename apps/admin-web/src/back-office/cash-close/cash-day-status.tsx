@@ -11,3 +11,8 @@ export function DayStatus({ day }: { day: CashDayDto }) {
   const status = statuses[day.status];
   return <StatusPill tone={status.tone}>{status.label}</StatusPill>;
 }
+
+/** 17B: a difference nobody has explained yet. */
+export function UnexplainedPill() {
+  return <StatusPill tone="neutral">Sin explicar</StatusPill>;
+}

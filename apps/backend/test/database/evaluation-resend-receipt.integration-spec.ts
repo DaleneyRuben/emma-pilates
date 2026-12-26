@@ -132,7 +132,9 @@ describe('paid Evaluation: another receipt after a rejection', () => {
       where: { accountId: buyer.accountId, type: 'payment_rejected' },
       select: { message: true },
     });
-    expect(notice.message).toContain('Sube uno nuevo');
+    expect(notice.message).toBe(
+      'Motivo: Es una imagen de un gato. Sube uno nuevo para mantener tu cita.',
+    );
 
     const page = await evaluations().listClientEvaluations(
       { scope: 'upcoming' },
@@ -280,7 +282,9 @@ describe('paid Evaluation: another receipt after a rejection', () => {
       where: { accountId: buyer.accountId, type: 'payment_rejected' },
       select: { message: true },
     });
-    expect(notice.message).toContain('Puedes reservar la evaluación de nuevo');
+    expect(notice.message).toBe(
+      'Motivo: No coincide. Puedes reservar la evaluación de nuevo.',
+    );
   });
 
   it('refuses another receipt while another evaluation transfer is pending', async () => {

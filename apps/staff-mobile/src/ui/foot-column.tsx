@@ -1,5 +1,5 @@
 import { FormScrollView, useFootScroll, useScrollFade } from "@pilates/mobile-core";
-import type { ComponentProps, Ref } from "react";
+import { type ComponentProps, type Ref, useRef, useState } from "react";
 import { ScrollView, type ScrollViewProps, View, type ViewProps } from "react-native";
 
 import { bodyScroll } from "./card-pieces";
@@ -21,7 +21,6 @@ export function FootColumn({ style, ...props }: ViewProps) {
  */
 export function FootColumnScrollView({
   contentContainerStyle,
-  scrollIndicatorInsets,
   ...props
 }: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const foot = useFootScroll({ contentContainerStyle });
@@ -29,10 +28,10 @@ export function FootColumnScrollView({
   return (
     <>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         {...props}
         {...handlers}
         contentContainerStyle={foot.contentContainerStyle}
-        scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}
       />
       {fade}
     </>
@@ -43,20 +42,41 @@ export function FootColumnScrollView({
  * A form under a fixed band, clipped there (`bodyScroll.clip`): the clip runs
  * to the foot under the floating bar, not the form inside it, which the clip
  * would cut there. Beside a list on the iPad (Pagos, Comentarios, Facturas) or
- * on a tab's root (Caja); a task keeps its layout. Its actions end the
- * content: a pinned footer would sit under the bar.
+ * on a tab's root (Caja). Its actions end the content: a pinned footer would
+ * sit under the bar.
+ *
+ * `foot` says who reaches the foot: the clip itself; the `FootColumn` around
+ * it, when it stands in one; or nobody, over actions pinned at a task's foot.
+ *
+ * The keyboard's room is measured from where the clip stands in the window:
+ * from its parent it would fall short by the band over it, and on the iPhone
+ * the form's end would stay behind the keyboard (audit 5-09).
  */
 export function ClippedFormScrollView({
   contentContainerStyle = bodyScroll.content,
+  foot: reaches = "clip",
+  keyboardVerticalOffset,
   ...props
-}: Omit<ComponentProps<typeof FormScrollView>, "footer" | "footScroll">) {
+}: Omit<ComponentProps<typeof FormScrollView>, "footer" | "footScroll"> & {
+  foot?: "clip" | "column" | "pinned";
+}) {
   const foot = useFootScroll({ contentContainerStyle, style: bodyScroll.clip });
+  const clip = useRef<View>(null);
+  const [top, setTop] = useState(0);
   return (
-    <View style={foot.style}>
+    <View
+      onLayout={() => clip.current?.measureInWindow((_x, y) => setTop(y))}
+      ref={clip}
+      style={reaches === "clip" ? foot.style : bodyScroll.clip}
+      testID={props.testID === undefined ? undefined : `${props.testID}-clip`}
+    >
       <FormScrollView
         {...props}
-        contentContainerStyle={foot.contentContainerStyle}
+        contentContainerStyle={
+          reaches === "pinned" ? contentContainerStyle : foot.contentContainerStyle
+        }
         footScroll={false}
+        keyboardVerticalOffset={keyboardVerticalOffset ?? top}
       />
     </View>
   );

@@ -1,4 +1,5 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
+import { lazyPage } from "./lazy-page";
 import { cashCloseSearchSchema } from "../back-office/cash-close/cash-close-search";
 import { expenseSearchSchema } from "../back-office/expenses/expense-search";
 import { validatePayStatementsSearch } from "../back-office/payroll/pay-period-search";
@@ -18,7 +19,7 @@ const clientsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/clientas",
   validateSearch: optionalSearch(clientSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../people/clients/clients-route"),
     "ClientsRoute",
   ),
@@ -29,7 +30,7 @@ const clientsRoute = createRoute({
 const campaignRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/promociones/clases-de-campana",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../campaigns/campaign-route"),
     "CampaignRoute",
   ),
@@ -38,7 +39,7 @@ const campaignRoute = createRoute({
 const contactAlertsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/clientas/para-contactar",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../people/contact-alerts/contact-alerts-route"),
     "ContactAlertsRoute",
   ),
@@ -47,7 +48,7 @@ const contactAlertsRoute = createRoute({
 const freezesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/clientas/congelamientos",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../oversight/freezes/freezes-route"),
     "FreezesRoute",
   ),
@@ -57,7 +58,7 @@ const staffRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/estudio/personal",
   validateSearch: optionalSearch(staffSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../people/staff/staff-route"),
     "StaffRoute",
   ),
@@ -67,7 +68,7 @@ const paymentsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/dinero/pagos",
   validateSearch: optionalSearch(paymentSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../payments/payments-route"),
     "PaymentsRoute",
   ),
@@ -78,7 +79,7 @@ const cashClosesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/dinero/caja",
   validateSearch: optionalSearch(cashCloseSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/cash-close/cash-closes-route"),
     "CashClosesRoute",
   ),
@@ -88,7 +89,7 @@ const suppliesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/estudio/insumos",
   validateSearch: optionalSearch(listSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/supplies/supplies-route"),
     "SuppliesRoute",
   ),
@@ -99,7 +100,7 @@ const withdrawalsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/estudio/insumos/retiros",
   validateSearch: optionalSearch(withdrawalSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/supplies/withdrawals-route"),
     "WithdrawalsRoute",
   ),
@@ -109,7 +110,7 @@ const payStatementsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/dinero/sueldos",
   validateSearch: validatePayStatementsSearch,
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/payroll/pay-statements-route"),
     "PayStatementsRoute",
   ),
@@ -119,7 +120,7 @@ const payStatementsRoute = createRoute({
 const equipmentRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/estudio/equipos",
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/equipment/equipment-page"),
     "EquipmentPage",
   ),
@@ -129,7 +130,7 @@ const payrollRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/dinero/sueldos/pagados",
   validateSearch: optionalSearch(payrollSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/payroll/payroll-route"),
     "PayrollRoute",
   ),
@@ -139,7 +140,7 @@ const expensesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/dinero/gastos",
   validateSearch: optionalSearch(expenseSearchSchema),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import("../back-office/expenses/expenses-route"),
     "ExpensesRoute",
   ),

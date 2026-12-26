@@ -65,6 +65,35 @@ describe("Sueldos por aprobar", () => {
     server.use(...signedInHandlers(), payrollStaffHandler());
   });
 
+  // 3-A6-06: one day reads «por el lun 23 nov».
+  it("names a single day with its article when it asks", async () => {
+    server.use(
+      http.get(apiUrl(statementsPath), () =>
+        jsonResponse([
+          {
+            ...statement,
+            month: "2026-11-01",
+            periodStart: "2026-11-23",
+            periodEnd: "2026-11-24",
+            approvableOn: "2026-11-24",
+          },
+        ]),
+      ),
+    );
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-11&period=range&from=2026-11-23&to=2026-11-23",
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Aprobar Bs 297" }),
+    );
+
+    expect(
+      await screen.findByRole("alertdialog", {
+        name: /^¿Aprobar Bs 297 a Emma Vargas por el lun 23 nov/,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("shows one card per person with role, period, total, concepts and every line", async () => {
     server.use(
       http.get(apiUrl(statementsPath), () => jsonResponse([statement])),
@@ -313,7 +342,7 @@ describe("Sueldos por aprobar", () => {
     );
     expect(
       await screen.findByText(
-        "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Rango hasta ayer y vuelve a calcular.",
+        "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Otro período hasta ayer y vuelve a calcular.",
       ),
     ).toBeInTheDocument();
   });
@@ -345,7 +374,7 @@ describe("Sueldos por aprobar", () => {
     await user.click(screen.getByRole("button", { name: "Volver a calcular" }));
     expect(
       await screen.findByText(
-        /^Recalculamos del mar 1 sept? al mié 30 sept? a las \d\d:\d\d\. Cambió 1 sueldo: Emma Vargas pasó de Bs 297 a Bs 322\.$/,
+        /^Del mar 1 sept? al mié 30 sept?: cambió 1 sueldo: Emma Vargas pasó de Bs 297 a Bs 322\.$/,
       ),
     ).toBeInTheDocument();
   });
@@ -365,7 +394,7 @@ describe("Sueldos por aprobar", () => {
     await user.click(screen.getByRole("button", { name: "Volver a calcular" }));
     expect(
       await screen.findByText(
-        /^Recalculamos del mar 1 sept? al mié 30 sept? a las \d\d:\d\d\. Ningún sueldo cambió\.$/,
+        /^Del mar 1 sept? al mié 30 sept?: ningún sueldo cambió\.$/,
       ),
     ).toBeInTheDocument();
   });

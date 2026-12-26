@@ -1,3 +1,4 @@
+import type { StudioRulesDto } from "@pilates/api-contracts";
 import { http } from "msw";
 import { apiUrl, jsonResponse } from "./msw";
 
@@ -29,15 +30,34 @@ export const studioSettings = {
   updatedByName: "Paola Mendoza" as string | null,
 };
 
+// Booking ADR-0022: nothing to announce, as on most days.
+export const bookingAnnouncementPath =
+  "/api/v1/administrator/booking-announcement";
+export const noAnnouncement = {
+  openingDate: null as string | null,
+  announcedAt: null as string | null,
+  firstWeekClasses: 0,
+  buyers: 0,
+  withoutNotices: [] as {
+    clientId: string;
+    name: string;
+    photo: null;
+    phone: string | null;
+  }[],
+};
+export const bookingAnnouncementHandler = (view = noAnnouncement) =>
+  http.get(apiUrl(bookingAnnouncementPath), () => jsonResponse(view));
+
 export const studioRules = {
   cancellationWindowMinutes: 150,
   evaluationPriceCentavos: 7_000,
   plansFromPriceCentavos: 8_000,
   startDateLimitDays: 14,
   openingDate: null,
+  bookingWindowDays: 7,
 };
 
-export const studioRulesHandler = (rules = studioRules) =>
+export const studioRulesHandler = (rules: StudioRulesDto = studioRules) =>
   http.get(apiUrl(studioRulesPath), () => jsonResponse(rules));
 
 // The Studio Settings as each Role reads them: the Coordinator without the

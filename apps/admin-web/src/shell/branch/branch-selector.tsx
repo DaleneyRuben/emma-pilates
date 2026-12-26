@@ -128,7 +128,7 @@ function BranchRows({
               className={cn(
                 "flex min-h-12 items-center gap-2.5 rounded-[16px] p-3 text-left hover:bg-superficie-hundida focus-visible:shadow-foco",
                 selected &&
-                  "bg-primario text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido",
+                  "m-1 bg-primario text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido",
               )}
             >
               <IconDisc className="text-texto">
@@ -181,7 +181,7 @@ function BranchTrigger({
       className={cn(
         pillClass,
         "min-w-0 shrink",
-        compact && "gap-1.5 px-3 tipo-pastilla",
+        compact && "gap-1.5 px-3 tipo-boton-chico",
         className,
       )}
       {...props}

@@ -6,7 +6,7 @@
  */
 
 /**
- * `expired` when the Client had a Plan before, `none` if never
+ * `active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never
  */
 export type AdminClientDtoSubscriptionStatus =
   (typeof AdminClientDtoSubscriptionStatus)[keyof typeof AdminClientDtoSubscriptionStatus];

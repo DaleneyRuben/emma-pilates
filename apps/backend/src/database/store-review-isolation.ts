@@ -37,7 +37,13 @@ const filters = {
   BranchWhatsappNumber: (r): Prisma.BranchWhatsappNumberWhereInput => ({
     branch: branch(r),
   }),
+  StudioClosure: (r): Prisma.StudioClosureWhereInput => ({
+    branch: branch(r),
+  }),
   CashClose: (r): Prisma.CashCloseWhereInput => ({ branch: branch(r) }),
+  CashCloseExplanation: (r): Prisma.CashCloseExplanationWhereInput => ({
+    cashClose: { branch: branch(r) },
+  }),
   Booking: (r): Prisma.BookingWhereInput => ({ session: session(r) }),
   WaitlistEntry: (r): Prisma.WaitlistEntryWhereInput => ({
     session: session(r),

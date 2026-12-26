@@ -26,7 +26,7 @@ function UnitRow({
 }) {
   const fault = unitFaults[piece.status];
   return (
-    <li className="flex flex-wrap items-center gap-x-3.5 border-t border-borde px-3 py-1">
+    <li className="flex flex-wrap items-center gap-x-3.5 min-h-[60px] border-t border-borde px-3 py-1">
       <p className="min-w-[84px] flex-1 tipo-compacto-500 whitespace-nowrap">
         {pieceName(piece)}
       </p>
@@ -54,7 +54,7 @@ function StockFigures({
 }) {
   const figures = [
     [stock.quantity, "en esta sucursal"],
-    [stock.usable, "se pueden usar"],
+    [stock.usable, stock.usable === 1 ? "se puede usar" : "se pueden usar"],
     [stock.damaged, stock.damaged === 1 ? "dañado" : "dañados"],
   ] as const;
   return (
@@ -62,7 +62,7 @@ function StockFigures({
       <ul className="grid grid-cols-3 gap-2">
         {figures.map(([count, label]) => (
           <li key={label} className="flex flex-col">
-            <span className="tipo-cifra tabular">{count}</span>{" "}
+            <span className="tipo-titulo-seccion tabular">{count}</span>{" "}
             <span className="tipo-secundario">{label}</span>
           </li>
         ))}

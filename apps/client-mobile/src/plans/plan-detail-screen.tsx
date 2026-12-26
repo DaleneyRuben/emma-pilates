@@ -2,7 +2,7 @@ import {
   type ClientSubscriptionDto,
   createPurchaseIntent,
   getCurrentPurchaseIntent,
-  getGetCurrentPurchaseIntentQueryKey,
+  getListPlansQueryKey,
   useGetCurrentClientSubscription,
   useGetPlan,
   useListBranches,
@@ -10,8 +10,13 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
-  FadeScrollView,
+  discountDeadline,
+  FootScrollView,
   NoticeRow,
+  openingAhead,
+  priceChangeOf,
+  PriceChangedSheet,
+  priceForStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -22,6 +27,7 @@ import {
   TabletColumn,
   TabletColumns,
   Text,
+  usePriceChange,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
@@ -34,10 +40,15 @@ import { StyleSheet, View } from "react-native";
 import { holdsPaidPlan } from "../booking/booked-subscription";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { formatCivilDate } from "../home/home-format";
+import { ChangePlanSheet, useChangePlan } from "../payments/change-plan";
+import { rememberOpenPurchase } from "../payments/open-purchase";
+import { openingDateNotSet, useOpeningRemoved } from "../payments/use-opening-removed";
 import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
 import { RenewalStartChooser } from "./renewal-start-chooser";
+import type { PlanDetailParams } from "./plan-detail-params";
 
 type PlanDetailNavigation = {
   goBack: () => void;
@@ -73,12 +84,13 @@ const problemCode = (data: unknown): string | null =>
     ? String((data as { code: unknown }).code)
     : null;
 
-export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
+export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
   const backLabel = useBackLabel();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
+  const openingRemoved = useOpeningRemoved();
   const studioRules = useStudioRules(fetcher);
   const plan = useGetPlan(route.params.planId, {
     fetcher,
@@ -96,10 +108,17 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const today = boliviaCivilDate(new Date());
-  const [chosenStart, setChosenStart] = useState<string | undefined>(undefined);
-  const [nextStart, setNextStart] = useState<string | undefined>(undefined);
+  const [chosenStart, setChosenStart] = useState(route.params.startsOn);
+  const [nextStart, setNextStart] = useState(route.params.startsOn);
+  const price = usePriceChange(route.params.priceChange);
+  // I2-detalle-otra: another purchase is open; closed, this one goes on.
+  const [shown, setShown] = useState(0);
+  const openPurchase = useChangePlan();
 
-  if (plan.isPending) {
+  // Audit 1.7.0, cause A: unread, a renewal was offered from today.
+  const planFailed = subscription.isError && subscription.data === undefined;
+
+  if (plan.isPending || subscription.isLoading) {
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
@@ -113,7 +132,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     );
   }
 
-  if (plan.isError || plan.data.status !== 200) {
+  if (plan.isError || plan.data.status !== 200 || planFailed) {
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
@@ -122,22 +141,43 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           onBack={() => navigation.goBack()}
           title="Detalle del plan"
         />
-        <QueryFailure label="No pudimos cargar el plan." onRetry={() => void plan.refetch()} />
+        <QueryFailure
+          label="No pudimos cargar el plan."
+          onRetry={() => {
+            void plan.refetch();
+            if (planFailed) void subscription.refetch();
+          }}
+        />
       </Screen>
     );
   }
 
-  const detail = plan.data.data;
-  const price = formatBolivianos(detail.priceCentavos);
+  const quoted = price.priced(plan.data.data);
   const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
   const renewalStartsOn = view?.renewalStartsOn;
   const firstStart = firstStartAfterGuestClass(view, today, new Date());
-  const startsOn = chosenStart ?? firstStart ?? today;
+  // ADR-0018: before the opening, a first Plan starts on the opening day.
+  const opening = openingAhead(today, studioRules?.openingDate ?? null);
+  const earliest = opening ?? today;
+  const startsOn =
+    chosenStart ?? (firstStart !== null && firstStart > earliest ? firstStart : earliest);
+  const chosen = renewalStartsOn === undefined ? startsOn : (nextStart ?? renewalStartsOn);
+  // Owner, 2026-12-23: the price is the one of the day she chose.
+  const detail = priceForStart(quoted, chosen);
+  const keepsDiscount = discountDeadline(quoted, renewalStartsOn ?? earliest);
+  const chooseDay = (day: string) => {
+    if (renewalStartsOn === undefined) setChosenStart(day);
+    else setNextStart(day);
+    price.dayChanged(quoted);
+  };
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
+  // What stands over the total ends in a line, unless it is the danger notice
+  // or the discount's loose sentence.
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
-  // since Credit is retired (PAY-005).
-  const continueToPayment = async () => {
+  // since Credit is retired (PAY-005). The amount she saw goes with it, and
+  // the API creates nothing when it would charge more.
+  const continueToPayment = async (shownCentavos: number) => {
     setError(null);
     setBusy(true);
     const headers = { "idempotency-key": randomUUID() };
@@ -145,13 +185,22 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       const created = await createPurchaseIntent(
         {
           planId: detail.id,
-          startsOn: renewalStartsOn === undefined ? startsOn : (nextStart ?? renewalStartsOn),
+          startsOn: chosen,
+          expectedAmountCentavos: shownCentavos,
         },
         { headers },
         fetcher,
       );
+      const change = priceChangeOf(created.data, shownCentavos);
+      if (change !== null) {
+        price.ask(change);
+        void queryClient.invalidateQueries({ queryKey: getListPlansQueryKey() });
+        void plan.refetch();
+        return;
+      }
+      price.settle();
       if (created.status === 201) {
-        await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
+        await rememberOpenPurchase(queryClient, created);
         navigation.navigate("Payment", { purchaseIntentId: created.data.id });
         return;
       }
@@ -159,7 +208,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       if (code === "purchase_intent_open_exists") {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
-          navigation.navigate("Payment", { purchaseIntentId: open.data.id });
+          await rememberOpenPurchase(queryClient, open);
+          if (open.data.planId === detail.id) {
+            navigation.navigate("Payment", { purchaseIntentId: open.data.id });
+            return;
+          }
+          setShown(shownCentavos);
+          openPurchase.ask(open.data);
           return;
         }
       }
@@ -167,8 +222,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         navigation.navigate("PaymentStatus");
         return;
       }
+      if (code === openingDateNotSet) {
+        await openingRemoved();
+        return;
+      }
       setError(purchaseErrorCopy[code ?? ""] ?? "No pudimos iniciar el pago. Inténtalo de nuevo.");
     } catch {
+      price.settle();
       setError("No pudimos iniciar el pago. Inténtalo de nuevo.");
     } finally {
       setBusy(false);
@@ -183,12 +243,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         onBack={() => navigation.goBack()}
         title={detail.name}
       />
-      <FadeScrollView
+      <FootScrollView
         contentContainerStyle={[styles.content, !wide && styles.contentToEdges]}
         style={!wide && styles.toEdges}
       >
         {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
+          stackGap={spacing.md}
           left={
             <>
               <PlanIncludes
@@ -204,7 +265,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
               {renewalStartsOn === undefined ? null : (
                 <RenewalStartChooser
                   firstDay={renewalStartsOn}
-                  onSelect={setNextStart}
+                  onSelect={chooseDay}
                   selected={nextStart ?? renewalStartsOn}
                 />
               )}
@@ -216,8 +277,20 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
                   selected={startsOn}
                   startDateLimitDays={studioRules.startDateLimitDays}
                   today={today}
-                  onSelect={setChosenStart}
+                  onSelect={chooseDay}
                 />
+              )}
+              {keepsDiscount === null ? null : (
+                <Text
+                  // Owner, 2026-12-23 (idea 9): loose under the days, no lines.
+                  testID="keeps-discount"
+                  variant="cuerpo"
+                >
+                  {`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
+                </Text>
+              )}
+              {opening === null || renewalStartsOn !== undefined ? null : (
+                <Rule text={`Abrimos el ${formatCivilDate(opening)}.`} />
               )}
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
                 <NoticeRow danger message={bookedClassRule} />
@@ -234,18 +307,43 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           <TabletColumn gap={spacing.smd} width={480}>
             <PrimaryButton
               busy={busy}
-              label={`Pagar ${price}`}
-              onPress={() => void continueToPayment()}
+              label={`Pagar ${formatBolivianos(detail.priceCentavos)}`}
+              onPress={() => void continueToPayment(detail.priceCentavos)}
               testID="plan-continue-to-payment"
             />
           </TabletColumn>
         </View>
-      </FadeScrollView>
+      </FootScrollView>
+      <PriceChangedSheet
+        busy={busy}
+        change={price.change}
+        confirmLabel={(amount) => `Pagar ${amount}`}
+        onClose={price.settle}
+        onConfirm={() => {
+          if (price.change !== null) void continueToPayment(price.change.amountDueCentavos);
+        }}
+      />
+      <ChangePlanSheet
+        change={openPurchase}
+        onClosed={() => continueToPayment(shown)}
+        onSend={() => {
+          const open = openPurchase.step?.kind === "asking" ? openPurchase.step.purchase.id : null;
+          openPurchase.dismiss();
+          if (open !== null) navigation.navigate("Payment", { purchaseIntentId: open });
+        }}
+        onStatus={() => {
+          openPurchase.dismiss();
+          navigation.navigate("PaymentStatus");
+        }}
+        other
+      />
     </Screen>
   );
 }
 
-/** A quiet rule under the start dates (redesign C09g, kit `regla`), between lines. */
+/**
+ * A quiet rule under the start dates (redesign C09g, kit `regla`).
+ */
 function Rule({ text }: { text: string }) {
   return (
     <View style={styles.rule}>
@@ -261,6 +359,6 @@ const styles = StyleSheet.create({
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
   rule: { ...surfaces.card, paddingVertical: spacing.md },
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
   toEdges: { marginHorizontal: -spacing.lg },
 });

@@ -42,7 +42,7 @@ describe("NotificationGroup", () => {
       backgroundColor: "transparent",
       borderRadius: 0,
     });
-    expect(screen.getByTestId("notification-divider")).toHaveStyle({ backgroundColor: "#DABDB8" });
+    expect(screen.getByTestId("notification-divider")).toHaveStyle({ backgroundColor: "#EADAD6" });
   });
 
   it("shows the title and the message of each notice", async () => {

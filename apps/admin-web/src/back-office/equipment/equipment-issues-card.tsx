@@ -1,4 +1,4 @@
-import { formatDateTime } from "@pilates/api-contracts";
+import { formatListDate } from "@pilates/api-contracts";
 import type { EquipmentIssueDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
@@ -12,6 +12,7 @@ import { Check, RefreshCw, Wrench, X } from "../../components/ui/icons";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { TextLink } from "../../components/ui/text-link";
 import { StatusPill } from "../../components/ui/status-pill";
+import { boliviaParts } from "../../lib/bolivia-time";
 import { backOfficeProblem } from "../back-office-problems";
 import { damagedLabel, issueSubject, issueTitle } from "./equipment-format";
 import {
@@ -22,14 +23,11 @@ import {
 
 type Asking = { kind: "resolve" | "write-off"; issue: EquipmentIssueDto };
 
-const reportLine = (issue: EquipmentIssueDto) =>
-  `Reportó ${issue.reportedByName} · ${formatDateTime(issue.reportedAt)}`;
+/** RW-equipos-resueltas-lista: the day alone, in Bolivia. */
+const dayOf = (instant: string) => formatListDate(boliviaParts(instant).date);
 
-function OutOfService({ issue }: { issue: EquipmentIssueDto }) {
-  return issue.outOfService ? (
-    <StatusPill tone="error">Fuera de servicio</StatusPill>
-  ) : null;
-}
+const reportLine = (issue: EquipmentIssueDto) =>
+  `Reportó ${issue.reportedByName} · ${dayOf(issue.reportedAt)}`;
 
 /** 345 (RW-equipos): an open fault is a card with what can be done. */
 function OpenIssue({
@@ -51,7 +49,9 @@ function OpenIssue({
             <p className="tipo-compacto">{issue.description}</p>
             <p className="tipo-secundario tabular">{reportLine(issue)}</p>
           </div>
-          <OutOfService issue={issue} />
+          {issue.outOfService ? (
+            <StatusPill tone="error">Fuera de servicio</StatusPill>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {issue.quantity === null ? null : (
@@ -90,11 +90,10 @@ function ClosedIssue({ issue }: { issue: EquipmentIssueDto }) {
         <p>{reportLine(issue)}</p>
         {issue.resolvedAt === null ? null : (
           <p>
-            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${formatDateTime(issue.resolvedAt)}`}
+            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${dayOf(issue.resolvedAt)}`}
           </p>
         )}
       </div>
-      <OutOfService issue={issue} />
     </li>
   );
 }
@@ -103,9 +102,10 @@ const confirmCopy = ({ kind, issue }: Asking) => {
   const subject = issueSubject(issue);
   if (kind === "write-off") {
     const damaged = damagedLabel(issue.quantity ?? 0);
+    const leave = issue.quantity === 1 ? "Sale" : "Salen";
     return {
       title: `¿Dar de baja ${damaged} de ${subject}?`,
-      body: `Salen del total de ${subject} en esta sucursal. La falla queda en el historial.`,
+      body: `${leave} del total de ${subject} en esta sucursal. La falla queda en el historial.`,
       label: "Dar de baja",
       notice: `Dimos de baja ${damaged} de ${subject}.`,
     };
@@ -115,7 +115,9 @@ const confirmCopy = ({ kind, issue }: Asking) => {
     body:
       issue.quantity === null
         ? `${subject} vuelve a contar como disponible si no tiene otra falla abierta que lo deje fuera de servicio.`
-        : "Vuelven a contar como que se pueden usar.",
+        : issue.quantity === 1
+          ? "Vuelve a contar como que se puede usar."
+          : "Vuelven a contar como que se pueden usar.",
     label: "Marcar resuelta",
     notice: `Marcamos resuelta la falla de ${subject}.`,
   };
@@ -153,7 +155,7 @@ export function EquipmentIssuesCard({
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
       <div className="flex items-center gap-2.5">
-        <h2 id={titleId} className="flex-1 tipo-titulo-bloque text-texto">
+        <h2 id={titleId} className="flex-1 tipo-titulo-seccion text-texto">
           Fallas{" "}
           <span className="whitespace-nowrap">
             {status === "resolved"
@@ -177,7 +179,9 @@ export function EquipmentIssuesCard({
         </div>
       </div>
       {issues.isPending ? (
-        <LoadingNotice rows={2}>Cargando fallas…</LoadingNotice>
+        <LoadingNotice rows={2} written>
+          Cargando fallas…
+        </LoadingNotice>
       ) : issues.isError ? (
         <div className="flex flex-col items-start gap-2.5">
           <InlineError>No pudimos cargar las fallas.</InlineError>
@@ -207,7 +211,7 @@ export function EquipmentIssuesCard({
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+        <ul className="flex flex-col lineas-suaves md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4">
           {issues.data.map((issue) => (
             <ClosedIssue key={issue.id} issue={issue} />
           ))}

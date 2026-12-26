@@ -84,7 +84,7 @@ describe("FormField text", () => {
 
     expect(screen.getByLabelText("Nombre")).toHaveStyle({
       fontFamily: "FiraSans_400Regular",
-      fontSize: 15,
+      fontSize: 16,
       marginTop: 4,
     });
   });

@@ -13,7 +13,7 @@ type SectionAction = {
 };
 
 /**
- * A list's title on the ground (redesign, kit `sec`): `titulo-lista` on the
+ * A list's title on the ground (redesign, kit `sec`): `titulo-seccion` on the
  * left, 12 above the group, and on the right either a count in
  * `compacto-600` on the title's baseline or one link vertically centred with
  * the title (owner round 3, item 1; E-N05 «Pedir días libres»).
@@ -21,17 +21,23 @@ type SectionAction = {
 export function SectionTitle({
   action,
   children,
+  gap = spacing.md,
   right,
   testID,
 }: {
   action?: SectionAction;
   children: string;
+  /** The room under it: less, or 0 inside a column whose own gap gives it. */
+  gap?: number;
   right?: string;
   testID?: string;
 }) {
   return (
-    <View style={[styles.row, action !== undefined && styles.withAction]} testID={testID}>
-      <Text accessibilityRole="header" style={styles.title} variant="titulo-lista">
+    <View
+      style={[styles.row, { marginBottom: gap }, action !== undefined && styles.withAction]}
+      testID={testID}
+    >
+      <Text accessibilityRole="header" style={styles.title} variant="titulo-seccion">
         {children}
       </Text>
       {right === undefined ? null : <Text variant="compacto-600">{right}</Text>}
@@ -57,7 +63,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: "space-between",
     // Walkthrough n.º 8: on the cards' edge, with no inset of its own.
-    marginBottom: spacing.md,
     paddingTop: spacing.smd,
   },
   title: { flexShrink: 1 },

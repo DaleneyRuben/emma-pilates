@@ -75,5 +75,5 @@ export function PaymentRejectedCard({
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: spacing.sm },
+  stack: { gap: spacing.md },
 });

@@ -57,13 +57,19 @@ export function ChannelGrid({
           );
         })}
       </View>
-      {error === undefined ? null : <InlineError field>{error}</InlineError>}
+      {error === undefined ? null : (
+        <InlineError field style={styles.error}>
+          {error}
+        </InlineError>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   alert: { borderColor: colors.destructivo, borderWidth: 2 },
+  // 12 under the options (E-C06), 8 of them the field's own gap.
+  error: { marginTop: spacing.xs },
   field: { gap: spacing.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {

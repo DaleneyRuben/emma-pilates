@@ -3,17 +3,14 @@ import { BackHandler } from "react-native";
 
 import type { AuthenticationLinkIntent } from "../ingress/verified-link";
 import type { AuthenticationApi } from "./authentication-api";
+import { CheckEmailScreen } from "./check-email-screen";
 import {
   type BiometricLock,
   LoginScreen,
   type LoginSubmissionResult,
   type LoginValues,
 } from "./login-screen";
-import {
-  CheckEmailScreen,
-  CorrectEmailScreen,
-  restartPendingWindow,
-} from "./pending-registration-screens";
+import { CorrectEmailScreen, restartPendingWindow } from "./pending-registration-screens";
 import type { PendingRegistrationStore } from "./pending-registration-store";
 import { PasswordLinkScreen } from "./password-link-screen";
 import { RecoveryRequestScreen } from "./recovery-request-screen";

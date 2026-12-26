@@ -17,8 +17,10 @@ import { useCallback, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
 import { actionFailure } from "./action-failure";
+import { readAfterBooking } from "./after-booking";
 import { blocksBooking } from "./blocked-footer";
 import { problemMessage } from "./session-detail-copy";
+import type { MovingBooking } from "./same-day-alternatives";
 import type { ConfirmedBooking } from "./session-detail-screen";
 
 const leaveFailure = "No pudimos sacarte de la lista de espera. Inténtalo de nuevo.";
@@ -33,6 +35,8 @@ export type DetailNavigation = {
       screen: "Bookings",
       params: { screen: "MyBookings"; params?: { confirmed: ConfirmedBooking } },
     ): void;
+    // Idea 14: from the late-cancel sheet, over the class in this same tab.
+    (screen: "Reschedule", params: { booking: MovingBooking }): void;
     // M14: the first class card opens «Cómo funciona el estudio» in Perfil.
     (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
   };
@@ -99,14 +103,8 @@ export function useSessionActions(
       );
 
       if (response.status === 201) {
-        // Item 6: the class, its seats and the week's count read again too,
-        // so the class detail never offers it a second time.
-        void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(detail.id) });
-        void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
-        await queryClient.invalidateQueries({
-          queryKey: getGetCurrentClientSubscriptionQueryKey(),
-        });
-        offerPushPermission();
+        const after = await readAfterBooking(queryClient, fetcher, response.data.id);
+        after.show();
         navigation.navigate("Bookings", {
           screen: "MyBookings",
           params: {
@@ -116,9 +114,16 @@ export function useSessionActions(
               startsAt: detail.startsAt,
               endsAt: detail.endsAt,
               subscriptionId: response.data.subscriptionId,
+              ...(after.firstClass ? { firstClass: true } : {}),
             },
           },
         });
+        // The welcome sheet offers it once it has closed.
+        if (!after.firstClass) offerPushPermission();
+        // Item 6: the class and its seats are read again too, with the button
+        // busy until then, so the detail never offers it a second time.
+        void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
+        await queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(detail.id) });
         return;
       }
 

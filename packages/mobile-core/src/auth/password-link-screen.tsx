@@ -9,16 +9,16 @@ import type { AuthenticationLinkIntent } from "../ingress/verified-link";
 import { LoadingState } from "../ui/loading-state";
 import { Bone } from "../ui/skeleton";
 import { BoneButton } from "../ui/skeleton-pieces";
-import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { TextButton } from "../ui/text-button";
+import { useIsTablet } from "../ui/tablet-layout";
 import { radii, spacing } from "../ui/tokens";
-import { AuthenticationScreen, authStyles } from "./auth-layout";
+import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert } from "./auth-parts";
-import type { AuthenticationApi } from "./authentication-api";
+import { type AuthenticationApi, linkRefused, mayHaveBeenDone } from "./authentication-api";
+import { ResultScreen } from "./result-screen";
 
-type LinkState = "activated" | "current" | "expired" | "loading" | "removed";
+type LinkState = "activated" | "current" | "expired" | "loading" | "removed" | "unchecked";
 
 const passwordSchema = z
   .object({
@@ -33,7 +33,8 @@ const passwordSchema = z
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 const skeletonStyles = StyleSheet.create({
-  area: { marginTop: spacing.smd },
+  // A row: `LoadingState` stretches (flex 1), and in a column with no height of its own it collapses.
+  area: { flexDirection: "row", marginTop: spacing.smd },
   stack: { gap: spacing.mdLg },
 });
 
@@ -58,7 +59,9 @@ function LinkCheckSkeleton() {
 
 // The Client app sends people to the studio; the Staff app to administración.
 // 21/S19: an expired, used, or removed link draws the Palo de rosa clock.
-const deadLinkBadge = { icon: "clock", tone: "primary" } as const;
+const deadLinkDisc = { icon: "clock", tone: "primary" } as const;
+
+const uncheckedDisc = { icon: "mail", tone: "primary" } as const;
 
 const deadLinkCopy = {
   client: {
@@ -91,11 +94,16 @@ export function PasswordLinkScreen({
   const [state, setState] = useState<LinkState>("loading");
   // A link opened again is checked again from «Comprobando enlace».
   const [checkedIntent, setCheckedIntent] = useState(intent);
+  // A save whose answer was lost may have activated the account already.
+  const [lostSave, setLostSave] = useState(false);
   if (checkedIntent !== intent) {
     setCheckedIntent(intent);
     setState("loading");
+    setLostSave(false);
   }
   const [failed, setFailed] = useState(false);
+  const onSheet = useIsTablet();
+  const [attempt, setAttempt] = useState(0);
   const {
     control,
     formState: { errors, isSubmitting },
@@ -130,14 +138,11 @@ export function PasswordLinkScreen({
                 : "expired",
           );
         })
-        .catch(() => {
-          // A failed re-check (no network on return) keeps what she already saw.
-          if (active)
-            setState((shown) =>
-              shown === "activated" || shown === "current" || shown === "removed"
-                ? shown
-                : "expired",
-            );
+        .catch((error: unknown) => {
+          // 1-57: no answer says nothing of the link. A failed re-check (no
+          // network on return) keeps what she already saw.
+          const unread = linkRefused(error) ? "expired" : "unchecked";
+          if (active) setState((shown) => (shown === "loading" ? unread : shown));
         });
 
     inspect();
@@ -149,7 +154,7 @@ export function PasswordLinkScreen({
       active = false;
       foreground?.remove();
     };
-  }, [activation, api, intent]);
+  }, [activation, api, attempt, intent]);
 
   const submit = handleSubmit(async ({ password }) => {
     setFailed(false);
@@ -171,71 +176,75 @@ export function PasswordLinkScreen({
         return;
       }
       setState("expired");
-    } catch {
+    } catch (error) {
+      if (mayHaveBeenDone(error)) setLostSave(true);
       setFailed(true);
     }
   });
 
   if (state === "loading") {
     return (
-      <AuthenticationScreen staff={audience === "staff"} title="Comprobando enlace">
+      <AuthenticationScreen title="Comprobando enlace">
         <LinkCheckSkeleton />
       </AuthenticationScreen>
     );
   }
 
-  const staff = audience === "staff";
-  const text = staff ? authStyles.centered : undefined;
-  const toLogin = <PrimaryButton label="Ir a iniciar sesión" onPress={onLogin} />;
+  const toLogin = { label: "Ir a iniciar sesión", onPress: onLogin };
 
   if (state === "activated") {
     return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={{ icon: "check", tone: "success" }}
-        staff={staff}
+      <ResultScreen
+        disc={{ icon: "check", tone: "success" }}
+        note="Tu correo quedó verificado."
+        primary={toLogin}
         title="Tu cuenta está activa"
-      >
-        <Text variant="cuerpo" style={text}>
-          Tu correo quedó verificado.
-        </Text>
-      </AuthenticationScreen>
+      />
     );
+  }
+
+  // 1-57: C01k2's words, as when the registration link gets no answer.
+  if (state === "unchecked") {
+    return (
+      <ResultScreen
+        disc={uncheckedDisc}
+        note="Revisa tu conexión."
+        primary={{
+          label: "Reintentar",
+          onPress: () => {
+            setState("loading");
+            setAttempt((current) => current + 1);
+          },
+        }}
+        second={toLogin}
+        title="No pudimos verificar tu enlace"
+      />
+    );
+  }
+
+  // C01k3's title: her first try may have activated it, so she can sign in.
+  if (state === "expired" && activation && lostSave) {
+    return <ResultScreen disc={uncheckedDisc} primary={toLogin} title="Enlace ya utilizado" />;
   }
 
   if (state === "removed") {
     return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={deadLinkBadge}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={deadLinkDisc}
+        note={deadLinkCopy[audience].removed}
+        primary={toLogin}
         title="Esta invitación ya no está activa"
-      >
-        <Text variant="cuerpo" style={text}>
-          {deadLinkCopy[audience].removed}
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
-  // C21e: an expired reset link is its title and two ways on; E-A09 keeps the disc.
+  // C21e, E-A09: an expired reset link is its title and two ways on.
   if (state === "expired" && !activation) {
     return (
-      <AuthenticationScreen
-        actions={
-          <>
-            <PrimaryButton label="Pedir un enlace nuevo" onPress={onRequestRecovery} />
-            <TextButton
-              label="Ir a iniciar sesión"
-              onPress={onLogin}
-              style={staff ? undefined : authStyles.link}
-            />
-          </>
-        }
-        badge={staff ? deadLinkBadge : undefined}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={deadLinkDisc}
+        primary={{ label: "Pedir un enlace nuevo", onPress: onRequestRecovery }}
+        second={toLogin}
         title="Este enlace ya no es válido"
       />
     );
@@ -243,22 +252,16 @@ export function PasswordLinkScreen({
 
   if (state === "expired") {
     return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={deadLinkBadge}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={deadLinkDisc}
+        note={deadLinkCopy[audience].expired}
+        primary={toLogin}
         title="Este enlace ya no es válido"
-      >
-        <Text variant="cuerpo" style={text}>
-          {deadLinkCopy[audience].expired}
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
-  // Walkthrough n.º 6 and 15: the button ends the form (under the card, or in
-  // it on E-A06) and is always on; a tap marks what is missing.
+  // Walkthrough n.º 6 and 15: the button ends the form and is always on; a tap marks what is missing.
   const save = (
     <PrimaryButton
       busy={isSubmitting}
@@ -272,11 +275,10 @@ export function PasswordLinkScreen({
       actions={save}
       eyebrow={activation ? "Activar cuenta" : "Restablecer contraseña"}
       form
-      staff={staff}
       title={activation ? "Crea tu contraseña" : "Crea una contraseña nueva"}
     >
       {failed ? (
-        <FormAlert surface={staff ? "sheet" : "ground"}>
+        <FormAlert surface={onSheet ? "sheet" : "ground"}>
           No pudimos guardar la contraseña. Inténtalo de nuevo.
         </FormAlert>
       ) : null}
@@ -311,6 +313,10 @@ export function PasswordLinkScreen({
           />
         )}
       />
+      <View style={styles.beforeSave} />
     </AuthenticationScreen>
   );
 }
+
+// C21, E-A06: 26 between the last field and the button, the gaps in it.
+const styles = StyleSheet.create({ beforeSave: { height: 2 } });

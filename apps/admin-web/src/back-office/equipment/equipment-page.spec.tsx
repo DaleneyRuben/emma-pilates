@@ -296,6 +296,8 @@ describe("AW37 Equipos on a desktop browser", () => {
     expect(
       within(faults).queryByRole("button", { name: "Marcar resuelta" }),
     ).not.toBeInTheDocument();
+    // 3-A8-13: it says how it was reported; the unit works again.
+    expect(within(faults).queryByText("Fuera de servicio")).toBeNull();
   });
 
   it("still shows every type in a Branch without equipment", async () => {

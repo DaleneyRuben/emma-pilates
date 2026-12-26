@@ -19,7 +19,7 @@ export function PanelBlock({
       className="flex flex-col gap-3 pt-1.5 md:gap-3.5 text-texto"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 id={titleId} className="tipo-titulo-bloque">
+        <h3 id={titleId} className="tipo-titulo-seccion">
           {title}
         </h3>
         {/* 44 px to touch without pushing the title down. */}
@@ -33,8 +33,9 @@ export function PanelBlock({
 }
 
 /**
- * Label and value pairs: a closed card on the laptop, flat on the phone
- * unless it is inside a sheet (`boxed`).
+ * Label and value pairs, with no lines between them (follow-up 370): a
+ * closed card on the laptop, flat on the phone unless it is inside a sheet
+ * (`boxed`).
  */
 export function SummaryRows({
   boxed = false,
@@ -42,19 +43,18 @@ export function SummaryRows({
   children,
 }: {
   boxed?: boolean;
-  /** Already inside a card on the laptop: only the lines between rows. */
+  /** Already inside a card on the laptop. */
   bare?: boolean;
   children: ReactNode;
 }) {
   return (
     <dl
       className={cn(
-        "flex flex-col divide-y divide-borde border-borde text-texto",
+        "flex flex-col text-texto",
         boxed
-          ? "rounded-tarjeta border bg-superficie px-4"
-          : bare
-            ? "border-y md:border-y-0"
-            : "border-y md:rounded-tarjeta md:border md:bg-superficie md:px-4",
+          ? "rounded-tarjeta border border-borde bg-superficie px-4"
+          : !bare &&
+              "md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:px-4",
       )}
     >
       {children}

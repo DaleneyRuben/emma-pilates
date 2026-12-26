@@ -27,6 +27,13 @@ env:
 - assertVisible: "Días disponibles"
 - assertNotVisible: "Puedes reservar hasta.*"
 - takeScreenshot: fix057-2-sin-reservar
+# A later day: today's evaluation can only be moved until 2 h 30 before it.
+- tapOn:
+    text: "(lun|mar|mié|jue|vie|sáb|dom) \\d+"
+    childOf:
+      id: "evaluation-day-strip"
+    index: 2
+- waitForAnimationToEnd
 - tapOn:
     text: "Turno .*"
     index: 0
@@ -59,6 +66,12 @@ env:
     timeout: 10000
 - assertVisible: "Cambias tu cita del .*"
 - takeScreenshot: fix057-4-elige-nuevo-horario
+- tapOn:
+    text: "(lun|mar|mié|jue|vie|sáb|dom) \\d+"
+    childOf:
+      id: "evaluation-day-strip"
+    index: 2
+- waitForAnimationToEnd
 # On a phone the turnos sit below the card: bring them up before tapping.
 - swipe:
     start: 50%,70%
