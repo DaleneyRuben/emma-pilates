@@ -207,6 +207,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
             setAutoPrompt(false);
             setBiometricsEnabled(locked);
             setBiometricOffer(false);
+            setEnabledNotice(false);
             setIdentity({ session: null, status: locked ? "biometric-locked" : "signed-out" });
           });
       }),
@@ -270,6 +271,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     const locked = await manager.hasBiometricSession().catch(() => false);
     setBiometricsEnabled(locked);
     setBiometricOffer(false);
+    setEnabledNotice(false);
     setIdentity({ session: null, status: locked ? "biometric-locked" : "signed-out" });
   }, [identity.session, manager]);
 
@@ -302,6 +304,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
       }
       setBiometricsEnabled(false);
       setBiometricOffer(false);
+      setEnabledNotice(false);
       setSignOutNotice(notice);
       setIdentity({ session: null, status: "signed-out" });
     },

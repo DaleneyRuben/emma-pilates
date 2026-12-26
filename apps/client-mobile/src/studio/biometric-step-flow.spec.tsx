@@ -103,6 +103,44 @@ describe("«Entra con Face ID» before the Client app", () => {
     });
   });
 
+  it("holds the toast while it is not known whether the welcome comes", async () => {
+    const { fetcher, screen: opening } = open(false);
+    const screen = await opening;
+    jest.mocked(fetcher).mockImplementation(() => new Promise(() => undefined));
+    await act(async () => {
+      await fireEvent.press(await screen.findByRole("button", { name: "Usar Face ID" }));
+    });
+    expect(
+      await screen.findByTestId("tab-booking", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("biometric-enabled-toast")).toBeNull();
+  });
+
+  it("confirms Face ID after a link's own screen, not over it", async () => {
+    const home = () =>
+      jsonResponse({ welcomeSeen: true, attendedThisWeek: 0, hasBooked: false, firstClass: null });
+    const runtime = createClientRuntime(routeFetcher({ "/api/v1/clients/current/home": home }));
+    Object.assign(runtime.sessionManager, {
+      canUseBiometrics: () => true,
+      enableBiometrics: async () => true,
+      isBiometricOfferPending: async () => true,
+    });
+    runtime.linkSource.getInitialURL = async () =>
+      "https://links.emmapilates.test/client/authentication/confirm-email-change?token=secret";
+    runtime.authenticationApi.completeEmailChange = jest
+      .fn()
+      .mockResolvedValue({ status: "changed" });
+    const screen = await render(<App runtime={runtime} />);
+    await act(async () => {
+      await fireEvent.press(await screen.findByRole("button", { name: "Usar Face ID" }));
+    });
+
+    const done = await screen.findByRole("button", { name: "Ir al inicio" });
+    expect(screen.queryByTestId("biometric-enabled-toast")).toBeNull();
+    await fireEvent.press(done);
+    expect(await screen.findByTestId("biometric-enabled-toast")).toBeOnTheScreen();
+  });
+
   // The step replaces the navigation, and with it what it remembered of the link.
   it("does not open again a link she had already answered signed out", async () => {
     const home = () =>

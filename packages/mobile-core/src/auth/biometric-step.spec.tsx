@@ -240,6 +240,25 @@ describe("«Entra con Face ID» between the password and the app", () => {
     expect(await manager.isBiometricOfferPending()).toBe(true);
   });
 
+  it("does not confirm Face ID over the sign-in once the session has ended", async () => {
+    let end: () => void = () => undefined;
+    const screen = await launch(
+      managerWith({
+        onSessionEnded: (listener: () => void) => {
+          end = listener;
+          return () => undefined;
+        },
+      }),
+    );
+    await signIn(screen);
+    await press(screen, "Usar Face ID");
+    expect(screen.getByText(/^Listo/)).toBeOnTheScreen();
+
+    await act(async () => end());
+    expect(await screen.findByText("Sign-in")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Listo/)).toBeNull();
+  });
+
   it("never holds a launch when the phone cannot say whether it is pending", async () => {
     const screen = await launch(
       managerWith({
