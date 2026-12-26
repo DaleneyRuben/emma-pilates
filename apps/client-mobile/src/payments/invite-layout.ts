@@ -8,7 +8,7 @@ const share = 396 / 740;
 const over = 38 / 740;
 const middle = 195 / 396;
 
-/** The type size from which the code's card stacks and the friends shrink. */
+/** The type size from which the code's card stacks and the gift box shrinks. */
 const largeTypeScale = 1.2;
 
 /** What `Screen` leaves between the status bar and a screen's back control. */

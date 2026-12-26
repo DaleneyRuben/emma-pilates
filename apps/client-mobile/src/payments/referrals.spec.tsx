@@ -300,6 +300,10 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
     expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 34 });
+    expect(await screen.findByTestId("referrals-empty-figure", hidden)).toHaveProp(
+      "source",
+      illustrations.inviteFriend,
+    );
   });
 
   it("keeps the title when the code cannot load", async () => {
@@ -314,5 +318,6 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
       await screen.findByText("No pudimos cargar tus invitaciones.", {}, { timeout: 10_000 }),
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Gana una clase por cada amiga" })).toBeOnTheScreen();
+    expect(screen.getByTestId("invite-figure", hidden)).toHaveProp("source", illustrations.giftBox);
   });
 });
