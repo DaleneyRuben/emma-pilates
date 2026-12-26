@@ -12849,7 +12849,8 @@ A. **«Entra con Face ID» before the app (both apps, follow-up 377).** Boards
    launch. Every tap works afterwards.
 
    - **Usar Face ID** and a match: the app, with «Listo: la próxima vez entras
-     con Face ID.» for five seconds.
+     con Face ID.» for five seconds over the tab bar. A new Client sees it on
+     Inicio after «Empezar», never over the welcome.
    - The prompt cancelled or failed, or the API stopped (15 seconds): the app,
      with no toast. The next password sign-in offers it again.
    - **Ahora no**, or back on Android: the app, and it is never offered again on

@@ -46,6 +46,8 @@ export type MobileBiometrics = {
   enabled: boolean;
   /** Set once biometrics were turned on, for the confirming toast. */
   enabledNotice: boolean;
+  /** Keeps `enabledNotice` back while a screen covers the app. */
+  holdEnabledNotice: (held: boolean) => void;
   /** Offered after a password sign-in and before the app, until answered. */
   offer: boolean;
   /** It was offered since the app opened, answered or not. */
@@ -104,6 +106,7 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
   const [offeredThisLaunch, setOfferedThisLaunch] = useState(false);
   if (biometricOffer && !offeredThisLaunch) setOfferedThisLaunch(true);
   const [enabledNotice, setEnabledNotice] = useState(false);
+  const [noticeHeld, holdEnabledNotice] = useState(false);
   const [autoPrompt, setAutoPrompt] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const availability = useBiometricAvailability(manager);
@@ -352,7 +355,8 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     dismissOffer,
     enable: enableBiometrics,
     enabled: biometricsEnabled,
-    enabledNotice,
+    enabledNotice: enabledNotice && !noticeHeld,
+    holdEnabledNotice,
     offer: biometricOffer,
     offeredThisLaunch,
     unlockError,

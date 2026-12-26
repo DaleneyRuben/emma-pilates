@@ -1,13 +1,23 @@
-import { useContext } from "react";
+import { useContext, useLayoutEffect } from "react";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { BrandToast } from "../ui/brand-toast";
 import { floatingTabBarTop, tabBarNoticeGap, useNoticeOverTabBar } from "../ui/floating-tab-bar";
 import { useTransientNotice } from "../ui/transient-notice";
 import { biometricCopy } from "./biometric-copy";
-import { useMobileIdentity } from "./identity-provider";
+import { useMobileIdentity, useOptionalMobileIdentity } from "./identity-provider";
 
 const noticeMs = 5_000;
+
+/** Holds the toast while a screen without the tab bar covers the app, such as the welcome. */
+export function useHoldBiometricsEnabledToast(held: boolean) {
+  const hold = useOptionalMobileIdentity()?.biometrics.holdEnabledNotice;
+  // Before the first paint, so the toast never flashes under that screen.
+  useLayoutEffect(() => {
+    hold?.(held);
+    return () => hold?.(false);
+  }, [held, hold]);
+}
 
 /**
  * Drawn over the navigators: confirms that biometrics were turned on, before

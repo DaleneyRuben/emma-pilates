@@ -34,6 +34,7 @@ function open(welcomeSeen: boolean, device = createMemoryPushPlatform("undetermi
   });
   Object.assign(runtime.sessionManager, {
     canUseBiometrics: () => true,
+    enableBiometrics: async () => true,
     isBiometricOfferPending: async () => true,
   });
   return { fetcher, screen: render(<App runtime={runtime} />) };
@@ -65,6 +66,20 @@ describe("«Entra con Face ID» before the Client app", () => {
     });
     expect(screen.queryByRole("header", step)).toBeNull();
     expect(screen.queryByTestId("push-permission-sheet")).toBeNull();
+  });
+
+  // C02l: the toast stands over the tab bar, and the welcome has none.
+  it("confirms Face ID on the home, once the welcome is over", async () => {
+    const { screen: opening } = open(false);
+    const screen = await opening;
+    await act(async () => {
+      await fireEvent.press(await screen.findByRole("button", { name: "Usar Face ID" }));
+    });
+    const start = await screen.findByTestId("welcome-start");
+    expect(screen.queryByTestId("biometric-enabled-toast")).toBeNull();
+
+    await fireEvent.press(start);
+    expect(await screen.findByTestId("biometric-enabled-toast")).toBeOnTheScreen();
   });
 
   it("opens the push that waited for it", async () => {
