@@ -7,7 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   FormField,
   PrimaryButton,
   spacing,
@@ -51,7 +51,7 @@ export function HealthPauseForm({
   const navigation = useNavigation<PauseNavigation>();
   const fetcher = useStaffFetcher();
   const today = boliviaCivilDate(new Date());
-  const closedUntil = bookingClosedUntil(useStudioRules(fetcher));
+  const closure = bookingClosure(useStudioRules(fetcher));
   const mounted = useMounted();
   // What she wrote over an older version is let go: someone else changed it since.
   const kept = draft?.version === pause?.version ? draft : undefined;
@@ -105,7 +105,7 @@ export function HealthPauseForm({
           value={startsOn === null ? undefined : formatListDate(startsOn)}
         />
         <ChangeRow
-          detail={endsOn === null ? undefined : canBookFromLine(endsOn, closedUntil)}
+          detail={endsOn === null ? undefined : canBookFromLine(endsOn, closure)}
           label="Último día en pausa"
           onPress={() => setPicking("last")}
           value={endsOn === null ? undefined : formatListDate(endsOn)}
@@ -156,7 +156,7 @@ export function HealthPauseForm({
       ) : null}
       {picking === "last" ? (
         <LastDaySheet
-          closedUntil={closedUntil}
+          closure={closure}
           onClose={() => setPicking(null)}
           onUse={(day) => {
             setEndsOn(day);

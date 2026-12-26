@@ -7,8 +7,9 @@ import {
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
-  bookingClosedUntil,
+  bookingClosure,
   bookingWindowDays,
+  noOpeningDate,
   ClientFace,
   FootScrollView,
   isCompletePhone,
@@ -44,6 +45,7 @@ import { useInClientPanel } from "./assistant-workspace";
 import { canBookFor, planBackOn, planOpensOn } from "./bookable-classes";
 import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
+import { noPlanSaleLine } from "./plan-sale-line";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
 import { describeContact } from "./assistant-format";
@@ -169,7 +171,7 @@ export function ClientOverviewScreen({
   const backOn = planBackOn(data.subscription);
   const opensNote = backOn === null ? opensOn : pauses.manages ? backOn : null;
   // Owner, 2026-12-23: nobody books for her before the studio opens booking.
-  const closed = bookingClosedUntil(studioRules) !== null;
+  const closed = bookingClosure(studioRules) !== null;
   const canBook = canBookFor(data.subscription) && opensOn === null && !closed;
   const opensLine = closed
     ? canBookFor(data.subscription)
@@ -183,7 +185,10 @@ export function ClientOverviewScreen({
   const futurePlan = data.subscription.nextSubscription ?? null;
   // Nor while a QR payment waits for administration (audit 5-02, decision P23).
   const inReview = data.pendingPayment ?? null;
-  const canBuy = futurePlan === null && inReview === null;
+  const mayBuy = futurePlan === null && inReview === null;
+  // Owner, 2026-12-26: without an opening date nobody sells a Plan.
+  const noSale = mayBuy && noOpeningDate(studioRules);
+  const canBuy = mayBuy && !noSale;
   const pending = client.accountStatus === "pending";
   const cash = {
     label: "Registrar pago",
@@ -264,13 +269,15 @@ export function ClientOverviewScreen({
               icon="money"
               testID="client-no-plan"
               note={
-                pending
-                  ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
-                  : coordinator
-                    ? closed
-                      ? "Registra un pago para activar un plan."
-                      : "Registra un pago para activar un plan y poder reservarle clases."
-                    : undefined
+                noSale
+                  ? noPlanSaleLine
+                  : pending
+                    ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
+                    : coordinator
+                      ? closed
+                        ? "Registra un pago para activar un plan."
+                        : "Registra un pago para activar un plan y poder reservarle clases."
+                      : undefined
               }
               title="Sin plan activo"
             />
@@ -293,6 +300,7 @@ export function ClientOverviewScreen({
             {opensLine === null ? null : (
               <NoticeRow icon="info" message={opensLine} testID="client-plan-opens" />
             )}
+            {noSale ? <NoticeRow icon="info" message={noPlanSaleLine} /> : null}
           </>
         )}
         {inReview === null ? null : (

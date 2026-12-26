@@ -2,7 +2,7 @@ import { formatListDate, type SessionDetailDto } from "@pilates/api-contracts";
 import {
   BrandToast,
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   FootScrollView,
   LoadingState,
   NoticeRow,
@@ -87,7 +87,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   const navigation = useNavigation<RosterNavigation>();
   const fetcher = useStaffFetcher();
   // Owner, 2026-12-23: nobody books before the studio opens booking.
-  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
+  const closed = bookingClosure(useStudioRules(fetcher)) !== null;
   // Cross-role decision: only the front desk marks «Llegó».
   const assistant = useStaffRole() === "assistant";
   const tablet = useIsTablet();

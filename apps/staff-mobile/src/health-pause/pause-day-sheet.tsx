@@ -1,5 +1,6 @@
 import { formatListDate } from "@pilates/api-contracts";
 import {
+  type BookingClosure,
   addCivilDays,
   Calendar,
   ConfirmationSheet,
@@ -133,15 +134,15 @@ export function FirstDaySheet({
 
 /** E-C18b: the last day in pause, yesterday at the earliest, and when she is back. */
 export function LastDaySheet({
-  closedUntil,
+  closure,
   onUse,
   picked: given,
   startsOn,
   today,
   ...sheet
-}: SheetProps & { closedUntil: string | null; startsOn: string | null }) {
+}: SheetProps & { closure: BookingClosure | null; startsOn: string | null }) {
   const [picked, setPicked] = useState(given);
-  const back = picked === null ? undefined : canBookFromLine(picked, closedUntil);
+  const back = picked === null ? undefined : canBookFromLine(picked, closure);
   const from = latest(startsOn, addCivilDays(today, -1)) ?? today;
   return (
     <DaySheet

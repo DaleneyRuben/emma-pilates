@@ -1,7 +1,7 @@
 import { changeHealthPause, grantHealthPause } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   PrimaryButton,
   SectionTitle,
   useStudioRules,
@@ -77,7 +77,7 @@ export function HealthPauseReviewScreen({ route }: { route: { params: HealthPaus
     }
   };
 
-  const closedUntil = bookingClosedUntil(useStudioRules(fetcher));
+  const closure = bookingClosure(useStudioRules(fetcher));
 
   return (
     <PauseStep>
@@ -88,7 +88,7 @@ export function HealthPauseReviewScreen({ route }: { route: { params: HealthPaus
       />
       <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <PauseHero
-          lines={pauseHeroLines(startsOn, endsOn, closedUntil)}
+          lines={pauseHeroLines(startsOn, endsOn, closure)}
           name={clientName}
           photo={clientPhoto}
           testID="health-pause-hero"

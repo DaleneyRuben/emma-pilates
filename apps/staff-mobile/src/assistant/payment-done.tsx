@@ -1,6 +1,6 @@
 import { useGetAssistantClientOverview, useReadSaleMistakeReport } from "@pilates/api-contracts";
 import {
-  bookingClosedUntil,
+  bookingClosure,
   bookingWindowDays,
   BrandToast,
   PrimaryButton,
@@ -69,7 +69,7 @@ export function PaymentDone({
   const cash = kind === "cash";
   // Before the studio opens booking there is no class to book for her.
   const studioRules = useStudioRules(fetcher);
-  const closed = bookingClosedUntil(studioRules) !== null;
+  const closed = bookingClosure(studioRules) !== null;
   // As on her file: a Plan that starts later may have no class to book yet.
   const file = useGetAssistantClientOverview(client.clientId, {
     fetcher,
