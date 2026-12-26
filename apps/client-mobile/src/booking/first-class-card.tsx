@@ -3,6 +3,7 @@ import { colors, Glyph, type GlyphName, spacing, surfaces, Text } from "@pilates
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { firstClassTips } from "../studio/studio-rules";
 
 /** M14: her first class is the home summary's, booked under this id. */
 export function useIsFirstBooking(bookingId: string | undefined): boolean {
@@ -29,8 +30,8 @@ function Tip({ icon, text }: { icon: GlyphName; text: string }) {
 }
 
 /**
- * C04z3 (M14): «Tu primera clase» on the detail of her first booking, the
- * socks and the arrival time, and «Cómo funciona el estudio» when that
+ * C04z3 (M14): «Tu primera clase» on the detail of her first booking, and under
+ * that class in Mis reservas until it happens (owner, 2026-12-26): the socks and the arrival time, and «Cómo funciona el estudio» when that
  * screen can be opened.
  */
 export function FirstClassCard({ onOpenGuide }: { onOpenGuide?: () => void }) {
@@ -39,8 +40,8 @@ export function FirstClassCard({ onOpenGuide }: { onOpenGuide?: () => void }) {
       <Text accessibilityRole="header" variant="titulo-fila">
         Tu primera clase
       </Text>
-      <Tip icon="sock" text="Trae medias antideslizantes: son obligatorias." />
-      <Tip icon="walk" text="Llega 5 a 10 min antes. Hay 10 min de tolerancia." />
+      <Tip icon={firstClassTips.socks.icon} text={firstClassTips.socks.sentence} />
+      <Tip icon={firstClassTips.arrive.icon} text={firstClassTips.arrive.sentence} />
       {onOpenGuide === undefined ? null : (
         <Pressable
           accessibilityRole="link"

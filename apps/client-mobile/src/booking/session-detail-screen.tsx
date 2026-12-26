@@ -59,6 +59,8 @@ export type ConfirmedBooking = {
   subscriptionId?: string;
   /** FIX-090: a Reschedule moved her Booking; the toast says so. */
   rescheduled?: boolean;
+  /** Her first class: the welcome sheet takes the place of the notice. */
+  firstClass?: boolean;
 };
 
 export function SessionDetailScreen({

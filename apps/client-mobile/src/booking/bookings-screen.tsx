@@ -1,9 +1,8 @@
 import {
   cancelBooking,
+  getGetCurrentClientHomeQueryKey,
   getGetCurrentClientSubscriptionQueryKey,
   getListUpcomingBookingsQueryKey,
-  formatDateTime,
-  formatListDate,
   leaveWaitlist,
   useGetCurrentClientSubscription,
   useListUpcomingBookings,
@@ -48,18 +47,19 @@ import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
+import { BookedNotice } from "./booked-notice";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
 import { ClassHistoryTab } from "./class-history-tab";
+import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { laterInDateOrder } from "./later-bookings";
 import { NextBookingHero } from "./next-booking-hero";
 import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
-import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
 import { planClasses } from "../home/plan-classes";
-import { classesLeftNote, usedFreeClass } from "./free-class-notice";
+import { classesLeftNote } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
 
@@ -68,6 +68,7 @@ type BookingsNavigation = {
     (screen: "ClassHistory"): void;
     (screen: "Booking", params: BookingListParams): void;
     (screen: "Reschedule", params: { booking: UpcomingBookingDto }): void;
+    (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
     (screen: "SessionDetail", params: { sessionId: string; lateCancel?: boolean }): void;
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
@@ -118,7 +119,11 @@ export function BookingsScreen({
   });
   const studioRules = useStudioRules(fetcher);
   const closed = bookingClosure(studioRules) !== null;
-  const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
+  const queryKeys = [
+    getListUpcomingBookingsQueryKey(),
+    getGetCurrentClientSubscriptionQueryKey(),
+    getGetCurrentClientHomeQueryKey(),
+  ];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const connectionLost = useConnectionLost();
@@ -127,12 +132,7 @@ export function BookingsScreen({
   useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
   const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
-      queryClient.invalidateQueries({
-        queryKey: getGetCurrentClientSubscriptionQueryKey(),
-      }),
-    ]);
+    Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 
   const lateNow = (item: UpcomingBookingDto) =>
     insideWindowNow(item, studioRules?.cancellationWindowMinutes);
@@ -211,6 +211,9 @@ export function BookingsScreen({
   const items = upcoming.data?.status === 200 ? upcoming.data.data : [];
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
+  const nextIsFirst = useIsFirstBooking(next?.bookingId);
+  const openGuide = () =>
+    navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false });
   const today = boliviaCivilDate(new Date(useMountedAt()));
   // AFT-016: a guest class returns to no plan; until her plan is read, no line.
   const paidPlanFor = (item: UpcomingBookingDto) => {
@@ -279,6 +282,7 @@ export function BookingsScreen({
       {next === undefined ? null : (
         <NextBookingHero {...cardProps(next)} paidPlan={paidPlanFor(next)} today={today} />
       )}
+      {nextIsFirst ? <FirstClassCard onOpenGuide={openGuide} /> : null}
       {/* Redesign C05 (decision 6, C05l2): «Después» over the following
           bookings and waitlist places, one list in date order. */}
       {/* C05l: with only waitlist places there is no next booking, and the
@@ -378,25 +382,12 @@ export function BookingsScreen({
         title="¿Salir de la lista de espera?"
         visible={leaving !== null}
       />
-      {confirmed?.rescheduled === true ? (
-        <BrandToast
-          note={`${confirmed.classTypeName} · ${formatDateTime(confirmed.startsAt)}`}
-          onClose={dismissConfirmed}
-          title="Clase cambiada"
-        />
-      ) : confirmed !== null ? (
-        <BrandToast
-          note={
-            isGuestPass(booked)
-              ? usedFreeClass()
-              : booked !== null
-                ? classesLeftNote(planClasses(booked).left)
-                : `${confirmed.classTypeName} · ${formatListDate(confirmed.startsAt)} · ${formatTimeRange(confirmed.startsAt, confirmed.endsAt)}`
-          }
-          onClose={dismissConfirmed}
-          title="Reserva confirmada"
-        />
-      ) : null}
+      <BookedNotice
+        booked={booked}
+        confirmed={confirmed}
+        onClose={dismissConfirmed}
+        onOpenGuide={openGuide}
+      />
       {cancelledNotice !== null && confirmed === null ? (
         <BrandToast
           // This sheet only cancels outside the window, where the class comes
