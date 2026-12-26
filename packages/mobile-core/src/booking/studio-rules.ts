@@ -14,8 +14,8 @@ export function formatCancellationWindow(minutes: number): string {
 // a change on the admin web reaches installed apps without a build. Unknown
 // (undefined) while loading or when the request fails; screens then leave the
 // rule out rather than guess it.
-export function useStudioRules(fetcher: typeof globalThis.fetch): StudioRulesDto | undefined {
-  const rules = useGetStudioRules({
+export function useStudioRulesQuery(fetcher: typeof globalThis.fetch) {
+  return useGetStudioRules({
     fetcher,
     query: {
       // Booking may open at any moment, so a closed one is asked again each time.
@@ -25,7 +25,11 @@ export function useStudioRules(fetcher: typeof globalThis.fetch): StudioRulesDto
           : 60_000,
     },
   });
-  return rules.data?.status === 200 ? rules.data.data : undefined;
+}
+
+export function useStudioRules(fetcher: typeof globalThis.fetch): StudioRulesDto | undefined {
+  const { data } = useStudioRulesQuery(fetcher);
+  return data?.status === 200 ? data.data : undefined;
 }
 
 // FIX-026: how many days a booking screen offers. The Studio Rule's booking
@@ -53,13 +57,21 @@ export function bookingStrip(dates: readonly string[]): {
 /** Said wherever booking would be, until the studio opens it (owner, 2026-12-23). */
 export const bookingNoticeLine = "Te avisaremos cuando puedas reservar.";
 
+/** The studio has not opened booking: until that day, or null while it has none. */
+export type BookingClosure = { until: string | null };
+
 /**
  * Before booking opens (booking ADR-0022) no class is listed and nobody can
- * book: the opening day then, or null once it is open, by itself on that day
- * even if the rules were read before it. A server that does not say it has it
- * open.
+ * book. Null once it is open, by itself on the opening day even if the rules
+ * were read before it. A server that does not say it has it open.
  */
-export function bookingClosedUntil(rules: StudioRulesDto | undefined): string | null {
-  const opening = rules?.bookingOpen === false ? (rules.openingDate ?? null) : null;
-  return opening !== null && opening > boliviaCivilDate(new Date()) ? opening : null;
+export function bookingClosure(rules: StudioRulesDto | undefined): BookingClosure | null {
+  if (rules?.bookingOpen !== false) return null;
+  const until = rules.openingDate ?? null;
+  return until !== null && until <= boliviaCivilDate(new Date()) ? null : { until };
+}
+
+/** Without an opening day nobody buys a Plan either (owner, 2026-12-26). */
+export function noOpeningDate(rules: StudioRulesDto | undefined): boolean {
+  return bookingClosure(rules)?.until === null;
 }
