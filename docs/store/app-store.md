@@ -1,7 +1,12 @@
 # App Store drafts (REL-014, REL-015, REL-016, REL-017)
 
-Drafts for the owner. Nothing here is submitted to Apple, and no Apple
-account step is taken from this repository.
+Texts and answers for App Store Connect. No Apple account step is taken from
+this repository.
+
+**Submitted 2026-12-26:** Emma Pilates and Emma Pilates Staff 1.7.0 (build 8),
+with these texts, the 1.7.0 graphics, and manual release. The English (U.S.)
+page of Emma Pilates carries the Spanish texts and its own subtitle. Staff was
+resubmitted with a review note about the pending unlisted distribution request.
 
 ## REL-014 · Enrollment, done by the owner
 

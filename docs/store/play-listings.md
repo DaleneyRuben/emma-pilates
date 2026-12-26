@@ -7,8 +7,10 @@ default language). Neutral Spanish with «tú», as in the apps
 against Play's limits: name 30, short description 80, full description 4,000,
 release notes 500.
 
-The Staff listing is required for its closed testing track, but the Staff app
-is never published to production.
+Both apps are in production on Play.
+
+**Submitted 2026-12-26:** Emma Pilates 1.7.0 (14) and Emma Pilates Staff 1.7.0
+(13), with these texts and the 1.7.0 graphics, managed publishing on.
 
 ## Shared settings
 

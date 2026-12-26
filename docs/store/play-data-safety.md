@@ -123,9 +123,10 @@ messages from the studio's own WhatsApp, so the phone number reaches Meta. The
 phone number is already declared collected for «Advertising or marketing». The
 answers stay **not shared** for now.
 
-**To check before submitting 1.7.0:** that answer used to rest on the Client
-turning promotions on first, which the app no longer asks. Compare it with
-Google's rules on sharing and with the form already submitted. Re-check it too
+**Checked before submitting 1.7.0 (2026-12-26):** Google does not count as
+sharing a transfer to a service provider that processes data for the developer,
+nor one the user starts. WhatsApp only delivers the studio's own messages, so
+the answer stays **not shared** and the Client form did not change. Re-check it
 if the studio ever sends from the app or the API through the WhatsApp Business
 Platform.
 
