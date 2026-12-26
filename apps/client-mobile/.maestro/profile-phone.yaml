@@ -8,10 +8,10 @@ env:
   EMAIL: lucia@example.com
 ---
 - runFlow: subflows/login.yaml
-# Test 195: the Face ID offer after login covers the tab bar.
-# Its X («biometric-offer-close») declines it (design principles §2).
+# Test 207: Face ID is offered on a screen of its own before the app
+# (follow-up 377); «Ahora no» declines it.
 - tapOn:
-    id: "biometric-offer-close"
+    id: "biometric-step-later"
     optional: true
 - tapOn:
     id: "tab-profile"

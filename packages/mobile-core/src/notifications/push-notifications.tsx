@@ -20,7 +20,7 @@ import {
 import { AppState } from "react-native";
 
 import { parsePushPayload, type PushPayload } from "./push-payload";
-import { useBiometricOfferOpen, useBiometricOfferOnScreen } from "../auth/identity-provider";
+import { useBiometricsOfferedThisLaunch } from "../auth/identity-provider";
 import { PushPermissionSheet } from "./push-permission-sheet";
 import type { PushPermissionStatus, PushPlatform } from "./push-platform";
 import { createPushRegistrar } from "./push-registration";
@@ -59,8 +59,8 @@ type PushNotificationsProviderProps = PropsWithChildren<{
   installationId: () => Promise<string>;
   now?: () => number;
   /**
-   * Staff (owner, 2026-12-25): the home's offer opens as soon as «¿Entrar con
-   * Face ID?» has left the screen, instead of at the next launch.
+   * Staff (owner, 2026-12-25): the home's offer opens in the same launch as
+   * «Entra con Face ID», instead of at the next one.
    */
   offerAfterBiometrics?: boolean;
   /** Routes a tapped notification once its entry is marked read. */
@@ -184,15 +184,11 @@ export function PushNotificationsProvider({
     [platform],
   );
 
-  // iOS presents one modal at a time: wait for «¿Entrar con Face ID?».
-  const biometricOfferOpen = useBiometricOfferOpen();
-  // Follow-up 340 (decision 1): once it was offered in this launch, the Client's
-  // home's own offer waits for the next one; an offer she asks for with its
-  // own words («Avísame») still opens once it is answered.
-  const [biometricOfferedThisLaunch, setBiometricOfferedThisLaunch] = useState(false);
-  if (biometricOfferOpen && !biometricOfferedThisLaunch) setBiometricOfferedThisLaunch(true);
-  const biometricOfferOnScreen = useBiometricOfferOnScreen();
-  const homeOfferWaits = offerAfterBiometrics ? biometricOfferOnScreen : biometricOfferedThisLaunch;
+  // Follow-up 340 (decision 1): once Face ID was offered in this launch, the
+  // Client's home's own offer waits for the next one; an offer she asks for
+  // with its own words («Avísame») still opens.
+  const biometricsOffered = useBiometricsOfferedThisLaunch();
+  const homeOfferWaits = !offerAfterBiometrics && biometricsOffered;
   const offerPermission = useCallback(
     (copy?: PermissionOfferCopy) => {
       if (platform === undefined || !registrationEnabled) return;
@@ -237,7 +233,7 @@ export function PushNotificationsProvider({
         onDecline={() => void decline()}
         reason={offerCopy?.reason ?? permissionReason}
         title={offerCopy?.title ?? permissionTitle}
-        visible={offering && !biometricOfferOpen && !(homeOfferWaits && offerCopy === null)}
+        visible={offering && !(homeOfferWaits && offerCopy === null)}
       />
     </PushNotificationsContext.Provider>
   );

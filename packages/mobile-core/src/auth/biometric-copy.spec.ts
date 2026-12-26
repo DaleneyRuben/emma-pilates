@@ -15,8 +15,8 @@ describe("biometricCopy", () => {
       enabledToast: "Listo: la próxima vez entras con Face ID.",
       glyph: "faceId",
       offerAction: "Usar Face ID",
-      offerTitle: "¿Entrar con Face ID?",
-      offerNote: "Sirve cualquier cara guardada en el Face ID de este iPhone.",
+      offerTitle: ["Entra con", "Face ID"],
+      offerNote: ["Sirve cualquier cara guardada", "en el Face ID de este iPhone."],
       otherAccountNote: null,
       switchLabel: "Entrar con Face ID",
       unlockLabel: "Entrar con Face ID",
@@ -34,8 +34,8 @@ describe("biometricCopy", () => {
       enabledToast: "Listo: la próxima vez entras con tu huella.",
       glyph: "fingerprint",
       offerAction: "Usar mi huella",
-      offerTitle: "¿Entrar con tu huella?",
-      offerNote: "Sirve cualquier huella guardada en este celular.",
+      offerTitle: ["Entra con", "tu huella"],
+      offerNote: ["Sirve cualquier huella", "guardada en este celular."],
       otherAccountNote: "«Usar otra cuenta» quita la huella de este celular.",
       switchLabel: "Entrar con huella",
       unlockLabel: "Entrar con tu huella",
@@ -46,7 +46,10 @@ describe("biometricCopy", () => {
   it("names the iPad on an iPad", () => {
     const copy = biometricCopy("ios", true);
 
-    expect(copy.offerNote).toBe("Sirve cualquier cara guardada en el Face ID de este iPad.");
+    expect(copy.offerNote).toEqual([
+      "Sirve cualquier cara guardada",
+      "en el Face ID de este iPad.",
+    ]);
     expect(copy.unavailable?.message).toBe(
       "Revisa Face ID en los ajustes del iPad e intenta de nuevo.",
     );

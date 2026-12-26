@@ -7,7 +7,8 @@ import { type ComponentType, useCallback, useMemo, useState } from "react";
 
 import { createAuthenticationApi, type AuthenticationApi } from "./auth/authentication-api";
 import { createBiometricKeyApi } from "./auth/biometric-key-api";
-import { BiometricOffer } from "./auth/biometric-offer";
+import { BiometricStep } from "./auth/biometric-step";
+import { BiometricsEnabledToast } from "./auth/biometrics-enabled-toast";
 import { signInAfterPasswordReset } from "./auth/sign-in-after-reset";
 import { MobileIdentityProvider, useMobileIdentity } from "./auth/identity-provider";
 import type { BiometricLock, LoginSubmissionResult, LoginValues } from "./auth/login-screen";
@@ -236,6 +237,9 @@ function IdentityNavigation({
     );
   }
 
+  // Before the app, so a link or a tapped push waits for it (follow-up 377).
+  if (identity.session !== null && identity.biometrics.offer) return <BiometricStep />;
+
   return (
     <>
       <Navigation
@@ -265,7 +269,7 @@ function IdentityNavigation({
         role={identity.session?.role}
         signOutNotice={identity.signOutNotice}
       />
-      <BiometricOffer app={identityKind} />
+      <BiometricsEnabledToast app={identityKind} />
     </>
   );
 }

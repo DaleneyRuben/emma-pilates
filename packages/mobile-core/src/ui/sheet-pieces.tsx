@@ -10,7 +10,7 @@ export function SheetGrabber() {
 }
 
 /**
- * The lead disc above a centred sheet title (C01b8, C01q, CP, E-A11): a 56 pt
+ * The lead disc above a centred sheet title (C01b8, CP, E-A11): a 56 pt
  * rosa 100 disc without a rule around a 28 pt line glyph.
  */
 export function SheetLeadDisc({ icon, testID }: { icon: GlyphName; testID?: string }) {
