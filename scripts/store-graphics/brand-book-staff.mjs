@@ -10,7 +10,7 @@
 // Palo de rosa rule, the colour logo and a sub-line for the team on the first
 // frame, an architect's render in a large circle on each frame, soft Arena and
 // Rosa empolvado circles, a plain black iPhone or iPad with the real staff
-// screen (1.5.0) and one piece of it lifted out as a callout. Feature graphic
+// screen (1.7.0) and one piece of it lifted out as a callout. Feature graphic
 // and header (S-C): the reformer room's lit arches seen from the front, the
 // centre arch behind the line-only Marfil logo, «PILATES STUDIO» above «Emma»
 // and «EQUIPO» under the logo, in Fira Sans Medium.
@@ -84,12 +84,12 @@ function device(d, i, x, y, w, scroll) {
   if (d === "p") {
     const b = w * 0.03, s = (w - 2 * b) / uw, sh = uh * s;
     return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * b}px;box-sizing:border-box;padding:${b}px;border-radius:${w * 0.16}px;background:#151312;box-shadow:inset 0 0 0 ${w * 0.006}px #6E6862,0 0 0 ${w * 0.007}px #3A3633,0 40px 70px -24px rgba(74,74,74,.5)">`
-      + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.13}px;overflow:hidden;background:#FEF6F2"><img src="${cap(d, i)}" alt="" style="position:absolute;left:0;top:0;width:100%">`
+      + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.13}px;overflow:hidden;background:#FAF7F2"><img src="${cap(d, i)}" alt="" style="position:absolute;left:0;top:0;width:100%">`
       + `<div style="position:absolute;left:50%;top:${11 * s}px;width:${126 * s}px;height:${37 * s}px;margin-left:${-63 * s}px;border-radius:${18.5 * s}px;background:#0B0A0A"></div></div></div>`;
   }
   const b = w * 0.022, s = (w - 2 * b) / uw, sh = (uh - scroll) * s;
   return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * b}px;box-sizing:border-box;padding:${b}px;border-radius:${w * 0.055}px;background:#151312;box-shadow:inset 0 0 0 ${w * 0.003}px #6E6862,0 0 0 ${w * 0.004}px #3A3633,0 50px 90px -30px rgba(74,74,74,.5)">`
-    + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.035}px;overflow:hidden;background:#FEF6F2"><img src="${cap(d, i)}" alt="" style="position:absolute;left:0;top:${-scroll * s}px;width:100%"></div></div>`;
+    + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.035}px;overflow:hidden;background:#FAF7F2"><img src="${cap(d, i)}" alt="" style="position:absolute;left:0;top:${-scroll * s}px;width:100%"></div></div>`;
 }
 
 const circle = (cx, cy, r, color, o) => `<div style="position:absolute;left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${color};opacity:${o}"></div>`;
@@ -104,14 +104,14 @@ function callout(d, i, x, y, w, rect, shift, label, scroll, z) {
   const p = d === "p", uw = U[d][0], b = w * (p ? 0.03 : 0.022), sc = (w - 2 * b) / uw;
   const [rx, ry, rw, rh, rr] = rect, cw = rw * sc * z, ch = rh * sc * z;
   const cx = x + b + (rx + rw / 2) * sc - cw / 2 + shift, cy = y + b + (ry - scroll + rh / 2) * sc - ch / 2;
-  return `<div role="img" aria-label="${label}" style="position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${rr * sc * z}px;background:#FEF6F2 url(${cap(d, i)}) ${-rx * sc * z}px ${-ry * sc * z}px / ${uw * sc * z}px auto no-repeat;box-shadow:0 ${28 * w / 432}px ${50 * w / 432}px ${-14 * w / 432}px rgba(74,74,74,.5),0 ${6 * w / 432}px ${14 * w / 432}px ${-6 * w / 432}px rgba(74,74,74,.3)"></div>`;
+  return `<div role="img" aria-label="${label}" style="position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${rr * sc * z}px;background:#FAF7F2 url(${cap(d, i)}) ${-rx * sc * z}px ${-ry * sc * z}px / ${uw * sc * z}px auto no-repeat;box-shadow:0 ${28 * w / 432}px ${50 * w / 432}px ${-14 * w / 432}px rgba(74,74,74,.5),0 ${6 * w / 432}px ${14 * w / 432}px ${-6 * w / 432}px rgba(74,74,74,.3)"></div>`;
 }
 const CALL = [
-  { p: [16, 176, 370, 209, 24], t: [440, 159, 362, 99, 20], label: "Próxima: 10:50, Reformer Pilates, Achumani, 2 de 12 reservas" },
-  { p: [16, 361, 370, 141, 20], t: [432, 392, 377, 140, 20], label: "Lucía Fernández y Valeria Quiroga, con Asistió y Faltó" },
-  { p: [16, 175, 370, 56, 14], t: [95, 139, 640, 52, 16], label: "Buscador de clientas" },
-  { p: [16, 209, 370, 131, 24], t: [404, 160, 408, 131, 22], label: "Paquete de 8 clases, 2 clases disponibles" },
-  { p: [17, 184, 368, 214, 24], t: [17, 146, 800, 218, 24], label: "Tu código: DANIELA", z: 1.08 },
+  { p: [16, 168.2, 370, 181.5, 24], t: [429, 152.2, 389, 110.6, 24], label: "La próxima clase de Daniela" },
+  { p: [8, 360, 386, 138, 20], t: [420, 391, 407, 140, 20], label: "Lucía Fernández y Valeria Quiroga, con Asistió y Faltó" },
+  { p: [16, 176.5, 370, 53.5, 16], t: [96, 137, 640, 53, 16], label: "Buscador de clientas" },
+  { p: [16, 205.2, 370, 137.5, 24], t: [409, 155.1, 409, 137.7, 24], label: "Paquete de 8 clases, con sus clases disponibles" },
+  { p: [16, 179.1, 370, 145.7, 24], t: [16, 141.3, 802, 145.4, 24], label: "Tu código: DANIELA", z: 1.08 },
 ];
 
 // Per frame: the render, its circle [cx, cy, r] and the device. Phone: the

@@ -4,10 +4,13 @@ Text to paste into Play Console → each app → Grow users → Store presence �
 Main store listing, language **Spanish (Latin America) – es-419** (the apps'
 default language). Neutral Spanish with «tú», as in the apps
 ([design system](../design/design-system.md#language)). Lengths are checked
-against Play's limits: name 30, short description 80, full description 4,000.
+against Play's limits: name 30, short description 80, full description 4,000,
+release notes 500.
 
-The Staff listing is required for its closed testing track, but the Staff app
-is never published to production.
+Both apps are in production on Play.
+
+**Submitted 2026-12-26:** Emma Pilates 1.7.0 (14) and Emma Pilates Staff 1.7.0
+(13), with these texts and the 1.7.0 graphics, managed publishing on.
 
 ## Shared settings
 
@@ -36,15 +39,15 @@ Emma Pilates
 Reserva tus clases de Pilates, revisa tu plan y paga desde tu celular.
 ```
 
-**Full description**
+**Full description** (1,248/4,000)
 
 ```text
 Emma Pilates es la app de Emma Pilates Studio. Tus clases, tu plan y tus reservas, ahora en tu celular.
 
 Reserva tus clases
 • Mira el horario de la semana y cuántos lugares quedan en cada clase.
-• Reserva tu lugar en segundos y cancélalo si cambias de planes.
-• Si la clase está llena, únete a la lista de espera: cuando se libere un lugar, te reservamos automáticamente y te avisamos.
+• Reserva en segundos. Si cancelas hasta 2 h 30 antes, la clase vuelve a tu plan.
+• Si la clase está llena, únete a la lista de espera. Si hay lugar, te reservamos y te avisamos.
 • Dentro de las 2 horas y 30 minutos antes de la clase, puedes reprogramarla a otro horario del mismo día.
 
 Tu plan, siempre a la vista
@@ -53,7 +56,7 @@ Tu plan, siempre a la vista
 • Consulta tu historial de clases y de pagos.
 
 Invita a una amiga
-• Comparte tu código: tu amiga se registra y toma su primera clase gratis en una clase con cupo. Si después compra un plan, tú ganas una clase más.
+• Con un plan, invita a una amiga al mes a una clase gratis. Si después compra un plan, tú ganas una clase más.
 
 Notificaciones útiles
 • El estado de tus pagos, tu lugar confirmado desde la lista de espera, cambios del estudio en tus clases y el aviso antes de que venza tu plan.
@@ -61,6 +64,15 @@ Notificaciones útiles
 Para usar la app necesitas una cuenta de Emma Pilates Studio. Puedes crearla desde la app con tu correo o pedirla en recepción.
 
 ¿Dudas? Escríbenos a soporte@emmapilatesstudio.com.
+```
+
+**Release notes, 1.7.0** (166/500)
+
+```text
+¡Estrenamos diseño! Colores, dibujos y pantallas nuevas.
+• Elige y compra tu plan más fácil.
+• Te acompañamos en tu primera clase.
+• Invita a una amiga con tu código.
 ```
 
 ## Emma Pilates Staff (`com.emmapilates.staff`)
@@ -77,7 +89,7 @@ Emma Pilates Staff
 La app del equipo de Emma Pilates Studio: agenda, clientes y pagos.
 ```
 
-**Full description**
+**Full description** (741/4,000)
 
 ```text
 Emma Pilates Staff es la app interna del equipo de Emma Pilates Studio. Solo pueden ingresar las personas que trabajan en el estudio, con la cuenta que les envía la administración.
@@ -85,13 +97,21 @@ Emma Pilates Staff es la app interna del equipo de Emma Pilates Studio. Solo pue
 Cada persona ve lo que corresponde a su rol:
 • Instructoras e instructores: su agenda de clases y la asistencia de cada clase.
 • Recepción: buscar clientes, crear sus cuentas, reservar clases por ellos y registrar pagos en efectivo.
-• Coordinación: buscar clientes, reservar por ellos y cancelar clases. No registra pagos ni ve montos.
+• Coordinación: buscar clientes, reservar por ellos, registrar pagos y cancelar clases.
 • Nutricionista: su disponibilidad y sus evaluaciones.
 • Administración: confirmar pagos por transferencia y cancelar clases.
 
 Si eres cliente del estudio, descarga la app Emma Pilates.
 
 ¿Dudas? Escríbenos a soporte@emmapilatesstudio.com.
+```
+
+**Release notes, 1.7.0** (97/500)
+
+```text
+¡Nuevo diseño en toda la app!
+• Pausas por salud para las clientas.
+• Cobros y avisos más claros.
 ```
 
 ## Graphics
@@ -106,7 +126,7 @@ Remade on 2026-12-18 in the studio's Brand Book look and approved by the owner (
 - A Marfil ground with Oranienbaum headlines in Plomo cálido over a Palo de rosa rule.
 - The colour logo on the first frame.
 - The architect's renders of the studio in large circles, with soft Arena and Rosa empolvado circles crossing the frame edges.
-- A plain black iPhone or iPad showing the real 1.5.0 screen, with one piece of it lifted out as a callout.
+- A plain black iPhone or iPad showing the real 1.7.0 screen, with one piece of it lifted out as a callout.
 
 **Feature graphic and header**
 - The reformer room render under a warm shade.
@@ -160,8 +180,8 @@ node scripts/store-graphics/brand-book.mjs [shots|brand]
 - The script reads its sources from `scripts/store-graphics/brand-book/`: the app screens in `cap/phone/` and `cap/tablet/`, the renders and logo files in `img/`. The copy and the layout are in the script.
 - The fonts load from Google Fonts, so it needs network access. Playwright comes from the admin web, so run `yarn install` first.
 - After a screen changes, replace its capture in `cap/`:
-  - phone: 1170 × 2532, an iPhone at 390 pt
-  - tablet: 1668 × 2388, an iPad Pro 11 in the tablet layout
+  - phone: 1206 × 2622, an iPhone 16 Pro with its status bar at 9:41
+  - tablet: 1668 × 2420, an iPad Pro 11 in the tablet layout
 
   If the screen's layout moved, check the callout rectangles (`CALL` in the script).
 
@@ -170,7 +190,7 @@ node scripts/store-graphics/brand-book.mjs [shots|brand]
 Remade on 2026-12-18 in the same Brand Book look as Emma Pilates and approved by the owner (design follow-ups [343](../design/prompts/followups/343-staff-store-graphics-brand-book.md) and [343a](../design/prompts/followups/343a-staff-store-frame-1-render.md) for the screenshots, [343c](../design/prompts/followups/343c-staff-store-header-centred.md) option S-C for the feature graphic and App Store header).
 
 **Screenshots**
-- The same system as Emma Pilates: a Marfil ground, Oranienbaum headlines over a Palo de rosa rule, an architect's render in a large circle, a plain black iPhone or iPad with the real 1.5.0 staff screen and one piece of it lifted out as a callout.
+- The same system as Emma Pilates: a Marfil ground, Oranienbaum headlines over a Palo de rosa rule, an architect's render in a large circle, a plain black iPhone or iPad with the real 1.7.0 staff screen and one piece of it lifted out as a callout.
 - The first frame carries the colour logo and «Para instructoras y recepción de Emma Pilates Studio».
 - The renders are reception (page 9), the lockers and shop (page 11), the lockers (page 12) and the reformer room (page 13, shown from a different side than on Emma Pilates). No frame shows a restroom sign or door, the studio's wall logo or a cut-off sign (343a).
 
@@ -210,7 +230,7 @@ As for Emma Pilates, each size is laid out at its own aspect ratio, and every fi
 
 **About the renders.** The permission, source and processing are the same as for Emma Pilates (see above): renders by the architect (Núcleo Diseño Interior), used with permission granted on 2026-12-18, taken from the presentation PDF (pages 9 and 11–14), where the embedded images are the only source. The files in `scripts/store-graphics/brand-book/staff/img/` are those images upscaled with Lanczos and a light unsharp mask; `arcos-frente.jpg` is page 14 cropped to the header's ratio around its centre arch and upscaled to 3840 px wide. None is retouched.
 
-Staff goes out ad hoc. The screens were captured on 2026-12-11 from the redesigned 1.5.0 screens (AFT-032), with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
+Staff goes out ad hoc. The screens were captured on 2026-12-26 from the 1.7.0 screens, with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
 
 **To make them again**, run:
 
@@ -227,8 +247,9 @@ After a screen changes:
 1. Load the fixtures into a fresh database and run
    `scripts/store-graphics/seed.mjs` against its API and worker. It turns
    «Centro» into the studio's branch, Achumani, archives the other branches
-   and Pilates Prenatal, books Lucía's classes, registers two friends with her
-   code, fills the first Tuesday or Thursday two to six days ahead with six classes
+   and Pilates Prenatal, books Lucía's classes, registers two more
+   Clients without her code, so «Invita a una amiga» shows her free class of
+   the month still to give, fills the first Tuesday or Thursday two to six days ahead with six classes
    for «Reservar» (it prints the date), and
    starts a class of Daniela's a few minutes later so its roster can be
    photographed while attendance is open. If the seed runs at night, that
