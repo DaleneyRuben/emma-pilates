@@ -245,8 +245,9 @@ After a screen changes:
 1. Load the fixtures into a fresh database and run
    `scripts/store-graphics/seed.mjs` against its API and worker. It turns
    «Centro» into the studio's branch, Achumani, archives the other branches
-   and Pilates Prenatal, books Lucía's classes, registers two friends with her
-   code, fills the first Tuesday or Thursday two to six days ahead with six classes
+   and Pilates Prenatal, books Lucía's classes, registers two more
+   Clients without her code, so «Invita a una amiga» shows her free class of
+   the month still to give, fills the first Tuesday or Thursday two to six days ahead with six classes
    for «Reservar» (it prints the date), and
    starts a class of Daniela's a few minutes later so its roster can be
    photographed while attendance is open. If the seed runs at night, that

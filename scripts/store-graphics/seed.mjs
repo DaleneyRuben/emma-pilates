@@ -3,13 +3,14 @@
 // «Centro» becomes the studio's real branch, Achumani, and the other
 // branches and Pilates Prenatal are archived, so every picker and filter
 // reads like the studio: Reformer Pilates and Mat Pilates. Then Lucía's next two
-// classes, two friends registered with her code, and a class of Daniela's
+// classes, two more Clients, registered without her code so she still has her
+// free class of the month to give, and a class of Daniela's
 // that starts a few minutes from now with two Clients booked, so its roster
 // can be photographed while attendance is open.
 //
 //   API_URL=http://127.0.0.1:3130/api/v1 node scripts/store-graphics/seed.mjs
 //
-// Needs the API and the worker on that database: the friends confirm their
+// Needs the API and the worker on that database: the new Clients confirm their
 // email with the token the worker writes to the local email capture.
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -106,19 +107,18 @@ for (const session of sessions.filter((session) => !onShowcase(session)).slice(0
 }
 console.log("Lucía booked 2 classes");
 
-for (const friend of [
+for (const newcomer of [
   { name: "Camila Rojas", email: "camila.rojas.amiga@example.com" },
   { name: "Sofía Vargas", email: "sofia.vargas.amiga@example.com" },
 ]) {
   await must("POST", "/client-registrations", null, {
-    ...friend,
+    ...newcomer,
     password,
-    referralCode: "LUCIA",
     acquisitionChannel: "friend",
   });
-  const verificationToken = await captureToken(friend.email);
+  const verificationToken = await captureToken(newcomer.email);
   await must("POST", "/client-email-verifications", null, { verificationToken });
-  console.log(`${friend.name} registered with LUCIA`);
+  console.log(`${newcomer.name} registered`);
 }
 
 const staff = (await must("GET", "/administrator/staff-members", paola)).items;
