@@ -170,7 +170,7 @@ describe("Confirmar pago, one payment after another", () => {
     });
     // Follow-up 325: the receipt sits whole («contain») in its fixed 320 pt box,
     // so the screen does not move when it arrives.
-    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
+    expect(screen.getByTestId("receipt-frame")).toHaveStyle({ height: 240, width: "100%" });
     expect(screen.getByLabelText("Comprobante de transferencia")).toHaveProp(
       "resizeMode",
       "contain",

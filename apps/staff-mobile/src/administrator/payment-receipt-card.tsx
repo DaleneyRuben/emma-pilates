@@ -34,8 +34,8 @@ export function usePaymentReceipt(api: AdministratorApi, paymentId: string, url:
 export type PaymentReceipt = ReturnType<typeof usePaymentReceipt>;
 
 /**
- * E-D04 «Comprobante»: right under the hero (decision 5.5), its fixed 320 pt
- * box (follow-up 325) with the skeleton until the photo fades in, «Ampliar»
+ * E-D04 «Comprobante»: right under the hero (decision 5.5), its fixed 240 pt
+ * box (follow-ups 325 and 384) with the skeleton until the photo fades in, «Ampliar»
  * opening it full screen (E-D04g); E-D04c with none sent yet, E-D04e when it
  * fails to load.
  */
@@ -67,7 +67,7 @@ export function PaymentReceiptCard({
       <RemoteImageFrame
         accessibilityLabel="Comprobante de transferencia"
         failureLabel="No pudimos mostrar el comprobante."
-        height={320}
+        height={240}
         onRetry={() => void receipt.refetch()}
         style={styles.receipt}
         testID="receipt-frame"
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   label: { flex: 1 },
-  // Follow-up 325 (E-D04): the receipt's 320 pt box, crema with a rosa 200 rule.
+  // Follow-ups 325 and 384 (E-D04): the receipt's 240 pt box, crema with a rosa 200 rule.
   receipt: {
     backgroundColor: colors.surface,
     borderColor: colors.borderSoft,
