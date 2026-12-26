@@ -23,7 +23,7 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { useClientFetcher } from "../client-fetcher";
-import { sendablePurchase, useOpenPurchase } from "../payments/open-purchase";
+import { useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeBlocks } from "./home-blocks";
@@ -129,8 +129,7 @@ export function HomeScreen() {
   // Booking ADR-0020: a purchase without its receipt leads Inicio. After a
   // rejection its own card stays: it sends another receipt for the same Plan.
   const pause = hasActivePlan ? view.pause : undefined;
-  const mayBuy = standing.kind === "none" && pause === undefined;
-  const purchase = mayBuy ? sendablePurchase(openPurchase.purchase, studioRules) : null;
+  const purchase = standing.kind === "none" && pause === undefined ? openPurchase.purchase : null;
   const nothingBought = standing.kind === "none" && purchase === null;
   // Follow-up 338b: before any Plan is on sale there is nothing to buy or book.
   const planOnTheWay = comingSoon === true && !hasActivePlan && nothingBought;

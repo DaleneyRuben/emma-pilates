@@ -24,6 +24,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
+import { useOpenPurchase } from "../payments/open-purchase";
 import { useComingSoon } from "../presale/use-coming-soon";
 import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
@@ -75,7 +76,9 @@ export function SubscriptionScreen() {
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
-  const comingSoon = useComingSoon() === true;
+  // A purchase she started before is still finished, from «Comprar un plan».
+  const { purchase } = useOpenPurchase(fetcher);
+  const comingSoon = useComingSoon() === true && purchase === null;
   // C12u: the Plan's recommendation comes from the catalog, matched by name,
   // and «Paquetes desde» is her own price there.
   const plans = useListPlans({ fetcher, query: { refetchOnMount: "always" } });

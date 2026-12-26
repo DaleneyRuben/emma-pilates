@@ -95,21 +95,22 @@ export function useResendReceipt() {
         navigation.navigate("Plans", { rejectedPlanGone: true });
         return;
       }
-      if (code === openingDateNotSet) {
-        await openingRemoved();
-        return;
-      }
       if (code !== undefined && startRefusals.has(code)) {
         navigation.navigate("PlanDetail", { planId });
         return;
       }
-      if (code === "purchase_intent_open_exists") {
+      // One already open is still finished, with no opening date too.
+      if (code === "purchase_intent_open_exists" || code === openingDateNotSet) {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
           await rememberOpenPurchase(queryClient, open);
           navigation.navigate("Payment", { purchaseIntentId: open.data.id, ...invoice });
           return;
         }
+      }
+      if (code === openingDateNotSet) {
+        await openingRemoved();
+        return;
       }
       setError(failure);
     } catch {

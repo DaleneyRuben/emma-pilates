@@ -18,12 +18,13 @@ import { StyleSheet, View } from "react-native";
 import { PresaleWelcome } from "../presale/presale-request";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { LastLayer, LayerHead, WholeSheet } from "./layer";
 import { layerTones } from "./layer-tones";
 import { PlanDurationTabs, PlanLayer, SingleClassLayer } from "./plan-cards";
 import { currentPlan, type DurationKey, initialDurationTab, planCatalog } from "./plan-catalog";
-import { PlanFrame, usePlanLayout } from "./plan-frame";
+import { PlanFrame, type PlanFrameProps, usePlanLayout } from "./plan-frame";
 import type { PlanLayout } from "./plan-layout";
 import { PlansLoading } from "./plans-loading";
 
@@ -37,7 +38,10 @@ export type PlansParams = {
 type PlansNavigation = {
   goBack: () => void;
   navigate: (screen: "PlanDetail", params: { planId: string }) => void;
-  replace: (screen: "PaymentStatus") => void;
+  replace: {
+    (screen: "Payment", params: { purchaseIntentId: string }): void;
+    (screen: "PaymentStatus"): void;
+  };
   setParams: (params: PlansParams) => void;
 };
 
@@ -127,7 +131,9 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
       </PlanFrame>
     );
   }
-  if (soonFirst && !payment.failed) return <PresaleWelcome frame={frame} />;
+  if (soonFirst && !payment.failed) {
+    return <WithoutOpeningDate closed={purchaseClosed !== null} frame={frame} />;
+  }
   if (plans.isError || plans.data?.status !== 200 || payment.failed) {
     return (
       <PlanFrame {...frame}>
@@ -156,6 +162,33 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         plans={plans.data.data}
         renewal={currentPlan(view, plans.data.data)}
       />
+    </PlanFrame>
+  );
+}
+
+/**
+ * With no opening date no purchase starts, but the one she started before is
+ * still finished (owner, 2026-12-26): it opens in place of «Muy pronto».
+ */
+function WithoutOpeningDate({
+  closed,
+  frame,
+}: {
+  closed: boolean;
+  frame: Omit<PlanFrameProps, "children" | "title">;
+}) {
+  const navigation = useNavigation<PlansNavigation>();
+  const focused = useIsFocused();
+  const { purchase, query } = useOpenPurchase(useClientFetcher());
+  // Just closed by her, it may not have been read again yet.
+  const open = closed ? undefined : purchase?.id;
+  useEffect(() => {
+    if (open !== undefined && focused) navigation.replace("Payment", { purchaseIntentId: open });
+  }, [focused, navigation, open]);
+  if (open === undefined && !query.isLoading) return <PresaleWelcome frame={frame} />;
+  return (
+    <PlanFrame {...frame}>
+      <PlansLoading layout={frame.layout} />
     </PlanFrame>
   );
 }

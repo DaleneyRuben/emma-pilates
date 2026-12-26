@@ -4,13 +4,7 @@ import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { resetPhonePrompt } from "../home/phone-prompt";
-import {
-  baseRoutes,
-  intent,
-  openPlanDetail,
-  payment,
-  plan,
-} from "../payments/purchase-test-support";
+import { baseRoutes, openPlanDetail, payment, plan } from "../payments/purchase-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(30_000);
@@ -92,14 +86,6 @@ describe("while the studio has no opening date", () => {
     expect(screen.queryByText(plan.name)).toBeNull();
   });
 
-  it("does not lead Inicio with a purchase that can no longer be sent", async () => {
-    const { screen } = await openHome({
-      "/api/v1/purchase-intents/current": () => jsonResponse(intent),
-    });
-
-    expect(await screen.findByRole("button", { name: ask })).toBeOnTheScreen();
-  });
-
   it("shows Reservar the way to her first class, and asks for no classes", async () => {
     const { asked, fetcher, screen } = await openReservar();
 
@@ -147,6 +133,8 @@ describe("while the studio has no opening date", () => {
       routeFetcher({
         ...baseRoutes(0),
         "/api/v1/studio-rules": () => rules(),
+        "/api/v1/purchase-intents/current": () =>
+          jsonResponse({ code: "purchase_intent_not_found" }, 404),
         "POST /api/v1/purchase-intents": () => {
           rules = noDate;
           return jsonResponse({ code: "opening_date_not_set" }, 409);
