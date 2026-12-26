@@ -23,35 +23,36 @@ the team ID.
 
 App Store Connect uses Spanish (Mexico) for Latin-American Spanish. Lengths
 are Apple's: name 30, subtitle 30, promotional text 170, description 4,000,
-keywords 100.
+keywords 100,
+release notes («What's New») 4,000.
 
-**Name**
+**Name** (12/30)
 
 ```text
 Emma Pilates
 ```
 
-**Subtitle** (28/30)
+**Subtitle** (29/30)
 
 ```text
 Reserva tus clases de Pilates
 ```
 
-**Promotional text** (96/170)
+**Promotional text** (68/170)
 
 ```text
 Mira el horario, reserva tu lugar y revisa tu plan desde el celular.
 ```
 
-**Description**
+**Description** (1,407/4,000)
 
 ```text
 Emma Pilates es la app de Emma Pilates Studio. Tus clases, tu plan y tus reservas, ahora en tu celular.
 
 Reserva tus clases
-• Mira el horario de la semana en cualquiera de nuestras sedes.
-• Reserva tu lugar en segundos y cancélalo si cambias de planes.
-• Si la clase está llena, únete a la lista de espera: cuando se libere un lugar, te reservamos automáticamente y te avisamos.
+• Mira el horario de la semana.
+• Reserva en segundos. Si cancelas hasta 2 h 30 antes, la clase vuelve a tu plan.
+• Si la clase está llena, únete a la lista de espera. Si hay lugar, te reservamos y te avisamos.
 • Dentro de las 2 horas y 30 minutos antes de la clase, puedes reprogramarla a otro horario del mismo día.
 
 Tu plan, siempre a la vista
@@ -60,10 +61,10 @@ Tu plan, siempre a la vista
 • Consulta tu historial de clases y de pagos.
 
 Evaluación nutricional
-• Agenda una evaluación con nuestra nutricionista. Una evaluación al mes está incluida con algunos planes; el estudio te dice el costo de las demás.
+• Agenda una evaluación con nuestra nutricionista. Los planes de 90 días incluyen una; las demás se pagan.
 
 Invita a tus amigas
-• Comparte tu código de referido e invita a una amiga a una clase gratis.
+• Con un plan, invita a una amiga al mes a una clase gratis. Si después compra un plan, tú ganas una clase más.
 
 Notificaciones útiles
 • El estado de tus pagos, tu lugar confirmado desde la lista de espera, cambios del estudio en tus clases, recordatorios de tu evaluación y el aviso antes de que venza tu plan.
@@ -73,7 +74,16 @@ Para usar la app necesitas una cuenta de Emma Pilates Studio. Puedes crearla des
 ¿Dudas? Escríbenos a soporte@emmapilatesstudio.com.
 ```
 
-**Keywords** (99/100, comma separated, no spaces)
+**Release notes, 1.7.0** (166/4,000)
+
+```text
+¡Estrenamos diseño! Colores, dibujos y pantallas nuevas.
+• Elige y compra tu plan más fácil.
+• Te acompañamos en tu primera clase.
+• Invita a una amiga con tu código.
+```
+
+**Keywords** (78/100, comma separated, no spaces)
 
 ```text
 pilates,clases,reservas,horario,estudio,bienestar,reformer,entrenamiento,salud
@@ -86,6 +96,12 @@ pilates,clases,reservas,horario,estudio,bienestar,reformer,entrenamiento,salud
 | Support | `https://app.emmapilatesstudio.com/soporte` |
 | Privacy | `https://app.emmapilatesstudio.com/privacidad` |
 | Marketing | `https://app.emmapilatesstudio.com` |
+
+**English (US)**, only the subtitle (25/30)
+
+```text
+Book your Pilates classes
+```
 
 **Screenshots:** Emma Pilates is the only app uploaded; Staff goes out ad hoc. Emma Pilates is in the Brand Book look since 2026-12-18 (Marfil ground, Oranienbaum headlines, the architect's renders; design follow-ups 342i and 342p; see [play-listings.md](./play-listings.md#graphics)). Each set has five frames, `1-espacio.png` … `5-invita.png`:
 

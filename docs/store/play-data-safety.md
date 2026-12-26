@@ -37,10 +37,10 @@ ephemerally: no**.
 
 | Play category → type | What it is in the app | Required or optional | Purposes |
 | --- | --- | --- | --- |
-| Personal info → Name | Registration and profile; used for promotions only while the Client's Perfil switch is on, or kept for them if she ticks the box when closing | Required | App functionality, Account management, Advertising or marketing |
-| Personal info → Email address | Login, verification, recovery; used for promotions only while the Client's Perfil switch is on, or kept for them if she ticks the box when closing | Required | App functionality, Account management, Advertising or marketing |
+| Personal info → Name | Registration and profile; used for promotions while her Account is open, unless she asks the studio to stop, or kept for them if she ticks the box when closing | Required | App functionality, Account management, Advertising or marketing |
+| Personal info → Email address | Login, verification, recovery; used for promotions while her Account is open, unless she asks the studio to stop, or kept for them if she ticks the box when closing | Required | App functionality, Account management, Advertising or marketing |
 | Personal info → User IDs | Referral code entered at registration; her own referral code, which she can change in Mis referidos | Optional | App functionality |
-| Personal info → Phone number | Registration (required since FIX-037) and profile; used for promotions only while the Client's Perfil switch is on, or kept for them if she ticks the box when closing | Required | App functionality, Account management, Advertising or marketing |
+| Personal info → Phone number | Registration (required since FIX-037) and profile; used for promotions while her Account is open, unless she asks the studio to stop, or kept for them if she ticks the box when closing | Required | App functionality, Account management, Advertising or marketing |
 | Personal info → Other info | «¿Cómo nos conociste?» at registration (BKM-011, the app requires an answer); Invoice Data on a purchase (PAY-007): the NIT or CI and the name or business name for the studio's invoice, prefilled from her last purchase; «Sin factura» sends none | Required (the channel) | App functionality, Analytics |
 | Financial info → Purchase history | Plans bought, Payment amount, method and state | Required | App functionality |
 | Photos and videos → Photos | Profile photo and transfer receipt (for a Plan or an Evaluation), picked from the gallery | Optional (a receipt only to pay by transfer) | App functionality |
@@ -117,22 +117,17 @@ into an unlinked Promotion Contact with the time of consent; that is the
 «Advertising or marketing» purpose on the three Personal info rows above, and
 the pages say how to ask to stop. An Administrator's closure never keeps one.
 
-Since BE-023 (ADR-0098) a Client with an open Account may also turn on
-«Recibir promociones de Emma Pilates» in Perfil. It collects no new data type:
-the app records only when she agreed and stopped, and the studio uses the name,
-email, and phone she already gave for the same «Advertising or marketing»
-purpose while it is on. Turning it off, or closing the Account, ends it. The
-answers above already cover it; nothing in the form changes.
-
 Promotions go by email or WhatsApp (user's decision 2026-10-20, WEB-033). An
-Administrator exports the contacts from AW35 to a spreadsheet and sends the
-WhatsApp messages from the studio's own WhatsApp, so the phone number reaches
-Meta only after the Client turned promotions on, a consent the privacy page
-discloses together with WhatsApp (Meta) as a provider. Play does not count a
-transfer the user consented to with that disclosure as **sharing**, and the
-phone number is already declared collected for «Advertising or marketing», so
-the answers stay **not shared**. Re-check them if the studio ever sends from
-the app or the API through the WhatsApp Business Platform.
+Administrator exports the contacts to a spreadsheet and sends the WhatsApp
+messages from the studio's own WhatsApp, so the phone number reaches Meta. The
+phone number is already declared collected for «Advertising or marketing». The
+answers stay **not shared** for now.
+
+**To check before submitting 1.7.0:** that answer used to rest on the Client
+turning promotions on first, which the app no longer asks. Compare it with
+Google's rules on sharing and with the form already submitted. Re-check it too
+if the studio ever sends from the app or the API through the WhatsApp Business
+Platform.
 
 **Invoice Data (PAY-007, 2026-10-23, booking ADR-0012).** Every sale may
 carry the NIT or CI and the name or business name the Client wants on the

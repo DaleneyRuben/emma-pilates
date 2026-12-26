@@ -4,7 +4,8 @@ Text to paste into Play Console → each app → Grow users → Store presence �
 Main store listing, language **Spanish (Latin America) – es-419** (the apps'
 default language). Neutral Spanish with «tú», as in the apps
 ([design system](../design/design-system.md#language)). Lengths are checked
-against Play's limits: name 30, short description 80, full description 4,000.
+against Play's limits: name 30, short description 80, full description 4,000,
+release notes 500.
 
 The Staff listing is required for its closed testing track, but the Staff app
 is never published to production.
@@ -36,15 +37,15 @@ Emma Pilates
 Reserva tus clases de Pilates, revisa tu plan y paga desde tu celular.
 ```
 
-**Full description**
+**Full description** (1,248/4,000)
 
 ```text
 Emma Pilates es la app de Emma Pilates Studio. Tus clases, tu plan y tus reservas, ahora en tu celular.
 
 Reserva tus clases
 • Mira el horario de la semana y cuántos lugares quedan en cada clase.
-• Reserva tu lugar en segundos y cancélalo si cambias de planes.
-• Si la clase está llena, únete a la lista de espera: cuando se libere un lugar, te reservamos automáticamente y te avisamos.
+• Reserva en segundos. Si cancelas hasta 2 h 30 antes, la clase vuelve a tu plan.
+• Si la clase está llena, únete a la lista de espera. Si hay lugar, te reservamos y te avisamos.
 • Dentro de las 2 horas y 30 minutos antes de la clase, puedes reprogramarla a otro horario del mismo día.
 
 Tu plan, siempre a la vista
@@ -53,7 +54,7 @@ Tu plan, siempre a la vista
 • Consulta tu historial de clases y de pagos.
 
 Invita a una amiga
-• Comparte tu código: tu amiga se registra y toma su primera clase gratis en una clase con cupo. Si después compra un plan, tú ganas una clase más.
+• Con un plan, invita a una amiga al mes a una clase gratis. Si después compra un plan, tú ganas una clase más.
 
 Notificaciones útiles
 • El estado de tus pagos, tu lugar confirmado desde la lista de espera, cambios del estudio en tus clases y el aviso antes de que venza tu plan.
@@ -61,6 +62,15 @@ Notificaciones útiles
 Para usar la app necesitas una cuenta de Emma Pilates Studio. Puedes crearla desde la app con tu correo o pedirla en recepción.
 
 ¿Dudas? Escríbenos a soporte@emmapilatesstudio.com.
+```
+
+**Release notes, 1.7.0** (166/500)
+
+```text
+¡Estrenamos diseño! Colores, dibujos y pantallas nuevas.
+• Elige y compra tu plan más fácil.
+• Te acompañamos en tu primera clase.
+• Invita a una amiga con tu código.
 ```
 
 ## Emma Pilates Staff (`com.emmapilates.staff`)
@@ -77,7 +87,7 @@ Emma Pilates Staff
 La app del equipo de Emma Pilates Studio: agenda, clientes y pagos.
 ```
 
-**Full description**
+**Full description** (741/4,000)
 
 ```text
 Emma Pilates Staff es la app interna del equipo de Emma Pilates Studio. Solo pueden ingresar las personas que trabajan en el estudio, con la cuenta que les envía la administración.
@@ -85,13 +95,21 @@ Emma Pilates Staff es la app interna del equipo de Emma Pilates Studio. Solo pue
 Cada persona ve lo que corresponde a su rol:
 • Instructoras e instructores: su agenda de clases y la asistencia de cada clase.
 • Recepción: buscar clientes, crear sus cuentas, reservar clases por ellos y registrar pagos en efectivo.
-• Coordinación: buscar clientes, reservar por ellos y cancelar clases. No registra pagos ni ve montos.
+• Coordinación: buscar clientes, reservar por ellos, registrar pagos y cancelar clases.
 • Nutricionista: su disponibilidad y sus evaluaciones.
 • Administración: confirmar pagos por transferencia y cancelar clases.
 
 Si eres cliente del estudio, descarga la app Emma Pilates.
 
 ¿Dudas? Escríbenos a soporte@emmapilatesstudio.com.
+```
+
+**Release notes, 1.7.0** (97/500)
+
+```text
+¡Nuevo diseño en toda la app!
+• Pausas por salud para las clientas.
+• Cobros y avisos más claros.
 ```
 
 ## Graphics
