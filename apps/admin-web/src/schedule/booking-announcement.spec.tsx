@@ -156,6 +156,22 @@ describe("Horario before the opening", () => {
     expect(screen.getByRole("button", { name: "Sí, avisar" })).toBeEnabled();
   });
 
+  // Owner, 2026-12-26: with no opening date there is nothing to send yet.
+  it("tells the Administrator that nobody can book while there is no date", async () => {
+    server.use(
+      bookingAnnouncementHandler(noAnnouncement),
+      studioRulesHandler({ ...studioRules, bookingOpen: false }),
+    );
+    renderAdmin("/horario");
+
+    expect(
+      await screen.findByText("Las clientas todavía no pueden reservar."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: press }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows no strip when there is nothing to announce", async () => {
     renderAdmin("/horario");
     await heading();

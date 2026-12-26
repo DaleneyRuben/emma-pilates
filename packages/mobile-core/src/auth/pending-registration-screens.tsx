@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { TextButton } from "../ui/text-button";
-import { AuthenticationScreen, authStyles } from "./auth-layout";
+import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { isEmailAddress } from "./email-address";
 import { useCountdown } from "./countdown";
 import { limitKeepsCurrentLink } from "./request-limit-copy";
+import { ResultScreen } from "./result-screen";
 
 // ADR-0029: the pending registration is removed after 7 days without a
 // verification, correction, or resend; each correction or resend restarts it.
@@ -40,19 +39,13 @@ export function RegistrationLapsed({
   onRegisterAgain: () => void;
 }) {
   return (
-    <AuthenticationScreen
-      actions={
-        <>
-          <PrimaryButton label="Registrarme de nuevo" onPress={onRegisterAgain} />
-          <TextButton label="Ir a iniciar sesión" onPress={onBack} style={authStyles.link} />
-        </>
-      }
-      badge={{ icon: "clock", tone: "primary" }}
-      brand={false}
+    <ResultScreen
+      disc={{ icon: "clock", tone: "primary" }}
+      note="Pasaron 7 días sin verificar tu correo y borramos el registro."
+      primary={{ label: "Registrarme de nuevo", onPress: onRegisterAgain }}
+      second={{ label: "Ir a iniciar sesión", onPress: onBack }}
       title="El registro venció"
-    >
-      <Text variant="cuerpo">Pasaron 7 días sin verificar tu correo y borramos el registro.</Text>
-    </AuthenticationScreen>
+    />
   );
 }
 
@@ -104,7 +97,6 @@ export function CorrectEmailScreen({
 
   return (
     <AuthenticationScreen
-      brand={false}
       topBar={{ backLabel: "Revisa tu correo", onBack, title: "Cambiar correo" }}
     >
       <FormField

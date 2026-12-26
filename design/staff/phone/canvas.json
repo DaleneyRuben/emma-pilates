@@ -10,6 +10,20 @@
  },
  "pages": [],
  "boards": {
+  "E-C08f.dc.html": {
+   "x": 7520,
+   "y": 5356,
+   "w": 390,
+   "h": 844,
+   "title": "C08f · Ficha · plan activo, sin fecha de apertura"
+  },
+  "E-C10d.dc.html": {
+   "x": 7050,
+   "y": 5356,
+   "w": 390,
+   "h": 844,
+   "title": "C10d · Ficha · sin plan activo, sin fecha de apertura"
+  },
   "E-A01.dc.html": {
    "x": 0,
    "y": 300,
@@ -4247,6 +4261,8 @@
   }
  },
  "order": [
+  "E-C08f.dc.html",
+  "E-C10d.dc.html",
   "E-A01.dc.html",
   "E-A02.dc.html",
   "E-A03.dc.html",

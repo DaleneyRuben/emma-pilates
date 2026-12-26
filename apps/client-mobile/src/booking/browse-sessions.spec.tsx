@@ -280,33 +280,18 @@ describe("Client Browse Sessions", () => {
     });
   });
 
-  // Follow-up 338b (C03s, 03Ts): while no Plan is visible, an empty day says
-  // the schedule is coming and opens the coming-soon page.
-  it("says the schedule is coming while no plan is visible (C03s)", async () => {
+  // Owner, 2026-12-26: Reservar follows the opening date, never the Plans.
+  it("offers another day while the studio is open, though no Plan is visible", async () => {
     const screen = await openBrowse({
       ...baseRoutes(),
-      "/api/v1/clients/current/subscription": () =>
-        jsonResponse({ status: "none", subscription: null }),
       "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, plansFromPriceCentavos: null }),
       "/api/v1/plans": () => jsonResponse([]),
       [dayUrl(today)]: () => jsonResponse([]),
     });
 
-    await waitFor(() => {
-      expect(screen.getByText("El horario llega muy pronto.")).toBeOnTheScreen();
-    });
-    expect(screen.queryByText("Este día no hay clases")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Ver mañana" })).toBeNull();
-    // 1-14, 1-15: a button as wide as the content, and nothing to filter.
-    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
-    expect(screen.queryByText("Todas")).toBeNull();
-
-    await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
-    await waitFor(() => {
-      expect(
-        screen.getByRole("header", { name: "Muy pronto abrimos Emma Pilates Studio" }),
-      ).toBeOnTheScreen();
-    });
+    expect(await screen.findByText("Este día no hay clases")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Ver mañana" })).toBeOnTheScreen();
+    expect(screen.getByText("Todas")).toBeOnTheScreen();
   });
 
   it("opens the Session detail from a card", async () => {

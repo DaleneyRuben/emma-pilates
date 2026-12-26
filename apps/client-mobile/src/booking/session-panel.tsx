@@ -8,7 +8,6 @@ import {
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { scheduleComingSoon } from "../presale/coming-soon";
 import { SessionDetailScreen } from "./session-detail-screen";
 import { InSessionPanel } from "./session-panel-context";
 
@@ -21,12 +20,9 @@ import { InSessionPanel } from "./session-panel-context";
 export function SessionPanel({
   onClose,
   sessionId,
-  soon = false,
 }: {
   onClose: () => void;
   sessionId: string | null;
-  /** 03Ts: no schedule yet, so there is no class to choose. */
-  soon?: boolean;
 }) {
   const parent = useNavigation<NavigationProp<ParamListBase>>();
   const navigation = useMemo(
@@ -48,7 +44,7 @@ export function SessionPanel({
         {/* Board 03Tc (`elige`, S16): the drawing and the title on a white card, no prompt line. */}
         <EmptyState
           icon="calendar"
-          title={soon ? scheduleComingSoon : "Elige una clase"}
+          title="Elige una clase"
           testID="session-panel-empty-card"
           variant="panel"
         />

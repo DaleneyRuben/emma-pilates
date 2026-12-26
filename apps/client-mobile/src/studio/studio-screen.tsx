@@ -72,7 +72,12 @@ export function StudioScreen() {
                 <SectionTitle>Tu primera clase</SectionTitle>
                 <ProfileRowCard>
                   {Object.values(firstClassTips).map((tip) => (
-                    <RuleRow key={tip.title} {...tip} />
+                    <RuleRow
+                      detail={tip.detail}
+                      icon={tip.icon}
+                      key={tip.title}
+                      title={tip.title}
+                    />
                   ))}
                 </ProfileRowCard>
               </View>

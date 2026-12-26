@@ -12,6 +12,7 @@ import {
   formatTimeRange,
   IconRowGroup,
   LoadingState,
+  noOpeningDate,
   NoticeRow,
   OutlinedButton,
   PrimaryButton,
@@ -20,6 +21,7 @@ import {
   spacing,
   StaffFace,
   Text,
+  useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -37,6 +39,7 @@ import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { canBookFor, classesLeftLabel, planStartsAfter } from "./bookable-classes";
 import { ClientBanner } from "./client-banner";
+import { noPlanSaleLine } from "./plan-sale-line";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
@@ -66,6 +69,7 @@ export function AssistantSessionDetailScreen({
   const navigation = useNavigation<DetailNavigation>();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
+  const studioRules = useStudioRules(fetcher);
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const session = useGetSession(sessionId, {
     fetcher,
@@ -266,14 +270,16 @@ export function AssistantSessionDetailScreen({
                 {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
                 <NoticeRow icon="info" message={`${firstName} no tiene clases disponibles.`} />
                 {/* The API refuses a second sale while one is in review (audit 5-02). */}
-                {!inReview ? (
+                {inReview ? null : noOpeningDate(studioRules) ? (
+                  <NoticeRow icon="info" message={noPlanSaleLine} />
+                ) : (
                   <OutlinedButton
                     label="Registrar pago"
                     onPress={() =>
                       navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
                     }
                   />
-                ) : null}
+                )}
               </>
             )}
           </View>

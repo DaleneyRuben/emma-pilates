@@ -9,7 +9,7 @@ import { spacing } from "./tokens";
 
 const flat = (style: unknown) => StyleSheet.flatten(style as never) as Record<string, unknown>;
 
-// Walkthrough n.º 8 (SYS «Un solo margen izquierdo», C11, C01k): the band's
+// Walkthrough n.º 8 (SYS «Un solo margen izquierdo», C11): the band's
 // content, section titles and cards start at one 16 pt edge; a card's text
 // sits 16 pt further in.
 describe("one left margin", () => {

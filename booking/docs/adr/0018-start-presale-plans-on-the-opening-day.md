@@ -14,7 +14,7 @@ It does not change:
 
 - a renewal of a Plan that still has classes, which follows that Plan's end ([ADR-0013](./0013-next-plan-chooses-its-start-within-four-weeks.md));
 - a Guest Pass, and the Courtesy Access an Administrator gives, which is not a sale;
-- a studio with no Opening Date, or one that has opened, the Opening Date itself included.
+- a studio that has opened, the Opening Date itself included. One with no Opening Date yet sells no Plan ([ADR-0022](./0022-keep-the-schedule-closed-until-booking-opens.md)).
 
 **Moving the Opening Date moves what was sold** (owner, 2026-12-23). When an Administrator sets a new Opening Date that is still ahead, every paid Plan that has not started, every transfer in review and every open purchase that would start before it starts that day instead, with all its days. A later start stays, and an earlier opening, or none, brings nobody back. A Plan already running and free access are not moved. On the day the studio was to open, a Plan that starts that day counts as not started. It happens in the transaction that saves the rules, so a second Administrator with the same form gets the version conflict and nothing moves twice. Each move is audited with the day before and after; nobody is notified.
 

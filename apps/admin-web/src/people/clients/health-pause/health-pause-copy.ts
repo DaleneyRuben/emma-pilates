@@ -20,8 +20,7 @@ export const canBookOn = (
   rules: StudioRulesDto | undefined,
 ): boolean =>
   rules?.bookingOpen !== false ||
-  rules.openingDate == null ||
-  day >= rules.openingDate;
+  (rules.openingDate != null && day >= rules.openingDate);
 
 export const canBookFromLine = (
   endsOn: string,

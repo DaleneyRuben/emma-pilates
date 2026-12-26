@@ -81,12 +81,8 @@ describe("Recuperar contraseña (20, S18)", () => {
     expect(screen.queryByRole("button", { name: "Volver a iniciar sesión" })).toBeNull();
   });
 
-  // C20c: the client's failure is the danger aviso; the staff's E-A04c keeps
-  // the plain line with its alert.
-  it.each([
-    [false, 1],
-    [true, 0],
-  ])("says a failed request on the form alert (staff %s)", async (staff, alerts) => {
+  // C20c, E-A04c: the danger aviso in both apps.
+  it.each([false, true])("says a failed request on the form alert (staff %s)", async (staff) => {
     const api = createApiMock({
       requestPasswordRecovery: jest.fn().mockRejectedValue(new Error("offline")),
     });
@@ -98,7 +94,7 @@ describe("Recuperar contraseña (20, S18)", () => {
     expect(
       await screen.findByText("No pudimos enviar el enlace. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
-    expect(screen.queryAllByTestId("form-alert")).toHaveLength(alerts);
+    expect(screen.getByTestId("form-alert")).toBeOnTheScreen();
   });
 
   it("names the team access on the Staff Login and recovery", async () => {

@@ -1,4 +1,5 @@
 import {
+  getGetStudioRulesQueryKey,
   getQuoteAssistantClientPlansQueryKey,
   useGetAssistantClientInvoiceData,
   type AssistantCashPaymentDto,
@@ -52,6 +53,7 @@ import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
 import { PaymentStartDays, usePaymentStartDay } from "./payment-start-days";
 import { refreshClientAfterSale } from "./refresh-client-after-sale";
+import { noPlanSaleLine } from "./plan-sale-line";
 import { useQrHold } from "./use-qr-hold";
 
 type ConfirmNavigation = {
@@ -83,6 +85,7 @@ const paymentProblems: Record<string, string> = {
   subscription_not_expired: "La clienta ya tiene un plan activo.",
   purchase_intent_open_exists: openPurchaseLine,
   branch_not_assigned: "Solo puedes registrar pagos en tus sucursales.",
+  opening_date_not_set: noPlanSaleLine,
   plan_not_purchasable: "Este plan ya no está disponible.",
   start_date_out_of_window: "Esa fecha de inicio no está disponible.",
   future_subscription_exists: "La clienta ya tiene un próximo plan.",
@@ -154,6 +157,9 @@ export function ConfirmCashPaymentScreen({
     const code = error instanceof AssistantApiError ? error.code : null;
     // The sale may be recorded even so: her ficha must not show an old plan.
     void refreshClientAfterSale(queryClient, clientId);
+    // Her ficha behind the form stops offering the sale too.
+    if (code === "opening_date_not_set")
+      void queryClient.invalidateQueries({ queryKey: getGetStudioRulesQueryKey() });
     // The API already holds a pending payment: the form gives way to its line.
     if (code === "payment_pending_exists") {
       setClosedLine(inReviewLine);

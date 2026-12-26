@@ -34,7 +34,7 @@ const failedNotice = "No pudimos guardar tu aviso. Inténtalo de nuevo.";
  * closes either way, the notifications offer (C08m4), which the push
  * provider shows only while the system has never asked her.
  */
-function usePresaleRequest() {
+export function usePresaleRequest() {
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const home = useGetCurrentClientHome({ fetcher });

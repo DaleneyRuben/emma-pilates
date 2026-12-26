@@ -129,15 +129,44 @@ describe("the light invoice viewer", () => {
       marginHorizontal: -gutter,
     });
     // Final round 2, 11.5 on iOS: the pages are as wide as the column and
-    // the native zoom centres them, so no gutter is ever zoomed into view.
+    // stand centred while narrower, so no gutter is ever zoomed into view.
     const pages = screen.getByTestId("pdf-invoice-pages");
     expect(pages).toHaveProp("showsVerticalScrollIndicator", false);
-    expect(pages).toHaveProp("centerContent", true);
     const content = StyleSheet.flatten(pages.props.contentContainerStyle);
     // At least the view's height, so a single page is centred only across,
     // never down the middle (independent review).
     expect(content).toMatchObject({ flexGrow: 1, width: 441 });
     expect(content.paddingHorizontal).toBeUndefined();
+  });
+
+  // Owner's iPhone, 2026-12-26: iOS reused the viewer's scroll view with the
+  // side inset `centerContent` leaves on it, and the next sheet stood 16 pt to
+  // the right. An inset given as a prop is taken off with it.
+  it("centres the pages with an inset of its own, never with centerContent", async () => {
+    const screen = await openViewer(402, 874);
+    const pages = () => screen.getByTestId("pdf-invoice-pages");
+    const sides = (left: number) => ({ bottom: 0, left, right: left, top: 0 });
+    const zoomTo = (zoomScale: number) =>
+      fireEvent.scroll(pages(), {
+        nativeEvent: {
+          contentOffset: { x: 0, y: 0 },
+          layoutMeasurement: { height: 656, width: 402 },
+          zoomScale,
+        },
+      });
+
+    expect(pages()).not.toHaveProp("centerContent");
+    // None at first, so the same inset applies again on a reused scroll view.
+    expect(pages()).toHaveProp("contentInset", sides(0));
+    await fireEvent(screen.getByTestId("pdf-invoice-viewport"), "layout", {
+      nativeEvent: { layout: { height: 656, width: 402, x: 0, y: 0 } },
+    });
+    expect(pages()).toHaveProp("contentInset", sides(16));
+
+    await zoomTo(2);
+    expect(pages()).toHaveProp("contentInset", sides(0));
+    await zoomTo(1);
+    expect(pages()).toHaveProp("contentInset", sides(16));
   });
 
   // Testeo 2 (iPad): the frame's Modal declared portrait only.

@@ -78,16 +78,20 @@ export function InviteLoading() {
   return (
     <LoadingState label="Cargando invitaciones">
       <View style={styles.invite}>
-        <Bone height={58} radius={radii.button} testID="invite-loading-code" width="100%" />
-        <Bone height={56} radius={radii.button} testID="invite-loading-button" width="100%" />
-        <Bone height={14} radius={7} width="70%" />
+        <Bone height={14} radius={7} width={70} />
+        <Bone height={34} radius={radii.cell} testID="invite-loading-code" width={150} />
+        <View style={styles.inviteButton}>
+          <Bone height={56} radius={radii.button} testID="invite-loading-button" width="100%" />
+        </View>
+        <Bone height={14} radius={7} width={96} />
       </View>
     </LoadingState>
   );
 }
 
 const styles = StyleSheet.create({
-  invite: { alignItems: "center", gap: 10 },
+  invite: { gap: 8 },
+  inviteButton: { paddingBottom: 18, paddingTop: 8 },
   disc: { marginTop: spacing.sm },
   discRow: { paddingVertical: 14 },
   qrCard: {

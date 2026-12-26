@@ -104,12 +104,8 @@ describe("Crear contraseña (21, S19)", () => {
     await waitFor(() => expect(onRecoveryCredential).toHaveBeenCalledWith("credential"));
   });
 
-  // E-A06e: on the staff's white sheet the failure fills rosa 50; the client's
-  // form on the ground keeps the white box.
-  it.each([
-    [false, "#FFFDFA"],
-    [true, "#FAF7F2"],
-  ])("says a failed save on the form alert (staff %s)", async (staff, fill) => {
+  // C21h, E-A06e: a white box on the ground.
+  it.each([false, true])("says a failed save on the form alert (staff %s)", async (staff) => {
     const api = createApiMock(
       { purpose: "password_recovery", status: "current" },
       { completePasswordRecovery: jest.fn().mockRejectedValue(new Error("offline")) },
@@ -123,7 +119,7 @@ describe("Crear contraseña (21, S19)", () => {
     );
     await fireEvent.press(screen.getByRole("button", { name: "Guardar contraseña" }));
 
-    expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: fill });
+    expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 
   it.each([
@@ -154,9 +150,8 @@ describe("Crear contraseña (21, S19)", () => {
     const screen = await openLink(api, "recover-password");
 
     expect(await screen.findByText("Este enlace ya no es válido")).toBeOnTheScreen();
-    // C21e: the title alone, no explanation and no result disc.
+    // C21e, E-A09: the disc and the title, no explanation.
     expect(screen.queryByText(/sirven una sola vez/)).toBeNull();
-    expect(screen.queryByTestId("outcome-badge", { includeHiddenElements: true })).toBeNull();
     expect(screen.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Pedir un enlace nuevo" }));
 

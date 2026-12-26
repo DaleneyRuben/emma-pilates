@@ -41,6 +41,7 @@ import {
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
 import { activeSubscriptionOf, type Buyer, lockBuyer } from './lock-buyer';
+import { requirePlansOnSale } from './require-plans-on-sale';
 import { readSaleRules } from './sale-rules';
 import {
   withSaleIdempotency,
@@ -239,11 +240,15 @@ export function createPrismaPaymentCommands(
       buyer: Buyer;
       planId: string;
       now: Date;
-      /** Hiding the Plan does not stop a purchase that is already open. */
+      /**
+       * Neither hiding the Plan nor removing the Opening Date stops a
+       * purchase that is already open.
+       */
       started?: true;
     },
   ) => {
     const { buyer, now } = input;
+    if (input.started !== true) await requirePlansOnSale(transaction, now);
     const plan = await transaction.plan.findUnique({
       where: { id: input.planId },
       select: {

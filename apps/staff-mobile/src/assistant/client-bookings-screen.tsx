@@ -7,7 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   BrandToast,
   dayChipLabel,
   EmptyState,
@@ -159,7 +159,7 @@ export function ClientBookingsScreen({
   const queryClient = useQueryClient();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const studioRules = useStudioRules(fetcher);
-  const closed = bookingClosedUntil(studioRules) !== null;
+  const closed = bookingClosure(studioRules) !== null;
   const dismissNotice = () => navigation.setParams({ confirmed: undefined });
   const notice = useStickyNotice(route.params.confirmed, dismissNotice);
   const [cancelling, setCancelling] = useState<CancelChoice | null>(null);

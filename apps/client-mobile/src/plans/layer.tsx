@@ -7,6 +7,9 @@ import { LayerFade } from "../ui/layer-fade";
 import { layerColors, type LayerTone } from "./layer-tones";
 import type { PlanLayout } from "./plan-layout";
 
+/** What a layer takes from the page it stands on. */
+export type LayerRoom = Pick<PlanLayout, "margin" | "tablet">;
+
 /** How much of a layer the next one covers. */
 export const layerOverlap = (layout: Pick<PlanLayout, "tablet">) => (layout.tablet ? 36 : 28);
 
@@ -20,7 +23,7 @@ function solidColor(tone: LayerTone) {
 }
 
 /** The layer's own look; `style` holds its paddings where they are not a Plan's. */
-export function layerStyle(layout: PlanLayout, tone: LayerTone): ViewStyle {
+export function layerStyle(layout: LayerRoom, tone: LayerTone): ViewStyle {
   const { margin, tablet } = layout;
   const radius = layerRadius(layout);
   return {
@@ -78,7 +81,7 @@ export function TappableLayer({
 }
 
 /** What a layer draws behind its words: a gradient, the ground's fade or nothing. */
-export function LayerGround({ layout, tone }: { layout: PlanLayout; tone: LayerTone }) {
+export function LayerGround({ layout, tone }: { layout: LayerRoom; tone: LayerTone }) {
   const color = layerColors[tone];
   if (tone === "ground") return <GroundFade layout={layout} />;
   if (typeof color === "string") return null;
@@ -110,7 +113,7 @@ export function LayerGround({ layout, tone }: { layout: PlanLayout; tone: LayerT
   );
 }
 
-function GroundFade({ layout }: { layout: PlanLayout }) {
+function GroundFade({ layout }: { layout: LayerRoom }) {
   return <LayerFade radius={layerRadius(layout)} testID="layer-ground-fade" />;
 }
 
@@ -134,24 +137,39 @@ export function LayerHead({ children, layout }: { children: ReactNode; layout: P
   );
 }
 
-/** The sheet alone down to the screen's foot, where there is no layer: a failure. */
-export function WholeSheet({ children, layout }: { children: ReactNode; layout: PlanLayout }) {
+/** A white layer alone down to the screen's foot: a failure here, and all of «Invita a una amiga». */
+export function WhiteLayer({
+  children,
+  layout,
+  style,
+  testID,
+}: {
+  children: ReactNode;
+  layout: Pick<PlanLayout, "tablet">;
+  style: ViewStyle;
+  testID: string;
+}) {
   const radius = layerRadius(layout);
   return (
     <View
-      style={[
-        styles.whole,
-        {
-          borderTopLeftRadius: radius,
-          borderTopRightRadius: radius,
-          minHeight: layout.sheetHeight,
-          paddingHorizontal: layout.margin,
-        },
-      ]}
-      testID="plans-sheet"
+      style={[styles.white, { borderTopLeftRadius: radius, borderTopRightRadius: radius }, style]}
+      testID={testID}
     >
       {children}
     </View>
+  );
+}
+
+/** The offer's sheet alone, where there is no layer: a failure. */
+export function WholeSheet({ children, layout }: { children: ReactNode; layout: PlanLayout }) {
+  return (
+    <WhiteLayer
+      layout={layout}
+      style={{ minHeight: layout.sheetHeight, paddingHorizontal: layout.margin, paddingTop: 12 }}
+      testID="plans-sheet"
+    >
+      {children}
+    </WhiteLayer>
   );
 }
 
@@ -166,7 +184,7 @@ export function LastLayer({
   testID,
 }: {
   children?: ReactNode;
-  layout: PlanLayout;
+  layout: LayerRoom;
   testID?: string;
 }) {
   return (
@@ -194,5 +212,5 @@ const styles = StyleSheet.create({
   ground: { ...StyleSheet.absoluteFill, overflow: "hidden" },
   // The first layer covers 6 pt more of it than of another layer.
   head: { backgroundColor: brand.white, marginBottom: -6, paddingTop: 22 },
-  whole: { backgroundColor: brand.white, paddingTop: 12 },
+  white: { backgroundColor: brand.white },
 });

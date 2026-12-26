@@ -165,7 +165,7 @@ The single versioned record of the studio's configurable rules: Cancellation Win
 _Avoid_: Config, constants, environment variables
 
 **Opening Date**:
-The day the studio opens, entered by the Administrator when known. It allows presale Start Dates and counts the months of operation for the Coordinator's renewal targets.
+The day the studio opens, entered by the Administrator when known. Until there is one nobody books and no Plan is sold. It allows presale Start Dates and counts the months of operation for the Coordinator's renewal targets.
 _Avoid_: Launch date (the apps' store launch is a different event)
 
 **Studio Closure**:

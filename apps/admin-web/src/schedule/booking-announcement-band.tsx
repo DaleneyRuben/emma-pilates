@@ -58,9 +58,9 @@ function AdministratorBand() {
   const announce = useAnnounceBooking();
   const [dialog, setDialog] = useState<"confirm" | "write" | null>(null);
   const announcement = query.data;
-  if (announcement === undefined || announcement.openingDate === null) {
-    return null;
-  }
+  if (announcement === undefined) return null;
+  // Nothing to announce: open already, or no opening date yet.
+  if (announcement.openingDate === null) return <InformationLine />;
   const { firstWeekClasses, buyers, withoutNotices } = announcement;
   const send = () =>
     announce.mutate(undefined, {

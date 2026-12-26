@@ -10,7 +10,7 @@ import { formatCountdown } from "./countdown";
 /**
  * A form-level failure above the fields: never says which field failed. White
  * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet
- * (C01e, C01w3, E-A02, E-A06e, E-A15c).
+ * (C01e, C01w3, E-A02, E-A15c, a tablet's password form).
  */
 export function FormAlert({
   children,
@@ -49,10 +49,9 @@ export function WaitNotice({
   /**
    * «screen» (default) a white box on the 50 ground (C20l, C01b2g, C01m4);
    * «sheet» the 50 fill on the white sign-in sheet (C01t); «card» a white box
-   * ruled in 400 on a pending card's tint, as S06 draws it; «ground» a white
-   * box ruled in rosa 200 on the team's recovery screen (E-A04b).
+   * ruled in 400 on a pending card's tint, as S06 draws it.
    */
-  surface?: "card" | "ground" | "screen" | "sheet";
+  surface?: "card" | "screen" | "sheet";
   /** The start of the countdown line, such as «Podrás intentarlo en». */
   waitLabel: string;
 }) {
@@ -62,7 +61,6 @@ export function WaitNotice({
         styles.notice,
         surface === "sheet" && styles.noticeOnSheet,
         surface === "card" && styles.noticeOnCard,
-        surface === "ground" && styles.noticeOnGround,
       ]}
       testID="wait-notice"
     >
@@ -220,15 +218,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderColor: colors.borderStrong,
     gap: 10,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
-  noticeOnGround: {
-    backgroundColor: colors.card,
-    borderColor: colors.borderSoft,
-    borderRadius: radii.cell,
-    borderWidth: 1,
-    gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },

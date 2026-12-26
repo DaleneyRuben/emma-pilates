@@ -168,6 +168,28 @@ describe('dispatchPush', () => {
     );
   });
 
+  // ADR-0119: what asks her to act is heard.
+  it.each([
+    'payment_observed',
+    'payment_regularization_rejected',
+    'evaluation_reschedule_required',
+  ])('sends %s with sound on the actionable channel', async (type) => {
+    const deps = dependencies({
+      findNotification: jest.fn().mockResolvedValue({ ...notification, type }),
+    });
+
+    await dispatchPush(job, deps);
+
+    const [[messages]] = (deps.send as jest.Mock).mock.calls as [
+      [PushMessage[]],
+    ];
+    expect(messages[0]).toMatchObject({
+      sound: 'default',
+      channelId: 'actionable',
+      priority: 'high',
+    });
+  });
+
   it('sends a silent private type with generic copy on the updates channel', async () => {
     const deps = dependencies({
       findNotification: jest.fn().mockResolvedValue({

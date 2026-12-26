@@ -4,7 +4,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   civilDateRange,
   FootScrollView,
   illustrations,
@@ -78,7 +78,7 @@ export function ScheduleScreen() {
   const role = useStaffRole();
   const fetcher = useStaffFetcher();
   const selling = role === "assistant";
-  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
+  const closed = bookingClosure(useStudioRules(fetcher)) !== null;
   const today = boliviaCivilDate(new Date());
   const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
   const [selectedDate, setSelectedDate] = useState(today);

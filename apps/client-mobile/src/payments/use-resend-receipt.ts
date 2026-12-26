@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
 import { rememberOpenPurchase } from "./open-purchase";
+import { openingDateNotSet, useOpeningRemoved } from "./use-opening-removed";
 import type { PaymentParams } from "./payment-screen";
 import type { PlanDetailParams } from "../plans/plan-detail-params";
 
@@ -48,6 +49,7 @@ export function useResendReceipt() {
   const navigation = useNavigation<ResendNavigation>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
+  const openingRemoved = useOpeningRemoved();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // State updates land after a re-render; a second tap before it must not
@@ -97,13 +99,18 @@ export function useResendReceipt() {
         navigation.navigate("PlanDetail", { planId });
         return;
       }
-      if (code === "purchase_intent_open_exists") {
+      // One already open is still finished, with no opening date too.
+      if (code === "purchase_intent_open_exists" || code === openingDateNotSet) {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
           await rememberOpenPurchase(queryClient, open);
           navigation.navigate("Payment", { purchaseIntentId: open.data.id, ...invoice });
           return;
         }
+      }
+      if (code === openingDateNotSet) {
+        await openingRemoved();
+        return;
       }
       setError(failure);
     } catch {

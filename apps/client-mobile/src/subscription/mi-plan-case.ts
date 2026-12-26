@@ -6,7 +6,7 @@ import type {
 import {
   agendaDayChipLabel,
   boliviaCivilDate,
-  bookingClosedUntil,
+  bookingClosure,
   formatStartTime,
   planToStart,
 } from "@pilates/mobile-core";
@@ -120,7 +120,7 @@ export function miPlanCase({
       : `Renueva antes del ${formatCivilDate(deadline)} y mantienes tu 15 % de descuento.`;
   const started: [string, string] = ["Empezó", formatCivilDate(plan.startsOn)];
   const ended: [string, string] = ["Vence", formatCivilDate(plan.endsOn)];
-  const closed = bookingClosedUntil(rules) !== null;
+  const closed = bookingClosure(rules) !== null;
 
   const guest = guestPassCopy(view, booked);
   if (guest !== null) {

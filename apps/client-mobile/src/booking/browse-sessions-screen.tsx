@@ -1,9 +1,9 @@
 import {
-  bookingClosedUntil,
+  bookingClosure,
   Screen,
   ScreenHeader,
   spacing,
-  useStudioRules,
+  useStudioRulesQuery,
   useWideScreen,
 } from "@pilates/mobile-core";
 
@@ -11,7 +11,9 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { FirstClassPath } from "../presale/first-class-path";
 import { BranchLine } from "./browse-filters";
+import { BrowseLoading } from "./booking-loading";
 import {
   BrowseBody,
   BrowseBranchSheet,
@@ -33,8 +35,24 @@ type BrowseNavigation = {
 type BrowseRoute = { params?: BrowseOpening };
 
 export function BrowseSessionsScreen({ route }: { route?: BrowseRoute }) {
-  const closedUntil = bookingClosedUntil(useStudioRules(useClientFetcher()));
-  if (closedUntil !== null) return <BrowseNotOpen openingDate={closedUntil} />;
+  const query = useStudioRulesQuery(useClientFetcher());
+  // The days never flash before what says that there are none.
+  if (query.isLoading) {
+    return (
+      <Screen>
+        <ScreenHeader testID="browse-header" title="Reservar" />
+        <BrowseLoading />
+      </Screen>
+    );
+  }
+  const closure = bookingClosure(query.data?.status === 200 ? query.data.data : undefined);
+  if (closure !== null) {
+    return closure.until === null ? (
+      <FirstClassPath />
+    ) : (
+      <BrowseNotOpen openingDate={closure.until} />
+    );
+  }
   return <BrowseSessions route={route} />;
 }
 

@@ -1,5 +1,6 @@
 import {
   formatListDate,
+  getGetCurrentClientHomeQueryKey,
   getGetCurrentClientSubscriptionQueryKey,
   getGetSessionQueryKey,
   getListSessionAvailabilityQueryKey,
@@ -102,6 +103,8 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
           getListSessionAvailabilityQueryKey(),
           getListUpcomingBookingsQueryKey(),
           getGetCurrentClientSubscriptionQueryKey(),
+          // Her first class keeps its card at the new time.
+          getGetCurrentClientHomeQueryKey(),
         ]) {
           void queryClient.invalidateQueries({ queryKey });
         }

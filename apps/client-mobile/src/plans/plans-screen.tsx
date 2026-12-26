@@ -3,7 +3,14 @@ import {
   useListPlans,
   type PlanDto,
 } from "@pilates/api-contracts";
-import { BrandToast, QueryFailure, Text, useStickyNotice } from "@pilates/mobile-core";
+import {
+  BrandToast,
+  noOpeningDate,
+  QueryFailure,
+  Text,
+  useStickyNotice,
+  useStudioRulesQuery,
+} from "@pilates/mobile-core";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -11,12 +18,13 @@ import { StyleSheet, View } from "react-native";
 import { PresaleWelcome } from "../presale/presale-request";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { LastLayer, LayerHead, WholeSheet } from "./layer";
 import { layerTones } from "./layer-tones";
 import { PlanDurationTabs, PlanLayer, SingleClassLayer } from "./plan-cards";
 import { currentPlan, type DurationKey, initialDurationTab, planCatalog } from "./plan-catalog";
-import { PlanFrame, usePlanLayout } from "./plan-frame";
+import { PlanFrame, type PlanFrameProps, usePlanLayout } from "./plan-frame";
 import type { PlanLayout } from "./plan-layout";
 import { PlansLoading } from "./plans-loading";
 
@@ -30,7 +38,10 @@ export type PlansParams = {
 type PlansNavigation = {
   goBack: () => void;
   navigate: (screen: "PlanDetail", params: { planId: string }) => void;
-  replace: (screen: "PaymentStatus") => void;
+  replace: {
+    (screen: "Payment", params: { purchaseIntentId: string }): void;
+    (screen: "PaymentStatus"): void;
+  };
   setParams: (params: PlansParams) => void;
 };
 
@@ -73,6 +84,7 @@ function LaunchOffer({ layout, placesLeft }: { layout: PlanLayout; placesLeft: n
 export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
   const navigation = useNavigation<PlansNavigation>();
   const fetcher = useClientFetcher();
+  const rules = useStudioRulesQuery(fetcher);
   const plans = useListPlans({
     fetcher,
     query: { refetchOnMount: "always" },
@@ -110,33 +122,31 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
     onBack: () => navigation.goBack(),
   };
 
-  if (plans.isPending || paymentPending || blocked) {
+  // Known before the Plans are read, so they never flash first.
+  const soonFirst = noOpeningDate(rules.data?.status === 200 ? rules.data.data : undefined);
+  if (paymentPending || blocked || (!soonFirst && (plans.isPending || rules.isLoading))) {
     return (
       <PlanFrame {...frame}>
         <PlansLoading layout={layout} />
       </PlanFrame>
     );
   }
-  if (plans.isError || plans.data.status !== 200 || payment.failed) {
+  const nothingOnSale = <NothingOnSale closed={purchaseClosed !== null} frame={frame} />;
+  if (soonFirst && !payment.failed) return nothingOnSale;
+  if (plans.isError || plans.data?.status !== 200 || payment.failed) {
     return (
-      <PlanFrame {...frame}>
-        {/* Without her payment a Plan would be offered to who already sent a receipt. */}
-        <WholeSheet layout={layout}>
-          <View style={styles.failureColumn}>
-            <QueryFailure
-              label="No pudimos cargar los planes."
-              onRetry={() => {
-                void plans.refetch();
-                if (payment.failed) void payment.query.refetch();
-              }}
-            />
-          </View>
-        </WholeSheet>
-      </PlanFrame>
+      // Without her payment a Plan would be offered to who already sent a receipt.
+      <PlansFailure
+        frame={frame}
+        onRetry={() => {
+          void plans.refetch();
+          if (payment.failed) void payment.query.refetch();
+        }}
+      />
     );
   }
   // Follow-up 338b (C08m): no Plan is visible yet, so what is coming.
-  if (plans.data.data.length === 0) return <PresaleWelcome frame={frame} />;
+  if (plans.data.data.length === 0) return nothingOnSale;
   return (
     <PlanFrame {...frame}>
       <PlanList
@@ -145,6 +155,58 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         plans={plans.data.data}
         renewal={currentPlan(view, plans.data.data)}
       />
+    </PlanFrame>
+  );
+}
+
+/**
+ * With nothing on sale no purchase starts, but the one she started before is
+ * still finished (owner, 2026-12-26): it opens in place of «Muy pronto».
+ */
+function NothingOnSale({
+  closed,
+  frame,
+}: {
+  /** She has just closed her purchase. */
+  closed: boolean;
+  frame: Omit<PlanFrameProps, "children" | "title">;
+}) {
+  const navigation = useNavigation<PlansNavigation>();
+  const focused = useIsFocused();
+  const { purchase, query } = useOpenPurchase(useClientFetcher());
+  // The one she closed may still be read as open for a moment.
+  const [left, setLeft] = useState<string>();
+  if (closed && purchase !== null && purchase.id !== left) setLeft(purchase.id);
+  const open = closed || purchase?.id === left ? undefined : purchase?.id;
+  useEffect(() => {
+    if (open !== undefined && focused) navigation.replace("Payment", { purchaseIntentId: open });
+  }, [focused, navigation, open]);
+  if (open === undefined && query.data !== undefined) return <PresaleWelcome frame={frame} />;
+  if (open === undefined && !query.isFetching) {
+    // Unread, she may have one to finish.
+    return <PlansFailure frame={frame} onRetry={() => void query.refetch()} />;
+  }
+  return (
+    <PlanFrame {...frame}>
+      <PlansLoading layout={frame.layout} />
+    </PlanFrame>
+  );
+}
+
+function PlansFailure({
+  frame,
+  onRetry,
+}: {
+  frame: Omit<PlanFrameProps, "children" | "title">;
+  onRetry: () => void;
+}) {
+  return (
+    <PlanFrame {...frame}>
+      <WholeSheet layout={frame.layout}>
+        <View style={styles.failureColumn}>
+          <QueryFailure label="No pudimos cargar los planes." onRetry={onRetry} />
+        </View>
+      </WholeSheet>
     </PlanFrame>
   );
 }

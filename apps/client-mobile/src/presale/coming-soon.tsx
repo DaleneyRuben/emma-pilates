@@ -1,26 +1,13 @@
-import { colors, Glyph, PrimaryButton, Text, useStudioRules } from "@pilates/mobile-core";
+import { colors, Glyph, PrimaryButton, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { useClientFetcher } from "../client-fetcher";
 import { LastLayer, LayerGround, LayerHead, layerStyle } from "../plans/layer";
 import { threeTones } from "../plans/layer-tones";
 import type { PlanLayout } from "../plans/plan-layout";
 import type { Rule } from "../studio/rule-row";
 
-/**
- * Follow-up 338b (owner 2026-12-17, Opción 2): the studio has no visible Plan
- * yet. The studio rules say so: without one there is no cheapest price.
- * Undefined until the rules are read, so nothing flashes before they arrive.
- */
-export function useNoVisiblePlan(): boolean | undefined {
-  const rules = useStudioRules(useClientFetcher());
-  return rules === undefined ? undefined : rules.plansFromPriceCentavos === null;
-}
-
 export const askLabel = "Avísame cuando empiece la preventa";
 export const askedLine = "Te avisaremos cuando empiece la preventa.";
-/** C03s, 03Ts: Reservar while there is no schedule. */
-export const scheduleComingSoon = "El horario llega muy pronto.";
 export const seeWhatsComing = "Ver lo que viene";
 
 // C08m: «Esto es lo que vas a encontrar:», the owner's class types first.
@@ -34,8 +21,43 @@ const offer: readonly Rule[] = [
   { icon: "pin", title: "Achumani", detail: "Av. García Lanza esquina calle 9, edificio Dcoral" },
 ];
 
+/** «Avísame», or the neutral line in its place once she asked (C08m2, C03s2). */
+export function PresaleAsk({
+  asked,
+  busy,
+  onAsk,
+  size,
+}: {
+  asked: boolean;
+  busy: boolean;
+  onAsk: () => void;
+  size?: "large";
+}) {
+  return (
+    <View style={styles.column}>
+      {asked ? (
+        <View accessible style={styles.asked} testID="coming-soon-asked">
+          <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
+          <Text style={styles.askedLine} variant="compacto">
+            {askedLine}
+          </Text>
+        </View>
+      ) : (
+        <PrimaryButton
+          busy={busy}
+          label={askLabel}
+          onPress={onAsk}
+          size={size}
+          testID="coming-soon-ask"
+          tight="narrow"
+        />
+      )}
+    </View>
+  );
+}
+
 /**
- * Elige tu plan while no Plan is visible (C08m, 08Tm), under the drawing and
+ * Elige tu plan while no Plan is on sale (C08m, 08Tm), under the drawing and
  * its own title: one layer for each thing the studio offers and, in the last
  * one, «Avísame» or, once she asked, the neutral line in its place (C08m2).
  */
@@ -80,25 +102,7 @@ export function ComingSoonWelcome({
         </View>
       ))}
       <LastLayer layout={layout}>
-        <View style={styles.column}>
-          {asked ? (
-            <View accessible style={styles.asked} testID="coming-soon-asked">
-              <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
-              <Text style={styles.askedLine} variant="compacto">
-                {askedLine}
-              </Text>
-            </View>
-          ) : (
-            <PrimaryButton
-              busy={busy}
-              label={askLabel}
-              onPress={onAsk}
-              size="large"
-              testID="coming-soon-ask"
-              tight="narrow"
-            />
-          )}
-        </View>
+        <PresaleAsk asked={asked} busy={busy} onAsk={onAsk} size="large" />
       </LastLayer>
     </View>
   );

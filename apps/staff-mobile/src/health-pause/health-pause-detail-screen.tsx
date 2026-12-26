@@ -7,7 +7,7 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  bookingClosedUntil,
+  bookingClosure,
   ConfirmationSheet,
   LoadingState,
   OutlinedButton,
@@ -69,7 +69,7 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
   const firstName = firstNameOf(client.clientName);
   const copy = endSheetCopy(pause, firstName, today);
   // Ended before the studio opens booking, she still cannot book.
-  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
+  const closed = bookingClosure(useStudioRules(fetcher)) !== null;
   const removing = copy.action === "Quitar pausa";
   const [preview, setPreview] = useState<HealthPausePreviewDto | null>(null);
   const [busy, setBusy] = useState(false);
@@ -158,7 +158,7 @@ export function HealthPauseDetailScreen({
   const { pauseId } = route.params;
   const navigation = useNavigation<PauseNavigation>();
   const besideList = useBesideList();
-  const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
+  const closure = bookingClosure(useStudioRules(useStaffFetcher()));
   const { list, query } = useClientHealthPauses(client.clientId);
   // Any row of a pause two plans share opens all of it (R20).
   const pause = wholePauses(list?.pauses ?? []).find(({ ids }) => ids.includes(pauseId));
@@ -185,7 +185,7 @@ export function HealthPauseDetailScreen({
       ) : (
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <PauseHero
-            lines={pauseHeroLines(pause.startsOn, pause.endsOn, closedUntil)}
+            lines={pauseHeroLines(pause.startsOn, pause.endsOn, closure)}
             name={client.clientName}
             photo={client.clientPhoto}
             testID="health-pause-hero"

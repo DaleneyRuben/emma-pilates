@@ -77,8 +77,8 @@ numbered tests.
 | Notifications and comments (walkthrough designs) | Swipe a notification away in either app and bring it back with «Deshacer»; notices older than 30 days leave the list; the Administrator's «Por revisar» and «Ya revisados» with whose receipt or Freeze and how it was decided; comment notices with the author and the start of the text; «Comentarios» from Perfil with Nuevos / Revisados / Resueltos, «Filtrar» and the triage (Test 200) | No «Borrar todas» by design; a notice removed more than two minutes ago cannot be brought back |
 | Invite link and the guest's Inicio | `links…/client/invite/CODE`: Google Play with the code on Android, one «Copiar código y abrir App Store» on iPhone, both stores elsewhere, a WhatsApp preview; the app opens «Crea tu cuenta» with the code; «Te invitó Lucía» and «Reservar mi clase gratis», «Usaste tu clase gratis…», and «El código de Lucía todavía no está activo» (Test 202) | The app half (invite links opening the app, the install referrer, the clipboard offer) needs the 1.3.0 native build |
 | Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancela y vuelve a tu plan hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
-| One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» use the payment status layout; both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
-| Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código» and «Editar código», and «Compartir tu código» (the system sheet with the invite link) as the solid button; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
+| One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» offer the next step (their look is Test 301's); both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
+| Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Editar código» (the Staff one with «Copiar código» too), and «Compartir tu código» (the system sheet with the invite link) as the solid button; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
 | A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
 | Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; «Entra con Face ID» is a screen of its own before the app, so «Save Password?» covers nothing; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
 | «Cerrar sesión» last | Both Perfil screens end with **Cerrar sesión** alone on a white card in brick red (`#A04640`); «Cuenta» (Client) and «Ajustes» (Staff) no longer hold it; the «¿Cerrar sesión?» sheet's button is filled in the same red; the Client keeps the version and «Cerrar mi cuenta» under it, the Staff app has nothing under it (Test 208) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» in the left column: its board was not redrawn |
@@ -233,10 +233,10 @@ button reads **Crear cuenta** and
 contraseña?** and confirm that recovery asks only for email, under a top bar
 with a back chevron and the title **Recuperar contraseña** (the chevron, read
 as "Volver", returns to Login; the bar stays after sending and on the limit
-notice). After sending, **Revisa tu correo** sits centred under a sage circle
-with a check. The other outcome screens use the same layout under the Emma
-wordmark: **Tu cuenta está activa** (21, S19) and **Tu correo cambió** (22)
-with the sage check, and a dead or unusable link with a Palo de rosa circle
+notice). After sending, **Revisa tu correo** sits centred under a round icon
+with a check. The other outcome screens are centred too, under the logo
+(Test 301): **Tu cuenta está activa** (21, S19) and **Tu correo cambió** (22)
+with the check, and a dead or unusable link with its own icon
 (a clock for an expired, used, or removed link, an envelope while 22
 confirms, a struck circle for an invalid email-change link, an at sign for an
 address already in use). These navigation checks do not need the backend.
@@ -12401,11 +12401,9 @@ link comes from `apps/backend/.data/email-capture/` (Test 34).
 A. **A stalled email check (n.º 3).** Register a Client in the app, stop the
    API, then open the verification link on the phone. «Verificando correo»
    gives way within 15 seconds to «No pudimos verificar tu enlace» · «Revisa
-   tu conexión e inténtalo de nuevo.» with **Reintentar** and **Ir a iniciar
-   sesión**. Start the API and tap **Reintentar**: «Correo verificado». If the
+   tu conexión.» with **Reintentar** and **Ir a iniciar sesión**. Start the API and tap **Reintentar**: «Correo verificado». If the
    first try did reach the server and only its answer was lost, the retry
-   reads «Enlace ya utilizado» · «Si ya verificaste tu correo, puedes iniciar
-   sesión.»: the server answers a used token as `invalid`, never verifying it
+   reads «Enlace ya utilizado»: the server answers a used token as `invalid`, never verifying it
    twice.
 B. **Signing out after a link (n.º 17).** Verify an email from its link, tap
    **Ir a iniciar sesión**, log in, then Perfil › **Cerrar sesión**: Login,
@@ -12718,19 +12716,15 @@ A. **One left edge (n.º 8).** On any screen with the pink band in either
    inside a card starts 16 pt further in. Section titles no longer sit 4 pt
    inside the cards' edge.
 B. **The email link fails (C01k2).** Stop the API, then open a verification
-   link in the Client app: the band shows the mail icon on a white disc and
-   «No pudimos verificar tu enlace»; a white card reads «Revisa tu conexión e
-   inténtalo de nuevo.»; the white footer at the bottom holds **Reintentar**
-   and **Ir a iniciar sesión**. Start the API and tap **Reintentar**.
+   link in the Client app: the envelope, «No pudimos verificar tu enlace»,
+   «Revisa tu conexión.», **Reintentar** and **Ir a iniciar sesión**. Start
+   the API and tap **Reintentar**. Test 301 B says how the page looks.
 C. **The link was already used (C01k3).** After a failed try whose request
-   did reach the server, **Reintentar** shows «Enlace ya utilizado» and «Si
-   ya verificaste tu correo, puedes iniciar sesión.» with **Ir a iniciar
-   sesión** alone on the footer. A first try with a used or expired link
+   did reach the server, **Reintentar** shows «Enlace ya utilizado» with
+   **Ir a iniciar sesión** alone. A first try with a used or expired link
    shows «Enlace no válido» the same way.
-D. **The email is verified (C01k).** A fresh link shows the check on the
-   disc, «Correo verificado», «Tu cuenta está lista. Ahora puedes iniciar
-   sesión.» and **Ir a iniciar sesión** on the footer, laid out like Estado
-   del pago (C11).
+D. **The email is verified (C01k).** A fresh link shows the check, «Correo
+   verificado», «Tu cuenta está lista.» and **Ir a iniciar sesión**.
 E. **Client Perfil (C18, C18s).** «Cuenta» holds only **Cambiar contraseña**
    and the Face ID switch (where the phone has it); since Test 208
    **Cerrar sesión** is a card of its own at the end. A last
@@ -13651,9 +13645,8 @@ C. **Empty and result states.** Empty lists (Mi plan without a plan, Reprogramar
    with no options, Notificaciones, Comentarios, Para contactar, Pausas,
    Horario, Fallas, Mis pagos, Buscar clienta without results) show the side
    drawing; «Correo verificado», «Tu cuenta está activa» and
-   the email-change link pages put the title at the top left and a white card
-   that starts with a 56 pt rosa 100 disc; staff results («Clase cancelada»,
-   «Pago registrado», «Caja cerrada», «Gracias por avisar») use the same card.
+   the email-change link pages are centred under the logo (Test 301); staff results («Clase cancelada»,
+   «Pago registrado», «Caja cerrada», «Gracias por avisar») stand on a card that starts with a 56 pt rosa 100 disc.
 D. **Loading and failure.** Slow the API: each screen shows the skeleton of its
    board (Inicio, Reservar, class detail, Mis reservas, Historial, plans, Pago,
    Mi plan, evaluation, Perfil, Mi agenda, Hoy), never a spinner alone. Stop the
@@ -15116,7 +15109,8 @@ G. **Superseded by Test 248 (follow-up 340): skip.** **The password stays filled
 Same setup as Test 243, with migration `20261217120000_presale_interests`
 applied. As the Administrator, hide every Plan (Planes › each Plan ›
 «Ocultar»; a Bs 0 courtesy Plan does not count). Use three Clients: one with a
-valid mobile, one without a mobile, and one who already asked. Check each
+valid mobile, one without a mobile, and one who already asked. Taking the
+opening date away gives the same screens with the Plans visible (Test 302 A). Check each
 screen on the phone and the tablet (landscape on Android).
 
 A. **Coming-soon screens (C02m, C08m, C12v, C03s).** Inicio
@@ -15126,8 +15120,8 @@ A. **Coming-soon screens (C02m, C08m, C12v, C03s).** Inicio
    and «Cómo funciona el estudio». Elige tu plan has the title «Muy pronto
    abrimos Emma Pilates Studio» beside the Reformer and the three
    offers in layers, with the button in the last one (Test 284 M). Mi plan reads «Los
-   planes llegan muy pronto.» with «Ver lo que viene». Horario on an empty day
-   with no filter reads «El horario llega muy pronto.».
+   planes llegan muy pronto.» with «Ver lo que viene». Reservar follows only the
+   opening date: without one, Test 302 B; with one, its classes or Test 266 K.
 B. **«Avísame» with a valid mobile, notifications never asked (C08m4,
    C02m2).** Tap «Avísame…» on Inicio: the request is saved at once
    (`booking.presale_interests` has her row), no mobile sheet opens, and the
@@ -15707,7 +15701,7 @@ D. **A paid Plan that has not started, «Por empezar».** Sell a Client a first 
    - Admin web: the tag «Por empezar» in the list, on a phone width and on her file, where «Próximo plan» is said once; Ctrl K says «8 clases · por empezar»; **Reservar a una clienta** for a class before her day shows «Empieza el …» with no **Elegir**. She is under **Con plan**. **Devolver una clase** works. Closing her account names the Plan once.
    - The installed 1.6.0 app shows the Plan and «Tu próximo plan empieza el …», with **Reservar una clase**.
 E. **The price changed (both apps).** In the admin web, set the founder places so that one is left. Phone A opens a Plan's detail at the discount and waits; phone B buys it. On A tap **Pagar …**: «El precio cambió», «Ya no quedan lugares con 15 % de descuento.», the old amount struck through and the new one. **Volver** leaves the new price on the screen; **Pagar …** goes on at the new amount. At the desk the same sheet comes on **Confirmar … en efectivo** and says «Avísale a … antes de cobrar.». Change a Plan's price in the admin web while its detail is open: the line is «El precio de este plan se actualizó.».
-F. **The start date before the opening (both apps).** Set an opening date a few days ahead. In the Client's Plan detail and in **Registrar pago** the strip starts on that day, already chosen, with no «Hoy», and ends 14 days after it; under it «Abrimos el …» (Client) and «El estudio abre el …» (staff), which stay when another day is chosen. Take the date away, or make it today: the strip is as before.
+F. **The start date before the opening (both apps).** Set an opening date a few days ahead. In the Client's Plan detail and in **Registrar pago** the strip starts on that day, already chosen, with no «Hoy», and ends 14 days after it; under it «Abrimos el …» (Client) and «El estudio abre el …» (staff), which stay when another day is chosen. Make it today: the strip is as before. Without a date nobody can buy (Test 302 A).
 G. **The QR holds the price for 15 minutes (staff).** With one founder place left, reception opens a new Client's sale at the discount and taps **QR**. Another phone now sees the list price. Reception sends the receipt: it is recorded at the discount. Repeat it and go back, or tap **Efectivo**: the other phone sees the discount again after a refresh. Repeat it, wait 15 minutes, let the other phone buy, and send the receipt: «El precio cambió».
 H. **«¡Pago confirmado!» for a Plan that starts later (Client).** Buy a first Plan that starts more than six days ahead and confirm it: «Tu plan empieza el …. Podrás reservar desde el ….» and only **Listo**, which goes to Inicio. With a start within six days: «… Ya puedes reservar tu primera clase.» and **Reservar una clase**. A renewal while the current Plan still has classes says only when it starts, with **Reservar una clase**.
 I. **An invitation before the opening (server).** Sell Renata a Plan that starts tomorrow. **Invita a una amiga** shows her code to share, not «Se activa cuando compres un plan.» Register Ana with that code and verify her email: her Inicio has no free class yet, and no «El código de Renata todavía no está activo». On the day Renata's Plan starts, at most an hour after midnight (or on restarting the worker), Ana has her free class. If Ana buys before that day she gets no free class, and Renata's Plan has one more class at once. Void Renata's sale before its day instead: Ana gets nothing. A second friend registered in the same month gets nothing either.
@@ -15717,7 +15711,7 @@ K. **Before booking opens (server and both apps).** With the opening date ahead:
    - Client app: **Reservar** shows only «Abrimos el …» and «Te avisaremos cuando puedas reservar.», without branch, days, filters or classes; without a Plan it says «Elige tu plan y te avisaremos cuando puedas reservar.» with **Ver los planes**. Inicio, **Mi plan** and «¡Pago confirmado!» say «Te avisaremos cuando puedas reservar.» in place of a day, also for the guest's free class. There is no **Reservar una clase** in Inicio or in an empty **Mis reservas**. Look at a phone and at a tablet in portrait and landscape.
    - Staff app: **Horario** shows the classes, with «Todavía no se puede reservar. Las clientas no ven el horario.» for the Assistant. A Client's file says «Todavía no puede reservar.». There is no way to book from her file, after a sale or inside a class.
    - The installed 1.6.0 app shows days without classes.
-   - On the opening day, or without an opening date, everything is as before.
+   - On the opening day everything is as before. Without an opening date, Test 302.
    - A first Plan sold at the desk says «El plan de … queda programado.» with its «Empieza» row, in cash; by QR, «Administración confirma el pago y programa el plan.».
 L. **How many plans move (admin web).** With Plans sold and the opening ahead, open **Ajustes → Reglas del estudio** and type a later opening date: under the field it says «12 planes pasarán al lun 18 ene.» before saving. No line when none moves.
 M. **«Avisar que ya pueden reservar» (admin web and Client app).** Needs the migration `20261223180000_booking_announcement`. With the opening ahead, **Horario** shows a strip over the week, also on a phone width.
@@ -15962,7 +15956,7 @@ H. **Plans and payments.**
    - Tu comprobante, enlarged: a phone screenshot is tall, not inside a square.
 I. **Invoices.** When saving the data fails, the sheet closes, the card says so and **Editar** keeps what was typed. Downloading from the viewer shows the result there. The saved notice sits above the tab bar with 16 on each side; check it with Android's three buttons too. In an invoice of several pages, the one that fails says «No pudimos mostrar la factura.» with **Reintentar** (both apps).
 J. **Referral code, both apps.** A code in use, not allowed or badly written turns the field and its text red. Without a connection: «Revisa tu conexión e inténtalo de nuevo.» with **Reintentar**.
-K. **Reservar before any plan is visible.** No filters; **Ver lo que viene** takes the whole width. On a tablet the right panel says «El horario llega muy pronto.».
+K. **Reservar before any plan is visible.** Replaced by Test 302 B: Reservar follows only the opening date.
 L. **El estudio.** The waitlist line reads «Si hay lugar, te reservamos y te avisamos.».
 M. **The look of the shared parts, both apps, phone and tablet.**
    - Loading blocks are #EFE1DD and the main card's place is Rosa empolvado.
@@ -16140,10 +16134,10 @@ R. **An evaluation.** A friend whose class waits pays an evaluation: she still h
 
 H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
 
-I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a tablet upright and on its side, and with the largest type. On the usual ground, with its blobs and its branch, a whole pink circle behind the gift box (Test 300 A), «Gana una clase por cada amiga», «Cuando compre su primer plan.», the code with **Copiar** and **Editar**, **Compartir tu código**, the month's line and **Tus invitadas** with how many. All of it but the ground scrolls, the back control too, and nothing passes under the status bar. On Android the «p» and the «g» of «por cada amiga» are whole, as in every big title.
-   - The line, with the number at 1: «Tu próxima amiga recibe 1 clase gratis.»; after a friend got hers, «Ya regalaste tu clase gratis. El próximo mes tienes otra.» With 3: «Tus próximas 3 amigas reciben 1 clase gratis cada una.», then 2, then 1; with all given, «Ya regalaste tus 3 clases gratis. El próximo mes tienes más.»
-   - A code of nine letters or more, or large type, takes its own row, with **Copiar** and **Editar** under it. One just changed has no **Editar**: under the card, «Podrás cambiarlo de nuevo el …».
-   - Without a Plan: «Se activa cuando compres un plan.» beside the code, **Comprar un plan**, and «Con un plan, tu próxima amiga recibe 1 clase gratis.»; **Tus invitadas** only if she has some.
+I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a tablet upright and on its side, and with the largest type. On the usual ground, with its blobs and its branch, a whole pink circle behind the gift box (Test 300 A), «Gana una clase por cada amiga», «Cuando compre su primer plan.», and one white layer to the foot of the screen (Test 302 E) with the code and **Editar**, **Compartir tu código** and **Tus invitadas** with how many. All of it but the ground scrolls, the back control too, and nothing passes under the status bar. On Android the «p» and the «g» of «por cada amiga» are whole, as in every big title.
+   - The month's line shows only when her free classes of the month are given: with the number at 1, «Ya regalaste tu clase gratis. El próximo mes tienes otra.»; with 3, «Ya regalaste tus 3 clases gratis. El próximo mes tienes más.»
+   - A code of nine letters or more, or large type, takes its own row, with **Editar** under it. One just changed has no **Editar**: under the code, «Podrás cambiarlo de nuevo el …».
+   - Without a Plan: «Se activa cuando compres un plan.» beside the code, and **Comprar un plan**; **Tus invitadas** only if she has some.
    - Against an older API the line is missing and the rest works.
    - On an Android tablet on its side (1280 × 800) with a code of up to seven letters and the usual type size, the gift box is a little smaller and **Tus invitadas** stands whole over the bar without scrolling.
 J. **Tus invitadas (C16s, C16b).** Its own screen. A friend who bought reads «Ganaste 1 clase» only once the API says the class is won (`inviteReward` `owed` or `granted`); a friend with no free class reads like the others. With nobody, the gift box, whole and small under the title, with «Aún no invitaste a nadie.» under it, and the row before it has no number.
@@ -16156,7 +16150,7 @@ M. **Elige tu plan (Client app, C08, 08T).** On a phone, a phone of 360 points, 
    - Under 375 points the arrow is on the price's line. At 320, and with the largest type, the offer takes two lines; with the largest type each line of a Plan has its own row and nothing is cut.
    - On a tablet on its side the friend and the title stay still on the left and only the panel on the right scrolls, never under the clock. **Mensual**, **Bimestral** and **Trimestral** answer over their whole height, and so does a Plan scrolled up to the back control's height.
    - With the server stopped, «No pudimos cargar los planes.» comes under the same friend and title; while it loads, three light layers stand where the Plans will be. From **Renovar mi plan** the back control reads «Mi plan» and her duration is open.
-   - With no Plan visible, «Muy pronto abrimos Emma Pilates Studio» in four lines, the three offers in layers and **Avísame cuando empiece la preventa** in the last one; once asked, «Te avisaremos cuando empiece la preventa.».
+   - With no Plan visible, or without an opening date, «Muy pronto abrimos Emma Pilates Studio» in four lines, the three offers in layers and **Avísame cuando empiece la preventa** in the last one; once asked, «Te avisaremos cuando empiece la preventa.».
    - VoiceOver reads each Plan with one stop («Paquete de 8 clases, Bs 476, antes Bs 560») and the offer whole.
 N. **The class drawings (both apps, C03 and every row of a class).** Colour drawings that fill the 48 pt disc. Mat, Reformer, Barre, Prenatal and 60+ have one each, found by the class's name in any case; «Mat Prenatal» is Prenatal, and «Matinal» is not Mat.
    - Create a class type with another name, such as «Yoga», and schedule it. It takes one of five general drawings, the same one in Reservar, Mis reservas, the history and Inicio of the Client app, in the schedule of the Staff app, and on another phone. Two new classes may share one. Renaming the class can change it.
@@ -16164,7 +16158,7 @@ N. **The class drawings (both apps, C03 and every row of a class).** Colour draw
 O. **Inicio with no Plan (Client app, C02b, C02c, C02d, C02f, C02j, C02m, C02x, 02Tb, 02Tg).** On a phone, a phone of 360 points, an iPhone SE, one of 320, with the largest type, and on the tablet both ways:
    - She never bought: «Hola, …», the friend stretching on the Reformer over a circle, «Elige tu plan y empieza a moverte», «Desde Bs …» (the cheapest package as **Elige tu plan** prices it for her, with the launch discount while she has it; never the single class, and nothing if no package is sold or the plans did not load), one solid button **Comprar un plan** and «Accesos rápidos» as two rows. A title on two lines breaks near its middle, never with one word alone.
    - A payment sent: «Tu pago está en revisión», «Paquete de 8 clases · Bs 502» and **Ver estado del pago**. A rejected one: its reason and **Subir otro comprobante**, which opens the photos; an upload that fails says so under the button. A purchase with no receipt yet: «Te falta enviar tu comprobante» and **Enviar comprobante**.
-   - Every Plan hidden: «Abrimos Emma Pilates Studio», **Avísame cuando empiece la preventa** and «Ver lo que viene». Once asked, «Te avisaremos cuando empiece la preventa.» takes the button's place.
+   - Every Plan hidden, or no opening date: «Abrimos Emma Pilates Studio», **Avísame cuando empiece la preventa** and «Ver lo que viene». Once asked, «Te avisaremos cuando empiece la preventa.» takes the button's place.
    - A Plan that starts later: its name, «Empieza el …» and **Mi plan**; once she can book it, **Reservar una clase** with «Mi plan» as a link under it.
    - A guest: the friend inside an arch, «Te invitó …», «Tu clase gratis de invitada», its last day and **Reservar mi clase gratis**, with no «Accesos rápidos». Before the studio opens its bookings, «Te avisaremos cuando puedas reservar.» takes the button's place. With the class booked, only that class, as the main card; if her bookings do not load, their notice. After the class, «Clase de invitada usada» and **Comprar un plan**.
    - A Promotion comes under the button. On a tablet on its side the words, the button, the Promotion and the rows stay in the column beside the drawing.
@@ -16347,16 +16341,39 @@ Boards C11, C11n, C11d, C11d2 and 11T (follow-up 361). Send a receipt: the title
 A. **Lines and text.** In both apps and in the admin web a soft line stands only between the rows of one list, and starts where the text starts. There is none under a heading, around a single message or in a list of labels with their value. One line stands above a total. Titles and the main figure of a block are in Oranienbaum and everything else in Fira Sans. Look at Inicio, Mi plan, Perfil, Pagos pendientes and Informes on a phone, on a tablet and in the web.
 B. **Face ID and «Save Password?».** The offer is Test 207 A and B since follow-up 377. Tap **Usar Face ID** twice quickly: the button shows its spinner and one key is asked for. With the API stopped so that it does not answer, the app goes on by itself after 15 seconds. On «Hola de nuevo», **Entrar con Face ID** says that it could not connect after 15 seconds, or after 30 when the key was accepted and only the session check hangs.
 C. **Notifications in the Staff app.** On a phone that was never asked, sign in with the password. Answer «Entra con Face ID»: «Entérate al momento» opens in the same launch, alone over the home, and every tap works afterwards. In the Client app it still waits for the next launch.
-D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`.
+D. **«Pago confirmado» has a sound.** Confirm a transfer Payment (Test 10) with the Client's phone locked: the notification sounds. On Android it arrives on the channel `actionable`. The three notices that ask her to act sound too (ADR-0119): «Revisa tu pago» of an observed Payment, «Comprobante rechazado» of the receipt sent to settle it, and the Evaluation that needs another time.
 E. **One registration.** Grant the notifications and then leave and open the app several times. The API logs one `PUT /notifications/devices/current` until the token or the permission changes, or a day passes.
-F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: neither «No pudimos verificar tu enlace» nor the line under it crosses the drawing of the branch. The other answers of a link follow the same rule.
+F. **A link that could not be checked.** On a phone without a connection open a password link, a verification link and an email change link: «No pudimos verificar tu enlace», centred under the logo, and nothing on the page crosses the drawing of the branch. The other answers of a link follow the same rule (Test 301).
 
 ## Test 300: the screens' drawings and the class drawings (2026-12-25)
 
-A. **The screens' drawings.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. No list, form or sheet shows a scroll bar in either app, on a phone or on a tablet (follow-up 378): scroll Perfil and see the chevrons and the Face ID switch clear. On a phone and on a tablet (follow-ups 380, 381 and 383) Inicio without a plan and Pago confirmado show the woman of the logo with soft colour; Invita a una amiga shows a gift box with a bottle, a mat and a ball, and «Tus invitadas» with nobody in it too; the guest class shows a rolled mat with a bow, Elige tu plan the Reformer, Mi plan a ball on its mat, Pago en revisión a ring as a clock that stands whole over the panel, and every empty screen, in both apps, a ball with weights. There is no arch. No text covers a drawing, none is cut, and only the empty lists still have the branch in the corner. On a tablet on its side «próximo» of «Elige tu próximo plan» is never cut in two. Repeat on a small phone and with large type; on «Muy pronto abrimos Emma Pilates Studio» the Reformer is smaller and stands beside the title. On Invita a una amiga «Tus invitadas» is a box as wide as the code's and all of it opens the list. On a phone 390 points wide or more, with the usual type, it stands whole over the tab bar without a scroll, both with one line before it and with «Ya regalaste tu clase gratis. El próximo mes tienes otra.», and the gift box measures the same in both (follow-up 382); with a long code, on a small phone or with large type it does at the end of the scroll. On a tablet, upright (768 points wide or more) and on its side, it stands whole over the tab bar in both states too, with a code of up to seven letters. On Inicio with a guest class the drawing is smaller on a short phone (iPhone SE), and «Reservar mi clase gratis» stands whole above the tab bar, with large type too.
+A. **The screens' drawings.** In the Client app open Inicio without a plan, Inicio with a guest class, Elige tu plan, Pago en revisión, Pago confirmado, Invita a una amiga and Mi plan with an ended plan; then an empty list and an empty history. No list, form or sheet shows a scroll bar in either app, on a phone or on a tablet (follow-up 378): scroll Perfil and see the chevrons and the Face ID switch clear. On a phone and on a tablet (follow-ups 380, 381 and 383) Inicio without a plan and Pago confirmado show the woman of the logo with soft colour; Invita a una amiga shows a gift box with a bottle, a mat and a ball, and «Tus invitadas» with nobody in it too; the guest class shows a rolled mat with a bow, Elige tu plan the Reformer, Mi plan a ball on its mat, Pago en revisión a ring as a clock that stands whole over the panel, and every empty screen, in both apps, a ball with weights. There is no arch. No text covers a drawing, none is cut, and only the empty lists still have the branch in the corner. On a tablet on its side «próximo» of «Elige tu próximo plan» is never cut in two. Repeat on a small phone and with large type; on «Muy pronto abrimos Emma Pilates Studio» the Reformer is smaller and stands beside the title. Invita a una amiga is in Test 302 E. On Inicio with a guest class the drawing is smaller on a short phone (iPhone SE), and «Reservar mi clase gratis» stands whole above the tab bar, with large type too.
 B. **Elige tu plan.** The plans stand on a light sheet over the drawing. A plan with a badge is pink; right under a pink one, a second plan with a badge is white and only its badge marks it; every word is dark grey and the badge is white on deep pink.
 C. **Class drawings.** Mat, Reformer (the machine alone), Barre, Prenatal and 60+ have their own drawing in a light disc with no border, in both apps and in the web. Any other type takes one of five general drawings, the same one in the apps and in the web.
 D. **Unchanged.** The pink cards and the header of Perfil keep their drawings.
 E. **Web.** An empty list, a search with no result and a page that does not exist show the new drawing.
 F. **The fade at the foot (follow-up 379).** On a phone open Cerrar mi cuenta with an active plan, Confirmar pago de … with a receipt, Elige el país, and Agregar una clienta with a search of many results. What shows last fades just above the buttons or the end of the sheet while there is more below; at the end of the scroll the fade is gone, and scrolling back brings it again. A tap on what is faded still works. Repeat with large type and with the keyboard open. When everything fits there is no fade. Pulling a screen that fits down does not bring it. With the keyboard open, the password of Cerrar mi cuenta stands whole. On a tablet only the two sheets have it, and a payment opened from a notification.
 G. **A shorter receipt (follow-up 384).** In the Staff app, as the Administrator, open Confirmar pago de … with a receipt whose title takes one line. On a phone 390 points wide «Ver desglose» shows whole over the buttons without a scroll. The photo is whole inside its box and **Ampliar** opens it full screen. A name that takes a second line, or the notice «Confirmaste el pago de …», pushes «Ver desglose» lower: it shows after a short scroll. A payment already decided, opened from a notification, has the same box, on a phone and on a tablet.
+
+## Test 301: one design for the access screens (2026-12-26)
+
+Boards C20 to C21s, C26 to C26e, C01k to C01k4, C01v, 20T, 21T, 21Tb, 26T and 01Tk; E-A04 to E-A10d, E-A04T, E-A06T, E-A06gT, E-A06bgT and E-A10T (follow-up 385). Run A to C in both apps, on a phone and on a tablet, upright and on its side.
+
+A. **Forms.** Open an activation link and a reset link. On a phone: the small logo at the start, the small heading, the large title and the fields straight on the background. On a tablet: the large logo and the white sheet with the same title. The two apps look the same. Touch each field: with the keyboard open the field being written is visible, and a scroll reaches the button.
+B. **Results.** Everything is centred: the logo, a round icon, the title, the words and the buttons at full width; on a tablet, inside the white sheet. See an activated account, an expired link, a removed invitation, an expired reset (it offers **Pedir un enlace nuevo**), a confirmed, expired and invalid email change, and an address already in use. While a link is checked, its page already has that frame.
+C. **Recuperar contraseña.** «‹ Iniciar sesión» and the title stay at the left. After **Enviar enlace** the check, «Revisa tu correo» and the two sentences are centred under them. Without a connection both apps say «No pudimos enviar el enlace. Inténtalo de nuevo.» in the red box.
+D. **«Acceso del equipo»** is only in the Staff app: on a phone under «Recuperar contraseña»; on a tablet under the logo, as on its sign-in.
+E. **Unchanged.** The sign-in, «Hola de nuevo», Face ID, the registration and «Revisa tu correo» with its drawing look as before.
+F. **Small phone and large type.** On a 320 point phone and with the largest text the page scrolls, and no word is cut or touches the branch.
+
+## Test 302: the opening date, the calm booking and the first class (2026-12-26)
+
+Boards C03s, C03s2, 03Ts, 03Ts2, C05w, C05w2, 05Tw, 05Tw2, C16 and 16T with their states, E-C08f, E-C08fT and E-C10d (follow-up 386). Part A needs the server of this change. Run each part on a phone, a 320 point phone, with the largest type, and on a tablet upright and on its side, on iPhone and on Android.
+
+A. **Without an opening date nobody buys.** In **Reglas del estudio** take the opening date away, with the Plans visible. (The field itself: with a date saved, click anywhere on it and type another, change only its month, and delete it backwards. What you type is what stays.) In the Client app Inicio, **Elige tu plan** and **Mi plan** look as with every Plan hidden (Test 245). In the Staff app a Client's file has no **Registrar pago**: «Podrás vender planes cuando haya fecha de apertura.» stands in its place, under «Sin plan activo» or under her plan. With the sale's form already open, take the date away and confirm: the same sentence, and no sale. Set the date again: all comes back. With a date and every Plan hidden, the Client still sees «Muy pronto», and **Reservar** follows the date. A store reviewer's account sees and buys as always.
+   - **A purchase already started is still finished.** Start one, leave it without its receipt, and take the date away. Inicio still says «Te falta enviar tu comprobante»; it, the reminder «Te falta un paso» and **Comprar un plan** in Mi plan open the payment, with its QR. Send the receipt: «Tu pago está en revisión», and the Administrator can confirm or reject it. The plan starts on the day it was sold for, or today if that day has passed. When its time ends, or she closes it with **Elegir otro plan**, Inicio, Elige tu plan and Mi plan say «Muy pronto».
+B. **Reservar without an opening date.** «Tu camino a la primera clase», three layers with a number and a drawing, and **Avísame cuando empiece la preventa** in the last one. No days, branch or classes. Tap it: «Te avisaremos cuando empiece la preventa.», the same on Inicio and Elige tu plan. The last layer stands over the tab bar, or does at the end of the scroll.
+C. **Booking stays calm.** Open a class and tap **Reservar esta clase**: the page does not change (its places, its text and its button's place) while the button is busy, and then Mis reservas comes. The same for **Reprogramar**, and for the waitlist, which stays on the class. With a slow connection, the same.
+D. **Her first class.** With a Client who has no booking or class yet, book one: over Mis reservas a sheet says «¡Tu primera clase está reservada!», with the class, what to bring, **Entendido** and «Cómo funciona el estudio». The question about notifications comes only after the sheet has gone; with «Cómo funciona el estudio», on coming back. Mis reservas keeps the card «Tu primera clase» under the next class until she has come once; on a tablet, in Próximas. Her second booking shows «Reserva confirmada» as always.
+E. **Invita a una amiga.** One white layer from the code to the foot, with no boxes inside it; the tab bar's fade is white here. **Editar** is the code's only action. A long code, or large type, puts **Editar** under it. Without a plan, «Se activa cuando compres un plan.» and **Comprar un plan**. In the Staff app «Tu código de referido» looks as before.
+F. **A sheet is never shifted.** On an iPhone, open an invoice as a PDF from **Mis pagos**, close it, go to Mis reservas and tap **Cancelar reserva**: the sheet's words and button have the same margin on both sides. Repeat it ten times, on an iPad too, and with the sheet of part D. The invoice is centred when it opens, zoomed in and out, and opened again.

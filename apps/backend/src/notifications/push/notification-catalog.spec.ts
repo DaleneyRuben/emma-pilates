@@ -29,6 +29,10 @@ const audible = [
   'booking_opened',
   // Owner, 2026-12-25: she waits for it to know she has her plan.
   'payment_confirmed',
+  // ADR-0119 (owner, 2026-12-26): each asks her to do something.
+  'payment_observed',
+  'payment_regularization_rejected',
+  'evaluation_reschedule_required',
 ];
 const silent = [
   'evaluation_booked',
@@ -58,6 +62,9 @@ const privateTypes = [
   'evaluation_cancelled',
   'payment_rejected',
   'freeze_refused',
+  'payment_observed',
+  'payment_regularization_rejected',
+  'evaluation_reschedule_required',
   // A salary's amount stays off the lock screen, and a held one's name.
   'salaries_due',
   'salary_held',
@@ -166,6 +173,19 @@ describe('notification catalog (ADR-0070)', () => {
     ['purchase_voided', 'entry'],
     ['payment_regularized', 'entry'],
     [
+      'evaluation_rescheduled',
+      {
+        title: 'Cambio en tu agenda',
+        body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
+      },
+    ],
+  ])('says what %s is about, without a sound', (type, lockScreen) => {
+    expect(presentNotification(type)).toEqual({ sound: false, lockScreen });
+  });
+
+  // ADR-0119 (owner, 2026-12-26): their words stay and they are heard.
+  it.each([
+    [
       'payment_observed',
       { title: 'Revisa tu pago', body: 'Revisa tu pago en la app.' },
     ],
@@ -174,20 +194,13 @@ describe('notification catalog (ADR-0070)', () => {
       { title: 'Comprobante rechazado', body: 'Revisa tu pago en la app.' },
     ],
     [
-      'evaluation_rescheduled',
-      {
-        title: 'Cambio en tu agenda',
-        body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
-      },
-    ],
-    [
       'evaluation_reschedule_required',
       {
         title: 'Cambio en tu agenda',
         body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
       },
     ],
-  ])('says what %s is about, without a sound', (type, lockScreen) => {
-    expect(presentNotification(type)).toEqual({ sound: false, lockScreen });
+  ])('says what %s is about, with a sound', (type, lockScreen) => {
+    expect(presentNotification(type)).toEqual({ sound: true, lockScreen });
   });
 });

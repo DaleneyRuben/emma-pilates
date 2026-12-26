@@ -142,6 +142,20 @@ describe("closing the purchase that stops a sale", () => {
     expect(await screen.findByTestId("front-desk-send")).toBeOnTheScreen();
   });
 
+  // Owner, 2026-12-26: the date was taken away with the form open.
+  it("says when she can sell once there is no opening date", async () => {
+    const { screen: rendering } = openSale({
+      hold: () => jsonResponse({ code: "opening_date_not_set" }, 409),
+    });
+    const screen = await rendering;
+    await fireEvent.press(await screen.findByRole("radio", { name: /^QR/ }));
+
+    expect(
+      await screen.findByText("Podrás vender planes cuando haya fecha de apertura."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("front-desk-send")).toBeNull();
+  });
+
   it("warns about a photo, and names no founder place she does not hold", async () => {
     const { screen } = await askToClose({
       found: () =>

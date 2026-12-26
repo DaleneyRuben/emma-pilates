@@ -276,10 +276,10 @@ describe('moving the Opening Date with Plans already sold', () => {
     );
   });
 
-  // The studio had no Opening Date: her Plan runs, her renewal is in review,
-  // and the opening set then is more than four weeks after that Plan ends.
+  // The studio's day had passed: her Plan runs, her renewal is in review, and
+  // the opening set then is more than four weeks after that Plan ends.
   it('confirms a renewal the opening moved far, and she stays a founder', async () => {
-    await setOpening(null, '2026-09-21');
+    await setOpening('2026-09-20', '2026-09-21');
     const day = '2026-09-22';
     const buyer = await cash('Con renovación', day);
     await expect(founderStatus(buyer.clientId)).resolves.toBe('ACTIVE');
@@ -319,7 +319,7 @@ describe('moving the Opening Date with Plans already sold', () => {
   });
 
   it('leaves a Plan already running, free access and a voided sale alone', async () => {
-    await setOpening(null, '2026-09-21');
+    await setOpening('2026-09-20', '2026-09-21');
     const running = await cash('En curso', '2026-09-22');
     const voided = await cash('Anulada', '2026-10-01');
     await world.prisma.subscription.updateMany({

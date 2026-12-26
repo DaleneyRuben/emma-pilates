@@ -56,7 +56,8 @@ const catalog: Record<string, PushPresentation> = {
   evaluation_cancelled_by_studio: { sound: true, lockScreen: scheduleChanged },
   // Owner, 2026-12-24: one names the Client and the other her Evaluation.
   evaluation_rescheduled: { sound: false, lockScreen: scheduleChanged },
-  evaluation_reschedule_required: { sound: false, lockScreen: scheduleChanged },
+  // ADR-0119 (owner, 2026-12-26): she has to choose another time.
+  evaluation_reschedule_required: { sound: true, lockScreen: scheduleChanged },
   payment_submitted: { sound: true, lockScreen: 'entry' },
   freeze_requested: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-11-28: a new equipment fault, heard as a freeze request is.
@@ -107,13 +108,14 @@ const catalog: Record<string, PushPresentation> = {
     },
   },
   payment_rejected: { sound: true, lockScreen: receiptRejected },
-  // Its message carries the rejection reason too.
+  // Its message carries the rejection reason too. She sends another receipt
+  // (ADR-0119), as with the notice below.
   payment_regularization_rejected: {
-    sound: false,
+    sound: true,
     lockScreen: receiptRejected,
   },
   payment_observed: {
-    sound: false,
+    sound: true,
     lockScreen: { title: 'Revisa tu pago', body: 'Revisa tu pago en la app.' },
   },
   // Owner, 2026-12-24: a plan's name, never an amount.

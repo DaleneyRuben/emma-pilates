@@ -10,23 +10,26 @@ import type { WelcomeDrawingName } from "./welcome-drawings";
 // ADR-0016: a late cancellation is allowed and deducts the class.
 // Round 2 (C27, C28): one short line per rule, none where the title says it.
 
+/** `sentence` says the tip in one line, where it stands without its title. */
 export const firstClassTips = {
   arrive: {
     icon: "walk",
     title: "Llega 5 a 10 minutos antes",
     detail: "Hay 10 minutos de tolerancia.",
+    sentence: "Llega 5 a 10 min antes. Hay 10 min de tolerancia.",
   },
   socks: {
     icon: "sock",
     title: "Trae medias antideslizantes",
     detail: "Son obligatorias.",
+    sentence: "Trae medias antideslizantes: son obligatorias.",
   },
   tell: {
     icon: "heart",
     title: "Cuéntale a la instructora",
     detail: "Si tienes una lesión o estás embarazada.",
   },
-} as const satisfies Record<string, Rule>;
+} as const satisfies Record<string, Rule & { sentence?: string }>;
 
 /**
  * BG-1: classes and Evaluations close at the studio's Cancellation Window

@@ -17,7 +17,8 @@ export type ResolvedStartDate = {
 // booking ADR-0005: today by default, through today plus the Studio Settings
 // limit, inclusive. Before the Opening Date the same window starts that day
 // (booking ADR-0018), and an earlier one, which apps before 1.7.0 still send,
-// is moved to it. A null Opening Date is no presale.
+// is moved to it. A null Opening Date is no presale: nothing is sold without
+// one until the studio has opened (booking ADR-0022).
 export const resolveStartDate = (
   context: StartDateContext,
 ): ResolvedStartDate => {

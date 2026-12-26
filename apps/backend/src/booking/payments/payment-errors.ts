@@ -12,6 +12,7 @@ export type PaymentRuleCode =
   | 'payment_receipt_required'
   | 'credit_insufficient'
   | 'plan_not_purchasable'
+  | 'opening_date_not_set'
   | 'branch_not_assigned'
   | 'referral_code_invalid'
   | 'referral_self_reference'
@@ -44,6 +45,7 @@ const statuses: Record<PaymentRuleCode, number> = {
   payment_receipt_required: 409,
   credit_insufficient: 409,
   plan_not_purchasable: 409,
+  opening_date_not_set: 409,
   branch_not_assigned: 403,
   referral_code_invalid: 400,
   referral_self_reference: 400,

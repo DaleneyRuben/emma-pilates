@@ -64,6 +64,21 @@ test.describe("AW36 Fecha de apertura", () => {
       await date.pressSequentially("01122026");
 
       await expect(date).toHaveValue("01/12/2026");
+
+      // With a date there: a click anywhere, then from its start.
+      await page.keyboard.press("Tab");
+      await date.click();
+      await page.keyboard.type("15102027");
+      await expect(date).toHaveValue("15/10/2027");
+      for (let step = 0; step < 10; step += 1) {
+        await page.keyboard.press("ArrowLeft");
+      }
+      await page.keyboard.type("01122026");
+      await expect(date).toHaveValue("01/12/2026");
+
+      await date.clear();
+      await page.keyboard.type("01122026");
+      await expect(date).toHaveValue("01/12/2026");
     });
   }
 });

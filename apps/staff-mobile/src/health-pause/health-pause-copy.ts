@@ -6,7 +6,12 @@ import {
   type HealthPauseDto,
   type HealthPausePreviewDto,
 } from "@pilates/api-contracts";
-import { addCivilDays, boliviaCivilDate, type GlyphName } from "@pilates/mobile-core";
+import {
+  addCivilDays,
+  boliviaCivilDate,
+  type BookingClosure,
+  type GlyphName,
+} from "@pilates/mobile-core";
 
 import { freezeDays, freezeRange } from "../administrator/freeze-format";
 import { isSplit, type WholePause } from "./whole-pause";
@@ -14,13 +19,13 @@ import { isSplit, type WholePause } from "./whole-pause";
 /** One row of «Qué va a pasar» (E-C19): what happens and its quiet lines. */
 export type EffectRow = { details: string[]; icon: GlyphName; title: string };
 
-/** Nothing when she is back before the studio opens booking, on `closedUntil`. */
+/** Nothing when she is back before the studio opens booking. */
 export function canBookFromLine(
   endsOn: string,
-  closedUntil: string | null = null,
+  closure: BookingClosure | null = null,
 ): string | undefined {
   const back = addCivilDays(endsOn, 1);
-  if (closedUntil !== null && back < closedUntil) return undefined;
+  if (closure !== null && (closure.until === null || back < closure.until)) return undefined;
   return `Puede reservar desde el ${formatListDate(back)}`;
 }
 
@@ -28,9 +33,9 @@ export function canBookFromLine(
 export const pauseHeroLines = (
   startsOn: string,
   endsOn: string,
-  closedUntil: string | null = null,
+  closure: BookingClosure | null = null,
 ): string[] => {
-  const back = canBookFromLine(endsOn, closedUntil);
+  const back = canBookFromLine(endsOn, closure);
   return [
     `Del ${freezeRange(startsOn, endsOn)} · ${freezeDays(startsOn, endsOn)}`,
     ...(back === undefined ? [] : [back]),

@@ -91,6 +91,50 @@ describe("civil date and time fields", () => {
     );
   });
 
+  // Owner, 2026-12-26: the day typed over a saved date was lost.
+  it("replaces a date already there, wherever the caret is", async () => {
+    const user = userEvent.setup();
+    render(
+      <SessionFields
+        onSubmit={jest.fn()}
+        defaultValues={{ date: "2026-01-01", time: "" }}
+      />,
+    );
+    const date = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Fecha",
+    });
+
+    await user.click(date);
+    await user.keyboard("01122026");
+    expect(date).toHaveValue("01/12/2026");
+
+    // From the start, digit over digit; then only the month.
+    date.setSelectionRange(0, 0);
+    await user.keyboard("15102027");
+    expect(date).toHaveValue("15/10/2027");
+    date.setSelectionRange(3, 3);
+    await user.keyboard("08");
+    expect(date).toHaveValue("15/08/2027");
+    date.setSelectionRange(2, 2);
+    await user.keyboard("{Backspace}");
+    expect(date).toHaveValue("10/82/027");
+    expect(date.selectionStart).toBe(1);
+    await user.keyboard("5");
+    expect(date).toHaveValue("15/08/2027");
+  });
+
+  it("deletes backwards past the slashes", async () => {
+    const user = userEvent.setup();
+    render(<SessionFields onSubmit={jest.fn()} />);
+    const date = screen.getByRole("textbox", { name: "Fecha" });
+
+    await user.type(date, "05012027");
+    await user.keyboard("{Backspace>7/}");
+    expect(date).toHaveValue("05/");
+    await user.keyboard("{Backspace>3/}");
+    expect(date).toHaveValue("");
+  });
+
   it("keeps an impossible date in the field and does not submit it", async () => {
     const onSubmit = jest.fn();
     const user = userEvent.setup();

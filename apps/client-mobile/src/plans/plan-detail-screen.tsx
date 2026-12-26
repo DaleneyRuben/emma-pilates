@@ -43,6 +43,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { ChangePlanSheet, useChangePlan } from "../payments/change-plan";
 import { rememberOpenPurchase } from "../payments/open-purchase";
+import { openingDateNotSet, useOpeningRemoved } from "../payments/use-opening-removed";
 import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
@@ -89,6 +90,7 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
+  const openingRemoved = useOpeningRemoved();
   const studioRules = useStudioRules(fetcher);
   const plan = useGetPlan(route.params.planId, {
     fetcher,
@@ -218,6 +220,10 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
       }
       if (code === "payment_pending_exists") {
         navigation.navigate("PaymentStatus");
+        return;
+      }
+      if (code === openingDateNotSet) {
+        await openingRemoved();
         return;
       }
       setError(purchaseErrorCopy[code ?? ""] ?? "No pudimos iniciar el pago. Inténtalo de nuevo.");

@@ -93,7 +93,7 @@ describe("VerifyEmailScreen", () => {
       expect(rendered.getByText("Enlace ya utilizado")).toBeOnTheScreen();
     });
     expect(rendered.queryByText("Si ya verificaste tu correo, puedes iniciar sesión.")).toBeNull();
-    expect(rendered.queryByTestId("status-card")).toBeNull();
+    expect(rendered.queryByText("Revisa tu conexión.")).toBeNull();
     expect(rendered.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
   });
 });

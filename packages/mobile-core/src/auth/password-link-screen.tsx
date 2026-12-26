@@ -9,14 +9,14 @@ import type { AuthenticationLinkIntent } from "../ingress/verified-link";
 import { LoadingState } from "../ui/loading-state";
 import { Bone } from "../ui/skeleton";
 import { BoneButton } from "../ui/skeleton-pieces";
-import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { TextButton } from "../ui/text-button";
+import { useIsTablet } from "../ui/tablet-layout";
 import { radii, spacing } from "../ui/tokens";
-import { AuthenticationScreen, authStyles } from "./auth-layout";
+import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert } from "./auth-parts";
 import { type AuthenticationApi, linkRefused, mayHaveBeenDone } from "./authentication-api";
+import { ResultScreen } from "./result-screen";
 
 type LinkState = "activated" | "current" | "expired" | "loading" | "removed" | "unchecked";
 
@@ -33,7 +33,8 @@ const passwordSchema = z
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 const skeletonStyles = StyleSheet.create({
-  area: { marginTop: spacing.smd },
+  // A row: `LoadingState` stretches (flex 1), and in a column with no height of its own it collapses.
+  area: { flexDirection: "row", marginTop: spacing.smd },
   stack: { gap: spacing.mdLg },
 });
 
@@ -58,9 +59,9 @@ function LinkCheckSkeleton() {
 
 // The Client app sends people to the studio; the Staff app to administración.
 // 21/S19: an expired, used, or removed link draws the Palo de rosa clock.
-const deadLinkBadge = { icon: "clock", tone: "primary" } as const;
+const deadLinkDisc = { icon: "clock", tone: "primary" } as const;
 
-const uncheckedBadge = { icon: "mail", tone: "primary" } as const;
+const uncheckedDisc = { icon: "mail", tone: "primary" } as const;
 
 const deadLinkCopy = {
   client: {
@@ -101,6 +102,7 @@ export function PasswordLinkScreen({
     setLostSave(false);
   }
   const [failed, setFailed] = useState(false);
+  const onSheet = useIsTablet();
   const [attempt, setAttempt] = useState(0);
   const {
     control,
@@ -182,109 +184,67 @@ export function PasswordLinkScreen({
 
   if (state === "loading") {
     return (
-      <AuthenticationScreen staff={audience === "staff"} title="Comprobando enlace">
+      <AuthenticationScreen title="Comprobando enlace">
         <LinkCheckSkeleton />
       </AuthenticationScreen>
     );
   }
 
-  const staff = audience === "staff";
-  const text = staff ? authStyles.centered : undefined;
-  const toLogin = <PrimaryButton label="Ir a iniciar sesión" onPress={onLogin} />;
+  const toLogin = { label: "Ir a iniciar sesión", onPress: onLogin };
 
   if (state === "activated") {
     return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={{ icon: "check", tone: "success" }}
-        staff={staff}
+      <ResultScreen
+        disc={{ icon: "check", tone: "success" }}
+        note="Tu correo quedó verificado."
+        primary={toLogin}
         title="Tu cuenta está activa"
-      >
-        <Text variant="cuerpo" style={text}>
-          Tu correo quedó verificado.
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
   // 1-57: C01k2's words, as when the registration link gets no answer.
   if (state === "unchecked") {
     return (
-      <AuthenticationScreen
-        actions={
-          <>
-            <PrimaryButton
-              label="Reintentar"
-              onPress={() => {
-                setState("loading");
-                setAttempt((current) => current + 1);
-              }}
-            />
-            <TextButton
-              label="Ir a iniciar sesión"
-              onPress={onLogin}
-              style={staff ? undefined : authStyles.link}
-            />
-          </>
-        }
-        badge={uncheckedBadge}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={uncheckedDisc}
+        note="Revisa tu conexión."
+        primary={{
+          label: "Reintentar",
+          onPress: () => {
+            setState("loading");
+            setAttempt((current) => current + 1);
+          },
+        }}
+        second={toLogin}
         title="No pudimos verificar tu enlace"
-      >
-        <Text variant="cuerpo" style={text}>
-          Revisa tu conexión.
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
   // C01k3's title: her first try may have activated it, so she can sign in.
   if (state === "expired" && activation && lostSave) {
-    return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={uncheckedBadge}
-        brand={staff}
-        staff={staff}
-        title="Enlace ya utilizado"
-      />
-    );
+    return <ResultScreen disc={uncheckedDisc} primary={toLogin} title="Enlace ya utilizado" />;
   }
 
   if (state === "removed") {
     return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={deadLinkBadge}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={deadLinkDisc}
+        note={deadLinkCopy[audience].removed}
+        primary={toLogin}
         title="Esta invitación ya no está activa"
-      >
-        <Text variant="cuerpo" style={text}>
-          {deadLinkCopy[audience].removed}
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
-  // C21e: an expired reset link is its title and two ways on; E-A09 keeps the disc.
+  // C21e, E-A09: an expired reset link is its title and two ways on.
   if (state === "expired" && !activation) {
     return (
-      <AuthenticationScreen
-        actions={
-          <>
-            <PrimaryButton label="Pedir un enlace nuevo" onPress={onRequestRecovery} />
-            <TextButton
-              label="Ir a iniciar sesión"
-              onPress={onLogin}
-              style={staff ? undefined : authStyles.link}
-            />
-          </>
-        }
-        badge={staff ? deadLinkBadge : undefined}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={deadLinkDisc}
+        primary={{ label: "Pedir un enlace nuevo", onPress: onRequestRecovery }}
+        second={toLogin}
         title="Este enlace ya no es válido"
       />
     );
@@ -292,22 +252,16 @@ export function PasswordLinkScreen({
 
   if (state === "expired") {
     return (
-      <AuthenticationScreen
-        actions={toLogin}
-        badge={deadLinkBadge}
-        brand={staff}
-        staff={staff}
+      <ResultScreen
+        disc={deadLinkDisc}
+        note={deadLinkCopy[audience].expired}
+        primary={toLogin}
         title="Este enlace ya no es válido"
-      >
-        <Text variant="cuerpo" style={text}>
-          {deadLinkCopy[audience].expired}
-        </Text>
-      </AuthenticationScreen>
+      />
     );
   }
 
-  // Walkthrough n.º 6 and 15: the button ends the form (under the card, or in
-  // it on E-A06) and is always on; a tap marks what is missing.
+  // Walkthrough n.º 6 and 15: the button ends the form and is always on; a tap marks what is missing.
   const save = (
     <PrimaryButton
       busy={isSubmitting}
@@ -321,11 +275,10 @@ export function PasswordLinkScreen({
       actions={save}
       eyebrow={activation ? "Activar cuenta" : "Restablecer contraseña"}
       form
-      staff={staff}
       title={activation ? "Crea tu contraseña" : "Crea una contraseña nueva"}
     >
       {failed ? (
-        <FormAlert surface={staff ? "sheet" : "ground"}>
+        <FormAlert surface={onSheet ? "sheet" : "ground"}>
           No pudimos guardar la contraseña. Inténtalo de nuevo.
         </FormAlert>
       ) : null}
@@ -360,6 +313,10 @@ export function PasswordLinkScreen({
           />
         )}
       />
+      <View style={styles.beforeSave} />
     </AuthenticationScreen>
   );
 }
+
+// C21, E-A06: 26 between the last field and the button, the gaps in it.
+const styles = StyleSheet.create({ beforeSave: { height: 2 } });

@@ -7,6 +7,9 @@ import {
   SubscriptionState,
 } from '../generated/prisma/enums';
 import { plannedSlots } from '../booking/evaluations/evaluation-rules';
+import { readBookingOpening } from '../booking/studio-settings/booking-opening';
+import { readCurrentStudioSettings } from '../booking/studio-settings/prisma-studio-settings';
+import { saveNextVersion } from '../booking/studio-settings/save-next-version';
 import { boliviaDate } from '../time/bolivia-time';
 import { deterministicId } from './deterministic-id';
 import type {
@@ -105,6 +108,29 @@ const upsertAccount = async (
       disabledAt: null,
       pendingExpiresAt: null,
       ...input.link,
+    },
+  });
+};
+
+// A studio with no Opening Date takes no booking and sells no Plan (booking
+// ADR-0022), so the development one opened with its Staff's first salaries.
+const openStudio = async (
+  transaction: Prisma.TransactionClient,
+  now: Date,
+): Promise<void> => {
+  const { openingDate } = await readBookingOpening(transaction, now);
+  if (openingDate !== null) return;
+  const { id: accountId } = await transaction.account.findFirstOrThrow({
+    where: { deletedAt: null, staffMember: { role: 'ADMINISTRATOR' } },
+    select: { id: true },
+  });
+  const values = await readCurrentStudioSettings(transaction);
+  await saveNextVersion(transaction, {
+    accountId,
+    at: now,
+    values: {
+      ...values,
+      openingDate: salariesFrom.toISOString().slice(0, 10),
     },
   });
 };
@@ -354,6 +380,8 @@ export const applyDevelopmentFixtures = async (
           skipDuplicates: true,
         });
       }
+
+      await openStudio(transaction, now);
 
       return {
         accounts: fixtures.staffMembers.length + fixtures.clients.length,

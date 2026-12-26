@@ -5,10 +5,11 @@ import { Text } from "../ui/text";
 import { addCivilDays } from "../plans/start-date-options";
 import { boliviaCivilDate } from "../time/session-format";
 import {
-  bookingClosedUntil,
+  bookingClosure,
   bookingStrip,
   bookingWindowDays,
   formatCancellationWindow,
+  noOpeningDate,
   useStudioRules,
 } from "./studio-rules";
 
@@ -54,16 +55,31 @@ describe("formatCancellationWindow", () => {
 });
 
 // Booking ADR-0022.
-describe("bookingClosedUntil", () => {
+describe("bookingClosure", () => {
   const today = boliviaCivilDate(new Date());
   const until = (openingDate: string | null, bookingOpen?: boolean) =>
-    bookingClosedUntil({ ...rules, openingDate, bookingOpen } as never);
+    bookingClosure({ ...rules, openingDate, bookingOpen } as never);
 
   it("is the opening day while the server says booking is closed", () => {
-    expect(until(addCivilDays(today, 1), false)).toBe(addCivilDays(today, 1));
+    expect(until(addCivilDays(today, 1), false)).toEqual({
+      until: addCivilDays(today, 1),
+    });
     expect(until(addCivilDays(today, 1), true)).toBeNull();
     expect(until(addCivilDays(today, 1))).toBeNull();
-    expect(bookingClosedUntil(undefined)).toBeNull();
+    expect(bookingClosure(undefined)).toBeNull();
+  });
+
+  // Owner, 2026-12-26: no date means not open yet, once the server says so.
+  it("has no day to give while the studio has none", () => {
+    expect(until(null, false)).toEqual({ until: null });
+    expect(until(null, true)).toBeNull();
+    expect(until(null)).toBeNull();
+    const soon = (openingDate: string | null, bookingOpen?: boolean) =>
+      noOpeningDate({ ...rules, openingDate, bookingOpen } as never);
+    expect(soon(null, false)).toBe(true);
+    expect(soon(null, true)).toBe(false);
+    expect(soon(addCivilDays(today, 1), false)).toBe(false);
+    expect(noOpeningDate(undefined)).toBe(false);
   });
 
   it("opens by itself on the day, though the rules were read before it", () => {

@@ -10,6 +10,41 @@
  },
  "pages": [],
  "boards": {
+  "05Tw2-mis-reservas-primera-clase.dc.html": {
+   "x": 25918,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tw2 · Mis reservas · su primera clase"
+  },
+  "05Tw-primera-clase-reservada.dc.html": {
+   "x": 25004,
+   "y": 300,
+   "w": 834,
+   "h": 1194,
+   "title": "05Tw · Hoja «¡Tu primera clase está reservada!»"
+  },
+  "03Ts2-reservar-te-avisaremos-android.dc.html": {
+   "x": 7920,
+   "y": 17546,
+   "w": 800,
+   "h": 1280,
+   "title": "03Ts2 · Reservar sin fecha de apertura · tablet Android · te avisaremos"
+  },
+  "03Ts2-reservar-te-avisaremos-horizontal.dc.html": {
+   "x": 11466,
+   "y": 16592,
+   "w": 1194,
+   "h": 834,
+   "title": "03Ts2 · Reservar sin fecha de apertura · iPad horizontal · te avisaremos"
+  },
+  "03Ts2-reservar-te-avisaremos.dc.html": {
+   "x": 8226,
+   "y": 15278,
+   "w": 834,
+   "h": 1194,
+   "title": "03Ts2 · Reservar sin fecha de apertura · iPad vertical · te avisaremos"
+  },
   "01T Iniciar Sesión (Tablet).dc.html": {
    "x": 0,
    "y": 300,
@@ -743,7 +778,7 @@
    "y": 15278,
    "w": 834,
    "h": 1194,
-   "title": "03Ts · Muy pronto · Reservar sin horario"
+   "title": "03Ts · Reservar sin fecha de apertura · iPad vertical"
   },
   "19Tp-notificaciones-empezo-la-preventa.dc.html": {
    "x": 7312,
@@ -806,7 +841,7 @@
    "y": 16592,
    "w": 1194,
    "h": 834,
-   "title": "03Ts · Muy pronto · Reservar sin horario · iPad horizontal"
+   "title": "03Ts · Reservar sin fecha de apertura · iPad horizontal"
   },
   "19Tp-notificaciones-empezo-la-preventa-horizontal.dc.html": {
    "x": 10192,
@@ -869,7 +904,7 @@
    "y": 17546,
    "w": 800,
    "h": 1280,
-   "title": "03Ts · Muy pronto · Reservar sin horario · tablet Android"
+   "title": "03Ts · Reservar sin fecha de apertura · tablet Android"
   },
   "19Tp-notificaciones-empezo-la-preventa-android.dc.html": {
    "x": 7040,
@@ -996,13 +1031,6 @@
    "w": 834,
    "h": 1194,
    "title": "16Ti2 · Tus invitadas · vacía"
-  },
-  "16Tm-regala-tres-clases.dc.html": {
-   "x": 2188,
-   "y": 26026,
-   "w": 834,
-   "h": 1194,
-   "title": "16Tm · Invita a una amiga · quedan 3 clases gratis este mes"
   },
   "16Tu-clase-del-mes-regalada.dc.html": {
    "x": 3102,
@@ -1839,6 +1867,11 @@
   }
  },
  "order": [
+  "05Tw2-mis-reservas-primera-clase.dc.html",
+  "05Tw-primera-clase-reservada.dc.html",
+  "03Ts2-reservar-te-avisaremos-android.dc.html",
+  "03Ts2-reservar-te-avisaremos-horizontal.dc.html",
+  "03Ts2-reservar-te-avisaremos.dc.html",
   "01T Iniciar Sesión (Tablet).dc.html",
   "02T Inicio (Tablet Android).dc.html",
   "02T Inicio (Tablet).dc.html",
@@ -1978,7 +2011,6 @@
   "17Tv-factura-visor-del-pdf-android.dc.html",
   "16Tv-invita-horizontal.dc.html",
   "16Ti2-tus-invitadas-vacia.dc.html",
-  "16Tm-regala-tres-clases.dc.html",
   "16Tu-clase-del-mes-regalada.dc.html",
   "16Tu2-clases-del-mes-regaladas.dc.html",
   "08Tv-elige-tu-plan-horizontal.dc.html",

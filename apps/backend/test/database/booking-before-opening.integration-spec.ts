@@ -186,12 +186,14 @@ describe('classes before the opening', () => {
     ).resolves.toMatchObject({ bookingOpen: true });
   });
 
-  it('changes nothing with no opening date, a past one, or a studio that already opened', async () => {
+  it('stays closed while it has no opening date, and open once it had arrived', async () => {
     const all = (await list(false)).length;
     const day = (days: number) => addCivilDays(today, days);
     const visible = () => list(true).then(({ length }) => length);
 
-    await expect(visible()).resolves.toBe(all);
+    // Owner, 2026-12-26: without a day the studio is not open yet.
+    await setOpening(null);
+    await expect(visible()).resolves.toBe(0);
     await setOpening(day(-1));
     await expect(visible()).resolves.toBe(all);
     // A day in the past by mistake never opened the studio.
@@ -200,6 +202,9 @@ describe('classes before the opening', () => {
 
     await setOpening(day(-2), boliviaInstant(day(-9), 0));
     await setOpening(day(5));
+    await expect(visible()).resolves.toBe(all);
+    // Nor does taking the day away close a studio that opened.
+    await setOpening(null);
     await expect(visible()).resolves.toBe(all);
   });
 
