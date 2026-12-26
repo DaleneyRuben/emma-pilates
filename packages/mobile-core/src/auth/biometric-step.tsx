@@ -119,6 +119,7 @@ export function BiometricStep() {
           />
           <TextButton
             disabled={busy}
+            keepsInk
             label="Ahora no"
             onPress={() => void biometrics.dismissOffer()}
             size="large"

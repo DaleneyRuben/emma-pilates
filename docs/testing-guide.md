@@ -12991,7 +12991,7 @@ C. **The badge with nobody signed in.** In either app with push allowed, sign
 ## Test 211: the Face ID switch after «Ahora no» or «No permitir» (TestFlight 1.3.0)
 
 The owner's finding on TestFlight 1.3.0 (2026-11-27): a new Client who did
-not turn Face ID on at «¿Entrar con Face ID?» found no **Entrar con Face ID**
+not turn Face ID on when the app offered it found no **Entrar con Face ID**
 in Perfil. Her iPhone's **Ajustes › Emma Pilates** showed Face ID off: she had
 answered **No permitir** to iOS's own Face ID alert, and iOS then tells the
 app it cannot use Face ID, as on a phone without it. **This needs a native

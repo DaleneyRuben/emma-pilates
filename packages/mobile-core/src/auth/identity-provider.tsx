@@ -253,8 +253,9 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     const reoffer = result.keyLost === true && manager.canUseBiometrics();
     setBiometricsEnabled(result.keyLost !== true);
     setBiometricOffer(reoffer);
+    keepOfferPending(reoffer);
     setIdentity({ session: result.session, status: "signed-in" });
-  }, [manager]);
+  }, [keepOfferPending, manager]);
 
   const logout = useCallback(async () => {
     if (identity.session === null) {
@@ -320,9 +321,10 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
 
   const disableBiometrics = useCallback(async () => {
     await manager.disableBiometrics();
+    keepOfferPending(false);
     setBiometricsEnabled(false);
     setEnabledNotice(false);
-  }, [manager]);
+  }, [keepOfferPending, manager]);
 
   const dismissOffer = useCallback(async () => {
     setBiometricOffer(false);

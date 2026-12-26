@@ -125,6 +125,7 @@ describe("«Entra con Face ID» between the password and the app", () => {
     await press(screen, "Ahora no");
 
     expect(manager.declineBiometricOffer).toHaveBeenCalledTimes(1);
+    expect(await manager.isBiometricOfferPending()).toBe(false);
     expect(screen.getByText("App alone")).toBeOnTheScreen();
     expect(screen.queryByText(/^Listo/)).toBeNull();
   });
@@ -160,6 +161,8 @@ describe("«Entra con Face ID» between the password and the app", () => {
     expect(manager.enableBiometrics).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Usar Face ID" })).toBeBusy();
     expect(screen.getByRole("button", { name: "Ahora no" })).toBeDisabled();
+    // Off, but as drawn: it does not shrink while the prompt is up.
+    expect(screen.getByText("Ahora no")).toHaveStyle({ fontSize: 16 });
     await act(async () => answer(true));
     expect(screen.getByText("App alone")).toBeOnTheScreen();
   });
@@ -196,6 +199,45 @@ describe("«Entra con Face ID» between the password and the app", () => {
     const later = await launch(manager);
     expect(await later.findByText("App alone")).toBeOnTheScreen();
     expect(later.queryByRole("header", title)).toBeNull();
+  });
+
+  it("does not come back while she sees the app as somebody else", async () => {
+    const seen = { ...client, impersonation: {} } as MobileSession;
+    const manager = managerWith({ restore: jest.fn().mockResolvedValue(seen) });
+    await manager.setBiometricOfferPending(true);
+    const screen = await launch(manager);
+    expect(await screen.findByText("App alone")).toBeOnTheScreen();
+  });
+
+  // The app was closed over the prompt itself, once the key was saved.
+  it("forgets a pending offer once Face ID opened the app", async () => {
+    const manager = managerWith({
+      hasBiometricSession: jest.fn().mockResolvedValue(true),
+      unlockWithBiometrics: jest.fn().mockResolvedValue({ session: client, status: "signed-in" }),
+    });
+    await manager.setBiometricOfferPending(true);
+    const screen = await launch(manager);
+    await screen.findByText("Sign-in");
+    await act(async () => navigation.biometricLock?.onUnlock());
+
+    expect(screen.getByText("App alone")).toBeOnTheScreen();
+    expect(await manager.isBiometricOfferPending()).toBe(false);
+  });
+
+  // ADR-0112: a phone from before it that could not keep its key.
+  it("keeps the offer for the next launch when the key was lost", async () => {
+    const manager = managerWith({
+      hasBiometricSession: jest.fn().mockResolvedValue(true),
+      unlockWithBiometrics: jest
+        .fn()
+        .mockResolvedValue({ keyLost: true, session: client, status: "signed-in" }),
+    });
+    const screen = await launch(manager);
+    await screen.findByText("Sign-in");
+    await act(async () => navigation.biometricLock?.onUnlock());
+
+    expect(screen.getByRole("header", title)).toBeOnTheScreen();
+    expect(await manager.isBiometricOfferPending()).toBe(true);
   });
 
   it("never holds a launch when the phone cannot say whether it is pending", async () => {

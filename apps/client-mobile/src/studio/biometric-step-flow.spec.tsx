@@ -87,4 +87,33 @@ describe("«Entra con Face ID» before the Client app", () => {
       timeout: 10_000,
     });
   });
+
+  // The step replaces the navigation, and with it what it remembered of the link.
+  it("does not open again a link she had already answered signed out", async () => {
+    const home = () =>
+      jsonResponse({ welcomeSeen: true, attendedThisWeek: 0, hasBooked: false, firstClass: null });
+    const runtime = createClientRuntime(routeFetcher({ "/api/v1/clients/current/home": home }));
+    Object.assign(runtime.sessionManager, { canUseBiometrics: () => true });
+    runtime.sessionManager.restore.mockResolvedValue(null);
+    runtime.sessionManager.start.mockResolvedValue({ accountId: "account-1", role: "client" });
+    runtime.login.mockResolvedValue({ credential: "credential-1", status: "created" });
+    runtime.linkSource.getInitialURL = async () =>
+      "https://links.emmapilates.test/client/authentication/confirm-email-change?token=secret";
+    runtime.authenticationApi.completeEmailChange = jest
+      .fn()
+      .mockResolvedValue({ status: "changed" });
+    const screen = await render(<App runtime={runtime} />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Continuar" }));
+    await fireEvent.changeText(await screen.findByTestId("login-email"), "ana@example.com");
+    await fireEvent.changeText(screen.getByTestId("login-password"), "local password");
+    await fireEvent.press(screen.getByTestId("login-submit"));
+    expect(await screen.findByRole("header", step)).toBeOnTheScreen();
+    await later(screen);
+
+    await waitFor(() => expect(screen.getByTestId("tab-booking")).toBeOnTheScreen(), {
+      timeout: 10_000,
+    });
+    expect(runtime.authenticationApi.completeEmailChange).toHaveBeenCalledTimes(1);
+  });
 });
