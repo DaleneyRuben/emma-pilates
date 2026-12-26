@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createQrHolds } from '../../src/booking/payments/qr-hold/qr-hold';
+import { createPrismaUnfinishedPurchases } from '../../src/booking/payments/unfinished-purchases/prisma-unfinished-purchases';
 import {
   createPrismaStudioSettings,
   readCurrentStudioSettings,
@@ -66,23 +67,77 @@ describe('selling Plans without an Opening Date', () => {
   ) =>
     world.commands().submitTransfer({ purchaseIntentId }, client, randomUUID());
 
-  it('refuses a purchase in the app at each of its steps', async () => {
+  const startOf = async (clientId: string) => {
+    const { startsOn } = await world.prisma.subscription.findFirstOrThrow({
+      where: { clientId },
+    });
+    return startsOn.toISOString().slice(0, 10);
+  };
+
+  it('refuses to start a purchase in the app, or to change it to another Plan', async () => {
     const started = await world.newClient('Empezó');
-    const withReceipt = await world.newClient('Con comprobante');
     const late = await world.newClient('Sin empezar');
-    const first = await buy(started);
-    const second = await buy(withReceipt);
-    await attach(withReceipt, second.id);
+    const intent = await buy(started);
     await setOpening(null);
 
     await expect(codeOf(buy(late))).resolves.toBe(refusal);
-    await expect(codeOf(attach(started, first.id))).resolves.toBe(refusal);
-    await expect(codeOf(submit(withReceipt, second.id))).resolves.toBe(refusal);
+    await createPrismaUnfinishedPurchases(world.prisma, {
+      now: () => now,
+    }).closeOwn(intent.id, started);
+    await expect(codeOf(buy(started))).resolves.toBe(refusal);
+  });
+
+  // Owner, 2026-12-26: she may have paid already.
+  it('finishes a purchase started before the date was taken away', async () => {
+    await setOpening('2026-10-05');
+    const started = await world.newClient('Empezó');
+    const intent = await buy(started);
+    await setOpening(null);
+
+    await attach(started, intent.id);
+    const payment = await submit(started, intent.id);
+    expect(payment.state).toBe('pending');
+    await world
+      .commands()
+      .confirmTransfer({ paymentId: payment.id }, await administrator());
+
+    // The day it was sold for, which was the Opening Date.
+    await expect(startOf(started.clientId)).resolves.toBe('2026-10-05');
+  });
+
+  it('starts it the day it is confirmed when its own has passed', async () => {
+    await setOpening('2026-10-05');
+    const started = await world.newClient('Empezó');
+    const intent = await buy(started);
+    await setOpening(null);
+    await attach(started, intent.id);
+    const payment = await submit(started, intent.id);
+
+    await world
+      .commands(new Date('2026-10-08T15:00:00.000Z'))
+      .confirmTransfer({ paymentId: payment.id }, await administrator());
+
+    await expect(startOf(started.clientId)).resolves.toBe('2026-10-08');
+  });
+
+  it('takes no receipt once that purchase expired', async () => {
+    await setOpening('2026-10-05');
+    const started = await world.newClient('Empezó');
+    const intent = await buy(started);
+    await setOpening(null);
+    const receipt = await world.readyReceipt(started.accountId);
+
     await expect(
-      world.prisma.payment.count({
-        where: { clientId: { in: [late.clientId, withReceipt.clientId] } },
-      }),
-    ).resolves.toBe(0);
+      codeOf(
+        world
+          .commands(new Date(intent.expiresAt))
+          .attachReceipt(
+            { purchaseIntentId: intent.id, imageAssetId: receipt.id },
+            started,
+            randomUUID(),
+          ),
+      ),
+    ).resolves.toBe('purchase_intent_expired');
   });
 
   it('refuses a sale at the desk in cash, by QR and by transfer', async () => {

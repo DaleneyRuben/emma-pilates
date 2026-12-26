@@ -240,12 +240,15 @@ export function createPrismaPaymentCommands(
       buyer: Buyer;
       planId: string;
       now: Date;
-      /** Hiding the Plan does not stop a purchase that is already open. */
+      /**
+       * Neither hiding the Plan nor removing the Opening Date stops a
+       * purchase that is already open.
+       */
       started?: true;
     },
   ) => {
     const { buyer, now } = input;
-    await requirePlansOnSale(transaction, now);
+    if (input.started !== true) await requirePlansOnSale(transaction, now);
     const plan = await transaction.plan.findUnique({
       where: { id: input.planId },
       select: {
@@ -771,7 +774,6 @@ export function createPrismaPaymentCommands(
         },
         async () => {
           const now = dependencies.now();
-          await requirePlansOnSale(transaction, now);
           await lockBuyer(transaction, { clientId, now });
           const intent = await loadOwnedIntent(
             transaction,

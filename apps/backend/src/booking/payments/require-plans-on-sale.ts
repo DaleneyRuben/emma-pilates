@@ -7,8 +7,9 @@ import { PaymentRuleError } from './payment-errors';
 
 /**
  * Booking ADR-0022 (owner, 2026-12-26): with no Opening Date nobody buys a
- * Plan, in the app or at the desk. A Payment already sent is still reviewed,
- * and Courtesy Access and Evaluations are not sales of a Plan.
+ * Plan, in the app or at the desk. A purchase already open is still finished,
+ * a Payment already sent is still reviewed, and Courtesy Access and
+ * Evaluations are not sales of a Plan.
  */
 export const requirePlansOnSale = async (
   transaction: Prisma.TransactionClient,
