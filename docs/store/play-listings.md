@@ -106,7 +106,7 @@ Remade on 2026-12-18 in the studio's Brand Book look and approved by the owner (
 - A Marfil ground with Oranienbaum headlines in Plomo cálido over a Palo de rosa rule.
 - The colour logo on the first frame.
 - The architect's renders of the studio in large circles, with soft Arena and Rosa empolvado circles crossing the frame edges.
-- A plain black iPhone or iPad showing the real 1.5.0 screen, with one piece of it lifted out as a callout.
+- A plain black iPhone or iPad showing the real 1.7.0 screen, with one piece of it lifted out as a callout.
 
 **Feature graphic and header**
 - The reformer room render under a warm shade.
@@ -160,8 +160,8 @@ node scripts/store-graphics/brand-book.mjs [shots|brand]
 - The script reads its sources from `scripts/store-graphics/brand-book/`: the app screens in `cap/phone/` and `cap/tablet/`, the renders and logo files in `img/`. The copy and the layout are in the script.
 - The fonts load from Google Fonts, so it needs network access. Playwright comes from the admin web, so run `yarn install` first.
 - After a screen changes, replace its capture in `cap/`:
-  - phone: 1170 × 2532, an iPhone at 390 pt
-  - tablet: 1668 × 2388, an iPad Pro 11 in the tablet layout
+  - phone: 1206 × 2622, an iPhone 16 Pro with its status bar at 9:41
+  - tablet: 1668 × 2420, an iPad Pro 11 in the tablet layout
 
   If the screen's layout moved, check the callout rectangles (`CALL` in the script).
 
@@ -170,7 +170,7 @@ node scripts/store-graphics/brand-book.mjs [shots|brand]
 Remade on 2026-12-18 in the same Brand Book look as Emma Pilates and approved by the owner (design follow-ups [343](../design/prompts/followups/343-staff-store-graphics-brand-book.md) and [343a](../design/prompts/followups/343a-staff-store-frame-1-render.md) for the screenshots, [343c](../design/prompts/followups/343c-staff-store-header-centred.md) option S-C for the feature graphic and App Store header).
 
 **Screenshots**
-- The same system as Emma Pilates: a Marfil ground, Oranienbaum headlines over a Palo de rosa rule, an architect's render in a large circle, a plain black iPhone or iPad with the real 1.5.0 staff screen and one piece of it lifted out as a callout.
+- The same system as Emma Pilates: a Marfil ground, Oranienbaum headlines over a Palo de rosa rule, an architect's render in a large circle, a plain black iPhone or iPad with the real 1.7.0 staff screen and one piece of it lifted out as a callout.
 - The first frame carries the colour logo and «Para instructoras y recepción de Emma Pilates Studio».
 - The renders are reception (page 9), the lockers and shop (page 11), the lockers (page 12) and the reformer room (page 13, shown from a different side than on Emma Pilates). No frame shows a restroom sign or door, the studio's wall logo or a cut-off sign (343a).
 
@@ -210,7 +210,7 @@ As for Emma Pilates, each size is laid out at its own aspect ratio, and every fi
 
 **About the renders.** The permission, source and processing are the same as for Emma Pilates (see above): renders by the architect (Núcleo Diseño Interior), used with permission granted on 2026-12-18, taken from the presentation PDF (pages 9 and 11–14), where the embedded images are the only source. The files in `scripts/store-graphics/brand-book/staff/img/` are those images upscaled with Lanczos and a light unsharp mask; `arcos-frente.jpg` is page 14 cropped to the header's ratio around its centre arch and upscaled to 3840 px wide. None is retouched.
 
-Staff goes out ad hoc. The screens were captured on 2026-12-11 from the redesigned 1.5.0 screens (AFT-032), with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
+Staff goes out ad hoc. The screens were captured on 2026-12-26 from the 1.7.0 screens, with tablet captures in the real tablet layouts. The client's 2026-12-11 raw captures are still in `graphics/raw/client/`, but nothing uses them now.
 
 **To make them again**, run:
 
