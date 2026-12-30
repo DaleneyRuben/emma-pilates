@@ -1,5 +1,6 @@
 import { createPrismaAccountClosure } from '../../src/booking/account-closure/prisma-account-closure';
 import { createPrismaClientContacts } from '../../src/booking/first-90-days/client-contacts';
+import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
 import {
   closureNow,
   closurePassword,
@@ -55,4 +56,55 @@ describe('what was written about a Client who closes her Account', () => {
       expect.objectContaining({ note: 'Está embarazada, vuelve en marzo' }),
     ]);
   });
+
+  it.each([
+    ['nobody answered', null],
+    ['approved', 'approved'],
+    ['refused', 'refused'],
+  ] as const)(
+    'erases why she asked for a pause %s, and Pausas still lists it',
+    async (_, decision) => {
+      const mariana = await world.newClient('Mariana Justiniano');
+      const pauses = createPrismaPaymentCommands(world.prisma, {
+        now: () => closureNow,
+      });
+      const { id } = await pauses.requestFreeze(
+        {
+          subscriptionId: mariana.subscriptionId,
+          startsOn: '2026-09-28',
+          endsOn: '2026-10-05',
+          reason: 'Me operan de la rodilla',
+        },
+        mariana.principal,
+      );
+      if (decision !== null) {
+        await pauses.decideFreeze(
+          { freezeId: id, decision },
+          world.administrator,
+        );
+      }
+
+      await close(mariana);
+
+      const listed = [
+        ...(await pauses.listRequestedFreezes(world.administrator)),
+        ...(await pauses.listDecidedFreezes(world.administrator)),
+      ].filter((row) => row.id === id);
+      expect(listed).toEqual([
+        expect.objectContaining({
+          clientName: 'Cliente eliminado',
+          startsOn: '2026-09-28',
+          endsOn: '2026-10-05',
+          state: decision ?? 'requested',
+          reason: '—',
+        }),
+      ]);
+      await expect(
+        world.prisma.freeze.findUniqueOrThrow({
+          where: { id },
+          select: { reason: true },
+        }),
+      ).resolves.toEqual({ reason: '—' });
+    },
+  );
 });
