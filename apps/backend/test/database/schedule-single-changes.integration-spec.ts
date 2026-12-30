@@ -171,7 +171,11 @@ describe('Classes changed alone and their weekly series', () => {
         account: { select: { id: true } },
       },
     });
-    return world.prisma.booking.create({
+    await world.prisma.subscription.update({
+      where: { id: ana.subscriptions[0].id },
+      data: { remainingClassAllowance: { decrement: 1 } },
+    });
+    await world.prisma.booking.create({
       data: {
         sessionId: (await classOn(date)).id,
         clientId: ana.id,
