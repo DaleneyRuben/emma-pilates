@@ -73,6 +73,7 @@ describe('Prisma evaluation booking commands', () => {
           branchName: 'Centro',
           nutritionistName: 'Carla Rivas',
           bookable: true,
+          coveredByPlan: true,
           included: true,
           priceCentavos: 0,
         },

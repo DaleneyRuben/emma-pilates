@@ -170,7 +170,10 @@ export function EvaluationAvailabilityScreen({
   // turno, the screen offers no other Evaluation to pay for.
   const awaitingNewSlot =
     movingNow === null && items.some((evaluation) => evaluation.slotReleased === true);
-  const days = availability === null ? [] : openDays(availability, movingNow?.slotId);
+  const days =
+    availability === null
+      ? []
+      : openDays(availability, movingNow?.slotId, hasPlan && movingNow === null);
   const offer = availability === null ? null : planOfferLine(availability, hasPlan);
   // C13b2 (follow-up 294 §2): without a Plan a time opens the sheet, never a booking.
   const pick = (slot: EvaluationSlotDto) =>

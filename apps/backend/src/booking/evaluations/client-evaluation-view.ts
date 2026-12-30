@@ -24,7 +24,9 @@ export const toClientEvaluationView = (
     row.payment?.state === 'CONFIRMED' ||
     row.payment?.state === 'PENDING' ||
     // C13h: a booked Evaluation still shows what its new receipt must cover.
-    (row.payment?.state === 'REJECTED' && row.state === EvaluationState.BOOKED)
+    (row.payment?.state === 'REJECTED' &&
+      row.state === EvaluationState.BOOKED &&
+      row.attendedAt === null)
       ? row.payment.amountDueCentavos
       : 0,
   paymentId: row.paymentId,

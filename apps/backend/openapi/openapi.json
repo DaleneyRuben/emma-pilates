@@ -24109,7 +24109,11 @@
           },
           "bookable": {
             "type": "boolean",
-            "description": "Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription"
+            "description": "Published, unbooked and outside the Studio Settings cancellation window. Read alone, also covered by an active Subscription"
+          },
+          "coveredByPlan": {
+            "type": "boolean",
+            "description": "False when no active Subscription covers its date: a new Evaluation cannot be booked there, a Paid Evaluation can still be moved there (audit V07-01)"
           },
           "included": {
             "type": "boolean",

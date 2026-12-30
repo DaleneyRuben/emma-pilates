@@ -31,6 +31,7 @@ import {
   kindLine,
   useDayEvaluations,
 } from "./admin-evaluations";
+import { useMinuteClock } from "../ui/use-minute-clock";
 import { EndEvaluationSheet } from "./end-evaluation-sheet";
 
 /**
@@ -80,6 +81,8 @@ function EvaluationDetail({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const paid = isPaid(evaluation);
+  // Once it starts it took place: the server refuses both (audit V07-02).
+  const started = new Date(evaluation.startsAt) <= useMinuteClock();
   const tag = coverageLabel(evaluation);
   const facts = evaluationFacts(evaluation);
 
@@ -118,15 +121,17 @@ function EvaluationDetail({
               title={evaluation.clientName}
             />
             {facts.length === 0 ? null : <DataCard rows={facts} testID="evaluation-facts" />}
-            <OutlinedButton
-              label={paid ? "Liberar horario" : "Cancelar evaluación"}
-              onPress={() => {
-                setFailed(false);
-                setAsking(true);
-              }}
-              testID="evaluation-end"
-              tone="error"
-            />
+            {started ? null : (
+              <OutlinedButton
+                label={paid ? "Liberar horario" : "Cancelar evaluación"}
+                onPress={() => {
+                  setFailed(false);
+                  setAsking(true);
+                }}
+                testID="evaluation-end"
+                tone="error"
+              />
+            )}
           </View>
         </ReviewColumn>
       </FootScrollView>

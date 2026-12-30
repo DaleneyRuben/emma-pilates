@@ -1,7 +1,8 @@
+import type { EvaluationAvailabilityDto } from "@pilates/api-contracts";
 import { render, fireEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import { EvaluationSlotPicker, SoleNutritionist } from "./evaluation-slot-picker";
+import { EvaluationSlotPicker, openDays, SoleNutritionist } from "./evaluation-slot-picker";
 import { dayName, firstDay, secondDay, slot } from "./evaluation-test-support";
 
 const paid = slot("slot-1", firstDay, "09:00", { included: false, priceCentavos: 7_000 });
@@ -50,6 +51,35 @@ describe("EvaluationSlotPicker prices", () => {
     expect(screen.getByTestId("card-strip-fade-after")).toBeOnTheScreen();
     await fireEvent(strip, "contentSizeChange", 200, 56);
     expect(screen.queryByTestId("card-strip-fade-after")).toBeNull();
+  });
+});
+
+// Audit V07-01: she paid for a time after her plan's end and was refused.
+describe("openDays", () => {
+  const within = { ...paid, coveredByPlan: true };
+  const after = { ...free, coveredByPlan: false };
+  const listed = {
+    days: [
+      { date: firstDay, slots: [within] },
+      { date: secondDay, slots: [after] },
+    ],
+    months: [],
+    planCoversEvaluation: true,
+    includedEvaluation: "none",
+    priceCentavos: 7_000,
+  } as const satisfies EvaluationAvailabilityDto;
+
+  it("leaves out of a new booking the times her plan does not reach", () => {
+    expect(openDays(listed, undefined, true).map((day) => day.date)).toEqual([firstDay]);
+  });
+
+  it("keeps them to move a paid one, or to look without a plan", () => {
+    expect(openDays(listed).map((day) => day.date)).toEqual([firstDay, secondDay]);
+  });
+
+  it("keeps the times of a server that does not say it", () => {
+    const older = { ...listed, days: [{ date: firstDay, slots: [paid] }] };
+    expect(openDays(older, undefined, true)).toHaveLength(1);
   });
 });
 

@@ -39,7 +39,17 @@ const deletions = (fetcher: jest.Mock, id: string) =>
       (init as RequestInit | undefined)?.method === "DELETE",
   );
 
+// The day's evaluations are at 10:30 and 16:00: the tests read them at `time`.
+const realNow = Date.now;
+const readAt = (time: string) => {
+  const start = realNow();
+  const chosen = new Date(`${boliviaCivilDate(new Date())}T${time}:00.000-04:00`).getTime();
+  jest.spyOn(Date, "now").mockImplementation(() => chosen + realNow() - start);
+};
+
 describe("Evaluaciones in Horario (E-H14/H15)", () => {
+  beforeEach(() => readAt("08:00"));
+
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -191,6 +201,20 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(screen.queryByText("Plan")).toBeNull();
     expect(screen.queryByText("Vence")).toBeNull();
     expect(screen.queryByText("Teléfono")).toBeNull();
+  });
+
+  // Audit V07-02: once it starts it took place; nobody frees its time.
+  it.each([
+    ["10:29", true],
+    ["10:31", false],
+  ])("offers «Liberar horario» only before the start (%s)", async (time, offered) => {
+    readAt(time);
+    const { screen } = await openEvaluations("coordinator", [isabel]);
+
+    await fireEvent.press(await screen.findByTestId("evaluation-row-evaluation-isabel"));
+
+    expect(await screen.findByTestId("evaluation-hero")).toBeOnTheScreen();
+    expect(screen.queryByTestId("evaluation-end") !== null).toBe(offered);
   });
 
   it("opens the detail in the tablet's centred column (E-H14T/H15T)", async () => {

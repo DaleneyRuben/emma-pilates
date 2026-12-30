@@ -18,15 +18,24 @@ import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
 
 export type OpenDay = { date: string; slots: EvaluationSlotDto[] };
 
-/** The days with a bookable slot, leaving out the slot she already holds. */
+/**
+ * The days with a bookable slot, leaving out the slot she already holds and,
+ * for a new one, those her plan does not reach: she would pay and be refused.
+ */
 export const openDays = (
   availability: EvaluationAvailabilityDto,
   currentSlotId?: string,
+  withinPlan = false,
 ): OpenDay[] =>
   availability.days
     .map((day) => ({
       date: day.date,
-      slots: day.slots.filter((slot) => slot.bookable && slot.id !== currentSlotId),
+      slots: day.slots.filter(
+        (slot) =>
+          slot.bookable &&
+          slot.id !== currentSlotId &&
+          !(withinPlan && slot.coveredByPlan === false),
+      ),
     }))
     .filter((day) => day.slots.length > 0);
 
