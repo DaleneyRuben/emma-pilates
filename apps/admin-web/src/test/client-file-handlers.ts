@@ -12,7 +12,7 @@ export const clientFileHandlers = ({ payments }: { payments: boolean }) => [
   http.get(apiUrl("/api/v1/assistant/clients/:clientId/bookings"), () =>
     jsonResponse([]),
   ),
-  http.get(apiUrl("/api/v1/assistant/clients/:clientId/class-history"), () =>
+  http.get(apiUrl("/api/v1/administrator/clients/:clientId/class-history"), () =>
     jsonResponse([]),
   ),
   http.get(

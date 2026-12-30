@@ -76,6 +76,17 @@ const history: ClassHistoryEntryDto[] = [
     endsAt: "2026-10-29T23:20:00.000Z",
     outcome: "attended",
   },
+  {
+    bookingId: "b0000000-0000-5000-8000-000000000008",
+    sessionId: "50000000-0000-5000-8000-000000000008",
+    classTypeName: "Mat Pilates",
+    trainerName: "Carla Rojas",
+    trainerPhoto: null,
+    branchName: "Equipetrol",
+    startsAt: "2026-10-27T22:30:00.000Z",
+    endsAt: "2026-10-27T23:20:00.000Z",
+    outcome: "absent",
+  },
 ];
 
 const fileReads: string[] = [];
@@ -86,7 +97,7 @@ const fileHandlers = () => [
   http.get(apiUrl(`${assistantClientPath}/bookings`), () =>
     jsonResponse(upcoming),
   ),
-  http.get(apiUrl(`${assistantClientPath}/class-history`), () =>
+  http.get(apiUrl(`${clientsPath}/:clientId/class-history`), () =>
     jsonResponse(history),
   ),
   http.get(apiUrl("/api/v1/administrator/payments"), ({ request }) => {
@@ -181,10 +192,17 @@ describe("The Client file's tabs", () => {
     ).toHaveLength(2);
     expect(within(next).getByText("En espera")).toBeInTheDocument();
     const past = within(panel).getByRole("region", { name: "Historial" });
-    expect(within(past).getByText("Barre · jue 29 oct")).toBeInTheDocument();
+    const [came, missed] = within(past).getAllByRole("listitem");
+    expect(within(came!).getByText("Barre · jue 29 oct")).toBeInTheDocument();
     expect(
-      within(past).getByText("Carla Rojas · Sucursal Equipetrol"),
+      within(came!).getByText("Carla Rojas · Sucursal Equipetrol"),
     ).toBeInTheDocument();
+    expect(within(came!).getByText("Asistió")).toBeInTheDocument();
+    // RW-clientas-ficha-reservas: the class she missed too.
+    expect(
+      within(missed!).getByText("Mat Pilates · mar 27 oct"),
+    ).toBeInTheDocument();
+    expect(within(missed!).getByText("Faltó")).toBeInTheDocument();
     expect(
       within(panel).queryByRole("img", { name: "5 de 8" }),
     ).not.toBeInTheDocument();
@@ -213,8 +231,11 @@ describe("The Client file's tabs", () => {
   it("says once that her classes could not be read", async () => {
     server.use(...fileHandlers(), ...signedInHandlers());
     server.use(
-      ...["bookings", "class-history"].map((list) =>
-        http.get(apiUrl(`${assistantClientPath}/${list}`), () =>
+      ...[
+        `${assistantClientPath}/bookings`,
+        `${clientsPath}/:clientId/class-history`,
+      ].map((path) =>
+        http.get(apiUrl(path), () =>
           problemResponse(500, "unexpected_error"),
         ),
       ),

@@ -1,6 +1,11 @@
 import type { Provider } from '@nestjs/common';
 import type { PrismaClient } from '../../generated/prisma/client';
 import {
+  AdministrationError,
+  requireOperations,
+} from '../administration/administration-errors';
+import { findClassHistory } from '../catalog/prisma-class-history';
+import {
   exportAdministratorClients,
   listAdministratorClients,
   readAdministratorClient,
@@ -26,6 +31,12 @@ export const administratorClientProvider = (prismaToken: symbol): Provider => ({
         listAdministratorClients(query, principal, dependencies),
       read: (command, principal) =>
         readAdministratorClient(command, principal, dependencies),
+      classHistory: async ({ clientId }, principal) => {
+        requireOperations(principal);
+        const client = await dependencies.directory.read(clientId);
+        if (client === null) throw new AdministrationError('client_not_found');
+        return findClassHistory(prisma)(client.id, { includeAbsences: true });
+      },
       export: (query, principal) =>
         exportAdministratorClients(query, principal, dependencies),
       updateProfile: async (command, principal) => {

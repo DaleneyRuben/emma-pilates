@@ -1,5 +1,8 @@
+import type { FactoryProvider } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { administratorClientProvider } from '../../src/booking/clients/administrator-client-operations';
+import type { AdministratorClientOperations } from '../../src/booking/clients/administrator-clients.controller';
 import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalog-repository';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
@@ -126,6 +129,38 @@ describe('Client class history', () => {
       [pastStarts[1], 'absent'],
       [pastStarts[0], 'attended'],
     ]);
+  });
+
+  // RW-clientas-ficha-reservas: the web's «Historial» says «Faltó».
+  it('gives the Client file of the web her missed classes too, never to an Assistant', async () => {
+    const { useFactory } = administratorClientProvider(
+      Symbol('prisma'),
+    ) as FactoryProvider<AdministratorClientOperations>;
+    const operations = await useFactory(prisma);
+    const readBy = (role: 'administrator' | 'coordinator' | 'assistant') =>
+      operations.classHistory(
+        { clientId: lucia.id },
+        {
+          accountId: 'account',
+          authenticationSessionId: 'session',
+          identity: {
+            kind: 'staff',
+            staffMemberId: 'staff',
+            role,
+            branchIds: [],
+          },
+        },
+      );
+
+    for (const role of ['administrator', 'coordinator'] as const) {
+      expect((await readBy(role)).map(({ outcome }) => outcome)).toEqual([
+        'absent',
+        'attended',
+      ]);
+    }
+    await expect(readBy('assistant')).rejects.toMatchObject({
+      code: 'administration_access_denied',
+    });
   });
 
   it('leaves out Bookings with no attendance taken', async () => {

@@ -5384,6 +5384,47 @@
         ]
       }
     },
+    "/api/v1/administrator/clients/{clientId}/class-history": {
+      "get": {
+        "description": "Her past classes with attendance taken, newest first: attended and absent",
+        "operationId": "listAdminClientClassHistory",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassHistoryEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorClients"
+        ]
+      }
+    },
     "/api/v1/administrator/payments": {
       "get": {
         "operationId": "listAdminPayments",
