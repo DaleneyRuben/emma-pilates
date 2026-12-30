@@ -85,6 +85,8 @@ export const requireAssignable = async (
     classTypeId: string;
     trainerStaffMemberId: string;
   },
+  // A class already on the schedule is still held after its type is archived.
+  { existingClass = false } = {},
 ) => {
   const [branch, classType, trainer] = await Promise.all([
     transaction.branch.findUnique({
@@ -110,7 +112,7 @@ export const requireAssignable = async (
   if (branch === null || branch.archivedAt !== null) {
     throw new AdministrationError('branch_not_found');
   }
-  if (classType === null || classType.archivedAt !== null) {
+  if (classType === null || (classType.archivedAt !== null && !existingClass)) {
     throw new AdministrationError('class_type_not_found');
   }
   if (
