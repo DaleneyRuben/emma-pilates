@@ -29,7 +29,7 @@ import {
 import { endObservationWithVoidedSale } from './observation/end-with-voided-sale';
 import { givePaidDaysBack, readPaidDays } from './paid-days-of-client';
 import {
-  recoverFounderLostByCut,
+  recoverFounderLostBySale,
   restorePlansCutBySale,
 } from './restore-cut-plan';
 import { returnMovedClasses } from './return-moved-classes';
@@ -183,7 +183,7 @@ export const createPrismaVoidPayment = (
       });
     }
 
-    await recoverFounderLostByCut(
+    await recoverFounderLostBySale(
       transaction,
       recordNotification,
       { ...voided, paymentId: payment.id },

@@ -174,16 +174,15 @@ export const restorePlansCutBySale = async (
   return asCut;
 };
 
-// Her founder place comes back only when it was the cut days that cost it:
-// she lost it after this sale, and with them still missing she would not
-// recover it.
-export const recoverFounderLostByCut = async (
+// Her founder place comes back only when this sale cost it: by starting too
+// late, so she lost it with the sale itself; or by the days it cut, so she
+// lost it afterwards and with them still missing she would not recover it.
+export const recoverFounderLostBySale = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
   input: VoidedCut,
   asCut: CutPlans,
 ): Promise<void> => {
-  if (asCut.size === 0) return;
   const { clientId, paymentId, actor, now } = input;
   const plans = await transaction.subscription.findMany({
     where: { clientId, endedByVoid: false },
@@ -195,11 +194,12 @@ export const recoverFounderLostByCut = async (
   });
   const whole = { clientId, now, plans, planDates: new Map() };
   const lost = await findFounderToRecover(transaction, whole);
-  if (lost === null || lost.lostAt <= (sale.decidedAt ?? sale.createdAt)) {
-    return;
+  const soldAt = sale.decidedAt ?? sale.createdAt;
+  if (lost === null || lost.lostAt < soldAt) return;
+  if (lost.lostAt > soldAt) {
+    const before = { ...whole, planDates: asCut };
+    if ((await findFounderToRecover(transaction, before)) !== null) return;
   }
-  const before = { ...whole, planDates: asCut };
-  if ((await findFounderToRecover(transaction, before)) !== null) return;
   await recoverFounderPlace(transaction, recordNotification, {
     ...whole,
     correlationId: paymentId,
