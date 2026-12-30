@@ -5,6 +5,11 @@ import {
   AuditOutcome,
   type StaffRole,
 } from '../../generated/prisma/enums';
+import {
+  attributeClient,
+  type AcquisitionChannel,
+  type ClientAttribution,
+} from './acquisition';
 import { AcquisitionError } from './acquisition-errors';
 import type {
   ClientAcquisitionStore,
@@ -70,6 +75,26 @@ const readView = async (
   };
 };
 
+// A code nobody edited keeps the person it named, even after she changed it:
+// the friend counts for the code's owner, not for its text (decision 13).
+const keptAttribution = (
+  { referralCode, referrer }: ClientAcquisitionView,
+  input: {
+    declaredChannel: AcquisitionChannel;
+    referralCode: string | null;
+  },
+): ClientAttribution | null =>
+  referrer === null || input.referralCode !== referralCode
+    ? null
+    : attributeClient({
+        declaredChannel: input.declaredChannel,
+        referralCode,
+        holder:
+          referrer.kind === 'client'
+            ? { kind: 'client', clientId: referrer.id }
+            : { kind: 'trainer', staffMemberId: referrer.id },
+      });
+
 const audit = (
   transaction: Prisma.TransactionClient,
   record: {
@@ -102,11 +127,9 @@ export const createPrismaClientAcquisitionStore = (
     prisma.$transaction(async (transaction) => {
       const previous = await readView(transaction, input.clientId);
       if (previous === null) return null;
-      const { attribution } = await resolveClientAttribution(transaction, {
-        clientId: input.clientId,
-        declaredChannel: input.declaredChannel,
-        referralCode: input.referralCode,
-      });
+      const attribution =
+        keptAttribution(previous, input) ??
+        (await resolveClientAttribution(transaction, input)).attribution;
       const data = attributionData(attribution);
       const current = await transaction.clientAcquisition.findFirst({
         where: { clientId: input.clientId, deletedAt: null },
