@@ -1182,13 +1182,13 @@ with a key need an `idempotency-key` header with a fresh UUID.
 
 | Who | Endpoint | What you should see |
 | --- | --- | --- |
-| Client | `GET /api/v1/evaluation-slots?from=&to=&branchId=` | Bookable slots grouped by Bolivia `date`, each with Branch, Nutritionist, and `durationMinutes: 45`, plus `months` marking each month `available` or `used` |
+| Client | `GET /api/v1/evaluation-slots?from=&to=&branchId=` | Bookable slots grouped by Bolivia `date`, each with Branch, Nutritionist, and `durationMinutes: 45` and `coveredByPlan` (false when no Plan of hers covers that date: not offered for a new Evaluation, still offered to move a paid one), plus `months` marking each month `available` or `used` |
 | Client | `GET /api/v1/evaluation-slots/{slotId}` | One slot with `bookable` |
 | Client | 🔑 `POST /api/v1/evaluation-slots/{slotId}/evaluations` | `201 booked` with `cancellableUntil` (start − 2 h 30); Gabriela's inbox gets "Nueva evaluación agendada: …" and Lucía keeps all her classes |
 | Client | `GET /api/v1/evaluations?scope=upcoming` / `scope=past` | Booked Evaluations (past ones newest first, `cursor` pages); cancelled ones are not listed |
 | Client | `DELETE /api/v1/evaluations/{evaluationId}` | `204`; the slot is free again and Gabriela is told |
 | Nutritionist | `GET /api/v1/nutritionist/evaluations` | Her upcoming booked Evaluations with the Client's name and `kind` `first` or `follow_up` |
-| Administrator, Coordinator | `DELETE /api/v1/administrator/evaluations/{evaluationId}` | `204` at any time before the start (the Nutritionist gets a 403); the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
+| Administrator, Coordinator | `DELETE /api/v1/administrator/evaluations/{evaluationId}` | `204` at any time before the start, `409 evaluation_started` after it, a paid one too (the Nutritionist gets a 403); the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
 | Nutritionist | `GET /api/v1/nutritionist/availability-blocks` | Current and scheduled blocks by weekday with `effectiveFrom`, `effectiveUntil`, `slotsPerWeek`, and `upcomingBookedCount` |
 | Nutritionist | 🔑 `POST /api/v1/nutritionist/availability-blocks` | `201` with the new block; its slots exist immediately |
 | Nutritionist | 🔑 `POST …/availability-blocks/{blockId}/replacement` | The ended block, its replacement from the chosen date, and how many unbooked slots were withdrawn and booked Evaluations kept |
@@ -2675,9 +2675,10 @@ shows how to log in and authorize). Other Roles get
 `effective_date_invalid`, `session_not_editable`) are listed in Test 70.
 
 1. **Catalog**: `GET`/`POST /api/v1/administrator/branches`, `PUT …/{id}`,
-   and `POST …/{id}/archive`; the same for `class-types`. A Branch or Class
-   Type that still has upcoming Sessions or schedules cannot be archived
-   (`409 branch_in_use`, `409 class_type_in_use`). Plans are created and
+   and `POST …/{id}/archive`; the same for `class-types`. A Branch
+   that still has upcoming Sessions or schedules cannot be archived
+   (`409 branch_in_use`), nor a Class Type with a live weekly schedule
+   (`409 class_type_in_use`); its single classes stay and take a substitute. Plans are created and
    edited under `plans`, and `PUT plans/{id}/visibility` with
    `{"visible": false}` hides one from the Client catalog.
 2. **Weekly schedules**: `POST /api/v1/administrator/session-schedules` with a
@@ -3208,7 +3209,7 @@ the admin web, exactly as Test 24 describes, and log in as
    - **Reservas**: «Próximas», her booked classes as «dd/mm/aaaa · hh:mm ·
      Entrenadora · Sucursal» with **En espera** on a waitlist entry («No
      tiene clases reservadas.» when none), then «Historial», the classes she
-     took («Todavía no tomó ninguna clase.»). Booking her into a class is
+     took and the ones she missed, with «Faltó» («Todavía no tomó ninguna clase.»). Booking her into a class is
      done from Horario (Test 25).
    - **Pagos** (Paola only): her latest sales with the date, **Efectivo** or
      **Transferencia**, the amount («Bs 502,00») and **Pendiente**,
@@ -7092,8 +7093,9 @@ Spanish sentence and the state. Use a disposable database.
    add a row. A weak schedule is one Trainer and one weekday with at least
    three held sessions whose average bookings at window close is below 3.
    The fact has no start hour, so the weekday is the whole subject. An
-   inactive client is a current-month fact with plan days and no booking
-   and no attendance. The 7-day window is not this rule.
+   inactive client is a current-month fact with plan days, no booking and
+   no attendance, whose plan is in force today (started and not ended), once
+   booking is open. The 7-day window is not this rule.
 3. **Who may read it.**
    `GET /api/v1/administrator/recommendations?month=YYYY-MM` returns the
    findings for the Administrator and for a Coordinator. v1 has no money
@@ -8509,7 +8511,8 @@ C. **Cancel and confirm.** Cancelling the pending Evaluation rejects its
    `409` `payment_confirmation_conflict` and leaves the Payment rejected, with
    no Nutritionist cost. A cancelled Evaluation does not add the Bs 50. A
    no-show, or a booked Evaluation whose slot has already started, keeps the
-   Payment pending so it can still be confirmed. The next-evaluation card
+   Payment pending so it can still be confirmed, or rejected: with «Asistió»
+   marked only the Payment is rejected and the Evaluation stays held. The next-evaluation card
    on Evaluación nutricional offers **Sube tu comprobante** only while that Payment is still pending. Revisar
    pago says **Todavía no hay comprobante.** when none was attached, and
    **El comprobante ya no está disponible.** once it was dropped.
@@ -15864,7 +15867,7 @@ C. **Seguimiento on the web.** Each row has one reason, the same as in the staff
 D. **Anotar contacto (web, laptop and phone width).** It opens a panel with her name and phone; on the phone it is its own screen with «Para contactar» to go back. **Guardar** without choosing what happened says «Elige qué pasó.». Choose, write a note and save: «Contacto anotado · Va a renovar», and she leaves the list. The contact and its note are in her file in the staff app.
 E. **Por vencer (web).** Three groups: «En 7 días, o con 2 clases o menos», «En 15 días» and «En 30 días», each row with the day it ends and the classes left. Who has the 15 % also reads until what day the next plan may start to keep it. Who paid the next plan, or has a transfer in review, is not there, nor is who is paused. Noting a contact here does not take her off: she leaves when she pays.
 F. **The tabs and the numbers.** The four tabs are one row. On the phone it slides, and the side with more tabs fades. The menu adds **Seguimiento**, **Compras sin terminar** and **Primera clase**, and leaves out **Por vencer**.
-G. **One person, one list for today.** Close somebody's unfinished purchase: if she belongs in **Primera clase** or **Seguimiento**, she appears there at once, without reloading. Somebody in **Seguimiento** may also be in **Por vencer**.
+G. **One person, one list for today.** Close somebody's unfinished purchase: if she belongs in **Primera clase** or **Seguimiento**, she appears there at once, without reloading. Somebody in **Seguimiento** may also be in **Por vencer**. Somebody whose plan receipt is in review is not in **Seguimiento** for her plan; if it is rejected, she is back.
    - Mark another purchase **Contactada** instead, of somebody who also belongs in **Seguimiento**: for seven days she is not there, on the web or in the staff app, and the counts leave her out. After that she appears, if she still belongs. **Deshacer** ends the seven days, and she is back in **Compras sin terminar**. **Primera clase** and **Por vencer** show her as always.
 
 Specs: `contact-words.spec.ts`, `contact-alerts-page.spec.tsx`, `plans-ending.spec.tsx`, `plans-ending.spec.ts`, `plans-ending.integration-spec.ts`, `first-class-list.integration-spec.ts`, `contact-list-screen.spec.tsx` (staff).
