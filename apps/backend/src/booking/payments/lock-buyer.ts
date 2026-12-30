@@ -6,6 +6,7 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { earlierPlanPaymentSql } from './founder-plan-history';
 import { deskHoldMilliseconds } from './founder-reservation';
 import type { HeldFounder } from './prisma-founder-membership';
+import { PaymentRuleError } from './payment-errors';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { loadSubscriptionFacts } from './subscription-allocation';
 
@@ -13,6 +14,8 @@ type Transaction = Prisma.TransactionClient;
 
 /** What already stands between a Client and a new sale. */
 export type Buyer = {
+  /** Her invitation was cancelled, or her account closed: nobody sells to her. */
+  removed: boolean;
   /** The Subscription in force, or the last one if none was renewed. */
   activeSubscriptionId: string | null;
   futureSubscriptionId: string | null;
@@ -35,7 +38,8 @@ type BuyerRow = Omit<Buyer, 'heldFounder'> & {
   heldSince: Date;
 };
 
-const newcomer: Buyer = {
+const unknown: Buyer = {
+  removed: true,
   activeSubscriptionId: null,
   futureSubscriptionId: null,
   openPurchaseIntentId: null,
@@ -68,7 +72,8 @@ export const lockBuyer = async (
              SELECT id FROM booking.purchase_intents
               WHERE state <> 'submitted' AND expires_at <= ${input.now}))
       RETURNING id)
-    SELECT (SELECT id FROM booking.subscriptions
+    SELECT client.deleted_at IS NOT NULL AS removed,
+           (SELECT id FROM booking.subscriptions
              WHERE client_id = client.id AND state = 'active'
                AND NOT ended_by_void AND starts_on <= ${today}::date
              ORDER BY ends_on DESC, id DESC LIMIT 1)
@@ -104,7 +109,7 @@ export const lockBuyer = async (
        AND held.id NOT IN (SELECT id FROM released)
      WHERE client.id = ${input.clientId}::uuid
        FOR UPDATE OF client`;
-  if (row === undefined) return newcomer;
+  if (row === undefined) return unknown;
   const { heldId, heldStatus, heldNumber, heldSince, ...buyer } = row;
   return {
     ...buyer,
@@ -118,6 +123,12 @@ export const lockBuyer = async (
             since: heldSince,
           },
   };
+};
+
+export const requireLiveBuyer = ({ removed }: Buyer): void => {
+  if (removed) {
+    throw new PaymentRuleError('client_not_found', 'Client not found');
+  }
 };
 
 export const activeSubscriptionOf = (

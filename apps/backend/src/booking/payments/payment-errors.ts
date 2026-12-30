@@ -1,4 +1,5 @@
 export type PaymentRuleCode =
+  | 'client_not_found'
   | 'subscription_not_expired'
   | 'purchase_intent_open_exists'
   | 'purchase_intent_expired'
@@ -32,6 +33,7 @@ export type PaymentRuleCode =
   | 'price_changed';
 
 const statuses: Record<PaymentRuleCode, number> = {
+  client_not_found: 404,
   subscription_not_expired: 409,
   purchase_intent_open_exists: 409,
   purchase_intent_expired: 409,
