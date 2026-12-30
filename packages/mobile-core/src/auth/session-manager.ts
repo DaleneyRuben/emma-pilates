@@ -230,6 +230,13 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
 
   async function unlockWithBiometrics(): Promise<BiometricUnlockResult> {
     const unlocked = await keychain.unlock();
+    if (unlocked.status === "invalid") {
+      // The password form follows: without this, reopening the app would find
+      // no key and enter the session saved behind it.
+      const saved = await credentialStore.load();
+      await credentialStore.clear();
+      if (saved !== null) void endQuietly(saved);
+    }
     if (unlocked.status !== "credential") {
       return unlocked;
     }
