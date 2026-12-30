@@ -7,6 +7,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
+import { idempotencyHeaders, useIdempotencyKey } from "../../api/idempotency-key";
 import { ActionButton } from "../../components/panel/action-rows";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
@@ -36,12 +37,15 @@ export function AllowanceAdjustmentAction({
   const [classes, setClasses] = useState("1");
   const [failure, setFailure] = useState<string | null>(null);
   const count = Number(classes);
+  // The next return of the same classes is another one, so it needs its own key.
+  const [returned, setReturned] = useState(0);
+  const keyFor = useIdempotencyKey();
   const record = useMutation({
     mutationFn: () =>
       recordAllowanceAdjustment(
         clientId,
         { classes: count, reason },
-        { headers: { "Content-Type": "application/json" } },
+        idempotencyHeaders(keyFor({ clientId, count, returned })),
         adminFetch,
       ),
   });
@@ -50,6 +54,7 @@ export function AllowanceAdjustmentAction({
     setFailure(null);
     try {
       await record.mutateAsync();
+      setReturned((times) => times + 1);
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: getGetAdminClientQueryKey(clientId),

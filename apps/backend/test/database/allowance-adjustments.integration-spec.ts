@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
+import { createAllowanceAdjustmentCommand } from '../../src/booking/payments/allowance-adjustment-provider';
 import { recordAllowanceAdjustment } from '../../src/booking/payments/allowance-adjustments';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
@@ -156,5 +157,69 @@ describe('allowance adjustments', () => {
     });
     await pay();
     await expect(gifts()).resolves.toBe(0);
+  });
+
+  // ADR-0060: the web sends the same key again when the answer was lost.
+  describe('a class return sent twice', () => {
+    const send = async (keys: (string | undefined)[], classes = [1, 1]) => {
+      const { clientId } = await lucia();
+      const account = await prisma.account.findFirstOrThrow({
+        where: { email: 'paola.mendoza@example.com' },
+        select: { id: true, staffMemberId: true },
+      });
+      const record = createAllowanceAdjustmentCommand(prisma, () => now);
+      const returned = () =>
+        prisma.allowanceAdjustment.count({
+          where: { clientId, reason: 'CLASS_RETURN', deletedAt: null },
+        });
+      const before = await returned();
+      const answers: string[] = [];
+      for (const [index, idempotencyKey] of keys.entries()) {
+        const { id } = await record(
+          {
+            clientId,
+            classes: classes[index],
+            reason: 'class_return',
+            idempotencyKey,
+          },
+          {
+            accountId: account.id,
+            authenticationSessionId: 'session',
+            identity: {
+              kind: 'staff',
+              staffMemberId: account.staffMemberId!,
+              role: 'administrator',
+              branchIds: [],
+            },
+          },
+        );
+        answers.push(id);
+      }
+      return { answers, added: (await returned()) - before };
+    };
+
+    it('counts once with the same key and answers the first one', async () => {
+      const key = randomUUID();
+      const { answers, added } = await send([key, key]);
+
+      expect(added).toBe(1);
+      expect(answers[1]).toBe(answers[0]);
+    });
+
+    it.each([
+      ['two keys', [randomUUID(), randomUUID()]],
+      ['no key, as an older page sends it', [undefined, undefined]],
+    ])('counts both with %s', async (_, keys) => {
+      await expect(send(keys)).resolves.toMatchObject({ added: 2 });
+    });
+
+    it('refuses a key used for another number of classes', async () => {
+      const key = randomUUID();
+
+      await expect(send([key, key], [1, 2])).rejects.toMatchObject({
+        code: 'idempotency_key_reused',
+        status: 409,
+      });
+    });
   });
 });

@@ -1,5 +1,6 @@
 import type { Provider } from '@nestjs/common';
-import type { PrismaClient } from '../../generated/prisma/client';
+import { runIdempotent } from '../../database/run-idempotent';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
@@ -7,7 +8,10 @@ import {
   allowanceAdjustmentCommand,
   type AllowanceAdjustmentCommand,
 } from './allowance-adjustment.controller';
-import { recordAdministratorAdjustment } from './record-allowance-adjustment';
+import {
+  AllowanceAdjustmentError,
+  recordAdministratorAdjustment,
+} from './record-allowance-adjustment';
 
 // The Administrator's «Agregar clases» command; the store-review upkeep
 // (AFT-039) tops up the reviewer's classes through the same one.
@@ -16,8 +20,8 @@ export const createAllowanceAdjustmentCommand =
     prisma: PrismaClient,
     now: () => Date = () => new Date(),
   ): AllowanceAdjustmentCommand =>
-  (command, principal: AuthenticatedPrincipal) =>
-    prisma.$transaction((transaction) =>
+  ({ idempotencyKey, ...command }, principal: AuthenticatedPrincipal) => {
+    const work = (transaction: Prisma.TransactionClient) =>
       recordAdministratorAdjustment(command, {
         principal,
         now: now(),
@@ -43,8 +47,22 @@ export const createAllowanceAdjustmentCommand =
             },
             correlationId: input.subscriptionId,
           }),
-      }),
+      });
+    if (idempotencyKey === undefined) return prisma.$transaction(work);
+    return runIdempotent(
+      prisma,
+      {
+        accountId: principal.accountId,
+        command: 'allowance_adjustment.record',
+        idempotencyKey,
+        request: command,
+        now,
+        onKeyReused: () =>
+          new AllowanceAdjustmentError('idempotency_key_reused'),
+      },
+      work,
     );
+  };
 
 export const allowanceAdjustmentProvider = (prismaToken: symbol): Provider => ({
   provide: allowanceAdjustmentCommand,

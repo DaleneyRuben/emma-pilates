@@ -19,10 +19,11 @@ export type AdministratorAdjustmentReason =
   (typeof administratorReasons)[number];
 
 export class AllowanceAdjustmentError extends Error {
-  readonly status = 400;
+  readonly status: 400 | 409;
 
-  constructor(readonly code: 'invalid_adjustment') {
+  constructor(readonly code: 'invalid_adjustment' | 'idempotency_key_reused') {
     super(code);
+    this.status = code === 'invalid_adjustment' ? 400 : 409;
     this.name = 'AllowanceAdjustmentError';
   }
 }
