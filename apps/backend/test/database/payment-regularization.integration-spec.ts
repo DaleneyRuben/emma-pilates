@@ -4,6 +4,7 @@ import { createPrismaRegularization } from '../../src/booking/payments/observati
 import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
 import { saveNextVersion } from '../../src/booking/studio-settings/save-next-version';
 import type { NewNotification } from '../../src/notifications/prisma-notification-store';
+import { readNotificationSubjects } from '../../src/notifications/prisma-notification-subjects';
 import type { AuditActor } from '../../src/system-identity/authentication/audit-actor';
 import {
   fixtures,
@@ -131,6 +132,51 @@ describe('regularize an observed payment (PostgreSQL)', () => {
         },
       }),
     ).resolves.toBe(2);
+  });
+
+  // Audit V01-6: its Payment was confirmed before, so the bell said it was done.
+  it('shows the new receipt to review, then with its own decision', async () => {
+    const { paymentId, client } = await observed('Camila');
+    const real = createPrismaRegularization(world.prisma);
+    const send = async (at: Date) =>
+      real.submit({
+        paymentId,
+        imageAssetId: (await world.readyReceipt(client.accountId)).id,
+        principal: client,
+        now: at,
+      });
+    const reviews = async () => {
+      const rows = await world.prisma.notification.findMany({
+        where: {
+          accountId: actor.accountId,
+          type: 'payment_submitted',
+          destinationId: paymentId,
+          businessEventKey: { startsWith: 'payment-regularization:' },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      const subjects = await readNotificationSubjects(world.prisma, rows);
+      return rows.map((row) => subjects.get(row.id)?.review);
+    };
+    const later = (minutes: number) =>
+      new Date(now.getTime() + minutes * 60_000);
+
+    await send(later(1));
+    const pending = { outcome: 'pending', decidedByName: null };
+    expect(await reviews()).toMatchObject([pending]);
+    await real.reject({ paymentId, reason: 'Otro.', actor, now: later(2) });
+    await send(later(3));
+    const rejected = {
+      outcome: 'rejected',
+      decidedByName: 'Paola Mendoza',
+      decidedAt: later(2),
+    };
+    expect(await reviews()).toMatchObject([rejected, pending]);
+    await real.approve({ paymentId, actor, now: later(4) });
+    expect(await reviews()).toMatchObject([
+      rejected,
+      { outcome: 'approved', decidedAt: later(4) },
+    ]);
   });
 
   it('rejects a receipt with a reason she reads, and the hold stays', async () => {

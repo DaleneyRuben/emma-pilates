@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client';
+import { readNewReceipts } from './new-receipt-notices';
 
 // Walkthrough n.º 12 (E-F07): a review notice shows whose receipt or Freeze
 // it is, the plan and the amount, and once decided how and by whom.
@@ -94,7 +95,15 @@ const nameSelect = {
  * Other notices are absent from the map.
  */
 export const readNotificationSubjects = async (
-  prisma: Pick<PrismaClient, 'payment' | 'freeze' | 'feedback' | 'account'>,
+  prisma: Pick<
+    PrismaClient,
+    | 'payment'
+    | 'freeze'
+    | 'feedback'
+    | 'account'
+    | 'notification'
+    | 'paymentRegularization'
+  >,
   notices: NoticeRef[],
 ): Promise<Map<string, NotificationSubject>> => {
   const paymentIds = idsOf(notices, 'payment_submitted', 'payment');
@@ -145,7 +154,14 @@ export const readNotificationSubjects = async (
             account: { select: nameSelect },
           },
         });
+  const newReceipts = await readNewReceipts(
+    prisma,
+    notices
+      .filter((notice) => notice.type === 'payment_submitted')
+      .map((notice) => notice.id),
+  );
   const deciderIds = [
+    ...[...newReceipts.values()].map((receipt) => receipt.decidedByAccountId),
     ...payments.map((payment) => payment.decidedByAccountId),
     ...freezes.map((freeze) => freeze.decidedByAccountId),
   ].filter((id): id is string => id !== null);
@@ -163,7 +179,9 @@ export const readNotificationSubjects = async (
   for (const notice of notices) {
     const payment = payments.find((row) => row.id === notice.destinationId);
     if (notice.type === 'payment_submitted' && payment !== undefined) {
-      const outcome = paymentOutcome[payment.state];
+      const newReceipt = newReceipts.get(notice.id);
+      const outcome = newReceipt?.state ?? paymentOutcome[payment.state];
+      const decided = newReceipt ?? payment;
       subjects.set(notice.id, {
         review: {
           subject: 'payment',
@@ -176,8 +194,8 @@ export const readNotificationSubjects = async (
           decidedByName:
             outcome === 'pending'
               ? null
-              : deciderName(payment.decidedByAccountId),
-          decidedAt: outcome === 'pending' ? null : payment.decidedAt,
+              : deciderName(decided.decidedByAccountId),
+          decidedAt: outcome === 'pending' ? null : decided.decidedAt,
         },
         feedback: null,
       });
