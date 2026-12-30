@@ -86,6 +86,9 @@ export function ViewAsScreen() {
       await refreshSession();
     } catch {
       setFailure("No pudimos empezar a ver la app como esa persona. Inténtalo de nuevo.");
+      // The server may have recorded the start all the same, and then only the
+      // strip of that session lets her leave.
+      await refreshSession().catch(() => undefined);
     } finally {
       setBusy(false);
       setConfirming(null);
