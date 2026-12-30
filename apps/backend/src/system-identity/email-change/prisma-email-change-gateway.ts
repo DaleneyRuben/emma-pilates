@@ -8,6 +8,7 @@ import {
   AuthenticationTokenPurpose,
 } from '../../generated/prisma/enums';
 import { PrismaClientRegistrationTransaction } from '../registration/prisma-client-registration-unit-of-work';
+import { authenticationEmailWaitSeconds } from '../security/authentication-email-throttle';
 import type { EmailChangeGateway } from './email-change';
 import {
   dropPendingEmailChange,
@@ -100,6 +101,40 @@ export const createPrismaEmailChangeGateway = (
     return true;
   };
 
+  // Asked again for the address already pending while no email may go out: the
+  // link she holds stays the good one (E7). An address in use has no email to
+  // count, so its last link stands for one and nothing tells them apart (E8).
+  const repeatsTooSoon = async (
+    transaction: Transaction,
+    input: { accountId: string; newEmail: string; now: Date },
+  ): Promise<boolean> => {
+    const pending = await livePendingEmailChange(
+      transaction,
+      input.accountId,
+      input.now,
+    );
+    if (pending?.newEmail !== input.newEmail) return false;
+    const inUse = await transaction.account.findFirst({
+      where: { email: input.newEmail, deletedAt: null },
+      select: { id: true },
+    });
+    if (inUse !== null) {
+      const { issuedAt } = pending.authenticationToken;
+      return (
+        authenticationEmailWaitSeconds([{ occurredAt: issuedAt }], input.now) >
+        0
+      );
+    }
+    return !(await registration(
+      transaction,
+      input.now,
+    ).canIssueAuthenticationEmail({
+      email: input.newEmail,
+      purpose: 'verification',
+      now: input.now,
+    }));
+  };
+
   return {
     request: (input) =>
       prisma.$transaction(async (transaction) => {
@@ -122,6 +157,7 @@ export const createPrismaEmailChangeGateway = (
         }
         if (account.email === input.newEmail) return 'unchanged';
 
+        if (await repeatsTooSoon(transaction, input)) return 'requested';
         await storePendingEmailChange(transaction, input);
         await sendIfAllowed(transaction, {
           newEmail: input.newEmail,
