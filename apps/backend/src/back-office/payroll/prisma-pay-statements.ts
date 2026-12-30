@@ -21,6 +21,8 @@ import {
   approvableOn,
   evaluationClientOf,
   statementSelect,
+  ofTrainer,
+  notCoordinatorMonth,
   toOwnView,
   toView,
   type DraftLine,
@@ -43,7 +45,15 @@ import {
   type TrainerFactsOfPeriod,
 } from './trainer-statement-redraft';
 export type CoordinatorMonthFacts = {
-  coordinators: { staffMemberId: string; baseCentavos: number | null }[];
+  coordinators: {
+    staffMemberId: string;
+    baseCentavos: number | null;
+    /** Her own, when she began within the month. */
+    newClients?: CoordinatorNewClient[];
+    renewalRatePercent?: number | null;
+  }[];
+  /** Had another Role all month: what it left drafted stays. */
+  startedLater?: string[];
   newClients: CoordinatorNewClient[];
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
@@ -88,18 +98,19 @@ export const createPrismaPayStatements = (
   // and the Assistant keep whole months.
   const draftPeriod = async (period: PayPeriod, mode: DraftMode) => {
     const now = dependencies.now();
-    let drafted = (
-      await draftTrainerPeriods(prisma, {
-        window: period,
-        now,
-        factsOfPeriod: dependencies.factsOfMonth,
-      })
-    ).drafted;
-    const current = new Set<string>();
+    const trainers = await draftTrainerPeriods(prisma, {
+      window: period,
+      now,
+      factsOfPeriod: dependencies.factsOfMonth,
+    });
+    let drafted = trainers.drafted;
+    // The classes of who changed Role stay: no other pay takes their place.
+    const current = new Set(trainers.kept);
     const draft = async (
       staffMemberId: string,
       pay: { lines: DraftLine[]; totalCentavos: number },
     ) => {
+      if (trainers.kept.includes(staffMemberId)) return;
       current.add(staffMemberId);
       const outcome = await prisma
         .$transaction((transaction) =>
@@ -148,11 +159,13 @@ export const createPrismaPayStatements = (
       drafted += (
         await draftEvaluationStatements(prisma, {
           window: period,
+          keptClasses: trainers.kept,
           nutritionists: salariedFacts.nutritionists,
           now,
         })
       ).drafted;
     }
+    for (const id of coordinatorFacts?.startedLater ?? []) current.add(id);
     await withdrawStaleDrafts(prisma, {
       period,
       current,
@@ -191,9 +204,7 @@ export const createPrismaPayStatements = (
           deletedAt: null,
           periodStart: { lt: window.until },
           periodEnd: { gt: window.from },
-          ...(isWholeMonth(window)
-            ? {}
-            : { staffMember: { role: { not: 'COORDINATOR' } } }),
+          ...(isWholeMonth(window) ? {} : notCoordinatorMonth),
         },
         orderBy: [{ staffMember: { name: 'asc' } }, { periodStart: 'asc' }],
         select: statementSelect,
@@ -255,7 +266,7 @@ export const createPrismaPayStatements = (
           id: input.statementId,
           deletedAt: null,
           state: 'DRAFT',
-          staffMember: { role: 'TRAINER' },
+          ...ofTrainer,
         },
         select: { staffMemberId: true, periodStart: true, periodEnd: true },
       });

@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { BackOfficeError, databaseCause } from '../back-office-errors';
 import { civilText, monthOf, type PayPeriod } from './pay-period';
-import { lineKinds, sameLines, type DraftLine } from './pay-statement-rows';
+import {
+  lineKinds,
+  ofTrainer,
+  sameLines,
+  type DraftLine,
+} from './pay-statement-rows';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -166,10 +171,8 @@ export const withdrawStaleDrafts = async (
   input: {
     period: PayPeriod;
     current: Set<string>;
-    roles: ('TRAINER' | 'COORDINATOR' | 'ASSISTANT' | 'NUTRITIONIST')[];
+    roles: ('COORDINATOR' | 'ASSISTANT')[];
     now: Date;
-    // One Staff Member's redraft touches only her own drafts.
-    only?: string;
   },
 ) => {
   const stale = await prisma.payStatement.findMany({
@@ -178,25 +181,32 @@ export const withdrawStaleDrafts = async (
       periodEnd: input.period.until,
       state: 'DRAFT',
       deletedAt: null,
-      staffMemberId: {
-        notIn: [...input.current],
-        ...(input.only === undefined ? {} : { equals: input.only }),
-      },
+      staffMemberId: { notIn: [...input.current] },
       staffMember: { role: { in: input.roles } },
     },
     select: { id: true },
   });
-  for (const statement of stale) {
-    await prisma.$transaction(async (transaction) => {
-      const withdrawn = await transaction.payStatement.updateMany({
-        where: { id: statement.id, state: 'DRAFT', deletedAt: null },
-        data: { deletedAt: input.now, updatedAt: input.now },
-      });
-      if (withdrawn.count === 0) return;
-      await transaction.payStatementLine.updateMany({
-        where: { payStatementId: statement.id, deletedAt: null },
-        data: { deletedAt: input.now },
-      });
-    });
-  }
+  for (const { id } of stale) await withdrawDraft(prisma, id, input.now);
+};
+
+/**
+ * A Trainer's draft of exactly this period with nothing left to pay. Of who
+ * has another Role now, only one that held her classes.
+ */
+export const withdrawEmptyTrainerDraft = async (
+  prisma: PrismaClient,
+  input: { staffMemberId: string; period: PayPeriod; now: Date },
+): Promise<void> => {
+  const stale = await prisma.payStatement.findMany({
+    where: {
+      staffMemberId: input.staffMemberId,
+      periodStart: input.period.from,
+      periodEnd: input.period.until,
+      state: 'DRAFT',
+      deletedAt: null,
+      ...ofTrainer,
+    },
+    select: { id: true },
+  });
+  for (const { id } of stale) await withdrawDraft(prisma, id, input.now);
 };

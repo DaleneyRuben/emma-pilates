@@ -62,7 +62,9 @@ export const statementDue = (
     begins: statement.periodStart,
     ends: statement.periodEnd,
     dueOn: approvableOn({
-      ...statement,
+      periodStart: statement.periodStart,
+      periodEnd: statement.periodEnd,
+      evaluationId: statement.evaluationId,
       staffMember: { role: statement.role },
     }),
     ...(kind === 'trainers'

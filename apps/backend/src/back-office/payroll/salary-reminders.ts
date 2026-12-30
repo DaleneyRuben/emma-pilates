@@ -10,11 +10,16 @@ import {
   payPeriodShape,
   type PayPeriodShape,
 } from './pay-period-label';
-import { approvableOn, lineKinds } from './pay-statement-rows';
+import { approvableOn, lineKinds, paidRoleOf } from './pay-statement-rows';
 
 // A worker that was down for a few days still says a waiting statement
 // opened, but an old one never comes back as news.
 const readyLookbackDays = 7;
+
+const holds: string[] = [
+  lineKinds.attendance_pending,
+  lineKinds.attendance_in_review,
+];
 
 const administratorAccounts = (prisma: PrismaClient) =>
   prisma.account.findMany({
@@ -106,7 +111,7 @@ export const createSalaryReminders = (
     const occurredAt = dateTriggeredPushInstant(instant);
     if (occurredAt === null) return { due: 0, ready: 0, held: 0 };
     const today = boliviaDate(instant);
-    const drafts = await prisma.payStatement.findMany({
+    const rows = await prisma.payStatement.findMany({
       where: {
         state: 'DRAFT',
         deletedAt: null,
@@ -122,20 +127,19 @@ export const createSalaryReminders = (
         totalCentavos: true,
         staffMember: { select: { name: true, role: true } },
         lines: {
-          where: {
-            deletedAt: null,
-            kind: {
-              in: [
-                lineKinds.attendance_pending,
-                lineKinds.attendance_in_review,
-              ],
-            },
-          },
+          where: { deletedAt: null },
           orderBy: { position: 'asc' },
           select: { kind: true, detail: true },
         },
       },
     });
+    const drafts = rows.map((row) => ({
+      ...row,
+      role: paidRoleOf(row),
+      approvableOn: approvableOn(row),
+      // What holds it: a class without its Attendance, or in review.
+      lines: row.lines.filter(({ kind }) => holds.includes(kind)),
+    }));
     const administrators = await administratorAccounts(prisma);
     let due = 0;
     let ready = 0;
@@ -148,9 +152,9 @@ export const createSalaryReminders = (
     const lookbackFrom = addCivilDays(today, -readyLookbackDays);
     const since = await lastAnnouncedDay(prisma, lookbackFrom, today);
     const opensOn = (draft: (typeof drafts)[number]) =>
-      approvableOn(draft).getTime();
+      draft.approvableOn.getTime();
     const payable = drafts.filter((draft) => {
-      if (draft.lines.length > 0 || draft.staffMember.role === 'COORDINATOR') {
+      if (draft.lines.length > 0 || draft.role === 'COORDINATOR') {
         return false;
       }
       return draft.evaluationId === null
@@ -186,7 +190,7 @@ export const createSalaryReminders = (
     // class in review: told once each (its key), the day it is first seen.
     const heldByAttendance = drafts.filter(
       (draft) =>
-        draft.staffMember.role === 'TRAINER' &&
+        draft.role === 'TRAINER' &&
         draft.lines.length > 0 &&
         opensOn(draft) >= lookbackFrom.getTime() &&
         opensOn(draft) <= today.getTime(),
@@ -245,7 +249,7 @@ export const createSalaryReminders = (
     }
 
     const opened = drafts.filter((draft) => {
-      const opens = approvableOn(draft);
+      const opens = draft.approvableOn;
       return (
         opens > draft.periodEnd &&
         opens <= today &&

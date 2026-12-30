@@ -25,6 +25,10 @@ Under ADR-0109, the Administrator chose a period every time she drafted. In prac
   - Each Evaluation she held, with «Asistió», «Faltó» or no mark, gets a statement of its own, `[day, day + 1)`, carrying its `evaluation_id`.
   - It can be approved on its day.
   - Marking it changes only how its line reads, not what it pays.
+- **Each Role is paid for the days she had it** (audit of 2026-12-30, V03-02 and V03-03). The audit record of each change of Role is its only history.
+  - A Trainer who changes Role keeps the classes and commissions of her days as a Trainer, the day of the change included. They stay a Trainer's statement, payable the day after.
+  - No rule says yet what the new Role's base pays of a month shared by two Roles, so nothing is drafted for it while that month holds her classes.
+  - A Coordinator is paid from the month she began. In that month she earns only the new Clients and the renewals from her first day on.
 - **When a statement can be paid.** A Trainer's statement is payable the day after its period ends (`approvableOn`); the Coordinator's keeps her seven days after the month.
   - A statement with a class still missing its Attendance, or in review, is not payable.
   - Sueldos then lists it in «Más adelante», with the periods still running. «Se paga más adelante» on the web adds up that same list.

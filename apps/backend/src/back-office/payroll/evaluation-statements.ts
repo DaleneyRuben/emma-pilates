@@ -132,6 +132,8 @@ export const draftEvaluationStatements = async (
     window: PayPeriod;
     nutritionists: NutritionistEvaluations[];
     now: Date;
+    /** Who also has the classes she gave as a Trainer in the window. */
+    keptClasses?: string[];
     // One Evaluation's redraft touches only its own statement.
     only?: string;
   },
@@ -156,15 +158,20 @@ export const draftEvaluationStatements = async (
     const held = new Set(
       nutritionist.evaluations.map((evaluation) => evaluation.evaluationId),
     );
+    const taught =
+      input.keptClasses?.includes(nutritionist.staffMemberId) === true;
     for (const row of live) {
+      if (taught && row.evaluationId === null) continue;
       if (input.only !== undefined && row.evaluationId !== input.only) continue;
       const stale =
         row.state === 'DRAFT' &&
         (row.evaluationId === null || !held.has(row.evaluationId));
       if (stale) await withdrawDraft(prisma, row.id, input.now);
     }
+    // A day of her classes holds no other statement: the database refuses it.
     const paidMonths = live.filter(
-      (row) => row.state === 'APPROVED' && row.evaluationId === null,
+      (row) =>
+        (row.state === 'APPROVED' || taught) && row.evaluationId === null,
     );
     for (const evaluation of nutritionist.evaluations) {
       if (input.only !== undefined && evaluation.evaluationId !== input.only) {

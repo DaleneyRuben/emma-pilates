@@ -138,10 +138,29 @@ describe('pay statement view', () => {
     });
 
     it('never gives a Nutritionist or a Coordinator the class counts', () => {
+      const own: Record<'NUTRITIONIST' | 'COORDINATOR', StatementRow['lines']> =
+        {
+          NUTRITIONIST: lines.filter(
+            ({ kind }) => kind === 'ATTENDANCE_PENDING',
+          ),
+          COORDINATOR: [
+            { kind: 'NEW_CLIENT', detail: 'Mariana', amountCentavos: 5_000 },
+          ],
+        };
       for (const role of ['NUTRITIONIST', 'COORDINATOR'] as const) {
-        const view = toView(row(role, lines));
+        const view = toView(row(role, own[role]));
         expect(view).not.toHaveProperty('classesWithoutAttendance');
         expect(view).not.toHaveProperty('classesInReview');
+      }
+    });
+
+    // Audit V03-02: the classes she gave as a Trainer keep their counts.
+    it('still counts them for who changed Role after giving them', () => {
+      for (const role of ['NUTRITIONIST', 'COORDINATOR', 'ASSISTANT']) {
+        expect(toView(row(role as 'COORDINATOR', lines))).toMatchObject({
+          classesWithoutAttendance: 2,
+          classesInReview: 1,
+        });
       }
     });
   });
