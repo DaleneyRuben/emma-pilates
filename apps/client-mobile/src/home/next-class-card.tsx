@@ -9,7 +9,7 @@ import {
   spacing,
   surfaces,
   Text,
-  useMountedAt,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
@@ -40,7 +40,7 @@ export function NextClassCard({
   /** 02T on an iPad: the larger drawing. */
   wide?: boolean;
 }) {
-  const today = boliviaCivilDate(new Date(useMountedAt()));
+  const today = useBoliviaDay();
   const day = classDayWord(booking.startsAt, today);
   const lead = "Tu próxima clase";
   const eyebrow = `${lead} · ${day}`;

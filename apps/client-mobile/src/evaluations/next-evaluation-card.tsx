@@ -1,7 +1,6 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
   Chevron,
-  boliviaCivilDate,
   colors,
   illustrationAspect,
   illustrations,
@@ -15,6 +14,7 @@ import {
   Text,
   useMountedAt,
   figureOnRose,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
@@ -85,6 +85,7 @@ export function NextEvaluationCard({
   uploading: boolean;
 }) {
   const shownAt = useMountedAt();
+  const today = useBoliviaDay();
   const state = nextEvaluationState(evaluation, shownAt, cancelWindow);
 
   if (state.released) {
@@ -108,7 +109,6 @@ export function NextEvaluationCard({
     );
   }
 
-  const today = boliviaCivilDate(new Date(shownAt));
   const showActions = !moving && (state.needsReceipt || state.canMove || state.canCancel);
   // White on the 600 hero; ink on a later appointment's white card.
   const tone = secondary ? "ink" : "onRose";

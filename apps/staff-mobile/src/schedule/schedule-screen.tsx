@@ -3,7 +3,6 @@ import {
   useListSessionAvailability,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   bookingClosure,
   civilDateRange,
   FootScrollView,
@@ -23,6 +22,8 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
+  useBoliviaDay,
+  useChosenDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -79,9 +80,9 @@ export function ScheduleScreen() {
   const fetcher = useStaffFetcher();
   const selling = role === "assistant";
   const closed = bookingClosure(useStudioRules(fetcher)) !== null;
-  const today = boliviaCivilDate(new Date());
+  const today = useBoliviaDay();
   const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useChosenDay(today);
   const [view, setView] = useState<ScheduleView>("classes");
   const branches = useCashBranches();
   const branch = branches.branch;

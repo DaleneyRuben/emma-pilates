@@ -9,7 +9,6 @@ import {
   type UpcomingBookingDto,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   bookingClosure,
   BrandToast,
   ConfirmationSheet,
@@ -24,7 +23,6 @@ import {
   spacing,
   useConnectionLost,
   useLoadFailed,
-  useMountedAt,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
@@ -35,6 +33,7 @@ import {
   ClassList,
   FootScrollView,
   TabletColumns,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 
 import { useTitleGap } from "../ui/title-gap";
@@ -214,7 +213,7 @@ export function BookingsScreen({
   const nextIsFirst = useIsFirstBooking(next?.bookingId);
   const openGuide = () =>
     navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false });
-  const today = boliviaCivilDate(new Date(useMountedAt()));
+  const today = useBoliviaDay();
   // AFT-016: a guest class returns to no plan; until her plan is read, no line.
   const paidPlanFor = (item: UpcomingBookingDto) => {
     if (view === null) return undefined;

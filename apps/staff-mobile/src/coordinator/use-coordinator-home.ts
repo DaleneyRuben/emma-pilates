@@ -9,7 +9,7 @@ import {
   useListRequestedFreezes,
   useListSessionAvailability,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate, civilDateRange } from "@pilates/mobile-core";
+import { civilDateRange, useBoliviaDay } from "@pilates/mobile-core";
 
 import { useOpenFaultsRead } from "../equipment-faults/use-open-fault-count";
 import { usePendingInvoices } from "../invoices/invoices-screen";
@@ -60,7 +60,7 @@ export function useCoordinatorHomeCounts(): CoordinatorHomeCounts {
   const { faults, failed: faultsFailed } = useOpenFaultsRead();
   const invoices = usePendingInvoices();
   const { branch, isError: branchFailed } = useCashBranches();
-  const { from, until } = civilDateRange(boliviaCivilDate(new Date()));
+  const { from, until } = civilDateRange(useBoliviaDay());
   const sessions = useListSessionAvailability(
     { branchId: branch?.id ?? "", from, until, limit: 100, includeCancelled: true },
     { fetcher, query: { enabled: branch !== null } },

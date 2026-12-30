@@ -20,6 +20,7 @@ import {
   useRefetchOnFocus,
   useStickyNotice,
   RowLines,
+  useChosenDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
@@ -69,7 +70,7 @@ export function NutritionistAgendaScreen() {
   const now = useMinuteClock().getTime();
   const today = boliviaToday(new Date(now));
   const dates = upcomingCivilDates(today, 7);
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useChosenDay(today);
   const [openId, setOpenId] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<true | undefined>();
   const clearSaved = () => setSavedNotice(undefined);

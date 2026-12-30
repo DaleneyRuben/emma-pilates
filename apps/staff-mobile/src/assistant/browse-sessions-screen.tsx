@@ -4,7 +4,6 @@ import {
   useListSessionAvailability,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   bookingStrip,
   bookingWindowDays,
   civilDateRange,
@@ -22,6 +21,7 @@ import {
   StateScreen,
   upcomingCivilDates,
   useStudioRules,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -65,7 +65,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
   // Redesign E-R01: the back label names her, so the «Reservando para» banner is gone.
   const fetcher = useStaffFetcher();
   const tablet = useIsTablet();
-  const today = boliviaCivilDate(new Date());
+  const today = useBoliviaDay();
   const windowDays = bookingWindowDays(useStudioRules(fetcher));
   const dates = useMemo(() => upcomingCivilDates(today, windowDays), [today, windowDays]);
   const { strip, later } = bookingStrip(dates);

@@ -6,7 +6,6 @@ import {
   type SessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   civilDateRange,
   DetailPanel,
   FootScrollView,
@@ -23,6 +22,8 @@ import {
   surfaces,
   upcomingCivilDates,
   useListDetail,
+  useBoliviaDay,
+  useChosenDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -67,9 +68,9 @@ const stripDays = 6;
 export function CancelClassScreen() {
   const navigation = useNavigation<CancelClassNavigation>();
   const fetcher = useStaffFetcher();
-  const today = boliviaCivilDate(new Date());
+  const today = useBoliviaDay();
   const days = useMemo(() => upcomingCivilDates(today, horizonDays), [today]);
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useChosenDay(today);
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [classTypeId, setClassTypeId] = useState(allClassTypes);
   const [choosingDate, setChoosingDate] = useState(false);
