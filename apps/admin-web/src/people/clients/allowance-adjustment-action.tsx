@@ -7,7 +7,10 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
-import { idempotencyHeaders, useIdempotencyKey } from "../../api/idempotency-key";
+import {
+  idempotencyHeaders,
+  useIdempotencyKey,
+} from "../../api/idempotency-key";
 import { ActionButton } from "../../components/panel/action-rows";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";

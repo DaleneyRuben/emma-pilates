@@ -235,9 +235,7 @@ describe("The Client file's tabs", () => {
         `${assistantClientPath}/bookings`,
         `${clientsPath}/:clientId/class-history`,
       ].map((path) =>
-        http.get(apiUrl(path), () =>
-          problemResponse(500, "unexpected_error"),
-        ),
+        http.get(apiUrl(path), () => problemResponse(500, "unexpected_error")),
       ),
     );
     const { panel, user } = await openLucia();
