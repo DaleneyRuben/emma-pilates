@@ -18,7 +18,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AssistantApiError } from "../assistant/assistant-api";
-import { canBookFor, classesLeftLabel, planStartsAfter } from "../assistant/bookable-classes";
+import { canBookClass, classesLeftFor, planStartsAfter } from "../assistant/bookable-classes";
 import { bookingRefusalOf } from "../assistant/booking-refusals";
 import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
 import { readFailed } from "../query-reads";
@@ -182,18 +182,16 @@ function ResultRow({
   const overview = useGetAssistantClientOverview(client.id, { fetcher });
   const view = overview.data?.status === 200 ? overview.data.data.subscription : undefined;
   const planStartsOn = planStartsAfter(view, classStartsAt);
-  const bookable = canBookFor(view) && planStartsOn === null;
+  const bookable = canBookClass(view, classStartsAt) && planStartsOn === null;
   const hasPlan = view?.status === "active" || view?.status === "expiring_soon";
   const detail =
     view === undefined
       ? undefined
       : planStartsOn !== null
         ? `Su plan empieza el ${formatListDate(planStartsOn)}`
-        : bookable
-          ? classesLeftLabel(view.subscription)
-          : hasPlan
-            ? classesLeftLabel(view.subscription)
-            : "Sin plan activo";
+        : hasPlan
+          ? classesLeftFor(view, classStartsAt)
+          : "Sin plan activo";
   // Her file did not load: the row says so, and a tap asks for it again.
   const failed = readFailed(overview);
   return (

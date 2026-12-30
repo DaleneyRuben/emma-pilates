@@ -17,7 +17,7 @@ import { useStaffRole } from "../staff-role";
 import { MistakeReported, MistakeRow } from "../ui/mistake-row";
 import { ValueRow } from "../ui/value-row";
 import { useAssistantWorkspace } from "./assistant-workspace";
-import { canBookFor, planOpensOn } from "./bookable-classes";
+import { canBookNow } from "./bookable-classes";
 import type { ClientContext } from "./client-overview-screen";
 import { SaleMistakeSheet } from "./sale-mistake-sheet";
 import { SaleResultFrame } from "./sale-result-frame";
@@ -76,9 +76,7 @@ export function PaymentDone({
     query: { enabled: scheduled, refetchOnMount: "always" },
   });
   const plan = file.data?.status === 200 ? file.data.data.subscription : undefined;
-  const bookable =
-    !scheduled ||
-    (canBookFor(plan) && planOpensOn(plan, bookingWindowDays(studioRules), new Date()) === null);
+  const bookable = !scheduled || canBookNow(plan, bookingWindowDays(studioRules));
   const starts = scheduled && startsOn !== undefined ? startsOn : undefined;
 
   if (!cash && role === "administrator") {

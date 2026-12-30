@@ -37,7 +37,7 @@ import { CenteredCard } from "./assistant-layout";
 import { bookingRefusal, bookingRefusalOf } from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
-import { canBookFor, classesLeftLabel, planStartsAfter } from "./bookable-classes";
+import { canBookClass, classesLeftFor, planStartsAfter } from "./bookable-classes";
 import { ClientBanner } from "./client-banner";
 import { noPlanSaleLine } from "./plan-sale-line";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
@@ -86,9 +86,12 @@ export function AssistantSessionDetailScreen({
   const alreadyBooked = bookingRefusal("active_booking_exists");
   const alreadyWaiting = bookingRefusal("active_waitlist_entry_exists");
   // E-R05: with nothing to book the banner gives no count; the actions say why.
+  // Which of her Plans is counted depends on the class's day.
+  const startsAt = session.data?.status === 200 ? session.data.data.startsAt : undefined;
+  const plans = overview.data?.status === 200 ? overview.data.data.subscription : undefined;
   const left =
-    overview.data?.status === 200 && canBookFor(overview.data.data.subscription)
-      ? classesLeftLabel(overview.data.data.subscription.subscription)
+    plans !== undefined && startsAt !== undefined && canBookClass(plans, startsAt)
+      ? classesLeftFor(plans, startsAt)
       : undefined;
   const back = <BackBar back="Reservar una clase" onBack={() => navigation.goBack()} />;
   const banner = (
@@ -122,7 +125,7 @@ export function AssistantSessionDetailScreen({
   const detail = session.data.data;
   const view = overview.data?.status === 200 ? overview.data.data.subscription : null;
   const inReview = overview.data?.status === 200 && overview.data.data.pendingPayment !== undefined;
-  const hasAllowance = canBookFor(view);
+  const hasAllowance = canBookClass(view, detail.startsAt);
   const planStartsOn = planStartsAfter(view, detail.startsAt);
   const full = forcedFull || detail.availableSeats === 0;
   const booked = bookedSessionIds.has(detail.id);
@@ -269,8 +272,8 @@ export function AssistantSessionDetailScreen({
               <>
                 {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
                 <NoticeRow icon="info" message={`${firstName} no tiene clases disponibles.`} />
-                {/* The API refuses a second sale while one is in review (audit 5-02). */}
-                {inReview ? null : noOpeningDate(studioRules) ? (
+                {/* The API refuses a second sale while one is in review (audit 5-02) or a Plan waits. */}
+                {inReview || view.nextSubscription != null ? null : noOpeningDate(studioRules) ? (
                   <NoticeRow icon="info" message={noPlanSaleLine} />
                 ) : (
                   <OutlinedButton

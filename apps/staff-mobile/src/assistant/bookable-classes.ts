@@ -21,6 +21,53 @@ export function canBookFor(view: SubscriptionView | null | undefined): boolean {
   return active && bookableClasses(view.subscription) > 0;
 }
 
+/**
+ * The Plan a class of that day would use: the next one, already paid, from its
+ * first day with classes in it (as the client app's class-cover.ts); else the
+ * one in force.
+ */
+function planFor(
+  view: SubscriptionView,
+  classStartsAt: string,
+): SubscriptionView["subscription"] | undefined {
+  const next = view.nextSubscription;
+  return next != null &&
+    bookableClasses(next) > 0 &&
+    boliviaCivilDate(new Date(classStartsAt)) >= next.startsOn
+    ? next
+    : view.subscription;
+}
+
+/** Whether a Plan of hers has a class for this one. */
+export function canBookClass(
+  view: SubscriptionView | null | undefined,
+  classStartsAt: string,
+): boolean {
+  return view != null && canBookFor({ ...view, subscription: planFor(view, classStartsAt) });
+}
+
+/** The count beside her name for this class, from the Plan it would use. */
+export function classesLeftFor(view: SubscriptionView, classStartsAt: string): string | undefined {
+  return classesLeftLabel(planFor(view, classStartsAt));
+}
+
+/** Whether she can book some class today: one of either Plan inside the booking window. */
+export function canBookNow(
+  view: SubscriptionView | null | undefined,
+  windowDays: number,
+  now = new Date(),
+): boolean {
+  if (canBookFor(view) && planOpensOn(view, windowDays, now) === null) return true;
+  // A Plan yet to start comes in both fields and was answered above.
+  const next = planToStart(view) === null ? view?.nextSubscription : null;
+  return (
+    view != null &&
+    next != null &&
+    canBookFor({ ...view, subscription: next }) &&
+    bookingOpensOn(next.startsOn, windowDays) <= boliviaCivilDate(now)
+  );
+}
+
 /** The day after an approved pause her Plan to start begins with; its first days are not hers to book. */
 export function planBackOn(view: SubscriptionView | null | undefined): string | null {
   const ahead = planToStart(view);
