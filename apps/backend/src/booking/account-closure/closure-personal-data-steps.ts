@@ -62,6 +62,11 @@ export const createPersonalDataSteps = (
       where: { clientId: input.clientId, note: { not: null } },
       data: { note: null },
     });
+    // The team's notes on a contact are about her too.
+    await transaction.clientContact.updateMany({
+      where: { clientId: input.clientId, note: { not: null } },
+      data: { note: null },
+    });
     await transaction.client.update({
       where: { id: input.clientId },
       data: {
