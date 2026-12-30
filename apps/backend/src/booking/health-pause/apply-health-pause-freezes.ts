@@ -208,7 +208,11 @@ export const restorableFreezes = async (
     ) {
       continue;
     }
-    const [booked, counted, pausedAgain] = await Promise.all([
+    const [planBegins, booked, counted, pausedAgain] = await Promise.all([
+      // A new Opening Date may have moved the plan past its Freeze.
+      transaction.subscription.count({
+        where: { id: subscriptionId, startsOn: { lte: startsOn } },
+      }),
       transaction.booking.count({
         where: {
           clientId: current.clientId,
@@ -238,7 +242,7 @@ export const restorableFreezes = async (
         },
       }),
     ]);
-    if (booked === 0 && counted === 0 && pausedAgain === 0)
+    if (planBegins > 0 && booked === 0 && counted === 0 && pausedAgain === 0)
       restorable.push(effect);
   }
   return restorable;

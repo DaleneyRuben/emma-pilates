@@ -1,8 +1,10 @@
 import { Prisma } from '../../generated/prisma/client';
 import { PaymentMethod, SubscriptionState } from '../../generated/prisma/enums';
+import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
 import { readClosedDays } from '../studio-closures/read-closed-days';
-import { moveSoldPlansWithClosures } from './opening-date-moves-with-closures';
+import { moveSoldPlansWithDaysOff } from './opening-date-moves-with-days-off';
+import { readPausesOfPlansAhead } from './opening-date-pauses';
 
 /**
  * Booking ADR-0018: a sale nobody confirmed yet starts no earlier than an
@@ -185,7 +187,7 @@ export const countUnconfirmedMoved = async (
  */
 export const moveSales = async (
   transaction: Prisma.TransactionClient,
-  input: SoldBefore & { now: Date },
+  input: MoveInput,
 ): Promise<StartMove[]> => {
   const { openingDate } = input;
   const startOf = (
@@ -248,6 +250,9 @@ export const readOpeningDays = async (
 
 export type SoldBefore = { openingDate: Date; notStartedAfter: Date };
 
+/** The move itself, and who saved the new Opening Date. */
+export type MoveInput = SoldBefore & { now: Date; actor: AuditActor };
+
 // Two Plans of one Client follow each other from that day, and the next Plan
 // follows them by as many days as they would overlap.
 const soldPlansMoved = (input: SoldBefore): Prisma.Sql => Prisma.sql`
@@ -297,11 +302,12 @@ export const countSoldPlansMoved = async (
  */
 const moveSoldPlans = async (
   transaction: Prisma.TransactionClient,
-  input: SoldBefore & { now: Date },
+  input: MoveInput,
 ): Promise<StartMove[]> => {
   const closed = await readClosedDays(transaction);
-  if (closed.size > 0)
-    return moveSoldPlansWithClosures(transaction, input, closed);
+  const pauses = await readPausesOfPlansAhead(transaction, input);
+  if (closed.size > 0 || pauses.length > 0)
+    return moveSoldPlansWithDaysOff(transaction, input, { closed, pauses });
   const rows = await transaction.$queryRaw<
     Pick<StartMove, 'id' | 'clientId' | 'previousStartsOn' | 'startsOn'>[]
   >`

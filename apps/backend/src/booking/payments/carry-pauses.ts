@@ -233,7 +233,7 @@ export const pausesReached = <Pause extends CivilRange>(
 
 // A plan holds one Freeze. The days of another count all the same, and it
 // stays where it was.
-const holdsFreeze = async (
+export const holdsFreeze = async (
   transaction: Transaction,
   subscriptionId: string,
 ): Promise<boolean> =>
