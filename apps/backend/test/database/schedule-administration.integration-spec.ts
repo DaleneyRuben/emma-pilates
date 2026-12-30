@@ -154,13 +154,24 @@ describe('Prisma schedule administration', () => {
       [bolivia('2026-09-23', '12:00'), 'SCHEDULED', null],
       [bolivia('2026-09-30', '12:00'), 'SCHEDULED', null],
       [bolivia('2026-10-07', '12:00'), 'CANCELLED', 'SCHEDULE_CHANGED'],
-      [bolivia('2026-10-14', '12:00'), 'SCHEDULED', null],
       [bolivia('2026-10-21', '12:00'), 'CANCELLED', 'SCHEDULE_CHANGED'],
     ]);
     expect(old[2].cancelledByAccountId).toBe(admin.accountId);
+    // The booked class keeps its time and holds that day of the new series.
     expect(
-      (await sessionsOf(result.replacement.id)).map((s) => s.startsAt),
-    ).toEqual([bolivia('2026-10-07', '12:30'), bolivia('2026-10-21', '12:30')]);
+      (await sessionsOf(result.replacement.id)).map((s) => [
+        s.startsAt,
+        s.state,
+      ]),
+    ).toEqual([
+      [bolivia('2026-10-07', '12:30'), 'SCHEDULED'],
+      [bolivia('2026-10-14', '12:00'), 'SCHEDULED'],
+      [bolivia('2026-10-21', '12:30'), 'SCHEDULED'],
+    ]);
+    const kept = await world.prisma.session.findUniqueOrThrow({
+      where: { id: booked.id },
+    });
+    expect(kept.startsAt).toEqual(bolivia('2026-10-14', '12:00'));
 
     const ended = await schedules().endSchedule(
       {
@@ -173,7 +184,9 @@ describe('Prisma schedule administration', () => {
   });
 
   it('edits one Session as an exception: moves it, clears the minimum check and the window snapshot, swaps the Trainer, and notifies', async () => {
-    const [, , , booked] = await sessionsOf(firstScheduleId);
+    const booked = await world.prisma.session.findFirstOrThrow({
+      where: { branchId: centro, startsAt: bolivia('2026-10-14', '12:00') },
+    });
     await world.prisma.session.update({
       where: { id: booked.id },
       data: {
@@ -202,7 +215,7 @@ describe('Prisma schedule administration', () => {
     });
     expect(stored.minimumBookingsCheckCompletedAt).toBeNull();
     expect(stored.bookingsAtWindowClose).toBeNull();
-    expect(stored.occurrenceStartsAt).toEqual(bolivia('2026-10-14', '12:00'));
+    expect(stored.occurrenceStartsAt).toEqual(booked.occurrenceStartsAt);
     const notices = await world.prisma.notification.findMany({
       where: { businessEventKey: { contains: booked.id } },
       select: { type: true, destinationType: true },

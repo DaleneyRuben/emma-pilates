@@ -8,6 +8,7 @@ import {
   requireOperations,
   type AdministratorActor,
 } from './administration-errors';
+import { carrySingleChanges } from './carry-single-changes';
 import {
   createAndMaterialize,
   isSessionLength,
@@ -185,6 +186,12 @@ export const createPrismaScheduleAdministration = (
             }),
           },
           now,
+          (replacement) =>
+            carrySingleChanges(transaction, {
+              sessionScheduleId: old.id,
+              from: input.effectiveFrom,
+              replacement,
+            }),
         );
         return {
           ended,

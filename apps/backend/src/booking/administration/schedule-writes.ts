@@ -2,7 +2,10 @@ import { retrySerializable } from '../../database/retry-serializable';
 import { StaffRole } from '../../generated/prisma/enums';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
-import { materializeSchedule } from '../sessions/prisma-session-materializer';
+import {
+  materializeSchedule,
+  type MaterializableSchedule,
+} from '../sessions/prisma-session-materializer';
 import { AdministrationError, databaseCause } from './administration-errors';
 
 type Transaction = Prisma.TransactionClient;
@@ -135,6 +138,7 @@ export const requireEndAfterStart = (input: {
   }
 };
 
+// `settle` answers the occurrences the new series must leave as they are.
 export const createAndMaterialize = async (
   transaction: Transaction,
   input: ScheduleInput & {
@@ -144,6 +148,7 @@ export const createAndMaterialize = async (
     pausedUntil?: Date | null;
   },
   now: Date,
+  settle?: (schedule: MaterializableSchedule) => Promise<Date[]>,
 ) => {
   const schedule = await transaction.sessionSchedule.create({
     data: {
@@ -161,10 +166,12 @@ export const createAndMaterialize = async (
     },
     select: scheduleSelect,
   });
-  const counts = await materializeSchedule(transaction, schedule, {
-    today: boliviaDate(now),
-    now,
-  });
+  const counts = await materializeSchedule(
+    transaction,
+    schedule,
+    { today: boliviaDate(now), now },
+    await settle?.(schedule),
+  );
   return { schedule, ...counts };
 };
 
