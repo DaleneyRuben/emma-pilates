@@ -67,7 +67,7 @@ export const createPersonalDataSteps = (
     });
     await transaction.freeze.updateMany({
       where: { clientId: input.clientId },
-      data: { reason: erasedReason },
+      data: { reason: erasedReason, refusalReason: null },
     });
     // The team's notes on a contact are about her too.
     await transaction.clientContact.updateMany({

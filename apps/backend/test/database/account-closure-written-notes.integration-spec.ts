@@ -79,7 +79,13 @@ describe('what was written about a Client who closes her Account', () => {
       );
       if (decision !== null) {
         await pauses.decideFreeze(
-          { freezeId: id, decision },
+          {
+            freezeId: id,
+            decision,
+            ...(decision === 'refused'
+              ? { refusalReason: 'Por tu operación conviene otra pausa' }
+              : {}),
+          },
           world.administrator,
         );
       }
@@ -102,9 +108,9 @@ describe('what was written about a Client who closes her Account', () => {
       await expect(
         world.prisma.freeze.findUniqueOrThrow({
           where: { id },
-          select: { reason: true },
+          select: { reason: true, refusalReason: true },
         }),
-      ).resolves.toEqual({ reason: '—' });
+      ).resolves.toEqual({ reason: '—', refusalReason: null });
     },
   );
 });

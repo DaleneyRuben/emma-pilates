@@ -4,7 +4,7 @@ Status: accepted
 
 Closing a Client Account (BE-007) erases the personal data on its rows inside the closure transaction, while every row stays soft-deleted ([ADR-0086](./0086-soft-delete-every-database-row.md)):
 
-- The Client's name becomes «Cliente eliminado», the phone is cleared, and the profile photo is detached, so the sweep of [ADR-0076](./0076-delete-detached-profile-and-promotion-images.md) deletes its bytes. The notes of the team's contacts with her are cleared, and the reason of her pause requests becomes «—».
+- The Client's name becomes «Cliente eliminado», the phone is cleared, and the profile photo is detached, so the sweep of [ADR-0076](./0076-delete-detached-profile-and-promotion-images.md) deletes its bytes. The notes of the team's contacts with her are cleared, and the reason of her pause requests becomes «—», with no reason of a refusal.
 - The Account's email becomes `cerrada-<account id>@cuentas-cerradas.invalid`, and its password hash is cleared. A pending email change's new address gets the same placeholder.
 - Payments, Bookings, Subscriptions, Credit entries, Evaluations, Referrals, and audit records stay as they are, now under the anonymous Client, because they are the studio's accounting and attendance history. Transfer receipt images already follow [ADR-0075](./0075-delete-receipt-images-after-forty-five-days.md).
 - Notifications already sent to Staff Members keep their text, which may name the Client (a Nutritionist's «canceló su evaluación»), as part of the staff's operational record.
