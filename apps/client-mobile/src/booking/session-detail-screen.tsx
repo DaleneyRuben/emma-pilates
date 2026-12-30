@@ -175,6 +175,9 @@ export function SessionDetailScreen({
   const waitlistOpen =
     studioRules !== undefined &&
     !isInsideCancellationWindow(detail.startsAt, new Date(), studioRules.cancellationWindowMinutes);
+  // Joining needs an active Plan (CONTEXT.md, Waitlist): without one a full
+  // class says what any other class says (C04c, C04e).
+  const forWaitlist = full && (waitlisted || !waitlistOpen || view === null || hasPlan);
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view?.pause : undefined;
@@ -197,7 +200,7 @@ export function SessionDetailScreen({
         (pause !== undefined
           ? !awaitsReceipt(pause)
           : frozenOnClassDay ||
-            (full
+            (forWaitlist
               ? !waitlisted && !waitlistOpen
               : !hasAllowance &&
                 !paymentPending &&
@@ -291,7 +294,7 @@ export function SessionDetailScreen({
             <BlockedFooter reason={planStartsLine(ahead.startsOn)} />
           ) : pausedUntil !== null ? (
             <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
-          ) : full ? (
+          ) : forWaitlist ? (
             <WaitlistFooter
               canLeave={actions.canLeaveWaitlist}
               onJoin={() => void joinWaitlist(detail)}
