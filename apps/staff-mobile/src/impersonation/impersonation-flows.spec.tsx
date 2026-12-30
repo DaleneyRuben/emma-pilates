@@ -185,6 +185,9 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
       }),
       "administrator",
     );
+    runtime.sessionManager.refresh = jest
+      .fn()
+      .mockResolvedValue({ accountId: "account-1", role: "administrator" });
     const screen = await render(<App runtime={runtime} />);
     await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen(), {
       timeout: 10_000,
