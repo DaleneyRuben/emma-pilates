@@ -74,6 +74,40 @@ describe('admin-web cookie-authenticated requests (e2e)', () => {
     });
   });
 
+  describe('requests the page makes on its own', () => {
+    const automatic = 'x-pilates-automatic-request';
+
+    it('are authenticated without counting as activity', async () => {
+      await request(app.getHttpServer())
+        .get('/api/v1/admin-web/authentication-sessions/current')
+        .set('Cookie', sessionCookie)
+        .set(automatic, 'true')
+        .expect(200);
+
+      expect(resolvePrincipal).toHaveBeenCalledWith(
+        credential,
+        false,
+        'admin_web',
+      );
+    });
+
+    it('never include a change', async () => {
+      await request(app.getHttpServer())
+        .patch('/api/v1/accounts/current/password')
+        .set('Origin', trustedOrigin)
+        .set('Cookie', sessionCookie)
+        .set(automatic, 'true')
+        .send({ currentPassword: 'old password', newPassword: 'new password' })
+        .expect(204);
+
+      expect(resolvePrincipal).toHaveBeenCalledWith(
+        credential,
+        true,
+        'admin_web',
+      );
+    });
+  });
+
   describe('password recovery completion', () => {
     it('opens the replacement browser session as a cookie', async () => {
       completeRecovery.mockResolvedValue({ status: 'recovered', credential });
