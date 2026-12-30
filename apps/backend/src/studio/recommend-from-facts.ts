@@ -5,7 +5,7 @@ import { isoWeekday } from '../time/bolivia-time';
 // time. Since finding 107 a class cancelled for low demand counts in it.
 // Client no-shows and plan expiry are not on client_month_facts, so those
 // rules are not computed here. Inactive means the current month, a
-// live plan, and no booking: the 7-day window needs a booking query this
+// plan in force today that she can already book with, and no booking: the 7-day window needs a booking query this
 // item does not add.
 
 export type RecommendationRule = 'weak_schedule' | 'inactive_client';
@@ -32,6 +32,8 @@ export type RecommendationClientMonth = {
   classesBooked: number;
   classesAttended: number;
   renewed: boolean;
+  // Has a plan that covers today, with booking already open.
+  canBookToday: boolean;
 };
 
 const weekdayNames = [
@@ -131,6 +133,7 @@ const inactiveClients = (
       (row) =>
         row.month === currentMonth &&
         row.planDays > 0 &&
+        row.canBookToday &&
         row.classesAttended === 0 &&
         row.classesBooked === 0,
     )

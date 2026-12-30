@@ -96,6 +96,7 @@ describe('recommend from facts', () => {
           classesBooked: 0,
           classesAttended: 0,
           renewed: false,
+          canBookToday: true,
         },
       ],
       month,
@@ -113,7 +114,7 @@ describe('recommend from facts', () => {
     ]);
   });
 
-  it('does not flag inactivity outside the current month, without a plan, or after a booking', () => {
+  it('does not flag inactivity outside the current month, without a plan in force, or after a booking', () => {
     const findings = recommendFromFacts({
       sessions: [],
       clientMonths: [
@@ -124,6 +125,7 @@ describe('recommend from facts', () => {
           classesBooked: 0,
           classesAttended: 0,
           renewed: false,
+          canBookToday: true,
         },
         {
           clientId: 'no-plan',
@@ -132,6 +134,16 @@ describe('recommend from facts', () => {
           classesBooked: 0,
           classesAttended: 0,
           renewed: false,
+          canBookToday: true,
+        },
+        {
+          clientId: 'plan-ended-or-ahead',
+          month: '2026-10',
+          planDays: 12,
+          classesBooked: 0,
+          classesAttended: 0,
+          renewed: false,
+          canBookToday: false,
         },
         {
           clientId: 'booked',
@@ -140,6 +152,7 @@ describe('recommend from facts', () => {
           classesBooked: 1,
           classesAttended: 0,
           renewed: false,
+          canBookToday: true,
         },
       ],
       month,
@@ -160,6 +173,7 @@ describe('recommend from facts', () => {
           classesBooked: 4,
           classesAttended: 4,
           renewed: false,
+          canBookToday: true,
         },
       ],
       month: date('2026-09-01'),
