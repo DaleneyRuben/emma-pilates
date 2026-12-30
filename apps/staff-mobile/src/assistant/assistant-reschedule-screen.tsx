@@ -124,7 +124,9 @@ export function AssistantRescheduleScreen({
       setFailure(
         code === "booking_access_denied"
           ? "Solo puedes reprogramar entre tus sucursales."
-          : (bookingRefusalOf(error) ?? "No pudimos reprogramar la reserva. Inténtalo de nuevo."),
+          : code === "session_full"
+            ? "La clase ya no tiene lugares."
+            : (bookingRefusalOf(error) ?? "No pudimos reprogramar la reserva. Inténtalo de nuevo."),
       );
     } finally {
       setSubmitting(false);

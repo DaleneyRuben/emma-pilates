@@ -105,6 +105,24 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     ).toBeOnTheScreen();
   });
 
+  // booking CONTEXT.md, Guest Pass: a retry cannot change either answer.
+  it.each([
+    ["guest_pass_last_place", "Una clase de invitada no puede tomar el último lugar."],
+    ["guest_pass_already_used", "Ya usó su clase de invitada."],
+  ])("gives the reason a guest is refused: %s", async (code, reason) => {
+    const { screen } = await openClass("assistant", assistant, {
+      "POST /api/v1/sessions/session-1/bookings": () => jsonResponse({ code, status: 409 }, 409),
+    });
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    await fireEvent.press(await screen.findByTestId("add-client-confirm-action"));
+
+    expect(
+      await within(screen.getByTestId("add-client-confirm")).findByText(reason),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+  });
+
   it("asks for the waitlist when the class filled meanwhile", async () => {
     let filled = false;
     const { screen } = await openClass("assistant", assistant, {

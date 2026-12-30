@@ -19,6 +19,11 @@ const problems: Record<string, (name: string) => string> = {
   booking_during_freeze: (name) => `${name} tiene su plan en pausa ese día.`,
   booking_before_start_date: (name) =>
     `El plan de ${name} empieza después de esta clase.`,
+  // Booking ADR-0015: the transfer did not arrive.
+  subscription_paused: () => "Falta regularizar su pago.",
+  guest_pass_last_place: () =>
+    "Una clase de invitada no puede tomar el último lugar.",
+  guest_pass_already_used: (name) => `${name} ya usó su clase de invitada.`,
   session_not_found: () =>
     "Esta clase ya no existe. Cierra el panel y actualiza el horario.",
   booking_access_denied: () =>

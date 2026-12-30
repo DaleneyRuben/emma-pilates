@@ -17,6 +17,10 @@ const refusals: Record<string, string> = {
   // Booking ADR-0022: the studio has not opened booking.
   booking_not_open: "Todavía no puede reservar.",
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
+  guest_pass_last_place: "Una clase de invitada no puede tomar el último lugar.",
+  guest_pass_already_used: "Ya usó su clase de invitada.",
+  reschedule_outside_window: "Solo puedes reprogramar dentro de la ventana de cancelación.",
+  reschedule_target_ineligible: "Esa clase no está disponible para reprogramar.",
 };
 
 /** The refusal for a known error code; undefined for any other. */

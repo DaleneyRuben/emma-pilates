@@ -115,6 +115,22 @@ describe("A refused booking from Horario", () => {
     );
   });
 
+  // The rule's own reason, never «Inténtalo de nuevo»: a retry cannot fix it.
+  it.each([
+    [
+      "guest_pass_last_place",
+      "Una clase de invitada no puede tomar el último lugar.",
+    ],
+    ["guest_pass_already_used", "Mariana Peña ya usó su clase de invitada."],
+    ["subscription_paused", "Falta regularizar su pago."],
+  ])("gives the reason of %s", async (code, reason) => {
+    refuseWith(409, code);
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(reason);
+    expect(within(panel).queryByRole("alert")).toBeNull();
+  });
+
   it("says the class filled up without pointing to the waiting list", async () => {
     refuseWith(409, "session_full");
     const { panel } = await confirmMariana();
