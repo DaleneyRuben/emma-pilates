@@ -5,6 +5,7 @@ import {
   requireActivationEmailRoom,
   requireAdministrator,
   requireManageable,
+  requireNoTrainerCommitments,
   reread,
   StaffManagementError,
   type Actor,
@@ -124,6 +125,13 @@ export const cancelStaffInvitation = async (
       actor,
       command.staffMemberId,
     );
+    // Audit V07-14: her classes are on sale already, as an active Trainer's.
+    if (member.role === 'trainer') {
+      await requireNoTrainerCommitments(transaction, {
+        staffMemberId: member.id,
+        now,
+      });
+    }
     await transaction.removePendingStaffMember({
       accountId: member.accountId,
       staffMemberId: member.id,
