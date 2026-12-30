@@ -1,3 +1,4 @@
+import { isAutomaticRequest } from "./last-use";
 import { ApiError, normalizeProblem } from "./problem";
 
 type AdminFetcherOptions = {
@@ -22,8 +23,8 @@ const parseBody = async (response: Response): Promise<unknown> => {
 /**
  * Wraps `fetch` for the generated `@pilates/api-contracts` client: requests
  * stay same-origin so the Vercel proxy and its host-only cookie apply, every
- * request carries a correlation id the backend echoes, and any non-2xx or
- * network failure surfaces as an `ApiError` so TanStack Query sees an error
+ * request carries a correlation id the backend echoes and says when nobody
+ * asked for it, and any non-2xx or network failure surfaces as an `ApiError` so TanStack Query sees an error
  * instead of a successful envelope with an error status.
  */
 export function createAdminFetcher({
@@ -39,6 +40,9 @@ export function createAdminFetcher({
     headers.set("Accept", `application/json, ${problemMediaType}`);
     if (!headers.has("x-request-id")) {
       headers.set("x-request-id", requestId());
+    }
+    if (isAutomaticRequest()) {
+      headers.set("x-pilates-automatic-request", "true");
     }
 
     const path = typeof input === "string" ? input : input.toString();
