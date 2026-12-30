@@ -251,6 +251,49 @@ describe('moving the Opening Date with a pause already granted', () => {
     },
   );
 
+  it('leaves off a Freeze the health pause replaced when the Plan now starts after it', async () => {
+    const valeria = await world.newClient('Valeria');
+    const plan = await sell(valeria, quarterly);
+    const member = world.commands(at('2026-09-23'));
+    const { id } = await member.requestFreeze(
+      {
+        subscriptionId: plan.id,
+        startsOn: '2026-10-07',
+        endsOn: '2026-10-12',
+        reason: 'Viaje',
+      },
+      valeria,
+    );
+    await member.decideFreeze(
+      { freezeId: id, decision: 'approved' },
+      world.administrator,
+    );
+    const pause = await world.grant(
+      valeria.clientId,
+      '2026-10-06',
+      '2026-10-25',
+      { now: at('2026-09-24') },
+    );
+    await setOpening(later, '2026-09-25');
+
+    await world
+      .pauses(at('2026-09-26'))
+      .end(
+        { id: pause.id, version: await versionOf(pause.id) },
+        world.administrator,
+      );
+
+    await expect(world.termsOf(valeria.clientId)).resolves.toEqual([
+      '2026-10-20 → 2027-01-17',
+    ]);
+    await expect(
+      world.prisma.freeze.findUniqueOrThrow({
+        where: { id },
+        select: { state: true },
+      }),
+    ).resolves.toEqual({ state: 'WITHDRAWN' });
+  });
+
   it('moves a Plan with no pause as before', async () => {
     const paused = await world.newClient('Andrea');
     await sell(paused);
