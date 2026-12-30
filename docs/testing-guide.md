@@ -2013,7 +2013,8 @@ on **Reservas de la clienta** with the "Reserva confirmada" notice. A full
 class offers **Unirme a la lista de espera** ("Clase llena. Se avisará a la
 clienta si se libera un cupo."); a Client without classes left sees **Reservar**
 disabled, "La clienta no tiene clases disponibles en su plan.", and
-**Registrar pago**. After booking, **Volver** goes straight back to her
+**Registrar pago**. With the next plan already paid, a class on that plan's
+days can be booked and **Registrar pago** is not offered. After booking, **Volver** goes straight back to her
 overview, not to the Session you just booked. Rescheduling works the same
 way.
 
@@ -2380,7 +2381,10 @@ shows how to log in and authorize):
    `400 email_unchanged` for the same address) and
    `POST …/{id}/invitation-cancellation` answers `204` and marks the Account,
    the Staff Member, and its Branch rows removed (both answer `409
-   staff_member_not_pending` once activated). Creating a member with a pending
+   staff_member_not_pending` once activated). An invited Trainer who leads
+   upcoming Sessions or Session Schedules keeps her invitation (`409
+   trainer_has_upcoming_sessions`), and the 30-day clean-up spares her.
+   Creating a member with a pending
    member's email reopens that invitation (`201` with `invitationReopened:
    true`, Role and Branches unchanged); a Client's email answers `409
    email_belongs_to_client` and another Staff Member's `409 email_in_use`.
@@ -4979,7 +4983,8 @@ key (gate 9), so the Simulators are checked with `xcrun simctl push`.
 5. Deny on one device (iOS «Don't Allow»): the API logs
    `POST …/devices/current/deactivate` 204, and Perfil → Notificaciones shows
    «Las notificaciones están desactivadas en este dispositivo…» with «Abrir
-   Ajustes», which opens the system Settings.
+   Ajustes», which opens the system Settings. On Android 13 or later do it both
+   ways: refuse once, and allow and then switch them off in the Settings.
 
 **B. A real push on Android, with sound.** Send the app to the background
 (Home), then, as Paola, cancel a Session Lucía has booked:
@@ -6096,6 +6101,8 @@ Start the API and the Staff app as Test 1 and Test 2 describe and log in as
    and this phone is not registered as her push device.
 5. Tap «Salir»: you are back on Pagos pendientes with the notice «Dejaste de
    ver la app como Emma Vargas.» for a few seconds, and the strip is gone.
+   If the connection drops while it starts, the strip still appears, at once
+   or on the next try.
    Let the 30 minutes run out instead and the app returns on its own with
    «Terminó el tiempo para ver la app como Emma Vargas.»
 
@@ -6846,7 +6853,9 @@ Load the fixtures (Test 5A) and start the backend. Open the Staff app (Test
    the day number. Saturday reads **Sáb** and Sunday **Dom**, so the two are
    not the same bare number. Today is the filled Palo de rosa chip; tapping
    another day selects it and lists that day's classes. On Android the day
-   number sits fully inside the chip, including the baseline (UX-015).
+   number sits fully inside the chip, including the baseline (UX-015). Leave
+   the app in the background overnight: the next day Mi agenda and Horario
+   stand on the new day.
 3. A class card's name includes the type, the time, the branch, and the
    seats, for example "Reformer Pilates, 10:00 – 11:00, Sopocachi, 6 de 8
    reservados, Con cupos" (UX-017). A full class ends in **Completa**.
@@ -15897,7 +15906,7 @@ A. **An expense that repeats.** Dinero › Gastos, last month. **Nuevo gasto**: 
 B. **To pay.** Go to this month: «Por pagar en <mes>» lists Alquiler, «Bs 6.500 en <mes pasado>» and **Registrar pago**, with the total at the right. The category filter filters it too. A month that owes nothing shows no such block.
 C. **Registrar pago.** The amount and today's date are there. Change the amount to 6800: «En <mes pasado> fueron Bs 6.500. Desde <mes siguiente> contamos Bs 6.800.» Save: it moves to the list of the month, and the goal counts 6.800 once.
 D. **Next month.** The arrow goes one month ahead and no further. January, seen in December, shows only what there is to pay. Pay it with today's date: the page stays in January, and the list shows the payment with its December date. Informes › Dinero counts it in December, by its date; the goal and Gastos count it in January.
-E. **It is the same payment?** With Alquiler to pay, record it through **Nuevo gasto**: «¿Es el alquiler de <mes>?» **Sí, es ese** counts it once; **No, es otro gasto** adds a second one and Alquiler stays to pay; × records nothing. In the last three days of a month next month's is offered too: «¿Es uno de estos pagos?»
+E. **It is the same payment?** With Alquiler to pay, record it through **Nuevo gasto**: «¿Es el alquiler de <mes>?» **Sí, es ese** counts it once; **No, es otro gasto** adds a second one and Alquiler stays to pay; × records nothing. If the answer is lost, **Guardar** again records it once and does not ask again. In the last three days of a month next month's is offered too: «¿Es uno de estos pagos?»
 F. **It stops.** **Registrar pago** › **Ya no se repite** › **Sí, ya no se repite**: it is no longer to pay from that month, and what was paid stays. Or edit the last paid one and untick **Se repite cada mes**: it stops from the month after.
 G. **Voiding.** Eliminate a repeated payment: that month has it to pay again. A category that a repeated expense uses cannot be deleted.
 H. **Two people at once.** Open **Registrar pago** of the same month in two windows and save in both: the second reads «Este pago ya no está por pagar.» and nothing is counted twice.
@@ -16381,3 +16390,33 @@ C. **Booking stays calm.** Open a class and tap **Reservar esta clase**: the pag
 D. **Her first class.** With a Client who has no booking or class yet, book one: over Mis reservas a sheet says «¡Tu primera clase está reservada!», with the class, what to bring, **Entendido** and «Cómo funciona el estudio». The question about notifications comes only after the sheet has gone; with «Cómo funciona el estudio», on coming back. Mis reservas keeps the card «Tu primera clase» under the next class until she has come once; on a tablet, in Próximas. Her second booking shows «Reserva confirmada» as always.
 E. **Invita a una amiga.** One white layer from the code to the foot, with no boxes inside it; the tab bar's fade is white here. **Editar** is the code's only action. A long code, or large type, puts **Editar** under it. Without a plan, «Se activa cuando compres un plan.» and **Comprar un plan**. In the Staff app «Tu código de referido» looks as before.
 F. **A sheet is never shifted.** On an iPhone, open an invoice as a PDF from **Mis pagos**, close it, go to Mis reservas and tap **Cancelar reserva**: the sheet's words and button have the same margin on both sides. Repeat it ten times, on an iPad too, and with the sheet of part D. The invoice is centred when it opens, zoomed in and out, and opened again.
+
+## Test 303: the errors the audit confirmed (2026-12-30)
+
+The server goes out before the web and the apps. Nothing already saved is repaired. Paola is the Administrator, Carolina the Coordinator, Camila the Assistant, Gabriela the Nutritionist.
+
+A. **Payments and plans.**
+   - An observed Payment with a new receipt waiting is voided: the receipt leaves Pagos pendientes, she only gets «Compra anulada» and she can close her account.
+   - A Founder whose plan ended two days ago is sold one by mistake that starts more than a week later. Void it: the next sale has the 15 % again.
+   - Observe the Payment of her next plan, and of one already ended. The notice «Revisa tu pago» opens that Payment, with its plan's name, and **Regularizar mi pago** works.
+   - A trainer's first-plan commission was paid, and the sale is voided and sold again: no second commission.
+   - She sends a new receipt for an observed Payment: in the Staff app it is under «Por revisar», and opens the Payment.
+   - Open a sale for an invited client, cancel her invitation on the web and confirm: it is refused.
+   - A campaign class used only for a booking still ahead comes back with the next plan when its sale is voided.
+   - A presale plan with a pause keeps its paused days when the opening date moves.
+   - Web, **Devolver una clase** with the connection cut while saving: save again and one class is returned.
+B. **Pay.** Change a trainer with classes this month to Asistente: Sueldos keeps her classes until that day and they can be paid from the next day. A Coordinator hired in January has no December salary. Correct a paid salary to another person: the first one is «Por pagar» again; correct it back and it is paid, never twice.
+C. **Evaluations.**
+   - With a plan that ends on the 10th, no time after the 10th is offered; **Cambiar fecha** of a paid one still shows them.
+   - Once it starts, its detail in Horario has no **Liberar horario** or **Cancelar evaluación**.
+   - Mark «Asistió» with the receipt in review and reject it: only the Payment is rejected.
+   - Gabriela ends a block and keeps one appointment. The client moves it: that time is offered to nobody.
+   - Gabriela gets «Nueva evaluación» for a paid one too.
+   - Mark «Faltó»: it is in the client's «Anteriores» as «No asistió».
+D. **Series and classes.** Cancel one Tuesday of a series and change the series' trainer: that Tuesday stays cancelled. Move one class alone and change the series: it is not doubled. Archive a type with one single class left and change its trainer: it saves. Cancel a class from its own screen in the Staff app and tap **Listo**: Horario, also with Android's back.
+E. **Clients.** A full class shows the plans, not the waitlist, to a client without a plan. Reception books her on a day of the next plan she already paid. A refused booking says why (guest class used, last place, plan paused). In the web her file keeps the plan's actions until its last day, and Historial lists «Faltó». With closed days given back inside a pause, she sees the same end date as the team, while choosing and while waiting.
+F. **Access.**
+   - Leave any page of the web untouched for 31 minutes: Login, with «Tu sesión terminó. Vuelve a iniciar sesión.».
+   - Refuse the Face ID or fingerprint key after adding a new one to the phone, close the app and open it: Login again. On an iPhone and on an Android.
+   - Ask twice within a minute for an email change: the link of the first email works.
+G. **Closing an account.** The reason of her pauses is «—» in Pausas and the contact notes about her are gone.
