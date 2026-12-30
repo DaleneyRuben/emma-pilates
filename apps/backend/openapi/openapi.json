@@ -17579,6 +17579,10 @@
             ],
             "description": "«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled."
           },
+          "missed": {
+            "type": "boolean",
+            "description": "She did not come («No asistió»). Only a list of one Client has these"
+          },
           "clientId": {
             "type": "string",
             "format": "uuid",
@@ -26813,6 +26817,11 @@
             "type": "string",
             "format": "date",
             "description": "The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today"
+          },
+          "expectedTotalCentavos": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The statement total on the screen, in BOB centavos; another total now answers 409 pay_statement_total_changed and pays nothing"
           }
         },
         "required": [
@@ -27272,6 +27281,11 @@
             "type": "string",
             "nullable": true,
             "maxLength": 500
+          },
+          "expectedCentavos": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The expected cash on the screen; another one now answers 409 cash_close_expected_changed and closes nothing. A blind count sends none"
           }
         },
         "required": [

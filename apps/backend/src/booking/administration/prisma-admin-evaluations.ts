@@ -56,7 +56,10 @@ export const listAdminEvaluations = async (
 ) => {
   const forClient = query.clientId !== undefined;
   const where: Prisma.EvaluationWhereInput = {
-    state: EvaluationState.BOOKED,
+    // Her file keeps the one she missed (audit V07-12); an agenda does not.
+    state: forClient
+      ? { in: [EvaluationState.BOOKED, EvaluationState.NO_SHOW] }
+      : EvaluationState.BOOKED,
     // A released slot is no appointment (walkthrough finding 67); her
     // file still lists the Evaluation she paid for.
     ...(forClient ? { clientId: query.clientId } : { slotReleasedAt: null }),
@@ -80,6 +83,7 @@ export const listAdminEvaluations = async (
       select: {
         id: true,
         clientId: true,
+        state: true,
         paymentId: true,
         client: clientContactSelect,
         slot: {
@@ -115,6 +119,7 @@ export const listAdminEvaluations = async (
         endsAt: row.slot.endsAt,
         kind: kindOf(row.clientId, row.slot.startsAt),
         coverage: coverageOf(row.paymentId),
+        missed: row.state === EvaluationState.NO_SHOW,
         planName: plan?.planNameSnapshot ?? null,
         planEndsOn: plan === undefined ? null : civil(plan.endsOn),
       };

@@ -135,6 +135,12 @@ export class PayStatementApprovalDto {
       'The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today',
   })
   paidOn?: string;
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'The statement total on the screen, in BOB centavos; another total now answers 409 pay_statement_total_changed and pays nothing',
+  })
+  expectedTotalCentavos?: number;
 }
 
 export const parsePayStatementApproval = (value: unknown) =>
@@ -142,6 +148,7 @@ export const parsePayStatementApproval = (value: unknown) =>
     .strictObject({
       receiptImageAssetId: z.uuid().optional(),
       amountCentavos: z.number().int().optional(),
+      expectedTotalCentavos: z.number().int().min(0).optional(),
       paidOn: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)

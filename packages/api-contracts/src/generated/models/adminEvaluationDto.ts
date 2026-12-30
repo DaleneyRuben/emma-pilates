@@ -26,6 +26,8 @@ export interface AdminEvaluationDto {
   kind: AdminEvaluationDtoKind;
   /** «Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled. */
   coverage?: AdminEvaluationDtoCoverage;
+  /** She did not come («No asistió»). Only a list of one Client has these */
+  missed?: boolean;
   /** The Client, to open her file from the detail (BG-9) */
   clientId?: string;
   /**

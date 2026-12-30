@@ -1407,7 +1407,6 @@ export const createPrismaEvaluationCommands = (
     const rows = await prisma.evaluation.findMany({
       where: {
         clientId,
-        state: EvaluationState.BOOKED,
         AND: [
           clientEvaluationScope(query.scope, now),
           after === null

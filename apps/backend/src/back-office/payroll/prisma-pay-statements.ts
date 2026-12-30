@@ -251,6 +251,8 @@ export const createPrismaPayStatements = (
         receiptImageAssetId?: string;
         amountCentavos?: number;
         paidOn?: string;
+        /** The total on the payer's screen; older apps send none. */
+        expectedTotalCentavos?: number;
       },
       principal: AuthenticatedPrincipal,
     ) => {
@@ -313,6 +315,14 @@ export const createPrismaPayStatements = (
           throw new BackOfficeError('pay_statement_month_open');
         }
         await requireNoAttendanceInReview(transaction, statement);
+        // Audit V03-04: a sale voided or an attendance corrected since then
+        // moved the total, and the transfer was made for the one seen.
+        if (
+          input.expectedTotalCentavos !== undefined &&
+          input.expectedTotalCentavos !== statement.totalCentavos
+        ) {
+          throw new BackOfficeError('pay_statement_total_changed');
+        }
         // Finding 112: approving pays her, so it carries the transfer's photo.
         const receiptImageAssetId = requireSalaryReceipt(
           input.receiptImageAssetId,

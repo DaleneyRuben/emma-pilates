@@ -15,4 +15,9 @@ export interface PayStatementApprovalDto {
   amountCentavos?: number;
   /** The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today */
   paidOn?: string;
+  /**
+   * The statement total on the screen, in BOB centavos; another total now answers 409 pay_statement_total_changed and pays nothing
+   * @minimum 0
+   */
+  expectedTotalCentavos?: number;
 }

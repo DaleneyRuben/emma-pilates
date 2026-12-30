@@ -79,9 +79,20 @@ export const clientEvaluationScope = (
 ): Prisma.EvaluationWhereInput =>
   scope === 'upcoming'
     ? {
+        state: EvaluationState.BOOKED,
         OR: [
           { slot: { endsAt: { gt: now } } },
           { slotReleasedAt: { not: null } },
         ],
       }
-    : { slot: { endsAt: { lte: now } }, slotReleasedAt: null };
+    : {
+        OR: [
+          {
+            state: EvaluationState.BOOKED,
+            slot: { endsAt: { lte: now } },
+            slotReleasedAt: null,
+          },
+          // C13n2: «No asistió», from the moment it is marked.
+          { state: EvaluationState.NO_SHOW },
+        ],
+      };

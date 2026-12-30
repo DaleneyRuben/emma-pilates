@@ -17,4 +17,9 @@ export interface CashCloseInputDto {
    * @nullable
    */
   note?: string | null;
+  /**
+   * The expected cash on the screen; another one now answers 409 cash_close_expected_changed and closes nothing. A blind count sends none
+   * @minimum 0
+   */
+  expectedCentavos?: number;
 }

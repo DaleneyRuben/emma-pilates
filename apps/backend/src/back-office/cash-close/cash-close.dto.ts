@@ -123,6 +123,12 @@ export class CashCloseInputDto {
     maxLength: 500,
   })
   note?: string | null;
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'The expected cash on the screen; another one now answers 409 cash_close_expected_changed and closes nothing. A blind count sends none',
+  })
+  expectedCentavos?: number;
 }
 
 export class CashCloseHistoryEntryDto extends CashCloseDto {
@@ -187,6 +193,7 @@ export const parseCashCloseInput = (value: unknown) =>
         .max(500)
         .nullish()
         .transform((note) => note ?? null),
+      expectedCentavos: z.int().min(0).optional(),
     })
     .safeParse(value);
 

@@ -29,6 +29,7 @@ import {
   requireCashCount,
   type CashDayStatus,
 } from './cash-close-rules';
+import { requireSeenCash } from './require-seen-cash';
 import {
   latestExplanation,
   toExplanationView,
@@ -251,7 +252,13 @@ export const createPrismaCashCloses = (
     },
 
     recordCashClose: async (
-      input: { branchId: string; countedCentavos: number; note: string | null },
+      input: {
+        branchId: string;
+        countedCentavos: number;
+        note: string | null;
+        /** What the screen showed; a blind count and older apps send none. */
+        expectedCentavos?: number;
+      },
       principal: AuthenticatedPrincipal,
       idempotencyKey: string,
     ): Promise<CashCloseView> => {
@@ -263,12 +270,17 @@ export const createPrismaCashCloses = (
           accountId: principal.accountId,
           command: 'record_cash_close',
           idempotencyKey,
-          request: { branchId: input.branchId, ...count },
+          request: { ...input, ...count },
           now: dependencies.now,
         },
         async (transaction) => {
           await requireActiveBranch(transaction, input.branchId);
           const day = await today(transaction, input.branchId);
+          await requireSeenCash(
+            transaction,
+            { branchId: input.branchId, ...day },
+            input.expectedCentavos,
+          );
           const created = await transaction.cashClose.create({
             data: {
               branchId: input.branchId,

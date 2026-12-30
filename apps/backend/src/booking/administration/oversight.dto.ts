@@ -85,6 +85,11 @@ export class AdminEvaluationDto {
   })
   coverage?: 'paid' | 'included';
   @ApiPropertyOptional({
+    description:
+      'She did not come («No asistió»). Only a list of one Client has these',
+  })
+  missed?: boolean;
+  @ApiPropertyOptional({
     format: 'uuid',
     description: 'The Client, to open her file from the detail (BG-9)',
   })
