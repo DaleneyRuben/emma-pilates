@@ -14,6 +14,7 @@ import { SummaryBlock, SummaryRow } from "../../components/panel/summary-rows";
 import { InlineError } from "../../components/ui/inline-error";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { useAdminRole, type AdminRole } from "../../session/admin-role";
+import { hasActivePlan } from "./active-plan";
 import { AllowanceAdjustmentAction } from "./allowance-adjustment-action";
 import { ClientAcquisitionBlock } from "./client-acquisition-block";
 import { ClientBookingsTab } from "./client-bookings-tab";
@@ -55,7 +56,7 @@ function ClientActions({
 }) {
   const manages = role === "administrator";
   const open = client.accountStatus !== "disabled";
-  const active = client.subscription.status === "active";
+  const active = hasActivePlan(client.subscription);
   if (!open && !(manages && active)) return null;
   return (
     <ActionList title="Acciones">
@@ -153,7 +154,7 @@ function ClientSummary({
           onSaved={onPaused}
         />
       ))}
-      {client.subscription.status === "active" ? (
+      {hasActivePlan(client.subscription) ? (
         <ClientNextClass
           clientId={client.id}
           quiet={paused || client.subscription.startsLater === true}

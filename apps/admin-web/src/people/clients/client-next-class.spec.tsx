@@ -129,6 +129,27 @@ describe("«Próxima clase» in the Client's file", () => {
     ).toBeInTheDocument();
   });
 
+  it("stays until the last day of her Plan", async () => {
+    serve(() =>
+      jsonResponse([booking("2026-11-28T13:00:00.000Z", "Reformer Pilates")]),
+    );
+    server.use(
+      http.get(apiUrl(`${clientsPath}/:clientId`), () =>
+        jsonResponse({
+          ...luciaDetail,
+          subscription: {
+            ...luciaDetail.subscription,
+            status: "expiring_soon",
+          },
+        }),
+      ),
+    );
+    const { panel } = await openFile();
+    expect(
+      await within(panel).findByText("Reformer Pilates · sáb 28 nov"),
+    ).toBeInTheDocument();
+  });
+
   it("is left out when she has no Plan", async () => {
     serve(() => jsonResponse([]));
     server.use(
