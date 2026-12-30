@@ -91,6 +91,40 @@ describe("a class cancelled from its own screen", () => {
     expect(screen.queryByText(failed)).toBeNull();
   });
 
+  it("leaves another class open when the answer arrives late", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    const other = { ...session, id: "session-2" };
+    const fetcher = routeFetcher(
+      classRosterRoutes(coordinator, {
+        [daySessions]: () => jsonResponse([session, other]),
+        "/api/v1/sessions/session-1": () => jsonResponse(sessionDetail),
+        "/api/v1/sessions/session-2": () => jsonResponse({ ...sessionDetail, id: "session-2" }),
+        [rosterPath]: () => jsonResponse(roster),
+        [rosterPath.replace("session-1", "session-2")]: () => jsonResponse(roster),
+        "POST /api/v1/administrator/sessions/session-1/cancel": () =>
+          new Promise<Response>((done) => {
+            answer = done;
+          }) as unknown as Response,
+      }),
+    );
+    await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule"));
+    await fireEvent.press(await screen.findByTestId("schedule-session-session-1"));
+    await askToCancel();
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
+    await fireEvent.press(screen.getAllByTestId("back-bar").at(-1)!);
+    await settle();
+    await fireEvent.press(screen.getAllByTestId("back-bar").at(-1)!);
+    await settle();
+    await fireEvent.press(await screen.findByTestId("schedule-session-session-2"));
+    await screen.findByRole("button", { name: "Cancelar esta clase" });
+
+    await act(async () => answer(jsonResponse({ affectedBookings: 6, unreachedClients: [] }, 201)));
+    await settle();
+
+    expect(screen.getByRole("button", { name: "Cancelar esta clase" })).toBeOnTheScreen();
+  });
+
   it("returns to Horario without the class on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")

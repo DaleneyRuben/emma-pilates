@@ -137,10 +137,15 @@ function CancelSession({
   const [cancelled, setCancelled] = useState<Cancelled | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  // «Clase» cannot load a cancelled class, so every way back skips it.
+  // «Clase» cannot load a cancelled class, so every way back skips it. Another
+  // class opened while the answer was on its way stays.
   const leaveClassBehind = () =>
     navigation.dispatch((state) => {
-      const routes = state.routes.filter(({ name }) => name !== "ClassRoster");
+      const routes = state.routes.filter(
+        ({ name, params }) =>
+          name !== "ClassRoster" ||
+          (params as { sessionId?: string } | undefined)?.sessionId !== session.id,
+      );
       return CommonActions.reset({ ...state, index: routes.length - 1, routes });
     });
 
