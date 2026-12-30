@@ -26,6 +26,7 @@ import {
   cancelClassesLeftOutside,
   endPausesOfVoidedPlan,
 } from './end-pauses-with-voided-plan';
+import { endObservationWithVoidedSale } from './observation/end-with-voided-sale';
 import { givePaidDaysBack, readPaidDays } from './paid-days-of-client';
 import {
   recoverFounderLostByCut,
@@ -217,13 +218,10 @@ export const createPrismaVoidPayment = (
 
     // Booking ADR-0015: a void ends the sale's Observation, and the Client
     // hears of it without the reason, which stays with the studio.
-    await transaction.paymentObservation.updateMany({
-      where: { paymentId: payment.id, endedAt: null },
-      data: {
-        endedAt: input.now,
-        endedByAccountId: input.actor.accountId,
-        endCause: 'voided',
-      },
+    await endObservationWithVoidedSale(transaction, {
+      paymentId: payment.id,
+      actor: input.actor,
+      now: input.now,
     });
     const accountId = payment.client.account?.id;
     if (accountId !== undefined && payment.method !== PaymentMethod.COURTESY) {
