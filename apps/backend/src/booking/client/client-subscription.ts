@@ -107,6 +107,9 @@ export type ClientPause = {
   rejectionReason?: string;
 };
 
+/** An observed Payment, wherever its Plan is. */
+export type ClientObservedPayment = ClientPause & { planName: string };
+
 export type ClientSubscriptionView = {
   status: ClientSubscriptionStatus;
   /**
@@ -135,6 +138,8 @@ export type ClientSubscriptionView = {
   inactiveInvite?: { hostFirstName: string };
   /** Follow-up 331: an Observation holds the current Plan. */
   pause?: ClientPause;
+  /** The observed Payments of her other Plans: the next one, or one over. */
+  otherObservedPayments?: ClientObservedPayment[];
   /** Follow-up 331: the expired Plan's sale was voided on this date. */
   voidedOn?: string;
   /** The Plan in force has no classes left and she can renew it today. */
@@ -153,6 +158,7 @@ export type QueuedPlanStart = { startsOn: string; followsFreeze: boolean };
 
 type LoadClientSubscriptionDependencies = {
   principal: AuthenticatedPrincipal;
+  readObservedPayments?(clientId: string): Promise<ClientObservedPayment[]>;
   today: Date;
   findActiveSubscription(
     clientId: string,
@@ -417,8 +423,13 @@ export const loadClientSubscription = async (
     throw new BookingAccessDeniedError();
   }
 
-  return describeSubscription(
-    dependencies.principal.identity.clientId,
-    dependencies,
+  const { clientId } = dependencies.principal.identity;
+  const view = await describeSubscription(clientId, dependencies);
+  const observed = (await dependencies.readObservedPayments?.(clientId)) ?? [];
+  const otherObservedPayments = observed.filter(
+    ({ paymentId }) => paymentId !== view.pause?.paymentId,
   );
+  return otherObservedPayments.length === 0
+    ? view
+    : { ...view, otherObservedPayments };
 };

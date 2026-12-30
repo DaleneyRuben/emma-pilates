@@ -167,6 +167,8 @@ export * from "./clientInvoiceDataDto";
 export * from "./clientInvoiceDto";
 export * from "./clientInvoiceDtoState";
 export * from "./clientInvoiceListDto";
+export * from "./clientObservedPaymentDto";
+export * from "./clientObservedPaymentDtoRegularization";
 export * from "./clientOtherPauseDto";
 export * from "./clientOverviewDto";
 export * from "./clientPauseDto";

@@ -64,3 +64,8 @@ export class ClientPauseDto {
   @ApiPropertyOptional({ description: 'Why the last receipt was refused' })
   rejectionReason?: string;
 }
+
+export class ClientObservedPaymentDto extends ClientPauseDto {
+  @ApiProperty({ description: 'The Plan that Payment bought' })
+  planName!: string;
+}

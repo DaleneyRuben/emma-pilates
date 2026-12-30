@@ -8,6 +8,7 @@ import { StaffPhotoDto } from '../staff/photo/staff-photo.dto';
 import type { ClientSubscriptionStatus } from './client-subscription';
 import {
   ClientFreezeDto,
+  ClientObservedPaymentDto,
   ClientOtherPauseDto,
   ClientPauseDto,
 } from './client-subscription-state.dto';
@@ -265,6 +266,14 @@ export class ClientSubscriptionDto {
       'Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise.',
   })
   pause?: ClientPauseDto;
+
+  @ApiPropertyOptional({
+    type: ClientObservedPaymentDto,
+    isArray: true,
+    description:
+      'Her observed Payments that do not hold the current Plan: the one of her next Plan, or of a Plan already over. She sends the new receipt the same way. Absent when there is none',
+  })
+  otherObservedPayments?: ClientObservedPaymentDto[];
 
   @ApiPropertyOptional({
     type: String,

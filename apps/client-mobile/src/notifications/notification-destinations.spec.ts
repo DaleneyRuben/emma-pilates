@@ -18,9 +18,9 @@ describe("clientNotificationDestination", () => {
   it.each(["payment_observed", "payment_regularization_rejected"])(
     "opens Regulariza tu pago for %s",
     (type) => {
-      expect(clientNotificationDestination("payment", type)).toEqual([
+      expect(clientNotificationDestination("payment", type, "payment-1")).toEqual([
         "ProfileTab",
-        { screen: "RegularizePayment" },
+        { screen: "RegularizePayment", params: { paymentId: "payment-1" } },
       ]);
     },
   );

@@ -94,12 +94,12 @@ describe("clientNotificationAction", () => {
     [
       notice("payment_observed", "payment", "payment-1"),
       "Regularizar mi pago",
-      ["ProfileTab", { screen: "RegularizePayment" }],
+      ["ProfileTab", { screen: "RegularizePayment", params: { paymentId: "payment-1" } }],
     ],
     [
       notice("payment_regularization_rejected", "payment", "payment-1"),
       "Regularizar mi pago",
-      ["ProfileTab", { screen: "RegularizePayment" }],
+      ["ProfileTab", { screen: "RegularizePayment", params: { paymentId: "payment-1" } }],
     ],
     [
       notice("payment_regularized", "subscription"),

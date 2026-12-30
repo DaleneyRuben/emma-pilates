@@ -15740,6 +15740,54 @@
           "regularization"
         ]
       },
+      "ClientObservedPaymentDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The observed Payment; the new receipt goes on it"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why it was observed, as Staff wrote it"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountDueCentavos": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The same amount, in BOB centavos"
+          },
+          "regularization": {
+            "type": "string",
+            "enum": [
+              "awaiting_receipt",
+              "in_review",
+              "rejected"
+            ],
+            "description": "awaiting_receipt: she has sent none; in_review: Staff are checking it; rejected: the last one was refused, she may send another"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "Why the last receipt was refused"
+          },
+          "planName": {
+            "type": "string",
+            "description": "The Plan that Payment bought"
+          }
+        },
+        "required": [
+          "paymentId",
+          "reason",
+          "observedAt",
+          "amountDueCentavos",
+          "regularization",
+          "planName"
+        ]
+      },
       "ClientSubscriptionDto": {
         "type": "object",
         "properties": {
@@ -15843,6 +15891,13 @@
                 "$ref": "#/components/schemas/ClientPauseDto"
               }
             ]
+          },
+          "otherObservedPayments": {
+            "description": "Her observed Payments that do not hold the current Plan: the one of her next Plan, or of a Plan already over. She sends the new receipt the same way. Absent when there is none",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientObservedPaymentDto"
+            }
           },
           "voidedOn": {
             "type": "string",
