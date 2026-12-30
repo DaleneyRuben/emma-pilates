@@ -48,6 +48,8 @@ export interface ClientSubscriptionDto {
   queuedPlanStartsOn?: string;
   /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves */
   freezeMovesNextPlan?: boolean;
+  /** While she may ask for a Freeze: the days from today on that the studio closed and already gave back. A Freeze never adds one, and no plan ends on one (booking ADR-0024). Absent when there is none */
+  closedDays?: string[];
   /** With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise. */
   inactiveInvite?: ClientInactiveInviteDto;
   /** Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise. */

@@ -212,6 +212,7 @@ export class ClientProfileController {
       ...(view.freezeMovesNextPlan === undefined
         ? {}
         : { freezeMovesNextPlan: view.freezeMovesNextPlan }),
+      ...(view.closedDays === undefined ? {} : { closedDays: view.closedDays }),
       // Walkthrough n.º 22 (C02j): whose code was not active yet.
       ...(view.inactiveInvite === undefined
         ? {}

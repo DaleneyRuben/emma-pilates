@@ -1,12 +1,8 @@
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import type { SubscriptionSummary } from '../catalog/catalog-repository';
 import { BookingAccessDeniedError } from '../commands/create-booking';
-import {
-  addOpenDaysToStart,
-  noClosedDays,
-  openDaysIn,
-  type ClosedDays,
-} from '../studio-closures/closed-days';
+import { noClosedDays, type ClosedDays } from '../studio-closures/closed-days';
+import { closedDaysAhead, withFreezeEffects } from './client-freeze-effects';
 import { nameInitials } from './name-initials';
 
 export type ClientSubscriptionSummary = {
@@ -92,6 +88,8 @@ export type ClientFreezeSummary = {
   /** Her next plan's start, before and after the approval. */
   nextPlanStartsOn?: string;
   nextPlanStartsOnAfter?: string;
+  /** Only while requested: her plan's end if it is approved. */
+  planEndsOnAfter?: string;
 };
 
 /**
@@ -134,6 +132,11 @@ export type ClientSubscriptionView = {
   queuedPlanStartsOn?: string;
   /** The next plan no longer caps a Freeze: an approval moves it. */
   freezeMovesNextPlan?: true;
+  /**
+   * While she may ask for a Freeze: the days from today on that the studio
+   * already gave back, which a Freeze never adds (booking ADR-0024).
+   */
+  closedDays?: string[];
   /** With no Plan: her friend's code gave her no free class (n.º 22, C02j). */
   inactiveInvite?: { hostFirstName: string };
   /** Follow-up 331: an Observation holds the current Plan. */
@@ -238,39 +241,6 @@ type SubscriptionLookup = {
   ): Promise<PreviousPlan | null>;
 };
 
-// Requested: what approving it would do. Approved: what it did, unless
-// something else has moved, voided or started that plan since.
-const withNextPlanStart = (
-  freeze: ClientFreezeSummary | null,
-  queuedPlanStartsOn: string | null,
-  closed: ClosedDays,
-): ClientFreezeSummary | null => {
-  if (freeze === null) return null;
-  const { nextPlanStartsOn, nextPlanStartsOnAfter, ...own } = freeze;
-  if (queuedPlanStartsOn === null) return own;
-  if (freeze.state === 'requested') {
-    const day = (text: string) => new Date(`${text}T00:00:00.000Z`);
-    const days = openDaysIn(
-      { startsOn: day(freeze.startsOn), endsOn: day(freeze.endsOn) },
-      closed,
-    );
-    return {
-      ...own,
-      nextPlanStartsOn: queuedPlanStartsOn,
-      nextPlanStartsOnAfter: addOpenDaysToStart(
-        day(queuedPlanStartsOn),
-        days,
-        closed,
-      )
-        .toISOString()
-        .slice(0, 10),
-    };
-  }
-  return nextPlanStartsOnAfter === queuedPlanStartsOn
-    ? { ...own, nextPlanStartsOn, nextPlanStartsOnAfter }
-    : own;
-};
-
 const otherPausesOf = async (
   clientId: string,
   shown: ClientFreezeSummary | null,
@@ -346,27 +316,31 @@ export const describeSubscription = async (
     const queued =
       (await dependencies.readQueuedPlanStart?.(clientId, active.endsOn)) ??
       null;
+    const closed = (await dependencies.readClosedDays?.()) ?? noClosedDays;
+    // booking ADR-0010: a refused or withdrawn Freeze does not count; she
+    // may ask again.
+    // Booking ADR-0015: no Freeze while an Observation holds the Plan.
+    const canRequestFreeze =
+      pause === null &&
+      durationDays >= 90 &&
+      (freeze === null ||
+        freeze.state === 'refused' ||
+        freeze.state === 'withdrawn');
     return {
       status: daysLeft <= renewalReminderDays ? 'expiring_soon' : 'active',
       subscription: active,
       nextSubscription: next,
       founderRenewalDeadline:
         (await dependencies.readFounderRenewalDeadline?.(clientId)) ?? null,
-      freeze: withNextPlanStart(
+      freeze: withFreezeEffects(
         freeze,
+        active.endsOn,
         queued?.followsFreeze === true ? queued.startsOn : null,
-        (await dependencies.readClosedDays?.()) ?? noClosedDays,
+        closed,
       ),
       ...(await otherPausesOf(clientId, freeze, dependencies)),
-      // booking ADR-0010: a refused or withdrawn Freeze does not count; she
-      // may ask again.
-      // Booking ADR-0015: no Freeze while an Observation holds the Plan.
-      canRequestFreeze:
-        pause === null &&
-        durationDays >= 90 &&
-        (freeze === null ||
-          freeze.state === 'refused' ||
-          freeze.state === 'withdrawn'),
+      canRequestFreeze,
+      ...(canRequestFreeze ? closedDaysAhead(closed, dependencies.today) : {}),
       ...(renewalStartsOn === null ? {} : { renewalStartsOn }),
       ...(queued === null
         ? {}

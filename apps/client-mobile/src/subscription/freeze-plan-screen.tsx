@@ -109,8 +109,10 @@ export function FreezePlanScreen() {
   const open = data.canRequestFreeze === true;
   const choosingEnd = start !== null && end === null;
   const summary =
-    start !== null && end !== null ? freezeSummary(subscription.endsOn, start, end) : null;
-  const nextPlan = summary === null ? null : movedNextPlan(data, summary.frozenDays);
+    start !== null && end !== null
+      ? freezeSummary(subscription.endsOn, start, end, data.closedDays)
+      : null;
+  const nextPlan = summary === null ? null : movedNextPlan(data, summary.addedDays);
   // Follow-up 348: her bookings of the next plan may go too.
   const cancels = [
     "Tus reservas de esos días se cancelan y vuelven a tu plan.",

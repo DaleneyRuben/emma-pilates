@@ -254,6 +254,15 @@ export class ClientSubscriptionDto {
   freezeMovesNextPlan?: boolean;
 
   @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    isArray: true,
+    description:
+      'While she may ask for a Freeze: the days from today on that the studio closed and already gave back. A Freeze never adds one, and no plan ends on one (booking ADR-0024). Absent when there is none',
+  })
+  closedDays?: string[];
+
+  @ApiPropertyOptional({
     type: ClientInactiveInviteDto,
     description:
       "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",

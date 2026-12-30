@@ -15,4 +15,6 @@ export interface ClientFreezeDto {
   nextPlanStartsOn?: string;
   /** Where that plan starts with this Freeze. Requested: if it is approved. Approved: today. Travels with nextPlanStartsOn (1.7.0) */
   nextPlanStartsOnAfter?: string;
+  /** Where the current plan ends if this Freeze is approved, without adding again the days the studio already gave back (booking ADR-0024). Only while requested */
+  planEndsOnAfter?: string;
 }
