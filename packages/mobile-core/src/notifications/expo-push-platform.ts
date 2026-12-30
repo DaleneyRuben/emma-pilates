@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { Linking, Platform } from "react-native";
 
+import { createAskedPermission } from "./asked-permission";
 import { toPushPermissionStatus } from "./permission-status";
 import { onlyChangedTokens } from "./token-changes";
 import type { PushPlatform } from "./push-platform";
@@ -38,12 +39,19 @@ export function createExpoPushPlatform(): PushPlatform {
     });
   }
 
+  const asked = Platform.OS === "android" ? createAskedPermission() : null;
+
   return {
     os: Platform.OS === "ios" ? "ios" : "android",
-    getPermissionStatus: async () =>
-      toPushPermissionStatus(await Notifications.getPermissionsAsync()),
-    requestPermission: async () =>
-      toPushPermissionStatus(await Notifications.requestPermissionsAsync()),
+    getPermissionStatus: async () => {
+      const status = toPushPermissionStatus(await Notifications.getPermissionsAsync());
+      return asked === null ? status : asked.settle(status);
+    },
+    requestPermission: async () => {
+      const status = toPushPermissionStatus(await Notifications.requestPermissionsAsync());
+      await asked?.note();
+      return asked === null ? status : asked.settle(status);
+    },
     // ADR-0070: standard sound for actionable pushes, none for updates; the
     // backend picks the channel per notification type.
     prepareChannels: async () => {
