@@ -1,10 +1,18 @@
 // ADR-0030: what the page asks on its own (a timer, a connection that came
 // back) must not extend the 30 minutes. A request counts as hers while her
-// last touch or key is under a minute old: as long as the lists' own timer,
+// last touch, key or turn of the wheel is under a minute old: as long as the lists' own timer,
 // so somebody filling in a long form is not taken for absent.
 const recentUse = 60_000;
 
-const uses = ["pointerdown", "click", "keydown", "input", "popstate"] as const;
+// The wheel and not `scroll`, which the page also does by itself.
+const uses = [
+  "pointerdown",
+  "click",
+  "keydown",
+  "input",
+  "popstate",
+  "wheel",
+] as const;
 
 let lastUse = Date.now();
 

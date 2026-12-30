@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { http } from "msw";
 import { apiUrl, problemResponse, server, useMockServer } from "../test/msw";
 import { emptyPageHandlers } from "../test/page-handlers";
@@ -89,6 +89,19 @@ describe("an open page nobody uses", () => {
 
     seen = [];
     await user.click(screen.getByRole("link", { name: /^Clientas/ }));
+    await settle();
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.filter((request) => request.automatic)).toEqual([]);
+  });
+
+  it("takes somebody reading with the wheel for present", async () => {
+    await open();
+    await pass(3);
+
+    seen = [];
+    act(() => jest.advanceTimersByTime(minute - 1_000));
+    fireEvent.wheel(screen.getByRole("heading", { level: 1 }));
+    act(() => jest.advanceTimersByTime(1_000));
     await settle();
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.filter((request) => request.automatic)).toEqual([]);
