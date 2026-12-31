@@ -290,6 +290,32 @@ describe("The Client file's tabs", () => {
     expect(params.has("from")).toBe(false);
   });
 
+  // V07-12: her file said she had never booked one.
+  it("says «No asistió» of an Evaluation she missed", async () => {
+    server.use(
+      http.get(apiUrl("/api/v1/administrator/evaluations"), ({ request }) =>
+        new URL(request.url).searchParams.has("clientId")
+          ? jsonResponse(
+              evaluationPage([
+                evaluationRow("02", lucia.name, "2020-10-02T14:00:00.000Z", {
+                  missed: true,
+                }),
+              ]),
+            )
+          : undefined,
+      ),
+      ...fileHandlers(),
+      ...signedInHandlers(),
+    );
+    const { panel, user } = await openLucia();
+    await user.click(within(panel).getByRole("tab", { name: "Evaluaciones" }));
+
+    expect(await within(panel).findByText("No asistió")).toHaveAttribute(
+      "data-status-pill",
+    );
+    expect(within(panel).queryByText("Próxima")).not.toBeInTheDocument();
+  });
+
   it("hides Pagos, courtesy classes, and returning a class from the Coordinator", async () => {
     server.use(...fileHandlers(), ...coordinatorHandlers());
     const { panel } = await openLucia();

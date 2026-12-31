@@ -7,7 +7,7 @@ import { StatusPill } from "../../components/ui/status-pill";
 import { clientEvaluationsQueryOptions } from "./client-file-queries";
 import { ClientFileItem, ClientFileSection } from "./client-file-list";
 
-// P03 Evaluaciones: every Evaluation she booked, newest first, with no
+// P03 Evaluaciones: every Evaluation she booked, the one she missed too (V07-12), newest first, with no
 // amount (ADR-0108 lets the Coordinator read them).
 export function ClientEvaluationsTab({ clientId }: { clientId: string }) {
   const evaluations = useQuery(clientEvaluationsQueryOptions(clientId));
@@ -38,7 +38,9 @@ export function ClientEvaluationsTab({ clientId }: { clientId: string }) {
               </span>
             }
             aside={
-              Date.parse(evaluation.startsAt) > now ? (
+              evaluation.missed === true ? (
+                <StatusPill tone="error">No asistió</StatusPill>
+              ) : Date.parse(evaluation.startsAt) > now ? (
                 <StatusPill tone="accion">Próxima</StatusPill>
               ) : undefined
             }
