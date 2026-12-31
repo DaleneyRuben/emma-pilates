@@ -148,4 +148,42 @@ describe("Client Session detail after a refused Booking", () => {
     expect(screen.queryByText("Ya tienes una reserva a esa hora.")).toBeNull();
     expect(screen.getByRole("button", { name: "Ver esa reserva" })).toBeOnTheScreen();
   });
+
+  // ADR-0060: a booking whose answer was lost is the same booking when she
+  // taps again; as a new one it found her last class already spent.
+  it("repeats a booking whose answer was lost with the same key", async () => {
+    const keys: (string | null)[] = [];
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": (init) => {
+        keys.push(new Headers(init?.headers).get("idempotency-key"));
+        if (keys.length === 1) throw new TypeError("Network request failed");
+        return keys[1] === keys[0]
+          ? jsonResponse({ id: "booking-1", subscriptionId: "subscription-1" }, 201)
+          : refuse("no_eligible_subscription")();
+      },
+    });
+    await screen.findByText("No pudimos reservar. Revisa tu conexión e inténtalo otra vez.");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
+
+    expect(await screen.findByRole("header", { name: "Mis reservas" })).toBeOnTheScreen();
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  it("books with a new key once the server answered the one before", async () => {
+    const keys: (string | null)[] = [];
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": (init) => {
+        keys.push(new Headers(init?.headers).get("idempotency-key"));
+        return refuse("booking_not_open")();
+      },
+    });
+    await screen.findByText("Te avisaremos cuando puedas reservar.");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
+
+    await waitFor(() => expect(keys).toHaveLength(2));
+    expect(keys[1]).not.toBe(keys[0]);
+  });
 });

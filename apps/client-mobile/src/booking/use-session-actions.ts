@@ -13,7 +13,7 @@ import { usePushNotifications } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useFocusEffect } from "@react-navigation/native";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
 import { actionFailure } from "./action-failure";
@@ -41,6 +41,9 @@ export type DetailNavigation = {
     (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
   };
 };
+
+/** Not an answer from the API itself, so the command may have got through. */
+const unanswered = (status: number) => status >= 500;
 
 /** What this screen did to her waitlist entry; null until she joins or leaves here. */
 type LocalEntry = { kind: "joined"; id?: string } | { kind: "left" } | null;
@@ -74,6 +77,16 @@ export function useSessionActions(
   useFocusEffect(useCallback(() => setRefusal(null), []));
   const [forcedFull, setForcedFull] = useState(false);
   const [local, setLocal] = useState<LocalEntry>(null);
+  // ADR-0060: one key per intended action. It is kept only while its answer is
+  // unknown, so a retry replays the booking the first try may have made.
+  const attempt = useRef<{ action: "book" | "join"; key: string } | null>(null);
+  const keyFor = (action: "book" | "join"): string => {
+    if (attempt.current?.action !== action) attempt.current = { action, key: randomUUID() };
+    return attempt.current.key;
+  };
+  const forgetAttempt = () => {
+    attempt.current = null;
+  };
   const upcoming = useListUpcomingBookings({ fetcher, query: { refetchOnMount: "always" } });
   const listedEntry =
     upcoming.data?.status === 200
@@ -96,11 +109,12 @@ export function useSessionActions(
         {
           headers: {
             "Content-Type": "application/json",
-            "idempotency-key": randomUUID(),
+            "idempotency-key": keyFor("book"),
           },
         },
         fetcher,
       );
+      if (!unanswered(response.status)) forgetAttempt();
 
       if (response.status === 201) {
         const after = await readAfterBooking(queryClient, fetcher, response.data.id);
@@ -168,11 +182,12 @@ export function useSessionActions(
         {
           headers: {
             "Content-Type": "application/json",
-            "idempotency-key": randomUUID(),
+            "idempotency-key": keyFor("join"),
           },
         },
         fetcher,
       );
+      if (!unanswered(response.status)) forgetAttempt();
 
       if (response.status === 201) {
         setLocal({ kind: "joined", id: response.data.id });
@@ -210,6 +225,8 @@ export function useSessionActions(
     try {
       const response = await leaveWaitlist(waitlistEntryId, undefined, fetcher);
       if (response.status === 204) {
+        // Joining again is a new entry, not a replay of the one she just left.
+        forgetAttempt();
         setLocal({ kind: "left" });
         void refreshUpcoming();
         void refetch();
@@ -227,6 +244,7 @@ export function useSessionActions(
     book,
     canLeaveWaitlist: waitlistEntryId !== undefined,
     forcedFull,
+    forgetAttempt,
     joinWaitlist,
     leaveWaitlist: leaveWaitlistEntry,
     message,

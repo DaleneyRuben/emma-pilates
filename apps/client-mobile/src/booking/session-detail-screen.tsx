@@ -266,15 +266,17 @@ export function SessionDetailScreen({
               move={move}
               onLateHandled={() => setLateAsked(false)}
               openLateCancel={lateAsked}
-              onCancelled={() =>
-                Promise.all([
+              onCancelled={() => {
+                // Booking it again is a new Booking, not a replay of the cancelled one.
+                actions.forgetAttempt();
+                return Promise.all([
                   session.refetch(),
                   queryClient.invalidateQueries({
                     queryKey: getGetCurrentClientSubscriptionQueryKey(),
                   }),
                   queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
-                ])
-              }
+                ]);
+              }}
               // C04p7: her failed cancellation ends the class, under the bar until it scrolls.
               onFailureShown={() => scroller.current?.scrollToEnd({ animated: true })}
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
