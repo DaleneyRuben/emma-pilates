@@ -8,6 +8,10 @@ import {
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import {
+  invoiceColumns,
+  type InvoiceData,
+} from '../payments/invoice-data/invoice-data';
 import { EvaluationRuleError } from './evaluation-errors';
 import {
   cancelEvaluationRow,
@@ -51,6 +55,8 @@ export const startEvaluationTransfer = async (
     slotId: string;
     eligibilityMonth: Date;
     quote: PaidEvaluationQuote;
+    /** Audit V09-22: she asks for its invoice as for a Plan's. */
+    invoiceData?: InvoiceData | null;
     principal: AuthenticatedPrincipal;
     now: Date;
   },
@@ -86,6 +92,7 @@ export const startEvaluationTransfer = async (
         method: PaymentMethod.TRANSFER,
         kind: PaymentKind.EVALUATION,
         state: PaymentState.PENDING,
+        ...invoiceColumns(input.invoiceData),
         submittedByAccountId: input.principal.accountId,
         submittedAt: input.now,
         createdAt: input.now,

@@ -152,6 +152,53 @@ describe('paid Evaluation: another receipt after a rejection', () => {
     expect(view.priceCentavos).toBeGreaterThan(0);
   });
 
+  // Audit V09-22: the payment of an Evaluation could not ask for an invoice.
+  it('keeps the invoice she asked for, also on the next receipt', async () => {
+    const buyer = await client('Ema Rojas', 'ema.rojas@example.com');
+    const slotId = await slotIdAt(
+      world.prisma,
+      mondayBlockId,
+      '2026-09-28T14:30:00.000Z',
+    );
+    const invoice = { taxId: '78228282', name: 'Tejada' };
+    const booked = await evaluations().bookPaidEvaluation(
+      slotId,
+      buyer,
+      randomUUID(),
+      invoice,
+    );
+    const columns = { invoiceTaxId: invoice.taxId, invoiceName: invoice.name };
+    const invoiceOf = async () =>
+      (
+        await world.prisma.evaluation.findUniqueOrThrow({
+          where: { id: booked.id },
+          select: {
+            payment: { select: { invoiceTaxId: true, invoiceName: true } },
+          },
+        })
+      ).payment;
+    expect(await invoiceOf()).toEqual(columns);
+    // The Administrator reviews it with the name to invoice.
+    const review = await payments().readPaymentReview(
+      { paymentId: booked.paymentId! },
+      await admin(),
+    );
+    expect(review).toMatchObject({ invoiceData: invoice });
+
+    await payments().rejectTransfer(
+      { paymentId: booked.paymentId!, reason: 'No se lee.' },
+      await admin(),
+    );
+    await evaluations().attachEvaluationReceipt(
+      {
+        evaluationId: booked.id,
+        imageAssetId: await receipt(buyer.accountId),
+      },
+      buyer,
+    );
+    expect(await invoiceOf()).toEqual(columns);
+  });
+
   it('puts another receipt on a new pending Payment for the same Evaluation', async () => {
     const buyer = await client('Lia Rojas', 'lia.rojas@example.com');
     const hold = await rejectedHold(

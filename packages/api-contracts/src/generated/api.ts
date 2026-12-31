@@ -37737,12 +37737,26 @@ export const getBookPaidEvaluationUrl = (slotId: string) => {
 
 export const bookPaidEvaluation = async (
   slotId: string,
+  submitTransferDto?: SubmitTransferDto,
   options?: RequestInit,
   fetchFn?: typeof globalThis.fetch,
 ): Promise<bookPaidEvaluationResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
   const res = await (fetchFn ?? fetch)(getBookPaidEvaluationUrl(slotId), {
     ...options,
     method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(submitTransferDto),
   });
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
@@ -37790,9 +37804,9 @@ export const getBookPaidEvaluationMutationOptions = <
     Awaited<ReturnType<typeof bookPaidEvaluation>>,
     BookPaidEvaluationMutationVariables
   > = (props) => {
-    const { slotId } = props ?? {};
+    const { slotId, data } = props ?? {};
 
-    return bookPaidEvaluation(slotId, fetchOptions, fetcherFn);
+    return bookPaidEvaluation(slotId, data, fetchOptions, fetcherFn);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -37801,9 +37815,12 @@ export const getBookPaidEvaluationMutationOptions = <
 export type BookPaidEvaluationMutationResult = NonNullable<
   Awaited<ReturnType<typeof bookPaidEvaluation>>
 >;
-
+export type BookPaidEvaluationMutationBody = SubmitTransferDto | undefined;
 export type BookPaidEvaluationMutationError = unknown;
-export type BookPaidEvaluationMutationVariables = { slotId: string };
+export type BookPaidEvaluationMutationVariables = {
+  slotId: string;
+  data?: SubmitTransferDto;
+};
 
 export const useBookPaidEvaluation = <TError = unknown, TContext = unknown>(
   options?: {

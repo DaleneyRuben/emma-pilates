@@ -23,6 +23,7 @@ import {
 } from '../../time/bolivia-time';
 import { BookingAccessDeniedError } from '../commands/create-booking';
 import { rejectPaymentOfCancelledEvaluation } from './evaluation-payment-decision';
+import type { InvoiceData } from '../payments/invoice-data/invoice-data';
 import { attachEvaluationReceipt as attachPaidEvaluationReceipt } from './evaluation-payment-receipt';
 import {
   coveringSubscription,
@@ -1269,6 +1270,7 @@ export const createPrismaEvaluationCommands = (
     slotId: string,
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
+    invoiceData: InvoiceData | null = null,
   ): Promise<ClientEvaluationView> => {
     const clientId = requireClient(principal);
     const now = dependencies.now();
@@ -1279,7 +1281,14 @@ export const createPrismaEvaluationCommands = (
           accountId: principal.accountId,
           command: 'book_paid_evaluation',
           idempotencyKey,
-          request: { slotId },
+          request:
+            invoiceData === null
+              ? { slotId }
+              : {
+                  slotId,
+                  invoiceTaxId: invoiceData.taxId,
+                  invoiceName: invoiceData.name,
+                },
         },
         async () => {
           await lockClient(transaction, clientId);
@@ -1351,6 +1360,7 @@ export const createPrismaEvaluationCommands = (
                 classAllowance: quote.subscription.originalClassAllowance,
                 startsOn: quote.subscription.startsOn,
               },
+              invoiceData,
               principal,
               now,
             },

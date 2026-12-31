@@ -9581,6 +9581,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTransferDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -19217,6 +19227,10 @@
               "$ref": "#/components/schemas/FreezeCancelledBookingDto"
             }
           },
+          "paymentHeld": {
+            "type": "boolean",
+            "description": "The plan's payment is to regularize, so approving is refused until an Administrator resolves it. Only while the request is to decide (audit V05-02)"
+          },
           "decidedAt": {
             "type": "string",
             "format": "date-time",
@@ -20248,6 +20262,10 @@
             "type": "number",
             "minimum": 0,
             "description": "Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)"
+          },
+          "presaleTold": {
+            "type": "boolean",
+            "description": "The notice that the preventa started already reached those who asked (audit V04-7)"
           }
         },
         "required": [

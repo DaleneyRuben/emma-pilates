@@ -36,9 +36,11 @@ import { useRef, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { PaymentInvoice } from "../payments/payment-invoice";
 import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
 import { pickReceipt, type AttachedReceipt } from "../payments/receipt-upload";
 import { TransferQrCard } from "../payments/transfer-qr-card";
+import { usePaymentInvoice } from "../payments/use-payment-invoice";
 import { idempotency, uploadImage } from "../uploads/image-upload";
 import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
 import { useEvaluationWindow } from "./evaluation-window";
@@ -87,6 +89,8 @@ export function BookEvaluationScreen({
   const [uploading, setUploading] = useState(false);
   const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Audit V09-22: the same «Factura» as a Plan's payment.
+  const invoice = usePaymentInvoice(undefined);
   // One key per confirmation screen, so a retried tap replays the same booking.
   const idempotencyKey = useRef(randomUUID());
 
@@ -112,12 +116,10 @@ export function BookEvaluationScreen({
     setMessage(null);
     let booked = false;
     try {
-      const book = slot.included ? bookEvaluation : bookPaidEvaluation;
-      const response = await book(
-        slot.id,
-        { headers: { "idempotency-key": idempotencyKey.current } },
-        fetcher,
-      );
+      const options = { headers: { "idempotency-key": idempotencyKey.current } };
+      const response = slot.included
+        ? await bookEvaluation(slot.id, options, fetcher)
+        : await bookPaidEvaluation(slot.id, { invoiceData: invoice.payload }, options, fetcher);
       if (response.status === 201) {
         booked = true;
         await Promise.all([
@@ -155,6 +157,9 @@ export function BookEvaluationScreen({
       setSubmitting(false);
     }
   };
+
+  const shownMessage =
+    message ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
   return (
     <Screen edges={footerEdges} style={styles.screen}>
@@ -227,9 +232,10 @@ export function BookEvaluationScreen({
                   />
                 </View>
               </View>
+              <PaymentInvoice invoice={invoice} />
             </>
           )}
-          {message !== null ? <NoticeRow danger message={message} /> : null}
+          {shownMessage !== null ? <NoticeRow danger message={shownMessage} /> : null}
         </TabletColumn>
       </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
@@ -237,7 +243,7 @@ export function BookEvaluationScreen({
         <TabletColumn gap={spacing.smd} width={520}>
           <PrimaryButton
             busy={submitting}
-            disabled={!slot.included && (receipt === null || uploading)}
+            disabled={!slot.included && (receipt === null || uploading || invoice.loading)}
             label="Confirmar evaluación"
             onPress={() => void confirm()}
           />

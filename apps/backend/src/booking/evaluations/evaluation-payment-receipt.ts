@@ -49,6 +49,8 @@ const replaceRejectedPayment = async (
       amountDueCentavos: true,
       startsOn: true,
       method: true,
+      invoiceTaxId: true,
+      invoiceName: true,
       evaluation: {
         select: {
           id: true,
@@ -89,6 +91,9 @@ const replaceRejectedPayment = async (
         amountDueCentavos: rejected.amountDueCentavos,
         startsOn: rejected.startsOn,
         method: rejected.method,
+        // The invoice she asked for stays with the Evaluation (audit V09-22).
+        invoiceTaxId: rejected.invoiceTaxId,
+        invoiceName: rejected.invoiceName,
         kind: PaymentKind.EVALUATION,
         state: PaymentState.PENDING,
         submittedByAccountId: input.accountId,
