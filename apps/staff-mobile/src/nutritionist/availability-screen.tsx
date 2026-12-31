@@ -1,6 +1,5 @@
 import {
   type AvailabilityBlockDto,
-  type DayOffDto,
   getListAvailabilityBlocksQueryKey,
   useListAvailabilityBlocks,
 } from "@pilates/api-contracts";
@@ -26,6 +25,7 @@ import { StyleSheet, View } from "react-native";
 import { AvailabilityBlockFormScreen } from "./availability-block-form-screen";
 import { AvailabilityBlockRow } from "./availability-block-row";
 import { BlocksLoading } from "./blocks-loading";
+import { awaitsAnswer, type SentRequest } from "./days-off-copy";
 import { DaysOffNotice, daysOffQueryKey, DaysOffSection, useOwnDaysOff } from "./days-off-section";
 import { RequestDaysOffScreen } from "./request-days-off-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -43,7 +43,7 @@ type AvailabilityNavigation = {
 };
 
 /** Set by «Pedir días libres» when it comes back (E-N11b, N11c). */
-type AvailabilityParams = { daysOff?: DayOffDto["state"] } | undefined;
+type AvailabilityParams = { daysOff?: SentRequest } | undefined;
 
 export function AvailabilityScreen() {
   const navigation = useNavigation<AvailabilityNavigation>();
@@ -64,8 +64,8 @@ export function AvailabilityScreen() {
   // Bumped after a save or a fresh «Nuevo horario», so the form starts over.
   const [round, setRound] = useState(0);
   // Beside the list a sent request says so here (N11bT); on a phone the route does.
-  const [sentHere, setSentHere] = useState<DayOffDto["state"] | null>(null);
-  const sent = (tablet ? sentHere : route.params?.daysOff) === "pending";
+  const [sentHere, setSentHere] = useState<SentRequest | null>(null);
+  const sent = awaitsAnswer(tablet ? sentHere : route.params?.daysOff, daysOff.items);
   const startNew = () => {
     setChosen("new");
     setRound((current) => current + 1);
@@ -125,8 +125,8 @@ export function AvailabilityScreen() {
         <RequestDaysOffScreen
           embedded
           key={`days-off-${round}`}
-          onDone={(state) => {
-            setSentHere(state);
+          onDone={(request) => {
+            setSentHere(request);
             setChosen(null);
           }}
         />
