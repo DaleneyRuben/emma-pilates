@@ -9,7 +9,7 @@ Each Argon2id check ([ADR-0029](./0029-manage-authentication-in-the-nestjs-backe
 - **Turns by address.** The line serves one network address after another, not one request after another. Someone who sends many waits behind themselves, and in the line delays another address by at most two checks, the one running and one more (the rest of each request still shares the CPU). People who share an address (the studio's Wi-Fi, a carrier's NAT) share its turn, which is why there is no smaller limit per address: it would turn away real people. The general limit ([ADR-0099](./0099-limit-every-request-per-credential-and-per-address.md)) still bounds how many can be waiting.
 - **The wait ends.** After 15 seconds in line the answer is `429` with `Retry-After: 5`. Login answers `login_throttled`, the rest `rate_limit_exceeded`, both already handled by the apps. It is not a `503` because the mobile apps read a server failure as «it may have been saved anyway», and this password was not. A password change joins the line twice, to check the old password and to hash the new one, so it can wait up to 30 seconds. The apps set no time limit of their own on these requests; one shorter than the line would hide its answer.
 - **Nothing is revealed.** An unknown email is checked against the dummy hash in the same line, and the answer depends only on how long the line is. A password that was never checked does not count as a failed Login, and a sign-up turned away gives back its place in the email budget of its device and network (BE-012), because it sent nothing.
-- **What it gives up.** A check takes about one second on 0.2 vCPU, so about 13 of 40 people who press «Iniciar sesión» in the same second get in on that try and the rest are asked to try again after 20 seconds. More people at once needs more CPU, not a longer line.
+- **What it gives up.** A check takes about one second on 0.2 vCPU, so about 10 of 40 people who press «Iniciar sesión» in the same second get in on that try and the rest are asked to try again after 20 seconds. More people at once needs more CPU, not a longer line.
 - **Jobs and scripts** share the line of their own process but never give up, because nobody is waiting at a screen.
 
 The line lives in memory. A second API instance would have its own, which is right, because what it protects is the memory of each process.
@@ -22,9 +22,9 @@ Rejected: weaker Argon2 parameters, which make a stolen database easier to attac
 
 | | Before | After |
 | --- | --- | --- |
-| Highest memory with 512 MB | 447 MB | 311 MB (the same as one sign-in) |
-| With 400 MB, about what production has left | the process is killed, 40 of 40 fail | 10 get in, 30 are asked to try again |
-| Slowest answer with 512 MB | 105 s | 22 s |
-| Another address signing in during 60 from one address | no answer in 300 s | 12 s |
+| Highest memory with 512 MB | 447 MB | 297 MB (the same as one sign-in) |
+| With 400 MB, about what production has left | the process is killed, 40 of 40 fail | 11 get in, 29 are asked to try again |
+| Slowest answer with 512 MB | 105 s | 23 s |
+| Another address signing in during 60 from one address | no answer in 300 s | 15 s |
 
 The test process rests at about 145 MB and production at about 250 MB, hence the 400 MB row.
