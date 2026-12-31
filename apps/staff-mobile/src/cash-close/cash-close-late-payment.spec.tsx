@@ -94,9 +94,7 @@ describe("Cerrar caja while a payment comes in", () => {
     await fireEvent.press(screen.getByTestId("cash-close-submit"));
     await confirm(screen);
 
-    expect(
-      await screen.findByText("Entró otro pago. Cuenta otra vez."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Entró otro pago. Cuenta otra vez.")).toBeOnTheScreen();
     expect(posted[0]).toMatchObject({ countedCentavos: 10_000, expectedCentavos: 10_000 });
     expect(screen.queryByText(/476/)).toBeNull();
     await waitFor(() => expect(screen.getByLabelText(question)).toHaveProp("value", ""));
