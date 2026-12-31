@@ -7,8 +7,9 @@ import type { Prisma } from '../../generated/prisma/client';
 import { boliviaInstant } from '../../time/bolivia-time';
 import type { AdministratorActor } from './administration-errors';
 
-// Cancels a schedule's unbooked, non-exception Sessions on [from, until) that
-// have not started; booked or waitlisted ones and exceptions stay (ADR-0059).
+// Cancels a schedule's unbooked Sessions on [from, until) that have not
+// started; booked or waitlisted ones stay, and so do those edited alone unless
+// the series ends (ADR-0059).
 // Ending or replacing a series withdraws with SCHEDULE_CHANGED; pausing it
 // with SCHEDULE_PAUSED, so resuming restores exactly those (BKM-018).
 export const withdrawSessions = async (
@@ -18,6 +19,8 @@ export const withdrawSessions = async (
     from: Date;
     until: Date | null;
     cause: SessionCancellationCause;
+    /** An edited class nobody booked goes too: the series ends for good. */
+    withExceptions?: boolean;
   },
   actor: AdministratorActor,
   now: Date,
@@ -45,7 +48,7 @@ export const withdrawSessions = async (
   });
   const unbooked = sessions.filter(
     (session) =>
-      !session.isException &&
+      (input.withExceptions === true || !session.isException) &&
       session._count.bookings === 0 &&
       session._count.waitlistEntries === 0,
   );
