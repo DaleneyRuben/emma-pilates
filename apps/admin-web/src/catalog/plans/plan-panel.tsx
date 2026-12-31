@@ -33,6 +33,7 @@ import { Select } from "../../components/ui/select";
 import { PlanBadgeField } from "./plan-badge-field";
 import {
   durationLabel,
+  isSingleClass,
   planBadgeMaxLength,
   planDurations,
   recommendationOption,
@@ -69,6 +70,17 @@ const planSchema = z.object({
 
 type PlanInput = z.input<typeof planSchema>;
 type PlanOutput = z.output<typeof planSchema>;
+
+const resolvePlan = zodResolver(planSchema);
+
+// The single class has no tag to write, so one saved before is cleared
+// instead of failing a field that is not there.
+const planResolver: typeof resolvePlan = (values, context, options) =>
+  resolvePlan(
+    isSingleClass(values.classAllowance) ? { ...values, badge: "" } : values,
+    context,
+    options,
+  );
 
 const failureMessage = (error: unknown): string => {
   if (!isApiError(error)) return "No pudimos guardar. Inténtalo de nuevo.";
@@ -115,7 +127,7 @@ export function PlanPanelForm({
   const setVisibility = (planId: string, visible: boolean) =>
     change.mutateAsync({ kind: "visibility", planId, visible });
   const form = useForm<PlanInput, unknown, PlanOutput>({
-    resolver: zodResolver(planSchema),
+    resolver: planResolver,
     defaultValues: {
       name: plan?.name ?? "",
       durationDays: String(

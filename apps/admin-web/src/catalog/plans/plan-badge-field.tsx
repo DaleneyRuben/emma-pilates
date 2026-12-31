@@ -11,10 +11,14 @@ import {
 import { Input } from "../../components/ui/input";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { StatusPill } from "../../components/ui/status-pill";
-import { durationName, planBadgeMaxLength } from "./plan-format";
+import { durationName, isSingleClass, planBadgeMaxLength } from "./plan-format";
 import { planListQueryOptions } from "./plan-queries";
 
-type BadgeValues = { badge: string; durationDays: string };
+type BadgeValues = {
+  badge: string;
+  durationDays: string;
+  classAllowance: string;
+};
 
 // Every Plan at once, of which only the visible ones count: Clients never
 // see a hidden Plan's tag (100 is the list's largest page; the catalogue is far
@@ -31,9 +35,9 @@ const everyPlan = planListQueryOptions({
 // hint never blocks the save.
 export function PlanBadgeField({ planId }: { planId: string | undefined }) {
   const form = useFormContext<BadgeValues>();
-  const [badge, durationDays] = useWatch({
+  const [badge, durationDays, classAllowance] = useWatch({
     control: form.control,
-    name: ["badge", "durationDays"],
+    name: ["badge", "durationDays", "classAllowance"],
   });
   const plans = useQuery(everyPlan).data?.items ?? [];
   const tag = badge.trim();
@@ -42,9 +46,11 @@ export function PlanBadgeField({ planId }: { planId: string | undefined }) {
       plan.id !== planId &&
       plan.hiddenAt === null &&
       plan.badge !== null &&
+      !isSingleClass(plan.classAllowance) &&
       plan.durationDays === Number(durationDays),
   );
 
+  if (isSingleClass(classAllowance)) return null;
   return (
     <FormField
       control={form.control}
