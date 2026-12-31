@@ -76,19 +76,27 @@ const broughtByTheDesk = Prisma.sql`(
     AND sale.client_id <> reward.client_id
 )`;
 
+/** Who closed her account stays; a registration never confirmed does not. */
+const registered = Prisma.sql`(
+  friend.deleted_at IS NULL OR account.activated_at IS NOT NULL
+)`;
+
 /**
  * Who invited whom, as the host and the desk read it. A registration in the
  * app writes a Referral, which never changes (PAY-001). A friend the desk
  * brought has none with that host, so she is read from what stands and dated
- * the day she was registered (R22, 2026-12-24). An invitation removed before
- * she activated it is in no list. It is raw SQL, so it keeps the store-review
+ * the day she was registered (R22, 2026-12-24). One removed before she
+ * activated her account is in no list, however she was brought. It is raw SQL, so it keeps the store-review
  * wall itself (AFT-039).
  */
 export const listedReferrals = () => Prisma.sql`(
   SELECT r.id, r.referrer_client_id, r.referred_client_id, r.state::text,
          r.created_at, r.awarded_at, r.award_centavos
   FROM booking.referrals r
+  JOIN booking.clients friend ON friend.id = r.referred_client_id
+  LEFT JOIN system.accounts account ON account.client_id = friend.id
   WHERE ${bothInScope('r.referrer_client_id', 'r.referred_client_id')}
+    AND ${registered}
   UNION ALL
   (SELECT DISTINCT ON (desk.friend_id, desk.host_id)
           desk.id, desk.host_id, desk.friend_id, 'pending',
@@ -98,7 +106,7 @@ export const listedReferrals = () => Prisma.sql`(
    LEFT JOIN system.accounts account ON account.client_id = desk.friend_id
    WHERE desk.host_id IS NOT NULL
      AND ${bothInScope('desk.host_id', 'desk.friend_id')}
-     AND (friend.deleted_at IS NULL OR account.activated_at IS NOT NULL)
+     AND ${registered}
      AND NOT EXISTS (
        SELECT 1 FROM booking.referrals r
        WHERE r.referred_client_id = desk.friend_id
