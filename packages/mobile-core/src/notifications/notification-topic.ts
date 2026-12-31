@@ -6,6 +6,8 @@ const byType: Readonly<Record<string, GlyphName>> = {
   // C19, 19T: the bill.
   payment_confirmed: "money",
   payment_rejected: "money",
+  // V07-04: a nutrition payment about to lapse.
+  payment_expiring: "money",
   payment_submitted: "money",
   // I2-aviso: her receipt is still to be uploaded and sent.
   purchase_unfinished: "upload",

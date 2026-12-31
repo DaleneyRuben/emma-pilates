@@ -40,6 +40,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { useMinuteClock } from "../ui/use-minute-clock";
 
 const queryKeys = [notificationPagesKey, getGetUnreadNotificationCountQueryKey()];
 
@@ -59,6 +60,8 @@ export function StaffNotificationsScreen() {
   const role = useMobileIdentity().session?.role;
   const queryClient = useQueryClient();
   const tablet = useIsTablet();
+  // V07-04: an open list stops saying a payment lapses once its hour comes.
+  const now = useMinuteClock();
   const notifications = useNotificationPages(fetcher);
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
@@ -145,8 +148,9 @@ export function StaffNotificationsScreen() {
   const remove = (notification: NotificationDto) => removal.remove(notification.id);
   // Walkthrough n.º 12 (E-F07): the Administrator's reviews, not grouped.
   const split =
-    role === "administrator" ? splitStaffNotices(items) : { pending: [], decided: [], rest: items };
-  const now = new Date();
+    role === "administrator"
+      ? splitStaffNotices(items, now)
+      : { pending: [], decided: [], rest: items };
   return (
     <Screen style={styles.screen}>
       {header(

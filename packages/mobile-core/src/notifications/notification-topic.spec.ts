@@ -34,6 +34,9 @@ describe("notificationTopicIcon", () => {
   it.each([
     ["payment_confirmed", "subscription_payment", "money"],
     ["payment_rejected", "subscription_payment", "money"],
+    // V07-04: the receipt about to lapse, and what she reads if it did.
+    ["payment_expiring", "subscription_payment", "money"],
+    ["evaluation_payment_expired", "booking_schedule", "leaf"],
     ["invoice_ready", "subscription_payment", "document"],
     ["freeze_approved", "subscription_payment", "circlePause"],
     ["freeze_refused", "subscription_payment", "circlePause"],

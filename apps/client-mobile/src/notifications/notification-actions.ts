@@ -95,6 +95,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   class_reminder_day: () => myBookings,
   class_reminder_hour: () => myBookings,
   evaluation_cancelled_by_studio: () => anotherSlot,
+  // V07-04: her payment lapsed, and the appointment with it.
+  evaluation_payment_expired: () => anotherSlot,
   evaluation_reschedule_required: () => anotherSlot,
   evaluation_reminder_day: () => myEvaluation,
   evaluation_reminder_hour: () => myEvaluation,
