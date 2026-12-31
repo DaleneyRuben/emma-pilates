@@ -4,7 +4,7 @@ import { RetryLaterException } from '../../http/retry-later.exception';
 export class PasswordChecksBusyError extends RetryLaterException {
   constructor(retryAfterSeconds: number) {
     super(retryAfterSeconds, {
-      code: 'rate_limit_exceeded',
+      code: 'password_checks_busy',
       detail: 'Too many password checks at once. Try again later',
     });
   }

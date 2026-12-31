@@ -1,7 +1,6 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthenticationFailedError } from './authenticate-credentials';
-import { PasswordChecksBusyError } from '../security/password-check-queue';
 import { LoginThrottledError } from './login';
 
 /**
@@ -19,10 +18,7 @@ export const toLoginProblem = (error: unknown, response: Response): unknown => {
     );
   }
 
-  if (
-    error instanceof LoginThrottledError ||
-    error instanceof PasswordChecksBusyError
-  ) {
+  if (error instanceof LoginThrottledError) {
     response.setHeader('Retry-After', String(error.retryAfterSeconds));
     return new HttpException(
       {
