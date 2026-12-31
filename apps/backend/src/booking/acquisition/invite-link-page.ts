@@ -100,6 +100,10 @@ const computerBody = (title: string, code: string, buttons: string): string =>
   `<main style="box-sizing:border-box;width:100%;max-width:552px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
   `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
+// Follow-up 344p: a code of up to 20 characters stays on one line of a phone.
+const codeSize = (code: string): number =>
+  code.length <= 16 ? 34 : code.length <= 18 ? 30 : 28;
+
 const render = (input: InviteLinkInput, iphone: boolean): string => {
   const noFreeClass = input.invite?.freeClass === false;
   const title =
@@ -120,7 +124,7 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
   const code =
     input.invite === null
       ? ''
-      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span style="font-family:'Crimson Pro',Georgia,serif;font-size:34px;font-weight:600;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
+      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span style="font-family:'Crimson Pro',Georgia,serif;font-size:${codeSize(input.invite.code)}px;font-weight:600;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
   const buttons = iphone
     ? button(
         'solid',
