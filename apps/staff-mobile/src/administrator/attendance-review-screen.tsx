@@ -2,6 +2,7 @@ import {
   type AdministratorRosterBookingDto,
   type AnswerAttendanceReviewDtoAnswer,
   formatListDate,
+  formatMoney,
   useGetAdministratorSessionRoster,
   useGetSession,
   useListAttendanceReviews,
@@ -11,7 +12,6 @@ import {
   EmphasisCard,
   EmptyState,
   FootScrollView,
-  formatBolivianos,
   formatStartTime,
   LoadingState,
   OutlinedButton,
@@ -61,7 +61,7 @@ const consequencesOf = (missingCentavos: number | null) =>
         nobody: "Se le paga la mitad (50 %).",
       }
     : {
-        someone: `Ya se pagó la mitad: faltan ${formatBolivianos(missingCentavos)}, que se pagan aparte.`,
+        someone: `Ya se pagó la mitad: faltan ${formatMoney(missingCentavos)}, que se pagan aparte.`,
         nobody: "Ya se pagó la mitad: no falta nada.",
       };
 
