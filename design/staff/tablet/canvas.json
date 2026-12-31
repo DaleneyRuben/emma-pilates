@@ -2431,6 +2431,167 @@
    "w": 800,
    "h": 1280,
    "title": "D09gT2 · Revisar pausa · pago por regularizar (coordinación) · tablet Android"
+  },
+  "E-F07vTH-aviso-pago-por-vencer-horizontal.dc.html": {
+   "x": 0,
+   "y": 74858,
+   "w": 1194,
+   "h": 834,
+   "title": "F07vTH · Aviso · un pago vence hoy · iPad horizontal"
+  },
+  "E-F07vT2-aviso-pago-por-vencer-android.dc.html": {
+   "x": 1274,
+   "y": 74858,
+   "w": 800,
+   "h": 1280,
+   "title": "F07vT2 · Aviso · un pago vence hoy · tablet"
+  },
+  "E-F07qT-notificaciones-pago-por-vencer.dc.html": {
+   "x": 2154,
+   "y": 74858,
+   "w": 834,
+   "h": 1339,
+   "title": "F07qT · Notificaciones (administradora) · un pago de nutrición por vencer, arriba · iPad vertical"
+  },
+  "E-F07qTH-notificaciones-pago-por-vencer-horizontal.dc.html": {
+   "x": 3068,
+   "y": 74858,
+   "w": 1194,
+   "h": 1339,
+   "title": "F07qTH · Notificaciones (administradora) · un pago de nutrición por vencer, arriba · iPad horizontal"
+  },
+  "E-F07qT2-notificaciones-pago-por-vencer-android.dc.html": {
+   "x": 4342,
+   "y": 74858,
+   "w": 800,
+   "h": 1339,
+   "title": "F07qT2 · Notificaciones (administradora) · un pago de nutrición por vencer, arriba · tablet Android"
+  },
+  "E-C08gT-ficha-correo-rebotado.dc.html": {
+   "x": 5222,
+   "y": 74858,
+   "w": 834,
+   "h": 1194,
+   "title": "C08gT · Ficha (administradora) · su correo rebotó, «Permitir este correo» · iPad vertical"
+  },
+  "E-C08gTH-ficha-correo-rebotado-horizontal.dc.html": {
+   "x": 0,
+   "y": 76397,
+   "w": 1194,
+   "h": 834,
+   "title": "C08gTH · Ficha (administradora) · su correo rebotó, «Permitir este correo» · iPad horizontal"
+  },
+  "E-C08gT2-ficha-correo-rebotado-android.dc.html": {
+   "x": 1274,
+   "y": 76397,
+   "w": 800,
+   "h": 1280,
+   "title": "C08gT2 · Ficha (administradora) · su correo rebotó, «Permitir este correo» · tablet Android"
+  },
+  "E-C08hT-ficha-correo-permitido.dc.html": {
+   "x": 2154,
+   "y": 76397,
+   "w": 834,
+   "h": 1194,
+   "title": "C08hT · Ficha (administradora) · correo permitido otra vez · iPad vertical"
+  },
+  "E-C08hTH-ficha-correo-permitido-horizontal.dc.html": {
+   "x": 3068,
+   "y": 76397,
+   "w": 1194,
+   "h": 834,
+   "title": "C08hTH · Ficha (administradora) · correo permitido otra vez · iPad horizontal"
+  },
+  "E-C08hT2-ficha-correo-permitido-android.dc.html": {
+   "x": 4342,
+   "y": 76397,
+   "w": 800,
+   "h": 1280,
+   "title": "C08hT2 · Ficha (administradora) · correo permitido otra vez · tablet Android"
+  },
+  "E-H14bT-horario-evaluaciones-otra.dc.html": {
+   "x": 5222,
+   "y": 76397,
+   "w": 834,
+   "h": 1194,
+   "title": "H14bT · Horario · Evaluaciones · «Otra» al final de los días · iPad vertical"
+  },
+  "E-H14bTH-horario-evaluaciones-otra-horizontal.dc.html": {
+   "x": 0,
+   "y": 77877,
+   "w": 1194,
+   "h": 834,
+   "title": "H14bTH · Horario · Evaluaciones · «Otra» al final de los días · iPad horizontal"
+  },
+  "E-H14bT2-horario-evaluaciones-otra-android.dc.html": {
+   "x": 1274,
+   "y": 77877,
+   "w": 800,
+   "h": 1280,
+   "title": "H14bT2 · Horario · Evaluaciones · «Otra» al final de los días · tablet Android"
+  },
+  "E-H14cT-horario-evaluaciones-otra-fecha.dc.html": {
+   "x": 2154,
+   "y": 77877,
+   "w": 834,
+   "h": 1194,
+   "title": "H14cT · Horario · Evaluaciones · «Elige otra fecha» · iPad vertical"
+  },
+  "E-H14cTH-horario-evaluaciones-otra-fecha-horizontal.dc.html": {
+   "x": 3068,
+   "y": 77877,
+   "w": 1194,
+   "h": 834,
+   "title": "H14cTH · Horario · Evaluaciones · «Elige otra fecha» · iPad horizontal"
+  },
+  "E-H14cT2-horario-evaluaciones-otra-fecha-android.dc.html": {
+   "x": 4342,
+   "y": 77877,
+   "w": 800,
+   "h": 1280,
+   "title": "H14cT2 · Horario · Evaluaciones · «Elige otra fecha» · tablet Android"
+  },
+  "E-H14dT-horario-evaluaciones-mas-adelante.dc.html": {
+   "x": 5222,
+   "y": 77877,
+   "w": 834,
+   "h": 1194,
+   "title": "H14dT · Horario · Evaluaciones · un día de más adelante · iPad vertical"
+  },
+  "E-H14dTH-horario-evaluaciones-mas-adelante-horizontal.dc.html": {
+   "x": 0,
+   "y": 79357,
+   "w": 1194,
+   "h": 834,
+   "title": "H14dTH · Horario · Evaluaciones · un día de más adelante · iPad horizontal"
+  },
+  "E-H14dT2-horario-evaluaciones-mas-adelante-android.dc.html": {
+   "x": 1274,
+   "y": 79357,
+   "w": 800,
+   "h": 1280,
+   "title": "H14dT2 · Horario · Evaluaciones · un día de más adelante · tablet Android"
+  },
+  "E-H03aT-horario-clases-otra-fecha.dc.html": {
+   "x": 2154,
+   "y": 79357,
+   "w": 834,
+   "h": 1194,
+   "title": "H03aT · Horario · Clases · «Elige otra fecha», los días que faltan · iPad vertical"
+  },
+  "E-H03aTH-horario-clases-otra-fecha-horizontal.dc.html": {
+   "x": 3068,
+   "y": 79357,
+   "w": 1194,
+   "h": 834,
+   "title": "H03aTH · Horario · Clases · «Elige otra fecha», los días que faltan · iPad horizontal"
+  },
+  "E-H03aT2-horario-clases-otra-fecha-android.dc.html": {
+   "x": 4342,
+   "y": 79357,
+   "w": 800,
+   "h": 1280,
+   "title": "H03aT2 · Horario · Clases · «Elige otra fecha», los días que faltan · tablet Android"
   }
  },
  "order": [
@@ -2777,7 +2938,30 @@
   "E-D09fT2-revisar-pausa-pago-por-regularizar-android.dc.html",
   "E-D09gT-revisar-pausa-lo-resuelve-administracion.dc.html",
   "E-D09gTH-revisar-pausa-lo-resuelve-administracion-horizontal.dc.html",
-  "E-D09gT2-revisar-pausa-lo-resuelve-administracion-android.dc.html"
+  "E-D09gT2-revisar-pausa-lo-resuelve-administracion-android.dc.html",
+  "E-F07vTH-aviso-pago-por-vencer-horizontal.dc.html",
+  "E-F07vT2-aviso-pago-por-vencer-android.dc.html",
+  "E-F07qT-notificaciones-pago-por-vencer.dc.html",
+  "E-F07qTH-notificaciones-pago-por-vencer-horizontal.dc.html",
+  "E-F07qT2-notificaciones-pago-por-vencer-android.dc.html",
+  "E-C08gT-ficha-correo-rebotado.dc.html",
+  "E-C08gTH-ficha-correo-rebotado-horizontal.dc.html",
+  "E-C08gT2-ficha-correo-rebotado-android.dc.html",
+  "E-C08hT-ficha-correo-permitido.dc.html",
+  "E-C08hTH-ficha-correo-permitido-horizontal.dc.html",
+  "E-C08hT2-ficha-correo-permitido-android.dc.html",
+  "E-H14bT-horario-evaluaciones-otra.dc.html",
+  "E-H14bTH-horario-evaluaciones-otra-horizontal.dc.html",
+  "E-H14bT2-horario-evaluaciones-otra-android.dc.html",
+  "E-H14cT-horario-evaluaciones-otra-fecha.dc.html",
+  "E-H14cTH-horario-evaluaciones-otra-fecha-horizontal.dc.html",
+  "E-H14cT2-horario-evaluaciones-otra-fecha-android.dc.html",
+  "E-H14dT-horario-evaluaciones-mas-adelante.dc.html",
+  "E-H14dTH-horario-evaluaciones-mas-adelante-horizontal.dc.html",
+  "E-H14dT2-horario-evaluaciones-mas-adelante-android.dc.html",
+  "E-H03aT-horario-clases-otra-fecha.dc.html",
+  "E-H03aTH-horario-clases-otra-fecha-horizontal.dc.html",
+  "E-H03aT2-horario-clases-otra-fecha-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {

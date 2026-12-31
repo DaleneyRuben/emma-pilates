@@ -1976,6 +1976,83 @@
    "w": 800,
    "h": 1280,
    "title": "15Tn · Evaluación nutricional · «Anteriores» con No asistió · tablet Android"
+  },
+  "19Tv5-aviso-cita-cancelada-horizontal.dc.html": {
+   "x": 0,
+   "y": 52054,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tv5 · Aviso · su cita se canceló, iPad horizontal"
+  },
+  "19Tv5-aviso-cita-cancelada-android.dc.html": {
+   "x": 1274,
+   "y": 52054,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tv5 · Aviso · su cita se canceló, tablet"
+  },
+  "19Tt-notificaciones-evaluacion-cancelada.dc.html": {
+   "x": 2154,
+   "y": 52054,
+   "w": 834,
+   "h": 1194,
+   "title": "19Tt · Notificaciones · la evaluación se canceló · iPad vertical"
+  },
+  "19Tt-notificaciones-evaluacion-cancelada-horizontal.dc.html": {
+   "x": 3068,
+   "y": 52054,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tt · Notificaciones · la evaluación se canceló · iPad horizontal"
+  },
+  "19Tt-notificaciones-evaluacion-cancelada-android.dc.html": {
+   "x": 4342,
+   "y": 52054,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tt · Notificaciones · la evaluación se canceló · tablet Android"
+  },
+  "01Tb4-crea-tu-cuenta-espera-un-minuto.dc.html": {
+   "x": 5222,
+   "y": 52054,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tb4 · Crea tu cuenta · otra vez en menos de un minuto · iPad vertical"
+  },
+  "01Tb4-crea-tu-cuenta-espera-un-minuto-horizontal.dc.html": {
+   "x": 0,
+   "y": 53534,
+   "w": 1194,
+   "h": 1172,
+   "title": "01Tb4 · Crea tu cuenta · otra vez en menos de un minuto · iPad horizontal"
+  },
+  "01Tb4-crea-tu-cuenta-espera-un-minuto-android.dc.html": {
+   "x": 1274,
+   "y": 53534,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tb4 · Crea tu cuenta · otra vez en menos de un minuto · tablet Android"
+  },
+  "01Te2-iniciar-sesion-correo-sin-confirmar.dc.html": {
+   "x": 2154,
+   "y": 53534,
+   "w": 834,
+   "h": 1194,
+   "title": "01Te2 · Iniciar sesión · correo sin confirmar · iPad vertical"
+  },
+  "01Te2-iniciar-sesion-correo-sin-confirmar-horizontal.dc.html": {
+   "x": 3068,
+   "y": 53534,
+   "w": 1194,
+   "h": 834,
+   "title": "01Te2 · Iniciar sesión · correo sin confirmar · iPad horizontal"
+  },
+  "01Te2-iniciar-sesion-correo-sin-confirmar-android.dc.html": {
+   "x": 4342,
+   "y": 53534,
+   "w": 800,
+   "h": 1280,
+   "title": "01Te2 · Iniciar sesión · correo sin confirmar · tablet Android"
   }
  },
  "order": [
@@ -2257,7 +2334,18 @@
   "04Tk9-detalle-plan-termina-antes-android.dc.html",
   "15Tn-mis-evaluaciones-no-asistio.dc.html",
   "15Tn-mis-evaluaciones-no-asistio-horizontal.dc.html",
-  "15Tn-mis-evaluaciones-no-asistio-android.dc.html"
+  "15Tn-mis-evaluaciones-no-asistio-android.dc.html",
+  "19Tv5-aviso-cita-cancelada-horizontal.dc.html",
+  "19Tv5-aviso-cita-cancelada-android.dc.html",
+  "19Tt-notificaciones-evaluacion-cancelada.dc.html",
+  "19Tt-notificaciones-evaluacion-cancelada-horizontal.dc.html",
+  "19Tt-notificaciones-evaluacion-cancelada-android.dc.html",
+  "01Tb4-crea-tu-cuenta-espera-un-minuto.dc.html",
+  "01Tb4-crea-tu-cuenta-espera-un-minuto-horizontal.dc.html",
+  "01Tb4-crea-tu-cuenta-espera-un-minuto-android.dc.html",
+  "01Te2-iniciar-sesion-correo-sin-confirmar.dc.html",
+  "01Te2-iniciar-sesion-correo-sin-confirmar-horizontal.dc.html",
+  "01Te2-iniciar-sesion-correo-sin-confirmar-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {

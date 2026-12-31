@@ -9564,6 +9564,146 @@
    "w": 1440,
    "h": 1608,
    "title": "Personal · invitación pendiente · tiene clases asignadas, no se cancela · laptop"
+  },
+  "RW-clientas-ficha-correo-permitir-cel.dc.html": {
+   "x": 0,
+   "y": 306717,
+   "w": 390,
+   "h": 1447,
+   "title": "Clientas · ficha · correo rebotado, «Permitir este correo» (administradora) · celular"
+  },
+  "RW-clientas-ficha-correo-permitir.dc.html": {
+   "x": 470,
+   "y": 306717,
+   "w": 1440,
+   "h": 1798,
+   "title": "Clientas · ficha · correo rebotado, «Permitir este correo» (administradora) · laptop"
+  },
+  "RW-clientas-ficha-correo-permitido-cel.dc.html": {
+   "x": 1990,
+   "y": 306717,
+   "w": 390,
+   "h": 1356,
+   "title": "Clientas · ficha · correo permitido otra vez · celular"
+  },
+  "RW-clientas-ficha-correo-permitido.dc.html": {
+   "x": 2460,
+   "y": 306717,
+   "w": 1440,
+   "h": 1730,
+   "title": "Clientas · ficha · correo permitido otra vez · laptop"
+  },
+  "RW-ajustes-reglas-apertura-cel.dc.html": {
+   "x": 3980,
+   "y": 306717,
+   "w": 390,
+   "h": 2045,
+   "title": "Ajustes · Reglas del estudio · otra fecha de apertura, con el año · celular"
+  },
+  "RW-ajustes-reglas-apertura.dc.html": {
+   "x": 4450,
+   "y": 306717,
+   "w": 1440,
+   "h": 1182,
+   "title": "Ajustes · Reglas del estudio · otra fecha de apertura, con el año · laptop"
+  },
+  "RW-ajustes-reglas-apertura-lejana-cel.dc.html": {
+   "x": 5970,
+   "y": 306717,
+   "w": 390,
+   "h": 2043,
+   "title": "Ajustes · Reglas del estudio · ¿abrir en más de 90 días? · celular"
+  },
+  "RW-ajustes-reglas-apertura-lejana.dc.html": {
+   "x": 0,
+   "y": 308962,
+   "w": 1440,
+   "h": 1182,
+   "title": "Ajustes · Reglas del estudio · ¿abrir en más de 90 días? · laptop"
+  },
+  "RW-ajustes-reglas-apertura-pasada-cel.dc.html": {
+   "x": 1520,
+   "y": 308962,
+   "w": 390,
+   "h": 2043,
+   "title": "Ajustes · Reglas del estudio · ¿abrir en una fecha que ya pasó? · celular"
+  },
+  "RW-ajustes-reglas-apertura-pasada.dc.html": {
+   "x": 1990,
+   "y": 308962,
+   "w": 1440,
+   "h": 1182,
+   "title": "Ajustes · Reglas del estudio · ¿abrir en una fecha que ya pasó? · laptop"
+  },
+  "RW-ajustes-plan-oculto-sin-guardar-cel.dc.html": {
+   "x": 3510,
+   "y": 308962,
+   "w": 390,
+   "h": 1116,
+   "title": "Ajustes · Planes · mostrar un plan oculto con cambios sin guardar · celular"
+  },
+  "RW-ajustes-plan-oculto-sin-guardar.dc.html": {
+   "x": 3980,
+   "y": 308962,
+   "w": 1440,
+   "h": 1150,
+   "title": "Ajustes · Planes · mostrar un plan oculto con cambios sin guardar · laptop"
+  },
+  "RW-horario-quitar-tarde-cel.dc.html": {
+   "x": 5500,
+   "y": 308962,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · quitar una reserva cuando la clase ya se descuenta · celular"
+  },
+  "RW-horario-quitar-tarde.dc.html": {
+   "x": 0,
+   "y": 311205,
+   "w": 1440,
+   "h": 900,
+   "title": "Horario · quitar una reserva cuando la clase ya se descuenta · laptop"
+  },
+  "RW-pagos-comprobante-nuevo-cel.dc.html": {
+   "x": 1520,
+   "y": 311205,
+   "w": 390,
+   "h": 844,
+   "title": "Pagos · un comprobante nuevo espera en la app de Staff · celular"
+  },
+  "RW-pagos-comprobante-nuevo.dc.html": {
+   "x": 1990,
+   "y": 311205,
+   "w": 1440,
+   "h": 900,
+   "title": "Pagos · un comprobante nuevo espera en la app de Staff · laptop"
+  },
+  "RW-clientas-contactar-deshacer-cel.dc.html": {
+   "x": 3510,
+   "y": 311205,
+   "w": 390,
+   "h": 944,
+   "title": "Clientas · para contactar · compra contactada, con «Deshacer» · celular"
+  },
+  "RW-clientas-contactar-deshacer.dc.html": {
+   "x": 3980,
+   "y": 311205,
+   "w": 1440,
+   "h": 916,
+   "title": "Clientas · para contactar · compra contactada, con «Deshacer» · laptop"
+  },
+  "RW-personal-falta-asistencia-cel.dc.html": {
+   "x": 5500,
+   "y": 311205,
+   "w": 390,
+   "h": 1663,
+   "title": "Personal · no se desactiva: falta guardar una asistencia · celular"
+  },
+  "RW-personal-falta-asistencia.dc.html": {
+   "x": 0,
+   "y": 313068,
+   "w": 1440,
+   "h": 1834,
+   "title": "Personal · no se desactiva: falta guardar una asistencia · laptop"
   }
  },
  "order": [
@@ -10931,7 +11071,27 @@
   "RW-clientas-ficha-evaluaciones-no-asistio-cel.dc.html",
   "RW-clientas-ficha-evaluaciones-no-asistio.dc.html",
   "RW-personal-invitacion-con-clases-cel.dc.html",
-  "RW-personal-invitacion-con-clases.dc.html"
+  "RW-personal-invitacion-con-clases.dc.html",
+  "RW-clientas-ficha-correo-permitir-cel.dc.html",
+  "RW-clientas-ficha-correo-permitir.dc.html",
+  "RW-clientas-ficha-correo-permitido-cel.dc.html",
+  "RW-clientas-ficha-correo-permitido.dc.html",
+  "RW-ajustes-reglas-apertura-cel.dc.html",
+  "RW-ajustes-reglas-apertura.dc.html",
+  "RW-ajustes-reglas-apertura-lejana-cel.dc.html",
+  "RW-ajustes-reglas-apertura-lejana.dc.html",
+  "RW-ajustes-reglas-apertura-pasada-cel.dc.html",
+  "RW-ajustes-reglas-apertura-pasada.dc.html",
+  "RW-ajustes-plan-oculto-sin-guardar-cel.dc.html",
+  "RW-ajustes-plan-oculto-sin-guardar.dc.html",
+  "RW-horario-quitar-tarde-cel.dc.html",
+  "RW-horario-quitar-tarde.dc.html",
+  "RW-pagos-comprobante-nuevo-cel.dc.html",
+  "RW-pagos-comprobante-nuevo.dc.html",
+  "RW-clientas-contactar-deshacer-cel.dc.html",
+  "RW-clientas-contactar-deshacer.dc.html",
+  "RW-personal-falta-asistencia-cel.dc.html",
+  "RW-personal-falta-asistencia.dc.html"
  ],
  "notes": {
   "marca-brand-book": {

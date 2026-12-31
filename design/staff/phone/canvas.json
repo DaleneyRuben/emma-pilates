@@ -4349,6 +4349,69 @@
    "w": 390,
    "h": 844,
    "title": "D09g · Revisar pausa · pago por regularizar (coordinación)"
+  },
+  "E-F07v.dc.html": {
+   "x": 0,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "F07v · Aviso · un pago vence hoy"
+  },
+  "E-F07vb.dc.html": {
+   "x": 470,
+   "y": 63086,
+   "w": 412,
+   "h": 844,
+   "title": "F07vb · Aviso · un pago vence hoy · Android"
+  },
+  "E-F07q.dc.html": {
+   "x": 962,
+   "y": 63086,
+   "w": 390,
+   "h": 1523,
+   "title": "F07q · Notificaciones (administradora) · un pago de nutrición por vencer, arriba"
+  },
+  "E-C08g.dc.html": {
+   "x": 1432,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "C08g · Ficha (administradora) · su correo rebotó, «Permitir este correo»"
+  },
+  "E-C08h.dc.html": {
+   "x": 1902,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "C08h · Ficha (administradora) · correo permitido otra vez"
+  },
+  "E-H14b.dc.html": {
+   "x": 2372,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "H14b · Horario · Evaluaciones · «Otra» al final de los días"
+  },
+  "E-H14c.dc.html": {
+   "x": 2842,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "H14c · Horario · Evaluaciones · «Elige otra fecha»"
+  },
+  "E-H14d.dc.html": {
+   "x": 3312,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "H14d · Horario · Evaluaciones · un día de más adelante"
+  },
+  "E-H03a.dc.html": {
+   "x": 3782,
+   "y": 63086,
+   "w": 390,
+   "h": 844,
+   "title": "H03a · Horario · Clases · «Elige otra fecha», los días que faltan"
   }
  },
  "order": [
@@ -4971,7 +5034,16 @@
   "E-S07o.dc.html",
   "E-R05b.dc.html",
   "E-D09f.dc.html",
-  "E-D09g.dc.html"
+  "E-D09g.dc.html",
+  "E-F07v.dc.html",
+  "E-F07vb.dc.html",
+  "E-F07q.dc.html",
+  "E-C08g.dc.html",
+  "E-C08h.dc.html",
+  "E-H14b.dc.html",
+  "E-H14c.dc.html",
+  "E-H14d.dc.html",
+  "E-H03a.dc.html"
  ],
  "notes": {
   "t0": {
