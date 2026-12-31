@@ -18,6 +18,7 @@ import { ClippedFormScrollView } from "../ui/foot-column";
 import { PersonRow } from "../ui/person-row";
 import { describeSale } from "./administrator-format";
 import { rejectMessage, rejectReasons, type RejectReason } from "./reject-reasons";
+import { reasonMaxLength } from "./review-pieces";
 
 /**
  * «Rechazar pago de Fabiola» (E-D05, E-D05a, decision 5.6): who, then the
@@ -88,6 +89,7 @@ export function ReviewRejectStep({
         <TextInput
           accessibilityLabel="Mensaje para la clienta"
           maxFontSizeMultiplier={field.maxFontSizeMultiplier}
+          maxLength={reasonMaxLength}
           multiline
           onChangeText={setMessage}
           placeholderTextColor={field.placeholderTextColor}
