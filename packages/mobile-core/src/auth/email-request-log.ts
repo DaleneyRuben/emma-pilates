@@ -4,6 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import { AuthenticationApiError } from "./authentication-api";
 
 type SecureStorage = {
+  deleteItemAsync: (key: string) => Promise<void>;
   getItemAsync: (key: string) => Promise<string | null>;
   setItemAsync: (key: string, value: string) => Promise<void>;
 };
@@ -66,6 +67,15 @@ function parse(value: string | null): Requests {
   }
 }
 
+function lastDay(requests: Requests): Requests {
+  const since = Date.now() - day;
+  return Object.fromEntries(
+    Object.entries(requests)
+      .map(([email, times]) => [email, times.filter((time) => time > since)] as const)
+      .filter(([, times]) => times.length > 0),
+  );
+}
+
 /**
  * V03-24: when this phone asked for each address's registration emails, kept
  * for a day and across launches. It is the same for every address, so it
@@ -81,12 +91,25 @@ export function createEmailRequestLog(
 
   async function read() {
     try {
-      const stored = parse((await storage?.getItemAsync(key)) ?? null);
+      const value = (await storage?.getItemAsync(key)) ?? null;
+      const stored = parse(value);
       for (const [email, times] of Object.entries(stored)) {
         requests[email] = [...times, ...(requests[email] ?? [])];
       }
+      // A day later the address leaves the phone, though nothing else is asked for.
+      requests = lastDay(requests);
+      if (value !== null && value !== JSON.stringify(requests)) await store();
     } catch {
       // This launch counts from here.
+    }
+  }
+
+  async function store() {
+    try {
+      if (Object.keys(requests).length === 0) await storage?.deleteItemAsync(key);
+      else await storage?.setItemAsync(key, JSON.stringify(requests));
+    } catch {
+      // The count still holds in memory for this launch.
     }
   }
 
@@ -95,17 +118,8 @@ export function createEmailRequestLog(
   async function save() {
     // Never over what an earlier launch left and is still being read.
     await load();
-    const since = Date.now() - day;
-    requests = Object.fromEntries(
-      Object.entries(requests)
-        .map(([email, times]) => [email, times.filter((time) => time > since)] as const)
-        .filter(([, times]) => times.length > 0),
-    );
-    try {
-      await storage?.setItemAsync(key, JSON.stringify(requests));
-    } catch {
-      // The count still holds in memory for this launch.
-    }
+    requests = lastDay(requests);
+    await store();
   }
 
   function count(email: string) {

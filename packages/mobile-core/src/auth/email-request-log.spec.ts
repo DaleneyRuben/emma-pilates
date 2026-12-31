@@ -10,6 +10,9 @@ function createStorage() {
   const items = new Map<string, string>();
   return {
     items,
+    deleteItemAsync: jest.fn(async (key: string) => {
+      items.delete(key);
+    }),
     getItemAsync: jest.fn(async (key: string) => items.get(key) ?? null),
     setItemAsync: jest.fn(async (key: string, value: string) => {
       items.set(key, value);
@@ -130,6 +133,31 @@ describe("the emails this phone asked for", () => {
     expect(storage.items.get("client.email-requests")).not.toContain("ana@example.com");
   });
 
+  it("forgets an address a day later on the next launch, with no other request", async () => {
+    const storage = createStorage();
+    const key = "client.email-requests";
+    const launch = () => createEmailRequestLog(storage, "client").load();
+    storage.items.set(
+      key,
+      JSON.stringify({
+        "ana@example.com": [Date.now() - 25 * hour, Date.now() - hour],
+        "otra@example.com": [Date.now() - 25 * hour],
+      }),
+    );
+
+    await launch();
+    expect(JSON.parse(storage.items.get(key) ?? "")).toEqual({
+      "ana@example.com": [Date.now() - hour],
+    });
+    // Nothing to forget: nothing is written again.
+    await launch();
+    expect(storage.setItemAsync).toHaveBeenCalledTimes(1);
+
+    later(24 * hour);
+    await launch();
+    expect(storage.items.has(key)).toBe(false);
+  });
+
   it("keeps what was stored when a request is answered before the reading ends", async () => {
     const storage = createStorage();
     storage.items.set(
@@ -150,6 +178,7 @@ describe("the emails this phone asked for", () => {
     const storage = createStorage();
     storage.getItemAsync.mockRejectedValue(new Error("keychain locked"));
     storage.setItemAsync.mockRejectedValue(new Error("keychain locked"));
+    storage.deleteItemAsync.mockRejectedValue(new Error("keychain locked"));
     const log = createEmailRequestLog(storage, "client");
     await log.load();
     await expect(log.send("ana@example.com", accepted)).resolves.toBe("accepted");

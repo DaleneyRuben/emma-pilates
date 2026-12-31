@@ -111,6 +111,8 @@ export function createDefaultMobileRuntime({
   emailRequestLog?: EmailRequestLog;
   pendingRegistrationStore?: PendingRegistrationStore;
 }): MobileRuntime {
+  // Forgets what is a day old even while she stays signed in (V03-24).
+  void emailRequestLog?.load();
   const apiBaseUrl = getMobileApiBaseUrl(
     { EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL },
     __DEV__,
