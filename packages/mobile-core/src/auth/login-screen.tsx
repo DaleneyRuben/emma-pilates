@@ -24,7 +24,8 @@ import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { limitLogin } from "./request-limit-copy";
 
 const loginSchema = z.object({
-  email: z.email("Escribe un correo electrónico válido."),
+  // The keyboard adds a space after a suggested address (V03-35).
+  email: z.string().trim().pipe(z.email("Escribe un correo electrónico válido.")),
   password: z.string().min(1, "Escribe tu contraseña."),
 });
 
