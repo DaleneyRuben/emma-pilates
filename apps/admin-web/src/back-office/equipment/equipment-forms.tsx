@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
+import { useIdempotencyKey } from "../../api/idempotency-key";
 import {
   SidePanelBody,
   SidePanelFooter,
@@ -140,6 +141,7 @@ export function ReportIssueForm({
   onDone: (notice: string) => void;
 }) {
   const change = useEquipmentChange(branchId);
+  const keyFor = useIdempotencyKey();
   const descriptionId = useId();
   const [description, setDescription] = useState("");
   const [outOfService, setOutOfService] = useState(false);
@@ -161,6 +163,7 @@ export function ReportIssueForm({
         equipmentId: equipment.id,
         description: text,
         outOfService,
+        idempotencyKey: keyFor([equipment.id, text, outOfService]),
       });
       onDone(`Registramos la falla de ${equipment.name}.`);
     } catch (error) {

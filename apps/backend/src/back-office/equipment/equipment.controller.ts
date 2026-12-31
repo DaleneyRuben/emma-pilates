@@ -15,6 +15,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -25,6 +26,8 @@ import type { PrincipalResolver } from '../../system-identity/authentication/bea
 import {
   BackOfficeController,
   backOfficeOperations,
+  idempotencyHeader,
+  optionalIdempotencyKey,
   parsed,
   requireId,
   run,
@@ -120,12 +123,15 @@ export class AdministratorEquipmentController extends EquipmentController {
   @Post(':equipmentId/issues')
   @ApiOperation({ operationId: 'reportEquipmentIssue' })
   @ApiParam({ name: 'equipmentId', format: 'uuid' })
+  // Optional: an app or a page from before 2026-12-31 sends none.
+  @ApiHeader({ ...idempotencyHeader, required: false })
   @ApiBody({ type: EquipmentIssueInputDto })
   @ApiCreatedResponse({ type: EquipmentIssueDto })
   @Header('Cache-Control', 'no-store')
   async report(
     @Param('equipmentId') equipmentId: string,
     @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') key: string | undefined,
     @Body() body: unknown,
   ): Promise<EquipmentIssueDto> {
     const id = requireId(equipmentId, 'Invalid Equipment identifier');
@@ -135,6 +141,7 @@ export class AdministratorEquipmentController extends EquipmentController {
       this.operations.equipment.reportIssue(
         { ...input, equipmentId: id },
         principal,
+        optionalIdempotencyKey(key),
       ),
     );
   }
