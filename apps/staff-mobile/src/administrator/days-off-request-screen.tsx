@@ -90,7 +90,11 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
       {done === null ? null : <BrandToast onClose={() => navigation.goBack()} title={done} />}
     </Screen>
   );
-  if (requests.isPending) return frame("Días libres", <LoadingState label="Cargando el pedido" />);
+  // A list read before the notice came does not hold it yet: only a fresh one
+  // says that the request is gone.
+  if (requests.isPending || (dayOff === undefined && requests.isFetching)) {
+    return frame("Días libres", <LoadingState label="Cargando el pedido" />);
+  }
   if (requests.isError || requests.data.status !== 200) {
     return frame(
       "Días libres",
