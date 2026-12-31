@@ -151,6 +151,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
       expiringClientCount: 0,
       unbookedClientCount: 1,
       presaleClientCount: 0,
+      presaleTold: false,
     };
 
     await expect(

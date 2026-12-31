@@ -239,6 +239,12 @@ export class AdminClientPageDto {
       'Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)',
   })
   presaleClientCount?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'The notice that the preventa started already reached those who asked (audit V04-7)',
+  })
+  presaleTold?: boolean;
 }
 
 export class AdminClientClosureOutlookDto {
