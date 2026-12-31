@@ -23,7 +23,12 @@ describe("The invoice of a paid Evaluation", () => {
     clearMobileQueryCache();
   });
 
-  const open = async (included = false) => {
+  type Answer = () => Response | Promise<Response>;
+  const open = async ({
+    included = false,
+    book,
+    attach = () => new Response(null, { status: 204 }),
+  }: { included?: boolean; book?: (body: unknown) => Response; attach?: Answer } = {}) => {
     chooseReceipt();
     const sent = jest.fn();
     const booked = upcomingEvaluation("evaluation-paid", boliviaInstant(firstDay, "09:45"), {
@@ -49,11 +54,11 @@ describe("The invoice of a paid Evaluation", () => {
             invoiceEveryPayment: true,
           }),
         "POST /api/v1/evaluation-slots/slot-2/evaluation-payments": (init) => {
-          sent(JSON.parse(String(init?.body)));
-          return jsonResponse(booked, 201);
+          const body = JSON.parse(String(init?.body));
+          sent(body);
+          return book?.(body) ?? jsonResponse(booked, 201);
         },
-        "POST /api/v1/evaluations/evaluation-paid/receipt": () =>
-          new Response(null, { status: 204 }),
+        "POST /api/v1/evaluations/evaluation-paid/receipt": attach,
       }),
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
@@ -91,8 +96,63 @@ describe("The invoice of a paid Evaluation", () => {
     await waitFor(() => expect(sent).toHaveBeenCalledWith({ invoiceData: null }));
   });
 
+  // The booking is made: another one with its key and no invoice was refused.
+  it("only attaches the receipt when that is what failed", async () => {
+    let tries = 0;
+    const { screen, sent } = await open({
+      attach: () => {
+        tries += 1;
+        return tries === 1
+          ? jsonResponse({ code: "service_unavailable" }, 503)
+          : new Response(null, { status: 204 });
+      },
+    });
+    await screen.findByText("NIT 78228282 · Tejada");
+    await send(screen);
+
+    expect(
+      await screen.findByText("Reservamos la evaluación, pero no pudimos adjuntar el comprobante."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("payment-invoice-row")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar evaluación" }));
+
+    await waitFor(() => expect(tries).toBe(2));
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
+  it("finds the booking whose answer was lost, with the invoice it was made with", async () => {
+    let first = true;
+    const { screen, sent } = await open({
+      book: (body) => {
+        if (first) {
+          first = false;
+          throw new TypeError("Network request failed");
+        }
+        return (body as { invoiceData: unknown }).invoiceData === null
+          ? jsonResponse({ code: "idempotency_key_reused" }, 409)
+          : jsonResponse(
+              upcomingEvaluation("evaluation-paid", boliviaInstant(firstDay, "09:45"), paid),
+              201,
+            );
+      },
+    });
+    await screen.findByText("NIT 78228282 · Tejada");
+    await send(screen);
+    await screen.findByText("No pudimos reservar la evaluación. Inténtalo de nuevo.");
+
+    await fireEvent.press(screen.getByTestId("payment-invoice-switch"));
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar evaluación" }));
+
+    expect(await screen.findByText("Comprobante enviado")).toBeOnTheScreen();
+    expect(sent.mock.calls).toEqual([
+      [{ invoiceData: tejada }],
+      [{ invoiceData: null }],
+      [{ invoiceData: tejada }],
+    ]);
+  });
+
   it("has no invoice row for a free one", async () => {
-    const { screen } = await open(true);
+    const { screen } = await open({ included: true });
 
     expect(screen.queryByTestId("payment-invoice-row")).toBeNull();
   });
