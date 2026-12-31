@@ -47,7 +47,12 @@ export class AssistantApiError extends Error {
 }
 
 export type AssistantApi = {
-  bookForClient: (sessionId: string, clientId: string) => Promise<{ id: string }>;
+  /** The key is the same when a lost answer is asked for again (use-retried-request). */
+  bookForClient: (
+    sessionId: string,
+    clientId: string,
+    idempotencyKey?: string,
+  ) => Promise<{ id: string }>;
   cancelBooking: (bookingId: string) => Promise<void>;
   /** E-R13: inside the window the class is spent; the app has said so. */
   cancelBookingLate: (bookingId: string) => Promise<void>;
@@ -91,7 +96,11 @@ export type AssistantApi = {
   rescheduleBooking: (bookingId: string, targetSessionId: string) => Promise<{ id: string }>;
   resendInvitation: (clientId: string) => Promise<ClientInvitationDto>;
   sendVerification: (clientId: string) => Promise<void>;
-  waitlistForClient: (sessionId: string, clientId: string) => Promise<{ id: string }>;
+  waitlistForClient: (
+    sessionId: string,
+    clientId: string,
+    idempotencyKey?: string,
+  ) => Promise<{ id: string }>;
 };
 
 const jsonHeaders = { "Content-Type": "application/json" };
@@ -124,11 +133,11 @@ function requireSuccess(response: { status: number; data: unknown; headers?: Hea
 
 export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantApi {
   return {
-    async bookForClient(sessionId, clientId) {
+    async bookForClient(sessionId, clientId, idempotencyKey) {
       const response = await createBooking(
         sessionId,
         { clientId },
-        { headers: idempotent() },
+        { headers: idempotent(idempotencyKey) },
         fetcher,
       );
       return requireSuccess(response) as { id: string };
@@ -248,11 +257,11 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
     async sendVerification(clientId) {
       requireSuccess(await sendClientVerification(clientId, undefined, fetcher));
     },
-    async waitlistForClient(sessionId, clientId) {
+    async waitlistForClient(sessionId, clientId, idempotencyKey) {
       const response = await joinSessionWaitlist(
         sessionId,
         { clientId },
-        { headers: idempotent() },
+        { headers: idempotent(idempotencyKey) },
         fetcher,
       );
       return requireSuccess(response) as { id: string };

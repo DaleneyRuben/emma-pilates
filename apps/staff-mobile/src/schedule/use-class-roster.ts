@@ -11,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 
 import { createAssistantApi } from "../assistant/assistant-api";
+import { useBookForClient } from "../assistant/use-book-for-client";
 import { useStaffFetcher } from "../staff-fetcher";
 
 /** H12a: the undo notice after «Llegó», naming who arrived. */
@@ -29,6 +30,7 @@ export function useClassRoster(sessionId: string) {
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
+  const send = useBookForClient(api);
   const session = useGetSession(sessionId, { fetcher, query: { refetchOnMount: "always" } });
   const roster = useGetAdministratorSessionRoster(sessionId, {
     fetcher,
@@ -97,13 +99,13 @@ export function useClassRoster(sessionId: string) {
     ]);
 
   return {
-    api,
     dismissNotice: () => setNotice(null),
     failure,
     markArrived,
     notice,
     refresh,
     roster,
+    send,
     session,
     undoArrival,
   };
