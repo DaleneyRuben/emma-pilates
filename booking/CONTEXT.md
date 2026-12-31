@@ -41,7 +41,7 @@ A discount of 15 % on every Plan except the single class, from the founder's fir
 _Avoid_: VIP, loyalty discount
 
 **Freeze**:
-A pause of a Subscription on a Plan of 90 days or more: once per Subscription, counting a requested or an approved Freeze and not a refused one, up to 15 days, never starting in the past, and inside the current term. A next plan does not limit it. The client asks with dates and a reason; an Administrator or the Coordinator approves or refuses it. Approval after the start has passed is refused and changes nothing; on the start day it is allowed, and keeps a class whose Session already started. During it the client cannot book, join a Waitlist, be promoted from one, or reschedule into it, and Bookings and Waitlist entries inside it are cancelled with their class returned the same way a cancellation returns it; the end date moves by exactly the frozen days, and the later plans and unconfirmed sales follow, only once it is approved ([ADR-0010](./docs/adr/0010-freeze-quarterly-subscriptions.md)). People read «Pausa» for it on every screen and notice (owner, 2026-12-22); the code, the API and the database keep `freeze`.
+A pause of a Subscription on a Plan of 90 days or more: once per Subscription, counting a requested or an approved Freeze and not a refused one, up to 15 days, never starting in the past, and inside the current term. A next plan does not limit it. The client asks with dates and a reason; an Administrator or the Coordinator approves or refuses it. While its Plan's Payment has a live Observation it cannot be approved, only refused. Approval after the start has passed is refused and changes nothing; on the start day it is allowed, and keeps a class whose Session already started. During it the client cannot book, join a Waitlist, be promoted from one, or reschedule into it, and Bookings and Waitlist entries inside it are cancelled with their class returned the same way a cancellation returns it; the end date moves by exactly the frozen days, and the later plans and unconfirmed sales follow, only once it is approved ([ADR-0010](./docs/adr/0010-freeze-quarterly-subscriptions.md)). People read «Pausa» for it on every screen and notice (owner, 2026-12-22); the code, the API and the database keep `freeze`.
 _Avoid_: «Congelamiento» on a screen; Pause, hold, suspension (in the domain)
 
 **Health Pause**:
@@ -65,7 +65,7 @@ The fewest confirmed Bookings a Session needs to be taught: 2, configurable in S
 _Avoid_: Quorum, minimum attendance
 
 **Session Schedule**:
-An Administrator-defined weekly pattern for a Class Type, Branch, Trainer, time, duration, and normal capacity that generates concrete Sessions up to 30 days ahead. A change takes effect from a selected future date and updates only unbooked future Sessions; Sessions that already have Bookings remain unchanged unless an Administrator explicitly edits or cancels them.
+An Administrator-defined weekly pattern for a Class Type, Branch, Trainer, time, duration, and normal capacity that generates concrete Sessions up to 30 days ahead. A change or an end takes effect from a selected date, today or later, also the first day of the pattern (the one it replaces then keeps no day), and updates only unbooked future Sessions; Sessions that already have Bookings remain unchanged unless an Administrator explicitly edits or cancels them.
 _Avoid_: Recurring Session, schedule template
 
 **Booking**:
@@ -145,7 +145,7 @@ An Administrator's note on a confirmed Plan transfer whose money did not reach t
 _Avoid_: Pause, Freeze, suspension (in the domain)
 
 **Invoice Data**:
-The tax identity a client wants on her invoice for a sale — NIT or CI, and a name or business name — prefilled from her last sale and optional («Sin factura»). Invoices are issued outside the system; an Administrator marks a sale «Factura emitida», which records who and when, and can undo the mark, both audited. Closing her Account erases it from her sales, which keep the mark ([ADR-0097](../docs/adr/0097-erase-personal-data-when-a-client-account-closes.md)).
+The tax identity a client wants on her invoice for a sale, a Plan or a Paid Evaluation — NIT or CI, and a name or business name — prefilled from her last sale and optional («Sin factura»). Invoices are issued outside the system; an Administrator marks a sale «Factura emitida», which records who and when, and can undo the mark, both audited. Closing her Account erases it from her sales, which keep the mark ([ADR-0097](../docs/adr/0097-erase-personal-data-when-a-client-account-closes.md)).
 _Avoid_: Factura (the system issues none), receipt
 
 **Promotion**:

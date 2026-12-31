@@ -2383,7 +2383,8 @@ shows how to log in and authorize):
    the Staff Member, and its Branch rows removed (both answer `409
    staff_member_not_pending` once activated). An invited Trainer who leads
    upcoming Sessions or Session Schedules keeps her invitation (`409
-   trainer_has_upcoming_sessions`), and the 30-day clean-up spares her.
+   trainer_has_upcoming_sessions`), and the 30-day clean-up spares her; the
+   web says so before anyone tries (`hasUpcomingClasses`).
    Creating a member with a pending
    member's email reopens that invitation (`201` with `invitationReopened:
    true`, Role and Branches unchanged); a Client's email answers `409
@@ -6280,6 +6281,8 @@ command.
 | Cancel the same Booking twice, or a Booking of a cancelled Session | `409 booking_not_cancellable` |
 | Leave a Waitlist Entry that was already closed (promoted, left, or its Session started) | `409 waitlist_entry_not_active` |
 | Book as `mariana@example.com` (no Plan) or `sofia@example.com` (expired) | `409 no_eligible_subscription` |
+| Book a class after the last day of a Plan with classes left | `409 no_eligible_subscription`, with the Plan's end in `detail` |
+| Join a Waitlist inside the Cancellation Window | `403 waitlist_closed` |
 | Reschedule outside the window, to another day, or a cancelled Booking | `409 reschedule_outside_window`, `reschedule_target_ineligible`, `booking_not_reschedulable` (Test 61) |
 
 **Payments** (`mariana@example.com`; Test 7, «Buying a Plan through
@@ -14127,7 +14130,8 @@ from 2026-12-09 applies to classes on or after that day.
     `blindCount: true` until she closes the day, and `false` after `POST
     /api/v1/cash-closes`; Paola always gets `false`. `expectedCentavos` stays
     in the response so the 1.5.0 Staff app keeps working; the new build hides
-    it while `blindCount` is true.
+    it while `blindCount` is true. It is sent back with the close, and a
+    payment in between answers `409 cash_close_expected_changed` (Test 303, J).
 12. **Fault from the profile.** As Emma or Camila, `GET
     /api/v1/staff/branches/{branchId}/equipment` lists a Branch's equipment and
     `POST .../equipment-issues` reports a fault (a unit or a damaged count)
@@ -15153,7 +15157,8 @@ D. **Already allowed or denied.** With notifications allowed (or denied in
 E. **Clientas › «Avísame» (RW-clientas-avisame, laptop and phone width).**
    The chip «Avísame · N» is second, after «Todas». Under it: the bell line
    «N clientas pidieron que les avisemos cuando empiece la preventa. Les llega
-   una notificación cuando hagas visibles los planes.», newest first, each row
+   una notificación cuando haya planes visibles y fecha de apertura.» (once it
+   went out, «Ya les avisamos.», Test 303 J), newest first, each row
    with «Pidió aviso el …» under her name and her mobile or «Sin celular».
    «Exportar CSV» downloads `clientas-avisame-<día>.csv` whose last column
    «Pidió aviso» holds the Bolivia day. A Client who closes her account leaves
@@ -16430,3 +16435,19 @@ H. **The seven approved boards (follow-up 387).**
    - Staff app, **Asistencia por revisar** with a class already paid at half: under **Sí, asistió alguien** it says how much is left, and under **No asistió nadie** that nothing is.
    - Reception books a class for a client and then cancels it: she gets «Te reservamos una clase» and «Cancelamos tu reserva», each with its class, day and time, on the phone and in Avisos.
 I. **Pauses that meet a new opening date or a voided sale.** Pause a presale plan, move the opening date, and then void the plan or end the pause early: the days given back are only those not used, counted once.
+J. **The other thirteen approved boards and the two migrations (follow-up 388).** Hold each screen beside its board: phone, tablet upright and on its side, and Android.
+   - Client app, a paid Evaluation: under the receipt, the row «Factura» with her saved data. Send it: the Administrator reads the NIT and the name in the Payment. Reject the receipt and send another: the invoice stays. A free Evaluation has no such row.
+   - Staff app, **Cerrar caja** open, and a cash sale from another phone before closing. Paola: «Entró otro pago: ahora se esperan Bs … en efectivo. Cuenta otra vez.» Camila: «Entró otro pago. Cuenta otra vez.», with no amount. Nothing closed, the amount is empty again and the note stays.
+   - The closed till with a voided cash sale has the line «Ventas anuladas (efectivo en caja)» between «Esperado» and «Contaste»; without one there is no line.
+   - Pay a salary whose amount changed while the screen was open, in the Staff app and on the web: nothing is saved, and it says «El monto cambió: antes era Bs …».
+   - A full class two hours before it starts: «La lista de espera ya está cerrada.» in the place of the button, for reception, in the class's own screen and on the web.
+   - Emma opens **Asistencia** and a client cancels before she saves: «La lista cambió. Revísala y guarda otra vez.», the other marks stay and the second tap saves. If someone booked instead, **Guardar asistencia** waits for her mark.
+   - Reception, an Evaluation whose payment is in review: there is no «Pagada», the button is **Cancelar evaluación** and the sheet says «Su pago aún no está aprobado: queda rechazado». Approved, it is **Liberar horario** again.
+   - A plan with classes left that ends before the class: «Tu plan termina el …» and **Comprar un plan** for her, «Su plan termina el …» and **Registrar pago** for reception, «El plan de … termina el …» on the web. With the next plan already paid and starting after the class, it says when that one starts.
+   - Observe the payment of a plan with a pause to decide: no **Aprobar**. Paola reads «Resuélvelo antes de aprobar la pausa.», Carolina «Lo resuelve Administración.». Regularize it and **Aprobar** is back.
+   - Web, **Clientas › Avísame**: the notice waits for visible plans and an opening date; after the worker sends it, «Ya les avisamos.».
+   - Web, edit a class type: the name changes everywhere, and the capacity only in new classes and series, as the notice says.
+   - Web, invite a Nutritionist: «Pago por evaluación» starts at Bs 50 and can be changed. Her file has that amount from this month.
+   - Mark «Faltó» on an Evaluation with its payment in review: it is saved, and her web file says «No asistió». Approve the payment afterwards: Gabriela is paid for it.
+   - Web, an invited trainer with classes: the first notice says her invitation is not removed until they have another trainer.
+   - Change a weekly series from its first class, and end another one from its first class: both save, the first has no class twice and the second has none left.

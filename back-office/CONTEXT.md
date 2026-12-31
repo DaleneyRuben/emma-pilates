@@ -33,7 +33,7 @@ The share of Clients whose real Plan ended in a month who bought another real Pl
 _Avoid_: Retention (retention is measured at 90 days)
 
 **Cash Close**:
-The end-of-day count of a Branch's cash: the expected cash (the day's confirmed cash Payments there, up to the close, including a cash sale voided later, because no money is returned), the cash counted, the difference, and a note. A voided cash sale stays in the expected cash and appears on its own line, «Ventas anuladas (efectivo en caja)»; if money is ever given back, the Administrator records it as an outflow (owner, 2026-10-28). One a day per Branch, made by an Assistant at her Branch or an Administrator, and never edited; a cash sale recorded after the close the same day shows as an adjustment. A past day with cash sales and no close is flagged. Only an Administrator sees the history.
+The end-of-day count of a Branch's cash: the expected cash (the day's confirmed cash Payments there, up to the close, including a cash sale voided later, because no money is returned), the cash counted, the difference, and a note. If the expected cash changed since the count began, nothing is closed and it is counted again; who counts blind is told so without any amount. A voided cash sale stays in the expected cash and appears on its own line, «Ventas anuladas (efectivo en caja)»; if money is ever given back, the Administrator records it as an outflow (owner, 2026-10-28). One a day per Branch, made by an Assistant at her Branch or an Administrator, and never edited; a cash sale recorded after the close the same day shows as an adjustment. A past day with cash sales and no close is flagged. Only an Administrator sees the history.
 _Avoid_: Arqueo (in code), shift close
 
 **Cash Close Explanation**:
