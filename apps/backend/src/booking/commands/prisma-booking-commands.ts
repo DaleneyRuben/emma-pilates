@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   PrismaClient,
@@ -24,6 +23,7 @@ import { leaveWaitlist } from './leave-waitlist';
 import { promoteWaitlistInTransaction } from './waitlist-promotion';
 import { retrySerializable } from '../../database/retry-serializable';
 import { raceAttempts, raceForPlace } from './booking-race';
+import { runPlacementOnce } from './run-placement-once';
 
 export class PrismaBookingCommands {
   constructor(
@@ -55,65 +55,20 @@ export class PrismaBookingCommands {
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<{ id: string }> {
-    const requestHash = createHash('sha256')
-      .update(
-        JSON.stringify({
-          sessionId: command.sessionId,
-          clientId: command.clientId ?? null,
-        }),
-      )
-      .digest();
-
     const result = await raceForPlace(() =>
       this.prisma.$transaction(
-        async (transaction) => {
-          const existing = await transaction.idempotencyRecord.findFirst({
-            where: {
-              accountId: principal.accountId,
+        (transaction) =>
+          runPlacementOnce(
+            transaction,
+            {
               command: 'create_booking',
-              idempotencyKey,
-              deletedAt: null,
-            },
-            select: { requestHash: true, responseBody: true },
-          });
-
-          if (existing !== null) {
-            if (!Buffer.from(existing.requestHash).equals(requestHash)) {
-              throw new Error(
-                'Idempotency Key was reused with a different request',
-              );
-            }
-
-            if (
-              typeof existing.responseBody === 'object' &&
-              existing.responseBody !== null &&
-              'id' in existing.responseBody &&
-              typeof existing.responseBody.id === 'string'
-            ) {
-              return { id: existing.responseBody.id };
-            }
-
-            throw new Error('Stored idempotency response is invalid');
-          }
-
-          const created = await this.book(transaction, command, principal);
-          if (created === null) return null;
-          const createdAt = this.now();
-          await transaction.idempotencyRecord.create({
-            data: {
               accountId: principal.accountId,
-              command: 'create_booking',
               idempotencyKey,
-              requestHash,
-              responseStatus: 201,
-              responseBody: created,
-              createdAt,
-              expiresAt: new Date(createdAt.getTime() + 24 * 60 * 60 * 1_000),
+              request: command,
+              now: this.now,
             },
-          });
-
-          return created;
-        },
+            () => this.book(transaction, command, principal),
+          ),
         { isolationLevel: 'Serializable' },
       ),
     );
@@ -186,70 +141,22 @@ export class PrismaBookingCommands {
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<{ id: string }> {
-    const requestHash = createHash('sha256')
-      .update(
-        JSON.stringify({
-          sessionId: command.sessionId,
-          clientId: command.clientId ?? null,
-        }),
-      )
-      .digest();
-
     return retrySerializable(
       () =>
         this.prisma.$transaction(
-          async (transaction) => {
-            const existing = await transaction.idempotencyRecord.findFirst({
-              where: {
-                accountId: principal.accountId,
-                command: 'join_waitlist',
-                idempotencyKey,
-                deletedAt: null,
-              },
-              select: { requestHash: true, responseBody: true },
-            });
-
-            if (existing !== null) {
-              if (!Buffer.from(existing.requestHash).equals(requestHash)) {
-                throw new Error(
-                  'Idempotency Key was reused with a different request',
-                );
-              }
-
-              if (
-                typeof existing.responseBody === 'object' &&
-                existing.responseBody !== null &&
-                'id' in existing.responseBody &&
-                typeof existing.responseBody.id === 'string'
-              ) {
-                return { id: existing.responseBody.id };
-              }
-
-              throw new Error('Stored idempotency response is invalid');
-            }
-
-            const result = await executeJoinWaitlist(
+          (transaction) =>
+            runPlacementOnce(
               transaction,
-              command,
-              principal,
-              this.now,
-            );
-            const createdAt = this.now();
-            await transaction.idempotencyRecord.create({
-              data: {
-                accountId: principal.accountId,
+              {
                 command: 'join_waitlist',
+                accountId: principal.accountId,
                 idempotencyKey,
-                requestHash,
-                responseStatus: 201,
-                responseBody: result,
-                createdAt,
-                expiresAt: new Date(createdAt.getTime() + 24 * 60 * 60 * 1_000),
+                request: command,
+                now: this.now,
               },
-            });
-
-            return result;
-          },
+              () =>
+                executeJoinWaitlist(transaction, command, principal, this.now),
+            ),
           { isolationLevel: 'Serializable' },
         ),
       { maxAttempts: raceAttempts },

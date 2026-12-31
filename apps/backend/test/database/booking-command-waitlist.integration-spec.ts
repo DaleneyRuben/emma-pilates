@@ -103,6 +103,25 @@ describe('Booking commands (Waitlist)', () => {
         },
       }),
     ).resolves.toBe(1);
+
+    // She leaves the list elsewhere and asks again with the key still kept.
+    // The database stamped the entry with the real day, months after this one.
+    await prisma.waitlistEntry.update({
+      where: { id: first.id },
+      data: { joinedAt: fixture.now },
+    });
+    await commands.leaveWaitlist({ waitlistEntryId: first.id }, principal);
+    const again = await commands.joinWaitlistIdempotent(
+      { sessionId: fixture.sessionId },
+      principal,
+      idempotencyKey,
+    );
+    expect(again.id).not.toBe(first.id);
+    await expect(
+      prisma.waitlistEntry.count({
+        where: { clientId: waitingClient.clientId, closedAt: null },
+      }),
+    ).resolves.toBe(1);
   });
 
   it('rejects a second active Waitlist Entry for the same Client', async () => {
