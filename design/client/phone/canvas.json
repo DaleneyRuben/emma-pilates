@@ -4671,6 +4671,41 @@
    "w": 390,
    "h": 844,
    "title": "C01q3 · Antes de entrar por primera vez · «Entra con Face ID» · letra grande"
+  },
+  "C09k-detalle-del-plan-compra-abierta-otro-dia.dc.html": {
+   "x": 0,
+   "y": 47066,
+   "w": 390,
+   "h": 844,
+   "title": "C09k · Detalle del plan · compra abierta con otro día de inicio"
+  },
+  "C19v11-aviso-te-reservamos.dc.html": {
+   "x": 470,
+   "y": 47066,
+   "w": 390,
+   "h": 844,
+   "title": "C19v11 · Aviso · el equipo reservó por ella"
+  },
+  "C19v11b-aviso-te-reservamos-android.dc.html": {
+   "x": 940,
+   "y": 47066,
+   "w": 412,
+   "h": 844,
+   "title": "C19v11b · Aviso · el equipo reservó por ella · Android"
+  },
+  "C19v12-aviso-cancelamos-tu-reserva.dc.html": {
+   "x": 1432,
+   "y": 47066,
+   "w": 390,
+   "h": 844,
+   "title": "C19v12 · Aviso · el equipo canceló su reserva"
+  },
+  "C19v12b-aviso-cancelamos-tu-reserva-android.dc.html": {
+   "x": 1902,
+   "y": 47066,
+   "w": 412,
+   "h": 844,
+   "title": "C19v12b · Aviso · el equipo canceló su reserva · Android"
   }
  },
  "order": [
@@ -5337,7 +5372,12 @@
   "C19l-notificaciones-no-se-marcaron.dc.html",
   "C19s-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html",
   "C12b9-mi-plan-vencido-320-sin-aviso.dc.html",
-  "C12b10-mi-plan-vencido-letra-grande-compra-anulada.dc.html"
+  "C12b10-mi-plan-vencido-letra-grande-compra-anulada.dc.html",
+  "C09k-detalle-del-plan-compra-abierta-otro-dia.dc.html",
+  "C19v11-aviso-te-reservamos.dc.html",
+  "C19v11b-aviso-te-reservamos-android.dc.html",
+  "C19v12-aviso-cancelamos-tu-reserva.dc.html",
+  "C19v12b-aviso-cancelamos-tu-reserva-android.dc.html"
  ],
  "notes": {
   "n-inicio": {

@@ -4258,6 +4258,20 @@
    "w": 390,
    "h": 844,
    "title": "A11a3 · Antes de entrar por primera vez · «Entra con Face ID» · letra grande"
+  },
+  "E-C12h.dc.html": {
+   "x": 0,
+   "y": 60497,
+   "w": 390,
+   "h": 844,
+   "title": "C12h · Ficha · pendiente de activación, el correo rebotó"
+  },
+  "E-D41b.dc.html": {
+   "x": 470,
+   "y": 60497,
+   "w": 390,
+   "h": 876,
+   "title": "D41b · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad"
   }
  },
  "order": [
@@ -4867,7 +4881,9 @@
   "E-S07n.dc.html",
   "E-S05c.dc.html",
   "E-S05d.dc.html",
-  "E-S05e.dc.html"
+  "E-S05e.dc.html",
+  "E-C12h.dc.html",
+  "E-D41b.dc.html"
  ],
  "notes": {
   "t0": {

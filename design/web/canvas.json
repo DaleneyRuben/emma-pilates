@@ -9382,6 +9382,62 @@
    "w": 1440,
    "h": 900,
    "title": "Pagos · revisar desde «Todos»"
+  },
+  "RW-horario-aviso-series-en-pausa.dc.html": {
+   "x": 0,
+   "y": 298451,
+   "w": 1440,
+   "h": 1134,
+   "title": "Horario · semana · una serie en pausa sin fecha de regreso · laptop"
+  },
+  "RW-horario-aviso-series-en-pausa-cel.dc.html": {
+   "x": 1520,
+   "y": 298451,
+   "w": 390,
+   "h": 1041,
+   "title": "Horario · semana · una serie en pausa sin fecha de regreso · celular"
+  },
+  "RW-horario-aviso-series-en-pausa-varias.dc.html": {
+   "x": 1990,
+   "y": 298451,
+   "w": 1440,
+   "h": 1333,
+   "title": "Horario · semana · dos series en pausa sin fecha de regreso · laptop"
+  },
+  "RW-horario-aviso-series-en-pausa-varias-cel.dc.html": {
+   "x": 3510,
+   "y": 298451,
+   "w": 390,
+   "h": 1225,
+   "title": "Horario · semana · dos series en pausa sin fecha de regreso · celular"
+  },
+  "RW-sueldos-registrar-sueldo-pendiente.dc.html": {
+   "x": 3980,
+   "y": 298451,
+   "w": 1440,
+   "h": 1240,
+   "title": "Sueldos · pagados · registrar pago a quien tiene un sueldo por pagar · laptop"
+  },
+  "RW-sueldos-registrar-sueldo-pendiente-cel.dc.html": {
+   "x": 5500,
+   "y": 298451,
+   "w": 390,
+   "h": 940,
+   "title": "Sueldos · pagados · registrar pago a quien tiene un sueldo por pagar · celular"
+  },
+  "RW-sueldos-personal-falta-monto-cel.dc.html": {
+   "x": 5970,
+   "y": 298451,
+   "w": 390,
+   "h": 1934,
+   "title": "Sueldos · personal del mes · falta el pago por evaluación · celular"
+  },
+  "RW-sueldos-personal-falta-monto.dc.html": {
+   "x": 0,
+   "y": 300585,
+   "w": 1440,
+   "h": 1183,
+   "title": "Sueldos · personal del mes · falta el pago por evaluación · laptop"
   }
  },
  "order": [
@@ -10723,7 +10779,15 @@
   "RW-pagos-confirmar-tableta-parada.dc.html",
   "RW-horario-terminar-tableta.dc.html",
   "RW-horario-terminar-tableta-parada.dc.html",
-  "RW-pagos-revisar-todos.dc.html"
+  "RW-pagos-revisar-todos.dc.html",
+  "RW-horario-aviso-series-en-pausa.dc.html",
+  "RW-horario-aviso-series-en-pausa-cel.dc.html",
+  "RW-horario-aviso-series-en-pausa-varias.dc.html",
+  "RW-horario-aviso-series-en-pausa-varias-cel.dc.html",
+  "RW-sueldos-registrar-sueldo-pendiente.dc.html",
+  "RW-sueldos-registrar-sueldo-pendiente-cel.dc.html",
+  "RW-sueldos-personal-falta-monto-cel.dc.html",
+  "RW-sueldos-personal-falta-monto.dc.html"
  ],
  "notes": {
   "marca-brand-book": {

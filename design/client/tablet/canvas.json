@@ -1864,6 +1864,55 @@
    "w": 834,
    "h": 1194,
    "title": "19Ts · Notificaciones · pausa aprobada, se canceló una reserva"
+  },
+  "09Tk-detalle-del-plan-compra-abierta-otro-dia.dc.html": {
+   "x": 0,
+   "y": 46134,
+   "w": 834,
+   "h": 1194,
+   "title": "09Tk · Detalle del plan · compra abierta con otro día de inicio · iPad vertical"
+  },
+  "09Tk-detalle-del-plan-compra-abierta-otro-dia-horizontal.dc.html": {
+   "x": 914,
+   "y": 46134,
+   "w": 1194,
+   "h": 834,
+   "title": "09Tk · Detalle del plan · compra abierta con otro día de inicio · iPad horizontal"
+  },
+  "09Tk-detalle-del-plan-compra-abierta-otro-dia-android.dc.html": {
+   "x": 2188,
+   "y": 46134,
+   "w": 800,
+   "h": 1280,
+   "title": "09Tk · Detalle del plan · compra abierta con otro día de inicio · tablet Android"
+  },
+  "19Tv3-aviso-te-reservamos-horizontal.dc.html": {
+   "x": 3068,
+   "y": 46134,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tv3 · Aviso · el equipo reservó por ella, iPad horizontal"
+  },
+  "19Tv3-aviso-te-reservamos-android.dc.html": {
+   "x": 4342,
+   "y": 46134,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tv3 · Aviso · el equipo reservó por ella, tableta Android"
+  },
+  "19Tv4-aviso-cancelamos-tu-reserva-horizontal.dc.html": {
+   "x": 5222,
+   "y": 46134,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tv4 · Aviso · el equipo canceló su reserva, iPad horizontal"
+  },
+  "19Tv4-aviso-cancelamos-tu-reserva-android.dc.html": {
+   "x": 0,
+   "y": 47614,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tv4 · Aviso · el equipo canceló su reserva, tableta Android"
   }
  },
  "order": [
@@ -2129,7 +2178,14 @@
   "19Tv2-aviso-primera-clase-horizontal.dc.html",
   "19Tv2-aviso-primera-clase-android.dc.html",
   "19Tl-notificaciones-no-se-marcaron.dc.html",
-  "19Ts-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html"
+  "19Ts-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html",
+  "09Tk-detalle-del-plan-compra-abierta-otro-dia.dc.html",
+  "09Tk-detalle-del-plan-compra-abierta-otro-dia-horizontal.dc.html",
+  "09Tk-detalle-del-plan-compra-abierta-otro-dia-android.dc.html",
+  "19Tv3-aviso-te-reservamos-horizontal.dc.html",
+  "19Tv3-aviso-te-reservamos-android.dc.html",
+  "19Tv4-aviso-cancelamos-tu-reserva-horizontal.dc.html",
+  "19Tv4-aviso-cancelamos-tu-reserva-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
