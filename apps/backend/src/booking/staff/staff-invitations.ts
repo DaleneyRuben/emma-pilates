@@ -1,4 +1,5 @@
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { boliviaMonth } from '../../time/bolivia-time';
 import {
   activationWindow,
   audit,
@@ -34,7 +35,12 @@ export const reopenStaffInvitation = async (
   transaction: StaffManagementTransaction,
   dependencies: StaffManagementDependencies,
   actor: Actor,
-  input: { staffMemberId: string; phone: string | null; now: Date },
+  input: {
+    staffMemberId: string;
+    phone: string | null;
+    evaluationPayCentavos?: number;
+    now: Date;
+  },
 ): Promise<StaffMemberRecord> => {
   const member = await requirePending(transaction, actor, input.staffMemberId);
   // FIX-030: the Role and Branches stay, but a phone typed again is kept.
@@ -48,6 +54,18 @@ export const reopenStaffInvitation = async (
     email: member.email,
     now: input.now,
   });
+  // V12-5: invited before without an amount, she would be owed nothing. One
+  // she already has stays, as her Role does.
+  const evaluationPay = input.evaluationPayCentavos;
+  const paySaved =
+    evaluationPay !== undefined &&
+    member.role === 'nutritionist' &&
+    (await transaction.startEvaluationPay({
+      staffMemberId: member.id,
+      amountCentavos: evaluationPay,
+      effectiveFrom: boliviaMonth(input.now),
+      createdByAccountId: actor.accountId,
+    }));
   await transaction.reissueActivation({
     accountId: member.accountId,
     email: member.email,
@@ -57,6 +75,9 @@ export const reopenStaffInvitation = async (
     audit(dependencies, actor, {
       actionCode: 'staff_member.invitation_reopened',
       targetAccountId: member.accountId,
+      ...(paySaved
+        ? { metadata: { evaluationPayCentavos: evaluationPay } }
+        : {}),
       occurredAt: input.now,
     }),
   );

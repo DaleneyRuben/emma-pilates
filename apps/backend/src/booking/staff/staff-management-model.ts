@@ -177,6 +177,13 @@ export interface StaffManagementTransaction {
     staffMemberId: string;
     phone: string | null;
   }) => Promise<void>;
+  /** V12-5: false when a Nutritionist already has an amount, which stays. */
+  startEvaluationPay: (input: {
+    staffMemberId: string;
+    amountCentavos: number;
+    effectiveFrom: Date;
+    createdByAccountId: string;
+  }) => Promise<boolean>;
   /** FIX-038: the Administrator corrects the name. */
   setName: (input: { staffMemberId: string; name: string }) => Promise<void>;
   /** FIX-081: the Administrator corrects how her Role reads. */

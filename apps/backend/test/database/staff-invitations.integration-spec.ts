@@ -175,6 +175,43 @@ describe('Prisma staff invitations', () => {
     });
   });
 
+  // V12-5: invited before the field existed, the amount typed now was lost.
+  it('keeps the amount typed for a pending Nutritionist who had none', async () => {
+    const nora = (evaluationPayCentavos?: number) => {
+      later();
+      return createStaffMember(
+        {
+          name: 'Nora Vaca',
+          email: 'nora.vaca@example.com',
+          phone: null,
+          role: 'nutritionist',
+          branchIds: [centro()],
+          evaluationPayCentavos,
+        },
+        paola,
+        dependencies(),
+      );
+    };
+    const { id } = await nora();
+    const amounts = async () =>
+      (
+        await prisma.staffSalary.findMany({
+          where: { staffMemberId: id },
+          select: { amountCentavos: true },
+        })
+      ).map(({ amountCentavos }) => amountCentavos);
+    expect(await amounts()).toEqual([]);
+
+    await expect(nora(5_000)).resolves.toMatchObject({
+      id,
+      invitationReopened: true,
+    });
+    expect(await amounts()).toEqual([5_000]);
+    // One she already has stays, as her Role and Branches do.
+    await nora(7_000);
+    expect(await amounts()).toEqual([5_000]);
+  });
+
   it('cancels a pending invitation by marking its rows removed', async () => {
     const created = await invite('cancel.me@example.com');
 

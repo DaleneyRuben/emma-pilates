@@ -3,6 +3,7 @@ import {
   toStaffGender,
 } from '../../system-identity/authentication/staff-gender';
 import { staffPhotoOf } from './photo/staff-photo-of';
+import { startEvaluationPay } from './start-evaluation-pay';
 import { startMonthlyPayUnlessSet } from './start-monthly-pay';
 import type { PgBoss } from 'pg-boss';
 import { retrySerializable } from '../../database/retry-serializable';
@@ -262,6 +263,7 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
           data: { phone: input.phone },
         });
       },
+      startEvaluationPay: (input) => startEvaluationPay(transaction, input),
       setName: async (input) => {
         await transaction.staffMember.update({
           where: { id: input.staffMemberId },
