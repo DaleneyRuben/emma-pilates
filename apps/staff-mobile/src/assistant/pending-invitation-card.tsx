@@ -1,6 +1,8 @@
 import {
   getGetAssistantClientOverviewQueryKey,
+  getGetClientEmailDeliveryQueryKey,
   getGetClientInvitationQueryKey,
+  useGetClientEmailDelivery,
   useGetClientInvitation,
   formatListDate,
 } from "@pilates/api-contracts";
@@ -68,6 +70,14 @@ export function PendingInvitationCard({
     fetcher,
     query: { refetchOnMount: "always" },
   });
+  // Audit V09-3: an address that does not exist gets no link, whoever resends
+  // it. Unread, the account stays «pendiente».
+  const delivery = useGetClientEmailDelivery(clientId, {
+    fetcher,
+    query: { refetchOnMount: "always" },
+  });
+  const bounced =
+    delivery.data?.status === 200 && delivery.data.data.bounced ? delivery.data.data : null;
   const [editingEmail, setEditingEmail] = useState(false);
   const [email, setEmail] = useState("");
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -98,6 +108,9 @@ export function PendingInvitationCard({
     Promise.all([
       queryClient.invalidateQueries({
         queryKey: getGetClientInvitationQueryKey(clientId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: getGetClientEmailDeliveryQueryKey(clientId),
       }),
       queryClient.invalidateQueries({
         queryKey: getGetAssistantClientOverviewQueryKey(clientId),
@@ -181,20 +194,26 @@ export function PendingInvitationCard({
     <View style={styles.block}>
       <StateCard
         fields={editingEmail}
-        icon="clock"
-        note={activationNote(pending.activationExpiresAt)}
+        icon={bounced === null ? "clock" : "alert"}
+        note={
+          bounced === null
+            ? activationNote(pending.activationExpiresAt)
+            : `${bounced.email} no existe. Confírmalo con ${firstName(clientName)}.`
+        }
         testID="pending-card"
-        title="Cuenta pendiente de activación"
+        title={bounced === null ? "Cuenta pendiente de activación" : "El correo rebotó"}
         trailing={more}
       >
-        {showReopened ? (
+        {showReopened && bounced === null ? (
           <SoftNote
             onCard
             icon="check"
             message="Ya estaba pendiente: le enviamos un enlace nuevo."
           />
         ) : null}
-        {notice !== null ? <SoftNote icon="check" message={notice} onCard /> : null}
+        {notice !== null && bounced === null ? (
+          <SoftNote icon="check" message={notice} onCard />
+        ) : null}
         {confirmingCancel ? null : failureRow}
         {waitSeconds > 0 ? (
           <WaitNotice
@@ -230,7 +249,13 @@ export function PendingInvitationCard({
           </>
         ) : null}
       </StateCard>
-      {editingEmail ? null : (
+      {editingEmail ? null : bounced !== null ? (
+        <OutlinedButton
+          disabled={busy}
+          label="Cambiar correo"
+          onPress={() => setEditingEmail(true)}
+        />
+      ) : (
         <OutlinedButton
           busy={busy && !confirmingCancel}
           disabled={busy || waitSeconds > 0}
