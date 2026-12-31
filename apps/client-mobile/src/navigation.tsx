@@ -266,6 +266,7 @@ function ClientScreens({
   onAuthenticationIntentHandled,
   onLogin,
   onRecoveryCredential,
+  emailRequestLog,
   pendingRegistrationStore,
   pushPlatform,
   role,
@@ -341,6 +342,7 @@ function ClientScreens({
       onIntentHandled={onAuthenticationIntentHandled}
       onLogin={onLogin}
       onRecoveryCredential={onRecoveryCredential}
+      emailRequestLog={emailRequestLog}
       pendingRegistrationStore={pendingRegistrationStore}
       readClipboardCode={invite.readClipboardCode}
       suggestedReferralCode={invite.suggestedReferralCode}

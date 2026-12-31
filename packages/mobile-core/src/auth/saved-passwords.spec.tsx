@@ -9,6 +9,7 @@ jest.mock("./identity-provider", () => ({
   useOptionalMobileIdentity: () => ({ biometrics: { available: true } }),
 }));
 import { PasswordLinkScreen } from "./password-link-screen";
+import { createEmailRequestLog } from "./email-request-log";
 import { RegistrationScreen } from "./registration-screen";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
@@ -68,7 +69,12 @@ describe("passwords saved by the phone", () => {
 
   it("offers a new password to save on Crea tu cuenta", async () => {
     const screen = await render(
-      <RegistrationScreen api={createApiMock()} onBack={jest.fn()} onRegistered={jest.fn()} />,
+      <RegistrationScreen
+        api={createApiMock()}
+        emailRequestLog={createEmailRequestLog()}
+        onBack={jest.fn()}
+        onRegistered={jest.fn()}
+      />,
     );
 
     emailFor(screen.getByLabelText("Correo electrónico"));

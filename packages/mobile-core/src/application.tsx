@@ -12,6 +12,7 @@ import { BiometricsEnabledToast } from "./auth/biometrics-enabled-toast";
 import { signInAfterPasswordReset } from "./auth/sign-in-after-reset";
 import { MobileIdentityProvider, useMobileIdentity } from "./auth/identity-provider";
 import type { BiometricLock, LoginSubmissionResult, LoginValues } from "./auth/login-screen";
+import type { EmailRequestLog } from "./auth/email-request-log";
 import type { PendingRegistrationStore } from "./auth/pending-registration-store";
 import { createSessionApi, type SessionLoginResult } from "./auth/session-api";
 import {
@@ -54,6 +55,7 @@ export type MobileRuntime = {
   apiBaseUrl?: string;
   apiFetcher?: typeof globalThis.fetch;
   authenticationApi: AuthenticationApi;
+  emailRequestLog?: EmailRequestLog;
   /** The stable per-installation id; push registration sends it (NOT-002). */
   installationIdentifier?: () => Promise<string>;
   linkSource?: LinkSource;
@@ -79,6 +81,8 @@ export type MobileNavigationProps = {
   onAuthenticationIntentHandled?: (intent: AuthenticationLinkIntent) => void;
   onLogin: (values: LoginValues) => Promise<LoginSubmissionResult | void>;
   onRecoveryCredential: (credential: string) => Promise<void>;
+  /** The Client app remembers which emails it asked for (V03-24). */
+  emailRequestLog?: EmailRequestLog;
   /** The Client app keeps «Revisa tu correo» across launches (MOB-028). */
   pendingRegistrationStore?: PendingRegistrationStore;
   pushPlatform?: PushPlatform;
@@ -99,10 +103,12 @@ const windowMetrics = initialWindowMetrics ?? {
 export function createDefaultMobileRuntime({
   acceptedIdentityKind,
   credentialStore,
+  emailRequestLog,
   pendingRegistrationStore,
 }: {
   acceptedIdentityKind: "client" | "staff";
   credentialStore: Parameters<typeof createSessionManager>[0]["credentialStore"];
+  emailRequestLog?: EmailRequestLog;
   pendingRegistrationStore?: PendingRegistrationStore;
 }): MobileRuntime {
   const apiBaseUrl = getMobileApiBaseUrl(
@@ -149,6 +155,7 @@ export function createDefaultMobileRuntime({
       baseUrl: apiBaseUrl,
       clientIdentifier: installationIdentifier,
     }),
+    emailRequestLog,
     installationIdentifier,
     async login({ email, password }) {
       const clientIdentifier = await installationIdentifier();
@@ -166,6 +173,7 @@ function IdentityNavigation({
   authenticationApi,
   apiBaseUrl,
   apiFetcher,
+  emailRequestLog,
   identityKind,
   installationIdentifier,
   login,
@@ -176,6 +184,7 @@ function IdentityNavigation({
   authenticationApi: AuthenticationApi;
   apiBaseUrl?: string;
   apiFetcher?: typeof globalThis.fetch;
+  emailRequestLog?: EmailRequestLog;
   identityKind: "client" | "staff";
   installationIdentifier?: () => Promise<string>;
   login: MobileRuntime["login"];
@@ -248,6 +257,7 @@ function IdentityNavigation({
         authenticationIntent={intent}
         apiBaseUrl={apiBaseUrl}
         apiFetcher={apiFetcher}
+        emailRequestLog={emailRequestLog}
         impersonation={identity.session?.impersonation}
         installationIdentifier={installationIdentifier}
         biometricLock={
@@ -308,6 +318,7 @@ export function MobileApplication({
                   authenticationApi={mobileRuntime.authenticationApi}
                   apiBaseUrl={mobileRuntime.apiBaseUrl}
                   apiFetcher={mobileRuntime.apiFetcher}
+                  emailRequestLog={mobileRuntime.emailRequestLog}
                   identityKind={mobileRuntime.linkIdentityKind}
                   installationIdentifier={mobileRuntime.installationIdentifier}
                   login={mobileRuntime.login}

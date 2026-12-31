@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { AppState, type AppStateStatus } from "react-native";
 
-import { useCountdown } from "./countdown";
+import { formatCountdown, useCountdown } from "./countdown";
 
 // V03-34 (ADR-0029): the server's wait is over by the clock, not by how long
 // the app was in front; the system holds its timers while it is behind.
@@ -63,5 +63,18 @@ describe("useCountdown", () => {
     expect(hook.result.current[0]).toBe(30);
     await pass(1_000);
     expect(hook.result.current[0]).toBe(29);
+  });
+});
+
+// V03-24: an address's daily limit can hold for hours.
+describe("formatCountdown", () => {
+  it.each([
+    [40, "0:40"],
+    [896, "14:56"],
+    [3_599, "59:59"],
+    [3_600, "1:00:00"],
+    [50_405, "14:00:05"],
+  ])("writes %i seconds as %s", (seconds, text) => {
+    expect(formatCountdown(seconds)).toBe(text);
   });
 });

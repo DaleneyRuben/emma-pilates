@@ -1,6 +1,7 @@
 import {
   createDefaultMobileRuntime,
   createNativeCredentialStore,
+  createNativeEmailRequestLog,
   createNativePendingRegistrationStore,
   MobileApplication,
   type MobileRuntime,
@@ -20,6 +21,7 @@ export default function App({ runtime }: { runtime?: MobileRuntime }) {
       createDefaultMobileRuntime({
         acceptedIdentityKind: "client",
         credentialStore: createNativeCredentialStore("client"),
+        emailRequestLog: createNativeEmailRequestLog("client"),
         pendingRegistrationStore: createNativePendingRegistrationStore("client"),
       }),
     [runtime],

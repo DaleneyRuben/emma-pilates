@@ -12,3 +12,9 @@ export const limitKeepsCurrentLink =
 /** Registration and recovery: the person may or may not hold a link. */
 export const limitKeepsAnyLink =
   "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.";
+
+/** Registration: this phone just asked for this address's email (V03-24). */
+export const waitAMinute = "Espera un minuto y vuelve a intentar.";
+
+/** The same, when the hour's or the day's limit holds: a minute would not be true. */
+export const waitLonger = "Ya pediste varios correos. Podrás intentarlo más tarde.";

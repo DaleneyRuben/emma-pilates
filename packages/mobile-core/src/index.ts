@@ -31,6 +31,7 @@ export { useHoldBiometricsEnabledToast } from "./auth/biometrics-enabled-toast";
 export * from "./auth/countdown";
 export { WaitNotice } from "./auth/auth-parts";
 export * from "./auth/credential-store";
+export { createNativeEmailRequestLog, type EmailRequestLog } from "./auth/email-request-log";
 export * from "./auth/pending-registration-store";
 export * from "./auth/identity-provider";
 export * from "./auth/login-screen";

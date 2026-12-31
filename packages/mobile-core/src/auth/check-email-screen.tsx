@@ -14,6 +14,7 @@ import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api"
 import { checkEmailLayout } from "./check-email-layout";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { useCountdown } from "./countdown";
+import type { EmailRequestLog } from "./email-request-log";
 import { type PendingRegistration, RegistrationLapsed } from "./pending-registration-screens";
 import { SentEmail } from "./sent-email";
 import { useRegistrationConfirmed } from "./use-registration-confirmed";
@@ -26,6 +27,7 @@ import { useRegistrationConfirmed } from "./use-registration-confirmed";
  */
 export function CheckEmailScreen({
   api,
+  emailRequestLog,
   onBack,
   onCancelled,
   onConfirmed,
@@ -36,6 +38,7 @@ export function CheckEmailScreen({
   resendOnOpen = false,
 }: {
   api: AuthenticationApi;
+  emailRequestLog: EmailRequestLog;
   onBack: () => void;
   onCancelled: () => void;
   /** The email was confirmed elsewhere meanwhile (C01c2). */
@@ -67,13 +70,31 @@ export function CheckEmailScreen({
     return <RegistrationLapsed onBack={onBack} onRegisterAgain={onRegisterAgain} />;
   }
 
+  /** V03-24: the address's own wait, unless the server gave a longer one. */
+  function waits(): boolean {
+    const wait = Math.max(waitSeconds, emailRequestLog.wait(pending.email)?.seconds ?? 0);
+    if (wait > 0) startWait(wait);
+    return wait > 0;
+  }
+
+  function openOptions() {
+    waits();
+    setSheet("options");
+  }
+
   async function resend() {
+    if (waits()) {
+      setSheet("options");
+      return;
+    }
     setSubmitting(true);
     setResent(false);
     setFailure(null);
 
     try {
-      await api.resendRegistrationVerification(pending.registrationContinuation);
+      await emailRequestLog.send(pending.email, () =>
+        api.resendRegistrationVerification(pending.registrationContinuation),
+      );
       setSheet(null);
       setResent(true);
       onResent();
@@ -163,7 +184,7 @@ export function CheckEmailScreen({
             <OutlinedButton
               busy={submitting && sheet === null}
               label="No me llegó"
-              onPress={() => setSheet("options")}
+              onPress={openOptions}
               tone="rose"
             />
           </>
