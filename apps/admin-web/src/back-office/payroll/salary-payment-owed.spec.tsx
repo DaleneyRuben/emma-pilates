@@ -130,10 +130,66 @@ describe("AW12 «¿Qué estás pagando?»", () => {
           receiptImageAssetId: uploadedAssetId,
           amountCentavos: 340_000,
           paidOn: "2026-12-01",
+          expectedTotalCentavos: 340_000,
         },
       },
     ]);
     expect(records).toEqual([]);
+  });
+
+  // V03-04: she saw Bs 3.400 and transferred it; Bs 3.200 is what is owed now.
+  it("pays nothing when the salary changed meanwhile, and shows the new one", async () => {
+    owing(november);
+    const { panel, user } = await openFor(camila.id);
+    await within(panel).findByRole("radio", { name: /noviembre/ });
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(
+        apiUrl(`${payStatementsPath}/:statementId/approve`),
+        async ({ request }) => {
+          bodies.push(await request.json());
+          if (bodies.length > 1) return jsonResponse(november.statement);
+          owing(salaryOf("nov", 320_000));
+          return problemResponse(409, "pay_statement_total_changed");
+        },
+      ),
+    );
+    await user.click(save(panel));
+
+    expect(
+      await within(panel).findByText(
+        "El monto cambió: antes era Bs 3.400. Revísalo antes de guardar.",
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(panel).getByLabelText("Monto")).toHaveValue("3.200,00"),
+    );
+    await user.click(save(panel));
+
+    expect(
+      await screen.findByText("Pago de Bs 3.200 a Camila Rojas registrado."),
+    ).toBeInTheDocument();
+    expect(bodies).toEqual([
+      expect.objectContaining({ expectedTotalCentavos: 340_000 }),
+      expect.objectContaining({
+        amountCentavos: 320_000,
+        expectedTotalCentavos: 320_000,
+      }),
+    ]);
+  });
+
+  it("checks no amount that she typed herself", async () => {
+    owing(november);
+    const { panel, user } = await openFor(camila.id);
+    await within(panel).findByRole("radio", { name: /noviembre/ });
+    const amount = within(panel).getByLabelText("Monto");
+    await user.clear(amount);
+    await user.type(amount, "3.000");
+    await user.click(save(panel));
+
+    await waitFor(() => expect(approvals).toHaveLength(1));
+    expect(approvals[0]?.body).toMatchObject({ amountCentavos: 300_000 });
+    expect(approvals[0]?.body).not.toHaveProperty("expectedTotalCentavos");
   });
 
   it("records another payment apart, without the salary's amount", async () => {

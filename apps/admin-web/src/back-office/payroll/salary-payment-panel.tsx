@@ -28,6 +28,7 @@ import {
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Select } from "../../components/ui/select";
 import { formatBolivianos } from "../../lib/money";
 import { backOfficeProblem } from "../back-office-problems";
@@ -39,6 +40,7 @@ import {
   payrollStaffQueryOptions,
   useSalaryPaymentChange,
 } from "./payroll-queries";
+import { totalChanged } from "./total-changed";
 import { useWhatIsPaid } from "./what-is-paid";
 
 const salarySchema = z.object({
@@ -65,6 +67,8 @@ export function SalaryPaymentPanelForm({
   const change = useSalaryPaymentChange();
   const keyFor = useIdempotencyKey();
   const [failure, setFailure] = useState<string | null>(null);
+  // V03-04: the total she saw of a salary that changed before she saved.
+  const [changed, setChanged] = useState<{ id: string; from: number }>();
   const receiptHintId = useId();
   const [uploading, setUploading] = useState(false);
   const [receipt, setReceipt] = useState<SalaryReceipt | null>(
@@ -85,7 +89,7 @@ export function SalaryPaymentPanelForm({
   const chosenId = useWatch({ control: form.control, name: "staffMemberId" });
   const chosen = staff.data?.find((member) => member.id === chosenId);
 
-  const { salary, question, unknown, hold } = useWhatIsPaid({
+  const { salary, question, unknown, hold, untouchedTotal } = useWhatIsPaid({
     staffMemberId: payment === undefined ? chosenId : undefined,
     amount: {
       read: () => form.getValues("amountCentavos"),
@@ -98,6 +102,8 @@ export function SalaryPaymentPanelForm({
 
   const submit = form.handleSubmit(async (values) => {
     setFailure(null);
+    setChanged(undefined);
+    const expectedTotalCentavos = untouchedTotal();
     const input = {
       staffMemberId: values.staffMemberId,
       amountCentavos: values.amountCentavos,
@@ -123,6 +129,9 @@ export function SalaryPaymentPanelForm({
                   receiptImageAssetId: receipt.imageAssetId,
                   amountCentavos: input.amountCentavos,
                   paidOn: input.paidOn,
+                  ...(expectedTotalCentavos === undefined
+                    ? {}
+                    : { expectedTotalCentavos }),
                 },
               },
         );
@@ -147,6 +156,13 @@ export function SalaryPaymentPanelForm({
       });
       onDone(`Guardamos la corrección del pago de ${name}.`);
     } catch (error) {
+      if (totalChanged(error) && salary !== undefined) {
+        setChanged({
+          id: salary.statement.id,
+          from: input.amountCentavos,
+        });
+        return;
+      }
       const problem = backOfficeProblem(error);
       if (problem.code === "salary_receipt_not_ready") setReceipt(null);
       if (problem.field === "staffMemberId" || problem.field === "date") {
@@ -250,6 +266,11 @@ export function SalaryPaymentPanelForm({
             hintId={receiptHintId}
             onUploadingChange={setUploading}
           />
+          {changed !== undefined && changed.id === salary?.statement.id ? (
+            <NeutralNotice icon="info">
+              {`El monto cambió: antes era ${formatBolivianos(changed.from)}. Revísalo antes de guardar.`}
+            </NeutralNotice>
+          ) : null}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <SidePanelFooter>

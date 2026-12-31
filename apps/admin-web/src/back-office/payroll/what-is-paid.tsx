@@ -85,6 +85,14 @@ export function useWhatIsPaid({
 
   return {
     salary,
+    /**
+     * V03-04: the owed total while the amount is still the one filled here;
+     * nothing to check once she typed another.
+     */
+    untouchedTotal: (): number | undefined =>
+      salary !== undefined && amount.read() === filled.current?.text
+        ? salary.statement.totalCentavos
+        : undefined,
     /** Holds the salary being saved as the one chosen. */
     hold: () => {
       if (salary === undefined) return;
