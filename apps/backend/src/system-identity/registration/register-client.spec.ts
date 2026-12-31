@@ -28,10 +28,6 @@ describe('RegisterClient', () => {
       .mockReturnValueOnce({
         secret: 'continuation-secret',
         digest: Buffer.from('continuation-digest'),
-      })
-      .mockReturnValueOnce({
-        secret: 'decoy-secret',
-        digest: Buffer.from('decoy-digest'),
       });
     const registerClient = new RegisterClient({
       unitOfWork,
@@ -40,6 +36,7 @@ describe('RegisterClient', () => {
       },
       tokenIssuer: { issue },
       linkCipher: {
+        sealDecoy: () => 'decoy-secret',
         encrypt: jest.fn().mockReturnValue({
           encryptedLinkSecret: 'encrypted-verification-secret',
           encryptionKeyId: 'local-test-key',
@@ -127,10 +124,6 @@ describe('RegisterClient', () => {
       .mockReturnValueOnce({
         secret: 'unused-continuation-secret',
         digest: Buffer.from('unused-continuation-digest'),
-      })
-      .mockReturnValueOnce({
-        secret: 'decoy-continuation-secret',
-        digest: Buffer.from('decoy-continuation-digest'),
       });
     const registerClient = new RegisterClient({
       unitOfWork: {
@@ -145,6 +138,7 @@ describe('RegisterClient', () => {
       },
       tokenIssuer: { issue },
       linkCipher: {
+        sealDecoy: () => 'decoy-secret',
         encrypt: jest.fn().mockReturnValue({
           encryptedLinkSecret: 'encrypted-new-verification-secret',
           encryptionKeyId: 'local-test-key',
@@ -162,7 +156,7 @@ describe('RegisterClient', () => {
       }),
     ).resolves.toEqual({
       email: 'ana@example.com',
-      registrationContinuation: 'decoy-continuation-secret',
+      registrationContinuation: 'decoy-secret',
     });
     expect(transaction.createSelfRegistration).not.toHaveBeenCalled();
     expect(
@@ -210,10 +204,6 @@ describe('RegisterClient', () => {
       .mockReturnValueOnce({
         secret: 'unused-continuation-secret',
         digest: Buffer.from('unused-continuation-digest'),
-      })
-      .mockReturnValueOnce({
-        secret: 'decoy-continuation-secret',
-        digest: Buffer.from('decoy-continuation-digest'),
       });
     const registerClient = new RegisterClient({
       unitOfWork: {
@@ -228,6 +218,7 @@ describe('RegisterClient', () => {
       },
       tokenIssuer: { issue },
       linkCipher: {
+        sealDecoy: () => 'decoy-secret',
         encrypt: jest.fn().mockReturnValue({
           encryptedLinkSecret: 'encrypted-new-activation-secret',
           encryptionKeyId: 'local-test-key',
@@ -245,7 +236,7 @@ describe('RegisterClient', () => {
       }),
     ).resolves.toEqual({
       email: 'invited@example.com',
-      registrationContinuation: 'decoy-continuation-secret',
+      registrationContinuation: 'decoy-secret',
     });
     expect(transaction.createSelfRegistration).not.toHaveBeenCalled();
     expect(
@@ -301,13 +292,10 @@ describe('RegisterClient', () => {
           .mockReturnValueOnce({
             secret: 'unused-continuation-secret',
             digest: Buffer.from('unused-continuation-digest'),
-          })
-          .mockReturnValueOnce({
-            secret: 'decoy-continuation-secret',
-            digest: Buffer.from('decoy-continuation-digest'),
           }),
       },
       linkCipher: {
+        sealDecoy: () => 'decoy-secret',
         encrypt: jest.fn().mockReturnValue({
           encryptedLinkSecret: 'unused-ciphertext',
           encryptionKeyId: 'local-test-key',
@@ -325,7 +313,7 @@ describe('RegisterClient', () => {
       }),
     ).resolves.toEqual({
       email: 'ana@example.com',
-      registrationContinuation: 'decoy-continuation-secret',
+      registrationContinuation: 'decoy-secret',
     });
     expect(transaction.canIssueAuthenticationEmail).toHaveBeenCalledWith({
       email: 'ana@example.com',

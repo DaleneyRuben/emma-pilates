@@ -76,7 +76,10 @@ type RegisterClientDependencies = {
   unitOfWork: ClientRegistrationUnitOfWork;
   passwordHasher: { hash(password: string): Promise<string> };
   tokenIssuer: { issue(): IssuedAuthenticationToken };
-  linkCipher: { encrypt(secret: string): EncryptedAuthenticationLink };
+  linkCipher: {
+    encrypt(secret: string): EncryptedAuthenticationLink;
+    sealDecoy(expiresAt: Date): string;
+  };
   now(): Date;
   newId(): string;
 };
@@ -108,7 +111,6 @@ export class RegisterClient {
     );
     const verificationToken = this.dependencies.tokenIssuer.issue();
     const continuationToken = this.dependencies.tokenIssuer.issue();
-    const decoyContinuation = this.dependencies.tokenIssuer.issue();
     const encryptedLink = this.dependencies.linkCipher.encrypt(
       verificationToken.secret,
     );
@@ -255,7 +257,8 @@ export class RegisterClient {
       email,
       registrationContinuation: created
         ? continuationToken.secret
-        : decoyContinuation.secret,
+        : // ADR-0029: it answers like a real one, whoever asks (V03-26).
+          this.dependencies.linkCipher.sealDecoy(pendingExpiresAt),
     };
   }
 }

@@ -9,10 +9,10 @@ import {
   AUTHENTICATION_EMAIL_QUEUE,
   parseAuthenticationEmailJob,
 } from '../../src/jobs/authentication-email/authentication-email-job';
-import { AuthenticationLinkCipher } from '../../src/system-identity/security/authentication-link-cipher';
 import { authenticationTokens } from '../../src/system-identity/security/authentication-token-service';
 import {
   digestTestEmail,
+  testLinkCipher,
   RegistrationWorld,
   startRegistrationWorld,
 } from './client-registration-test-support';
@@ -45,10 +45,7 @@ describe('the status of a pending Client registration', () => {
       }),
       passwordHasher: { hash: () => Promise.resolve('argon2id-hash') },
       tokenIssuer: authenticationTokens,
-      linkCipher: new AuthenticationLinkCipher(
-        'local-test-key',
-        Buffer.alloc(32, 7),
-      ),
+      linkCipher: testLinkCipher(),
       now: () => now,
       newId: randomUUID,
     }).execute({
@@ -76,10 +73,10 @@ describe('the status of a pending Client registration', () => {
           data.accountId === account.id,
       )?.data,
     );
-    const secret = await new AuthenticationLinkCipher(
-      'local-test-key',
-      Buffer.alloc(32, 7),
-    ).decrypt(job.encryptedLinkSecret, job.encryptionKeyId);
+    const secret = await testLinkCipher().decrypt(
+      job.encryptedLinkSecret,
+      job.encryptionKeyId,
+    );
     await new VerifyClientEmail({
       gateway: new PrismaClientRegistrationUnitOfWork({
         prisma,
@@ -97,6 +94,7 @@ describe('the status of a pending Client registration', () => {
       registrationContinuation,
       now: at,
       digestEmail: digestTestEmail,
+      openDecoy: (secret) => testLinkCipher().openDecoy(secret),
     });
 
   const suppress = async (
