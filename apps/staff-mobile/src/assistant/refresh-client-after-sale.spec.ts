@@ -1,6 +1,8 @@
 import {
   getGetAssistantClientOverviewQueryKey,
+  getGetTodayCashCloseQueryKey,
   getListClientSalesQueryKey,
+  getListStaffInvoicesQueryKey,
   getSearchAssistantClientsQueryKey,
 } from "@pilates/api-contracts";
 import { QueryClient } from "@tanstack/react-query";
@@ -26,5 +28,18 @@ describe("refreshing a Client after a sale", () => {
     expect(stale(keys.sales)).toBe(true);
     expect(stale(keys.search)).toBe(true);
     expect(stale(keys.other)).toBe(false);
+  });
+
+  // Hoy and Clientas count the invoices to upload, also beside the sale on a tablet.
+  it("marks the invoices to upload and the day's cash stale", async () => {
+    const queryClient = new QueryClient();
+    const invoices = getListStaffInvoicesQueryKey({ filter: "pending" });
+    const cash = getGetTodayCashCloseQueryKey({ branchId: "branch-centro" });
+    for (const key of [invoices, cash]) queryClient.setQueryData(key, { status: 200 });
+
+    await refreshClientAfterSale(queryClient, "client-lucia");
+
+    expect(queryClient.getQueryState(invoices)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(cash)?.isInvalidated).toBe(true);
   });
 });
