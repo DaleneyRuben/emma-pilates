@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { forwardedEntries } from '../../http/forwarded-for';
@@ -53,16 +54,22 @@ export const resolveNetworkAddress = (
 };
 
 const resolvedAddresses = new WeakMap<Request, string>();
+const currentAddress = new AsyncLocalStorage<string>();
 
 export const createNetworkAddressMiddleware =
   (policy: ForwardingPolicy) =>
   (request: Request, _response: Response, next: NextFunction): void => {
-    resolvedAddresses.set(request, resolveNetworkAddress(request, policy));
-    next();
+    const address = resolveNetworkAddress(request, policy);
+    resolvedAddresses.set(request, address);
+    currentAddress.run(address, next);
   };
 
 export const requestNetworkAddress = (request: Request): string =>
   resolvedAddresses.get(request) ?? directAddress(request);
+
+/** The address of the request being served, or null outside a request. */
+export const currentNetworkAddress = (): string | null =>
+  currentAddress.getStore() ?? null;
 
 export const sourceDigests = (
   source: RequestSource,

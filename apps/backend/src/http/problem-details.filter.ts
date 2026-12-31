@@ -14,6 +14,7 @@ import {
   noErrorReporting,
   type ErrorReporter,
 } from '../monitoring/error-reporting';
+import { RetryLaterException } from './retry-later.exception';
 
 const problemCodes: Readonly<Record<number, string>> = {
   [HttpStatus.BAD_REQUEST]: 'invalid_request',
@@ -62,6 +63,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       this.errorReporter.report(exception, {
         ...(typeof requestId === 'string' && { requestId }),
       });
+    }
+    if (exception instanceof RetryLaterException) {
+      response.setHeader('Retry-After', String(exception.retryAfterSeconds));
     }
     const exceptionResponse = isHttpException ? exception.getResponse() : null;
     const problem =
