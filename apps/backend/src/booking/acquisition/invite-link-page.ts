@@ -105,12 +105,12 @@ const codeSize = (code: string): number =>
   code.length <= 16 ? 34 : code.length <= 18 ? 30 : 28;
 
 // Letters differ in width as phones do, so a code that does not fit its card is
-// measured there and written smaller. Again when the font arrives or she turns
-// the phone.
+// written smaller until it does: letters do not always shrink in proportion.
+// Again when the font arrives or she turns the phone.
 const fitCode =
   `<script>(function(){var code=document.getElementById('invite-code'),size=parseFloat(code.style.fontSize);` +
-  `var fit=function(){code.style.fontSize=size+'px';var room=code.clientWidth,need=code.scrollWidth;` +
-  `if(need>room)code.style.fontSize=Math.floor(size*(room-1)/need*10)/10+'px';};` +
+  `var fit=function(){var now=size;code.style.fontSize=now+'px';` +
+  `while(code.scrollWidth>code.clientWidth&&now>10){now-=.5;code.style.fontSize=now+'px';}};` +
   `fit();addEventListener('resize',fit);` +
   `if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit);}})();</script>`;
 
