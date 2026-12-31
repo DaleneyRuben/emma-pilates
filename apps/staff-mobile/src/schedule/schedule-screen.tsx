@@ -48,6 +48,7 @@ import { allCancelledTitle, countLabel, dayHeading } from "../ui/session-time";
 import { cancelledReason } from "../trainer/agenda-cancellations";
 import { splitNextClass } from "../trainer/next-class";
 import { ClassDayCards } from "../ui/class-day-cards";
+import { useMinuteClock } from "../ui/use-minute-clock";
 import { scheduleCancelledRows, ScheduleClassRow, ScheduleNextClass } from "./schedule-class-card";
 import { EquipmentFaultsRow } from "../equipment-faults/equipment-faults-row";
 
@@ -101,6 +102,8 @@ export function ScheduleScreen() {
     getListAdminEvaluationsQueryKey(),
     ...cashBranchesQueryKeys(),
   ]);
+  // Left open, the main card passes to the next class once the first one starts.
+  const now = useMinuteClock();
   const several = branches.options.length > 1;
   const roleLabel = useOwnRoleLabel();
   const eyebrow = branch === null || several ? roleLabel : `${roleLabel} · ${branch.name}`;
@@ -144,7 +147,6 @@ export function ScheduleScreen() {
   const list = sessions.data?.status === 200 ? sessions.data.data : [];
   const standing = list.filter((session) => (session.cancellation ?? null) === null);
   const cancelled = list.filter((session) => (session.cancellation ?? null) !== null);
-  const now = new Date();
   const day = splitNextClass(standing, selectedDate === today, now);
   // Beside the panel every class is a row, the chosen one filled (as Mi agenda, I01T).
   const next = split ? undefined : day.next;

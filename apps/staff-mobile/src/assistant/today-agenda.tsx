@@ -21,6 +21,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { splitNextClass } from "../trainer/next-class";
 import { minutesLabel, startTime } from "../ui/session-time";
 import { TodayHero } from "../ui/today-hero";
+import { useMinuteClock } from "../ui/use-minute-clock";
 
 type AgendaNavigation = {
   navigate: (screen: "ClassRoster", params: { sessionId: string }) => void;
@@ -65,6 +66,8 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
   const navigation = useNavigation<AgendaNavigation>();
   // Decision 3.1 (E-H12): the hero and every row open «Clase», back to «Hoy».
   const openClass = (sessionId: string) => navigation.navigate("ClassRoster", { sessionId });
+  // Left open, the lead passes to the next class once the first one starts.
+  const now = useMinuteClock();
   const { from, until } = civilDateRange(useBoliviaDay());
   const sessions = useListSessionAvailability(
     { branchId, from, until, limit: 100, includeAttendees: true },
@@ -94,7 +97,6 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
       />,
     );
   }
-  const now = new Date();
   const { next, rest } = splitNextClass(sessions.data.data, true, now);
   if (next === undefined) {
     return frame(
