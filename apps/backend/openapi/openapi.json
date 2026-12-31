@@ -1037,6 +1037,80 @@
         ]
       }
     },
+    "/api/v1/administrator/clients/{clientId}/email-bounce": {
+      "get": {
+        "operationId": "getClientEmailBounce",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientEmailBounceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientEmailBounce"
+        ]
+      }
+    },
+    "/api/v1/administrator/clients/{clientId}/email-bounce/allowance": {
+      "post": {
+        "operationId": "allowClientBouncedEmail",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientEmailBounceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientEmailBounce"
+        ]
+      }
+    },
     "/api/v1/client-email-verifications": {
       "post": {
         "operationId": "verifyClientEmail",
@@ -14995,6 +15069,30 @@
           "staffMemberId"
         ]
       },
+      "ClientEmailBounceDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "bouncedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When an email to this address bounced and we stopped sending to it; null while we send. A complaint is not a bounce"
+          }
+        },
+        "required": [
+          "clientId",
+          "email",
+          "bouncedAt"
+        ]
+      },
       "VerifyClientEmailDto": {
         "type": "object",
         "properties": {
@@ -20746,6 +20844,11 @@
             "type": "number",
             "minimum": 0,
             "description": "Pending transfers in the whole studio, whatever the filters"
+          },
+          "regularizationCount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "New receipts of observed Payments waiting for a decision, which only the Staff app shows"
           }
         },
         "required": [
@@ -20753,7 +20856,8 @@
           "page",
           "pageSize",
           "totalItems",
-          "pendingCount"
+          "pendingCount",
+          "regularizationCount"
         ]
       },
       "RecordAllowanceAdjustmentDto": {
@@ -24767,6 +24871,12 @@
             "type": "string",
             "nullable": true,
             "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When a paid Evaluation waiting for its confirmation lapses; only in `payment_expiring`"
           }
         },
         "required": [
