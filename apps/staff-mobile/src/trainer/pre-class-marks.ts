@@ -1,5 +1,5 @@
 import { deviceStorage } from "@pilates/mobile-core";
-import { type SetStateAction, useCallback, useEffect, useState } from "react";
+import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
 import type { AttendanceOutcome } from "../ui/attendance-choice";
 
@@ -42,18 +42,21 @@ function store(sessionId: string, marks: RosterMarks | undefined): Promise<void>
  * they live on the device until attendance is saved, so marks made before
  * the class survive leaving the roster. `kept` are the ones an earlier visit
  * left, which never stand over a saved outcome; `marks` are this visit's.
+ * `latest` reads them at once, before a tap is drawn.
  * `stored` says the class came back with marks, so the roster reopens on
  * attendance.
  */
 export function useRosterMarks(sessionId: string): {
   clear: () => void;
   kept: RosterMarks;
+  latest: () => RosterMarks;
   marks: RosterMarks;
   setMarks: (update: SetStateAction<RosterMarks>) => void;
   stored: boolean;
 } {
   const [marks, setLocal] = useState<RosterMarks>({});
   const [kept, setKept] = useState<RosterMarks>({});
+  const taps = useRef<RosterMarks>({});
 
   useEffect(() => {
     let live = true;
@@ -68,19 +71,20 @@ export function useRosterMarks(sessionId: string): {
   }, [sessionId]);
 
   const setMarks = useCallback(
-    (update: SetStateAction<RosterMarks>) =>
-      setLocal((current) => {
-        const next = typeof update === "function" ? update(current) : update;
-        void store(sessionId, next);
-        return next;
-      }),
+    (update: SetStateAction<RosterMarks>) => {
+      taps.current = typeof update === "function" ? update(taps.current) : update;
+      setLocal(taps.current);
+      void store(sessionId, taps.current);
+    },
     [sessionId],
   );
+  const latest = useCallback(() => taps.current, []);
   const clear = useCallback(() => {
+    taps.current = {};
     setLocal({});
     setKept({});
     void store(sessionId, undefined);
   }, [sessionId]);
 
-  return { clear, kept, marks, setMarks, stored: Object.keys(kept).length > 0 };
+  return { clear, kept, latest, marks, setMarks, stored: Object.keys(kept).length > 0 };
 }

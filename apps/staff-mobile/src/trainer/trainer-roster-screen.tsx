@@ -24,7 +24,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -100,13 +100,19 @@ export function TrainerRosterScreen({
   const {
     clear: clearMarks,
     kept,
+    latest: latestMarks,
     marks: edits,
-    setMarks: setEdits,
+    setMarks,
     stored,
   } = useRosterMarks(route.params.sessionId);
   const [tapped, setTaking] = useState(false);
   // Until the answer comes the marks sent are the ones on screen (follow-up 93).
   const [saving, setSaving] = useState(false);
+  // From the tap itself: another one may come before the screen is drawn again.
+  const sending = useRef(false);
+  const setEdits: typeof setMarks = (update) => {
+    if (!sending.current) setMarks(update);
+  };
   const [saveError, setSaveError] = useState<"changed" | "failed" | null>(null);
   // Owner, 2026-11-03: attendance opens when the class starts, with no closing
   // time; a roster opened before the start opens it by itself at the start.
@@ -149,12 +155,17 @@ export function TrainerRosterScreen({
     );
 
   const session = roster.data.data;
-  const outcomes = { ...startingOutcomes(session.bookings, kept), ...edits };
+  const starting = startingOutcomes(session.bookings, kept);
+  const outcomes = { ...starting, ...edits };
   const empty = session.bookings.length === 0;
   // Marks kept from an earlier visit bring her back to attendance.
   const attendance = started || tapped || stored;
   const complete = session.bookings.every((booking) => outcomes[booking.bookingId] !== undefined);
   const saveAttendance = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    // The last mark counts even when it is not drawn yet.
+    const sent = { ...starting, ...latestMarks() };
     setSaving(true);
     setSaveError(null);
     try {
@@ -162,7 +173,7 @@ export function TrainerRosterScreen({
         session.sessionId,
         session.bookings.map((booking) => ({
           bookingId: booking.bookingId,
-          outcome: outcomes[booking.bookingId],
+          outcome: sent[booking.bookingId],
         })),
       );
       // Owner, 2026-11-28: the roster has done its job; back to the Agenda,
@@ -185,6 +196,7 @@ export function TrainerRosterScreen({
       const read = error instanceof RosterChangedError ? await roster.refetch() : undefined;
       setSaveError(read?.isSuccess === true ? "changed" : "failed");
     } finally {
+      sending.current = false;
       setSaving(false);
     }
   };

@@ -105,4 +105,54 @@ describe("the marks of a class whose attendance is being saved or was saved", ()
     expect(await screen.findByText("Asistencia guardada")).toBeOnTheScreen();
     expect(server).toEqual({ outcome: "attended", saves: 1 });
   });
+
+  // Device walk, 2026-12-31 (check 26): each tap reaches the screen before it is
+  // drawn again, so nothing on it is disabled yet nor holds the last mark.
+  const tapTogether = (...taps: { props: { onClick?: () => void } }[]) =>
+    act(async () => {
+      for (const tap of taps) tap.props.onClick?.();
+    });
+
+  it("keeps on screen the mark it sent when another is tapped right after saving", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const { pill, screen, server } = await openRoster(null, gate);
+    await fireEvent.press(pill("Asistió"));
+    const save = screen.getByRole("button", { name: "Guardar asistencia" });
+
+    await tapTogether(save, pill("Faltó"), save);
+    expect(pill("Asistió")).toBeSelected();
+    expect(pill("Faltó")).not.toBeSelected();
+
+    await act(async () => release());
+    expect(await screen.findByText("Asistencia guardada")).toBeOnTheScreen();
+    expect(server).toEqual({ outcome: "attended", saves: 1 });
+  });
+
+  it("sends the mark tapped right before saving", async () => {
+    const { pill, screen, server } = await openRoster(null);
+    await fireEvent.press(pill("Asistió"));
+
+    await tapTogether(pill("Faltó"), screen.getByRole("button", { name: "Guardar asistencia" }));
+
+    expect(await screen.findByText("Asistencia guardada")).toBeOnTheScreen();
+    expect(server).toEqual({ outcome: "no_show", saves: 1 });
+  });
+
+  it("takes marks again after a save that failed", async () => {
+    let lose: () => void = () => undefined;
+    const gate = new Promise<void>((_, fail) => {
+      lose = () => fail(new TypeError("Network request failed"));
+    });
+    const { pill, screen } = await openRoster(null, gate);
+    await fireEvent.press(pill("Asistió"));
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
+    await act(async () => lose());
+    expect(await screen.findByText("No pudimos guardar la asistencia.")).toBeOnTheScreen();
+
+    await fireEvent.press(pill("Faltó"));
+    expect(pill("Faltó")).toBeSelected();
+  });
 });
