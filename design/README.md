@@ -15,7 +15,7 @@ One folder per surface, then one per device.
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, every screen and state | 305 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
 | [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 678 | 390 × 844, taller when the screen scrolls; small phone at 320 × 640 |
 | [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 390 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
-| [`web/`](./web/) | Admin web in the Brand Book (follow-up [345](../docs/design/prompts/followups/345-web-brand-book-preparation.md), approved on 2026-12-22), every screen and state, laptop and phone (`…-cel`), and its loose pieces (`SYS-web-piezas-marca`) | 1383 | 1440 wide; phone twins 390 wide; `-tableta` lying at 1194, `-tableta-parada` upright at 834 |
+| [`web/`](./web/) | Admin web in the Brand Book (follow-up [345](../docs/design/prompts/followups/345-web-brand-book-preparation.md), approved on 2026-12-22), every screen and state, laptop and phone (`…-cel`), and its loose pieces (`SYS-web-piezas-marca`) | 1387 | 1440 wide; phone twins 390 wide; `-tableta` lying at 1194, `-tableta-parada` upright at 834 |
 | [`email/`](./email/) | The seven e-mails the server sends (follow-up [364](../docs/design/prompts/followups/364-emails-and-public-pages-as-approved-for-1-7-0.md)), light, dark and with images blocked | 25 | 390 wide; `-computadora` 1080, `-320` a small phone |
 | [`public/`](./public/) | The public site and the page a link opens where the app is not installed (follow-up 364) | 30 | 390 wide; `-computadora` 1200, `-320` a small phone |
 

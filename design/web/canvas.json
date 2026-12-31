@@ -9690,6 +9690,34 @@
    "w": 1440,
    "h": 1834,
    "title": "Personal · no se desactiva: falta guardar una asistencia · laptop"
+  },
+  "RW-inicio-comprobante-nuevo.dc.html": {
+   "x": 0,
+   "y": 315102,
+   "w": 1440,
+   "h": 958,
+   "title": "Inicio · un comprobante nuevo espera en la app de Staff · laptop"
+  },
+  "RW-inicio-comprobante-nuevo-cel.dc.html": {
+   "x": 1520,
+   "y": 315102,
+   "w": 390,
+   "h": 1646,
+   "title": "Inicio · un comprobante nuevo espera en la app de Staff · celular"
+  },
+  "RW-inicio-comprobante-nuevo-y-mas.dc.html": {
+   "x": 1990,
+   "y": 315102,
+   "w": 1440,
+   "h": 1143,
+   "title": "Inicio · un comprobante nuevo y otras cosas por resolver · laptop"
+  },
+  "RW-inicio-comprobante-nuevo-y-mas-cel.dc.html": {
+   "x": 3510,
+   "y": 315102,
+   "w": 390,
+   "h": 2013,
+   "title": "Inicio · un comprobante nuevo y otras cosas por resolver · celular"
   }
  },
  "order": [
@@ -11075,7 +11103,11 @@
   "RW-clientas-contactar-deshacer-cel.dc.html",
   "RW-clientas-contactar-deshacer.dc.html",
   "RW-personal-falta-asistencia-cel.dc.html",
-  "RW-personal-falta-asistencia.dc.html"
+  "RW-personal-falta-asistencia.dc.html",
+  "RW-inicio-comprobante-nuevo.dc.html",
+  "RW-inicio-comprobante-nuevo-cel.dc.html",
+  "RW-inicio-comprobante-nuevo-y-mas.dc.html",
+  "RW-inicio-comprobante-nuevo-y-mas-cel.dc.html"
  ],
  "notes": {
   "marca-brand-book": {
