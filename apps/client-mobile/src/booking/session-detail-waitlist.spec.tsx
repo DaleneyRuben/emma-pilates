@@ -188,7 +188,7 @@ describe("Client Session detail on the waitlist", () => {
       await screen.findByRole("button", { name: "Salir de la lista de espera" }),
     );
 
-    expect(await screen.findByText("Ya tienes tu cupo en esta clase.")).not.toHaveStyle({
+    expect(await screen.findByText("Ya tienes una reserva en esta clase.")).not.toHaveStyle({
       color: "#A04640",
     });
     expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
@@ -244,6 +244,6 @@ describe("Client Session detail on the waitlist", () => {
       await screen.findByRole("button", { name: "Unirme a la lista de espera" }),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
-    expect(screen.queryByText("Ya tienes tu cupo en esta clase.")).toBeNull();
+    expect(screen.queryByText("Ya tienes una reserva en esta clase.")).toBeNull();
   });
 });

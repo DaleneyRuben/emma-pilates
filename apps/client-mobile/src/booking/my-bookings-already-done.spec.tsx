@@ -56,7 +56,7 @@ describe("Mis reservas when the server had already done it", () => {
       { ...cancellable, bookingId: "booking-new", sessionId: waitlisted.sessionId },
     ]);
 
-    expect(await screen.findByText("Ya tienes tu cupo en esta clase.")).not.toHaveStyle({
+    expect(await screen.findByText("Ya tienes una reserva en esta clase.")).not.toHaveStyle({
       color: "#A04640",
     });
     expect(screen.getByTestId("bookings-next-class")).toBeOnTheScreen();
@@ -68,6 +68,6 @@ describe("Mis reservas when the server had already done it", () => {
 
     expect(await screen.findByText("Aún no tienes reservas")).toBeOnTheScreen();
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
-    expect(screen.queryByText("Ya tienes tu cupo en esta clase.")).toBeNull();
+    expect(screen.queryByText("Ya tienes una reserva en esta clase.")).toBeNull();
   });
 });
