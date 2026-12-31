@@ -25,6 +25,7 @@ import {
   spacing,
   TabletColumns,
   useMobileIdentity,
+  useLoadFailed,
   useRefetchOnFocus,
   useStickyNotice,
   useWideScreen,
@@ -37,6 +38,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { formatCivilDate } from "../home/home-format";
 import { planCount } from "../home/plan-classes";
@@ -81,11 +83,16 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   const profile = useGetCurrentClientProfile(queryOptions);
   const subscription = useGetCurrentClientSubscription(queryOptions);
   const unread = useGetUnreadNotificationCount(queryOptions);
-  useRefetchOnFocus([
+  const queryKeys = [
     getGetCurrentClientProfileQueryKey(),
     getGetCurrentClientSubscriptionQueryKey(),
     getGetUnreadNotificationCountQueryKey(),
-  ]);
+  ];
+  useRefetchOnFocus(queryKeys);
+  // ADR-0035: with no answer from the server, what was saved stays; without
+  // the error's «Reintentar» it asks again until the server answers.
+  const loadFailed = useLoadFailed(profile);
+  useRetryCachedHome(profile.isError && !loadFailed, queryKeys);
   const photoUri = useClientPhoto(
     profile.data?.status === 200 ? (profile.data.data.photo?.imageAssetId ?? null) : null,
   );
@@ -94,7 +101,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   // the plank while it loads or fails (follow-up 317).
   const header = <ScreenHeader title="Perfil" />;
 
-  if (profile.isPending) {
+  if (profile.isPending && !loadFailed) {
     return (
       <Screen decoration="plank" style={titleGap}>
         {header}
@@ -103,7 +110,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     );
   }
 
-  if (profile.isError || profile.data.status !== 200) {
+  if (loadFailed || profile.data?.status !== 200) {
     return (
       <Screen decoration="plank" style={titleGap}>
         {header}
