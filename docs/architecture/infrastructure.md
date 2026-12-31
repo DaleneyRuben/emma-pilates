@@ -480,7 +480,7 @@ Values never go in the repository or a chat. «Mac» means the user's own
   secrets); an advisory whose fix is not published yet is ignored in
   `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`, one comment each) and
   reviewed when the next run or Dependabot names it. The ignored advisories
-  today are `GHSA-vfj7-8cjw-p6xm` (braces), `GHSA-2883-xcg3-v3hh` (js-yaml), `GHSA-qr28-fpjm-wq7f`
+  today are `GHSA-vfj7-8cjw-p6xm` (braces), `GHSA-qr28-fpjm-wq7f`
   (decode-uri-component 0.2.2, through `@react-navigation/core` and
   `query-string` 7: the fixed 0.5.1 is ESM-only, and `query-string` 7 loads it
   with `require`, so an override would break the apps' link parsing; it
@@ -504,12 +504,17 @@ Values never go in the repository or a chat. «Mac» means the user's own
   `@nestjs/platform-express` and Express 5.2.1 still resolve the vulnerable
   ranges. `seroval` is pinned to 1.6.8 because `@tanstack/router-core` still
   resolves 1.6.7 (`GHSA-97r2-qh9m-474h`, `GHSA-wp97-x4hv-qvhp`,
-  `GHSA-7rv5-mrxv-xcr9`). `node-forge` is held at `^1.4.2` because Expo's
-  `^1.3.3` range left the lockfile on the vulnerable 1.4.0
-  (`GHSA-86w9-cpqp-85rv` and the advisories of 2026-10-31). `cross-spawn` is
-  held at `^7.1.2` (`GHSA-ghv9-86vm-4v8m`, critical) and `ws` at `^7.5.14` /
-  `^8.23.1` per major (`GHSA-37g9-w4hg-h9qr`), both published 2026-12-01 against
-  transitive ranges (eslint, execa, React Native, jsdom). `secrets` runs gitleaks
+  `GHSA-7rv5-mrxv-xcr9`). `node-forge` is held at `^1.5.0` because Expo's
+  `^1.3.3` range keeps the lockfile on a vulnerable release
+  (`GHSA-6jp5-wpxx-g65c` and seven more of 2026-12-30; Expo's CLI only, so it
+  signs and serves development builds and is not in the apps). `cross-spawn` is
+  held at `^7.1.2` (`GHSA-ghv9-86vm-4v8m`, critical, 2026-12-01, through eslint
+  and execa). `ws` is held at
+  `^7.5.16` / `^8.23.4` per major (`GHSA-8862-65x6-997w`, `GHSA-25qv-j4h4-x525`
+  and two more of 2026-12-30; Metro, Expo's CLI and jsdom, all build or test
+  tools) and `js-yaml` at `^3.15.3` / `^4.3.3` (`GHSA-2xrw-5p2q-h55j`; Jest,
+  Expo's CLI and orval, which pins 4.3.1, so the older js-yaml exception is
+  gone). `@nestjs/swagger` loads js-yaml 5, which no advisory names. `secrets` runs gitleaks
   over the pull request's commits (or the pushed ones) with the allowlists in
   `.gitleaks.toml` (the Firebase client keys in `google-services.json`, the
   CI and test database URLs, S3Mock's fixed credentials, generated design
