@@ -5,6 +5,7 @@ import {
   type ExecutionContext,
   Inject,
   Injectable,
+  Logger,
   type NestInterceptor,
   SetMetadata,
   UseGuards,
@@ -89,6 +90,8 @@ export class EmailSourceBudgetGuard implements CanActivate {
 // studio's Wi-Fi shares.
 @Injectable()
 class GiveBackUnstartedInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(GiveBackUnstartedInterceptor.name);
+
   intercept(
     context: ExecutionContext,
     next: CallHandler<unknown>,
@@ -98,7 +101,10 @@ class GiveBackUnstartedInterceptor implements NestInterceptor {
     return next.handle().pipe(
       catchError(async (error: unknown) => {
         if (error instanceof PasswordChecksBusyError) {
-          await givesBack.get(request)?.();
+          // Worst case, one place in the budget is not returned.
+          await givesBack.get(request)?.().catch((failure: unknown) => {
+            this.logger.warn({ err: failure }, 'Email budget not given back');
+          });
         }
         throw error;
       }),
