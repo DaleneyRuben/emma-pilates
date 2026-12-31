@@ -158,7 +158,12 @@ export const evaluationRescheduleRequiredNotice = (
 });
 
 export const evaluationReminderNotice = (
-  facts: EvaluationFacts & { accountId: string; kind: 'day' | 'hour' },
+  facts: EvaluationFacts & {
+    accountId: string;
+    kind: 'day' | 'hour';
+    /** The first date was told already: this one is another event. */
+    moved: boolean;
+  },
 ): NewNotification => ({
   accountId: facts.accountId,
   category: 'reminder',
@@ -166,7 +171,7 @@ export const evaluationReminderNotice = (
     facts.kind === 'day'
       ? 'evaluation_reminder_day'
       : 'evaluation_reminder_hour',
-  businessEventKey: `evaluation-reminder-${facts.kind}:${facts.evaluationId}`,
+  businessEventKey: `evaluation-reminder-${facts.kind}:${facts.evaluationId}${facts.moved ? `:${facts.startsAt.toISOString()}` : ''}`,
   title: 'Recordatorio',
   message:
     facts.kind === 'day'
