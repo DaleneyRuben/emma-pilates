@@ -23,4 +23,9 @@ export interface AttendanceReviewDto {
   answer: AttendanceReviewDtoAnswer;
   /** @nullable */
   decidedAt: string | null;
+  /**
+   * What is left to pay if someone attended, when half of the class was already paid; null otherwise
+   * @nullable
+   */
+  halfPaidMissingCentavos: number | null;
 }

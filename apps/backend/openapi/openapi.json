@@ -21817,6 +21817,11 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "halfPaidMissingCentavos": {
+            "type": "integer",
+            "nullable": true,
+            "description": "What is left to pay if someone attended, when half of the class was already paid; null otherwise"
           }
         },
         "required": [
@@ -21829,7 +21834,8 @@
           "attendedClientNames",
           "openedAt",
           "answer",
-          "decidedAt"
+          "decidedAt",
+          "halfPaidMissingCentavos"
         ]
       },
       "AttendanceReviewListDto": {

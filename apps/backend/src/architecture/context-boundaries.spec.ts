@@ -61,6 +61,9 @@ const sharedContextSlices = [
   // A Trainer's open pay statement follows her Attendance at once: Booking
   // redrafts it right after saving one (tester, round 4, 2026-12-10).
   'back-office/payroll/trainer-statement-redraft',
+  // «Asistencia por revisar» says what is left of a class whose half was
+  // already paid (V03-07, owner, 2026-12-30).
+  'back-office/payroll/half-paid-class',
   // The same for a Nutritionist's open statement and an Evaluation's mark
   // (review finding 5, PR #447).
   'back-office/payroll/nutritionist-statement-redraft',

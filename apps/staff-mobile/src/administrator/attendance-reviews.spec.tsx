@@ -6,7 +6,7 @@ import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { notice, noticePage } from "../test-support/usability-fixtures";
 import { homeRoutes } from "./salaries/salaries-test-support";
-import { reviewRoutes, reviewsPath } from "./admin-reviews-fixtures";
+import { openReview as reviewInDoubt, reviewRoutes, reviewsPath } from "./admin-reviews-fixtures";
 
 jest.setTimeout(30_000);
 
@@ -98,6 +98,19 @@ describe("Asistencia por revisar (E-D41/D41a)", () => {
     expect(screen.getByText("Se le paga la clase completa, según las reservas.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "No asistió nadie" })).toBeOnTheScreen();
     expect(screen.getByText("Se le paga la mitad (50 %).")).toBeOnTheScreen();
+  });
+
+  it("says what is left to pay when half of the class was already paid (V03-07 A)", async () => {
+    const { screen } = await openReview({
+      [reviewsPath]: () =>
+        jsonResponse({ items: [{ ...reviewInDoubt, halfPaidMissingCentavos: 3250 }] }),
+    });
+
+    expect(
+      screen.getByText("Ya se pagó la mitad: faltan Bs 32,50, que se pagan aparte."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Ya se pagó la mitad: no falta nada.")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Se le paga/)).toBeNull();
   });
 
   it("answers «Sí, asistió alguien» and goes back to the list", async () => {

@@ -1,3 +1,4 @@
+import { readySalaryReceiptId } from './salary-receipt-test-support';
 import { payTrainerBy } from './taught-class-support';
 import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
@@ -82,15 +83,17 @@ describe('trainer pay redrafted on attendance', () => {
       (row) => row.staffMemberId === emmaId,
     );
 
-  const save = (now: Date, sessionId: string, bookingId: string) =>
+  const save = (
+    now: Date,
+    sessionId: string,
+    bookingId: string,
+    outcome: 'attended' | 'no_show' = 'attended',
+  ) =>
     new PrismaBookingCommands(
       world.prisma,
       () => now,
       recordNotification,
-    ).recordAttendance(
-      { sessionId, outcomes: [{ bookingId, outcome: 'attended' }] },
-      emma,
-    );
+    ).recordAttendance({ sessionId, outcomes: [{ bookingId, outcome }] }, emma);
 
   it('drops the count when she saves Attendance, and pays once the front desk agrees', async () => {
     // Tuesday 5 October 2027, 10:00 in Bolivia.
@@ -155,6 +158,54 @@ describe('trainer pay redrafted on attendance', () => {
     expect(await emmaOn(day, afterClass)).toMatchObject({
       lines: [expect.objectContaining({ kind: 'class' })],
     });
+  });
+
+  it('says what a class already paid at half still owes (V03-07)', async () => {
+    const { session, booking } = await classAt(
+      new Date('2027-10-13T14:00:00.000Z'),
+    );
+    const day = {
+      from: new Date('2027-10-13T00:00:00.000Z'),
+      until: new Date('2027-10-14T00:00:00.000Z'),
+    };
+    const afterClass = new Date('2027-10-13T16:00:00.000Z');
+    const nextDay = new Date('2027-10-14T16:00:00.000Z');
+    const reviewNow = async () =>
+      (
+        await createPrismaAttendanceReviews(world.prisma, () => nextDay).list(
+          admin,
+        )
+      ).find((item) => item.sessionId === session.id);
+    const pay = statementsAt(nextDay);
+    await save(afterClass, session.id, booking.id, 'no_show');
+    await pay.draftPeriodAsAdministrator(day, admin);
+    const draft = (await emmaOn(day, nextDay))!;
+    expect(draft.lines).toEqual([
+      expect.objectContaining({ kind: 'nobody_attended' }),
+    ]);
+
+    // She corrects herself while it is still a draft: nothing is paid yet.
+    await save(nextDay, session.id, booking.id);
+    expect(await reviewNow()).toMatchObject({ halfPaidMissingCentavos: null });
+
+    await save(nextDay, session.id, booking.id, 'no_show');
+    await pay.approveStatement(
+      {
+        statementId: (await emmaOn(day, nextDay))!.id,
+        receiptImageAssetId: await readySalaryReceiptId(
+          world.prisma,
+          admin.accountId,
+        ),
+      },
+      admin,
+    );
+    await save(nextDay, session.id, booking.id);
+
+    expect(await reviewNow()).toMatchObject({
+      answer: null,
+      halfPaidMissingCentavos: draft.lines[0].amountCentavos,
+    });
+    expect(draft.lines[0].amountCentavos).toBeGreaterThan(0);
   });
 
   it('counts a class only once it has ended, and her «Mis pagos» picks it up then', async () => {

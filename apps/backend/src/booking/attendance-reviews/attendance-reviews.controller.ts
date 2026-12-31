@@ -71,6 +71,14 @@ export class AttendanceReviewDto {
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   decidedAt!: Date | null;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description:
+      'What is left to pay if someone attended, when half of the class was already paid; null otherwise',
+  })
+  halfPaidMissingCentavos!: number | null;
 }
 
 export class AttendanceReviewListDto {

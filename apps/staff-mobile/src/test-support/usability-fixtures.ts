@@ -137,6 +137,7 @@ export const attendanceReview = (
   openedAt: "2026-12-09T13:30:00.000Z",
   answer: null,
   decidedAt: null,
+  halfPaidMissingCentavos: null,
   ...overrides,
 });
 
