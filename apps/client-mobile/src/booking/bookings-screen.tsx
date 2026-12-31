@@ -13,8 +13,6 @@ import {
   BrandToast,
   ConfirmationSheet,
   illustrations,
-  isInsideCancellationWindow,
-  NoticeRow,
   QueryFailure,
   Screen,
   ScreenHeader,
@@ -45,12 +43,7 @@ import { ScrollView, StyleSheet } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { actionFailure } from "./action-failure";
-import {
-  alreadyCancelled,
-  bookingRejectionMessage,
-  placeIsHersLine,
-  problemCode,
-} from "./booking-rejection-copy";
+import { alreadyCancelled, bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { BookedNotice } from "./booked-notice";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
@@ -62,7 +55,10 @@ import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
+import { BookingsStrips } from "./bookings-strips";
 import { CancelledNotice } from "./cancelled-notice";
+import { insideWindowNow } from "./inside-window-now";
+import { goneFromList, holdsSession, stillListed, type Unanswered } from "./unanswered";
 
 type BookingsTab = "history" | "upcoming";
 
@@ -76,16 +72,6 @@ type BookingsNavigation = {
   };
   setParams: (params: { confirmed?: ConfirmedBooking; tab?: BookingsTab }) => void;
 };
-
-// ADR-0016: the server takes a cancel inside the window as late and keeps the
-// class spent, so the clock is read when she taps, not when the list mounted,
-// and a late one goes to the class detail's sheet (C04z2).
-function insideWindowNow(item: UpcomingBookingDto, windowMinutes: number | undefined): boolean {
-  return (
-    windowMinutes !== undefined &&
-    isInsideCancellationWindow(item.startsAt, new Date(Date.now()), windowMinutes)
-  );
-}
 
 export function BookingsScreen({
   route,
@@ -105,6 +91,7 @@ export function BookingsScreen({
   const [cancelInFlight, setCancelInFlight] = useState(false);
   const cancelStarted = useRef(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [unanswered, setUnanswered] = useState<Unanswered | null>(null);
   // V02-08: the class whose waitlist place turned out to be hers already.
   const [placeIn, setPlaceIn] = useState<string | null>(null);
   // Walkthrough n.º 29: a cancellation is confirmed like a booking is.
@@ -162,18 +149,20 @@ export function BookingsScreen({
       openLateCancel(cancelling);
       return;
     }
+    // «Reserva confirmada · Te quedan N clases» no longer holds once a
+    // Booking is cancelled, often the one it confirmed (MOB-074).
+    dismissConfirmed();
     cancelStarted.current = true;
     setCancelInFlight(true);
     setFailure(null);
+    setUnanswered(null);
     setPlaceIn(null);
     setCancelled(undefined);
     let accepted: "now" | "before" | null = null;
+    let lostAnswer = false;
     try {
       const response = await cancelBooking(cancelling.bookingId, undefined, fetcher);
       if (response.status === 204 || alreadyCancelled(problemCode(response.data))) {
-        // «Reserva confirmada · Te quedan N clases» no longer holds once a
-        // Booking is cancelled, often the one it confirmed (MOB-074).
-        dismissConfirmed();
         accepted = response.status === 204 ? "now" : "before";
       } else {
         setFailure(
@@ -182,12 +171,17 @@ export function BookingsScreen({
         );
       }
     } catch (error) {
-      setFailure(actionFailure("No pudimos cancelar la reserva.", error));
+      setUnanswered({
+        item: cancelling,
+        message: actionFailure("No pudimos cancelar la reserva.", error),
+      });
+      lostAnswer = true;
     } finally {
       cancelStarted.current = false;
       setCancelInFlight(false);
       setCancelling(null);
       await refresh();
+      if (lostAnswer && goneFromList(queryClient, cancelling)) accepted = "before";
       // After the refresh, so the toast's count is the one the cancel left.
       if (accepted !== null) {
         setCancelled({
@@ -201,9 +195,11 @@ export function BookingsScreen({
   const leave = async (item: UpcomingBookingDto) => {
     if (item.waitlistEntryId === undefined) return;
     setFailure(null);
+    setUnanswered(null);
     setPlaceIn(null);
     setCancelled(undefined);
     setLeftShown(false);
+    let lostAnswer = false;
     try {
       const response = await leaveWaitlist(item.waitlistEntryId, undefined, fetcher);
       if (response.status === 204) {
@@ -215,17 +211,29 @@ export function BookingsScreen({
         setFailure("No pudimos sacarte de la lista de espera. Inténtalo de nuevo.");
       }
     } catch (error) {
-      setFailure(actionFailure("No pudimos sacarte de la lista de espera.", error));
+      setUnanswered({
+        item,
+        message: actionFailure("No pudimos sacarte de la lista de espera.", error),
+      });
+      lostAnswer = true;
     } finally {
       await refresh();
+      // Gone from the waitlist: she left it, or the place is hers.
+      if (lostAnswer && goneFromList(queryClient, item)) {
+        if (holdsSession(queryClient, item.sessionId)) setPlaceIn(item.sessionId);
+        else setLeftShown(true);
+      }
     }
   };
 
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
+  const items = upcoming.data?.status === 200 ? upcoming.data.data : [];
+  // A later read may be the one that shows it landed.
+  const lost =
+    unanswered !== null && stillListed(items, unanswered.item) ? unanswered.message : null;
   // The toasts speak of the Subscription the Booking consumed (FIX-019).
   const booked = bookedSubscription(view, confirmed?.subscriptionId);
   const freed = bookedSubscription(view, cancelledNotice?.subscriptionId);
-  const items = upcoming.data?.status === 200 ? upcoming.data.data : [];
   const holdsPlace = items.some((item) => item.kind === "booking" && item.sessionId === placeIn);
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
@@ -341,18 +349,7 @@ export function BookingsScreen({
       <ScreenHeader testID="bookings-header" title="Mis reservas">
         {wide ? null : tabs}
       </ScreenHeader>
-      {failure !== null ? (
-        // C05i, C05o: the refusal on the white aviso strip, one Destructivo alert.
-        <NoticeRow danger message={failure} style={styles.failure} testID="bookings-failure" />
-      ) : null}
-      {holdsPlace ? (
-        <NoticeRow
-          icon="info"
-          message={placeIsHersLine}
-          style={styles.failure}
-          testID="bookings-place-notice"
-        />
-      ) : null}
+      <BookingsStrips failure={failure ?? lost} holdsPlace={holdsPlace} />
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
       {wide ? (
@@ -429,7 +426,6 @@ export function BookingsScreen({
 }
 
 const styles = StyleSheet.create({
-  failure: { marginBottom: spacing.sm },
   wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
