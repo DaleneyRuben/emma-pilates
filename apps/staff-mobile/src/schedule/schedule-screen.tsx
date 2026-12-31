@@ -1,4 +1,5 @@
 import {
+  getListAdminEvaluationsQueryKey,
   getListSessionAvailabilityQueryKey,
   useListSessionAvailability,
 } from "@pilates/api-contracts";
@@ -94,7 +95,12 @@ export function ScheduleScreen() {
   );
   const queryKeys = [getListSessionAvailabilityQueryKey()];
   useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
+  // A pull reads what is on screen: the classes, or the day's evaluations.
+  const refreshControl = usePullToRefresh([
+    ...queryKeys,
+    getListAdminEvaluationsQueryKey(),
+    ...cashBranchesQueryKeys(),
+  ]);
   const several = branches.options.length > 1;
   const roleLabel = useOwnRoleLabel();
   const eyebrow = branch === null || several ? roleLabel : `${roleLabel} · ${branch.name}`;

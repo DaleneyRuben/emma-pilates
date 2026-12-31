@@ -12,7 +12,13 @@ import { dayHeading } from "../ui/session-time";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { adminEvaluation } from "../test-support/usability-fixtures";
 import { administrator, coordinator } from "./class-roster-fixtures";
-import { evaluationRoutes, isabel, sofiaEvaluation } from "./evaluation-fixtures";
+import {
+  evaluationPage,
+  evaluationRoutes,
+  evaluationsPath,
+  isabel,
+  sofiaEvaluation,
+} from "./evaluation-fixtures";
 
 jest.setTimeout(20_000);
 
@@ -31,6 +37,12 @@ async function openEvaluations(
   await fireEvent.press(await screen.findByRole("tab", { name: "Evaluaciones" }));
   return { fetcher, screen };
 }
+
+// React Native's Jest mock keeps no props on the pull-to-refresh control.
+const pull = async (screen: Awaited<ReturnType<typeof openEvaluations>>["screen"]) => {
+  const controls = screen.root!.queryAll((node) => node.type === "RCTRefreshControl");
+  await fireEvent(controls.at(-1)!, "refresh");
+};
 
 const deletions = (fetcher: jest.Mock, id: string) =>
   fetcher.mock.calls.filter(
@@ -54,6 +66,19 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     await cleanup();
     clearMobileQueryCache();
     jest.restoreAllMocks();
+  });
+
+  // Follow-up 115: every list refreshes on pull.
+  it("reads the day's evaluations again on pull", async () => {
+    let items = [isabel];
+    const { screen } = await openEvaluations("administrator", [], {
+      [evaluationsPath]: () => evaluationPage(items),
+    });
+    await screen.findByText(/Isabel Arce/);
+
+    items = [isabel, sofiaEvaluation];
+    await pull(screen);
+    expect(await screen.findByText(/Sofía Guzmán/)).toBeOnTheScreen();
   });
 
   it("lists the day's evaluations with their time, kind and «Pagada» / «Incluida»", async () => {
