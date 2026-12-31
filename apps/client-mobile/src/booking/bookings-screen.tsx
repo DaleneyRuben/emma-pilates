@@ -45,7 +45,7 @@ import { ScrollView, StyleSheet } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { actionFailure } from "./action-failure";
-import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
+import { bookingRejectionMessage, placeIsHersLine, problemCode } from "./booking-rejection-copy";
 import { BookedNotice } from "./booked-notice";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
@@ -101,6 +101,8 @@ export function BookingsScreen({
   const [cancelInFlight, setCancelInFlight] = useState(false);
   const cancelStarted = useRef(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // V02-08: the class whose waitlist place turned out to be hers already.
+  const [placeIn, setPlaceIn] = useState<string | null>(null);
   // Walkthrough n.º 29: a cancellation is confirmed like a booking is.
   // FIX-019: with the Subscription the cancelled Booking had consumed.
   const [cancelled, setCancelled] = useState<{ subscriptionId?: string } | undefined>();
@@ -157,6 +159,7 @@ export function BookingsScreen({
     cancelStarted.current = true;
     setCancelInFlight(true);
     setFailure(null);
+    setPlaceIn(null);
     setCancelled(undefined);
     let accepted = false;
     try {
@@ -187,12 +190,16 @@ export function BookingsScreen({
   const leave = async (item: UpcomingBookingDto) => {
     if (item.waitlistEntryId === undefined) return;
     setFailure(null);
+    setPlaceIn(null);
     setCancelled(undefined);
     setLeftShown(false);
     try {
       const response = await leaveWaitlist(item.waitlistEntryId, undefined, fetcher);
       if (response.status === 204) {
         setLeftShown(true);
+      } else if (problemCode(response.data) === "waitlist_entry_not_active") {
+        // The entry is closed: the list, read again below, shows what she has.
+        setPlaceIn(item.sessionId);
       } else {
         setFailure("No pudimos sacarte de la lista de espera. Inténtalo de nuevo.");
       }
@@ -208,6 +215,7 @@ export function BookingsScreen({
   const booked = bookedSubscription(view, confirmed?.subscriptionId);
   const freed = bookedSubscription(view, cancelledNotice?.subscriptionId);
   const items = upcoming.data?.status === 200 ? upcoming.data.data : [];
+  const holdsPlace = items.some((item) => item.kind === "booking" && item.sessionId === placeIn);
   // ClaseE (FIX-089): the first booked class tops the list as the hero.
   const next = nextBookedClass(items);
   const nextIsFirst = useIsFirstBooking(next?.bookingId);
@@ -325,6 +333,14 @@ export function BookingsScreen({
       {failure !== null ? (
         // C05i, C05o: the refusal on the white aviso strip, one Destructivo alert.
         <NoticeRow danger message={failure} style={styles.failure} testID="bookings-failure" />
+      ) : null}
+      {holdsPlace ? (
+        <NoticeRow
+          icon="info"
+          message={placeIsHersLine}
+          style={styles.failure}
+          testID="bookings-place-notice"
+        />
       ) : null}
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}

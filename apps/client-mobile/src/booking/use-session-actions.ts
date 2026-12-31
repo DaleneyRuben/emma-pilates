@@ -20,6 +20,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { actionFailure } from "./action-failure";
 import { readAfterBooking } from "./after-booking";
 import { blocksBooking } from "./blocked-footer";
+import { placeIsHersLine } from "./booking-rejection-copy";
 import { classCancelledLine, classStartedLine, problemMessage } from "./session-detail-copy";
 import type { MovingBooking } from "./same-day-alternatives";
 import type { ConfirmedBooking } from "./session-detail-screen";
@@ -68,6 +69,8 @@ export function useSessionActions(
   const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Said in the neutral ink over her booking: nothing failed.
+  const [notice, setNotice] = useState<string | null>(null);
   // Follow-up 337h (C04k2–C04k8): a refusal a retry cannot fix blocks the class.
   // `plan` is the read it was refused against: a changed plan ends it.
   const [refusal, setRefusal] = useState<{ code: string; plan: unknown; reason: string } | null>(
@@ -238,6 +241,25 @@ export function useSessionActions(
     }
   };
 
+  /**
+   * V02-08: the entry was closed before she left it, most likely because a
+   * place freed up and is hers. The class, read again, says which.
+   */
+  const showClosedEntry = async () => {
+    const read = await getSession(sessionId, undefined, fetcher);
+    forgetAttempt();
+    setLocal({ kind: "left" });
+    void refreshUpcoming();
+    if ((read.status as number) === 404) {
+      setRefusal({ code: "booking_access_denied", plan, reason: classCancelledLine });
+      return;
+    }
+    queryClient.setQueryData(getGetSessionQueryKey(sessionId), read);
+    if (read.data.yourBooking?.relation !== "this_class") return;
+    setNotice(placeIsHersLine);
+    void queryClient.invalidateQueries({ queryKey: getGetCurrentClientSubscriptionQueryKey() });
+  };
+
   const leaveWaitlistEntry = async () => {
     if (waitlistEntryId === undefined || submitting) return;
     setSubmitting(true);
@@ -252,6 +274,10 @@ export function useSessionActions(
         void refetch();
         return;
       }
+      if ((response.data as { code?: string } | undefined)?.code === "waitlist_entry_not_active") {
+        await showClosedEntry();
+        return;
+      }
       setMessage(leaveFailure);
     } catch (error) {
       setMessage(actionFailure("No pudimos sacarte de la lista de espera.", error));
@@ -264,11 +290,16 @@ export function useSessionActions(
     book,
     canLeaveWaitlist: waitlistEntryId !== undefined,
     forcedFull,
-    forgetAttempt,
     joinWaitlist,
     leaveWaitlist: leaveWaitlistEntry,
     message,
+    notice,
     refusal,
+    /** Her booking here is cancelled: booking again is a new Booking, not a replay of it. */
+    startOver: () => {
+      forgetAttempt();
+      setNotice(null);
+    },
     submitting,
     waitlisted,
   };

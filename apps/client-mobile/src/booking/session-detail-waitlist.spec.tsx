@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { endsAt, openDetail, startsAt } from "./session-detail-test-support";
+import { detail, endsAt, openDetail, startsAt } from "./session-detail-test-support";
 
 jest.setTimeout(20_000);
 
@@ -152,5 +152,98 @@ describe("Client Session detail on the waitlist", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Unirme a la lista de espera" }));
 
     expect(await screen.findByText("Se liberó un lugar: ya puedes reservar.")).toBeOnTheScreen();
+  });
+
+  // V02-08: a place freed up while she looked at the class, and it is hers.
+  it("shows her booking when she already got the place she was waiting for", async () => {
+    let promoted = false;
+    const { screen } = await openDetail(
+      {
+        "/api/v1/bookings": () => jsonResponse(promoted ? [] : [entry("entry-1")]),
+        "/api/v1/sessions/session-1": () =>
+          jsonResponse(
+            promoted
+              ? {
+                  ...detail(0),
+                  yourBooking: {
+                    relation: "this_class",
+                    bookingId: "booking-1",
+                    classTypeName: "Reformer Pilates",
+                    startsAt: startsAt.toISOString(),
+                    endsAt: endsAt.toISOString(),
+                  },
+                }
+              : detail(0),
+          ),
+        "DELETE /api/v1/waitlist-entries/entry-1": () => {
+          promoted = true;
+          return jsonResponse({ code: "waitlist_entry_not_active", status: 409 }, 409);
+        },
+      },
+      5,
+      0,
+    );
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Salir de la lista de espera" }),
+    );
+
+    expect(await screen.findByText("Ya tienes tu cupo en esta clase.")).not.toHaveStyle({
+      color: "#A04640",
+    });
+    expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Salir de la lista de espera" })).toBeNull();
+  });
+
+  it("says the class was cancelled when that is what closed her place on the list", async () => {
+    let cancelled = false;
+    const { screen } = await openDetail(
+      {
+        "/api/v1/bookings": () => jsonResponse(cancelled ? [] : [entry("entry-1")]),
+        "/api/v1/sessions/session-1": () =>
+          cancelled
+            ? jsonResponse({ code: "session_not_found", status: 404 }, 404)
+            : jsonResponse(detail(0)),
+        "DELETE /api/v1/waitlist-entries/entry-1": () => {
+          cancelled = true;
+          return jsonResponse({ code: "waitlist_entry_not_active", status: 409 }, 409);
+        },
+      },
+      5,
+      0,
+    );
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Salir de la lista de espera" }),
+    );
+
+    expect(await screen.findByText("Esta clase se canceló.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
+  });
+
+  it("offers the list again when she had already left it from elsewhere", async () => {
+    let left = false;
+    const { screen } = await openDetail(
+      {
+        "/api/v1/bookings": () => jsonResponse(left ? [] : [entry("entry-1")]),
+        "DELETE /api/v1/waitlist-entries/entry-1": () => {
+          left = true;
+          return jsonResponse({ code: "waitlist_entry_not_active", status: 409 }, 409);
+        },
+      },
+      5,
+      0,
+    );
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Salir de la lista de espera" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Unirme a la lista de espera" }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+    expect(screen.queryByText("Ya tienes tu cupo en esta clase.")).toBeNull();
   });
 });

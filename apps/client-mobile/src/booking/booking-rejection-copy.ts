@@ -35,6 +35,9 @@ const bookingRejections: Record<string, string> = {
   session_has_capacity: "Se liberó un lugar: ya puedes reservar.",
 };
 
+/** V02-08: she wanted off the waitlist and its place is already hers. */
+export const placeIsHersLine = "Ya tienes tu cupo en esta clase.";
+
 export function bookingRejectionMessage(code: string | undefined): string | null {
   return code === undefined ? null : (bookingRejections[code] ?? null);
 }

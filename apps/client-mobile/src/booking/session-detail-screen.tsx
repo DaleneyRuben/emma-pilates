@@ -257,6 +257,9 @@ export function SessionDetailScreen({
         {/* Redesign C04 (rule 27): the action and its line end the content. */}
         <View style={styles.actions} testID="session-footer">
           {message !== null ? <FooterNotice>{message}</FooterNotice> : null}
+          {actions.notice !== null && ownBooking !== null ? (
+            <NoticeRow icon="info" message={actions.notice} testID="session-place-notice" />
+          ) : null}
           {detail.yourBooking != null ? (
             <OwnBookingFooter
               booking={detail.yourBooking}
@@ -267,8 +270,7 @@ export function SessionDetailScreen({
               onLateHandled={() => setLateAsked(false)}
               openLateCancel={lateAsked}
               onCancelled={() => {
-                // Booking it again is a new Booking, not a replay of the cancelled one.
-                actions.forgetAttempt();
+                actions.startOver();
                 return Promise.all([
                   session.refetch(),
                   queryClient.invalidateQueries({
