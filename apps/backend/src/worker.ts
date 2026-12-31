@@ -43,7 +43,7 @@ const evaluationSlotIntervalMs = 60 * 60 * 1_000;
 const evaluationReminderIntervalMs = 60 * 1_000;
 const sessionStartCheckIntervalMs = 60 * 1_000;
 const retentionSweepIntervalMs = 60 * 60 * 1_000;
-const studioFactsIntervalMs = 24 * 60 * 60 * 1_000;
+const studioFactsIntervalMs = 15 * 60 * 1_000;
 const trainerPayDraftIntervalMs = 60 * 60 * 1_000;
 const pushReceiptIntervalMs = 5 * 60 * 1_000;
 const storeReviewUpkeepIntervalMs = 60 * 60 * 1_000;
@@ -329,7 +329,8 @@ export const startWorker = async (
           },
         ],
       },
-      // Studio facts recompute the current Bolivia month nightly (STU-001).
+      // Studio facts recompute the current Bolivia month once a night
+      // (STU-001): each pass asks whether tonight's run is done.
       {
         intervalMs: studioFactsIntervalMs,
         steps: [

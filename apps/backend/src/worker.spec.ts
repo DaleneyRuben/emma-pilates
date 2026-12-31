@@ -145,7 +145,8 @@ describe('worker entrypoint', () => {
     expect(founderMemberships.execute).toHaveBeenCalledTimes(1);
 
     await jest.advanceTimersByTimeAsync(55 * 60 * 1_000);
-    expect(dependencies.studioFacts.execute).toHaveBeenCalledTimes(1);
+    // Every 15 minutes it asks whether tonight's figures are done (V10-30).
+    expect(dependencies.studioFacts.execute).toHaveBeenCalledTimes(5);
     expect(pendingAccountCleanup.execute).toHaveBeenCalledTimes(2);
     expect(imageUploadCleanup.execute).toHaveBeenCalledTimes(2);
     expect(subscriptionReminders.execute).toHaveBeenCalledTimes(2);
@@ -153,11 +154,9 @@ describe('worker entrypoint', () => {
     // The review agenda follows the Booking Window, which moves at midnight.
     expect(dependencies.storeReviewUpkeep.execute).toHaveBeenCalledTimes(2);
 
-    await jest.advanceTimersByTimeAsync(23 * 60 * 60 * 1_000);
-    expect(dependencies.studioFacts.execute).toHaveBeenCalledTimes(2);
-
     await stopWorker();
-    expect(dependencies.studioFacts.execute).toHaveBeenCalledTimes(2);
+    await jest.advanceTimersByTimeAsync(60 * 60 * 1_000);
+    expect(dependencies.studioFacts.execute).toHaveBeenCalledTimes(5);
   });
 
   it('emits a sanitized signal when subscription reminders fail', async () => {

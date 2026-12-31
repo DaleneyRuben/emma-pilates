@@ -39,6 +39,7 @@ import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
 import { createSalaryReminders } from './back-office/payroll/salary-reminders';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
 import { keepStoreReviewStudio } from './booking/store-review/review-upkeep';
+import { recomputeStudioFactsOfTheNight } from './studio/nightly-studio-facts';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
 import { startWorker } from './worker';
@@ -167,7 +168,15 @@ async function bootstrap(): Promise<void> {
       expoAccessToken: environment.EXPO_ACCESS_TOKEN,
       now,
     }),
-    studioFacts: { execute: () => recomputeCurrentStudioMonth(prisma) },
+    studioFacts: {
+      execute: () => {
+        const now = new Date();
+        return recomputeStudioFactsOfTheNight(prisma, {
+          now,
+          recompute: () => recomputeCurrentStudioMonth(prisma, now),
+        });
+      },
+    },
     storeReviewUpkeep: {
       execute: () => keepStoreReviewStudio(prisma, { now }),
     },
