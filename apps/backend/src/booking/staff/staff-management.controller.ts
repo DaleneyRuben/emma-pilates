@@ -139,6 +139,7 @@ const statuses: Record<StaffManagementErrorCode, number> = {
   staff_member_not_active: HttpStatus.CONFLICT,
   email_change_not_pending: HttpStatus.NOT_FOUND,
   pay_period_trainer_only: HttpStatus.BAD_REQUEST,
+  evaluation_pay_nutritionist_only: HttpStatus.BAD_REQUEST,
 };
 
 const details: Record<StaffManagementErrorCode, string> = {
@@ -158,8 +159,8 @@ const details: Record<StaffManagementErrorCode, string> = {
   email_unchanged: 'The Staff Member already uses this email',
   staff_member_not_active: 'The Staff Member is not active',
   email_change_not_pending: 'No email change is waiting for confirmation',
-  pay_period_trainer_only:
-    'Only a Trainer has a pay period: the Coordinator and the Assistant are paid by month, the Nutritionist per Evaluation',
+  pay_period_trainer_only: 'Only a Trainer has a pay period',
+  evaluation_pay_nutritionist_only: 'Only a Nutritionist has this pay',
 };
 
 export const invalidRequest = (detail: string) =>

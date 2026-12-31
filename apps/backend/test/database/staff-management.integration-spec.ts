@@ -198,6 +198,34 @@ describe('Prisma staff management', () => {
     ).resolves.toBe(before);
   });
 
+  // V12-5
+  it('keeps a new Nutritionist’s pay per Evaluation from the month she is invited', async () => {
+    const nutritionist = await createStaffMember(
+      {
+        name: 'Nadia Vaca',
+        email: `nadia.${randomUUID()}@example.com`,
+        phone: null,
+        role: 'nutritionist',
+        branchIds: [branchId('Centro')],
+        evaluationPayCentavos: 6_000,
+      },
+      paola,
+      dependencies(),
+    );
+    await expect(
+      prisma.staffSalary.findMany({
+        where: { staffMemberId: nutritionist.id },
+        select: { kind: true, amountCentavos: true, createdByAccountId: true },
+      }),
+    ).resolves.toEqual([
+      {
+        kind: 'PER_EVALUATION',
+        amountCentavos: 6_000,
+        createdByAccountId: paola.accountId,
+      },
+    ]);
+  });
+
   it('marks a removed Branch assignment removed, keeps it, and grants its Branch again only when re-added', async () => {
     const created = await createStaffMember(
       {

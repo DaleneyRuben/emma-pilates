@@ -21,6 +21,7 @@ import { PhoneFormField } from "../../components/form/phone-field";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
+import { parseBolivianos } from "../../lib/money";
 import { formatWait, useCountdown } from "../../auth/use-countdown";
 import { currentSessionQueryOptions } from "../../session/session-queries";
 import { holdsEveryBranch } from "../people-search";
@@ -66,36 +67,43 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
   const role = useWatch({ control: form.control, name: "role" });
   const gender = useWatch({ control: form.control, name: "gender" });
 
-  const submit = form.handleSubmit(async ({ payPeriod, ...values }) => {
-    setFailure(null);
-    try {
-      const created = await change.mutateAsync({
-        kind: "create",
-        input: {
-          ...values,
-          branchIds: holdsEveryBranch(values.role) ? [] : values.branchIds,
-          // AFT-026: only a Trainer chooses one; the API refuses it otherwise.
-          ...(values.role === "trainer" ? { payPeriod } : {}),
-        },
-      });
-      onDone(
-        created.invitationReopened === true
-          ? `${created.name} ya tenía una invitación pendiente. La abrimos y enviamos un enlace nuevo; su rol, su género y sus sucursales no cambiaron.`
-          : `Invitación enviada a ${values.email}: tiene 7 días para activar su cuenta.`,
-      );
-    } catch (error) {
-      if (isAccountEmailLimit(error)) {
-        startAccountWait(error.problem.retryAfterSeconds ?? 0);
-        return;
+  const submit = form.handleSubmit(
+    async ({ payPeriod, evaluationPay, ...values }) => {
+      setFailure(null);
+      const evaluationPayCentavos = parseBolivianos(evaluationPay ?? "");
+      try {
+        const created = await change.mutateAsync({
+          kind: "create",
+          input: {
+            ...values,
+            branchIds: holdsEveryBranch(values.role) ? [] : values.branchIds,
+            // AFT-026: only a Trainer chooses one; the API refuses it otherwise.
+            ...(values.role === "trainer" ? { payPeriod } : {}),
+            // V12-5: and only a Nutritionist is paid per Evaluation.
+            ...(values.role === "nutritionist" && evaluationPayCentavos !== null
+              ? { evaluationPayCentavos }
+              : {}),
+          },
+        });
+        onDone(
+          created.invitationReopened === true
+            ? `${created.name} ya tenía una invitación pendiente. La abrimos y enviamos un enlace nuevo; su rol, su género y sus sucursales no cambiaron.`
+            : `Invitación enviada a ${values.email}: tiene 7 días para activar su cuenta.`,
+        );
+      } catch (error) {
+        if (isAccountEmailLimit(error)) {
+          startAccountWait(error.problem.retryAfterSeconds ?? 0);
+          return;
+        }
+        const problem = staffProblem(error);
+        if (problem.field === undefined) {
+          setFailure(problem.message);
+        } else {
+          form.setError(problem.field, { message: problem.message });
+        }
       }
-      const problem = staffProblem(error);
-      if (problem.field === undefined) {
-        setFailure(problem.message);
-      } else {
-        form.setError(problem.field, { message: problem.message });
-      }
-    }
-  });
+    },
+  );
 
   return (
     <Form {...form}>
@@ -127,6 +135,21 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
           <StaffRoleFields control={form.control} role={role} gender={gender} />
           {role === "trainer" ? (
             <PayPeriodField control={form.control} />
+          ) : null}
+          {role === "nutritionist" ? (
+            <FormField
+              control={form.control}
+              name="evaluationPay"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pago por evaluación</FormLabel>
+                  <FormControl>
+                    <Input inputMode="decimal" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           ) : null}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
           {accountWait > 0 ? (

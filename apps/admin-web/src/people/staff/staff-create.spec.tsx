@@ -181,6 +181,7 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
         role: "nutritionist",
         gender: "female",
         branchIds: [centro.id, norte.id],
+        evaluationPayCentavos: 5_000,
       },
     ]);
     expect(

@@ -249,6 +249,12 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
               create: input.branchIds.map((branchId) => ({ branchId })),
             },
             payPeriods: { create: input.payPeriod ?? [] },
+            salaries: {
+              create:
+                input.evaluationPay === null
+                  ? []
+                  : { kind: 'PER_EVALUATION', ...input.evaluationPay },
+            },
           },
         });
         await accounts.createPendingAccount({
