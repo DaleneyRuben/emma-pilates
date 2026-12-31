@@ -30,16 +30,16 @@ const isExpenseReportKey =
 
 /**
  * ADR-0042: a Supply change refreshes that Branch's Supply lists (the table,
- * the panels' Insumo list, the sidebar count, AW31's filter). Its withdrawal
- * history changes too when a Withdrawal is added or a Supply renamed or
- * archived; a Restock adds units only, so the history stays.
+ * the panels' Insumo list, the sidebar count, AW31's filter). Movimientos
+ * changes too when a Withdrawal or a Restock is recorded or a Supply renamed
+ * or archived; a new Supply has none.
  */
 export async function refreshAfterSupplyChange(
   queryClient: QueryClient,
   change: { branchId: string; kind: SupplyChangeKind },
 ): Promise<void> {
   const refreshes = [refreshBranchSupplies(queryClient, change.branchId)];
-  if (change.kind !== "create" && change.kind !== "restock") {
+  if (change.kind !== "create") {
     refreshes.push(
       queryClient.invalidateQueries({
         predicate: isBranchScopedKey(withdrawalsPath, change.branchId),
