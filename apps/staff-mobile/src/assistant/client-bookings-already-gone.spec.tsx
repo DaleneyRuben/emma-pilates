@@ -68,6 +68,8 @@ describe("a Client's booking that was already cancelled", () => {
     take();
     await cancel(screen, id);
     expect(screen.getByText("Reserva cancelada")).toBeOnTheScreen();
+    // It may have been moved to another day, with its class still spent.
+    expect(screen.queryByText(/La clase volvió a/)).toBeNull();
     expect(screen.queryByText(cancelFailed)).toBeNull();
   });
 

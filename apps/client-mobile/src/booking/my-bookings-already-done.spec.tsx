@@ -30,6 +30,8 @@ describe("Mis reservas when the server had already done it", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
 
     expect(await screen.findByText("Reserva cancelada")).toBeOnTheScreen();
+    // It may have been moved to another day, with its class still spent.
+    expect(screen.queryByText(/La clase volvió a/)).toBeNull();
     expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen();
     expect(screen.queryByTestId("bookings-failure")).toBeNull();
   });

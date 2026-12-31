@@ -169,7 +169,7 @@ export function ClientBookingsScreen({
   const [failure, setFailure] = useState<string | null>(null);
   // Walkthrough n.º 29: a cancellation is confirmed like a booking is; a late
   // one spent the class, so it does not say the class went back.
-  const [cancelledShown, setCancelledShown] = useState<"returned" | "spent" | null>(null);
+  const [cancelledShown, setCancelledShown] = useState<"returned" | "unsaid" | null>(null);
   const cancelledNotice = useStickyNotice(cancelledShown ?? undefined, () =>
     setCancelledShown(null),
   );
@@ -212,7 +212,8 @@ export function ClientBookingsScreen({
     // «Reserva confirmada» no longer holds once a booking is cancelled,
     // often the one it confirmed (MOB-074).
     dismissNotice();
-    setCancelledShown(cancelling.late ? "spent" : "returned");
+    // One already gone may have been moved, its class still spent.
+    setCancelledShown(cancelling.late || failed !== null ? "unsaid" : "returned");
   };
 
   const leave = async (item: AssistantClientBookingDto) => {

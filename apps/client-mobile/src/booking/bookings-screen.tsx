@@ -62,8 +62,7 @@ import { nextBookedClass } from "./next-class-hero";
 import type { ConfirmedBooking } from "./session-detail-screen";
 import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
-import { planClasses } from "../home/plan-classes";
-import { classesLeftNote } from "./free-class-notice";
+import { CancelledNotice } from "./cancelled-notice";
 
 type BookingsTab = "history" | "upcoming";
 
@@ -110,7 +109,9 @@ export function BookingsScreen({
   const [placeIn, setPlaceIn] = useState<string | null>(null);
   // Walkthrough n.º 29: a cancellation is confirmed like a booking is.
   // FIX-019: with the Subscription the cancelled Booking had consumed.
-  const [cancelled, setCancelled] = useState<{ subscriptionId?: string } | undefined>();
+  const [cancelled, setCancelled] = useState<
+    { returned: boolean; subscriptionId?: string } | undefined
+  >();
   const cancelledNotice = useStickyNotice(cancelled, () => setCancelled(undefined));
   // FIX-090: leaving the waitlist is confirmed afterwards, like a cancel.
   const [leftShown, setLeftShown] = useState(false);
@@ -166,14 +167,14 @@ export function BookingsScreen({
     setFailure(null);
     setPlaceIn(null);
     setCancelled(undefined);
-    let accepted = false;
+    let accepted: "now" | "before" | null = null;
     try {
       const response = await cancelBooking(cancelling.bookingId, undefined, fetcher);
       if (response.status === 204 || alreadyCancelled(problemCode(response.data))) {
         // «Reserva confirmada · Te quedan N clases» no longer holds once a
         // Booking is cancelled, often the one it confirmed (MOB-074).
         dismissConfirmed();
-        accepted = true;
+        accepted = response.status === 204 ? "now" : "before";
       } else {
         setFailure(
           bookingRejectionMessage(problemCode(response.data)) ??
@@ -188,7 +189,12 @@ export function BookingsScreen({
       setCancelling(null);
       await refresh();
       // After the refresh, so the toast's count is the one the cancel left.
-      if (accepted) setCancelled({ subscriptionId: cancelling.subscriptionId });
+      if (accepted !== null) {
+        setCancelled({
+          returned: accepted === "now",
+          subscriptionId: cancelling.subscriptionId,
+        });
+      }
     }
   };
 
@@ -409,18 +415,10 @@ export function BookingsScreen({
         onOpenGuide={openGuide}
       />
       {cancelledNotice !== null && confirmed === null ? (
-        <BrandToast
-          // This sheet only cancels outside the window, where the class comes
-          // back (restoreBookedClass); a late one goes through the class detail.
-          note={
-            isGuestPass(freed)
-              ? "Tu clase de invitada vuelve a estar disponible."
-              : freed === null
-                ? "La clase volvió a tu plan"
-                : `La clase volvió a tu plan · ${classesLeftNote(planClasses(freed).left)}`
-          }
+        <CancelledNotice
           onClose={() => setCancelled(undefined)}
-          title="Reserva cancelada"
+          returned={cancelledNotice.returned}
+          returnedTo={freed}
         />
       ) : null}
       {leftNotice !== null && confirmed === null && cancelledNotice === null ? (
