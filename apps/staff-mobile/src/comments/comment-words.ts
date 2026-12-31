@@ -1,8 +1,9 @@
-import type {
-  AdminFeedbackDto,
-  ListAdminFeedbackApp,
-  ListAdminFeedbackStatus,
-  ListAdminFeedbackType,
+import {
+  staffRoleLabel,
+  type AdminFeedbackDto,
+  type ListAdminFeedbackApp,
+  type ListAdminFeedbackStatus,
+  type ListAdminFeedbackType,
 } from "@pilates/api-contracts";
 
 // Walkthrough n.º 11 (E-F18, E-F19, E-F25): the words the Staff app's
@@ -81,18 +82,12 @@ export function commentTime(createdAt: string, now: Date): string {
 export const commentSentAt = (createdAt: string) =>
   `${commentDay(createdAt)} · ${clock(new Date(createdAt))}`;
 
-const roleWords: Record<AdminFeedbackDto["role"], string> = {
-  administrator: "Administradora",
-  assistant: "Asistente",
-  client: "Clienta",
-  coordinator: "Coordinadora",
-  nutritionist: "Nutricionista",
-  trainer: "Instructora",
+/** «Clienta · ana@example.com» under the sender's name (E-F19), a Role in the person's gender. */
+export const senderLine = (comment: AdminFeedbackDto) => {
+  const role =
+    comment.role === "client" ? "Clienta" : staffRoleLabel(comment.role, comment.senderGender);
+  return `${role} · ${comment.senderEmail}`;
 };
-
-/** «Clienta · ana@example.com» under the sender's name (E-F19). */
-export const senderLine = (comment: AdminFeedbackDto) =>
-  `${roleWords[comment.role]} · ${comment.senderEmail}`;
 
 /** «App de clientas · 1.1.0 · iOS 26.2» (E-F19). */
 export const appLine = (comment: AdminFeedbackDto) =>
