@@ -15,7 +15,7 @@ type Transaction = Prisma.TransactionClient;
 
 // Her current Subscription or, before its first day, her paid Plan yet to
 // start (booking ADR-0021). Never her own Guest Pass.
-const findRewardSubscription = async (
+export const findRewardSubscription = async (
   transaction: Transaction,
   hostClientId: string,
   now: Date,
@@ -28,6 +28,7 @@ const findRewardSubscription = async (
       state: SubscriptionState.ACTIVE,
       startsOn: { lte: today },
       endsOn: { gte: today },
+      endedByVoid: false,
       ...notGuestPass,
     },
     orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],

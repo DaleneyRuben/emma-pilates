@@ -7,6 +7,10 @@ import {
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
 import { hasEarlierPlanPayment } from './founder-plan-history';
+import {
+  collectOwedInviteReward,
+  findRewardSubscription,
+} from './grant-invite-reward';
 import { standingPlanWhere } from './gift-class-history';
 import {
   readFriendsOfRewards,
@@ -322,6 +326,20 @@ const reowe = async (
       metadata: { clientId: context.clientId },
     });
   }
+  // Already paid, that next Plan has no sale left to collect them.
+  const next = await findRewardSubscription(
+    transaction,
+    context.clientId,
+    context.now,
+  );
+  if (next === null) return;
+  await collectOwedInviteReward(transaction, {
+    hostClientId: context.clientId,
+    subscriptionId: next.id,
+    author: context.actor,
+    now: context.now,
+    correlationId: context.paymentId,
+  });
 };
 
 // FIX-064: campaign classes the voided Plan collected while owed are owed
