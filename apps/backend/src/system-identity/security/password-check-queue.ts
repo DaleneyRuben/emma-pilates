@@ -27,26 +27,33 @@ export const createPasswordCheckQueue = ({
   slots: number;
   longestWaitMilliseconds: number;
 }) => {
-  // A Map keeps insertion order, so its first lane is the next to be served.
-  const lanes = new Map<Lane, Set<() => void>>();
+  // The first line is the next to be served; none of them is ever empty.
+  let lines: { lane: Lane; waiting: (() => void)[] }[] = [];
   let running = 0;
 
   const startNext = (): void => {
-    const next = lanes.entries().next();
-    if (next.done === true || running >= slots) return;
-    const [lane, waiting] = next.value;
-    const [start] = waiting;
-    waiting.delete(start);
-    lanes.delete(lane);
-    if (waiting.size > 0) lanes.set(lane, waiting);
+    if (running >= slots) return;
+    const line = lines.shift();
+    const start = line?.waiting.shift();
+    if (line === undefined || start === undefined) return;
+    if (line.waiting.length > 0) lines.push(line);
     running += 1;
     start();
   };
 
-  const leave = (lane: Lane, start: () => void): void => {
-    const waiting = lanes.get(lane);
-    waiting?.delete(start);
-    if (waiting?.size === 0) lanes.delete(lane);
+  const join = (lane: Lane, start: () => void): void => {
+    const line = lines.find((entry) => entry.lane === lane);
+    if (line === undefined) lines.push({ lane, waiting: [start] });
+    else line.waiting.push(start);
+  };
+
+  const leave = (start: () => void): void => {
+    lines = lines
+      .map(({ lane, waiting }) => ({
+        lane,
+        waiting: waiting.filter((entry) => entry !== start),
+      }))
+      .filter(({ waiting }) => waiting.length > 0);
   };
 
   const turn = (lane: Lane): Promise<void> =>
@@ -56,12 +63,11 @@ export const createPasswordCheckQueue = ({
         clearTimeout(deadline);
         resolve();
       };
-      const waiting = lanes.get(lane) ?? new Set();
-      lanes.set(lane, waiting.add(start));
+      join(lane, start);
       // Nobody is looking at a screen when a job or a script hashes.
       if (lane !== null) {
         deadline = setTimeout(() => {
-          leave(lane, start);
+          leave(start);
           reject(new PasswordChecksBusyError(retryAfterSeconds));
         }, longestWaitMilliseconds);
       }
