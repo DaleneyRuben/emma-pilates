@@ -1,6 +1,7 @@
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { createPrismaObservation } from '../../src/booking/payments/observation/prisma-observation';
 import { createPrismaRegularization } from '../../src/booking/payments/observation/prisma-regularization';
+import { createPrismaAdministratorPayments } from '../../src/booking/payments/prisma-administrator-payments';
 import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
 import { saveNextVersion } from '../../src/booking/studio-settings/save-next-version';
 import type { NewNotification } from '../../src/notifications/prisma-notification-store';
@@ -158,13 +159,26 @@ describe('regularize an observed payment (PostgreSQL)', () => {
       const subjects = await readNotificationSubjects(world.prisma, rows);
       return rows.map((row) => subjects.get(row.id)?.review);
     };
+    // The admin web cannot show it, so it says how many wait in the Staff app.
+    const waiting = async () =>
+      (
+        await createPrismaAdministratorPayments(world.prisma).list({
+          page: 1,
+          pageSize: 1,
+          status: 'pending',
+          invoice: 'all',
+        })
+      ).regularizationCount;
+    const before = await waiting();
     const later = (minutes: number) =>
       new Date(now.getTime() + minutes * 60_000);
 
     await send(later(1));
     const pending = { outcome: 'pending', decidedByName: null };
     expect(await reviews()).toMatchObject([pending]);
+    expect(await waiting()).toBe(before + 1);
     await real.reject({ paymentId, reason: 'Otro.', actor, now: later(2) });
+    expect(await waiting()).toBe(before);
     await send(later(3));
     const rejected = {
       outcome: 'rejected',
@@ -173,6 +187,7 @@ describe('regularize an observed payment (PostgreSQL)', () => {
     };
     expect(await reviews()).toMatchObject([rejected, pending]);
     await real.approve({ paymentId, actor, now: later(4) });
+    expect(await waiting()).toBe(before);
     expect(await reviews()).toMatchObject([
       rejected,
       { outcome: 'approved', decidedAt: later(4) },

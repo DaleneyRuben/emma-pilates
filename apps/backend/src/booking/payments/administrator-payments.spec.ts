@@ -30,6 +30,7 @@ const emptyPage = {
   pageSize: 20,
   totalItems: 0,
   pendingCount: 0,
+  regularizationCount: 0,
 };
 
 const ledger = (): AdministratorPaymentLedger => ({
