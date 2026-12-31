@@ -120,6 +120,10 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           setTotalBefore(amount);
         } else {
           setFailure(approvalRefusal(code, name, row.role));
+          // Nothing is left to pay: the list no longer has it, and says so.
+          if (code === "pay_statement_not_found") {
+            await queryClient.invalidateQueries({ queryKey: staffPayQueryKey() });
+          }
         }
         setSubmitting(false);
         return;

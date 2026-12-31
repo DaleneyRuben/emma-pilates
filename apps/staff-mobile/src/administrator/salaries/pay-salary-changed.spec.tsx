@@ -21,6 +21,42 @@ describe("Pagar un sueldo that changed meanwhile", () => {
     clearMobileQueryCache();
   });
 
+  const attachAndPay = async (screen: Awaited<ReturnType<typeof render>>) => {
+    await fireEvent.press(
+      await screen.findByTestId("administrator-home-salaries", {}, { timeout: 10_000 }),
+    );
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }),
+    );
+    await act(async () => {
+      await fireEvent.press(await screen.findByRole("button", { name: "Comprobante, Adjuntar" }));
+    });
+    await screen.findByRole("button", { name: "Comprobante, Adjunto" });
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+  };
+
+  // Its only sale was voided: the draft is withdrawn when it is paid.
+  it("says the salary is not to pay any more once nothing is left", async () => {
+    let rows = [sofia];
+    const runtime = createStaffRuntime(
+      routeFetcher(
+        homeRoutes({
+          [staffPayPath]: () => jsonResponse(staffPay(rows)),
+          "POST /api/v1/administrator/pay-statements/statement-sofia/approve": () => {
+            rows = [];
+            return jsonResponse({ code: "pay_statement_not_found" }, 404);
+          },
+        }),
+      ),
+      "administrator",
+    );
+    const screen = await render(<App runtime={runtime} />);
+    await attachAndPay(screen);
+
+    expect(await screen.findByText("Este sueldo no está por pagar")).toBeOnTheScreen();
+    expect(screen.queryByText(/^No pudimos/)).toBeNull();
+  });
+
   it("saves nothing, shows the new amount and says which it was", async () => {
     let row = sofia;
     const bodies: unknown[] = [];
@@ -38,17 +74,7 @@ describe("Pagar un sueldo that changed meanwhile", () => {
       "administrator",
     );
     const screen = await render(<App runtime={runtime} />);
-    await fireEvent.press(
-      await screen.findByTestId("administrator-home-salaries", {}, { timeout: 10_000 }),
-    );
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }),
-    );
-    await act(async () => {
-      await fireEvent.press(await screen.findByRole("button", { name: "Comprobante, Adjuntar" }));
-    });
-    await screen.findByRole("button", { name: "Comprobante, Adjunto" });
-    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+    await attachAndPay(screen);
 
     expect(
       await screen.findByText(

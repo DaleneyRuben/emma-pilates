@@ -12,7 +12,7 @@ import {
   attendanceInReviewMessage,
   attendancePendingMessage,
 } from "./attendance-pending-message";
-import { totalChanged } from "./total-changed";
+import { salaryGone, salaryGoneMessage, totalChanged } from "./total-changed";
 import { PayoutQrSlot } from "./payout-qr/payout-qr-slot";
 import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
 import { SalaryReceiptField, type SalaryReceipt } from "./salary-receipt-field";
@@ -39,6 +39,7 @@ const failures: Record<string, string> = {
   pay_statement_month_open:
     "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Otro período hasta ayer y vuelve a calcular.",
   pay_statement_attendance_in_review: attendanceInReviewMessage,
+  pay_statement_not_found: salaryGoneMessage,
   salary_receipt_not_ready: "No pudimos usar ese comprobante. Súbelo de nuevo.",
   salary_receipt_required: "Sube el comprobante para aprobar el pago.",
 };
@@ -121,6 +122,13 @@ export function ApproveStatementDialog({
       open={open}
       onOpenChange={(next) => {
         if (!next) {
+          // Read again only now: its card, and this dialog, leave the list.
+          if (salaryGone(approve.error)) {
+            void queryClient.invalidateQueries({
+              queryKey: payStatementsQueryOptions(period).queryKey,
+            });
+            void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
+          }
           approve.reset();
           setReceipt(null);
         }

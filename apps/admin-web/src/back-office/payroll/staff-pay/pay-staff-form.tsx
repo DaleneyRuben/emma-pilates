@@ -35,7 +35,7 @@ import {
   SalaryReceiptField,
   type SalaryReceipt,
 } from "../salary-receipt-field";
-import { totalChanged } from "../total-changed";
+import { salaryGone, totalChanged } from "../total-changed";
 import { OwedBlock } from "./owed-block";
 import { payFailure } from "./pay-failure";
 import { calculatedHelp } from "./staff-pay-format";
@@ -118,7 +118,8 @@ export function PayStaffForm({
       // 3-A6-02: the review opened after the page loaded; its row says so now.
       if (
         problem.code === "pay_statement_attendance_in_review" ||
-        totalChanged(error)
+        totalChanged(error) ||
+        salaryGone(error)
       ) {
         void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
       }

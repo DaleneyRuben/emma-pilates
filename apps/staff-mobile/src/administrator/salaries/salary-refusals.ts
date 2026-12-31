@@ -11,6 +11,7 @@ const refusals: Record<string, string> = {
   invalid_back_office_value: "Revisa el monto y la fecha del pago.",
   pay_statement_month_open: "Este sueldo todavía no se puede pagar: su mes sigue abierto.",
   pay_statement_already_paid: "Este sueldo ya estaba pagado.",
+  pay_statement_not_found: "Este sueldo ya no está por pagar.",
   // Not drawn: a class in review blocks paying her (E-D31's notice says it first).
   pay_statement_attendance_in_review:
     "Resuelve las asistencias en revisión antes de pagar este sueldo.",

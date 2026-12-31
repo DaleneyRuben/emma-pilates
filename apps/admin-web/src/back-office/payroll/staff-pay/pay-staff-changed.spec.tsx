@@ -88,4 +88,39 @@ describe("Sueldos › Personal › Pagar: the salary changed meanwhile", () => {
       }),
     ]);
   });
+
+  it("says nothing is left to pay, and reads the list again", async () => {
+    let rows = [sofiaMercado];
+    server.use(...signedInHandlers());
+    server.use(
+      payrollStaffHandler(),
+      ...salaryReceiptHandlers(),
+      http.get(apiUrl(staffPayPath), () => jsonResponse(staffPay(rows))),
+      http.post(
+        apiUrl(`${payStatementsPath}/${sofiaMercado.statement.id}/approve`),
+        () => {
+          rows = [];
+          return problemResponse(404, "pay_statement_not_found");
+        },
+      ),
+    );
+    const { user } = renderAdmin("/dinero/sueldos?month=2026-11");
+    const open = await screen.findByRole("button", {
+      name: "Pagar a Sofía Mercado",
+    });
+    await user.click(open);
+    const panel = await screen.findByRole("region", {
+      name: "Pagar a Sofía Mercado",
+    });
+    await attachSalaryReceipt(user, panel);
+    await user.click(
+      within(panel).getByRole("button", { name: "Pagar Bs 450" }),
+    );
+    await waitFor(() => expect(open).not.toBeInTheDocument());
+    expect(
+      within(panel).getByText(
+        "Este sueldo ya no está por pagar. Cierra y mira la lista.",
+      ),
+    ).toBeInTheDocument();
+  });
 });

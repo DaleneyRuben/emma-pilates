@@ -254,22 +254,30 @@ describe("AW12 «¿Qué estás pagando?»", () => {
     expect(within(panel).getByLabelText("Monto")).toHaveValue("");
   });
 
-  it("says when somebody else paid that salary first", async () => {
+  it.each([
+    [
+      409,
+      "pay_statement_already_paid",
+      "Este sueldo ya estaba pagado. Cierra y mira Pagados.",
+    ],
+    // Its only sale was voided: nothing is left to pay.
+    [
+      404,
+      "pay_statement_not_found",
+      "Este sueldo ya no está por pagar. Cierra y mira la lista.",
+    ],
+  ])("says why that salary is not paid: %s %s", async (status, code, text) => {
     owing(november);
     server.use(
       http.post(apiUrl(`${payStatementsPath}/:statementId/approve`), () =>
-        problemResponse(409, "pay_statement_already_paid"),
+        problemResponse(status, code),
       ),
     );
     const { panel, user } = await openFor(camila.id);
     await within(panel).findByRole("radio", { name: /noviembre/ });
     await user.click(save(panel));
 
-    expect(
-      await within(panel).findByText(
-        "Este sueldo ya estaba pagado. Cierra y mira Pagados.",
-      ),
-    ).toBeInTheDocument();
+    expect(await within(panel).findByText(text)).toBeInTheDocument();
     expect(records).toEqual([]);
   });
 

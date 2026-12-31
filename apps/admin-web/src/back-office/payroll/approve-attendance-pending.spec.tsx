@@ -143,6 +143,43 @@ describe("Sueldos por aprobar: what an approval answers", () => {
     ]);
   });
 
+  // A Coordinator without a base whose only sale was voided.
+  it("says nothing is left to pay, and the list follows once closed", async () => {
+    let listed = [statement];
+    server.use(
+      ...salaryReceiptHandlers(),
+      http.get(apiUrl(statementsPath), () => jsonResponse(listed)),
+      http.post(apiUrl(`${statementsPath}/statement-1/approve`), () => {
+        listed = [];
+        return problemResponse(404, "pay_statement_not_found");
+      }),
+    );
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Aprobar Bs 297" }),
+    );
+    const confirming = await screen.findByRole("alertdialog");
+    await attachSalaryReceipt(user, confirming);
+    await user.click(
+      within(confirming).getByRole("button", { name: "Aprobar Bs 297" }),
+    );
+    expect(
+      await within(confirming).findByText(
+        "Este sueldo ya no está por pagar. Cierra y mira la lista.",
+      ),
+    ).toBeVisible();
+    await user.click(
+      within(confirming).getByRole("button", { name: "Cerrar" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Aprobar Bs 297" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
   // The notice says it is in Pagados, so what was read there is old.
   it("reads Pagados and Personal again after approving", async () => {
     server.use(
