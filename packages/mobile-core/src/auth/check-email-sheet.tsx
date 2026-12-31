@@ -60,6 +60,7 @@ export function CheckEmailSheet({
   onCorrect,
   onResend,
   submitting,
+  waitMessage,
   waitSeconds,
 }: {
   kind: CheckEmailSheetKind;
@@ -69,6 +70,8 @@ export function CheckEmailSheet({
   onCorrect: () => void;
   onResend: () => void;
   submitting: boolean;
+  /** Why she waits: the server's limit or the phone's own count. */
+  waitMessage: string;
   /** What is left before she may ask for another email. */
   waitSeconds: number;
 }) {
@@ -100,7 +103,7 @@ export function CheckEmailSheet({
             <View style={styles.wait} testID="wait-notice">
               <Glyph color={colors.text} name="clock" size={18} strokeWidth={1.7} />
               <Text style={styles.optionText} variant="cuerpo">
-                El enlace que te enviamos sigue sirviendo.
+                {waitMessage}
               </Text>
             </View>
           ) : null}

@@ -11,6 +11,7 @@ import { BookingAccessDeniedError } from '../commands/create-booking';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { PaymentRuleError } from '../payments/payment-errors';
 import { notifyPaymentSubmitted } from '../payments/payment-submitted-notice';
+import { notifyLateReceipt } from './evaluation-payment-expiry';
 import { EvaluationRuleError } from './evaluation-errors';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { isEvaluationBookable } from './evaluation-rules';
@@ -213,11 +214,10 @@ export const attachEvaluationReceipt = async (
       deletionDueAt: null,
     },
   });
+  const notice = { paymentId: payment.id, now: input.now };
+  if (await notifyLateReceipt(transaction, recordNotification, notice)) return;
   // Walkthrough n.º 65: the same «Comprobante por revisar» a Plan raises.
-  await notifyPaymentSubmitted(transaction, recordNotification, {
-    paymentId: payment.id,
-    now: input.now,
-  });
+  await notifyPaymentSubmitted(transaction, recordNotification, notice);
 };
 
 export const evaluationReceiptOf = (

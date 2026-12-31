@@ -100,6 +100,20 @@ const computerBody = (title: string, code: string, buttons: string): string =>
   `<main style="box-sizing:border-box;width:100%;max-width:552px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
   `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
+// Follow-up 344p: the size of a code of up to 20 characters, when it fits.
+const codeSize = (code: string): number =>
+  code.length <= 16 ? 34 : code.length <= 18 ? 30 : 28;
+
+// Letters differ in width as phones do, so a code that does not fit its card is
+// written smaller until it does: letters do not always shrink in proportion.
+// Again when the font arrives or she turns the phone.
+const fitCode =
+  `<script>(function(){var code=document.getElementById('invite-code'),size=parseFloat(code.style.fontSize);` +
+  `var fit=function(){var now=size;code.style.fontSize=now+'px';` +
+  `while(code.scrollWidth>code.clientWidth&&now>10){now-=.5;code.style.fontSize=now+'px';}};` +
+  `fit();addEventListener('resize',fit);` +
+  `if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit);}})();</script>`;
+
 const render = (input: InviteLinkInput, iphone: boolean): string => {
   const noFreeClass = input.invite?.freeClass === false;
   const title =
@@ -120,7 +134,7 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
   const code =
     input.invite === null
       ? ''
-      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span style="font-family:'Crimson Pro',Georgia,serif;font-size:34px;font-weight:600;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
+      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span id="invite-code" style="font-family:'Crimson Pro',Georgia,serif;font-size:${codeSize(input.invite.code)}px;font-weight:600;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
   const buttons = iphone
     ? button(
         'solid',
@@ -147,6 +161,7 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
     (iphone
       ? phoneBody(title, code, buttons)
       : computerBody(title, code, buttons)) +
+    (input.invite === null ? '' : fitCode) +
     (iphone && input.invite !== null ? copyThenOpen(input.invite.code) : '') +
     `</body></html>`
   );

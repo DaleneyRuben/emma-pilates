@@ -147,7 +147,7 @@ export function CatalogPage<Row extends { id: string }>({
   const withReceipt = openRow !== undefined && receiptPanel?.(openRow) === true;
   const panelKey =
     panel.kind === "action"
-      ? `action:${panel.action.label}`
+      ? `action:${panel.action.label}:${panel.action.recordId ?? ""}`
       : (openRow?.id ?? "new");
   useColumnFocus(inColumn ? panelKey : undefined, opener);
 

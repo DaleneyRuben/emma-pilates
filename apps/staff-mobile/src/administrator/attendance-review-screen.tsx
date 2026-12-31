@@ -76,7 +76,7 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
   const fetcher = useStaffFetcher();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
   const queryClient = useQueryClient();
-  const reviews = useListAttendanceReviews({ fetcher });
+  const reviews = useListAttendanceReviews({ fetcher, query: { refetchOnMount: "always" } });
   const session = useGetSession(sessionId, { fetcher });
   const roster = useGetAdministratorSessionRoster(sessionId, { fetcher });
   const [answering, setAnswering] = useState<AnswerAttendanceReviewDtoAnswer | null>(null);
@@ -89,13 +89,18 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
       <ReviewColumn>{body}</ReviewColumn>
     </Screen>
   );
-  if (reviews.isPending || session.isPending || roster.isPending) {
+  const items = reviews.data?.status === 200 ? reviews.data.data.items : undefined;
+  const review = items?.find((item) => item.sessionId === sessionId && item.answer === null);
+  // A list read before the notice came does not hold it yet: only a fresh one
+  // says that the review is over.
+  const reading = reviews.isPending || (review === undefined && reviews.isFetching);
+  if (reading || session.isPending || roster.isPending) {
     return frame(<LoadingState label="Cargando la clase" />);
   }
-  const items = reviews.data?.status === 200 ? reviews.data.data.items : undefined;
   const klass = session.data?.status === 200 ? session.data.data : undefined;
   const list = roster.data?.status === 200 ? roster.data.data : undefined;
-  if (items === undefined || klass === undefined || list === undefined) {
+  const unread = items === undefined || (review === undefined && reviews.isError);
+  if (unread || klass === undefined || list === undefined) {
     return frame(
       <QueryFailure
         label="No pudimos cargar la clase."
@@ -107,7 +112,6 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
       />,
     );
   }
-  const review = items.find((item) => item.sessionId === sessionId && item.answer === null);
   if (review === undefined) {
     return frame(
       <EmptyState icon="check" title="Esta asistencia ya está resuelta." variant="plain" />,

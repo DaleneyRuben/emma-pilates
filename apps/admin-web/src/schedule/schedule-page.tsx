@@ -125,13 +125,21 @@ function BranchSchedule({
     ReadonlyMap<string, readonly UnreachedClientDto[]>
   >(new Map());
   const chosen = panel.mode === "edit" ? panel.session : undefined;
-  // A class cancelled here is the week's own once the week is read again.
+  const current = sessions.data?.find(({ id }) => id === chosen?.id);
+  // A class cancelled here is the week's own once the week is read again;
+  // any other keeps what it opened with, except who is in it (W1.5).
   const opened =
-    chosen !== undefined && unreached.has(chosen.id)
-      ? (sessions.data?.find(
-          ({ id, cancellation }) => id === chosen.id && cancellation != null,
-        ) ?? chosen)
-      : chosen;
+    chosen === undefined || current === undefined
+      ? chosen
+      : unreached.has(chosen.id)
+        ? current.cancellation == null
+          ? chosen
+          : current
+        : {
+            ...chosen,
+            bookedCount: current.bookedCount,
+            waitlistCount: current.waitlistCount,
+          };
   const close = () => setPanel({ mode: "closed" });
   const done = (message: string | null) => {
     close();

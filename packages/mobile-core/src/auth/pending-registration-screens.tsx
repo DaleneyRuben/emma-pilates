@@ -7,9 +7,11 @@ import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { isEmailAddress } from "./email-address";
+import type { EmailRequestLog } from "./email-request-log";
 import { useCountdown } from "./countdown";
-import { limitKeepsCurrentLink } from "./request-limit-copy";
+import { limitKeepsCurrentLink, ownWaitCopy } from "./request-limit-copy";
 import { ResultScreen } from "./result-screen";
+import { useEmailWait } from "./use-email-wait";
 
 // ADR-0029: the pending registration is removed after 7 days without a
 // verification, correction, or resend; each correction or resend restarts it.
@@ -51,11 +53,13 @@ export function RegistrationLapsed({
 
 export function CorrectEmailScreen({
   api,
+  emailRequestLog,
   onBack,
   onCorrected,
   pending,
 }: {
   api: AuthenticationApi;
+  emailRequestLog: EmailRequestLog;
   onBack: () => void;
   onCorrected: (pending: PendingRegistration) => void;
   pending: PendingRegistration;
@@ -63,7 +67,14 @@ export function CorrectEmailScreen({
   const [email, setEmail] = useState(pending.email);
   const [error, setError] = useState<string | undefined>(undefined);
   const [failure, setFailure] = useState<string | null>(null);
-  const [waitSeconds, startWait] = useCountdown();
+  const [serverWait, startWait] = useCountdown();
+  const { hold, wait: emailWait } = useEmailWait(emailRequestLog, email);
+  const limited =
+    serverWait > 0
+      ? { message: limitKeepsCurrentLink, seconds: serverWait }
+      : emailWait === null
+        ? null
+        : { message: ownWaitCopy(emailWait.limit), seconds: emailWait.seconds };
   const [submitting, setSubmitting] = useState(false);
 
   async function submit() {
@@ -75,13 +86,17 @@ export function CorrectEmailScreen({
     }
 
     setError(undefined);
+    // V03-24: the server would answer as if it had sent another one.
+    if (hold()) return;
     setSubmitting(true);
 
     try {
-      const result = await api.correctRegistrationEmail({
-        email: email.trim(),
-        registrationContinuation: pending.registrationContinuation,
-      });
+      const result = await emailRequestLog.send(email, () =>
+        api.correctRegistrationEmail({
+          email: email.trim(),
+          registrationContinuation: pending.registrationContinuation,
+        }),
+      );
       onCorrected(restartPendingWindow({ ...pending, email: result.email }));
     } catch (failed) {
       const wait = serverWaitSeconds(failed);
@@ -109,17 +124,17 @@ export function CorrectEmailScreen({
       />
       {/* C01m3: between the field and «Enviar enlace», the danger aviso. */}
       {failure === null ? null : <FormAlert>{failure}</FormAlert>}
-      {waitSeconds > 0 ? (
+      {limited === null ? null : (
         <WaitNotice
-          message={limitKeepsCurrentLink}
-          remainingSeconds={waitSeconds}
+          message={limited.message}
+          remainingSeconds={limited.seconds}
           waitLabel="Podrás intentarlo en"
         />
-      ) : null}
+      )}
       <View style={styles.send}>
         <PrimaryButton
           busy={submitting}
-          disabled={waitSeconds > 0}
+          disabled={limited !== null}
           label="Enviar enlace"
           onPress={submit}
         />

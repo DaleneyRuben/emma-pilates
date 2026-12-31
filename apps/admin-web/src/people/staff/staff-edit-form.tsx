@@ -39,7 +39,11 @@ import {
   type StaffFormOutput,
 } from "./staff-form-schema";
 import { StaffPhotoBlock } from "./staff-photo-block";
-import { isAccountEmailLimit, staffProblem } from "./staff-problems";
+import {
+  isAccountEmailLimit,
+  memberProblem,
+  staffProblem,
+} from "./staff-problems";
 import { useStaffChange } from "./staff-queries";
 import { StaffRoleFields } from "./staff-role-fields";
 import { PanelBlock } from "../../components/panel/summary-rows";
@@ -207,7 +211,7 @@ export function StaffEditForm({
         }
         return;
       }
-      const problem = staffProblem(error);
+      const problem = memberProblem(error, { ...member, name });
       // The contact landed before the Role or Branches failed.
       const saved = contactSaved
         ? "Guardamos el nombre y el teléfono, pero no el resto. "

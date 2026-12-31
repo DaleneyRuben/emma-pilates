@@ -7,7 +7,7 @@ import {
 } from './administration-errors';
 import { findRowClash, type ScheduleRow } from './schedule-rows';
 import {
-  createAndMaterialize,
+  createOnce,
   requireAssignable,
   requireEndAfterStart,
   scheduleTransaction,
@@ -56,7 +56,7 @@ export const createPrismaScheduleBatch = (
         const schedules = [];
         for (const row of input.rows) {
           schedules.push(
-            await createAndMaterialize(
+            await createOnce(
               transaction,
               {
                 branchId: input.branchId,

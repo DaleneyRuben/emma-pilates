@@ -8,7 +8,7 @@ import {
   contactCountOf,
   useContactLists,
 } from "../people/contact-alerts/use-contact-count";
-import { pendingPaymentCountQueryOptions } from "../payments/payment-queries";
+import { pendingPaymentCountsQueryOptions } from "../payments/payment-queries";
 import type { PendingCounts } from "./home-pending";
 
 /**
@@ -27,12 +27,14 @@ export function usePendingCounts({
   month: string;
 }): {
   counts: PendingCounts;
+  /** New receipts that only the Staff app reviews; they are no tile. */
+  receiptsInApp: number;
   loading: boolean;
   /** The first read that never answered, and how to ask for them again. */
   failure: { error: unknown; retry: () => void } | undefined;
 } {
   const payments = useQuery({
-    ...pendingPaymentCountQueryOptions(),
+    ...pendingPaymentCountsQueryOptions(),
     enabled: seesMoney,
   });
   const freezes = useQuery(requestedFreezesQueryOptions());
@@ -87,8 +89,9 @@ export function usePendingCounts({
             error: first.error,
             retry: () => failed.forEach((query) => void query.refetch()),
           },
+    receiptsInApp: payments.data?.receiptsInApp ?? 0,
     counts: {
-      payments: payments.data ?? 0,
+      payments: payments.data?.toReview ?? 0,
       freezes: freezes.data?.totalItems ?? 0,
       contactAlerts: contactCountOf(contactLists),
       feedback: feedback.data?.newCount ?? 0,

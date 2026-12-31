@@ -9,10 +9,10 @@ import {
   AUTHENTICATION_EMAIL_QUEUE,
   parseAuthenticationEmailJob,
 } from '../../src/jobs/authentication-email/authentication-email-job';
-import { AuthenticationLinkCipher } from '../../src/system-identity/security/authentication-link-cipher';
 import { authenticationTokens } from '../../src/system-identity/security/authentication-token-service';
 import {
   digestTestEmail,
+  testLinkCipher,
   RegistrationWorld,
   startRegistrationWorld,
 } from './client-registration-test-support';
@@ -45,10 +45,7 @@ describe('the status of a pending Client registration', () => {
       }),
       passwordHasher: { hash: () => Promise.resolve('argon2id-hash') },
       tokenIssuer: authenticationTokens,
-      linkCipher: new AuthenticationLinkCipher(
-        'local-test-key',
-        Buffer.alloc(32, 7),
-      ),
+      linkCipher: testLinkCipher(),
       now: () => now,
       newId: randomUUID,
     }).execute({
@@ -76,10 +73,10 @@ describe('the status of a pending Client registration', () => {
           data.accountId === account.id,
       )?.data,
     );
-    const secret = await new AuthenticationLinkCipher(
-      'local-test-key',
-      Buffer.alloc(32, 7),
-    ).decrypt(job.encryptedLinkSecret, job.encryptionKeyId);
+    const secret = await testLinkCipher().decrypt(
+      job.encryptedLinkSecret,
+      job.encryptionKeyId,
+    );
     await new VerifyClientEmail({
       gateway: new PrismaClientRegistrationUnitOfWork({
         prisma,
@@ -97,6 +94,7 @@ describe('the status of a pending Client registration', () => {
       registrationContinuation,
       now: at,
       digestEmail: digestTestEmail,
+      openDecoy: (secret) => testLinkCipher().openDecoy(secret),
     });
 
   const suppress = async (
@@ -176,20 +174,38 @@ describe('the status of a pending Client registration', () => {
     );
   });
 
-  // RW-clientas-ficha-correo-rebotado: the Clientas file asks the same
-  // question about a pending Client's address.
-  it('tells the Clientas file the same about a pending address', async () => {
+  // RW-clientas-ficha-correo-rebotado and audit V09-6: the Clientas file asks
+  // the same question about any Client's address, active ones too.
+  it('tells the Clientas file when an address bounced', async () => {
     const bounced = await register();
     await suppress(bounced.email, 'HARD_BOUNCE');
     const quiet = await register();
-    const isBounced = (email: string) =>
+    await suppress(quiet.email, 'COMPLAINT');
+    const account = await prisma.account.findFirstOrThrow({
+      where: { email: bounced.email },
+      select: { id: true, clientId: true },
+    });
+    await prisma.account.update({
+      where: { id: account.id },
+      data: { activatedAt: new Date() },
+    });
+    const delivery = (clientId: string, email: string) =>
       new PrismaClientInvitationUnitOfWork({
         prisma,
         boss: world.boss,
         digestEmail: digestTestEmail,
-      }).execute((transaction) => transaction.isEmailBounced(email));
+      }).execute(async (transaction) => ({
+        email: await transaction.findClientEmail(clientId),
+        bouncedAt: await transaction.emailBouncedAt(email),
+      }));
 
-    await expect(isBounced(bounced.email)).resolves.toBe(true);
-    await expect(isBounced(quiet.email)).resolves.toBe(false);
+    const active = account.clientId ?? '';
+    await expect(delivery(active, bounced.email)).resolves.toEqual({
+      email: bounced.email,
+      bouncedAt: expect.any(Date) as Date,
+    });
+    await expect(delivery(active, quiet.email)).resolves.toMatchObject({
+      bouncedAt: null,
+    });
   });
 });

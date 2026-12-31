@@ -116,6 +116,14 @@ describe("notificationIcon", () => {
 });
 
 describe("singleNoticeLabel", () => {
+  // V07-04: «Revísalo antes de esa hora.» says no hour without its title.
+  it("leads a payment about to lapse with its hour when the server says no more", () => {
+    const title = "Un pago vence hoy a las 16:00";
+    expect(singleNoticeLabel(one("payment_expiring", title, "Revísalo antes de esa hora."))).toBe(
+      `${title}. Revísalo antes de esa hora.`,
+    );
+  });
+
   const one = (type: string, title: string, message: string) => ({
     ...notice("x", type, "2026-11-18T15:00:00.000Z", null, title),
     message,

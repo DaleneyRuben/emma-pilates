@@ -4,6 +4,7 @@ import type {
   AuthenticationEmailMessage,
 } from './authentication-email-delivery';
 import { deliverAuthenticationEmail } from './authentication-email-delivery';
+import { AuthenticationEmailDeliveryError } from './authentication-email-failure';
 
 // The purpose a link token carries; the notice job shares its token.
 export type AuthenticationLinkPurpose = Exclude<
@@ -61,12 +62,20 @@ export type AuthenticationEmailProcessorDependencies = {
   suppressions: EmailSuppressionReader;
 };
 
+// A read that fails says nothing about the email: the job tries again.
+const readForEmail = <Result>(read: Promise<Result>): Promise<Result> =>
+  read.catch((cause: unknown) => {
+    throw new AuthenticationEmailDeliveryError('database', { cause });
+  });
+
 export const processAuthenticationEmail = async (
   job: AuthenticationEmailJob,
   now: Date,
   dependencies: AuthenticationEmailProcessorDependencies,
 ): Promise<'delivered' | 'stale' | 'suppressed'> => {
-  const state = await dependencies.stateReader.find(job.authenticationTokenId);
+  const state = await readForEmail(
+    dependencies.stateReader.find(job.authenticationTokenId),
+  );
   const notice = job.purpose === 'email_change_notice';
   const linkPurpose = notice ? 'email_change' : job.purpose;
 
@@ -87,7 +96,7 @@ export const processAuthenticationEmail = async (
     linkPurpose === 'email_change' && !notice
       ? (state.pendingEmail as string)
       : state.email;
-  if (await dependencies.suppressions.isSuppressed(recipient)) {
+  if (await readForEmail(dependencies.suppressions.isSuppressed(recipient))) {
     return 'suppressed';
   }
 

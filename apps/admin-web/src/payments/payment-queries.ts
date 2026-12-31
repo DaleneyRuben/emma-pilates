@@ -35,18 +35,21 @@ export const paymentTableQueryOptions = (search: PaymentSearch) => {
   });
 };
 
-// The sidebar's Pagos badge: one row is enough to learn the studio count.
+// The sidebar's Pagos badge: one row is enough to learn the studio counts.
 const badgeParams: ListAdminPaymentsParams = {
   page: 1,
   pageSize: 1,
   status: "pending",
 };
 
-export const pendingPaymentCountQueryOptions = () =>
+export const pendingPaymentCountsQueryOptions = () =>
   queryOptions({
     queryKey: getListAdminPaymentsQueryKey(badgeParams),
     queryFn: ({ signal }) => readPage(badgeParams, signal),
-    select: (page) => page.pendingCount,
+    select: (page) => ({
+      toReview: page.pendingCount,
+      receiptsInApp: page.regularizationCount,
+    }),
   });
 
 // «Factura por subir · 1»: the same one row, for the sales without invoice.

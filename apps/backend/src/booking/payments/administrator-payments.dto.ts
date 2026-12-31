@@ -136,6 +136,13 @@ export class AdminPaymentPageDto {
     description: 'Pending transfers in the whole studio, whatever the filters',
   })
   pendingCount!: number;
+
+  @ApiProperty({
+    minimum: 0,
+    description:
+      'New receipts of observed Payments waiting for a decision, which only the Staff app shows',
+  })
+  regularizationCount!: number;
 }
 
 // ADR-0062: the state allowlist and a Client name search, nothing else.

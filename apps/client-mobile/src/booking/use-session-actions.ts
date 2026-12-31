@@ -4,6 +4,7 @@ import {
   getGetSessionQueryKey,
   getListSessionAvailabilityQueryKey,
   getListUpcomingBookingsQueryKey,
+  getSession,
   joinSessionWaitlist,
   leaveWaitlist,
   type SessionDetailDto,
@@ -13,13 +14,14 @@ import { usePushNotifications } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useFocusEffect } from "@react-navigation/native";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
 import { actionFailure } from "./action-failure";
 import { readAfterBooking } from "./after-booking";
 import { blocksBooking } from "./blocked-footer";
-import { problemMessage } from "./session-detail-copy";
+import { placeIsHersLine } from "./booking-rejection-copy";
+import { classCancelledLine, classStartedLine, problemMessage } from "./session-detail-copy";
 import type { MovingBooking } from "./same-day-alternatives";
 import type { ConfirmedBooking } from "./session-detail-screen";
 
@@ -41,6 +43,9 @@ export type DetailNavigation = {
     (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
   };
 };
+
+/** Not an answer from the API itself, so the command may have got through. */
+const unanswered = (status: number) => status >= 500;
 
 /** What this screen did to her waitlist entry; null until she joins or leaves here. */
 type LocalEntry = { kind: "joined"; id?: string } | { kind: "left" } | null;
@@ -64,6 +69,8 @@ export function useSessionActions(
   const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Said in the neutral ink over her booking: nothing failed.
+  const [notice, setNotice] = useState<string | null>(null);
   // Follow-up 337h (C04k2–C04k8): a refusal a retry cannot fix blocks the class.
   // `plan` is the read it was refused against: a changed plan ends it.
   const [refusal, setRefusal] = useState<{ code: string; plan: unknown; reason: string } | null>(
@@ -74,6 +81,16 @@ export function useSessionActions(
   useFocusEffect(useCallback(() => setRefusal(null), []));
   const [forcedFull, setForcedFull] = useState(false);
   const [local, setLocal] = useState<LocalEntry>(null);
+  // ADR-0060: one key per intended action. It is kept only while its answer is
+  // unknown, so a retry replays the booking the first try may have made.
+  const attempt = useRef<{ action: "book" | "join"; key: string } | null>(null);
+  const keyFor = (action: "book" | "join"): string => {
+    if (attempt.current?.action !== action) attempt.current = { action, key: randomUUID() };
+    return attempt.current.key;
+  };
+  const forgetAttempt = () => {
+    attempt.current = null;
+  };
   const upcoming = useListUpcomingBookings({ fetcher, query: { refetchOnMount: "always" } });
   const listedEntry =
     upcoming.data?.status === 200
@@ -86,6 +103,20 @@ export function useSessionActions(
   const refreshUpcoming = () =>
     queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() });
 
+  /**
+   * `booking_access_denied` is the server's one word for a class that started
+   * and for one the studio cancelled; only a cancelled class is not found.
+   */
+  const refuseClosedClass = async (detail: SessionDetailDto, code: string) => {
+    const read = await getSession(detail.id, undefined, fetcher);
+    const status: number = read.status;
+    // Without that answer there is no telling which of the two it is.
+    if (status !== 200 && status !== 404) throw new Error("session_unread");
+    const reason = status === 404 ? classCancelledLine : classStartedLine;
+    setRefusal({ code, plan, reason });
+    void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
+  };
+
   const book = async (detail: SessionDetailDto) => {
     setSubmitting(true);
     setMessage(null);
@@ -96,11 +127,12 @@ export function useSessionActions(
         {
           headers: {
             "Content-Type": "application/json",
-            "idempotency-key": randomUUID(),
+            "idempotency-key": keyFor("book"),
           },
         },
         fetcher,
       );
+      if (!unanswered(response.status)) forgetAttempt();
 
       if (response.status === 201) {
         const after = await readAfterBooking(queryClient, fetcher, response.data.id);
@@ -139,6 +171,10 @@ export function useSessionActions(
         void refetch();
         return;
       }
+      if (code === "booking_access_denied") {
+        await refuseClosedClass(detail, code);
+        return;
+      }
       const reason = problemMessage(response.data);
       if (code !== undefined && reason !== null && blocksBooking(code)) {
         setRefusal({ code, plan, reason });
@@ -168,11 +204,12 @@ export function useSessionActions(
         {
           headers: {
             "Content-Type": "application/json",
-            "idempotency-key": randomUUID(),
+            "idempotency-key": keyFor("join"),
           },
         },
         fetcher,
       );
+      if (!unanswered(response.status)) forgetAttempt();
 
       if (response.status === 201) {
         setLocal({ kind: "joined", id: response.data.id });
@@ -185,6 +222,10 @@ export function useSessionActions(
         // Already on it elsewhere: Mis reservas' list names the entry to leave.
         setLocal({ kind: "joined" });
         void refreshUpcoming();
+        return;
+      }
+      if (refusal === "booking_access_denied") {
+        await refuseClosedClass(detail, refusal);
         return;
       }
       // E6: a place freed up; read the class again so it offers the booking.
@@ -203,6 +244,25 @@ export function useSessionActions(
     }
   };
 
+  /**
+   * V02-08: the entry was closed before she left it, most likely because a
+   * place freed up and is hers. The class, read again, says which.
+   */
+  const showClosedEntry = async () => {
+    const read = await getSession(sessionId, undefined, fetcher);
+    forgetAttempt();
+    setLocal({ kind: "left" });
+    void refreshUpcoming();
+    if ((read.status as number) === 404) {
+      setRefusal({ code: "booking_access_denied", plan, reason: classCancelledLine });
+      return;
+    }
+    queryClient.setQueryData(getGetSessionQueryKey(sessionId), read);
+    if (read.data.yourBooking?.relation !== "this_class") return;
+    setNotice(placeIsHersLine);
+    void queryClient.invalidateQueries({ queryKey: getGetCurrentClientSubscriptionQueryKey() });
+  };
+
   const leaveWaitlistEntry = async () => {
     if (waitlistEntryId === undefined || submitting) return;
     setSubmitting(true);
@@ -210,9 +270,15 @@ export function useSessionActions(
     try {
       const response = await leaveWaitlist(waitlistEntryId, undefined, fetcher);
       if (response.status === 204) {
+        // Joining again is a new entry, not a replay of the one she just left.
+        forgetAttempt();
         setLocal({ kind: "left" });
         void refreshUpcoming();
         void refetch();
+        return;
+      }
+      if ((response.data as { code?: string } | undefined)?.code === "waitlist_entry_not_active") {
+        await showClosedEntry();
         return;
       }
       setMessage(leaveFailure);
@@ -230,7 +296,13 @@ export function useSessionActions(
     joinWaitlist,
     leaveWaitlist: leaveWaitlistEntry,
     message,
+    notice,
     refusal,
+    /** Her booking here is cancelled: booking again is a new Booking, not a replay of it. */
+    startOver: () => {
+      forgetAttempt();
+      setNotice(null);
+    },
     submitting,
     waitlisted,
   };

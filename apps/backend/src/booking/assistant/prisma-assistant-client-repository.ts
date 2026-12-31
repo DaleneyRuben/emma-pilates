@@ -1,5 +1,6 @@
-import type { PrismaClient } from '../../generated/prisma/client';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client';
 import { clientPhotoOf } from '../client/client-photo-of';
+import { phoneMatches } from '../phone-search';
 import { containsPattern } from '../search-pattern';
 import type {
   AssistantClientSummary,
@@ -81,7 +82,7 @@ export const createAssistantClientRepository = (
       WHERE c.deleted_at IS NULL
         AND (booking.search_text(c.name) LIKE booking.search_text(${pattern})
           OR booking.search_text(a.email) LIKE booking.search_text(${pattern})
-          OR c.phone ILIKE ${pattern})
+          OR ${phoneMatches(Prisma.sql`c.phone`, query)})
       ORDER BY c.name, c.id
       LIMIT ${limit}`;
     const rows = await prisma.client.findMany({

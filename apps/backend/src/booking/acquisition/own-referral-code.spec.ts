@@ -105,7 +105,7 @@ describe('Her own Referral Code', () => {
       referralCode: 'LU-PILATES',
       previousReferralCode: 'LUCIA',
       previousChangedAt: null,
-      actorAccountId: 'lucia-account',
+      actor: { accountId: 'lucia-account', role: null, impersonationId: null },
       occurredAt: now,
     });
   });

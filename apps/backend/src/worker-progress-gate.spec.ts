@@ -51,6 +51,7 @@ const startWithJobs = async ({
     windowCloseSnapshots: idle({ recorded: 0 }),
     startedSessionWaitlists: idle({ closed: 0 }),
     attendanceReminders: idle({ sent: 0 }),
+    expiringEvaluationPayments: idle({ sent: 0 }),
     presaleStarted: idle({ sent: 0 }),
     waitingGuestPasses: idle({ opened: 0 }),
     hostRewards: idle({ rewarded: 0 }),

@@ -9,4 +9,9 @@ export interface ClientEmailDeliveryDto {
   clientId: string;
   email: string;
   bounced: boolean;
+  /**
+   * When it bounced and we stopped sending; null when it has not bounced. A complaint is not reported here
+   * @nullable
+   */
+  bouncedAt: string | null;
 }

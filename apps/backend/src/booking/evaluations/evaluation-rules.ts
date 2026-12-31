@@ -105,12 +105,6 @@ export const isEvaluationBookable = (
   cancellationWindowMinutes: number,
 ): boolean => now < cancellableUntil(startsAt, cancellationWindowMinutes);
 
-// A transfer holds the slot for 24 hours, then the worker releases it.
-export const evaluationHoldMilliseconds = 24 * hourMilliseconds;
-
-export const evaluationHoldExpiresAt = (submittedAt: Date): Date =>
-  new Date(submittedAt.getTime() + evaluationHoldMilliseconds);
-
 // D6: a change takes effect from a date on or after today; a block that has
 // not started yet ends at its own start (an empty range).
 export const resolveBlockChangeDate = (input: {
@@ -166,29 +160,32 @@ export const reminderDueAt = (kind: ReminderKind, startsAt: Date): Date =>
   new Date(startsAt.getTime() - (kind === 'day' ? 24 : 1) * hourMilliseconds);
 
 // D18: the day reminder only for Evaluations booked before it was due and only
-// until the hour reminder takes over; the hour reminder until the start.
+// until the hour reminder takes over; the hour reminder until the start. A
+// move books the new date: it is told like any other (V07-13, V07-16).
 export const dueReminders = (
   evaluation: {
-    createdAt: Date;
+    bookedAt: Date;
     startsAt: Date;
     dayReminderRecordedAt: Date | null;
     hourReminderRecordedAt: Date | null;
   },
   now: Date,
 ): ReminderKind[] => {
+  const untold = (recordedAt: Date | null) =>
+    recordedAt === null || recordedAt < evaluation.bookedAt;
   const dayDue = reminderDueAt('day', evaluation.startsAt);
   const hourDue = reminderDueAt('hour', evaluation.startsAt);
 
   if (now >= hourDue) {
     return now < evaluation.startsAt &&
-      evaluation.hourReminderRecordedAt === null
+      untold(evaluation.hourReminderRecordedAt)
       ? ['hour']
       : [];
   }
 
   return now >= dayDue &&
-    evaluation.createdAt < dayDue &&
-    evaluation.dayReminderRecordedAt === null
+    evaluation.bookedAt < dayDue &&
+    untold(evaluation.dayReminderRecordedAt)
     ? ['day']
     : [];
 };

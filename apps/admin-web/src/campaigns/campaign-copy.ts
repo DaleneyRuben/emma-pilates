@@ -53,9 +53,29 @@ export const givenOn = (grantedAt: string, now: Date = new Date()): string => {
   return year === boliviaToday(now).slice(0, 4) ? day : `${day} ${year}`;
 };
 
+type PastCampaigns = readonly { name: string; grantedAt: string }[];
+
+/** A grant with no answer, and the campaigns given before it. */
+export type LostGrant = { name: string; classes: number; past: PastCampaigns };
+
+/**
+ * Trying the very same grant again counts once, so that one is not «given»
+ * yet; with another number it is a second gift, and the page warns.
+ */
+export const campaignsGivenBefore = (
+  typed: { name: string; classes: number | null },
+  past: PastCampaigns,
+  lost: LostGrant | null,
+): PastCampaigns =>
+  lost !== null &&
+  lost.name === typed.name.trim() &&
+  lost.classes === typed.classes
+    ? lost.past
+    : past;
+
 export const pastCampaignLine = (
   name: string,
-  past: readonly { name: string; grantedAt: string }[],
+  past: PastCampaigns,
   now: Date = new Date(),
 ): string | null => {
   const typed = sameName(name);

@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import {
   BookingState,
   ContactAlertReason as PrismaContactAlertReason,
+  FreezeState,
 } from '../../generated/prisma/enums';
 import { boliviaDate } from '../../time/bolivia-time';
 import {
@@ -33,6 +34,11 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
 
+const approvedFreeze = {
+  state: FreezeState.APPROVED,
+  deletedAt: null,
+} satisfies Prisma.FreezeWhereInput;
+
 const withinNinetyDays = (today: Date) => ({
   gte: new Date(today.getTime() - 90 * 24 * 60 * 60 * 1_000),
   lte: today,
@@ -51,8 +57,8 @@ const alertStateFrom = (
     openedAt: Date;
     contactedAt: Date | null;
   }[],
+  // A Freeze or a health pause: she could not book on a day of either.
   pauses: readonly PausedDates[],
-  freezes: readonly PausedDates[],
   instant: Date,
 ): ClientAlertState => {
   const booked = bookings;
@@ -69,8 +75,6 @@ const alertStateFrom = (
       latest === null || session.startsAt > latest ? session.startsAt : latest,
     null,
   );
-  // She could not book on a day of either pause.
-  const away = [...pauses, ...freezes];
   const isNew = isWithinFirstNinetyDays(
     withoutPausedDays(startsOn, today, pauses),
     today,
@@ -105,9 +109,9 @@ const alertStateFrom = (
     lastClassOn:
       lastClassAt === null
         ? null
-        : withoutPausedDays(boliviaDate(lastClassAt), today, away),
+        : withoutPausedDays(boliviaDate(lastClassAt), today, pauses),
     coveredSince:
-      coveredOn === null ? null : withoutPausedDays(coveredOn, today, away),
+      coveredOn === null ? null : withoutPausedDays(coveredOn, today, pauses),
     lastBookedAt,
     hasUpcomingBooking: booked.some(
       (booking) => booking.session.startsAt > instant,
@@ -154,7 +158,15 @@ export const findClientAlertStates = async (
   // too, for one reason alone.
   const [recent, paused, covered] = await Promise.all([
     firstPlans({}, withinNinetyDays(today)),
-    firstPlans({ healthPauses: { some: { deletedAt: null } } }, { lte: today }),
+    firstPlans(
+      {
+        OR: [
+          { healthPauses: { some: { deletedAt: null } } },
+          { freezes: { some: approvedFreeze } },
+        ],
+      },
+      { lte: today },
+    ),
     firstPlans(
       {
         subscriptions: {
@@ -203,6 +215,10 @@ export const findClientAlertStates = async (
     list.push(booking);
     bookingsByClient.set(booking.clientId, list);
   }
+  const pausesOf = (clientId: string) => [
+    ...(pauses.get(clientId) ?? []),
+    ...(freezes.get(clientId) ?? []),
+  ];
   const alertsByClient = new Map<string, typeof alerts>();
   for (const alert of alerts) {
     const list = alertsByClient.get(alert.clientId) ?? [];
@@ -211,7 +227,7 @@ export const findClientAlertStates = async (
   }
   return [...firstStarts.entries()]
     .filter(([clientId, startsOn]) => {
-      const own = pauses.get(clientId) ?? [];
+      const own = pausesOf(clientId);
       return (
         !isPausedOn(today, own) &&
         (coveredOn.has(clientId) ||
@@ -228,8 +244,7 @@ export const findClientAlertStates = async (
         clientId,
         bookingsByClient.get(clientId) ?? [],
         alertsByClient.get(clientId) ?? [],
-        pauses.get(clientId) ?? [],
-        freezes.get(clientId) ?? [],
+        pausesOf(clientId),
         instant,
       ),
     );

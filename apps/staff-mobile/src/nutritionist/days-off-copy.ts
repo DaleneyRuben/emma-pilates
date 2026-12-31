@@ -29,6 +29,19 @@ export const dayOffTags: Record<DayOffDto["state"], string> = {
   rejected: "Rechazado",
 };
 
+/** The request «Pedir días libres» just sent, as the server took it. */
+export type SentRequest = Pick<DayOffDto, "dayOffId" | "state">;
+
+/** E-N11b: whether the request she sent still waits for administration. */
+export function awaitsAnswer(
+  sent: SentRequest | null | undefined,
+  items: DayOffDto[] | null,
+): boolean {
+  if (sent === null || sent === undefined) return false;
+  const listed = items?.find((item) => item.dayOffId === sent.dayOffId);
+  return (listed?.state ?? sent.state) === "pending";
+}
+
 /** E-N11d: the latest refusal's reason, said over the list while that request is listed. */
 export function rejectionNotice(items: DayOffDto[]): string | null {
   const latest = items

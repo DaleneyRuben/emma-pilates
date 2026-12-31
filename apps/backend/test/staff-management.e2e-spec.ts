@@ -222,6 +222,25 @@ describe('administrator staff members (e2e)', () => {
     }
   });
 
+  it('says which class still waits for its Attendance (V03-05)', async () => {
+    const pendingAttendance = { classTypeName: 'Mat Pilates', moreClasses: 2 };
+    const startsAt = new Date('2026-11-20T22:00:00.000Z');
+    operations.deactivate.mockRejectedValueOnce(
+      new StaffManagementError('trainer_attendance_pending', 0, {
+        ...pendingAttendance,
+        startsAt,
+      }),
+    );
+    const { body } = (await request(app.getHttpServer())
+      .post(`/api/v1/administrator/staff-members/${staffId}/deactivation`)
+      .set('authorization', bearer)
+      .expect(409)) as { body: Record<string, unknown> };
+    expect(body).toMatchObject({
+      code: 'trainer_attendance_pending',
+      pendingAttendance: { ...pendingAttendance, startsAt: startsAt.toJSON() },
+    });
+  });
+
   it('reads, resends, changes the Role and Branches of, and deactivates a Staff Member', async () => {
     await request(app.getHttpServer())
       .get(`/api/v1/administrator/staff-members/${staffId}`)

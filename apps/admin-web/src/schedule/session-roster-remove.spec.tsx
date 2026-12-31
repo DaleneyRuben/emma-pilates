@@ -6,13 +6,7 @@ import {
   boliviaToday,
   weekStartOf,
 } from "../lib/bolivia-time";
-import {
-  apiUrl,
-  jsonResponse,
-  problemResponse,
-  server,
-  useMockServer,
-} from "../test/msw";
+import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { renderAdmin } from "../test/render-admin";
 import { roster, rosterPath } from "../test/roster-fixtures";
 import {
@@ -141,27 +135,65 @@ describe("W1 the class panel's bookings", () => {
     expect(removed).toEqual([bookedRoster().bookings[0]!.bookingId]);
   });
 
-  it("explains a booking inside the cancellation window cannot be removed", async () => {
+  // W1.5: the seat she leaves is free at once.
+  it.each([
+    ["frees her seat", 0, "9 de 10 reservas", "1 lugar"],
+    [
+      "counts who came in from the waitlist",
+      3,
+      "10 de 10 reservas · 2 en lista de espera",
+      "Llena",
+    ],
+  ])("%s in a full class", async (_what, waiting, occupancy, tag) => {
+    const names = Array.from({ length: 10 }, (_, index) => `Clienta ${index}`);
+    const queue = ["Inés Paz", "Carmen Ríos", "Olga Vaca"].slice(0, waiting);
+    const now = () =>
+      removed.length === 0
+        ? roster(mondayReformer.id, names, queue)
+        : roster(
+            mondayReformer.id,
+            [...names.slice(1), ...queue.slice(0, 1)],
+            queue.slice(1),
+          );
     server.use(
-      http.delete(apiUrl("/api/v1/bookings/:bookingId"), () =>
-        problemResponse(409, "booking_cancellation_window"),
+      http.get(apiUrl(sessionsPath), () =>
+        jsonResponse([
+          {
+            ...mondayReformer,
+            bookedCount: now().bookings.length,
+            waitlistCount: now().waitlist.length,
+            availableSeats: 10 - now().bookings.length,
+          },
+        ]),
+      ),
+      http.get(apiUrl(rosterPath(mondayReformer.id)), () =>
+        jsonResponse(now()),
       ),
     );
     const { panel, user } = await openSession(/Reformer Pilates, 07:00/);
-    await within(panel).findByRole("region", { name: "Reservaron (3)" });
-
+    expect(await within(panel).findByText("Llena")).toBeVisible();
     await user.click(
-      within(panel).getByRole("button", { name: "Quitar a Lucía Fernández" }),
+      await within(panel).findByRole("button", { name: "Quitar a Clienta 0" }),
     );
-    const confirm = await screen.findByRole("alertdialog");
-    await user.click(within(confirm).getByRole("button", { name: "Quitar" }));
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Quitar",
+      }),
+    );
 
+    await within(panel).findByText("Quitamos a Clienta 0 de la clase.");
     expect(
-      await within(panel).findByText(
-        "La clase ya está dentro del plazo de cancelación: no se puede quitar esta reserva.",
-      ),
+      await within(panel).findByText(`Valeria Peña · ${occupancy}`),
     ).toBeVisible();
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(within(panel).getByText(tag)).toBeVisible();
+    expect(
+      within(panel).getByRole("button", {
+        name:
+          waiting === 0
+            ? "Reservar a una clienta"
+            : "Agregar a la lista de espera",
+      }),
+    ).toBeVisible();
   });
 
   it("closes beside the week with the × and gives the focus back to its class", async () => {

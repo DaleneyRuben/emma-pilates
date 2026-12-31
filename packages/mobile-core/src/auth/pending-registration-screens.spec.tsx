@@ -3,6 +3,7 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 import { CheckEmailScreen } from "./check-email-screen";
+import { createEmailRequestLog } from "./email-request-log";
 import { colors } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
@@ -29,6 +30,16 @@ function createApiMock(overrides: Partial<AuthenticationApi> = {}): Authenticati
   } as AuthenticationApi;
 }
 
+/** V03-24: the address may ask for another email a minute after the last one. */
+function aMinuteLater() {
+  const later = Date.now() + 61_000;
+  jest.spyOn(Date, "now").mockReturnValue(later);
+}
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 async function registerAndCheckEmail(api: AuthenticationApi) {
   const screen = await render(<AuthenticationFlow api={api} />);
   await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
@@ -42,6 +53,7 @@ async function registerAndCheckEmail(api: AuthenticationApi) {
   await fireEvent.changeText(screen.getByLabelText("Confirmar contraseña"), "pilates2026");
   await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
   await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+  aMinuteLater();
   return screen;
 }
 
@@ -239,6 +251,7 @@ describe("Revisa tu correo (01)", () => {
     const screen = await render(
       <CheckEmailScreen
         api={createApiMock()}
+        emailRequestLog={createEmailRequestLog()}
         onBack={jest.fn()}
         onCancelled={jest.fn()}
         onConfirmed={jest.fn()}

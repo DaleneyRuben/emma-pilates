@@ -19,6 +19,7 @@ import {
   requireAdministrator,
   requireOperations,
 } from './administration-errors';
+import { standingPlanWhere } from '../payments/gift-class-history';
 import { readWonRewards } from '../payments/won-reward';
 import { readReferralPage } from './referral-page';
 
@@ -67,9 +68,7 @@ export const createPrismaOversight = (
         by: ['clientId'],
         where: {
           clientId: { in: referredIds },
-          kind: 'PLAN',
-          state: 'CONFIRMED',
-          method: { not: 'COURTESY' },
+          ...standingPlanWhere,
         },
         _min: { decidedAt: true },
       }),

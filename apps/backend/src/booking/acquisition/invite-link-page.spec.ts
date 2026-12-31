@@ -35,6 +35,20 @@ describe('the invite link', () => {
     expect(html).not.toContain('Google Play');
   });
 
+  // Follow-up 344p: 34 px up to 16 characters, 30 up to 18, 28 for 19 or 20. The
+  // page goes smaller where that does not fit (e2e/invite-link.spec.ts).
+  it.each([
+    ['ANDREA-GUTIERREZ', 34],
+    ['CAROLINA-MENDOZA-V', 30],
+    ['MARIA-FERNANDA-LOPEZ', 28],
+  ])('writes %s at its approved size', (code, size) => {
+    const html = page(
+      inviteLinkDestination({ userAgent: iphone, invite: { ...lucia, code } }),
+    );
+
+    expect(html).toMatch(new RegExp(`font-size:${size}px;[^>]*>${code}<`));
+  });
+
   it('gives a computer both stores', () => {
     const html = page(
       inviteLinkDestination({ userAgent: desktop, invite: lucia }),
@@ -103,12 +117,18 @@ describe('the invite link', () => {
     const html = page(
       inviteLinkDestination({
         userAgent: desktop,
-        invite: { code: 'A<B', holderFirstName: '<script>', freeClass: true },
+        invite: {
+          code: 'A<B',
+          holderFirstName: '<script>alert(1)',
+          freeClass: true,
+        },
       }),
     );
 
-    expect(html).not.toContain('<script>');
-    expect(html).toContain('&lt;script&gt;');
+    expect(html).not.toContain('<script>alert');
+    expect(html).toContain('&lt;script&gt;alert(1)');
+    expect(html).not.toContain('A<B');
+    expect(html).toContain('>A&lt;B<');
   });
 
   // Review (testing session): a code that opens no Guest Pass, a Trainer's

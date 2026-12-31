@@ -9,6 +9,7 @@ import {
   AuditOutcome,
   BookingState,
   ContactAlertReason as PrismaContactAlertReason,
+  FreezeState,
   PaymentState,
 } from '../../generated/prisma/enums';
 import { clientPhotoOf } from '../client/client-photo-of';
@@ -66,6 +67,12 @@ export const createPrismaContactAlerts = (
             deletedAt: null,
             // Nobody calls her while she is paused (booking ADR-0017).
             healthPauses: { none: pausedOn(boliviaDate(now())) },
+            freezes: {
+              none: {
+                ...pausedOn(boliviaDate(now())),
+                state: FreezeState.APPROVED,
+              },
+            },
           },
           // Who sent the receipt of her next Plan is not asked to renew; a
           // rejected one lists her again.
@@ -107,6 +114,10 @@ export const createPrismaContactAlerts = (
                 where: { deletedAt: null },
                 select: { startsOn: true, endsOn: true },
               },
+              freezes: {
+                where: { deletedAt: null, state: FreezeState.APPROVED },
+                select: { startsOn: true, endsOn: true },
+              },
               bookings: {
                 where: { state: BookingState.BOOKED },
                 select: { createdAt: true },
@@ -139,11 +150,10 @@ export const createPrismaContactAlerts = (
               photo: clientPhotoOf(row.client.profileImageAssetId),
               phone: row.client.phone,
               startedOn,
-              countsFrom: withoutPausedDays(
-                startedOn,
-                boliviaDate(now()),
-                row.client.healthPauses,
-              ),
+              countsFrom: withoutPausedDays(startedOn, boliviaDate(now()), [
+                ...row.client.healthPauses,
+                ...row.client.freezes,
+              ]),
               coveredSince: covered.get(row.clientId) ?? null,
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
               classesLeft: classesLeft.get(row.clientId) ?? 0,

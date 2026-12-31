@@ -11,6 +11,7 @@ import {
   spacing,
   usePullToRefresh,
   useBoliviaDay,
+  useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { Keyboard, StyleSheet, View } from "react-native";
@@ -59,6 +60,8 @@ export function TodayScreen() {
   const workspace = useAssistantWorkspace();
   const branches = useCashBranches();
   const roleLabel = useOwnRoleLabel();
+  // A sale made from any tab leaves an invoice to upload and moves the cash.
+  useRefetchOnFocus(refreshKeys);
   const refreshControl = usePullToRefresh([...refreshKeys, ...cashBranchesQueryKeys()]);
   const branch = branches.branch;
   const eyebrow = `${roleLabel} · ${formatTitleDate(useBoliviaDay())}`;

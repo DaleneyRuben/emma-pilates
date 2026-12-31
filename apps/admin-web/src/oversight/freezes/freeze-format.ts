@@ -45,8 +45,11 @@ export function freezeDecidedPlanEnd(
  */
 export function freezeDecidedBy(freeze: FreezeReviewDto): string | undefined {
   const { decidedAt, decidedByName } = freeze;
-  // A withdrawal is the Client's own (owner 2026-11-08), never a refusal.
+  // A withdrawal is the Client's own (owner 2026-11-08), never a refusal,
+  // unless the server names someone else: a health pause or a voided sale of
+  // the studio took it off.
   const withdrawn = freeze.state === "withdrawn";
+  const byStudio = decidedByName != null && decidedByName !== freeze.clientName;
   if (!decidedAt && !decidedByName && !withdrawn) return undefined;
   const verb = withdrawn
     ? "Retirada"
@@ -54,7 +57,9 @@ export function freezeDecidedBy(freeze: FreezeReviewDto): string | undefined {
       ? "La dio"
       : "Decidida";
   const by = withdrawn
-    ? " por la clienta"
+    ? byStudio
+      ? " por el estudio"
+      : " por la clienta"
     : decidedByName
       ? `${freeze.kind === "health" ? " " : " por "}${decidedByName}`
       : "";

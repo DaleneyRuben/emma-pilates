@@ -1,9 +1,4 @@
-import {
-  getListEquipmentIssuesQueryKey,
-  listEquipmentIssues,
-  type EquipmentIssueDto,
-  type EquipmentIssuePageDto,
-} from "@pilates/api-contracts";
+import { getListEquipmentIssuesQueryKey, type EquipmentIssueDto } from "@pilates/api-contracts";
 import {
   BrandToast,
   DetailPanel,
@@ -24,11 +19,9 @@ import {
   RowLines,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { BranchField } from "../ui/branch-field";
@@ -36,7 +29,7 @@ import { bodyScroll } from "../ui/card-pieces";
 import { EquipmentFaultScreen } from "./equipment-fault-screen";
 import { FaultRow } from "./fault-row";
 import { useIsTablet } from "../ui/use-is-tablet";
-import { openFaultsParams, useOpenFaults } from "./use-open-fault-count";
+import { useFaultPage, useOpenFaults } from "./use-open-fault-count";
 
 export type EquipmentFaultsParams = { branchId?: string; resolved?: string };
 
@@ -50,20 +43,6 @@ type FaultsNavigation = {
 };
 
 type Status = "open" | "resolved";
-
-function useFaultPage(branchId: string | null, status: Status) {
-  const fetcher = useStaffFetcher();
-  const params = { ...openFaultsParams(branchId ?? ""), status };
-  return useQuery({
-    queryKey: getListEquipmentIssuesQueryKey(params),
-    enabled: branchId !== null,
-    queryFn: async ({ signal }) => {
-      const response = await listEquipmentIssues(params, { signal }, fetcher);
-      if (response.status !== 200) throw new Error("equipment_issues_failed");
-      return response.data as EquipmentIssuePageDto;
-    },
-  });
-}
 
 /**
  * Owner, 2026-11-28 (placement A, E-H06, E-H09–E-H11): the open and resolved

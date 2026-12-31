@@ -36,6 +36,7 @@ import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
+import { alreadyGone } from "./already-gone";
 import { createAssistantApi } from "./assistant-api";
 import type { ConfirmedBooking } from "./assistant-session-detail-screen";
 import { CancelBookingSheet, type CancelChoice } from "./cancel-booking-sheet";
@@ -168,7 +169,7 @@ export function ClientBookingsScreen({
   const [failure, setFailure] = useState<string | null>(null);
   // Walkthrough n.º 29: a cancellation is confirmed like a booking is; a late
   // one spent the class, so it does not say the class went back.
-  const [cancelledShown, setCancelledShown] = useState<"returned" | "spent" | null>(null);
+  const [cancelledShown, setCancelledShown] = useState<"returned" | "unsaid" | null>(null);
   const cancelledNotice = useStickyNotice(cancelledShown ?? undefined, () =>
     setCancelledShown(null),
   );
@@ -193,23 +194,26 @@ export function ClientBookingsScreen({
     setFailure(null);
     setCancelledShown(null);
     setCancelBusy(true);
-    let accepted = false;
+    let failed: { error: unknown } | null = null;
     try {
       // E-R13: inside the window the class is spent, through late-cancellation.
       if (cancelling.late) await api.cancelBookingLate(bookingId);
       else await api.cancelBooking(bookingId);
-      // «Reserva confirmada» no longer holds once a booking is cancelled,
-      // often the one it confirmed (MOB-074).
-      dismissNotice();
-      accepted = true;
-    } catch {
-      setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
-    } finally {
-      setCancelBusy(false);
-      setCancelling(null);
-      await refresh();
-      if (accepted) setCancelledShown(cancelling.late ? "spent" : "returned");
+    } catch (error) {
+      failed = { error };
     }
+    await refresh();
+    setCancelBusy(false);
+    setCancelling(null);
+    if (failed !== null && !alreadyGone(queryClient, clientId, cancelling.item, failed.error)) {
+      setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
+      return;
+    }
+    // «Reserva confirmada» no longer holds once a booking is cancelled,
+    // often the one it confirmed (MOB-074).
+    dismissNotice();
+    // One already gone may have been moved, its class still spent.
+    setCancelledShown(cancelling.late || failed !== null ? "unsaid" : "returned");
   };
 
   const leave = async (item: AssistantClientBookingDto) => {
@@ -218,10 +222,11 @@ export function ClientBookingsScreen({
     setCancelledShown(null);
     try {
       await api.leaveWaitlist(item.waitlistEntryId);
-    } catch {
-      setFailure("No pudimos sacar a la clienta de la lista de espera. Inténtalo de nuevo.");
-    } finally {
       await refresh();
+    } catch (error) {
+      await refresh();
+      if (alreadyGone(queryClient, clientId, item, error)) return;
+      setFailure("No pudimos sacar a la clienta de la lista de espera. Inténtalo de nuevo.");
     }
   };
 

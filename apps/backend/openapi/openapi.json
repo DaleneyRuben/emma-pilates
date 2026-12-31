@@ -10540,6 +10540,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "requestBody": {
@@ -10988,7 +10997,17 @@
     "/api/v1/administrator/equipment-stocks/damage": {
       "post": {
         "operationId": "reportEquipmentStockDamage",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -11070,6 +11089,15 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -11154,6 +11182,15 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -14719,12 +14756,19 @@
           },
           "bounced": {
             "type": "boolean"
+          },
+          "bouncedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When it bounced and we stopped sending; null when it has not bounced. A complaint is not reported here"
           }
         },
         "required": [
           "clientId",
           "email",
-          "bounced"
+          "bounced",
+          "bouncedAt"
         ]
       },
       "CorrectInvitationEmailDto": {
@@ -20477,22 +20521,20 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "Left as it is when absent"
           },
           "phone": {
             "type": "string",
             "nullable": true,
-            "maxLength": 30
+            "maxLength": 30,
+            "description": "Left as it is when absent"
           },
           "promotionsRefused": {
             "type": "boolean",
             "description": "Whether she does not want promotions; left as it is when absent"
           }
-        },
-        "required": [
-          "name",
-          "phone"
-        ]
+        }
       },
       "InvoiceIssuedMarkDto": {
         "type": "object",
@@ -20711,6 +20753,11 @@
             "type": "number",
             "minimum": 0,
             "description": "Pending transfers in the whole studio, whatever the filters"
+          },
+          "regularizationCount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "New receipts of observed Payments waiting for a decision, which only the Staff app shows"
           }
         },
         "required": [
@@ -20718,7 +20765,8 @@
           "page",
           "pageSize",
           "totalItems",
-          "pendingCount"
+          "pendingCount",
+          "regularizationCount"
         ]
       },
       "RecordAllowanceAdjustmentDto": {
@@ -24732,6 +24780,12 @@
             "type": "string",
             "nullable": true,
             "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When a paid Evaluation waiting for its confirmation lapses; only in `payment_expiring`"
           }
         },
         "required": [

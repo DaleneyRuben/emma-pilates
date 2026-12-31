@@ -248,7 +248,8 @@ describe('Feedback triage on the admin web (REL-012, ADR-0054)', () => {
       expect.objectContaining({
         actor: {
           accountId: 'coordinator-account',
-          staffMemberId: 'coordinator-staff-member',
+          role: 'COORDINATOR',
+          impersonationId: null,
         },
       }),
     );
@@ -289,7 +290,8 @@ describe('Feedback triage on the admin web (REL-012, ADR-0054)', () => {
     expect(store.recordExport).toHaveBeenCalledWith({
       actor: {
         accountId: 'administrator-account',
-        staffMemberId: 'administrator-staff-member',
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
       },
       feedbackCount: 1,
       occurredAt: now,
@@ -319,7 +321,8 @@ describe('Feedback triage on the admin web (REL-012, ADR-0054)', () => {
       changeNote: 'Arreglamos la lista de reservas en la 1.0.2.',
       actor: {
         accountId: 'administrator-account',
-        staffMemberId: 'administrator-staff-member',
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
       },
       occurredAt: now,
     });

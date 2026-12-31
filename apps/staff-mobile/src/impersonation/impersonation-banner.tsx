@@ -2,6 +2,7 @@ import {
   colors,
   Glyph,
   type MobileImpersonation,
+  NoticeRow,
   spacing,
   StripClock,
   Text,
@@ -13,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { staffRoleLabel } from "@pilates/api-contracts";
 
 const minute = 60_000;
+/** How often the way back is tried again once the time ran out. */
+const retryMilliseconds = 5000;
 
 export const impersonationBannerHeight = 52;
 
@@ -23,10 +26,13 @@ export function minutesLeft(expiresAt: string, now: number): number {
 // Follow-up 108: the fixed Palo de rosa profundo strip above every screen
 // while an Administrator sees the app as a Staff Member (ADR-0100).
 export function ImpersonationBanner({
+  exitFailed = false,
   impersonation,
   onExit,
   onExpire,
 }: {
+  /** «Salir» did not reach the server. */
+  exitFailed?: boolean;
   impersonation: MobileImpersonation;
   onExit: () => void;
   onExpire: () => void;
@@ -34,13 +40,22 @@ export function ImpersonationBanner({
   const [now, setNow] = useState(() => Date.now());
   const expiresAt = new Date(impersonation.expiresAt).getTime();
 
-  // The minutes tick down, and the expiry returns the Administrator on its own.
+  // The minutes tick down, and the expiry returns the Administrator on its own:
+  // with no connection at that moment it is tried until it works.
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 30_000);
-    const expiry = setTimeout(onExpire, Math.max(0, expiresAt - Date.now()));
+    let retry: ReturnType<typeof setInterval> | undefined;
+    const expiry = setTimeout(
+      () => {
+        onExpire();
+        retry = setInterval(onExpire, retryMilliseconds);
+      },
+      Math.max(0, expiresAt - Date.now()),
+    );
     return () => {
       clearInterval(tick);
       clearTimeout(expiry);
+      clearInterval(retry);
     };
   }, [expiresAt, onExpire]);
 
@@ -73,6 +88,15 @@ export function ImpersonationBanner({
           </Text>
         </Pressable>
       </View>
+      {exitFailed ? (
+        <NoticeRow
+          bordered
+          danger
+          message="No pudimos salir. Inténtalo de nuevo."
+          style={styles.failure}
+          testID="impersonation-exit-failed"
+        />
+      ) : null}
     </View>
   );
 }
@@ -90,6 +114,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lgXl,
   },
   exitPressed: { opacity: 0.7 },
+  // Part of the strip while it shows; the screens under it do not move.
+  failure: { marginBottom: spacing.sm, marginHorizontal: spacing.lg },
   row: {
     alignItems: "center",
     flexDirection: "row",

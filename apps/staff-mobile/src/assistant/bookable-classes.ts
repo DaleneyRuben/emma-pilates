@@ -75,6 +75,25 @@ export function canBookClass(
   );
 }
 
+/**
+ * Whether she can wait for a place in this class: a Plan of hers covers its
+ * day, with or without classes left (booking CONTEXT.md, Waitlist).
+ */
+export function canJoinWaitlist(
+  view: SubscriptionView | null | undefined,
+  classStartsAt: string,
+): boolean {
+  if (canBookClass(view, classStartsAt)) return true;
+  if (view == null || (view.status !== "active" && view.status !== "expiring_soon")) return false;
+  const plan = planFor(view, classStartsAt);
+  if (plan == null || (plan.guestPass?.usedClassStartsAt ?? null) !== null) return false;
+  // A Plan read before it ended says nothing of today, as in `planEndBefore`.
+  return (
+    boliviaCivilDate(new Date(classStartsAt)) <= plan.endsOn ||
+    plan.endsOn < boliviaCivilDate(new Date())
+  );
+}
+
 /** The count beside her name for this class, from the Plan it would use. */
 export function classesLeftFor(view: SubscriptionView, classStartsAt: string): string | undefined {
   return classesLeftLabel(planFor(view, classStartsAt));

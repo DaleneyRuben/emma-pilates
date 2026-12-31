@@ -62,6 +62,15 @@ const catalog: Record<string, PushPresentation> = {
   // ADR-0119 (owner, 2026-12-26): she has to choose another time.
   evaluation_reschedule_required: { sound: true, lockScreen: scheduleChanged },
   payment_submitted: { sound: true, lockScreen: 'entry' },
+  // V07-04 (owner, 2026-12-31): only the hour, never whose nor for what.
+  payment_expiring: { sound: true, lockScreen: 'entry' },
+  evaluation_payment_expired: {
+    sound: true,
+    lockScreen: {
+      title: 'Tu cita se canceló',
+      body: 'Abre la app para ver el detalle.',
+    },
+  },
   freeze_requested: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-11-28: a new equipment fault, heard as a freeze request is.
   equipment_issue_reported: { sound: true, lockScreen: 'entry' },

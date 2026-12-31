@@ -66,10 +66,17 @@ export const addGainedDays = async (
       courtesySubscriptionId: { in: gaining.map(({ id }) => id) },
       deletedAt: null,
     },
-    select: { courtesySubscriptionId: true },
+    select: { courtesySubscriptionId: true, bookingId: true },
   });
   const ofGuest = new Set(passes.map((pass) => pass.courtesySubscriptionId));
+  // Who used her guest class has nothing left to use those days on.
+  const used = new Set(
+    passes
+      .filter(({ bookingId }) => bookingId !== null)
+      .map((pass) => pass.courtesySubscriptionId),
+  );
   for (const { clientId, id, gained } of gaining) {
+    if (used.has(id)) continue;
     const person = people.of(clientId);
     if (gained <= person.days) continue;
     person.days = gained;

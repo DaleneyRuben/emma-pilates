@@ -1,5 +1,6 @@
 import type { EquipmentStockDto } from "@pilates/api-contracts";
 import { useId, useState, type FormEvent } from "react";
+import { useIdempotencyKey } from "../../api/idempotency-key";
 import {
   SidePanelBody,
   SidePanelFooter,
@@ -80,6 +81,7 @@ export function DamageForm({
   onDone: (notice: string) => void;
 }) {
   const change = useEquipmentChange(branchId);
+  const keyFor = useIdempotencyKey();
   const stock = useBranchStock(branchId, snapshot);
   const descriptionId = useId();
   const [count, setCount] = useState(1);
@@ -107,6 +109,7 @@ export function DamageForm({
           quantity: count,
           description: text,
         },
+        idempotencyKey: keyFor([branchId, stock.typeId, count, text]),
       });
       onDone(`Registramos ${damagedLabel(count)} en ${stock.typeName}.`);
     } catch (error) {

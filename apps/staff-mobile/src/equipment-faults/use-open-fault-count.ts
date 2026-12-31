@@ -4,7 +4,7 @@ import {
   type EquipmentIssuePageDto,
 } from "@pilates/api-contracts";
 import { ApiReadError } from "@pilates/mobile-core";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { useCashBranches } from "../ui/branch-chips";
@@ -27,6 +27,21 @@ export const openFaultsParams = (branchId: string) => ({
   page: 1,
   pageSize: 100,
 });
+
+/** One Branch's open or resolved faults (E-H06, E-H09). */
+export function useFaultPage(branchId: string | null, status: "open" | "resolved") {
+  const fetcher = useStaffFetcher();
+  const params = { ...openFaultsParams(branchId ?? ""), status };
+  return useQuery({
+    queryKey: getListEquipmentIssuesQueryKey(params),
+    enabled: branchId !== null,
+    queryFn: async ({ signal }) => {
+      const response = await listEquipmentIssues(params, { signal }, fetcher);
+      if (response.status !== 200) throw new Error("equipment_issues_failed");
+      return response.data as EquipmentIssuePageDto;
+    },
+  });
+}
 
 const oldestOf = (page: EquipmentIssuePageDto) =>
   page.items.reduce<string | null>(

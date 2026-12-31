@@ -1,8 +1,11 @@
-import { SessionCancellationCause } from '../../generated/prisma/enums';
+import {
+  SessionCancellationCause,
+  SessionState,
+} from '../../generated/prisma/enums';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import { boliviaDate } from '../../time/bolivia-time';
+import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
 import { runningSchedule } from '../sessions/running-schedule';
 import {
   AdministrationError,
@@ -12,6 +15,7 @@ import {
 import { carrySingleChanges } from './carry-single-changes';
 import {
   createAndMaterialize,
+  createOnce,
   isSessionLength,
   pauseWithin,
   requireAssignable,
@@ -53,6 +57,7 @@ export const createPrismaScheduleAdministration = (
     from: Date,
     actor: AdministratorActor,
     now: Date,
+    withExceptions = false,
   ) =>
     withdrawSessions(
       transaction,
@@ -61,6 +66,7 @@ export const createPrismaScheduleAdministration = (
         from,
         until: null,
         cause: SessionCancellationCause.SCHEDULE_CHANGED,
+        withExceptions,
       },
       actor,
       now,
@@ -132,7 +138,7 @@ export const createPrismaScheduleAdministration = (
       requireEndAfterStart(input);
       return transact(async (transaction) => {
         await requireAssignable(transaction, input);
-        return createAndMaterialize(
+        return createOnce(
           transaction,
           { ...input, effectiveUntil: input.effectiveUntil ?? null },
           now,
@@ -222,6 +228,18 @@ export const createPrismaScheduleAdministration = (
           },
           select: scheduleSelect,
         });
+        // Its paused classes are not «serie en pausa» any more: it is over.
+        await transaction.session.updateMany({
+          where: {
+            sessionScheduleId: old.id,
+            state: SessionState.CANCELLED,
+            cancellationCause: SessionCancellationCause.SCHEDULE_PAUSED,
+            startsAt: { gte: boliviaInstant(input.effectiveFrom, 0), gt: now },
+          },
+          data: {
+            cancellationCause: SessionCancellationCause.SCHEDULE_CHANGED,
+          },
+        });
         return {
           schedule,
           ...(await withdrawFrom(
@@ -230,6 +248,7 @@ export const createPrismaScheduleAdministration = (
             input.effectiveFrom,
             actor,
             now,
+            true,
           )),
         };
       });

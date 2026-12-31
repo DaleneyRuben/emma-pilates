@@ -72,6 +72,12 @@ describe("clientNotificationAction", () => {
       "Elegir otro horario",
       ["ProfileTab", { screen: "EvaluationAvailability" }],
     ],
+    // V07-04 (01-V07-04): her payment lapsed and her appointment with it.
+    [
+      notice("evaluation_payment_expired", "evaluation", "evaluation-1"),
+      "Elegir otro horario",
+      ["ProfileTab", { screen: "EvaluationAvailability" }],
+    ],
     [
       notice("evaluation_reschedule_required"),
       "Elegir otro horario",

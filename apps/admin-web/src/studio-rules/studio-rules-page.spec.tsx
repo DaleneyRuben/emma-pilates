@@ -8,6 +8,7 @@ import {
   useMockServer,
 } from "../test/msw";
 import { findLoadingArea } from "../test/loading-area";
+import { addDays, boliviaToday, formatCivilDate } from "../lib/bolivia-time";
 import { renderAdmin } from "../test/render-admin";
 import { classTypesPath } from "../test/schedule-fixtures";
 import {
@@ -187,8 +188,10 @@ describe("AW36 Reglas del estudio", () => {
     // Walkthrough 2026-11-04 n.º 4: dd/mm/aaaa, whatever the browser's language.
     const opening = screen.getByLabelText("Fecha de apertura");
     expect(opening).toHaveAttribute("placeholder", "dd/mm/aaaa");
-    await user.type(opening, "01122026");
-    expect(opening).toHaveValue("01/12/2026");
+    // Near enough to be saved without a question (V04-5).
+    const day = addDays(boliviaToday(), 30);
+    await user.type(opening, formatCivilDate(day).replaceAll("/", ""));
+    expect(opening).toHaveValue(formatCivilDate(day));
     const window = screen.getByLabelText(
       "Días adelante que una clienta puede reservar",
     );
@@ -210,7 +213,7 @@ describe("AW36 Reglas del estudio", () => {
         renewalTargetMonths1To6Percent: 80,
         renewalTargetMonths7To12Percent: 85,
         renewalTargetFromMonth13Percent: 90,
-        openingDate: "2026-12-01",
+        openingDate: day,
         bookingWindowDays: 14,
         invitesPerHostPerMonth: 3,
       },
@@ -249,12 +252,12 @@ describe("AW36 Reglas del estudio", () => {
 
     await type("18012027");
     expect(
-      await screen.findByText("12 planes pasarán al lun 18 ene."),
+      await screen.findByText("12 planes pasarán al lun 18 ene 2027."),
     ).toBeVisible();
     expect(saved).toEqual([]);
     await type("19012027");
     expect(
-      await screen.findByText("1 plan pasará al mar 19 ene."),
+      await screen.findByText("1 plan pasará al mar 19 ene 2027."),
     ).toBeVisible();
     await type("11012027");
     await waitFor(() =>

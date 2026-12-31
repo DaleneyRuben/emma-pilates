@@ -38,6 +38,7 @@ const paymentPage = {
   pageSize: 20,
   totalItems: 1,
   pendingCount: 6,
+  regularizationCount: 1,
 };
 
 type Operation = jest.Mock<(...args: unknown[]) => Promise<unknown>>;

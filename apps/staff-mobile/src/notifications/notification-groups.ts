@@ -25,6 +25,7 @@ const plurals: Record<string, string> = {
   feedback_received: "comentarios",
   freeze_requested: "pedidos de pausa",
   payment_confirmed: "pagos confirmados",
+  payment_expiring: "comprobantes recibidos",
   payment_submitted: "comprobantes recibidos",
   sale_mistake_reported: "avisos de venta con error",
   session_assigned: "clases asignadas",
@@ -47,6 +48,7 @@ const icons: Record<string, GlyphName> = {
   feedback_received: "message",
   freeze_requested: "circlePause",
   payment_confirmed: "check",
+  payment_expiring: "money",
   payment_submitted: "money",
   salaries_due: "money",
   // E-F06p, E-F07p.
@@ -76,6 +78,7 @@ function daysOff(message: string): string | undefined {
 }
 
 const titled = new Set([
+  "payment_expiring",
   "payout_qr_problem",
   "salary_attendance_missing",
   "salary_paid",

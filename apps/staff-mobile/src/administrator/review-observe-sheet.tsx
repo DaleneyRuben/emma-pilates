@@ -3,9 +3,7 @@ import { type ReactNode, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { firstName } from "../notifications/review-notices";
-
-/** Booking ADR-0015: the reason she reads is 1 to 300 characters. */
-export const observeReasonMaxLength = 300;
+import { reasonMaxLength } from "./review-pieces";
 
 /**
  * Follow-up 331 S2, E-D06d «El dinero no llegó»: one line on what it does to
@@ -47,7 +45,7 @@ export function ReviewObserveSheet({
       <FormField
         hint="Máximo 300 caracteres."
         label="Motivo"
-        maxLength={observeReasonMaxLength}
+        maxLength={reasonMaxLength}
         multiline
         onChangeText={setReason}
         style={styles.reason}

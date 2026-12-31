@@ -1,4 +1,8 @@
-import { formatListDate, type EquipmentIssueDto } from "@pilates/api-contracts";
+import {
+  formatListDate,
+  type EquipmentIssueDto,
+  type EquipmentIssuePageDto,
+} from "@pilates/api-contracts";
 import { boliviaCivilDate, formatStartTime } from "@pilates/mobile-core";
 
 const damaged = (quantity: number) => `${quantity} ${quantity === 1 ? "dañado" : "dañados"}`;
@@ -31,11 +35,26 @@ export const faultOutcome = (issue: EquipmentIssueDto): string | null =>
     ? null
     : `${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${faultWhen(issue.resolvedAt)}`;
 
-/** E-H08, E-D38a: what changes once the fault is resolved. */
-export const resolveNote = (issue: EquipmentIssueDto): string =>
-  issue.equipmentNumber === null
-    ? "Vuelven a estar disponibles."
-    : `El ${issue.typeName} ${issue.equipmentNumber} vuelve a estar disponible.`;
+/**
+ * E-H08, E-D38a: what changes once the fault is resolved. A machine stays out
+ * of service while another open fault keeps it so: with one, or with the open
+ * faults unread, it says the web's sentence.
+ */
+export function resolveNote(
+  issue: EquipmentIssueDto,
+  open: EquipmentIssuePageDto | undefined,
+): string {
+  if (issue.equipmentNumber === null) return "Vuelven a estar disponibles.";
+  const machine = `El ${issue.typeName} ${issue.equipmentNumber}`;
+  const known = open !== undefined && open.items.length >= open.totalItems;
+  const keptOut = open?.items.some(
+    (other) =>
+      other.id !== issue.id && other.equipmentId === issue.equipmentId && other.outOfService,
+  );
+  return known && !keptOut
+    ? `${machine} vuelve a estar disponible.`
+    : `${machine} vuelve a contar como disponible si no tiene otra falla abierta que lo deje fuera de servicio.`;
+}
 
 /** E-H03, E-D01: «2 abiertas» at the end of the entry row. */
 export const openLabel = (count: number | undefined): string | undefined =>

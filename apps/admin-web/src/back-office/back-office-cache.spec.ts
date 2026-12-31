@@ -89,8 +89,8 @@ describe("the cache after a Supply change", () => {
     ]);
   });
 
-  it.each(["update", "archive", "withdrawal"] as const)(
-    "also refreshes the Branch's withdrawal history after a %s",
+  it.each(["update", "archive", "withdrawal", "restock"] as const)(
+    "also refreshes the Branch's movements after a %s",
     async (kind) => {
       const queryClient = seeded(supplyKeys);
       await refreshAfterSupplyChange(queryClient, { branchId: centro, kind });
@@ -103,13 +103,16 @@ describe("the cache after a Supply change", () => {
     },
   );
 
-  it("leaves the withdrawal history alone after a Restock", async () => {
+  it("leaves the other Branches' movements alone after a Restock", async () => {
     const queryClient = seeded(supplyKeys);
     await refreshAfterSupplyChange(queryClient, {
       branchId: equipetrol,
       kind: "restock",
     });
-    expect(invalidated(queryClient, supplyKeys)).toEqual(["equipetrolList"]);
+    expect(invalidated(queryClient, supplyKeys)).toEqual([
+      "equipetrolHistory",
+      "equipetrolList",
+    ]);
   });
 });
 

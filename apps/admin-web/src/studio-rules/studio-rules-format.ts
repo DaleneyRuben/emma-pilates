@@ -22,6 +22,10 @@ const count = (value: number, singular: string, plural: string) =>
 export const freeClassesLabel =
   "Clases gratis que cada clienta puede regalar por mes";
 
+/** «mar 18 ene 2028»: the Opening Date may be years away, so it says which. */
+export const openingDayLabel = (date: string): string =>
+  `${formatListDate(date)} ${date.slice(0, 4)}`;
+
 type Rule = { label: string; value: string };
 
 // The Paid Evaluation's price and fee, which the Coordinator reads as null
@@ -94,7 +98,7 @@ export const configurableRules = (settings: StudioSettingsDto): Rule[] => [
     value:
       settings.openingDate === null
         ? "Todavía sin fecha"
-        : formatListDate(settings.openingDate),
+        : openingDayLabel(settings.openingDate),
   },
 ];
 

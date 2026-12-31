@@ -1,13 +1,18 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { TextTone } from "@pilates/mobile-core";
 
-// «520», «520,5», «520,50», or «520.50» typed into «Efectivo contado», in
-// centavos; anything else (thousands separators included) is unreadable.
+/**
+ * An amount typed into «Efectivo contado» or a salary's «Monto», in centavos,
+ * read as the web reads it: the comma is the decimal separator and dots group
+ * thousands («1.500», «1.500,50»), except a lone dot before one or two digits
+ * («520.50»). Anything else, or over seven digits, is unreadable.
+ */
 export function parseCountedCentavos(text: string): number | null {
-  const match = /^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(text.trim());
-  if (match === null) return null;
-  const fraction = (match[2] ?? "").padEnd(2, "0");
-  return Number(match[1]) * 100 + Number(fraction);
+  const value = text.trim().replace(/^(\d+)\.(\d{1,2})$/, "$1,$2");
+  const match = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(value);
+  const whole = (match?.[1] ?? "").replaceAll(".", "");
+  if (match === null || whole.length > 7) return null;
+  return Number(whole) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
 }
 
 // «Bs 0,00», «+Bs 5,50», «−Bs 10,00» (a true minus sign, as S25 writes it).

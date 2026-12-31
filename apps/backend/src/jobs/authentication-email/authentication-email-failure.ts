@@ -3,6 +3,8 @@ export type AuthenticationEmailFailureCategory =
   | 'timeout'
   | 'rate_limit'
   | 'provider_server'
+  // Our own database did not answer while the email was prepared (V11-11).
+  | 'database'
   | 'invalid_input'
   | 'recipient_rejected'
   | 'missing_configuration'
@@ -20,6 +22,7 @@ const retryableCategories = new Set<AuthenticationEmailFailureCategory>([
   'timeout',
   'rate_limit',
   'provider_server',
+  'database',
 ]);
 
 export class AuthenticationEmailDeliveryError extends Error {
@@ -28,8 +31,9 @@ export class AuthenticationEmailDeliveryError extends Error {
       AuthenticationEmailFailureCategory,
       'unexpected'
     >,
+    options?: ErrorOptions,
   ) {
-    super('Authentication email delivery failed');
+    super('Authentication email delivery failed', options);
     this.name = 'AuthenticationEmailDeliveryError';
   }
 }

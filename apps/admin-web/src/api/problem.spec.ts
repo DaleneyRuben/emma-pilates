@@ -48,6 +48,28 @@ describe("normalizeProblem", () => {
     ).toMatchObject({ status: 404, code: "resource_not_found" });
   });
 
+  it("carries the class whose Attendance is missing, only when it is whole", () => {
+    const pendingAttendance = {
+      classTypeName: "Mat Pilates",
+      startsAt: "2026-11-20T22:00:00.000Z",
+      moreClasses: 2,
+    };
+    const read = (value: unknown) =>
+      normalizeProblem({
+        status: 409,
+        body: { code: "trainer_attendance_pending", pendingAttendance: value },
+      }).pendingAttendance;
+
+    expect(read(pendingAttendance)).toEqual(pendingAttendance);
+    expect(read(undefined)).toBeUndefined();
+    expect(read(null)).toBeUndefined();
+    expect(read("Mat Pilates")).toBeUndefined();
+    expect(read({ ...pendingAttendance, classTypeName: "" })).toBeUndefined();
+    expect(read({ ...pendingAttendance, startsAt: "ayer" })).toBeUndefined();
+    expect(read({ ...pendingAttendance, moreClasses: -1 })).toBeUndefined();
+    expect(read({ ...pendingAttendance, moreClasses: "2" })).toBeUndefined();
+  });
+
   it("reads a Retry-After header in seconds and ignores an unusable one", () => {
     expect(
       normalizeProblem({

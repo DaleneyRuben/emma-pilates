@@ -256,6 +256,51 @@ describe("Paid Evaluation receipt", () => {
     expect(await screen.findByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
   });
 
+  // V07-17: the receipt she just sent is rejected too, with the page still open.
+  it("offers another receipt when the one she just sent is rejected", async () => {
+    chooseReceipt();
+    let state: "pending" | "rejected" = "rejected";
+    const fetcher = routeFetcher(
+      baseRoutes({
+        ...uploadRoutes(),
+        "/api/v1/evaluations?scope=upcoming": () =>
+          jsonResponse(
+            page([
+              upcomingEvaluation("evaluation-paid", bookedStart(), {
+                ...paid,
+                paymentId: "payment-1",
+                receiptAttached: true,
+                receiptUploadable: state === "rejected",
+                paymentState: state,
+              }),
+            ]),
+          ),
+        "POST /api/v1/evaluations/evaluation-paid/receipt": () => {
+          state = "pending";
+          return new Response(null, { status: 204 });
+        },
+      }),
+    );
+    const screen = await openProfileRow(fetcher, "Evaluación nutricional");
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir comprobante" }));
+    await fireEvent.press(
+      within(screen.getByTestId("evaluation-receipt-sheet")).getByRole("button", {
+        name: "Sube tu comprobante de transferencia",
+      }),
+    );
+    expect(await screen.findByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Subir comprobante" })).toBeNull();
+
+    state = "rejected";
+    const { refreshControl } = screen.getByTestId("evaluation-scroll").props as {
+      refreshControl: { props: { onRefresh: () => void } };
+    };
+    await act(async () => refreshControl.props.onRefresh());
+
+    expect(await screen.findByText("Bs 70 · Pago rechazado")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Subir comprobante" })).toBeOnTheScreen();
+  });
+
   it("shows Subiendo and ignores a second tap while the receipt uploads", async () => {
     let releasePicker: () => void = () => {};
     const pickerHeld = new Promise<void>((resolve) => {

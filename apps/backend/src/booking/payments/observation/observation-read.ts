@@ -66,6 +66,11 @@ export const observationFieldsOf = (row: ObservationRow): ObservationFields => {
   };
 };
 
+/** When it was sent: the review reads it beside the receipt it belongs to. */
+export const pendingRegularizationSubmittedAt = (
+  row: ObservationRow,
+): Date | null => row.observations[0]?.regularizations[0]?.submittedAt ?? null;
+
 /** The receipt of the Regularization waiting for review, if there is one. */
 export const pendingRegularizationReceipt = (
   row: ObservationRow,

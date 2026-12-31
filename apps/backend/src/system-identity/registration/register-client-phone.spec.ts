@@ -25,6 +25,7 @@ const registerWith = async (command: RegisterClientCommand) => {
       issue: () => ({ secret: 'secret', digest: Buffer.from('digest') }),
     },
     linkCipher: {
+      sealDecoy: () => 'decoy-secret',
       encrypt: () => ({ encryptedLinkSecret: 'link', encryptionKeyId: 'key' }),
     },
     now: () => new Date('2026-11-05T15:00:00.000Z'),

@@ -3,7 +3,7 @@ import {
   type NotificationDto,
   type NotificationReviewDto,
 } from "@pilates/api-contracts";
-import { formatNotificationTime } from "@pilates/mobile-core";
+import { formatCancellationDeadline, formatNotificationTime } from "@pilates/mobile-core";
 
 export type NoticeLine = { title: string; detail: string };
 
@@ -71,24 +71,38 @@ const plainReviewTypes: ReadonlySet<string> = new Set([
  */
 const salaryReviewTypes: ReadonlySet<string> = new Set(["salaries_due", "salary_held"]);
 
+/** V07-04: when a receipt still to confirm lapses; null once it has, or if it never does. */
+function lapsesAt({ review }: NotificationDto, now: Date): Date | null {
+  if (review?.outcome !== "pending" || !review.expiresAt) return null;
+  const expiresAt = new Date(review.expiresAt);
+  return expiresAt > now ? expiresAt : null;
+}
+
 /**
  * Walkthrough n.º 12 (E-F07): the Administrator's receipt and Freeze
  * notices, no longer grouped: pending ones on top, decided ones below, and
  * every other notice as before. A server without `review` keeps the old rows.
+ * V07-04: a payment about to lapse leads them all, the soonest first.
  */
-export function splitStaffNotices(items: readonly NotificationDto[]): {
+export function splitStaffNotices(
+  items: readonly NotificationDto[],
+  now: Date,
+): {
   pending: NotificationDto[];
   decided: NotificationDto[];
   rest: NotificationDto[];
 } {
+  const lapsing: { at: number; item: NotificationDto }[] = [];
   const salaries: NotificationDto[] = [];
   const plain: NotificationDto[] = [];
   const pending: NotificationDto[] = [];
   const decided: NotificationDto[] = [];
   const rest: NotificationDto[] = [];
   for (const item of items) {
+    const lapse = lapsesAt(item, now);
+    if (lapse !== null) lapsing.push({ at: lapse.getTime(), item });
     // E-F33: a health pause the Coordinator gave; there is nothing to decide, only to read.
-    if (item.type === "client_plan_pause") (item.readAt ? decided : plain).push(item);
+    else if (item.type === "client_plan_pause") (item.readAt ? decided : plain).push(item);
     else if (salaryReviewTypes.has(item.type))
       (item.resolved === true ? decided : salaries).push(item);
     else if (plainReviewTypes.has(item.type)) (item.resolved === true ? decided : plain).push(item);
@@ -96,7 +110,8 @@ export function splitStaffNotices(items: readonly NotificationDto[]): {
     else if (item.review.outcome === "pending") pending.push(item);
     else decided.push(item);
   }
-  return { pending: [...salaries, ...plain, ...pending], decided, rest };
+  const first = lapsing.sort((a, b) => a.at - b.at).map(({ item }) => item);
+  return { pending: [...first, ...salaries, ...plain, ...pending], decided, rest };
 }
 
 /** The two lines of a review notice (E-F07). */
@@ -110,10 +125,16 @@ export function reviewLine(notification: NotificationDto, now: Date): NoticeLine
   const amount = review.amountCentavos === null ? null : formatMoney(review.amountCentavos);
   const days = freezeDays(review.startsOn, review.endsOn);
   if (review.outcome === "pending") {
+    const lapse = lapsesAt(notification, now);
     return review.subject === "payment"
       ? {
           title: [review.clientName, review.planName, amount].filter(Boolean).join(" · "),
-          detail: "Comprobante por confirmar",
+          detail: [
+            "Comprobante por confirmar",
+            lapse === null ? null : `vence ${formatCancellationDeadline(lapse, now)}`,
+          ]
+            .filter(Boolean)
+            .join(" · "),
         }
       : {
           title: `${review.clientName} · ${review.planName}`,

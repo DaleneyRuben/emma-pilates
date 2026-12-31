@@ -63,18 +63,21 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
     return { screen, store };
   }
 
-  it("says the email is not confirmed yet when the pending address is refused", async () => {
+  // V03-30, option C: she may be new, or have had an account all along. Both
+  // read the same, and nothing says an email went out.
+  it("speaks to who is new and to who had an account when the pending address is refused", async () => {
     const api = createApiMock();
     const onLogin = jest.fn().mockResolvedValue({ status: "rejected" });
     const { screen } = await openLogin(api, onLogin);
 
     await signIn(screen, "Carla@Example.com");
 
-    expect(await screen.findByText("Todavía no confirmaste tu correo")).toBeOnTheScreen();
-    expect(screen.getByText("Te enviamos un enlace a carla@example.com.")).toBeOnTheScreen();
+    expect(await screen.findByText("¿Cuenta nueva? Confirma tu correo.")).toBeOnTheScreen();
+    expect(screen.getByText("¿Ya tenías cuenta? Usa tu contraseña de siempre.")).toBeOnTheScreen();
+    expect(screen.queryByText(/[Ee]nviamos/)).toBeNull();
     expect(screen.queryByText("El correo o la contraseña no son correctos.")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Reenviar" }));
 
     await waitFor(() =>
       expect(api.resendRegistrationVerification).toHaveBeenCalledWith("continuation"),
@@ -91,7 +94,8 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
     expect(
       await screen.findByText("El correo o la contraseña no son correctos."),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Todavía no confirmaste tu correo")).toBeNull();
+    expect(screen.queryByText("¿Cuenta nueva? Confirma tu correo.")).toBeNull();
+    expect(screen.queryByText("¿Ya tenías cuenta? Usa tu contraseña de siempre.")).toBeNull();
   });
 
   it("leads to Login with a notice once the email was confirmed elsewhere", async () => {

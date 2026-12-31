@@ -26,7 +26,8 @@ describe('Feedback (PostgreSQL)', () => {
   let clientId: string;
   const actor = {
     accountId: ids.administrator,
-    staffMemberId: ids.administratorStaff,
+    role: 'ADMINISTRATOR' as const,
+    impersonationId: null,
   };
 
   const message = (overrides: Record<string, unknown> = {}) => ({

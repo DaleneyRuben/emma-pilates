@@ -66,6 +66,7 @@ export const paymentPage = (
   pageSize: 20,
   totalItems: items.length,
   pendingCount: 6,
+  regularizationCount: 0,
   ...extra,
 });
 
@@ -102,13 +103,21 @@ export const reviewOf = (
 
 // The sidebar's Pagos badge reads the pending count on every shell page
 // (a one-row page of pending transfers); a spec overrides it to show one.
-export const pendingBadgeHandler = (pendingCount = 0) =>
+export const pendingBadgeHandler = (
+  pendingCount = 0,
+  regularizationCount = 0,
+) =>
   http.get(apiUrl(paymentsPath), ({ request }) => {
     const params = new URL(request.url).searchParams;
     if (params.get("status") !== "pending" || params.get("pageSize") !== "1") {
       return undefined;
     }
     return jsonResponse(
-      paymentPage([], { pageSize: 1, totalItems: pendingCount, pendingCount }),
+      paymentPage([], {
+        pageSize: 1,
+        totalItems: pendingCount,
+        pendingCount,
+        regularizationCount,
+      }),
     );
   });

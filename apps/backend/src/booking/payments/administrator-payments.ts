@@ -49,6 +49,9 @@ export type AdministratorPaymentPage = {
   totalItems: number;
   /** Pending transfers in the whole studio, whatever the filters. */
   pendingCount: number;
+  /** Audit list 19: new receipts of observed Payments; only the Staff app
+   * reviews them, so the admin web says they wait there. */
+  regularizationCount: number;
 };
 
 export type AdministratorPaymentQuery = {

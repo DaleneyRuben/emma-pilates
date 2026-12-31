@@ -1,4 +1,9 @@
-import { differenceValue, formatSignedBolivianos, summaryDifference } from "./cash-close-format";
+import {
+  differenceValue,
+  formatSignedBolivianos,
+  parseCountedCentavos,
+  summaryDifference,
+} from "./cash-close-format";
 
 describe("cash-close money with centavos", () => {
   it("keeps the sign and the centavos on a difference", () => {
@@ -22,5 +27,25 @@ describe("summaryDifference", () => {
     expect(summaryDifference(0)).toBe("Cuadra");
     expect(summaryDifference(-1_000)).toBe("Faltan Bs 10");
     expect(summaryDifference(550)).toBe("Sobran Bs 5,50");
+  });
+});
+
+// The same reading as the web's amount fields (admin-web lib/money).
+describe("parseCountedCentavos", () => {
+  it.each([
+    ["1500", 150_000],
+    ["1.500", 150_000],
+    ["1.234.567", 123_456_700],
+    ["1.500,5", 150_050],
+    ["520,50", 52_050],
+    ["520.50", 52_050],
+    ["520.5", 52_050],
+    ["0", 0],
+  ])("reads «%s»", (text, centavos) => {
+    expect(parseCountedCentavos(text)).toBe(centavos);
+  });
+
+  it.each(["", "1,500", "15.00.0", "1500.000", "12345678", "mil"])("does not read «%s»", (text) => {
+    expect(parseCountedCentavos(text)).toBeNull();
   });
 });

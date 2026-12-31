@@ -36,6 +36,8 @@ const defaultRoutes: Record<string, Route> = {
     init?.method === "DELETE"
       ? new Response(null, { status: 204 })
       : jsonResponse({ amountDueCentavos: 56_000, heldUntil: null }),
+  "/api/v1/transfer-instructions/qr": () =>
+    new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } }),
 };
 
 export function routeFetcher(routes: Record<string, Route>): jest.Mock & typeof globalThis.fetch {

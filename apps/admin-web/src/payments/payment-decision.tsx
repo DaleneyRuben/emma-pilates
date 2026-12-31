@@ -119,9 +119,14 @@ export function PaymentDecision({
   const startsWhen = startsLater === null ? "hoy" : `el ${startsLater}`;
   // FIX-052 (n.º 47): her next Plan, queued after the one she still has.
   const nextPlan = startsLater !== null && review.nextPlan === true;
-  const confirmedNotice = nextPlan
-    ? `Pago de ${review.clientName} confirmado: próximo plan programado desde el ${startsLater}.`
-    : `Pago de ${review.clientName} confirmado: su plan ${review.planName} empieza ${startsWhen}.`;
+  // An Evaluation starts no Plan; its words are the notice the Client gets.
+  const evaluation = review.kind === "evaluation";
+  const outcome = evaluation
+    ? "su evaluación quedó reservada"
+    : nextPlan
+      ? `próximo plan programado desde el ${startsLater}`
+      : `su plan ${review.planName} empieza ${startsWhen}`;
+  const confirmedNotice = `Pago de ${review.clientName} confirmado: ${outcome}.`;
 
   const decide = async (decision: Decision) => {
     setFailure(null);
@@ -236,8 +241,10 @@ export function PaymentDecision({
         <p>
           Verifica que {formatBolivianos(review.amountDueCentavos)} llegó a la
           cuenta del estudio. Al confirmar, su{" "}
-          {nextPlan ? "próximo plan" : "plan"} {review.planName} empieza{" "}
-          {startsWhen} y le avisamos.
+          {evaluation
+            ? "evaluación queda reservada"
+            : `${nextPlan ? "próximo plan" : "plan"} ${review.planName} empieza ${startsWhen}`}{" "}
+          y le avisamos.
         </p>
       </ConfirmDialog>
     </>

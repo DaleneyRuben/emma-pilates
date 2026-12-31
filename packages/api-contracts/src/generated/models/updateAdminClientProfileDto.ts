@@ -7,15 +7,17 @@
 
 export interface UpdateAdminClientProfileDto {
   /**
+   * Left as it is when absent
    * @minLength 1
    * @maxLength 100
    */
-  name: string;
+  name?: string;
   /**
+   * Left as it is when absent
    * @maxLength 30
    * @nullable
    */
-  phone: string | null;
+  phone?: string | null;
   /** Whether she does not want promotions; left as it is when absent */
   promotionsRefused?: boolean;
 }

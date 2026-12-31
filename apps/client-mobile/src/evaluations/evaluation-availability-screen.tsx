@@ -147,13 +147,11 @@ export function EvaluationAvailabilityScreen({
     );
   }
 
-  const items = upcoming.data.data.items.map((evaluation) => ({
-    ...evaluation,
-    receiptAttached:
-      commands.receiptReady[evaluation.id] === true || evaluation.receiptAttached === true,
-    receiptUploadable:
-      commands.receiptReady[evaluation.id] === true ? false : evaluation.receiptUploadable,
-  }));
+  const items = upcoming.data.data.items.map((evaluation) =>
+    commands.sentReceiptSince(evaluation.id, upcoming.dataUpdatedAt)
+      ? { ...evaluation, receiptAttached: true, receiptUploadable: false }
+      : { ...evaluation, receiptAttached: evaluation.receiptAttached === true },
+  );
   const pastItems = past.data?.status === 200 ? past.data.data.items : [];
   const status = subscription.data?.status === 200 ? subscription.data.data.status : "none";
   // The server says whether a Plan in force lets her book one (a Guest Pass
@@ -182,10 +180,11 @@ export function EvaluationAvailabilityScreen({
       : hasPlan
         ? navigation.navigate("BookEvaluation", { slot })
         : setNoPlanSheet(true);
+  const commandFailure = commands.failureOver(upcoming.data.data.items);
   const failure =
     // C13e2, C13v2–C13v5: the kit's white Destructivo aviso strip.
-    commands.failure === null ? null : (
-      <NoticeRow danger message={commands.failure} testID="evaluation-failure" />
+    commandFailure === null ? null : (
+      <NoticeRow danger message={commandFailure} testID="evaluation-failure" />
     );
   // 13T: with nothing booked, a tablet sets her offer and the Nutritionist
   // in a 300 pt column beside the turnos.
@@ -203,7 +202,7 @@ export function EvaluationAvailabilityScreen({
   const moveNote =
     cancelWindow === null ||
     movingNow?.slotReleased === true ||
-    commands.failure === rescheduleClosedMessage(cancelWindow)
+    commandFailure === rescheduleClosedMessage(cancelWindow)
       ? null
       : `Puedes reprogramarla hasta ${cancelWindow} antes.`;
   const booking = awaitingNewSlot ? null : (

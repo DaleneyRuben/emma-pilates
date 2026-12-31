@@ -53,6 +53,37 @@ describe('Booking commands', () => {
     ).resolves.toEqual({ remainingClassAllowance: 1 });
   });
 
+  // The apps keep a key while its answer is lost.
+  it('books again with the same key once she cancelled the booking it made', async () => {
+    const fixture = await createFixture(prisma, { now: clock });
+    const commands = new PrismaBookingCommands(prisma, () => fixture.now);
+    const principal = {
+      accountId: fixture.accountId,
+      authenticationSessionId: randomUUID(),
+      identity: { kind: 'client' as const, clientId: fixture.clientId },
+    };
+    const key = randomUUID();
+    const book = () =>
+      commands.createIdempotent(
+        { sessionId: fixture.sessionId },
+        principal,
+        key,
+      );
+
+    const first = await book();
+    await commands.cancel({ bookingId: first.id }, principal);
+    const second = await book();
+
+    expect(second.id).not.toBe(first.id);
+    await expect(book()).resolves.toEqual(second);
+    await expect(
+      prisma.booking.findMany({
+        where: { clientId: fixture.clientId, state: BookingState.BOOKED },
+        select: { id: true },
+      }),
+    ).resolves.toEqual([second]);
+  });
+
   it('replays a Booking command without consuming another allowance', async () => {
     const fixture = await createFixture(prisma, { now: clock });
     const commands = new PrismaBookingCommands(prisma, () => fixture.now);

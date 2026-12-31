@@ -1,3 +1,7 @@
+import {
+  auditActorOf,
+  type AuditActor,
+} from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import {
   normalizeReferralCode,
@@ -34,7 +38,7 @@ export interface OwnReferralCodeStore {
     /** The change she read before saving: a save that finds another one
      * since then is refused as too soon (two devices at once). */
     previousChangedAt: Date | null;
-    actorAccountId: string;
+    actor: AuditActor;
     occurredAt: Date;
   }) => Promise<void>;
 }
@@ -116,7 +120,7 @@ export const changeOwnReferralCode = async (
     referralCode,
     previousReferralCode: current.referralCode,
     previousChangedAt: current.changedAt,
-    actorAccountId: principal.accountId,
+    actor: auditActorOf(principal),
     occurredAt,
   });
   return { referralCode, editableFrom: editableFrom(occurredAt) };

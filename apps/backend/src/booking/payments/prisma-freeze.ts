@@ -15,6 +15,7 @@ import {
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { BookingAccessDeniedError } from '../commands/create-booking';
 import { decideFreeze, FreezeAccessDeniedError } from './decide-freeze';
+import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import { approveFreeze, refuseFreeze } from './freeze-approval';
 import { assertFreezeRequestAllowed } from './freeze-window';
 import { PaymentRuleError } from './payment-errors';
@@ -215,13 +216,17 @@ export const createFreezeCommands = (
             approve: async (input) => {
               const approved = await approveFreeze(transaction, {
                 ...input,
+                actor: auditActorOf(principal),
                 recordNotification: dependencies.recordNotification,
               });
               await settleFreezeRequest(transaction, input);
               return approved;
             },
             refuse: async (input) => {
-              await refuseFreeze(transaction, input);
+              await refuseFreeze(transaction, {
+                ...input,
+                actor: auditActorOf(principal),
+              });
               await settleFreezeRequest(transaction, input);
             },
             record: (notification) =>

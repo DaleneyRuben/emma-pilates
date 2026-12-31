@@ -11,7 +11,7 @@ import {
   TextButton,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -19,14 +19,25 @@ import { useIsTablet } from "../ui/use-is-tablet";
 
 export type FrontDeskReceipt = { imageAssetId: string };
 
-/** S10 QR (E-P05): the studio QR to show the Client, one line beside it. */
-export function StudioQrCard() {
+/**
+ * S10 QR (E-P05): the studio QR to show the Client, one line beside it. An
+ * image that does not load is told to the form, never left as an empty box.
+ */
+export function StudioQrCard({ onFailed }: { onFailed: () => void }) {
   const fetcher = useStaffFetcher();
   const qr = useQuery({
     queryKey: ["studio-transfer-qr"],
-    queryFn: () => loadPrivateImageWithRatio(fetcher, getGetTransferQrImageUrl()),
+    queryFn: async () => {
+      const image = await loadPrivateImageWithRatio(fetcher, getGetTransferQrImageUrl());
+      if (image === null) throw new Error("The studio QR could not be loaded");
+      return image;
+    },
     retry: false,
   });
+  const failed = qr.isLoadingError;
+  useEffect(() => {
+    if (failed) onFailed();
+  }, [failed, onFailed]);
   return (
     <View style={styles.card} testID="studio-qr-card">
       <View

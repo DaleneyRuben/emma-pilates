@@ -30,6 +30,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { reportOnce } from './report-once';
 
 export type EquipmentIssueStatus = 'open' | 'resolved';
 
@@ -56,7 +57,11 @@ const issueOrders: Record<
   Prisma.EquipmentIssueOrderByWithRelationInput[]
 > = {
   open: [{ reportedAt: 'desc' }, { id: 'desc' }],
-  resolved: [{ resolvedAt: 'desc' }, { id: 'desc' }],
+  resolved: [
+    { resolvedAt: { sort: 'desc', nulls: 'last' } },
+    { reportedAt: 'desc' },
+    { id: 'desc' },
+  ],
 };
 
 const isEquipmentNumber = (value: number) =>
@@ -175,10 +180,19 @@ export const createPrismaEquipment = (
     reportIssue: async (
       input: IssueReport & { equipmentId: string },
       principal: AuthenticatedPrincipal,
+      key?: string,
     ) => {
       const actor = requireEquipmentManager(principal);
-      return prisma
-        .$transaction(async (transaction) => {
+      return reportOnce(
+        prisma,
+        {
+          principal,
+          command: 'report_equipment_issue',
+          key,
+          input,
+          now: dependencies.now,
+        },
+        async (transaction) => {
           const issue = await recordIssue(
             transaction,
             await findEquipment(transaction, input.equipmentId),
@@ -192,8 +206,8 @@ export const createPrismaEquipment = (
             dependencies.record ?? defaultNotificationRecorder,
           );
           return issue;
-        })
-        .catch(translateEquipmentError);
+        },
+      ).catch(translateEquipmentError);
     },
 
     resolveIssue: async (
@@ -243,10 +257,19 @@ export const createPrismaEquipment = (
               ],
             }
           : {
-              resolvedAt: { not: null },
+              // A retired machine takes its open faults to the history.
               OR: [
-                { equipment: { branchId: query.branchId } },
-                { stock: { branchId: query.branchId } },
+                {
+                  equipment: { branchId: query.branchId },
+                  OR: [
+                    { resolvedAt: { not: null } },
+                    { equipment: { archivedAt: { not: null } } },
+                  ],
+                },
+                {
+                  resolvedAt: { not: null },
+                  stock: { branchId: query.branchId },
+                },
               ],
             };
       const [rows, totalItems] = await Promise.all([

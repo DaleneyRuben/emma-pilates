@@ -17,6 +17,7 @@ import {
   spacing,
   TabletColumn,
   usePullToRefresh,
+  useLoadFailed,
   useRefetchOnFocus,
   useStudioRules,
 } from "@pilates/mobile-core";
@@ -29,6 +30,7 @@ import { useComingSoon } from "../presale/use-coming-soon";
 import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { type BookingListParams, bookingList } from "../booking/booking-list";
 import { guestClassAhead, useGuestClassState, withHeldGuestClass } from "../home/guest-class";
 import { currentPlan, packagesFromPrice, planRecommendation } from "../plans/plan-catalog";
@@ -74,6 +76,10 @@ export function SubscriptionScreen() {
     getListPlansQueryKey(),
   ];
   useRefetchOnFocus(queryKeys);
+  // ADR-0035: with no answer from the server, the Plan already saved stays; without
+  // the error's «Reintentar» it asks again until the server answers.
+  const loadFailed = useLoadFailed(view);
+  useRetryCachedHome(view.isError && !loadFailed, queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
   // A purchase she started before is still finished, from «Comprar un plan».
@@ -102,14 +108,14 @@ export function SubscriptionScreen() {
   );
 
   if (
-    view.isPending ||
+    (view.isPending && !loadFailed) ||
     guestClass === "loading" ||
     (withoutPlan && nothingOnSale && purchaseRead.isLoading)
   ) {
     return <MiPlanPage main={<SubscriptionLoading />} onBack={back} />;
   }
 
-  if (view.isError || view.data.status !== 200) {
+  if (loadFailed || view.data?.status !== 200) {
     return (
       <MiPlanPage
         main={

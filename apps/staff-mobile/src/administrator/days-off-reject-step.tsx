@@ -8,7 +8,7 @@ import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PersonRow } from "../ui/person-row";
 import { daysOffCount, daysOffRange } from "./days-off-format";
-import { FailureNotice, firstNameOf } from "./review-pieces";
+import { FailureNotice, firstNameOf, reasonMaxLength } from "./review-pieces";
 
 /**
  * E-D44a/D44aT «Rechazar el pedido»: who and which days, her reason, then the
@@ -42,6 +42,7 @@ export function DaysOffRejectStep({
       <View style={styles.card} testID="days-off-reject-reason">
         <FormField
           label={`Motivo para ${firstNameOf(dayOff.nutritionistName)}`}
+          maxLength={reasonMaxLength}
           multiline
           onChangeText={setReason}
           style={styles.message}

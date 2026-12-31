@@ -153,8 +153,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   };
   const add = async (clientId: string) => {
     try {
-      if (full) await roster.api.waitlistForClient(sessionId, clientId);
-      else await roster.api.bookForClient(sessionId, clientId);
+      await roster.send(full ? "waitlist" : "booking", sessionId, clientId);
     } catch (error) {
       if (error instanceof AssistantApiError && error.code === "session_full") {
         await roster.refresh();

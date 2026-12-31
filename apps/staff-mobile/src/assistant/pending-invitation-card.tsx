@@ -2,6 +2,7 @@ import {
   getGetAssistantClientOverviewQueryKey,
   getGetClientEmailDeliveryQueryKey,
   getGetClientInvitationQueryKey,
+  getSearchAssistantClientsQueryKey,
   useGetClientEmailDelivery,
   useGetClientInvitation,
   formatListDate,
@@ -34,8 +35,12 @@ import { StateCard } from "./state-card";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const wrongEmail = "Escribe un correo válido.";
+
 const invitationProblems: Record<string, string> = {
   email_in_use: "Este correo ya pertenece a otra cuenta.",
+  // The address is all these requests carry.
+  invalid_request: wrongEmail,
   invitation_has_activity: "Ya tiene pagos o reservas.",
 };
 
@@ -104,8 +109,12 @@ export function PendingInvitationCard({
   if (invitation.data?.status !== 200) return null;
   const pending = invitation.data.data;
 
+  // On a tablet the search stands beside her file, with her name and address.
+  const refreshSearch = () =>
+    queryClient.invalidateQueries({ queryKey: getSearchAssistantClientsQueryKey() });
   const refresh = () =>
     Promise.all([
+      refreshSearch(),
       queryClient.invalidateQueries({
         queryKey: getGetClientInvitationQueryKey(clientId),
       }),
@@ -152,7 +161,7 @@ export function PendingInvitationCard({
 
   const changeEmail = () => {
     if (!emailPattern.test(email.trim())) {
-      setFailure("Escribe un correo válido.");
+      setFailure(wrongEmail);
       return Promise.resolve();
     }
     return run(async () => {
@@ -167,6 +176,7 @@ export function PendingInvitationCard({
     run(async () => {
       await api.cancelInvitation(clientId);
       setConfirmingCancel(false);
+      void refreshSearch();
       onCancelled();
     }, "No pudimos cancelar la invitación. Inténtalo de nuevo.");
 

@@ -1,6 +1,5 @@
 import {
   type AvailabilityBlockDto,
-  type DayOffDto,
   getListAvailabilityBlocksQueryKey,
   useListAvailabilityBlocks,
 } from "@pilates/api-contracts";
@@ -26,6 +25,7 @@ import { StyleSheet, View } from "react-native";
 import { AvailabilityBlockFormScreen } from "./availability-block-form-screen";
 import { AvailabilityBlockRow } from "./availability-block-row";
 import { BlocksLoading } from "./blocks-loading";
+import { awaitsAnswer, type SentRequest } from "./days-off-copy";
 import { DaysOffNotice, daysOffQueryKey, DaysOffSection, useOwnDaysOff } from "./days-off-section";
 import { RequestDaysOffScreen } from "./request-days-off-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -43,7 +43,7 @@ type AvailabilityNavigation = {
 };
 
 /** Set by «Pedir días libres» when it comes back (E-N11b, N11c). */
-type AvailabilityParams = { daysOff?: DayOffDto["state"] } | undefined;
+type AvailabilityParams = { daysOff?: SentRequest } | undefined;
 
 export function AvailabilityScreen() {
   const navigation = useNavigation<AvailabilityNavigation>();
@@ -61,11 +61,13 @@ export function AvailabilityScreen() {
   // Redesign N05T, N07T, N11T (decision 7): on a tablet the chosen block's
   // form, a new one, or the days-off request stands beside the list.
   const [chosen, setChosen] = useState<string | null>(null);
+  // A changed block comes back as another one, chosen once the old one is gone.
+  const [replacement, setReplacement] = useState<string | undefined>(undefined);
   // Bumped after a save or a fresh «Nuevo horario», so the form starts over.
   const [round, setRound] = useState(0);
   // Beside the list a sent request says so here (N11bT); on a phone the route does.
-  const [sentHere, setSentHere] = useState<DayOffDto["state"] | null>(null);
-  const sent = (tablet ? sentHere : route.params?.daysOff) === "pending";
+  const [sentHere, setSentHere] = useState<SentRequest | null>(null);
+  const sent = awaitsAnswer(tablet ? sentHere : route.params?.daysOff, daysOff.items);
   const startNew = () => {
     setChosen("new");
     setRound((current) => current + 1);
@@ -113,20 +115,21 @@ export function AvailabilityScreen() {
       left.effectiveFrom.localeCompare(right.effectiveFrom),
   );
 
+  const listed = (id: string | null | undefined) => sorted.find((block) => block.id === id);
   const chosenId = !tablet
     ? null
     : chosen === "new" || chosen === "daysOff"
       ? chosen
-      : ((sorted.find((block) => block.id === chosen) ?? sorted[0])?.id ?? "new");
-  const chosenBlock = sorted.find((block) => block.id === chosenId);
+      : ((listed(chosen) ?? listed(replacement) ?? sorted[0])?.id ?? "new");
+  const chosenBlock = listed(chosenId);
   const detail = (
     <View style={styles.fill} testID="availability-form-panel">
       {chosenId === "daysOff" ? (
         <RequestDaysOffScreen
           embedded
           key={`days-off-${round}`}
-          onDone={(state) => {
-            setSentHere(state);
+          onDone={(request) => {
+            setSentHere(request);
             setChosen(null);
           }}
         />
@@ -134,7 +137,11 @@ export function AvailabilityScreen() {
         <AvailabilityBlockFormScreen
           embedded
           key={`${chosenId ?? "new"}-${round}`}
-          onDone={() => setRound((current) => current + 1)}
+          onDone={(replacementId) => {
+            if (replacementId !== undefined) setChosen(chosenId);
+            setReplacement(replacementId);
+            setRound((current) => current + 1);
+          }}
           route={{ params: chosenBlock === undefined ? {} : { block: chosenBlock } }}
         />
       )}

@@ -14,6 +14,7 @@ import {
 } from "../components/ui/icons";
 import { NeutralNotice } from "../components/ui/neutral-notice";
 import { cn } from "../lib/cn";
+import { NewReceiptsNotice } from "../payments/new-receipts-notice";
 import type { PendingKind, PendingRow } from "./home-pending";
 import { HomeSection } from "./home-section";
 
@@ -39,15 +40,18 @@ const columns: Record<number, string> = {
  */
 export function PendingTiles({
   rows,
+  receiptsInApp,
   failure,
 }: {
   rows: readonly PendingRow[];
+  receiptsInApp: number;
   failure?: { error: unknown; retry: () => void };
 }) {
   return (
     <HomeSection title="Por resolver">
+      {receiptsInApp === 0 ? null : <NewReceiptsNotice count={receiptsInApp} />}
       {rows.length === 0 ? (
-        failure === undefined ? (
+        failure === undefined && receiptsInApp === 0 ? (
           <NeutralNotice still icon="check">
             Todo al día: nada espera tu respuesta.
           </NeutralNotice>

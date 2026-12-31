@@ -20,6 +20,7 @@ import { StyleSheet, View } from "react-native";
 import { AssistantApiError } from "../assistant/assistant-api";
 import {
   canBookClass,
+  canJoinWaitlist,
   classesLeftFor,
   planEndsBefore,
   planStartsAfter,
@@ -162,6 +163,7 @@ function SearchSheet({
               client={client}
               key={client.id}
               onChoose={onChoose}
+              waitlist={klass.full}
             />
           ))}
         </IconRowGroup>
@@ -172,23 +174,28 @@ function SearchSheet({
 
 /**
  * E-H12b: her classes left (none once she used them all), or «Sin plan activo»; E1-agregar: the day her Plan
- * starts when the class comes before it, or ends when it comes after (V02-05). None of these rows opens.
+ * starts when the class comes before it, or ends when it comes after (V02-05). None of these rows opens,
+ * except that a full class takes her on its waitlist with no classes left.
  */
 function ResultRow({
   classStartsAt,
   client,
   onChoose,
+  waitlist,
 }: {
   classStartsAt: string;
   client: AssistantClientDto;
   onChoose: (client: AssistantClientDto) => void;
+  /** The class is full: she only waits, which takes no class of hers. */
+  waitlist: boolean;
 }) {
   const fetcher = useStaffFetcher();
   const overview = useGetAssistantClientOverview(client.id, { fetcher });
   const view = overview.data?.status === 200 ? overview.data.data.subscription : undefined;
   const planStartsOn = planStartsAfter(view, classStartsAt);
   const planEndsOn = planEndsBefore(view, classStartsAt);
-  const bookable = canBookClass(view, classStartsAt) && planStartsOn === null;
+  const allowed = waitlist ? canJoinWaitlist : canBookClass;
+  const bookable = allowed(view, classStartsAt) && planStartsOn === null;
   const hasPlan = view?.status === "active" || view?.status === "expiring_soon";
   const detail =
     view === undefined

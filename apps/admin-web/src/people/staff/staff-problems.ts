@@ -1,4 +1,14 @@
-import { type ApiError, isApiError } from "../../api/problem";
+import {
+  formatListDate,
+  formatTime,
+  type StaffMemberDto,
+} from "@pilates/api-contracts";
+import {
+  type ApiError,
+  isApiError,
+  type PendingAttendance,
+} from "../../api/problem";
+import { firstName } from "./staff-format";
 
 export type StaffField = "email" | "branchIds";
 
@@ -72,8 +82,49 @@ export const accountEmailLimitCode = "staff_email_throttled";
 export const accountEmailLimitMessage =
   "Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo.";
 
+/** The address was just emailed and no link of it works any more (V07-28). */
+export const inviteAgainLater = (waitSeconds: number): string => {
+  const minutes = Math.max(1, Math.ceil(waitSeconds / 60));
+  return `Ya enviamos un correo a esa dirección hace poco. Espera ${minutes === 1 ? "un minuto" : `${minutes} minutos`} y vuelve a invitar.`;
+};
+
 export const isAccountEmailLimit = (error: unknown): error is ApiError =>
   isApiError(error) && error.code === accountEmailLimitCode;
+
+type Member = Pick<StaffMemberDto, "name" | "status">;
+
+const missingClass = (pending: PendingAttendance | undefined): string => {
+  if (pending === undefined) return "una de sus clases";
+  const { classTypeName, startsAt, moreClasses } = pending;
+  const others =
+    moreClasses === 0
+      ? ""
+      : `, y ${moreClasses} ${moreClasses === 1 ? "clase" : "clases"} más`;
+  return `${classTypeName}, ${formatListDate(startsAt)}, ${formatTime(startsAt)}${others}`;
+};
+
+/**
+ * V03-05: only she can save it, or an Administrator seeing the app as her,
+ * which needs an account that was activated.
+ */
+const attendancePending = (
+  pending: PendingAttendance | undefined,
+  member: Member,
+): string => {
+  const name = firstName(member.name);
+  const who =
+    member.status === "pending"
+      ? `Primero ${name} tiene que activar su cuenta.`
+      : `La guarda ${name}, o tú en la app de Staff: Perfil, «Ver la app como…».`;
+  return `Falta guardar la asistencia de ${missingClass(pending)}. ${who}`;
+};
+
+/** What to say when changing this member's Role or access is refused. */
+export function memberProblem(error: unknown, member: Member): Problem {
+  return isApiError(error) && error.code === "trainer_attendance_pending"
+    ? { message: attendancePending(error.problem.pendingAttendance, member) }
+    : staffProblem(error);
+}
 
 export function staffProblem(error: unknown): Problem {
   if (isApiError(error)) {

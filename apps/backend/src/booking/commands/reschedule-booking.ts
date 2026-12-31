@@ -13,6 +13,8 @@ type BookingForReschedule = {
   clientId: string;
   subscriptionId: string;
   state: 'booked' | 'cancelled' | 'rescheduled';
+  /** Where it was moved, while that Booking still stands. */
+  movedTo?: { id: string; sessionId: string } | null;
   session: {
     id: string;
     branchId: string;
@@ -103,6 +105,14 @@ export const rescheduleBooking = async (
 
   if (booking === null) throw new BookingAccessDeniedError();
   assertActsForBooking(booking, dependencies.principal);
+
+  // Its answer was lost: the same move again answers what it did (V02-18).
+  if (
+    booking.state === 'rescheduled' &&
+    booking.movedTo?.sessionId === command.targetSessionId
+  ) {
+    return { id: booking.movedTo.id };
+  }
 
   // OBS19: cancelled meanwhile is a 409 of its own, not an access denial.
   if (booking.state !== 'booked' || booking.session.state !== 'scheduled') {

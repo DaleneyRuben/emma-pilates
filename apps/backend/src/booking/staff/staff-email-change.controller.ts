@@ -25,10 +25,9 @@ import {
   type PrincipalResolver,
 } from '../../system-identity/authentication/bearer-principal';
 import { StaffEmailBudget } from '../../system-identity/staff-email-budget/staff-email-budget.guard';
+import { invalidRequest, run } from './staff-management-problems';
 import {
-  invalidRequest,
   requireStaffMemberId,
-  run,
   staffManagementOperations,
   type StaffManagementOperations,
 } from './staff-management.controller';

@@ -47,6 +47,7 @@ import { ClientBanner } from "./client-banner";
 import { noPlanSaleLine } from "./plan-sale-line";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
+import { useBookForClient } from "./use-book-for-client";
 import type { ClientContext } from "./client-overview-screen";
 import { FootColumnScrollView } from "../ui/foot-column";
 import { useMinuteClock } from "../ui/use-minute-clock";
@@ -79,6 +80,7 @@ export function AssistantSessionDetailScreen({
   const studioRules = useStudioRules(fetcher);
   const now = useMinuteClock();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
+  const send = useBookForClient(api);
   const session = useGetSession(sessionId, {
     fetcher,
     query: { refetchOnMount: "always" },
@@ -157,7 +159,7 @@ export function AssistantSessionDetailScreen({
     setSubmitting(true);
     setMessage(null);
     try {
-      const booking = await api.bookForClient(detail.id, clientId);
+      const booking = await send("booking", detail.id, clientId);
       await refresh();
       showClientBookings({
         clientId,
@@ -185,7 +187,7 @@ export function AssistantSessionDetailScreen({
     setSubmitting(true);
     setMessage(null);
     try {
-      await api.waitlistForClient(detail.id, clientId);
+      await send("waitlist", detail.id, clientId);
       await refresh();
       setWaitlisted(true);
     } catch (error) {

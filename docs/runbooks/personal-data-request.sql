@@ -29,6 +29,12 @@ JOIN system.accounts a ON a.id = n.account_id
 WHERE a.email = :'email'
 ORDER BY n.created_at;
 
+SELECT f.created_at, f.app, f.type, f.text, f.app_version, f.platform, f.os_version, f.change_note
+FROM system.feedback f
+JOIN system.accounts a ON a.id = f.account_id
+WHERE a.email = :'email'
+ORDER BY f.created_at;
+
 SELECT r.action_code, r.outcome, r.actor_kind, r.actor_role, r.target_type, r.occurred_at, r.metadata
 FROM system.audit_records r
 JOIN system.accounts a ON a.id IN (r.actor_account_id, r.target_id)
@@ -36,7 +42,8 @@ WHERE a.email = :'email'
 ORDER BY r.occurred_at;
 
 -- Booking & Membership
-SELECT c.id AS client_id, c.name, c.phone, c.referral_code, c.created_at, c.deleted_at AS closed_at
+SELECT c.id AS client_id, c.name, c.phone, c.referral_code,
+       c.invoice_tax_id, c.invoice_name, c.created_at, c.deleted_at AS closed_at
 FROM booking.clients c
 JOIN system.accounts a ON a.client_id = c.id
 WHERE a.email = :'email';
@@ -49,11 +56,25 @@ WHERE a.email = :'email'
 ORDER BY s.starts_on;
 
 SELECT p.plan_name_snapshot AS plan, p.method, p.state, p.plan_price_centavos,
-       p.credit_applied_centavos, p.amount_due_centavos, p.submitted_at, p.decided_at, p.rejection_reason
+       p.credit_applied_centavos, p.amount_due_centavos, p.submitted_at, p.decided_at, p.rejection_reason,
+       p.invoice_tax_id, p.invoice_name
 FROM booking.payments p
 JOIN system.accounts a ON a.client_id = p.client_id
 WHERE a.email = :'email'
 ORDER BY p.submitted_at;
+
+SELECT f.starts_on, f.ends_on, f.reason, f.state, f.created_at, f.decided_at, f.refusal_reason
+FROM booking.freezes f
+JOIN system.accounts a ON a.client_id = f.client_id
+WHERE a.email = :'email'
+ORDER BY f.starts_on;
+
+-- The note is what the studio wrote about her health: it goes to her alone.
+SELECT h.starts_on, h.ends_on, h.note, h.created_at, h.deleted_at AS removed_at
+FROM booking.health_pauses h
+JOIN system.accounts a ON a.client_id = h.client_id
+WHERE a.email = :'email'
+ORDER BY h.starts_on;
 
 SELECT ses.starts_at, b.state, b.created_at, b.cancelled_at, b.cancellation_cause, att.outcome AS attendance
 FROM booking.bookings b

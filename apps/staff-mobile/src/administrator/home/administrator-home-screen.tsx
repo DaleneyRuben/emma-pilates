@@ -165,7 +165,8 @@ export function AdministratorHomeScreen({
       </Screen>
     );
   }
-  if (pending.isError || pending.data.status !== 200) {
+  // With no connection the payments already read stay under the strip (E-D01l).
+  if (readFailed(pending) || pending.data?.status !== 200) {
     return (
       <Screen style={styles.screen}>
         {header}

@@ -23,11 +23,13 @@ import { FilterChips } from "../components/ui/filter-chips";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import {
+  campaignsGivenBefore,
   giveLabel,
   owedLine,
   pastCampaignLine,
   recipientLine,
   totalLine,
+  type LostGrant,
 } from "./campaign-copy";
 import { classesEach, type CampaignForm } from "./campaign-form";
 
@@ -74,6 +76,7 @@ export function CampaignPanel({
   onOpenChange,
   form,
   preview,
+  lost,
   failure,
   onSubmit,
 }: {
@@ -81,6 +84,8 @@ export function CampaignPanel({
   onOpenChange: (open: boolean) => void;
   form: CampaignForm;
   preview: CampaignPreviewDto;
+  /** The last grant, when its answer never arrived. */
+  lost: LostGrant | null;
   failure: string | null;
   onSubmit: () => void;
 }) {
@@ -89,7 +94,14 @@ export function CampaignPanel({
   const each = classesEach(typedClasses);
   const total = each === null ? null : each * preview.recipientCount;
   // An older backend answers without `pastCampaigns`.
-  const repeated = pastCampaignLine(typedName, preview.pastCampaigns ?? []);
+  const repeated = pastCampaignLine(
+    typedName,
+    campaignsGivenBefore(
+      { name: typedName, classes: each },
+      preview.pastCampaigns ?? [],
+      lost,
+    ),
+  );
 
   return (
     <SidePanel open={open} onOpenChange={onOpenChange} title="Nueva campaña">

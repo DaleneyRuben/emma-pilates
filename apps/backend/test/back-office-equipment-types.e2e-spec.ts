@@ -52,6 +52,8 @@ const operation = (): Operation =>
   jest.fn<(...args: unknown[]) => Promise<unknown>>();
 
 // FIX-067: studio-defined types, counted stock and its damage.
+const reportKey = '99999999-9999-4999-8999-999999999999';
+
 describe('equipment type and stock endpoints (e2e)', () => {
   let app: INestApplication<App>;
   const equipment = { createEquipment: operation() };
@@ -258,12 +260,14 @@ describe('equipment type and stock endpoints (e2e)', () => {
     await server()
       .post('/api/v1/administrator/equipment-stocks/damage')
       .set('authorization', bearer)
+      .set('idempotency-key', reportKey)
       .send({ branchId, typeId, quantity: 1, description: ' Pinchado ' })
       .expect(201)
       .expect(({ body }) => expect(body).toEqual(damage));
     expect(equipmentStocks.reportStockDamage).toHaveBeenCalledWith(
       { branchId, typeId, quantity: 1, description: 'Pinchado' },
       expect.anything(),
+      reportKey,
     );
     await server()
       .post('/api/v1/administrator/equipment-stocks/damage')
@@ -293,11 +297,13 @@ describe('equipment type and stock endpoints (e2e)', () => {
     await server()
       .post(`/api/v1/trainer/sessions/${sessionId}/equipment-issues`)
       .set('authorization', bearer)
+      .set('idempotency-key', reportKey)
       .send({ typeId, quantity: 2, description: 'Pinchados' })
       .expect(201);
     expect(sessionEquipment.reportSessionIssue).toHaveBeenCalledWith(
       { sessionId, typeId, quantity: 2, description: 'Pinchados' },
       expect.anything(),
+      reportKey,
     );
     await server()
       .post(`/api/v1/trainer/sessions/${sessionId}/equipment-issues`)

@@ -49,16 +49,19 @@ const stateOf = (value: string): DayOffState =>
   value === 'approved' || value === 'rejected' ? value : 'pending';
 
 // Staff usability 2.1 (owner, 2026-12-05/09): «Días libres». Approving one
-// with Evaluations cancels them through the studio's own cancellation, each
-// in its own transaction after the decision, so a rerun finishes the rest.
+// with Evaluations cancels them through the studio's own cancellation, in the
+// transaction of the decision: a failure leaves it waiting, with nobody told,
+// instead of approved with Clients still booked (audit V05-25).
 export const createPrismaDaysOff = (
   prisma: PrismaClient,
   dependencies: {
     now?: () => Date;
     recordNotification: NotificationRecorder;
     cancelEvaluation: (
+      transaction: Transaction,
       evaluationId: string,
       principal: AuthenticatedPrincipal,
+      now: Date,
     ) => Promise<void>;
   },
 ) => {
@@ -125,13 +128,16 @@ export const createPrismaDaysOff = (
     });
 
   const cancelBooked = async (
-    ids: string[],
+    transaction: Transaction,
+    scope: Parameters<typeof bookedEvaluationsIn>[1],
     principal: AuthenticatedPrincipal,
+    instant: Date,
   ): Promise<void> => {
+    const ids = await bookedEvaluationsIn(transaction, scope, instant);
     for (const evaluationId of ids) {
       // One already started stays: the studio sorts it out with the Client.
       await dependencies
-        .cancelEvaluation(evaluationId, principal)
+        .cancelEvaluation(transaction, evaluationId, principal, instant)
         .catch((error: unknown) => {
           if ((error as { code?: string }).code === 'evaluation_started')
             return;
@@ -247,15 +253,14 @@ export const createPrismaDaysOff = (
 
     approve: async (dayOffId: string, principal: AuthenticatedPrincipal) => {
       const instant = now();
-      const booked = await serializable(async (transaction) => {
+      await serializable(async (transaction) => {
         const row = await locked(transaction, dayOffId);
         const step = approvalStep(principal, stateOf(row.state));
         if (row.endedAt !== null) throw new AdministrationError('day_off_over');
         if (step === 'resume') {
-          return {
-            row,
-            ids: await bookedEvaluationsIn(transaction, row, instant),
-          };
+          await cancelBooked(transaction, row, principal, instant);
+          await withdrawFreeSlots(transaction, row, instant);
+          return;
         }
         await transaction.nutritionistDayOff.update({
           where: { id: row.id },
@@ -270,6 +275,8 @@ export const createPrismaDaysOff = (
           ['day_off_requested'],
           instant,
         );
+        await cancelBooked(transaction, row, principal, instant);
+        // After the cancellations, which hand their slots back.
         await withdrawFreeSlots(transaction, row, instant);
         if (row.nutritionist.account !== null) {
           await dependencies.recordNotification(
@@ -285,16 +292,7 @@ export const createPrismaDaysOff = (
             }),
           );
         }
-        return {
-          row,
-          ids: await bookedEvaluationsIn(transaction, row, instant),
-        };
       });
-      await cancelBooked(booked.ids, principal);
-      // A cancelled Evaluation hands its slot back; take those too.
-      await serializable((transaction) =>
-        withdrawFreeSlots(transaction, booked.row, now()),
-      );
     },
 
     reject: (

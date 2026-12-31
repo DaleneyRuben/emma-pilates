@@ -103,6 +103,11 @@ export const requireIdempotencyKey = (value: string | undefined): string => {
   return key;
 };
 
+export const optionalIdempotencyKey = (
+  value: string | undefined,
+): string | undefined =>
+  value === undefined ? undefined : requireIdempotencyKey(value);
+
 // The uploads storage port, narrowed to streaming a receipt (BKO-008).
 export type ReceiptStorage = { get(key: string): Promise<Buffer> };
 

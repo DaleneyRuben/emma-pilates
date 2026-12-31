@@ -61,11 +61,16 @@ export const listPendingTransfers = async (
 
 // Booking ADR-0015: a new receipt for an observed, confirmed Plan sale waits
 // in the same queue, tagged «Regularización».
+export const pendingRegularizationWhere = {
+  state: 'pending',
+  observation: { endedAt: null },
+} as const;
+
 const listPendingRegularizations = async (
   prisma: PrismaClient,
 ): Promise<PendingPaymentSummary[]> => {
   const rows = await prisma.paymentRegularization.findMany({
-    where: { state: 'pending', observation: { endedAt: null } },
+    where: pendingRegularizationWhere,
     select: {
       submittedAt: true,
       receiptImageAsset: { select: evaluationReceiptSelect },
