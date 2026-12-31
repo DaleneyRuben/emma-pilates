@@ -1,3 +1,4 @@
+import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client';
 import {
@@ -95,7 +96,7 @@ const writeAudit = (
   input: {
     actionCode: 'freeze.approved' | 'freeze.refused';
     freezeId: string;
-    actorAccountId: string;
+    actor: AuditActor;
     occurredAt: Date;
     metadata: Prisma.InputJsonObject;
   },
@@ -108,8 +109,9 @@ const writeAudit = (
         actionCode: input.actionCode,
         outcome: AuditOutcome.SUCCEEDED,
         actorKind: AuditActorKind.ACCOUNT,
-        actorAccountId: input.actorAccountId,
-        actorRole: StaffRole.ADMINISTRATOR,
+        actorAccountId: input.actor.accountId,
+        actorRole: input.actor.role,
+        impersonationId: input.actor.impersonationId,
         targetType: 'freeze',
         targetId: input.freezeId,
         correlationId: input.freezeId,
@@ -127,6 +129,7 @@ export const approveFreeze = async (
   input: {
     freezeId: string;
     decidedByAccountId: string;
+    actor: AuditActor;
     decidedAt: Date;
     recordNotification: NotificationRecorder;
   },
@@ -199,7 +202,7 @@ export const approveFreeze = async (
   const auditRecordId = await writeAudit(transaction, {
     actionCode: 'freeze.approved',
     freezeId: input.freezeId,
-    actorAccountId: input.decidedByAccountId,
+    actor: input.actor,
     occurredAt: input.decidedAt,
     metadata: {
       subscriptionId: row.subscriptionId,
@@ -279,6 +282,7 @@ export const refuseFreeze = async (
   input: {
     freezeId: string;
     decidedByAccountId: string;
+    actor: AuditActor;
     decidedAt: Date;
     refusalReason: string | null;
   },
@@ -293,7 +297,7 @@ export const refuseFreeze = async (
   const auditRecordId = await writeAudit(transaction, {
     actionCode: 'freeze.refused',
     freezeId: input.freezeId,
-    actorAccountId: input.decidedByAccountId,
+    actor: input.actor,
     occurredAt: input.decidedAt,
     metadata: {
       subscriptionId: row.subscriptionId,
