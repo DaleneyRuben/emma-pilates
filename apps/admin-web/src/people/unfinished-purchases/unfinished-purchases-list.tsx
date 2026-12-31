@@ -5,6 +5,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useState, type ReactNode } from "react";
+import { isApiError } from "../../api/problem";
 import { ClientPhoto } from "../../components/client-photo";
 import { PageNotice } from "../../components/page/page-notice";
 import {
@@ -34,7 +35,16 @@ const purchaseColumns: ColumnDef<UnfinishedPurchaseDto>[] = [
   { accessorKey: "name", header: "Clienta" },
 ];
 
-type Notice = { kind: "closed" | "marked" | "unmarked"; name: string };
+type Notice = {
+  kind: "closed" | "marked" | "unmarked" | "gone";
+  name: string;
+};
+
+/** She sent her receipt, or it was closed: trying again changes nothing. */
+const leftTheList = (error: unknown): boolean =>
+  isApiError(error) &&
+  (error.code === "purchase_intent_not_open" ||
+    error.code === "purchase_intent_not_found");
 
 type RowEvents = {
   onClose: (purchase: UnfinishedPurchaseDto) => void;
@@ -68,7 +78,12 @@ function PurchaseActions({
             void mark
               .mutateAsync(purchase.purchaseIntentId)
               .then(() => onNotice({ kind: "marked", name }))
-              .catch(() => onNotice({ kind: "unmarked", name }));
+              .catch((error: unknown) =>
+                onNotice({
+                  kind: leftTheList(error) ? "gone" : "unmarked",
+                  name,
+                }),
+              );
           }}
         >
           <Check size={16} aria-hidden="true" />
@@ -140,6 +155,7 @@ const noticeWords: Record<Notice["kind"], (name: string) => string> = {
   closed: (name) => `Cerraste la compra de ${name}. Ya puedes cobrarle.`,
   marked: (name) => `Marcaste a ${name} como contactada.`,
   unmarked: (name) => `No pudimos marcar a ${name}. Inténtalo de nuevo.`,
+  gone: () => "Ya no está en la lista.",
 };
 
 /** Who chose a plan in the app and did not send her receipt. */
