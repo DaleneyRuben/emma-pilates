@@ -42,7 +42,7 @@ describe('validateImageUploadDeclaration', () => {
         byteSize: 10 * 1024 * 1024,
         checksum: new Uint8Array(32),
       }),
-    ).toEqual({ maxAxisPixels: 6_000 });
+    ).toEqual({ maxAxisPixels: 8_500 });
     expect(() =>
       validateImageUploadDeclaration({
         purpose: 'invoice',
