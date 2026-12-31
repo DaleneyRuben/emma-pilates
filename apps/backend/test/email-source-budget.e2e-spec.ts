@@ -186,6 +186,17 @@ describe('client and network email budgets (e2e)', () => {
     expect(giveBack).toHaveBeenCalledTimes(1);
   });
 
+  it('still says when to try again if the request cannot be given back', async () => {
+    register.mockRejectedValueOnce(new PasswordChecksBusyError(5));
+    giveBack.mockRejectedValueOnce(new Error('database unavailable'));
+
+    await request(app.getHttpServer())
+      .post('/api/v1/client-registrations')
+      .send(endpoints[0].body)
+      .expect('Retry-After', '5')
+      .expect(429);
+  });
+
   it('keeps counting a request that failed in any other way', async () => {
     register.mockRejectedValueOnce(new Error('database unavailable'));
 
