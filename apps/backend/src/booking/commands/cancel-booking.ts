@@ -68,8 +68,8 @@ export const cancelBooking = async (
 
   // ADR-0016: a Client may cancel late, and the class stays spent. Staff may
   // too (staff usability 3.2, owner 2026-12-05), once their build confirms
-  // the class is spent; older builds and the admin web still promise it
-  // back, so without that confirmation they keep the earlier refusal.
+  // the class is spent; older builds still promise the
+  // class back, so without that confirmation they keep the earlier refusal.
   const late = isInsideCancellationWindow(
     booking.session.startsAt,
     now,
