@@ -16527,7 +16527,7 @@ I. **Staff app.**
    - Tap «Llegó» twice quickly: she stays as arrived. Change a saved mark, leave without saving and come back: the saved mark shows. While **Guardar asistencia** saves, the marks cannot change, not even with a tap at the very moment of saving: what the screen shows is what is saved. A mark tapped just before saving is the one saved. On the nutritionist's card, tap «Asistió» and at once «Faltó»: only the first is saved.
    - Open a review from its notice on a slow connection: it loads, and never says first that it is over.
    - Pull Horario down after adding an evaluation on the web: it appears. Leave Hoy open while a class starts: the next class moves on within a minute.
-   - Refuse days off while the Nutritionist has them open: the reason replaces «Pedido enviado». On a tablet, change an availability block: it stays selected.
+   - Refuse days off while the Nutritionist has them open: the reason replaces «Pedido enviado». On a tablet, change an availability block: it stays selected. Change the end of a block that has an evaluation booked, one already in force and one that starts another day: its row still says «1 reservado».
    - Create a client with an address the server refuses: «Escribe un correo válido.» on the field. On a tablet, cancel a pending client: the list beside changes at once.
    - Sell a plan from Clientas and go back to Hoy: what waits there is up to date.
    - Resolve one of two faults of a machine: the note promises it back only «si no tiene otra falla abierta que lo deje fuera de servicio».
