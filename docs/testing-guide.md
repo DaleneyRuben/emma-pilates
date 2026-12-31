@@ -9778,7 +9778,7 @@ A. **«Revisa tu correo» (client app, iPhone, iPad, Android).** Register a
    **Cambiar correo** reads «Escribe el correo
    correcto y te enviamos un enlace nuevo.» with **Enviar enlace**. A resend
    says «Te enviamos otro correo. Usa el enlace más reciente.»; a fast second
-   one opens the options again with «El enlace que te enviamos sigue sirviendo.» and
+   one opens the options again with «Espera un minuto y vuelve a intentar.» and
    «Reenviar en 0:…», disabled.
 B. **«Emma Staff» (staff app build).** Install a development build of the
    Staff app (Expo Go keeps its own name): the home screen label reads
@@ -16336,7 +16336,7 @@ F. **Tablet.** Upright, a centred column. On its side, the amount on the left an
 Boards C01c, C01c3 to C01c11, C01o to C01o3, C01x, 01Tc to 01Tc3 and 01To (follow-up 361).
 
 A. **After registering.** The email comes out of its envelope with the words of the real one: «Confirma tu correo para activar tu cuenta» and «Confirmar mi correo». Compare it with the email. Under it «Te enviamos este mensaje a», her address and one button, **No me llegó**.
-B. **No me llegó.** «Mira en correo no deseado. El enlace vence en 24 horas.» with **Reenviar correo**, **Cambiar correo** and **Cancelar registro**. A resend closes the sheet and says «Te enviamos otro correo. Usa el enlace más reciente.». A second one too soon: «El enlace que te enviamos sigue sirviendo.» and «Reenviar en 0:30», counting down.
+B. **No me llegó.** «Mira en correo no deseado. El enlace vence en 24 horas.» with **Reenviar correo**, **Cambiar correo** and **Cancelar registro**. A resend closes the sheet and says «Te enviamos otro correo. Usa el enlace más reciente.». A second one too soon: «Espera un minuto y vuelve a intentar.» and «Reenviar en 0:30», counting down; past the 5 an hour or 10 a day, «Ya pediste varios correos. Podrás intentarlo más tarde.». «El enlace que te enviamos sigue sirviendo.» is only for the server's own limit.
 C. **It bounced.** The envelope is closed with a warning: «El correo no llegó» and **Cambiar correo**.
 D. **Failures.** Without a connection, a resend and a cancellation each say so in red over the button.
 
@@ -16541,7 +16541,7 @@ The server goes out before the web and the apps. There is no migration.
 A. **A nutrition payment about to lapse (V07-04).** Run the worker.
    - Buy an evaluation by transfer and send the receipt. Four hours before the 24 hours end, the Administrator gets «Un pago vence hoy a las 16:00», «Revísalo antes de esa hora.». It is first under **Por revisar** and opens the payment, and the first notice of that payment goes.
    - If those four hours fall between 21:00 and 8:00, the notice goes out at 20:00 of the evening before, and says «mañana» when the payment lapses the next day.
-   - Send the receipt inside those four hours: only that notice arrives, not «Comprobante por revisar» too. The payment of a store reviewer gives none (ADR-0114).
+   - Send the receipt inside those four hours, between 8:00 and 21:00: only that notice arrives, not «Comprobante por revisar» too. The payment of a store reviewer gives none (ADR-0114).
    - Confirm or reject the payment: its notice moves to **Ya revisados** and no longer says when it lapses.
    - Let one lapse with its receipt unreviewed: the client gets «Tu cita se canceló» on the locked screen. In the app it says «Evaluación cancelada», «No revisamos tu pago a tiempo. Si ya pagaste, escríbenos.», with **Elegir otro horario**. If her receipt had been rejected, or she never sent one, the sentence says that instead.
    - A payment that lapsed still cannot be confirmed: it is solved by hand.

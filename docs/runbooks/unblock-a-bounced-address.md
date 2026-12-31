@@ -6,8 +6,9 @@ it, by the owner's decision of 2026-12-31 (audit V09-6): Resend keeps its own
 list, and only a full-access key can change it, which the server must not hold.
 
 **Try first:** another address is the normal way out. An active Client changes
-hers in her app (Perfil, **Editar**), and the Staff app corrects the address of
-one who never activated (**Cambiar correo**). Come here only when she cannot,
+hers in her app (Perfil, **Editar**). The Staff app corrects the address of one
+the studio invited who never activated (**Cambiar correo**), and one who
+registered herself corrects it on «Revisa tu correo» in her app. Come here only when she cannot,
 for example because she is signed out and forgot her password, so the recovery
 email would go to the blocked address.
 
