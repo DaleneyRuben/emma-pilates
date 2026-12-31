@@ -37,7 +37,18 @@ export const cleanupExpiredPendingAccounts = (
                 none: {
                   OR: [
                     { effectiveUntil: null },
-                    { effectiveUntil: { gt: boliviaDate(request.now) } },
+                    {
+                      AND: [
+                        { effectiveUntil: { gt: boliviaDate(request.now) } },
+                        // One ended from its first class has no day (V06-11).
+                        {
+                          effectiveUntil: {
+                            gt: transaction.sessionSchedule.fields
+                              .effectiveFrom,
+                          },
+                        },
+                      ],
+                    },
                   ],
                 },
               },

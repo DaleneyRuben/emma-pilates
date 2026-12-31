@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaScheduleAdministration } from '../../src/booking/administration/prisma-schedule-administration';
+import { createPrismaCatalogAdministration } from '../../src/booking/administration/prisma-catalog-administration';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { createPrismaSessionMaterializer } from '../../src/booking/sessions/prisma-session-materializer';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
@@ -206,5 +207,83 @@ describe('Classes changed alone and their weekly series', () => {
       bolivia('2026-10-12', '09:00'),
       bolivia('2026-10-12', '18:00'),
     ]);
+  });
+
+  // V06-11: the wrong trainer from the very first class.
+  it('changes a series from its first class and leaves the old one no day', async () => {
+    const first = '2026-09-28';
+    const { schedule } = await schedules().createSchedule(
+      {
+        ...weekly({ startsAtLocal: '11:00' }),
+        effectiveFrom: civil(first),
+      },
+      await administrator(),
+    );
+    seriesId = schedule.id;
+
+    const { ended, replacement } = await replace(first, {
+      startsAtLocal: '11:00',
+    });
+
+    expect(ended.effectiveUntil).toEqual(civil(first));
+    const atEleven = await world.prisma.session.findMany({
+      where: {
+        ...on(first),
+        state: 'SCHEDULED',
+        startsAt: bolivia(first, '11:00'),
+      },
+      select: { trainerStaffMemberId: true, sessionScheduleId: true },
+    });
+    expect(atEleven).toEqual([
+      { trainerStaffMemberId: substituteId, sessionScheduleId: replacement.id },
+    ]);
+    // It is on no list, and holds nobody: neither its trainer nor its type.
+    const listed = await schedules().listSchedules(
+      { branchId },
+      await administrator(),
+    );
+    expect(listed.map(({ id }) => id)).not.toContain(schedule.id);
+  });
+
+  it('ends a series from its first class and then lets its branch close', async () => {
+    const administration = createPrismaCatalogAdministration(world.prisma, {
+      now: () => fixtureNow,
+    });
+    const first = civil('2026-09-28');
+    await schedules().endSchedule(
+      { sessionScheduleId: seriesId, effectiveFrom: civil('2026-09-22') },
+      await administrator(),
+    );
+    const { schedule } = await schedules().createSchedule(
+      { ...weekly(), effectiveFrom: first },
+      await administrator(),
+    );
+
+    await schedules().endSchedule(
+      { sessionScheduleId: schedule.id, effectiveFrom: first },
+      await administrator(),
+    );
+
+    await expect(scheduledOn('2026-09-28')).resolves.toEqual([]);
+    await expect(
+      administration.archiveBranch({ branchId }, await administrator()),
+    ).resolves.toMatchObject({ id: branchId });
+  });
+
+  it('refuses a change before the first class', async () => {
+    const { schedule } = await schedules().createSchedule(
+      {
+        ...weekly({ startsAtLocal: '13:00' }),
+        effectiveFrom: civil('2026-10-05'),
+      },
+      await administrator(),
+    );
+
+    await expect(
+      schedules().endSchedule(
+        { sessionScheduleId: schedule.id, effectiveFrom: civil('2026-10-04') },
+        await administrator(),
+      ),
+    ).rejects.toMatchObject({ code: 'effective_date_invalid' });
   });
 });

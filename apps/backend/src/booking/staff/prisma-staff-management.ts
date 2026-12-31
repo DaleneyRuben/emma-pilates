@@ -14,6 +14,7 @@ import {
   StaffRole,
 } from '../../generated/prisma/enums';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
+import { runningSchedule } from '../sessions/running-schedule';
 import {
   createStaffAccountOperations,
   type StaffAccountDependencies,
@@ -209,14 +210,7 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
           transaction.sessionSchedule.count({
             where: {
               trainerStaffMemberId: input.staffMemberId,
-              OR: [
-                { effectiveUntil: null },
-                {
-                  effectiveUntil: {
-                    gt: boliviaDate(input.now),
-                  },
-                },
-              ],
+              ...runningSchedule(transaction, boliviaDate(input.now)),
               ...branchFilter,
             },
           }),

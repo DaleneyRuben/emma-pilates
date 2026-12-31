@@ -4,6 +4,7 @@ import type { AuthenticatedPrincipal } from '../../system-identity/authenticatio
 import { boliviaDate } from '../../time/bolivia-time';
 import { endNutritionistAvailability } from '../evaluations/prisma-evaluation-commands';
 import { changedValues } from './administration-audit';
+import { runningSchedule } from '../sessions/running-schedule';
 import {
   AdministrationError,
   requireAdministrator,
@@ -161,10 +162,7 @@ export const createPrismaCatalogAdministration = (
           transaction.sessionSchedule.count({
             where: {
               branchId: branch.id,
-              OR: [
-                { effectiveUntil: null },
-                { effectiveUntil: { gt: effectiveToday() } },
-              ],
+              ...runningSchedule(transaction, effectiveToday()),
             },
           }),
         ]);
@@ -276,10 +274,7 @@ export const createPrismaCatalogAdministration = (
         const schedules = await transaction.sessionSchedule.count({
           where: {
             classTypeId: classType.id,
-            OR: [
-              { effectiveUntil: null },
-              { effectiveUntil: { gt: effectiveToday() } },
-            ],
+            ...runningSchedule(transaction, effectiveToday()),
           },
         });
         if (schedules > 0) throw new AdministrationError('class_type_in_use');
