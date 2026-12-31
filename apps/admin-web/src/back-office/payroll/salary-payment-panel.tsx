@@ -85,7 +85,7 @@ export function SalaryPaymentPanelForm({
   const chosenId = useWatch({ control: form.control, name: "staffMemberId" });
   const chosen = staff.data?.find((member) => member.id === chosenId);
 
-  const { salary, question, unknown } = useWhatIsPaid({
+  const { salary, question, unknown, hold } = useWhatIsPaid({
     staffMemberId: payment === undefined ? chosenId : undefined,
     amount: {
       read: () => form.getValues("amountCentavos"),
@@ -112,6 +112,7 @@ export function SalaryPaymentPanelForm({
       "";
     try {
       if (payment === undefined) {
+        hold();
         await change.mutateAsync(
           salary === undefined || receipt?.kind !== "uploaded"
             ? { kind: "record", input, idempotencyKey: keyFor(input) }

@@ -44,13 +44,21 @@ export function useWhatIsPaid({
     enabled: asks,
   });
   const [picked, setPicked] = useState<{ of: string; what: string }>();
-  const owed = asks
+  const [tried, setTried] = useState<StaffPayRowDto>();
+  const listed = asks
     ? (pay.data?.rows ?? []).filter(
         (row) =>
           row.standing === "to_pay" &&
           row.statement.staffMemberId === staffMemberId,
       )
     : [];
+  // The one a save was tried on stays: paid meanwhile, by this save or by
+  // somebody else, it leaves the list, and the next try would pay another.
+  const gone =
+    tried !== undefined &&
+    tried.statement.staffMemberId === staffMemberId &&
+    !listed.some((row) => row.statement.id === tried.statement.id);
+  const owed = gone ? [tried, ...listed] : listed;
   const what =
     picked !== undefined && picked.of === staffMemberId
       ? picked.what
@@ -77,6 +85,12 @@ export function useWhatIsPaid({
 
   return {
     salary,
+    /** Holds the salary being saved as the one chosen. */
+    hold: () => {
+      if (salary === undefined) return;
+      setTried(salary);
+      setPicked({ of: salary.statement.staffMemberId, what });
+    },
     /** Whether she is owed a salary is not known yet. */
     unknown: asks && pay.data === undefined,
     question: !asks ? null : pay.isError && pay.data === undefined ? (

@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { http } from "msw";
+import { http, HttpResponse } from "msw";
 import {
   apiUrl,
   jsonResponse,
@@ -214,6 +214,42 @@ describe("AW12 «¿Qué estás pagando?»", () => {
         "Este sueldo ya estaba pagado. Cierra y mira Pagados.",
       ),
     ).toBeInTheDocument();
+    expect(records).toEqual([]);
+  });
+
+  // Review: once the salary was paid it left the list, and the next try
+  // recorded a second payment.
+  it("tries the same salary again after a lost answer, never another payment", async () => {
+    let rows = [november, salaryOf("dec", 350_000, december)];
+    const tried: string[] = [];
+    server.use(
+      http.get(apiUrl(staffPayPath), () => jsonResponse(staffPay(rows))),
+      http.post(
+        apiUrl(`${payStatementsPath}/:statementId/approve`),
+        ({ params }) => {
+          tried.push(String(params.statementId));
+          if (tried.length > 1) return jsonResponse(november.statement);
+          rows = rows.slice(1);
+          return HttpResponse.error();
+        },
+      ),
+    );
+    const { panel, user } = await openFor(camila.id);
+    await within(panel).findByRole("radio", { name: /noviembre/ });
+    await user.click(save(panel));
+    await within(panel).findByText(/No pudimos guardar/);
+    await waitFor(() => expect(save(panel)).toBeEnabled());
+
+    expect(
+      within(panel).getByRole("radio", { name: /noviembre/ }),
+    ).toBeChecked();
+    expect(within(panel).getByLabelText("Monto")).toHaveValue("3.400,00");
+    await user.click(save(panel));
+
+    expect(
+      await screen.findByText("Pago de Bs 3.400 a Camila Rojas registrado."),
+    ).toBeInTheDocument();
+    expect(tried).toEqual(["statement-nov", "statement-nov"]);
     expect(records).toEqual([]);
   });
 
