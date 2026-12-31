@@ -4706,6 +4706,20 @@
    "w": 412,
    "h": 844,
    "title": "C19v12b · Aviso · el equipo canceló su reserva · Android"
+  },
+  "C14d-confirma-tu-cita-con-factura.dc.html": {
+   "x": 0,
+   "y": 48110,
+   "w": 390,
+   "h": 844,
+   "title": "C14d · Confirma tu cita · pagada, comprobante listo y con factura"
+  },
+  "C04k9-detalle-plan-termina-antes.dc.html": {
+   "x": 470,
+   "y": 48110,
+   "w": 390,
+   "h": 844,
+   "title": "C04k9 · Detalle · el plan termina antes de la clase"
   }
  },
  "order": [
@@ -5377,7 +5391,9 @@
   "C19v11-aviso-te-reservamos.dc.html",
   "C19v11b-aviso-te-reservamos-android.dc.html",
   "C19v12-aviso-cancelamos-tu-reserva.dc.html",
-  "C19v12b-aviso-cancelamos-tu-reserva-android.dc.html"
+  "C19v12b-aviso-cancelamos-tu-reserva-android.dc.html",
+  "C14d-confirma-tu-cita-con-factura.dc.html",
+  "C04k9-detalle-plan-termina-antes.dc.html"
  ],
  "notes": {
   "n-inicio": {

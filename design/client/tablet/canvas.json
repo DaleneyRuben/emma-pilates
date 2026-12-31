@@ -1913,6 +1913,69 @@
    "w": 800,
    "h": 1280,
    "title": "19Tv4 · Aviso · el equipo canceló su reserva, tableta Android"
+  },
+  "14Td-confirmar-evaluacion-con-factura.dc.html": {
+   "x": 0,
+   "y": 49094,
+   "w": 834,
+   "h": 1194,
+   "title": "14Td · Confirma tu cita · pagada, con factura · iPad vertical"
+  },
+  "14Td-confirmar-evaluacion-con-factura-horizontal.dc.html": {
+   "x": 914,
+   "y": 49094,
+   "w": 1194,
+   "h": 960,
+   "title": "14Td · Confirma tu cita · pagada, con factura · iPad horizontal"
+  },
+  "14Td-confirmar-evaluacion-con-factura-android.dc.html": {
+   "x": 2188,
+   "y": 49094,
+   "w": 800,
+   "h": 1280,
+   "title": "14Td · Confirma tu cita · pagada, con factura · tablet Android"
+  },
+  "04Tk9-detalle-plan-termina-antes.dc.html": {
+   "x": 3068,
+   "y": 49094,
+   "w": 834,
+   "h": 1194,
+   "title": "04Tk9 · Detalle · el plan termina antes de la clase · iPad vertical"
+  },
+  "04Tk9-detalle-plan-termina-antes-horizontal.dc.html": {
+   "x": 3982,
+   "y": 49094,
+   "w": 1194,
+   "h": 920,
+   "title": "04Tk9 · Detalle · el plan termina antes de la clase · iPad horizontal"
+  },
+  "04Tk9-detalle-plan-termina-antes-android.dc.html": {
+   "x": 5256,
+   "y": 49094,
+   "w": 800,
+   "h": 1280,
+   "title": "04Tk9 · Detalle · el plan termina antes de la clase · tablet Android"
+  },
+  "15Tn-mis-evaluaciones-no-asistio.dc.html": {
+   "x": 6136,
+   "y": 49094,
+   "w": 834,
+   "h": 1194,
+   "title": "15Tn · Evaluación nutricional · «Anteriores» con No asistió · iPad vertical"
+  },
+  "15Tn-mis-evaluaciones-no-asistio-horizontal.dc.html": {
+   "x": 0,
+   "y": 50574,
+   "w": 1194,
+   "h": 845,
+   "title": "15Tn · Evaluación nutricional · «Anteriores» con No asistió · iPad horizontal"
+  },
+  "15Tn-mis-evaluaciones-no-asistio-android.dc.html": {
+   "x": 1274,
+   "y": 50574,
+   "w": 800,
+   "h": 1280,
+   "title": "15Tn · Evaluación nutricional · «Anteriores» con No asistió · tablet Android"
   }
  },
  "order": [
@@ -2185,7 +2248,16 @@
   "19Tv3-aviso-te-reservamos-horizontal.dc.html",
   "19Tv3-aviso-te-reservamos-android.dc.html",
   "19Tv4-aviso-cancelamos-tu-reserva-horizontal.dc.html",
-  "19Tv4-aviso-cancelamos-tu-reserva-android.dc.html"
+  "19Tv4-aviso-cancelamos-tu-reserva-android.dc.html",
+  "14Td-confirmar-evaluacion-con-factura.dc.html",
+  "14Td-confirmar-evaluacion-con-factura-horizontal.dc.html",
+  "14Td-confirmar-evaluacion-con-factura-android.dc.html",
+  "04Tk9-detalle-plan-termina-antes.dc.html",
+  "04Tk9-detalle-plan-termina-antes-horizontal.dc.html",
+  "04Tk9-detalle-plan-termina-antes-android.dc.html",
+  "15Tn-mis-evaluaciones-no-asistio.dc.html",
+  "15Tn-mis-evaluaciones-no-asistio-horizontal.dc.html",
+  "15Tn-mis-evaluaciones-no-asistio-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
