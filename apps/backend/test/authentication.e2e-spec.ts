@@ -115,7 +115,7 @@ describe('authentication (e2e)', () => {
       });
   });
 
-  it('answers a Login that waited too long as a throttled one', async () => {
+  it('tells a Login that waited too long from a throttled one', async () => {
     executeLogin.mockRejectedValue(new PasswordChecksBusyError(5));
 
     await request(app.getHttpServer())
@@ -126,8 +126,8 @@ describe('authentication (e2e)', () => {
       .expect(({ body }) => {
         expect(body).toEqual(
           expect.objectContaining({
-            code: 'login_throttled',
-            detail: 'Login is temporarily unavailable. Try again later',
+            code: 'password_checks_busy',
+            detail: 'Too many password checks at once. Try again later',
           }),
         );
       });

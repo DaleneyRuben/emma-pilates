@@ -101,7 +101,7 @@ describe('Account security (e2e)', () => {
       .expect('Retry-After', '5')
       .expect(429)
       .expect(({ body }) =>
-        expect(body).toMatchObject({ code: 'rate_limit_exceeded' }),
+        expect(body).toMatchObject({ code: 'password_checks_busy' }),
       );
   });
 
