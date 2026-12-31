@@ -141,6 +141,67 @@ describe("W1 the class panel's bookings", () => {
     expect(removed).toEqual([bookedRoster().bookings[0]!.bookingId]);
   });
 
+  // W1.5: the seat she leaves is free at once.
+  it.each([
+    ["frees her seat", 0, "9 de 10 reservas", "1 lugar"],
+    [
+      "counts who came in from the waitlist",
+      3,
+      "10 de 10 reservas · 2 en lista de espera",
+      "Llena",
+    ],
+  ])("%s in a full class", async (_what, waiting, occupancy, tag) => {
+    const names = Array.from({ length: 10 }, (_, index) => `Clienta ${index}`);
+    const queue = ["Inés Paz", "Carmen Ríos", "Olga Vaca"].slice(0, waiting);
+    const now = () =>
+      removed.length === 0
+        ? roster(mondayReformer.id, names, queue)
+        : roster(
+            mondayReformer.id,
+            [...names.slice(1), ...queue.slice(0, 1)],
+            queue.slice(1),
+          );
+    server.use(
+      http.get(apiUrl(sessionsPath), () =>
+        jsonResponse([
+          {
+            ...mondayReformer,
+            bookedCount: now().bookings.length,
+            waitlistCount: now().waitlist.length,
+            availableSeats: 10 - now().bookings.length,
+          },
+        ]),
+      ),
+      http.get(apiUrl(rosterPath(mondayReformer.id)), () =>
+        jsonResponse(now()),
+      ),
+    );
+    const { panel, user } = await openSession(/Reformer Pilates, 07:00/);
+    expect(await within(panel).findByText("Llena")).toBeVisible();
+    await user.click(
+      await within(panel).findByRole("button", { name: "Quitar a Clienta 0" }),
+    );
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Quitar",
+      }),
+    );
+
+    await within(panel).findByText("Quitamos a Clienta 0 de la clase.");
+    expect(
+      await within(panel).findByText(`Valeria Peña · ${occupancy}`),
+    ).toBeVisible();
+    expect(within(panel).getByText(tag)).toBeVisible();
+    expect(
+      within(panel).getByRole("button", {
+        name:
+          waiting === 0
+            ? "Reservar a una clienta"
+            : "Agregar a la lista de espera",
+      }),
+    ).toBeVisible();
+  });
+
   it("explains a booking inside the cancellation window cannot be removed", async () => {
     server.use(
       http.delete(apiUrl("/api/v1/bookings/:bookingId"), () =>
