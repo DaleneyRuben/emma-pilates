@@ -48,6 +48,8 @@ describe("notificationTopicIcon", () => {
     ["classes_ran_out", "reminder", "hourglass"],
     ["founder_membership_lost", "reminder", "tag"],
     ["session_cancelled", "booking_schedule", "calendarX"],
+    ["booking_cancelled_by_studio", "booking_schedule", "calendarX"],
+    ["booking_made_by_studio", "booking_schedule", "calendar"],
     ["studio_closed", "booking_schedule", "calendar"],
     ["session_rescheduled_by_studio", "booking_schedule", "calendar"],
     ["waitlist_promoted", "booking_schedule", "calendar"],

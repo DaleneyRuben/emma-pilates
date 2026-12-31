@@ -7,6 +7,7 @@ import type { AuthenticatedPrincipal } from '../../system-identity/authenticatio
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { cancelBooking } from './cancel-booking';
 import { restoreBookedClass } from './restore-class';
+import { tellStudioBooking } from './tell-studio-booking';
 import { promoteWaitlistInTransaction } from './waitlist-promotion';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 
@@ -76,6 +77,13 @@ export async function executeCancelBooking(
           now: dependencies.now(),
         });
       }
+
+      await tellStudioBooking(
+        transaction,
+        { bookingId: input.bookingId, happened: 'cancelled' },
+        principal,
+        dependencies,
+      );
 
       const cancelledBooking = await transaction.booking.findUniqueOrThrow({
         where: { id: input.bookingId },

@@ -88,6 +88,9 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   // «Cerrar días» (owner, 2026-12-23).
   studio_closed: () => myPlan,
   session_rescheduled_by_studio: () => myBookings,
+  // V02-12 (owner, 2026-12-30): the studio booked or cancelled for her.
+  booking_made_by_studio: () => myBookings,
+  booking_cancelled_by_studio: () => ({ ...book, label: "Reservar otra clase" }),
   waitlist_promoted: () => myBookings,
   class_reminder_day: () => myBookings,
   class_reminder_hour: () => myBookings,
