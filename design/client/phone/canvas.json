@@ -4748,6 +4748,20 @@
    "w": 390,
    "h": 1045,
    "title": "C01b20 · Crea tu cuenta · otra vez en menos de un minuto"
+  },
+  "C19u-notificaciones-evaluacion-sin-otro-comprobante.dc.html": {
+   "x": 0,
+   "y": 50399,
+   "w": 390,
+   "h": 844,
+   "title": "C19u · Notificaciones · la evaluación se canceló: rechazamos su comprobante y no envió otro"
+  },
+  "C19w-notificaciones-evaluacion-sin-comprobante.dc.html": {
+   "x": 470,
+   "y": 50399,
+   "w": 390,
+   "h": 844,
+   "title": "C19w · Notificaciones · la evaluación se canceló: nunca envió su comprobante"
   }
  },
  "order": [
@@ -5425,7 +5439,9 @@
   "C19v13-aviso-cita-cancelada.dc.html",
   "C19v13b-aviso-cita-cancelada-android.dc.html",
   "C19t-notificaciones-evaluacion-cancelada.dc.html",
-  "C01b20-registrate-espera-un-minuto.dc.html"
+  "C01b20-registrate-espera-un-minuto.dc.html",
+  "C19u-notificaciones-evaluacion-sin-otro-comprobante.dc.html",
+  "C19w-notificaciones-evaluacion-sin-comprobante.dc.html"
  ],
  "notes": {
   "n-inicio": {

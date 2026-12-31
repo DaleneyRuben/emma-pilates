@@ -2053,6 +2053,48 @@
    "w": 800,
    "h": 1280,
    "title": "01Te2 · Iniciar sesión · correo sin confirmar · tablet Android"
+  },
+  "19Tu-notificaciones-evaluacion-sin-otro-comprobante.dc.html": {
+   "x": 0,
+   "y": 55014,
+   "w": 834,
+   "h": 1194,
+   "title": "19Tu · Notificaciones · la evaluación se canceló: no envió otro comprobante · iPad vertical"
+  },
+  "19Tu-notificaciones-evaluacion-sin-otro-comprobante-horizontal.dc.html": {
+   "x": 914,
+   "y": 55014,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tu · Notificaciones · la evaluación se canceló: no envió otro comprobante · iPad horizontal"
+  },
+  "19Tu-notificaciones-evaluacion-sin-otro-comprobante-android.dc.html": {
+   "x": 2188,
+   "y": 55014,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tu · Notificaciones · la evaluación se canceló: no envió otro comprobante · tablet Android"
+  },
+  "19Tw-notificaciones-evaluacion-sin-comprobante.dc.html": {
+   "x": 3068,
+   "y": 55014,
+   "w": 834,
+   "h": 1194,
+   "title": "19Tw · Notificaciones · la evaluación se canceló: nunca envió su comprobante · iPad vertical"
+  },
+  "19Tw-notificaciones-evaluacion-sin-comprobante-horizontal.dc.html": {
+   "x": 3982,
+   "y": 55014,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tw · Notificaciones · la evaluación se canceló: nunca envió su comprobante · iPad horizontal"
+  },
+  "19Tw-notificaciones-evaluacion-sin-comprobante-android.dc.html": {
+   "x": 5256,
+   "y": 55014,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tw · Notificaciones · la evaluación se canceló: nunca envió su comprobante · tablet Android"
   }
  },
  "order": [
@@ -2345,7 +2387,13 @@
   "01Tb4-crea-tu-cuenta-espera-un-minuto-android.dc.html",
   "01Te2-iniciar-sesion-correo-sin-confirmar.dc.html",
   "01Te2-iniciar-sesion-correo-sin-confirmar-horizontal.dc.html",
-  "01Te2-iniciar-sesion-correo-sin-confirmar-android.dc.html"
+  "01Te2-iniciar-sesion-correo-sin-confirmar-android.dc.html",
+  "19Tu-notificaciones-evaluacion-sin-otro-comprobante.dc.html",
+  "19Tu-notificaciones-evaluacion-sin-otro-comprobante-horizontal.dc.html",
+  "19Tu-notificaciones-evaluacion-sin-otro-comprobante-android.dc.html",
+  "19Tw-notificaciones-evaluacion-sin-comprobante.dc.html",
+  "19Tw-notificaciones-evaluacion-sin-comprobante-horizontal.dc.html",
+  "19Tw-notificaciones-evaluacion-sin-comprobante-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
