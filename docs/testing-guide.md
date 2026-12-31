@@ -16551,6 +16551,7 @@ B. **The admin web.**
    - **Quitar** inside the cancellation window: it says the class is spent, and removes her. Leave the question open until the window begins: it changes to that text and asks again.
    - **Contactada** in «Compras sin terminar»: the notice has **Deshacer** for 8 seconds, and she returns to the list.
    - Send a new receipt for an observed payment: «Por revisar» in **Pagos** says it waits in the app Emma Pilates Staff, and never «Todo al día» or «nada por revisar».
+   - The same on **Inicio**, on the laptop and the phone: that notice takes the place of «Todo al día», or goes above the boxes when more is waiting; «Pagos por revisar» does not count it. On the laptop the number beside **Dinero** does. As the Coordinator, neither shows.
 C. **A bounced address (V09-6).**
    - Record a hard bounce of an active client (Test 206) and open her file, on the web and in the Staff app: «El correo rebotó», the address, and that she puts another one in her app. There is no button. The Administrator and the Coordinator see it on both, and reception in the Staff app.
    - She changes her address in her app (Perfil, **Editar**) and confirms it from the new mailbox: the notice goes.
