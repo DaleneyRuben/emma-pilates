@@ -1,7 +1,5 @@
 import {
   getGetUnreadNotificationCountQueryKey,
-  getListNotificationsQueryKey,
-  useListNotifications,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   type NotificationDto,
@@ -24,6 +22,7 @@ import { spacing } from "../ui/tokens";
 import { NotificationGroup, type NotificationActionFor } from "./notification-row";
 import { NotificationsLoading } from "./notifications-loading";
 import { usePushNotifications } from "./push-notifications";
+import { notificationPagesKey, useNotificationPages } from "./use-notification-pages";
 import { useNotificationRemoval } from "./use-notification-removal";
 import { usePullToRefresh } from "../query/pull-to-refresh";
 import { useRefetchOnFocus } from "../query/refetch-on-focus";
@@ -33,8 +32,6 @@ export {
   type NotificationAction,
   type NotificationActionFor,
 } from "./notification-row";
-
-const pageSize = 50;
 
 export type NotificationsScreenProps = {
   /** C2 C: a notice's direct action, which only the app knows how to open. */
@@ -81,21 +78,10 @@ export function NotificationsScreen({
   onOpen,
 }: NotificationsScreenProps) {
   const queryClient = useQueryClient();
-  const params = { limit: pageSize };
-  const notifications = useListNotifications(params, {
-    fetcher,
-    query: { refetchOnMount: "always" },
-  });
+  const notifications = useNotificationPages(fetcher);
+  const queryKeys = [notificationPagesKey, getGetUnreadNotificationCountQueryKey()];
   const invalidate = () =>
-    Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: getListNotificationsQueryKey(params),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: getGetUnreadNotificationCountQueryKey(),
-      }),
-    ]);
-  const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
+    Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const markAllRead = useMarkAllNotificationsRead({
@@ -109,13 +95,10 @@ export function NotificationsScreen({
     mutation: { onSuccess: () => void invalidate() },
   });
   const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
-  const items =
-    notifications.data?.status === 200
-      ? notifications.data.data.items.filter((item) => !removal.isRemoved(item.id))
-      : [];
+  const items = notifications.items.filter((item) => !removal.isRemoved(item.id));
   const unread = items.filter((item) => !item.readAt);
   // With nothing left unread the failure is over: it must not return with the next notice.
-  const failureOver = markAllFailed && notifications.data?.status === 200 && unread.length === 0;
+  const failureOver = markAllFailed && !notifications.isPending && unread.length === 0;
   const { reset: forgetFailure } = markAllRead;
   useEffect(() => {
     if (failureOver) forgetFailure();
@@ -142,7 +125,7 @@ export function NotificationsScreen({
     );
   }
 
-  if (notifications.isError || notifications.data.status !== 200) {
+  if (notifications.failed) {
     return (
       <Screen style={styles.screen}>
         {header()}
@@ -212,6 +195,7 @@ export function NotificationsScreen({
       )}
       <FootScrollView
         contentContainerStyle={styles.content}
+        onScroll={notifications.onScroll}
         refreshControl={refreshControl}
         testID="notifications-scroll"
       >
