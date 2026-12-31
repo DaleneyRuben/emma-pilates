@@ -16,6 +16,24 @@ describe("Mis reservas when the server had already done it", () => {
     clearMobileQueryCache();
   });
 
+  // V02-17: the first try got through and its answer was lost.
+  it("says «Reserva cancelada» for a booking that was already cancelled", async () => {
+    let upcoming: unknown[] = [cancellable];
+    const screen = await openMyBookings({
+      ...baseRoutes(() => upcoming),
+      "DELETE /api/v1/bookings/booking-far": () => {
+        upcoming = [];
+        return refused("booking_access_denied", 403);
+      },
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
+
+    expect(await screen.findByText("Reserva cancelada")).toBeOnTheScreen();
+    expect(screen.getByText("Aún no tienes reservas")).toBeOnTheScreen();
+    expect(screen.queryByTestId("bookings-failure")).toBeNull();
+  });
+
   const leaveClosedEntry = async (after: unknown[]) => {
     let upcoming: unknown[] = [waitlisted];
     const screen = await openMyBookings({

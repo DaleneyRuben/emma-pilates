@@ -45,7 +45,12 @@ import { ScrollView, StyleSheet } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { actionFailure } from "./action-failure";
-import { bookingRejectionMessage, placeIsHersLine, problemCode } from "./booking-rejection-copy";
+import {
+  alreadyCancelled,
+  bookingRejectionMessage,
+  placeIsHersLine,
+  problemCode,
+} from "./booking-rejection-copy";
 import { BookedNotice } from "./booked-notice";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
@@ -164,7 +169,7 @@ export function BookingsScreen({
     let accepted = false;
     try {
       const response = await cancelBooking(cancelling.bookingId, undefined, fetcher);
-      if (response.status === 204) {
+      if (response.status === 204 || alreadyCancelled(problemCode(response.data))) {
         // «Reserva confirmada · Te quedan N clases» no longer holds once a
         // Booking is cancelled, often the one it confirmed (MOB-074).
         dismissConfirmed();

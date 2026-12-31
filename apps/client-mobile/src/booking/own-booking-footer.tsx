@@ -14,7 +14,7 @@ import { View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { BlockedFooter } from "./blocked-footer";
 import { actionFailure } from "./action-failure";
-import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
+import { alreadyCancelled, bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { type MovingBooking, useSameDayAlternatives } from "./same-day-alternatives";
 
 /** Idea 14: her class as Reprogramar moves it, and what the server lets move. */
@@ -161,7 +161,7 @@ function BookedFooter({
     setFailure(null);
     try {
       const response = await cancelBooking(booking.bookingId, undefined, fetcher);
-      if (response.status === 204) {
+      if (response.status === 204 || alreadyCancelled(problemCode(response.data))) {
         await onCancelled();
         return;
       }

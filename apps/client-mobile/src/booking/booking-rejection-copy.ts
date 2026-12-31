@@ -42,6 +42,14 @@ export function bookingRejectionMessage(code: string | undefined): string | null
   return code === undefined ? null : (bookingRejections[code] ?? null);
 }
 
+/**
+ * V02-17: the server finds no Booking left to cancel, as when an earlier try
+ * got through and its answer was lost. What she asked for is already so.
+ */
+export function alreadyCancelled(code: string | undefined): boolean {
+  return code === "booking_access_denied" || code === "booking_not_cancellable";
+}
+
 export function problemCode(body: unknown): string | undefined {
   if (typeof body !== "object" || body === null) return undefined;
   const code = (body as { code?: unknown }).code;
