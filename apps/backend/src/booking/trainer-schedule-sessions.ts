@@ -29,15 +29,20 @@ const sessionSelect = {
   },
 } as const satisfies Prisma.SessionSelect;
 
-// BG-4: the attendance-reminder sweep's «still due» rule without its sent
-// column: a held class that ended, someone booked, and no Attendance saved.
-const pendingAttendance = (now: Date): Prisma.SessionWhereInput => ({
+/** A held class with someone booked and no Attendance saved. */
+export const attendanceMissing = {
   state: 'SCHEDULED',
-  endsAt: { lte: now },
   bookings: { some: { state: 'BOOKED' } },
   NOT: {
     bookings: { some: { state: 'BOOKED', attendanceRecord: { isNot: null } } },
   },
+} satisfies Prisma.SessionWhereInput;
+
+// BG-4: the attendance-reminder sweep's «still due» rule without its sent
+// column: one that ended.
+const pendingAttendance = (now: Date): Prisma.SessionWhereInput => ({
+  ...attendanceMissing,
+  endsAt: { lte: now },
 });
 
 const readSessions = async (

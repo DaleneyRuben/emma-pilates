@@ -15,6 +15,7 @@ import {
 } from '../../generated/prisma/enums';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { countTrainerCommitments } from './trainer-commitments';
+import { findUnsavedAttendance } from './trainer-unsaved-attendance';
 import {
   createStaffAccountOperations,
   type StaffAccountDependencies,
@@ -209,6 +210,8 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
         }),
       countTrainerCommitments: (input) =>
         countTrainerCommitments(transaction, input),
+      findUnsavedAttendance: (input) =>
+        findUnsavedAttendance(transaction, input),
       activationEmailWaitSeconds: (input) =>
         accounts.activationEmailWaitSeconds(input),
       emailChangeWaitSeconds: (input) => accounts.emailChangeWaitSeconds(input),
