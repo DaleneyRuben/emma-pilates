@@ -135,6 +135,7 @@ describe('what a review or feedback notice is about', () => {
       outcome: 'rejected',
       decidedByName: 'Paola Mendoza',
       decidedAt: now,
+      expiresAt: null,
     });
   });
 
