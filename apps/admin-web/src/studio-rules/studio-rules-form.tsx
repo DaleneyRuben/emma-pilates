@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { formatListDate, type StudioSettingsDto } from "@pilates/api-contracts";
-import { useQuery } from "@tanstack/react-query";
+import type { StudioSettingsDto } from "@pilates/api-contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { z } from "zod";
@@ -22,9 +22,12 @@ import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import { NeutralNotice } from "../components/ui/neutral-notice";
+import { OpeningDateQuestion } from "./opening-date-question";
+import { isUnusualOpening, movesUnknown } from "./opening-date-words";
 import {
   formatCancellationWindow,
   freeClassesLabel,
+  openingDayLabel,
 } from "./studio-rules-format";
 import {
   openingMovesQueryOptions,
@@ -105,16 +108,12 @@ function OpeningMoves({
   const plans = moves.data?.plans ?? 0;
   if (date === null || date === stored) return null;
   if (moves.isError) {
-    return (
-      <NeutralNotice icon="info">
-        No pudimos revisar si algún plan vendido cambia de fecha.
-      </NeutralNotice>
-    );
+    return <NeutralNotice icon="info">{movesUnknown}</NeutralNotice>;
   }
   if (plans === 0) return null;
   return (
     <NeutralNotice icon="info">
-      {`${plans === 1 ? "1 plan pasará" : `${plans} planes pasarán`} al ${formatListDate(date)}.`}
+      {`${plans === 1 ? "1 plan pasará" : `${plans} planes pasarán`} al ${openingDayLabel(date)}.`}
     </NeutralNotice>
   );
 }
@@ -132,14 +131,20 @@ export function StudioRulesForm({
   onConflict: () => void;
 }) {
   const change = useStudioSettingsChange();
+  const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
+  // What waits for her answer about an unusual Opening Date.
+  const [asked, setAsked] = useState<{
+    values: SettingsOutput;
+    date: string;
+    plans: number | null;
+  } | null>(null);
   const form = useForm<SettingsInput, unknown, SettingsOutput>({
     resolver: zodResolver(settingsSchema),
     defaultValues: valuesOf(settings),
   });
 
-  const submit = form.handleSubmit(async (values) => {
-    setFailure(null);
+  const save = async (values: SettingsOutput) => {
     try {
       await change.mutateAsync({
         expectedVersion: settings.version,
@@ -156,7 +161,28 @@ export function StudioRulesForm({
       }
       setFailure(failureMessage(error));
     }
+  };
+
+  const submit = form.handleSubmit(async (values) => {
+    setFailure(null);
+    const date = values.openingDate;
+    if (
+      date === null ||
+      date === settings.openingDate ||
+      !isUnusualOpening(date)
+    ) {
+      await save(values);
+      return;
+    }
+    const plans = await queryClient
+      .fetchQuery(openingMovesQueryOptions(date))
+      .then(
+        (moves) => moves.plans,
+        () => null,
+      );
+    setAsked({ values, date, plans });
   });
+  const working = form.formState.isSubmitting || change.isPending;
 
   const renderField = ({ name, label, helper }: Field) => (
     <FormField
@@ -249,12 +275,21 @@ export function StudioRulesForm({
           type="submit"
           size="lg"
           className="self-start max-md:self-stretch"
-          busy={change.isPending}
-          disabled={change.isPending}
+          busy={working}
+          disabled={working}
         >
           Guardar cambios
         </Button>
       </form>
+      {asked === null ? null : (
+        <OpeningDateQuestion
+          date={asked.date}
+          plans={asked.plans}
+          busy={change.isPending}
+          onDismiss={() => setAsked(null)}
+          onConfirm={() => void save(asked.values).then(() => setAsked(null))}
+        />
+      )}
     </Form>
   );
 }
