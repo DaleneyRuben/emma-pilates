@@ -16511,7 +16511,7 @@ G. **Access and notices.**
    - With more than 50 notices, scrolling brings the older ones, and **Marcar leídas** is there while one is unread.
    - With no connection, Mi plan and Perfil keep the data under «Sin conexión. Mostrando lo último guardado.».
    - Register with an address that already has an account: every answer reads the same as for a new one.
-   - Open on an iPhone, in Safari, the link of a code of 20 letters: the whole code is on one line.
+   - Open on an iPhone, in Safari, the link of a code of 20 letters, with wide ones such as MARIAFERNANDAGUZMANM: the whole code is on one line inside its card, smaller only when it does not fit, also after turning the phone.
 H. **Six more, approved on 2026-12-31.**
    - Both apps: sign in, and create an account, with a space before or after the address: it is taken. A space in the password still counts.
    - Staff app and web: search a client saved as «+591 70010001» by «+591 700 10001», «59170010001», «700 10001» and «700-10001»: she is found.
