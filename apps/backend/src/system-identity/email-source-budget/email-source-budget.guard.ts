@@ -102,9 +102,11 @@ class GiveBackUnstartedInterceptor implements NestInterceptor {
       catchError(async (error: unknown) => {
         if (error instanceof PasswordChecksBusyError) {
           // Worst case, one place in the budget is not returned.
-          await givesBack.get(request)?.().catch((failure: unknown) => {
-            this.logger.warn({ err: failure }, 'Email budget not given back');
-          });
+          await givesBack
+            .get(request)?.()
+            .catch((failure: unknown) => {
+              this.logger.warn({ err: failure }, 'Email budget not given back');
+            });
         }
         throw error;
       }),
