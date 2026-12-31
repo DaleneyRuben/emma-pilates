@@ -3193,9 +3193,9 @@ the admin web, exactly as Test 24 describes, and log in as
    invitación ya no existe; vuelve a abrir la ficha.». If her invitation
    cannot be read (the API is down), the aviso says «No pudimos comprobar su
    enlace de activación.» with **Reintentar**. A Client who registered
-   herself and has not verified her email shows the aviso without the link
-   (its password sentence does not fit her yet; the Staff app's
-   verification offer is not on the web). The reads are `GET
+   herself and has not verified her email shows «Todavía no confirmó su
+   correo.» without the link (the Staff app's verification offer is not on
+   the web). The reads are `GET
    /api/v1/assistant/client-invitations/{clientId}` and `POST
    …/{clientId}/resends` (`429 email_throttled` or `staff_email_throttled`
    with `Retry-After`, `404 client_invitation_not_found`). Nothing else
@@ -6998,8 +6998,11 @@ the current month every night. Use a disposable database, never
    `400 invalid_request`.
 2. **The nightly pass.** Start the worker against the same database
    (`pnpm --filter @pilates/backend start:worker`). It recomputes the
-   current Bolivia month once at startup and then every 24 hours; the log
-   names a failure `studio_facts_failed` and the worker keeps running.
+   current Bolivia month once each night, within 15 minutes after 00:00 in
+   Bolivia, and leaves the audit record `studio_facts.recomputed`. A worker
+   that was down at midnight does it when it starts; one that restarts after
+   the run does not repeat it. The log names a failure `studio_facts_failed`,
+   the worker keeps running and tries again 15 minutes later.
 3. **What a row holds.** `studio.session_facts` has the Session's date,
    Branch, Class Type, Trainer, capacity, bookings still booked, attended,
    and no-shows. A Session with no Bookings still has a row, with zeros.
@@ -16453,3 +16456,63 @@ J. **The other thirteen approved boards and the two migrations (follow-up 388).*
    - Mark «Faltó» on an Evaluation with its payment in review: it is saved, and her web file says «No asistió». Approve the payment afterwards: Gabriela is paid for it.
    - Web, an invited trainer with classes: the first notice says her invitation is not removed until they have another trainer.
    - Change a weekly series from its first class, and end another one from its first class: both save, the first has no class twice and the second has none left.
+
+## Test 304: the smaller errors the audit confirmed (2026-12-31)
+
+The server goes out before the web and the apps. There is no migration, and nothing already saved is repaired.
+
+A. **Classes and series.**
+   - Save a series, lose the answer and save it again: there is one series. Cancel one of its classes: an hour later it is still cancelled.
+   - Edit one class nobody booked and end its series: that class goes too, and the notice counts as kept only those with bookings.
+   - Pause a series and then end it: Horario has no «Serie en pausa» left.
+   - Move a Monday 9:00 class to Tuesday 11:00 and open **Serie semanal**: «cada lunes 09:00».
+   - **Quitar** in a full class with no waitlist: «Llena» becomes «1 lugar» and **Reservar a una clienta** appears.
+   - Change a booking, lose the answer and send it again: the booking is moved once. If she was waiting for the class she moves to, she leaves its list.
+B. **Booking in the client app.**
+   - With one class left, book and lose only the answer; tap **Reservar esta clase** again: Mis reservas has the booking, never «No te quedan clases en tu plan.».
+   - Leave a class open past its start and tap **Reservar esta clase**: «Esta clase ya empezó.», and the button goes. If the studio cancelled it: «Esta clase se canceló.».
+   - Get the place while the class is open and tap **Salir de la lista de espera**: «Ya tienes una reserva en esta clase.». The same in Mis reservas.
+   - Cancel, lose the answer and cancel again: it is cancelled, with no error.
+   - With the studio rules failing, **Cancelar reserva** from «Después»: «No pudimos cancelar la reserva. Inténtalo de nuevo.» and it stays booked. With them back, inside the 2 h 30, the sheet says the class is lost.
+C. **Evaluations.**
+   - At 8:00 move an evaluation to today at 12:00: nobody reads «es mañana». Each date gets its own reminder.
+   - Approve days off with an evaluation inside: both are saved, or neither.
+   - Lengthen from today a block that has one evaluation: its row still counts it.
+   - Confirm an evaluation's transfer in the web: «su evaluación queda reservada», then «su evaluación quedó reservada». The Administrator's notice says «Evaluación nutricional».
+   - Reject an evaluation receipt, send another, reject it and pull to refresh: «Pago rechazado» with **Subir comprobante**.
+D. **Payments, plans and invitations.**
+   - Send a new receipt for an observed payment: its review has the day of the new one.
+   - The client won a class and already paid her next plan. Void the current one: the next has the class.
+   - A friend who registered and never confirmed is not in «Tus invitadas»; if she registers again she is there once. In Referidos, a single class is no purchase.
+   - Reject a payment with an invoice, **Subir otro comprobante**, leave and come back from «Te falta un paso»: «Factura» is on with the same data. Void a purchase and open an older notice of it: Mi plan.
+   - Web, upload an invoice scanned as an A4 JPG at 600 dpi under 10 MB: it is taken.
+   - A salary held for a class in review is announced once, when nothing holds it.
+E. **Lists and people.**
+   - With an approved pause in her first weeks, she is not in «Para contactar». Her health pause makes a request she had waiting read «Retirada por el estudio».
+   - With «Compras sin terminar» open, she sends her receipt; press **Contactada**: «Ya no está en la lista.» and her row goes.
+   - Give a campaign, cut the connection while confirming and change the number: the warning of a campaign already given appears first.
+   - Search a client with no plan classes and 2 gift classes: «2 restantes».
+   - Cancel a staff invitation and invite the same address within a minute: «Espera un minuto y vuelve a invitar.».
+   - Mark «No quiere promociones» on who came back after closing her account: neither of her two rows is in the contacts.
+   - Run the personal data query: it has her pauses with their reason, the note of a health pause, her NIT and invoice name, and her comments.
+   - View the app as the Coordinator and refuse a pause: the audit names the Administrator.
+   - Close two days: a guest who used her class is not told she has more days.
+F. **Equipment and supplies.**
+   - Report damage, lose the answer and send it again, in the Staff app and in the web: it counts once and there is one notice.
+   - Retire a machine with an open fault: the fault is under **Resueltas**.
+   - Lower a class to the machines that work: the warning goes without reloading. Restock and return to Movimientos: the row is there. **Retiro** on another supply starts empty.
+   - Planes: the single class has no «Etiqueta (opcional)».
+G. **Access and notices.**
+   - After too many sign-in tries, leave the app during the wait: the count has gone down by that time when you return.
+   - Tap the push «Tu primera semana»: it is read. The number on the icon is the number of the inbox.
+   - With more than 50 notices, scrolling brings the older ones, and **Marcar leídas** is there while one is unread.
+   - With no connection, Mi plan and Perfil keep the data under «Sin conexión. Mostrando lo último guardado.».
+   - Register with an address that already has an account: every answer reads the same as for a new one.
+   - Open on an iPhone, in Safari, the link of a code of 20 letters: the whole code is on one line.
+H. **Six more, approved on 2026-12-31.**
+   - Both apps: sign in, and create an account, with a space before or after the address: it is taken. A space in the password still counts.
+   - Staff app and web: search a client saved as «+591 70010001» by «+591 700 10001», «59170010001», «700 10001» and «700-10001»: she is found.
+   - Web: open **Editar perfil**, let her change her phone in the app, change only the name and save: her new phone stays.
+   - Staff app: the reason to reject a payment and to refuse days off stops at 300 characters.
+   - Both apps: with the API answering 500, open the app with a saved session: «No pudimos conectarnos» with **Reintentar**, never the sign-in. With the API back, **Reintentar** enters without the password.
+   - Worker: the month's figures are calculated once a night, within 15 minutes after 00:00 (Test 98, step 2). On the 1st at 9:00, «El mes» already counts who has a plan.

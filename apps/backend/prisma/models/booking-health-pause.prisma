@@ -11,7 +11,7 @@ model HealthPause {
   startsOn           DateTime                   @map("starts_on") @db.Date
   endsOn             DateTime                   @map("ends_on") @db.Date
   // Read by an Administrator or a Coordinator only; never audited, notified,
-  // reported or exported.
+  // reported or exported, but in the copy of her own data she asks for.
   note               String?
   // Goes up with every change; a decision taken on an older one is refused.
   version            Int                        @default(1)
