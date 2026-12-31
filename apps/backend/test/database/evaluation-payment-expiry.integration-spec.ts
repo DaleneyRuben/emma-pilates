@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { createExpiringEvaluationPaymentsJob } from '../../src/booking/evaluations/evaluation-payment-expiry';
 import { createPrismaEvaluationCommands } from '../../src/booking/evaluations/prisma-evaluation-commands';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
+import { isolateStoreReview } from '../../src/database/store-review-isolation';
+import { runInStoreReviewScope } from '../../src/database/store-review-scope';
 import { toPrismaBytes } from '../../src/database/prisma-bytes';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
@@ -77,7 +79,10 @@ describe('a paid Evaluation about to lapse', () => {
     );
   };
 
-  const hold = async (at: Date, { receipt = true } = {}) => {
+  const hold = async (
+    at: Date,
+    { receipt = true, storeReview = false } = {},
+  ) => {
     const email = `${randomUUID().slice(0, 8)}@example.com`;
     await world.prisma.client.create({
       data: {
@@ -88,6 +93,7 @@ describe('a paid Evaluation about to lapse', () => {
             email,
             activatedAt: fixtureNow,
             emailVerifiedAt: fixtureNow,
+            storeReview,
           },
         },
         subscriptions: {
@@ -274,5 +280,35 @@ describe('a paid Evaluation about to lapse', () => {
           'No recibimos otro comprobante a tiempo. Si ya pagaste, escríbenos.',
       },
     ]);
+  });
+
+  it('sounds once for a receipt that comes inside those four hours', async () => {
+    const { paymentId, client } = await hold(atFour, { receipt: false });
+    await attach(paymentId, client, nextDay('17:00'));
+    const all = await world.prisma.notification.findMany({
+      where: { destinationId: paymentId },
+      select: { type: true },
+      distinct: ['type'],
+    });
+    expect(all).toEqual([{ type: 'payment_expiring' }]);
+    await expect(remind(nextDay('17:01'))).resolves.toEqual({ sent: 0 });
+  });
+
+  // ADR-0114: the review side has no Administrator, and the real ones never
+  // hear of a store reviewer's payment.
+  it('says nothing of a store reviewer’s payment', async () => {
+    const { paymentId } = await hold(atFour, { storeReview: true });
+    await runInStoreReviewScope('all', () =>
+      createExpiringEvaluationPaymentsJob(
+        isolateStoreReview(world.prisma),
+        () => nextDay('16:00'),
+        recordNotification,
+      ).execute(),
+    );
+    await expect(
+      world.prisma.notification.count({
+        where: { destinationId: paymentId, type: 'payment_expiring' },
+      }),
+    ).resolves.toBe(0);
   });
 });

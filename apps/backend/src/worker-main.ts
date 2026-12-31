@@ -82,11 +82,6 @@ async function bootstrap(): Promise<void> {
     now,
     recordNotification,
   });
-  const expiringEvaluationPayments = createExpiringEvaluationPaymentsJob(
-    prisma,
-    now,
-    recordNotification,
-  );
   const sessionMaterializer = createPrismaSessionMaterializer(prisma, { now });
   const sessionStartChecks = createPrismaSessionStartChecks(prisma, {
     now,
@@ -148,11 +143,14 @@ async function bootstrap(): Promise<void> {
     evaluationReminders: acrossStoreReviewWall({
       execute: async () => {
         await evaluations.releaseExpiredEvaluationHolds();
-        const reminders = await evaluations.sendDueEvaluationReminders();
-        await expiringEvaluationPayments.execute();
-        return reminders;
+        return evaluations.sendDueEvaluationReminders();
       },
     }),
+    expiringEvaluationPayments: createExpiringEvaluationPaymentsJob(
+      prisma,
+      now,
+      recordNotification,
+    ),
     classReminders: acrossStoreReviewWall(
       createClassReminderJob(prisma, now, recordNotification),
     ),

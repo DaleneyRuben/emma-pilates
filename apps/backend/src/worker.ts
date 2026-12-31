@@ -105,6 +105,9 @@ type WorkerDependencies = {
   evaluationReminders: {
     execute(): Promise<{ sent: number }>;
   };
+  expiringEvaluationPayments: {
+    execute(): Promise<{ sent: number }>;
+  };
   classReminders: {
     execute(): Promise<{ sent: number }>;
   };
@@ -278,6 +281,12 @@ export const startWorker = async (
           {
             job: 'evaluation_reminders',
             execute: () => dependencies.evaluationReminders.execute(),
+          },
+          // V07-04: after the holds are released, and apart, so a reminder
+          // that fails never silences it.
+          {
+            job: 'expiring_evaluation_payments',
+            execute: () => dependencies.expiringEvaluationPayments.execute(),
           },
           {
             job: 'class_reminders',
