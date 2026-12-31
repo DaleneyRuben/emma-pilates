@@ -2158,6 +2158,48 @@
    "w": 800,
    "h": 1280,
    "title": "S05cT2 · Caja · al día siguiente, con la diferencia sin explicar · tablet Android"
+  },
+  "E-C12hT-ficha-correo-rebotado.dc.html": {
+   "x": 0,
+   "y": 64402,
+   "w": 834,
+   "h": 1194,
+   "title": "C12hT · Ficha · pendiente de activación, el correo rebotó · iPad vertical"
+  },
+  "E-C12hTH-ficha-correo-rebotado-horizontal.dc.html": {
+   "x": 914,
+   "y": 64402,
+   "w": 1194,
+   "h": 834,
+   "title": "C12hTH · Ficha · pendiente de activación, el correo rebotó · iPad horizontal"
+  },
+  "E-C12hT2-ficha-correo-rebotado-android.dc.html": {
+   "x": 2188,
+   "y": 64402,
+   "w": 800,
+   "h": 1280,
+   "title": "C12hT2 · Ficha · pendiente de activación, el correo rebotó · tablet Android"
+  },
+  "E-D41bT-vino-alguien-ya-pagada.dc.html": {
+   "x": 3068,
+   "y": 64402,
+   "w": 834,
+   "h": 1194,
+   "title": "D41bT · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad · iPad vertical"
+  },
+  "E-D41bTH-vino-alguien-ya-pagada-horizontal.dc.html": {
+   "x": 3982,
+   "y": 64402,
+   "w": 1194,
+   "h": 834,
+   "title": "D41bTH · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad · iPad horizontal"
+  },
+  "E-D41bT2-vino-alguien-ya-pagada-android.dc.html": {
+   "x": 5256,
+   "y": 64402,
+   "w": 800,
+   "h": 1280,
+   "title": "D41bT2 · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad · tablet Android"
   }
  },
  "order": [
@@ -2465,7 +2507,13 @@
   "E-S07lT2-caja-cerrada-con-nota-android.dc.html",
   "E-S05cT-caja-dia-siguiente.dc.html",
   "E-S05cTH-caja-dia-siguiente-horizontal.dc.html",
-  "E-S05cT2-caja-dia-siguiente-android.dc.html"
+  "E-S05cT2-caja-dia-siguiente-android.dc.html",
+  "E-C12hT-ficha-correo-rebotado.dc.html",
+  "E-C12hTH-ficha-correo-rebotado-horizontal.dc.html",
+  "E-C12hT2-ficha-correo-rebotado-android.dc.html",
+  "E-D41bT-vino-alguien-ya-pagada.dc.html",
+  "E-D41bTH-vino-alguien-ya-pagada-horizontal.dc.html",
+  "E-D41bT2-vino-alguien-ya-pagada-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
