@@ -9,8 +9,8 @@ const planLine = (client: AdminClientDto): string => {
       : "Sin plan";
   }
   if (client.planStartsOn != null) return `${client.planName} · por empezar`;
-  const left = client.remainingClassAllowance;
-  if (left === null) return client.planName;
+  if (client.remainingClassAllowance === null) return client.planName;
+  const left = client.remainingClassAllowance + (client.extraClasses ?? 0);
   return `${client.planName} · ${left} ${left === 1 ? "restante" : "restantes"}`;
 };
 
