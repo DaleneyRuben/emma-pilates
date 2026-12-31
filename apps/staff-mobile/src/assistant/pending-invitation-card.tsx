@@ -34,8 +34,12 @@ import { StateCard } from "./state-card";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const wrongEmail = "Escribe un correo válido.";
+
 const invitationProblems: Record<string, string> = {
   email_in_use: "Este correo ya pertenece a otra cuenta.",
+  // The address is all these requests carry.
+  invalid_request: wrongEmail,
   invitation_has_activity: "Ya tiene pagos o reservas.",
 };
 
@@ -152,7 +156,7 @@ export function PendingInvitationCard({
 
   const changeEmail = () => {
     if (!emailPattern.test(email.trim())) {
-      setFailure("Escribe un correo válido.");
+      setFailure(wrongEmail);
       return Promise.resolve();
     }
     return run(async () => {
