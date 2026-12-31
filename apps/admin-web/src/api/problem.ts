@@ -1,3 +1,9 @@
+export type PendingAttendance = {
+  classTypeName: string;
+  startsAt: string;
+  moreClasses: number;
+};
+
 /**
  * The admin web branches on the backend's stable problem `code`, never on
  * human-readable text (ADR-0021). Anything the backend did not shape as an
@@ -10,6 +16,8 @@ export type ApiProblem = {
   title?: string;
   detail?: string;
   retryAfterSeconds?: number;
+  /** V03-05: the oldest class `trainer_attendance_pending` waits for. */
+  pendingAttendance?: PendingAttendance;
 };
 
 type ProblemSource = {
@@ -29,6 +37,27 @@ const retryAfterSeconds = (headers?: Headers): number | undefined => {
   return Number.parseInt(raw, 10);
 };
 
+const pendingAttendance = (value: unknown): PendingAttendance | undefined => {
+  if (typeof value !== "object" || value === null) return undefined;
+  const { classTypeName, startsAt, moreClasses } = value as Record<
+    string,
+    unknown
+  >;
+  const name = optionalString(classTypeName);
+  const start = optionalString(startsAt);
+  if (
+    name === undefined ||
+    start === undefined ||
+    Number.isNaN(Date.parse(start)) ||
+    typeof moreClasses !== "number" ||
+    !Number.isInteger(moreClasses) ||
+    moreClasses < 0
+  ) {
+    return undefined;
+  }
+  return { classTypeName: name, startsAt: start, moreClasses };
+};
+
 export function normalizeProblem(source: ProblemSource): ApiProblem {
   if (source.status === 0) {
     return { status: 0, code: "network_error" };
@@ -45,10 +74,12 @@ export function normalizeProblem(source: ProblemSource): ApiProblem {
   const title = optionalString(body.title);
   const detail = optionalString(body.detail);
   const retryAfter = retryAfterSeconds(source.headers);
+  const attendance = pendingAttendance(body.pendingAttendance);
 
   if (title !== undefined) problem.title = title;
   if (detail !== undefined) problem.detail = detail;
   if (retryAfter !== undefined) problem.retryAfterSeconds = retryAfter;
+  if (attendance !== undefined) problem.pendingAttendance = attendance;
 
   return problem;
 }
