@@ -66,6 +66,7 @@ export const paymentPage = (
   pageSize: 20,
   totalItems: items.length,
   pendingCount: 6,
+  regularizationCount: 0,
   ...extra,
 });
 
