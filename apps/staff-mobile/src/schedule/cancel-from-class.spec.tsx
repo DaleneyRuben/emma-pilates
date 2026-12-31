@@ -125,6 +125,49 @@ describe("a class cancelled from its own screen", () => {
     expect(screen.getByRole("button", { name: "Cancelar esta clase" })).toBeOnTheScreen();
   });
 
+  // V10-26: the pane kept waiting for the class that had just been cancelled.
+  it("shows another class of the day beside Horario on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const other = { ...session, id: "session-2" };
+    let cancelled = false;
+    const fetcher = routeFetcher(
+      classRosterRoutes(coordinator, {
+        [daySessions]: () =>
+          jsonResponse([
+            other,
+            {
+              ...session,
+              ...(cancelled ? { cancellation: { reason: null, affectedBookings: 6 } } : {}),
+            },
+          ]),
+        "/api/v1/sessions/session-1": () => jsonResponse(sessionDetail),
+        "/api/v1/sessions/session-2": () => jsonResponse({ ...sessionDetail, id: "session-2" }),
+        [rosterPath]: () => jsonResponse(roster),
+        [rosterPath.replace("session-1", "session-2")]: () => jsonResponse(roster),
+        "POST /api/v1/administrator/sessions/session-1/cancel": () => {
+          cancelled = true;
+          return jsonResponse({ affectedBookings: 6, unreachedClients: [] }, 201);
+        },
+      }),
+    );
+    await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule"));
+    await fireEvent.press(await screen.findByTestId("schedule-session-session-1"));
+    await askToCancel();
+    await confirm();
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
+    await waitFor(() => expect(screen.queryByText("Clase cancelada")).toBeNull());
+    await settle();
+
+    expect(screen.queryByLabelText("Cargando la clase")).toBeNull();
+    expect(screen.getByTestId("schedule-session-session-2")).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(screen.getByRole("button", { name: "Cancelar esta clase" })).toBeOnTheScreen();
+  });
+
   it("returns to Horario without the class on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
@@ -139,6 +182,7 @@ describe("a class cancelled from its own screen", () => {
 
     expect(screen.queryByText(failed)).toBeNull();
     expect(screen.queryByTestId("class-roster-panel")).toBeNull();
+    expect(screen.queryByLabelText("Cargando la clase")).toBeNull();
     expect(screen.getByTestId("schedule-actions")).toBeOnTheScreen();
   });
 });

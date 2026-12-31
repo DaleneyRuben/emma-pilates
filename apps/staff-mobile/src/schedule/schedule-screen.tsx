@@ -107,6 +107,12 @@ export function ScheduleScreen() {
     dayClasses.map((session) => session.id),
     `${branch?.id}|${selectedDate}`,
   );
+  // V10-26: a class cancelled from its own screen leaves the day, and the panel
+  // held it. Once the day was read without it, the first one takes its place.
+  const read = sessions.data?.status === 200 && !sessions.isFetching;
+  if (read && panel.chosenId !== null && !dayClasses.some(({ id }) => id === panel.chosenId)) {
+    panel.close();
+  }
   // Review of #437: while another day loads the tablet keeps its two columns.
   const loadingDay = sessions.isFetching && dayClasses.length === 0;
   const evaluations = !selling && view === "evaluations";
