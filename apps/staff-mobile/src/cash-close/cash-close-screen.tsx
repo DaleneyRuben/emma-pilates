@@ -102,7 +102,7 @@ export function CashCloseScreen() {
       info: true,
       message:
         read === null || read.blindCount === true
-          ? "Entró otro pago en efectivo. Cuenta otra vez."
+          ? "Entró otro pago. Cuenta otra vez."
           : `Entró otro pago: ahora se esperan ${formatMoney(read.expectedCentavos)} en efectivo. Cuenta otra vez.`,
     });
   };
