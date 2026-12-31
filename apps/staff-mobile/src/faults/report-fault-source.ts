@@ -10,8 +10,9 @@ import {
 import { formatTimeRange } from "@pilates/mobile-core";
 
 import type { ReportFaultParams } from "../navigation/staff-route-params";
-import { StaffApiError } from "../staff-api-error";
+import { requireStaffSuccess, StaffApiError } from "../staff-api-error";
 import { useStaffFetcher } from "../staff-fetcher";
+import { useRetriedRequest } from "../use-retried-request";
 import { createFaultsApi } from "./faults-api";
 
 const CONFLICT = "equipment_damage_exceeds_usable";
@@ -33,6 +34,18 @@ export type FaultSource = {
   report: (input: SessionEquipmentIssueInputDto) => Promise<ReportOutcome>;
 };
 
+/** The usable-count conflict is an outcome of its own; any other refusal is a failure. */
+async function outcomeOf(report: Promise<unknown>): Promise<ReportOutcome> {
+  try {
+    await report;
+    return "sent";
+  } catch (error) {
+    if (error instanceof StaffApiError && error.status === 409 && error.code === CONFLICT)
+      return "conflict";
+    throw error;
+  }
+}
+
 /**
  * Where a fault report comes from: a class of her agenda (`{sessionId}`, S26)
  * or a Branch picked from Perfil (`{branchId}`, E-I17). Both read the same
@@ -40,6 +53,7 @@ export type FaultSource = {
  */
 export function useFaultSource(params: ReportFaultParams): FaultSource {
   const fetcher = useStaffFetcher();
+  const retried = useRetriedRequest();
   const sessionId = "sessionId" in params ? params.sessionId : null;
   const branchId = "branchId" in params ? params.branchId : null;
   const roster = useGetTrainerSessionRoster(sessionId ?? "", {
@@ -73,15 +87,14 @@ export function useFaultSource(params: ReportFaultParams): FaultSource {
       isPending: sessionEquipment.isPending,
       isError: sessionEquipment.isError || (!sessionEquipment.isPending && loaded === undefined),
       refetch: () => sessionEquipment.refetch(),
-      async report(input) {
-        const response = await reportTrainerEquipmentIssue(sessionId, input, undefined, fetcher);
-        // The generated type knows only the 201; a refusal still arrives here.
-        const status: number = response.status;
-        const code = (response.data as { code?: unknown } | null)?.code;
-        if (status === 409 && code === CONFLICT) return "conflict";
-        if (status !== 201) throw new Error("The fault report was refused");
-        return "sent";
-      },
+      report: (input) =>
+        outcomeOf(
+          retried({ sessionId, input }, async (options) =>
+            requireStaffSuccess(
+              await reportTrainerEquipmentIssue(sessionId, input, options, fetcher),
+            ),
+          ),
+        ),
     };
   }
 
@@ -95,15 +108,11 @@ export function useFaultSource(params: ReportFaultParams): FaultSource {
     isPending: branchEquipment.isPending,
     isError: branchEquipment.isError || (!branchEquipment.isPending && loaded === undefined),
     refetch: () => branchEquipment.refetch(),
-    async report(input) {
-      try {
-        await createFaultsApi(fetcher).reportBranchIssue(branchId ?? "", input);
-        return "sent";
-      } catch (error) {
-        if (error instanceof StaffApiError && error.status === 409 && error.code === CONFLICT)
-          return "conflict";
-        throw error;
-      }
-    },
+    report: (input) =>
+      outcomeOf(
+        retried({ branchId, input }, (options) =>
+          createFaultsApi(fetcher).reportBranchIssue(branchId ?? "", input, options),
+        ),
+      ),
   };
 }
