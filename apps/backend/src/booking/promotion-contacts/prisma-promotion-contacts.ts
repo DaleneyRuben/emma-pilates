@@ -6,6 +6,7 @@ import {
   type PrismaClient,
 } from '../../generated/prisma/client';
 import type { AdministratorActor } from '../administration/administration-errors';
+import { phoneMatches } from '../phone-search';
 import { containsPattern } from '../search-pattern';
 import type {
   PromotionContactFilter,
@@ -30,7 +31,7 @@ const filterCondition = ({
   const pattern = containsPattern(query);
   return Prisma.sql`${ofKind} AND (booking.search_text(name) LIKE booking.search_text(${pattern})
     OR booking.search_text(email) LIKE booking.search_text(${pattern})
-    OR phone ILIKE ${pattern})`;
+    OR ${phoneMatches(Prisma.sql`phone`, query)})`;
 };
 
 // FIX-060 (walkthrough finding 85): former Clients' Promotion Contacts and
