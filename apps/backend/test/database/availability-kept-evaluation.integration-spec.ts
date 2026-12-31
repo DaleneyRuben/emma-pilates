@@ -14,10 +14,10 @@ describe('the reserved count of a changed block', () => {
   const commands = () =>
     createPrismaEvaluationCommands(world.prisma, { now: () => fixtureNow });
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     world = await startEvaluationTestWorld();
   });
-  afterAll(async () => {
+  afterEach(async () => {
     await world?.stop();
   });
 
@@ -55,5 +55,45 @@ describe('the reserved count of a changed block', () => {
       randomUUID(),
     );
     expect(other.upcomingBookedCount).toBe(0);
+  });
+
+  it('counts it in one block only when the hours change later', async () => {
+    const carla = await world.principalOf('carla@example.com');
+    const hours = {
+      branchId: branchIdOf('centro'),
+      weekday: 4,
+      startsAtLocal: '09:00',
+      endsAtLocal: '12:00',
+      effectiveFrom: civil('2026-09-21'),
+    };
+    const thursday = await commands().createAvailabilityBlock(
+      hours,
+      carla,
+      randomUUID(),
+    );
+    const last = await world.prisma.evaluationSlot.findFirstOrThrow({
+      where: { availabilityBlockId: thursday.id },
+      orderBy: { startsAt: 'desc' },
+    });
+    const ana = await world.principalOf('ana@example.com');
+    await commands().bookEvaluation(last.id, ana, randomUUID());
+
+    await commands().replaceAvailabilityBlock(
+      {
+        ...hours,
+        endsAtLocal: '13:30',
+        blockId: thursday.id,
+        effectiveFrom: civil(last.startsAt.toISOString().slice(0, 10)),
+      },
+      carla,
+      randomUUID(),
+    );
+
+    const blocks = await commands().listAvailabilityBlocks(carla);
+    expect(
+      blocks
+        .filter((block) => block.weekday === 4)
+        .map((block) => block.upcomingBookedCount),
+    ).toEqual([1, 0]);
   });
 });
