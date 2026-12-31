@@ -61,6 +61,8 @@ export function AvailabilityScreen() {
   // Redesign N05T, N07T, N11T (decision 7): on a tablet the chosen block's
   // form, a new one, or the days-off request stands beside the list.
   const [chosen, setChosen] = useState<string | null>(null);
+  // A changed block comes back as another one, chosen once the old one is gone.
+  const [replacement, setReplacement] = useState<string | undefined>(undefined);
   // Bumped after a save or a fresh «Nuevo horario», so the form starts over.
   const [round, setRound] = useState(0);
   // Beside the list a sent request says so here (N11bT); on a phone the route does.
@@ -113,12 +115,13 @@ export function AvailabilityScreen() {
       left.effectiveFrom.localeCompare(right.effectiveFrom),
   );
 
+  const listed = (id: string | null | undefined) => sorted.find((block) => block.id === id);
   const chosenId = !tablet
     ? null
     : chosen === "new" || chosen === "daysOff"
       ? chosen
-      : ((sorted.find((block) => block.id === chosen) ?? sorted[0])?.id ?? "new");
-  const chosenBlock = sorted.find((block) => block.id === chosenId);
+      : ((listed(chosen) ?? listed(replacement) ?? sorted[0])?.id ?? "new");
+  const chosenBlock = listed(chosenId);
   const detail = (
     <View style={styles.fill} testID="availability-form-panel">
       {chosenId === "daysOff" ? (
@@ -134,7 +137,11 @@ export function AvailabilityScreen() {
         <AvailabilityBlockFormScreen
           embedded
           key={`${chosenId ?? "new"}-${round}`}
-          onDone={() => setRound((current) => current + 1)}
+          onDone={(replacementId) => {
+            if (replacementId !== undefined) setChosen(chosenId);
+            setReplacement(replacementId);
+            setRound((current) => current + 1);
+          }}
           route={{ params: chosenBlock === undefined ? {} : { block: chosenBlock } }}
         />
       )}

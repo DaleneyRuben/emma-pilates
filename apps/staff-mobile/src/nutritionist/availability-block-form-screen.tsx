@@ -68,8 +68,9 @@ export function AvailabilityBlockFormScreen({
 }: {
   /** Redesign N05T, N07T (decision 7): beside the list on a tablet, with no way back. */
   embedded?: boolean;
-  /** Beside the list, what saving or removing does instead of going back. */
-  onDone?: () => void;
+  /** Beside the list, what saving or removing does instead of going back; a
+   * changed block is another one, whose id it gets. */
+  onDone?: (replacementId?: string) => void;
   route: { params?: { block?: AvailabilityBlockDto } };
 }) {
   const block = route.params?.block;
@@ -131,22 +132,24 @@ export function AvailabilityBlockFormScreen({
     return { headers: { "idempotency-key": lastAttempt.current.key } };
   };
 
-  const finish = async () => {
+  const finish = async (replacementId?: string) => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getListAvailabilityBlocksQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getListNutritionistAgendaQueryKey() }),
     ]);
-    if (embedded) onDone?.();
+    if (embedded) onDone?.(replacementId);
     else navigation.goBack();
   };
 
-  const run = async (request: () => Promise<{ status: number; data: unknown }>) => {
+  const run = async (
+    request: () => Promise<{ status: number; data: unknown; replacementId?: string }>,
+  ) => {
     setSubmitting(true);
     setMessage(null);
     try {
       const response = await request();
       if (response.status >= 200 && response.status < 300) {
-        await finish();
+        await finish(response.replacementId);
         return;
       }
       setMessage(problemMessage(response.data));
@@ -165,7 +168,17 @@ export function AvailabilityBlockFormScreen({
     } else if (booked > 0 && confirming === null) {
       setConfirming("replace");
     } else {
-      void run(() => replaceAvailabilityBlock(block.id, input, idempotencyFor(input), fetcher));
+      void run(async () => {
+        const response = await replaceAvailabilityBlock(
+          block.id,
+          input,
+          idempotencyFor(input),
+          fetcher,
+        );
+        return response.status === 201
+          ? { ...response, replacementId: response.data.replacement.id }
+          : response;
+      });
     }
   };
 
