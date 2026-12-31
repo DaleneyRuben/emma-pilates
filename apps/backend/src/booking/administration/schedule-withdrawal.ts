@@ -25,15 +25,25 @@ export const withdrawSessions = async (
   actor: AdministratorActor,
   now: Date,
 ): Promise<{ cancelledSessions: number; keptSessions: number }> => {
+  const range = {
+    gte: boliviaInstant(input.from, 0),
+    ...(input.until === null ? {} : { lt: boliviaInstant(input.until, 0) }),
+  };
   const sessions = await transaction.session.findMany({
     where: {
       sessionScheduleId: input.sessionScheduleId,
       state: SessionState.SCHEDULED,
-      startsAt: {
-        gte: boliviaInstant(input.from, 0),
-        gt: now,
-        ...(input.until === null ? {} : { lt: boliviaInstant(input.until, 0) }),
-      },
+      // An edited class belongs to the date of the series it stands for, not
+      // to the one it was moved to.
+      ...(input.withExceptions === true
+        ? {
+            startsAt: { gt: now },
+            OR: [
+              { isException: false, startsAt: range },
+              { isException: true, occurrenceStartsAt: range },
+            ],
+          }
+        : { startsAt: { ...range, gt: now } }),
     },
     select: {
       id: true,

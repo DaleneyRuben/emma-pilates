@@ -74,4 +74,40 @@ describe('ending a series with an edited class', () => {
       _count: { bookings: 0 },
     });
   });
+
+  it('an edited class follows the date of the series it stands for', async () => {
+    const { schedule } = await series('16:00');
+    const [first, second] = await world.prisma.session.findMany({
+      where: { sessionScheduleId: schedule.id },
+      orderBy: { startsAt: 'asc' },
+    });
+    const days = (count: number) => count * 24 * 60 * 60 * 1_000;
+    const move = (id: string, startsAt: Date) =>
+      world.prisma.session.update({
+        where: { id },
+        data: {
+          isException: true,
+          startsAt,
+          endsAt: new Date(startsAt.getTime() + 50 * 60_000),
+        },
+      });
+    // The first goes to after the end, and the second to before it.
+    await move(first.id, new Date(first.startsAt.getTime() + days(5)));
+    await move(second.id, new Date(first.startsAt.getTime() + days(1)));
+    await schedules().endSchedule(
+      {
+        sessionScheduleId: schedule.id,
+        effectiveFrom: civil(
+          new Date(first.startsAt.getTime() + days(3))
+            .toISOString()
+            .slice(0, 10),
+        ),
+      },
+      await admin(),
+    );
+    const stateOf = async (id: string) =>
+      (await world.prisma.session.findUniqueOrThrow({ where: { id } })).state;
+    await expect(stateOf(first.id)).resolves.toBe('SCHEDULED');
+    await expect(stateOf(second.id)).resolves.toBe('CANCELLED');
+  });
 });
