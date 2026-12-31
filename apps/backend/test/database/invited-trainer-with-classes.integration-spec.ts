@@ -5,7 +5,10 @@ import {
   StaffManagementError,
   type StaffManagementDependencies,
 } from '../../src/booking/staff/staff-management';
-import { PrismaStaffManagementUnitOfWork } from '../../src/booking/staff/prisma-staff-management';
+import {
+  createPrismaStaffDirectory,
+  PrismaStaffManagementUnitOfWork,
+} from '../../src/booking/staff/prisma-staff-management';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
 import {
   branchIdOf,
@@ -108,7 +111,23 @@ describe('an invited Trainer with classes', () => {
     await expect(cancel(withSeries)).resolves.toBe(
       'trainer_has_upcoming_sessions',
     );
-    await expect(cancel(await invited())).resolves.toBe('cancelled');
+    // The web says so before anyone tries (only while she is invited).
+    const free = await invited();
+    const directory = createPrismaStaffDirectory(world.prisma, () => now);
+    const leads = async (id: string) =>
+      (await directory.read(id))?.hasUpcomingClasses;
+    await expect(
+      Promise.all([withClass, withSeries, free].map(leads)),
+    ).resolves.toEqual([true, true, false]);
+    const { items } = await directory.list({
+      page: 1,
+      pageSize: 100,
+      status: 'pending',
+    });
+    expect(items.find(({ id }) => id === withSeries)).toMatchObject({
+      hasUpcomingClasses: true,
+    });
+    await expect(cancel(free)).resolves.toBe('cancelled');
   });
 
   it('does not expire her while her classes are ahead', async () => {

@@ -159,7 +159,11 @@ export function PendingInvitation({
           lapsed
             ? ""
             : `El enlace vence el ${formatListDate(boliviaParts(expiresAt ?? "").date)}. `
-        }Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.`}
+        }${
+          member.hasUpcomingClasses === true
+            ? "Tiene clases asignadas: su invitación no se elimina hasta que las cambies de instructora en Horario."
+            : "Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace."
+        }`}
       </NeutralNotice>
       <EmailLimitNotice limit={limit} />
       {result === null ? null : result.ok ? (
@@ -206,7 +210,12 @@ export function CancelInvitationAction({
       onDone(`Cancelamos la invitación de ${member.name}.`);
     } catch (error) {
       setConfirming(false);
-      onFailure(staffProblem(error).message);
+      // V07-14: no Branch is being taken away here, only the invitation.
+      onFailure(
+        isApiError(error) && error.code === "trainer_has_upcoming_sessions"
+          ? "Todavía tiene clases asignadas. Cámbiales la instructora en Horario y vuelve a intentarlo."
+          : staffProblem(error).message,
+      );
     }
   };
 

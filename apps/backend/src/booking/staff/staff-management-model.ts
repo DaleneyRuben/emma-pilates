@@ -67,6 +67,8 @@ export type StaffMemberRecord = {
   photo: StaffPhotoRef;
   /** FIX-039: the login email the studio asked for, until its link is opened. */
   pendingEmail: { email: string; expiresAt: Date } | null;
+  /** V07-14: an invited Trainer already leads classes; only while pending. */
+  hasUpcomingClasses?: boolean;
   /** WEB-012 W4: the create reopened this pending invitation. */
   invitationReopened?: boolean;
 };

@@ -8,6 +8,8 @@ import {
   useMockServer,
 } from "../../test/msw";
 import {
+  payPeriodHandler,
+  referralCodeHandler,
   allBranchesHandler,
   staffMembersPath,
   valentina,
@@ -116,6 +118,41 @@ describe("AW24 pending invitation", () => {
     expect(sent.map(({ path }) => path)).toContain(
       `${memberPath(valentina.id)}/invitation-cancellation`,
     );
+  });
+
+  // V07-14: her classes were left on sale with nobody to lead them.
+  it("keeps the invitation of an Instructora with classes and says what to do", async () => {
+    server.use(
+      list({ ...valentina, role: "trainer", hasUpcomingClasses: true }),
+      payPeriodHandler(),
+      referralCodeHandler(),
+      http.post(
+        apiUrl(`${memberPath(valentina.id)}/invitation-cancellation`),
+        () => problemResponse(409, "trainer_has_upcoming_sessions"),
+      ),
+    );
+    const { panel, user } = await openMember("Valentina Soria");
+
+    expect(
+      within(panel).getByText(
+        /Tiene clases asignadas: su invitación no se elimina hasta que las cambies de instructora en Horario\.$/,
+      ),
+    ).toBeVisible();
+    expect(within(panel).queryByText(/30 días/)).not.toBeInTheDocument();
+    await user.click(
+      within(panel).getByRole("button", { name: "Cancelar invitación" }),
+    );
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Sí, cancelar invitación",
+      }),
+    );
+
+    expect(
+      await within(panel).findByText(
+        "Todavía tiene clases asignadas. Cámbiales la instructora en Horario y vuelve a intentarlo.",
+      ),
+    ).toBeVisible();
   });
 
   it("shows the server wait on a limited resend", async () => {
