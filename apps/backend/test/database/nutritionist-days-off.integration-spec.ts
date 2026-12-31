@@ -30,8 +30,7 @@ describe('nutritionist days off on PostgreSQL', () => {
     createPrismaDaysOff(world.prisma, {
       now: () => fixtureNow,
       recordNotification,
-      cancelEvaluation: (id, principal) =>
-        commands().cancelEvaluationAsStaff(id, principal),
+      cancelEvaluation: commands().cancelAsStaffWithin,
     });
   const carla = () => world.principalOf('carla@example.com');
   const carolina = () => world.principalOf('carolina.rivas@example.com');
@@ -129,6 +128,62 @@ describe('nutritionist days off on PostgreSQL', () => {
     await expect(
       codeOf(daysOff().end(requested.dayOffId, await carla())),
     ).resolves.toBe('day_off_decided');
+  });
+
+  // Audit V05-25: nobody arrives to an Evaluation without a Nutritionist
+  // because the approval broke halfway.
+  it('approves all or nothing when the server fails halfway', async () => {
+    const booked: string[] = [];
+    for (const [email, startsAt] of [
+      ['ana@example.com', '2026-10-12T13:00:00.000Z'],
+      ['bea@example.com', '2026-10-12T13:45:00.000Z'],
+    ]) {
+      const { id } = await commands().bookEvaluation(
+        await slotIdAt(world.prisma, mondayBlockId, startsAt),
+        await world.principalOf(email),
+        randomUUID(),
+      );
+      booked.push(id);
+    }
+    const asked = await daysOff().request(
+      { startsOn: '2026-10-12', endsOn: '2026-10-12', reason: 'Viaje' },
+      await carla(),
+    );
+    let calls = 0;
+    const failing = createPrismaDaysOff(world.prisma, {
+      now: () => fixtureNow,
+      recordNotification,
+      cancelEvaluation: (...input) => {
+        calls += 1;
+        return calls === 2
+          ? Promise.reject(new Error("Can't reach database server"))
+          : commands().cancelAsStaffWithin(...input);
+      },
+    });
+    const live = () =>
+      world.prisma.evaluation.count({
+        where: { id: { in: booked }, state: 'BOOKED' },
+      });
+    const state = async () =>
+      (
+        await world.prisma.nutritionistDayOff.findUniqueOrThrow({
+          where: { id: asked.dayOffId },
+        })
+      ).state;
+
+    await expect(
+      failing.approve(asked.dayOffId, await carolina()),
+    ).rejects.toThrow("Can't reach database server");
+    expect({ state: await state(), live: await live() }).toEqual({
+      state: 'pending',
+      live: 2,
+    });
+
+    await daysOff().approve(asked.dayOffId, await carolina());
+    expect({ state: await state(), live: await live() }).toEqual({
+      state: 'approved',
+      live: 0,
+    });
   });
 
   it('rejects with a reason she hears, and lets her withdraw a request', async () => {
