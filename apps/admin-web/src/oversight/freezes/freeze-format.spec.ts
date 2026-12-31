@@ -102,6 +102,24 @@ describe("a withdrawn freeze", () => {
     expect(freezeDecidedPlanEnd(withdrawn)).toBe("vie 5 feb");
   });
 
+  it("reads «Retirada por el estudio» when a staff member took it off", () => {
+    expect(
+      freezeDecidedBy({
+        ...base,
+        state: "withdrawn",
+        planEndsOnAfter: null,
+        decidedAt: "2026-11-08T14:15:00.000Z",
+        decidedByName: "Carolina Rivas",
+      }),
+    ).toBe("Retirada por el estudio · dom 8 nov · 10:15");
+  });
+
+  it("stays hers when an older API does not say who withdrew it", () => {
+    expect(
+      freezeDecidedBy({ ...base, state: "withdrawn", decidedByName: null }),
+    ).toBe("Retirada por la clienta");
+  });
+
   it("says who gave a pause for her health, and the day", () => {
     expect(
       freezeDecidedBy({
