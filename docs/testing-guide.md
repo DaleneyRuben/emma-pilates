@@ -13223,7 +13223,8 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
       base» with the new-client and bonus note and **Cambiar sueldo
       base**; Gabriela «Pago por evaluación». A Trainer or the
       Administrator has no «SUELDO» section. The API refuses a past month
-      (`staff_salary_month_past`) and a Trainer
+      (`staff_salary_month_past`), except one with Evaluations no amount
+      pays (Test 303, H), and a Trainer
       (`staff_salary_not_applicable`).
    2. **The month's statements.** After a month ends the worker drafts
       Camila's «Sueldo mensual», Gabriela's one line per Evaluation she
@@ -16420,3 +16421,12 @@ F. **Access.**
    - Refuse the Face ID or fingerprint key after adding a new one to the phone, close the app and open it: Login again. On an iPhone and on an Android.
    - Ask twice within a minute for an email change: the link of the first email works.
 G. **Closing an account.** The reason of her pauses is «—» in Pausas and the contact notes about her are gone.
+H. **The seven approved boards (follow-up 387).**
+   - Web, **Horario**: pause a series with no return date. In any week, «1 serie en pausa.» offers **Reanudar** and **Terminar**; with two, «2 series en pausa.» and one line for each. It comes after the notice of classes short of equipment.
+   - Client app: start a purchase for today, go back, pick another day and tap **Pagar**. «¿Qué día empieza tu plan?» offers that day or **Dejarlo para hoy**, and the payment shows the day chosen.
+   - Staff app: invite a client with an address that bounces. Her file says «El correo rebotó» and offers **Cambiar correo**.
+   - Web, **Registrar pago** for the Assistant with her salary due: «¿Qué estás pagando?» starts on that salary with its amount. Save it: Sueldos shows it paid and nothing more to pay. With **Otro pago** the salary stays «Por pagar».
+   - Web, a Nutritionist invited without an amount who held evaluations last month: Sueldos › Personal says she has no pay per evaluation, in that month and in this one. **Escribir el monto** opens her file, with «Desde» on that month. Save it: each evaluation is «Por pagar» and the notice is gone.
+   - Staff app, **Asistencia por revisar** with a class already paid at half: under **Sí, asistió alguien** it says how much is left, and under **No asistió nadie** that nothing is.
+   - Reception books a class for a client and then cancels it: she gets «Te reservamos una clase» and «Cancelamos tu reserva», each with its class, day and time, on the phone and in Avisos.
+I. **Pauses that meet a new opening date or a voided sale.** Pause a presale plan, move the opening date, and then void the plan or end the pause early: the days given back are only those not used, counted once.

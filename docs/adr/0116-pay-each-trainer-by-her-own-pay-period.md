@@ -25,6 +25,7 @@ Under ADR-0109, the Administrator chose a period every time she drafted. In prac
   - Each Evaluation she held, with «Asistió», «Faltó» or no mark, gets a statement of its own, `[day, day + 1)`, carrying its `evaluation_id`.
   - It can be approved on its day.
   - Marking it changes only how its line reads, not what it pays.
+  - An Evaluation held in a month before her first amount has no statement: Sueldos names her in `withoutAmount` until the amount is set (audit of 2026-12-30, V12-5). An amount starts in the current month or later, except for those months, which had none: hers may start from the first of them (`owedSince`), and their statements are drafted at once.
 - **A Trainer who changes Role keeps what she earned as one** (audit of 2026-12-30, V03-02 and V03-03). The audit record of each change of Role is its only history.
   - The classes and commissions of her days as a Trainer, the day of the change included, stay a Trainer's statement, payable the day after.
   - No rule says yet what the new Role's base pays of a month shared by two Roles, so Sueldos drafts nothing for it while that month holds her classes. Finanzas still counts that base for the uncovered days as an expected cost.

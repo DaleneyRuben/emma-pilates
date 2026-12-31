@@ -69,7 +69,7 @@ An Administrator-defined weekly pattern for a Class Type, Branch, Trainer, time,
 _Avoid_: Recurring Session, schedule template
 
 **Booking**:
-A client's reserved spot in a Session, with its own status (booked / cancelled / rescheduled). Created by the client or by an Assistant on the client's behalf. Consumes one unit of the Subscription's allowance when created; Cancelling before the Cancellation Window refunds that unit back to the allowance (inside the window the unit stays spent), while Rescheduling does not — it's the same already-consumed unit moved to a different Session.
+A client's reserved spot in a Session, with its own status (booked / cancelled / rescheduled). Created by the client or by an Assistant on the client's behalf. Consumes one unit of the Subscription's allowance when created; Cancelling before the Cancellation Window refunds that unit back to the allowance (inside the window the unit stays spent), while Rescheduling does not — it's the same already-consumed unit moved to a different Session. When a Staff Member books or cancels for her, the client is told which Session it was.
 _Avoid_: Reservation, registration
 
 **Waitlist**:
