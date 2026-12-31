@@ -1,11 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { StaffPayRowDto } from "@pilates/api-contracts";
-import { formatListDate } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { isApiError } from "../../../api/problem";
 import { CivilDateInput } from "../../../components/form/civil-date-input";
 import { pastCivilDateField } from "../../../components/form/date-field";
 import {
@@ -31,16 +29,13 @@ import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
-import {
-  attendanceInReviewMessage,
-  attendancePendingMessage,
-} from "../attendance-pending-message";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
 import {
   SalaryReceiptField,
   type SalaryReceipt,
 } from "../salary-receipt-field";
 import { OwedBlock } from "./owed-block";
+import { payFailure } from "./pay-failure";
 import { calculatedHelp } from "./staff-pay-format";
 import { payStatementRequest, staffPayKeyPrefix } from "./staff-pay-queries";
 
@@ -55,29 +50,6 @@ type PayInput = z.input<typeof paySchema>;
 type PayOutput = z.output<typeof paySchema>;
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
-function failureOf(error: unknown, row: StaffPayRowDto): string {
-  if (isApiError(error) && error.code === "pay_statement_month_open") {
-    return `Todavía no se puede pagar: su sueldo se paga desde el ${formatListDate(row.statement.approvableOn)}.`;
-  }
-  if (isApiError(error) && error.code === "pay_statement_attendance_pending") {
-    return attendancePendingMessage(
-      row.statement.staffMemberName,
-      row.role === "nutritionist",
-    );
-  }
-  if (
-    isApiError(error) &&
-    error.code === "pay_statement_attendance_in_review"
-  ) {
-    return attendanceInReviewMessage;
-  }
-  // Review: another Administrator paid her first.
-  if (isApiError(error) && error.code === "pay_statement_already_paid") {
-    return "Este sueldo ya estaba pagado. Cierra y mira Pagados.";
-  }
-  return backOfficeProblem(error).message;
-}
 
 /**
  * Owner, 2026-11-28 (RW-sueldos-personal-nutricionista): «Pagar» pays the
@@ -206,7 +178,7 @@ export function PayStaffForm({
             onUploadingChange={setUploading}
           />
           {pay.isError && backOfficeProblem(pay.error).field !== "date" ? (
-            <InlineError>{failureOf(pay.error, row)}</InlineError>
+            <InlineError>{payFailure(pay.error, row)}</InlineError>
           ) : null}
         </SidePanelBody>
         <SidePanelFooter>

@@ -34,10 +34,12 @@ import { backOfficeProblem } from "../back-office-problems";
 import { staffOptionLabel } from "./payroll-format";
 import { PayoutQrSlot } from "./payout-qr/payout-qr-slot";
 import { SalaryReceiptField, type SalaryReceipt } from "./salary-receipt-field";
+import { payFailure } from "./staff-pay/pay-failure";
 import {
   payrollStaffQueryOptions,
   useSalaryPaymentChange,
 } from "./payroll-queries";
+import { useWhatIsPaid } from "./what-is-paid";
 
 const salarySchema = z.object({
   staffMemberId: z.string().min(1, "Elige a quién le pagaste."),
@@ -83,6 +85,17 @@ export function SalaryPaymentPanelForm({
   const chosenId = useWatch({ control: form.control, name: "staffMemberId" });
   const chosen = staff.data?.find((member) => member.id === chosenId);
 
+  const { salary, question, unknown } = useWhatIsPaid({
+    staffMemberId: payment === undefined ? chosenId : undefined,
+    amount: {
+      read: () => form.getValues("amountCentavos"),
+      write: (text) =>
+        form.setValue("amountCentavos", text, {
+          shouldValidate: form.formState.isSubmitted,
+        }),
+    },
+  });
+
   const submit = form.handleSubmit(async (values) => {
     setFailure(null);
     const input = {
@@ -99,11 +112,19 @@ export function SalaryPaymentPanelForm({
       "";
     try {
       if (payment === undefined) {
-        await change.mutateAsync({
-          kind: "record",
-          input,
-          idempotencyKey: keyFor(input),
-        });
+        await change.mutateAsync(
+          salary === undefined || receipt?.kind !== "uploaded"
+            ? { kind: "record", input, idempotencyKey: keyFor(input) }
+            : {
+                kind: "salary",
+                statementId: salary.statement.id,
+                input: {
+                  receiptImageAssetId: receipt.imageAssetId,
+                  amountCentavos: input.amountCentavos,
+                  paidOn: input.paidOn,
+                },
+              },
+        );
         onDone(
           `Pago de ${formatBolivianos(input.amountCentavos)} a ${name} registrado.`,
         );
@@ -130,7 +151,9 @@ export function SalaryPaymentPanelForm({
       if (problem.field === "staffMemberId" || problem.field === "date") {
         form.setError(problem.field, { message: problem.message });
       } else {
-        setFailure(problem.message);
+        setFailure(
+          salary === undefined ? problem.message : payFailure(error, salary),
+        );
       }
     }
   });
@@ -181,6 +204,7 @@ export function SalaryPaymentPanelForm({
               </FormItem>
             )}
           />
+          {question}
           {chosen === undefined ? null : (
             <PayoutQrSlot staffMemberId={chosen.id} staffName={chosen.name} />
           )}
@@ -231,7 +255,7 @@ export function SalaryPaymentPanelForm({
           <Button
             type="submit"
             busy={change.isPending}
-            disabled={receipt === null || uploading}
+            disabled={receipt === null || uploading || unknown}
             aria-describedby={receipt === null ? receiptHintId : undefined}
           >
             Guardar

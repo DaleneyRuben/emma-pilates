@@ -134,16 +134,21 @@ export function searchFor(
   return { month: date.slice(0, 7), period: kind, date };
 }
 
+/** A period, its end excluded, that is one calendar month. */
+export const isWholeMonthPeriod = (
+  periodStart: string,
+  periodEnd: string,
+): boolean =>
+  periodStart.endsWith("-01") &&
+  periodEnd === `${addMonths(periodStart.slice(0, 7), 1)}-01`;
+
 /** How a statement names its own period: a month, a day, or both ends. */
 export function formatPayPeriod(
   periodStart: string,
   periodEnd: string,
 ): string {
   const last = addDays(periodEnd, -1);
-  if (
-    periodStart.endsWith("-01") &&
-    periodEnd === `${addMonths(periodStart.slice(0, 7), 1)}-01`
-  ) {
+  if (isWholeMonthPeriod(periodStart, periodEnd)) {
     return capitalized(formatMonth(periodStart.slice(0, 7)));
   }
   if (last === periodStart) return formatListDate(periodStart);
