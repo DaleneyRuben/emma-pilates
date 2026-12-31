@@ -112,7 +112,7 @@ If the lock exists, retry every 2 minutes. A lock older than 2 hours whose owner
 - Their `subflows/` handle login, iOS's «Open in …?» prompt, the developer-menu intro, the notification sheet, a photo pick, and the developer gear (`park-dev-gear.yaml`).
 - Reuse them with `runFlow`. A scratch flow outside the app folder can `runFlow` them by absolute path.
 
-**One flow, three devices, at most two running at a time** (walk them in turn; `owner-workflow` §7).
+**One flow, four devices, one device at a time.** Nothing heavy runs beside a round ([`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md)).
 
 ```sh
 cd apps/client-mobile
@@ -122,14 +122,14 @@ run() { maestro "$@" test -e APP_ID=com.emmapilates.client -e PASSWORD=emma-loca
   .maestro/<flow>.yaml; }
 run --udid 49C1E5FE-…        # iPhone 16 Pro
 run --udid 57B2FBC4-…        # iPad Pro 11
-run --device emulator-5554   # Android
+run --device emulator-5554   # Android phone, then the tablet once the phone is shut down
 ```
 
 - zsh does not word-split a `$VAR` holding flags, so keep the repeated command in a function.
 - A flow's `env:` default wins over `-e`: put the Account in the flow, not on the command line.
 - For a folder run, `config.yaml` pins `flowsOrder`, because Maestro's own order is not the file order.
 
-**Order the batch for speed.** Run every changed flow on the iPhone first, and fix whatever it finds. Then run the flows that [`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md) keeps for the iPad and Android, unchanged.
+**Order the batch for speed.** Run every changed flow on the iPhone first, and fix whatever it finds. Then run what [`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md) keeps for the iPad and Android, with the same flows unchanged.
 
 **Seed in the flow, through the API.**
 - `apps/client-mobile/.maestro/scripts/seed.js` (Maestro `runScript`, GraalJS: `http.request`, `json()`, `output.x`) already seeds a full Session and a Session about to start. Add a mode there for your state, for example a founder cash sale, an expired intent, a paid Evaluation, or a guest pass.
@@ -170,7 +170,56 @@ run --device emulator-5554   # Android
 
 **Commit the flows that prove a critical journey.** Add or extend a flow under the app's `.maestro/` in the same PR, and register it in `config.yaml` `flowsOrder`. One-off checks stay in a scratch folder and are never committed.
 
-## 5. Admin web
+## 5. A shifted clock instead of waiting
+
+Seed the past, then walk in the present: a server whose clock runs behind creates the data, and the normal server shows it. A class made on a clock three hours behind is already over when the app opens it.
+
+The apps compare many hours with the **device's** clock (the cancellation deadline, «hoy», when a purchase ends). So the shifted server is only for seeding: point the apps at the normal one. Never change the clock of the Mac or of a device.
+
+1. Save this in a scratch folder as `shift.mjs`. It moves `Date` for any Node process:
+
+   ```js
+   const offset = Number(process.env.SHIFT_MS ?? 0);
+   const RealDate = Date;
+   globalThis.Date = class extends RealDate {
+     constructor(...args) {
+       if (args.length) super(...args);
+       else super(RealDate.now() + offset);
+     }
+     static now() {
+       return RealDate.now() + offset;
+     }
+   };
+   ```
+
+2. Create and migrate a fresh database (section 1), load the fixtures on the shifted clock, and make SQL `now()` follow it. `BACK` is negative for the past. From `apps/backend`, after `build`:
+
+   ```sh
+   BACK=$((-3 * 3600000)); DB=pilates_<item>_dev
+   SHIFT_MS=$BACK DATABASE_URL=postgresql://$USER@localhost:5433/$DB \
+     node --import <scratch>/shift.mjs --env-file=.env dist/src/development-fixtures-main.js
+   psql -h localhost -p 5433 "$DB" <<SQL
+   create schema if not exists fake;
+   create or replace function fake.now() returns timestamptz language sql stable
+     as 'select pg_catalog.now() + interval ''$BACK milliseconds''';
+   alter database $DB set search_path = fake, public, pg_catalog;
+   SQL
+   ```
+
+3. Start the API and the worker of section 2 with `SHIFT_MS=$BACK` in front and `--import <scratch>/shift.mjs` after `node`, on a port of their own. Then seed with the same clock, for example the finished class and the receipts of the Staff suite:
+
+   ```sh
+   SHIFT_MS=$BACK API_URL=http://127.0.0.1:<port> node --import <scratch>/shift.mjs .maestro/seed.mjs
+   ```
+
+4. Stop both, run `alter database <db> reset search_path`, and start the normal API and worker for the walk.
+
+- **Shift everything or nothing.** With only the API shifted, a receipt was attached «before» it was uploaded: a 500 on `image_assets_valid_lifetime_check` that was not a defect. Do each chain (upload, attach, send, confirm) wholly on one clock, and check for mixed clocks before reporting a 500.
+- A column the code leaves to its database default keeps the real time: the default was bound to the real `now()` when the table was created.
+- `trainer-attendance.yaml` looks for the class in today's agenda, so go back only as far as the same day in Bolivia.
+- The normal worker acts at once on what is already due: an unpaid purchase from yesterday expires on its first sweep, and a class about to start under its minimum is cancelled. Seed only what should survive it.
+
+## 6. Admin web
 
 - `pnpm test:admin-e2e` builds the backend and the admin web, then runs the Playwright journeys against a disposable database. Run it once per head you report.
 - Playwright's `getByLabel` matches substrings, so a new `aria-label` that contains an existing field label breaks every journey. Run the suite before pushing any admin UI change.
@@ -181,11 +230,11 @@ run --device emulator-5554   # Android
   It is faster than driving a browser by hand, and you can rerun it after every fix.
 - The admin typecheck is `pnpm --filter @pilates/admin-web typecheck` (`tsc -b`). `tsc --noEmit -p .` misses errors that break the e2e build.
 
-## 6. Backend-only changes
+## 7. Backend-only changes
 
 Exercise the API journey with curl or Swagger against your copy. If a screen shows the result (an amount, a list, an error code), walk that screen too. Check how a new problem code reads in the apps already installed in the stores (ADR-0016): an unknown code shows the generic retry message.
 
-## 7. Evidence
+## 8. Evidence
 
 A walk proves something only when the state the change is about is on the screen. A walk on an empty list, or on a screen the change does not touch, proves nothing: seed the state, and show the screen before and after the action.
 
@@ -196,7 +245,7 @@ In the PR body (and the backlog Evidence column), give:
 - the screenshot paths, named `<item>-<step>`;
 - what was not verified and why. «Not verified» is not acceptable for a surface the change touches: keep the PR a draft until it is done.
 
-## 8. Clean up
+## 9. Clean up
 
 At the end of the batch, and before reporting:
 - stop your processes by their PIDs;
