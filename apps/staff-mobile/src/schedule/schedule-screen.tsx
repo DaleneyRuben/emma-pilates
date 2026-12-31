@@ -17,17 +17,12 @@ import {
   SegmentedTabs,
   spacing,
   StateScreen,
-  surfaces,
-  upcomingCivilDates,
   useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
-  useBoliviaDay,
-  useChosenDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -39,9 +34,7 @@ import { useOwnRoleLabel } from "../profile/staff-labels";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
-import { BranchField } from "../ui/branch-field";
 import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
-import { DayStrip } from "../ui/day-strip";
 import { PlainRow } from "../ui/plain-rows";
 import { RootHeader } from "../ui/root-header";
 import { allCancelledTitle, countLabel, dayHeading } from "../ui/session-time";
@@ -51,6 +44,8 @@ import { ClassDayCards } from "../ui/class-day-cards";
 import { useMinuteClock } from "../ui/use-minute-clock";
 import { scheduleCancelledRows, ScheduleClassRow, ScheduleNextClass } from "./schedule-class-card";
 import { EquipmentFaultsRow } from "../equipment-faults/equipment-faults-row";
+import { ScheduleWeek } from "./schedule-week";
+import { useScheduleDays } from "./use-schedule-days";
 
 type ScheduleNavigation = {
   navigate: {
@@ -67,10 +62,8 @@ function dayCount(date: string, today: string, count: number, cancelled: number)
   return date === today ? `${classes} hoy` : `${dayHeading(date)} · ${classes}`;
 }
 
-type ScheduleView = "classes" | "evaluations";
-
 /**
- * The week of classes (HOR boards). Each class opens «Clase» (E-H12/H13): on a
+ * The days' classes (HOR boards). Each class opens «Clase» (E-H12/H13): on a
  * phone as its own screen, on a tablet beside the list. The Assistant books
  * from a Client's file, so «Reservar para una clienta» opens Clientas; the
  * Coordinator and the Administrator cancel a class from here, and switch to the
@@ -82,10 +75,8 @@ export function ScheduleScreen() {
   const fetcher = useStaffFetcher();
   const selling = role === "assistant";
   const closed = bookingClosure(useStudioRules(fetcher)) !== null;
-  const today = useBoliviaDay();
-  const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
-  const [selectedDate, setSelectedDate] = useChosenDay(today);
-  const [view, setView] = useState<ScheduleView>("classes");
+  const days = useScheduleDays();
+  const { selectedDate, today, view } = days;
   const branches = useCashBranches();
   const branch = branches.branch;
   const { from, until } = civilDateRange(selectedDate);
@@ -157,7 +148,7 @@ export function ScheduleScreen() {
   const selector = selling ? null : (
     <SegmentedTabs
       accessibilityLabel="Clases o evaluaciones"
-      onSelect={setView}
+      onSelect={days.chooseView}
       options={[
         { key: "classes", label: "Clases", testID: "schedule-view-classes" },
         { key: "evaluations", label: "Evaluaciones", testID: "schedule-view-evaluations" },
@@ -165,29 +156,20 @@ export function ScheduleScreen() {
       selected={view}
     />
   );
-  // Tester BUG10: both sides share the Branch and the chosen day.
   const week = (
-    <View style={[styles.week, several && styles.weekCard]} testID="schedule-week">
-      {several ? (
-        <View style={styles.branch}>
-          <BranchField
-            cardInset={spacing.md}
-            onSelect={branches.select}
-            options={branches.options}
-            selectedId={branch.id}
-            selectedName={branch.name}
-          />
-        </View>
-      ) : null}
-      <DayStrip
-        dates={dates}
-        onSelect={setSelectedDate}
-        outlined={several}
-        selected={selectedDate}
-        testIDPrefix="schedule-day"
-        today={today}
-      />
-    </View>
+    <ScheduleWeek
+      branch={
+        several
+          ? {
+              onSelect: branches.select,
+              options: branches.options,
+              selectedId: branch.id,
+              selectedName: branch.name,
+            }
+          : null
+      }
+      days={days}
+    />
   );
   if (evaluations) {
     return (
@@ -326,18 +308,6 @@ const styles = StyleSheet.create({
   emptyDay: { marginVertical: -6 },
   emptyDayUnderRows: { marginVertical: -20 },
   end: { marginTop: spacing.xs },
-  branch: { justifyContent: "center", minHeight: 44 },
   overCard: { borderBottomWidth: 0 },
   screen: { paddingHorizontal: spacing.lg },
-  // Redesign E-H01: with one Branch the day tiles stand on the ground.
-  week: { gap: spacing.smLg },
-  // Board E-H03 (`semanaCon`, audit E23): with a Branch to pick, the Branch
-  // and the days share one closed card (344u).
-  weekCard: {
-    ...surfaces.outlined,
-    gap: spacing.smd,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.xs,
-  },
 });
