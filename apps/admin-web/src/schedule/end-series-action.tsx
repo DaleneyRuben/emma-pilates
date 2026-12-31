@@ -44,8 +44,8 @@ export function EndSeriesAction({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   schedule: AdminSessionScheduleDto;
-  /** The class of the series the panel shows. */
-  session: AdministratorSessionAvailabilityDto;
+  /** The class of the series the panel shows; none from Horario's notice. */
+  session?: AdministratorSessionAvailabilityDto;
   branchId: string;
   earliest: string;
   defaultDate: string;
@@ -56,13 +56,13 @@ export function EndSeriesAction({
   const [date, setDate] = useState(defaultDate);
   const dateId = useId();
   // Someone else may stand in for her in the class that is open.
-  const own = session.trainerStaffMemberId === schedule.trainerStaffMemberId;
+  const own = session?.trainerStaffMemberId === schedule.trainerStaffMemberId;
   const trainers = useQuery({
     ...branchTrainersQueryOptions(branchId),
     enabled: open && !own,
   });
   const trainerName = own
-    ? session.trainerName
+    ? session?.trainerName
     : trainers.data?.find(({ id }) => id === schedule.trainerStaffMemberId)
         ?.name;
   const valid = parseCivilDate(date) !== null && date >= earliest;

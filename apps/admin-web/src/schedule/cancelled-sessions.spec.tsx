@@ -57,7 +57,7 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
   let asked: URLSearchParams | null;
   beforeEach(() => {
     asked = null;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), ({ request }) => {
         asked = new URL(request.url).searchParams;

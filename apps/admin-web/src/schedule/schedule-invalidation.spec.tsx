@@ -27,7 +27,7 @@ describe("Horario cache after a change", () => {
 
   it("refetches only the selected Branch's weeks", async () => {
     const reads: Record<string, number> = {};
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), ({ request }) => {
         const branchId =

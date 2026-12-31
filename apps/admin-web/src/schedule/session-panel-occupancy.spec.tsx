@@ -25,7 +25,7 @@ describe("Editar clase header after a booking", () => {
 
   beforeEach(() => {
     booked = false;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       // The week keeps its earlier count, as a slow refresh would.
       http.get(apiUrl(sessionsPath), () => jsonResponse([mondayReformer])),

@@ -50,7 +50,7 @@ describe("AW03 Nueva clase on a desktop browser", () => {
   useMockServer();
   beforeEach(() => {
     weekReads = 0;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(weekHandler());
   });
 
@@ -248,7 +248,7 @@ describe("AW03 Nueva clase on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(weekHandler());
   });
 

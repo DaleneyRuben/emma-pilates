@@ -64,7 +64,7 @@ const confirmMariana = async () => {
 describe("A refused booking from Horario", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse([mondayReformer])),
       http.get(apiUrl(rosterPath(mondayReformer.id)), () =>

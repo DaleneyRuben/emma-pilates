@@ -74,7 +74,7 @@ const replaced = {
 describe("AW03 Vigente hasta on a weekly series", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
     );

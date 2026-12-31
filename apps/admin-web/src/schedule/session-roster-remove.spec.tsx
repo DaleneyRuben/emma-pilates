@@ -67,7 +67,7 @@ describe("W1 the class panel's bookings", () => {
   let removed: string[];
   beforeEach(() => {
     removed = [];
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () =>
         jsonResponse([mondayReformer, pastReformer]),

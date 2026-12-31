@@ -82,7 +82,7 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
   let searched: string | null;
   beforeEach(() => {
     searched = null;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () =>
         jsonResponse([mondayReformer, wednesdayMat, pastReformer]),

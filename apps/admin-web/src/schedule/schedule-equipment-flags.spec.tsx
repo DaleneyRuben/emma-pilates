@@ -52,7 +52,7 @@ describe("AW02 equipment flags", () => {
   useMockServer();
   beforeEach(() => {
     flagReads.length = 0;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("marks each flagged Session with a dot and says how many are short in one line", async () => {

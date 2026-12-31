@@ -30,7 +30,7 @@ const openConfirmation = async () => {
 describe("AW03 cancellation copy and the Studio Settings", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
     );

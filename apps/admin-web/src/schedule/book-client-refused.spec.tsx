@@ -35,7 +35,7 @@ describe("FIX-058 a booking refused with 401 from Horario", () => {
   beforeEach(() => {
     signedIn = true;
     bookingEndsSession = false;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(currentSessionPath), () =>
         signedIn

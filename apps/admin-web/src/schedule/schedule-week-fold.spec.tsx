@@ -27,7 +27,7 @@ const slotName = (date: string, time: string) =>
 describe("Horario: the hours with no class fold", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("folds each run of empty hours into a strip and opens and folds them again", async () => {

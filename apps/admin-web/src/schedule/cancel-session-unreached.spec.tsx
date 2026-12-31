@@ -81,7 +81,7 @@ const writeTo = (name: string) =>
 describe("Clase cancelada: the clients whose phone gets no notice", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("stays open with each one and WhatsApp with its message", async () => {
@@ -168,7 +168,7 @@ describe("Clase cancelada: the clients whose phone gets no notice", () => {
 describe("¿Cancelar esta clase?", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   const confirm = async (extra: Partial<typeof wednesdayMat> = {}) => {
@@ -239,7 +239,7 @@ describe("Clase cancelada on a phone", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("shows the same list on its own screen", async () => {

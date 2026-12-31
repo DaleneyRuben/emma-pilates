@@ -53,7 +53,7 @@ describe("AW02 Horario on a desktop browser", () => {
   useMockServer();
   beforeEach(() => {
     reads.length = 0;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("draws the selected Branch's week in Bolivia time with occupancy and the waitlist", async () => {
@@ -265,7 +265,7 @@ describe("AW02 Horario on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => {
     reads.length = 0;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("shows one day at a time behind day tabs", async () => {

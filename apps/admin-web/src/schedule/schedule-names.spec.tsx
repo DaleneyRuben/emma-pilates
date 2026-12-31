@@ -49,7 +49,7 @@ describe("4A: who teaches each class of the week", () => {
   useMockServer();
   const resize = useWindowWidth(1440);
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("names her whole on a laptop, on the colour of the type", async () => {
