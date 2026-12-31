@@ -35,6 +35,7 @@ const movementAction = (
   supply: AdminSupplyDto,
 ): PanelAction => ({
   label: kind === "withdrawal" ? "Registrar retiro" : "Registrar reposición",
+  recordId: supply.id,
   render: (done) => (
     <SupplyMovementForm
       branchId={branchId}

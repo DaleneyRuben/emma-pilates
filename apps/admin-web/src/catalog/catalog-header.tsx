@@ -5,6 +5,8 @@ import { Plus, type Icon } from "../components/ui/icons";
 
 export type PanelAction = {
   label: string;
+  /** Which record it acts on, so another one's starts over. */
+  recordId?: string;
   /** A small button with its glyph, beside the primary action. */
   icon?: Icon;
   render: (done: (notice?: string) => void) => ReactNode;
