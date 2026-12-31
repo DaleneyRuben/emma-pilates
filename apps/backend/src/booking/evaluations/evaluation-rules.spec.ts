@@ -3,12 +3,12 @@ import {
   assertBlockValues,
   cancellableUntil,
   dueReminders,
-  evaluationHoldExpiresAt,
   isEvaluationBookable,
   plannedSlots,
   resolveBlockChangeDate,
   slotsPerWeek,
 } from './evaluation-rules';
+import { evaluationHoldExpiresAt } from './evaluation-hold';
 
 const civil = (date: string): Date => new Date(`${date}T00:00:00.000Z`);
 const at = (instant: string): Date => new Date(instant);

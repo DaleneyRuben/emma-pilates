@@ -16,7 +16,7 @@ import {
 import {
   evaluationHoldExpiresAt,
   evaluationHoldMilliseconds,
-} from './evaluation-rules';
+} from './evaluation-hold';
 
 const pendingWithReceipt = {
   kind: PaymentKind.EVALUATION,

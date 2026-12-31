@@ -76,6 +76,9 @@ const sharedContextSlices = [
   // One name for what a sale sold, for the Administrator's notice of it
   // (V01-16): an Evaluation's row keeps the Client's Plan as its snapshot.
   'booking/payments/payment-label',
+  // One definition of when a paid Evaluation's transfer lapses, for the
+  // Administrator's notice of it (V07-04).
+  'booking/evaluations/evaluation-hold',
   // One definition of when booking is open (booking ADR-0022): El mes names a
   // Client who has not booked only once she can.
   'booking/studio-settings/booking-opening',

@@ -24,10 +24,8 @@ import {
 } from './evaluation-notifications';
 import { releaseSlot } from './evaluation-slot-release';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
-import {
-  evaluationHoldExpiresAt,
-  isEvaluationBookable,
-} from './evaluation-rules';
+import { isEvaluationBookable } from './evaluation-rules';
+import { evaluationHoldExpiresAt } from './evaluation-hold';
 
 type Transaction = Prisma.TransactionClient;
 

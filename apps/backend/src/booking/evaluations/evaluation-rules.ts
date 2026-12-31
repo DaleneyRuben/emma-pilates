@@ -105,12 +105,6 @@ export const isEvaluationBookable = (
   cancellationWindowMinutes: number,
 ): boolean => now < cancellableUntil(startsAt, cancellationWindowMinutes);
 
-// A transfer holds the slot for 24 hours, then the worker releases it.
-export const evaluationHoldMilliseconds = 24 * hourMilliseconds;
-
-export const evaluationHoldExpiresAt = (submittedAt: Date): Date =>
-  new Date(submittedAt.getTime() + evaluationHoldMilliseconds);
-
 // D6: a change takes effect from a date on or after today; a block that has
 // not started yet ends at its own start (an empty range).
 export const resolveBlockChangeDate = (input: {

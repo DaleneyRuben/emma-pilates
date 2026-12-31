@@ -1,4 +1,4 @@
-import { evaluationHoldExpiresAt } from '../booking/evaluations/evaluation-rules';
+import { evaluationHoldExpiresAt } from '../booking/evaluations/evaluation-hold';
 import { saleLabel } from '../booking/payments/payment-label';
 import type { PrismaClient } from '../generated/prisma/client';
 import { readNewReceipts } from './new-receipt-notices';
