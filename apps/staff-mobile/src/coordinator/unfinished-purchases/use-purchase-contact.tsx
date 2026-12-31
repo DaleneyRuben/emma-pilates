@@ -12,6 +12,7 @@ import {
   useClosePurchase,
 } from "../../assistant/close-purchase-question";
 import { refreshClientAfterSale } from "../../assistant/refresh-client-after-sale";
+import { StaffApiError } from "../../staff-api-error";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { useStaffRole } from "../../staff-role";
 import { firstNameOf } from "../contact-list-copy";
@@ -31,9 +32,14 @@ type PurchaseNavigation = {
 };
 
 type Notice = {
-  kind: "closed" | "marked" | "undo-failed" | "unmarked";
+  kind: "closed" | "gone" | "marked" | "undo-failed" | "unmarked";
   purchase: UnfinishedPurchaseDto;
 };
+
+/** She sent her receipt, or it was closed: trying again changes nothing. */
+const leftTheList = (error: unknown): boolean =>
+  error instanceof StaffApiError &&
+  (error.code === "purchase_intent_not_open" || error.code === "purchase_intent_not_found");
 
 export type PurchaseContact = {
   open: (purchase: UnfinishedPurchaseDto) => void;
@@ -82,6 +88,7 @@ export function usePurchaseContact(
     setMarkFailed(false);
     closing.forget();
   };
+  /** False when it can be tried again. */
   const mark = async (purchase: UnfinishedPurchaseDto): Promise<boolean> => {
     setMarking(true);
     setMarkFailed(false);
@@ -90,8 +97,10 @@ export function usePurchaseContact(
       await createCoordinatorApi(fetcher).markPurchaseContacted(purchase.purchaseIntentId);
       setNotice({ kind: "marked", purchase });
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      if (!leftTheList(error)) return false;
+      setNotice({ kind: "gone", purchase });
+      return true;
     } finally {
       setMarking(false);
       void refresh();
@@ -107,7 +116,11 @@ export function usePurchaseContact(
       .undoPurchaseContacted(purchase.purchaseIntentId)
       .then(
         () => void refresh(),
-        () => setNotice({ kind: "undo-failed", purchase }),
+        (error: unknown) => {
+          const gone = leftTheList(error);
+          setNotice({ kind: gone ? "gone" : "undo-failed", purchase });
+          if (gone) void refresh();
+        },
       );
   };
 
@@ -135,8 +148,8 @@ export function usePurchaseContact(
           }}
           onMark={() => {
             closing.forget();
-            void mark(open).then((marked) => {
-              if (marked) shut();
+            void mark(open).then((settled) => {
+              if (settled) shut();
               else setMarkFailed(true);
             });
           }}
@@ -181,6 +194,8 @@ export function usePurchaseContact(
           onClose={dismissNotice}
           title={`Cerraste la compra de ${notice.purchase.name}. Ya puedes cobrarle.`}
         />
+      ) : notice.kind === "gone" ? (
+        <BrandToast onClose={dismissNotice} title="Ya no está en la lista." />
       ) : notice.kind === "marked" ? (
         <UndoToast
           onAction={() => undo(notice.purchase)}
