@@ -3,6 +3,7 @@ import {
   getListUnfinishedPurchasesQueryKey,
   listUnfinishedPurchases,
   markUnfinishedPurchaseContacted,
+  undoUnfinishedPurchaseContacted,
   type UnfinishedPurchaseListDto,
 } from "@pilates/api-contracts";
 import {
@@ -43,4 +44,10 @@ export const useCloseUnfinishedPurchase = () =>
 export const useMarkPurchaseContacted = () =>
   useOnPurchase((id) =>
     markUnfinishedPurchaseContacted(id, undefined, adminFetch),
+  );
+
+/** «Deshacer»: she comes back to the list. */
+export const useUndoPurchaseContacted = () =>
+  useOnPurchase((id) =>
+    undoUnfinishedPurchaseContacted(id, undefined, adminFetch),
   );

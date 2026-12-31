@@ -23,11 +23,13 @@ import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
 import { useMediaQuery } from "../../shell/use-media-query";
 import { ClientPhone } from "../clients/client-phone";
+import { firstNameOf } from "../clients/health-pause/health-pause-copy";
 import { ClosePurchaseDialog } from "./close-purchase-dialog";
 import { deadlineLine, purchaseWhatsAppHref } from "./unfinished-purchase-copy";
 import {
   unfinishedPurchasesQueryOptions,
   useMarkPurchaseContacted,
+  useUndoPurchaseContacted,
 } from "./unfinished-purchase-queries";
 
 /** The rows are drawn by `purchaseCard` at every width. */
@@ -35,10 +37,9 @@ const purchaseColumns: ColumnDef<UnfinishedPurchaseDto>[] = [
   { accessorKey: "name", header: "Clienta" },
 ];
 
-type Notice = {
-  kind: "closed" | "marked" | "unmarked" | "gone";
-  name: string;
-};
+type Notice =
+  | { kind: "closed" | "unmarked" | "gone"; name: string }
+  | { kind: "marked" | "not-undone"; name: string; purchaseIntentId: string };
 
 /** She sent her receipt, or it was closed: trying again changes nothing. */
 const leftTheList = (error: unknown): boolean =>
@@ -74,10 +75,10 @@ function PurchaseActions({
           size="sm"
           busy={mark.isPending}
           onClick={() => {
-            const { name } = purchase;
+            const { name, purchaseIntentId } = purchase;
             void mark
-              .mutateAsync(purchase.purchaseIntentId)
-              .then(() => onNotice({ kind: "marked", name }))
+              .mutateAsync(purchaseIntentId)
+              .then(() => onNotice({ kind: "marked", name, purchaseIntentId }))
               .catch((error: unknown) =>
                 onNotice({
                   kind: leftTheList(error) ? "gone" : "unmarked",
@@ -153,10 +154,55 @@ function PurchaseGroup({
 
 const noticeWords: Record<Notice["kind"], (name: string) => string> = {
   closed: (name) => `Cerraste la compra de ${name}. Ya puedes cobrarle.`,
-  marked: (name) => `Marcaste a ${name} como contactada.`,
+  marked: (name) => `Marcaste a ${firstNameOf(name)} como contactada.`,
+  "not-undone": () => "No pudimos deshacer el contacto.",
   unmarked: (name) => `No pudimos marcar a ${name}. Inténtalo de nuevo.`,
   gone: () => "Ya no está en la lista.",
 };
+
+function PurchaseNotice({
+  notice,
+  onUndo,
+}: {
+  notice: Notice;
+  onUndo: (name: string, purchaseIntentId: string) => void;
+}) {
+  const words = noticeWords[notice.kind](notice.name);
+  switch (notice.kind) {
+    case "unmarked":
+      return <InlineError>{words}</InlineError>;
+    case "not-undone":
+      return (
+        <InlineError>
+          <span className="flex items-center gap-2.5">
+            <span className="min-w-0 flex-1">{words}</span>
+            <TextLink
+              danger
+              className="-my-3 shrink-0 px-1.5"
+              onClick={() => onUndo(notice.name, notice.purchaseIntentId)}
+            >
+              Reintentar
+            </TextLink>
+          </span>
+        </InlineError>
+      );
+    case "marked":
+      return (
+        // Each one marked draws a new notice: the last one hid by itself.
+        <PageNotice
+          key={notice.purchaseIntentId}
+          action={{
+            label: "Deshacer",
+            onClick: () => onUndo(notice.name, notice.purchaseIntentId),
+          }}
+        >
+          {words}
+        </PageNotice>
+      );
+    default:
+      return <PageNotice>{words}</PageNotice>;
+  }
+}
 
 /** Who chose a plan in the app and did not send her receipt. */
 export function UnfinishedPurchasesList() {
@@ -165,6 +211,19 @@ export function UnfinishedPurchasesList() {
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const items = query.data?.items;
+  const undoMark = useUndoPurchaseContacted();
+  const undo = (name: string, purchaseIntentId: string) => {
+    setNotice(null);
+    undoMark
+      .mutateAsync(purchaseIntentId)
+      .catch((error: unknown) =>
+        setNotice(
+          leftTheList(error)
+            ? { kind: "gone", name }
+            : { kind: "not-undone", name, purchaseIntentId },
+        ),
+      );
+  };
 
   const events: RowEvents = {
     onClose: (purchase) => {
@@ -178,10 +237,8 @@ export function UnfinishedPurchasesList() {
 
   return (
     <>
-      {notice === null ? null : notice.kind === "unmarked" ? (
-        <InlineError>{noticeWords.unmarked(notice.name)}</InlineError>
-      ) : (
-        <PageNotice>{noticeWords[notice.kind](notice.name)}</PageNotice>
+      {notice === null ? null : (
+        <PurchaseNotice notice={notice} onUndo={undo} />
       )}
       {closing === null ? null : (
         <ClosePurchaseDialog

@@ -163,7 +163,7 @@ describe("«Compras sin terminar» in Para contactar", () => {
     );
 
     expect(
-      await screen.findByText("Marcaste a Brenda Aliaga como contactada."),
+      await screen.findByText("Marcaste a Brenda como contactada."),
     ).toBeVisible();
     await waitFor(() => {
       expect(screen.queryByText("Brenda Aliaga")).not.toBeInTheDocument();
