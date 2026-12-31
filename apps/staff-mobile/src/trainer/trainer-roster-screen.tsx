@@ -105,6 +105,8 @@ export function TrainerRosterScreen({
     stored,
   } = useRosterMarks(route.params.sessionId);
   const [tapped, setTaking] = useState(false);
+  // Until the answer comes the marks sent are the ones on screen (follow-up 93).
+  const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<"changed" | "failed" | null>(null);
   // Owner, 2026-11-03: attendance opens when the class starts, with no closing
   // time; a roster opened before the start opens it by itself at the start.
@@ -153,6 +155,7 @@ export function TrainerRosterScreen({
   const attendance = started || tapped || stored;
   const complete = session.bookings.every((booking) => outcomes[booking.bookingId] !== undefined);
   const saveAttendance = async () => {
+    setSaving(true);
     setSaveError(null);
     try {
       await trainerApi.saveAttendance(
@@ -181,6 +184,8 @@ export function TrainerRosterScreen({
       // V06-4: read who is on it now; her marks stay on those still there.
       const read = error instanceof RosterChangedError ? await roster.refetch() : undefined;
       setSaveError(read?.isSuccess === true ? "changed" : "failed");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -260,6 +265,7 @@ export function TrainerRosterScreen({
                 attendance ? (
                   <AttendanceRow
                     booking={booking}
+                    disabled={saving}
                     fetcher={fetcher}
                     key={booking.bookingId}
                     onChoose={(outcome) =>
@@ -286,6 +292,7 @@ export function TrainerRosterScreen({
               // disabled button says when it opens; after it, «Guardar asistencia»
               // stays disabled until every Client is marked.
               <PrimaryButton
+                busy={saving}
                 disabled={empty || !complete || !started}
                 label={
                   started

@@ -84,4 +84,25 @@ describe("the marks of a class whose attendance is being saved or was saved", ()
     await leaveAndReopen(roster);
     expect(roster.pill("Faltó")).toBeSelected();
   });
+
+  it("takes no other mark, and no second save, until the answer comes", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const { pill, screen, server } = await openRoster(null, gate);
+    await fireEvent.press(pill("Asistió"));
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
+
+    // Follow-up 93: the button is busy from the tap until the answer.
+    const save = screen.getByRole("button", { name: "Guardar asistencia" });
+    expect(save).toBeBusy();
+    await fireEvent.press(save);
+    await fireEvent.press(pill("Faltó"));
+    expect(pill("Asistió")).toBeSelected();
+
+    await act(async () => release());
+    expect(await screen.findByText("Asistencia guardada")).toBeOnTheScreen();
+    expect(server).toEqual({ outcome: "attended", saves: 1 });
+  });
 });
