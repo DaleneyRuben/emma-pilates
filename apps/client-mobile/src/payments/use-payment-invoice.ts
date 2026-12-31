@@ -14,7 +14,11 @@ import { useClientFetcher } from "../client-fetcher";
  * saved and «Pedir factura en cada pago»; another receipt after a rejection
  * keeps that payment's choice instead (`kept`, absent on a first payment).
  */
-export function usePaymentInvoice(kept: InvoiceData | null | undefined) {
+export function usePaymentInvoice(
+  kept: InvoiceData | null | undefined,
+  /** Whether there is a choice to keep is still being read. */
+  keptUnknown = false,
+) {
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const read = useGetCurrentClientInvoiceData({ fetcher });
@@ -49,7 +53,7 @@ export function usePaymentInvoice(kept: InvoiceData | null | undefined) {
   return {
     choice,
     /** Her saved choice is still being read: the payment waits for it. */
-    loading: read.isPending,
+    loading: read.isPending || keptUnknown,
     saveFailed,
     /** What the payment sends: the data, or null for «Sin factura». */
     payload: choice.on ? choice.data : null,
