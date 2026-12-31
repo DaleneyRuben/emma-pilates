@@ -25,6 +25,7 @@ import { StyleSheet } from "react-native";
 
 import type { DaysOffRequestParams } from "../navigation/staff-route-params";
 import { readFailed } from "../query-reads";
+import { coverageLabel } from "../schedule/admin-evaluations";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
@@ -172,8 +173,8 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
               name={evaluation.clientName}
               testID={`days-off-evaluation-${evaluation.evaluationId}`}
               trailing={
-                evaluation.coverage === undefined ? null : (
-                  <RowTag label={evaluation.coverage === "paid" ? "Pagada" : "Incluida"} />
+                coverageLabel(evaluation) === null ? null : (
+                  <RowTag label={coverageLabel(evaluation) ?? ""} />
                 )
               }
             />

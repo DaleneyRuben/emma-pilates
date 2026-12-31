@@ -140,6 +140,29 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(await screen.findByText("2 evaluaciones hoy")).toBeOnTheScreen();
   });
 
+  // V07-09: releasing it cancelled the appointment and rejected her transfer.
+  it("says what happens to a payment still in review, and never «Pagada»", async () => {
+    const cancel = jest.fn(() => new Response(null, { status: 204 }));
+    const inReview = { ...isabel, paymentApproved: false };
+    const { screen } = await openEvaluations("coordinator", [inReview], {
+      "DELETE /api/v1/administrator/evaluations/evaluation-isabel": cancel,
+    });
+
+    await fireEvent.press(await screen.findByTestId("evaluation-row-evaluation-isabel"));
+    await screen.findByTestId("evaluation-hero");
+    expect(screen.queryByText("Pagada")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Liberar horario" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
+
+    const sheet = within(await screen.findByTestId("cancel-evaluation-sheet"));
+    expect(sheet.getByText("¿Cancelar esta evaluación?")).toBeOnTheScreen();
+    expect(sheet.getByText("Le avisamos y el horario queda libre")).toBeOnTheScreen();
+    expect(sheet.getByText("Su pago aún no está aprobado: queda rechazado")).toBeOnTheScreen();
+    expect(sheet.queryByText(/^Puede reservar otra/)).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+  });
+
   it("cancels an included evaluation for the Administrator (E-H15b/H15c)", async () => {
     const cancel = jest.fn(() => new Response(null, { status: 204 }));
     const { screen } = await openEvaluations("administrator", [isabel, sofiaEvaluation], {

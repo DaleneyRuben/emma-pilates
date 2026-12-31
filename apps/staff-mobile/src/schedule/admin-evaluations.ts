@@ -19,14 +19,23 @@ export const kindLabel: Record<AdminEvaluationDto["kind"], string> = {
   follow_up: "Seguimiento",
 };
 
-/** Owner Q6: «Pagada» or «Incluida». An older API sends none: no tag. */
+/**
+ * Owner Q6: «Pagada» or «Incluida». None while its transfer is not approved
+ * (V07-09), nor from an older API.
+ */
 export function coverageLabel(evaluation: AdminEvaluationDto): string | null {
-  if (evaluation.coverage === "paid") return "Pagada";
+  if (isPaid(evaluation)) return "Pagada";
   if (evaluation.coverage === "included") return "Incluida";
   return null;
 }
 
-export const isPaid = (evaluation: AdminEvaluationDto) => evaluation.coverage === "paid";
+/** Paid and approved: an older API does not say, and only «Pagada» is known. */
+export const isPaid = (evaluation: AdminEvaluationDto) =>
+  evaluation.coverage === "paid" && evaluation.paymentApproved !== false;
+
+/** V07-09: cancelling it also rejects the transfer the studio has not approved. */
+export const awaitsPayment = (evaluation: AdminEvaluationDto) =>
+  evaluation.coverage === "paid" && evaluation.paymentApproved === false;
 
 /** «Primera evaluación · Gabriela Rojas». */
 export const kindLine = (evaluation: AdminEvaluationDto) =>

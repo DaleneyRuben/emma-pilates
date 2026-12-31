@@ -37,7 +37,8 @@ import { EndEvaluationSheet } from "./end-evaluation-sheet";
 /**
  * E-H15/H15b (H15T/H15bT in a centred column on a tablet): one evaluation of
  * the day for the Administrator and the Coordinator. A paid one is only
- * released («Liberar horario», H15a); an included one is cancelled (H15c).
+ * released («Liberar horario», H15a); an included one, or one whose transfer is
+ * not approved yet (V07-09), is cancelled (H15c).
  * Both go through `cancelAdminEvaluation`, then back to the day's list.
  */
 export function EvaluationDetailScreen({ route }: { route: { params: EvaluationDetailParams } }) {

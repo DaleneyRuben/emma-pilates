@@ -86,6 +86,11 @@ export class AdminEvaluationDto {
   coverage?: 'paid' | 'included';
   @ApiPropertyOptional({
     description:
+      'Of a paid one: false until its transfer is approved. Until then it is cancelled, never released, and its payment rejected',
+  })
+  paymentApproved?: boolean;
+  @ApiPropertyOptional({
+    description:
       'She did not come («No asistió»). Only a list of one Client has these',
   })
   missed?: boolean;

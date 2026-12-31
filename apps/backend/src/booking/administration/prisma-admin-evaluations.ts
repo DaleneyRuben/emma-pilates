@@ -1,5 +1,6 @@
 import {
   EvaluationState,
+  PaymentState,
   type Prisma,
   type PrismaClient,
 } from '../../generated/prisma/client';
@@ -20,7 +21,8 @@ export type AdminEvaluationQuery = {
   branchId?: string;
 };
 
-// Staff usability 2.1: «Pagada» or «Incluida», never the payment state.
+// Staff usability 2.1: how it is covered; `paymentApproved` says apart whether
+// its transfer was approved (audit V07-09).
 const coverageOf = (paymentId: string | null): 'paid' | 'included' =>
   paymentId === null ? 'included' : 'paid';
 
@@ -85,6 +87,7 @@ export const listAdminEvaluations = async (
         clientId: true,
         state: true,
         paymentId: true,
+        payment: { select: { state: true } },
         client: clientContactSelect,
         slot: {
           select: {
@@ -119,6 +122,9 @@ export const listAdminEvaluations = async (
         endsAt: row.slot.endsAt,
         kind: kindOf(row.clientId, row.slot.startsAt),
         coverage: coverageOf(row.paymentId),
+        ...(row.payment === null
+          ? {}
+          : { paymentApproved: row.payment.state === PaymentState.CONFIRMED }),
         missed: row.state === EvaluationState.NO_SHOW,
         planName: plan?.planNameSnapshot ?? null,
         planEndsOn: plan === undefined ? null : civil(plan.endsOn),

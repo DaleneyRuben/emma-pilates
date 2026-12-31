@@ -16559,6 +16559,10 @@
               }
             ]
           },
+          "hasUpcomingClasses": {
+            "type": "boolean",
+            "description": "Of a pending Trainer (V07-14): she already leads classes or a weekly series, so her invitation is neither cancelled nor removed after 30 days"
+          },
           "invitationReopened": {
             "type": "boolean",
             "description": "true when the create reopened a pending invitation with the same email; its Role and Branches did not change"
@@ -16660,6 +16664,12 @@
               "MONTHLY"
             ],
             "description": "AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out"
+          },
+          "evaluationPayCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "V12-5: a Nutritionist only; what each Evaluation pays her, in BOB centavos, from the month she is invited"
           }
         },
         "required": [
@@ -17578,6 +17588,10 @@
               "included"
             ],
             "description": "«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled."
+          },
+          "paymentApproved": {
+            "type": "boolean",
+            "description": "Of a paid one: false until its transfer is approved. Until then it is cancelled, never released, and its payment rejected"
           },
           "missed": {
             "type": "boolean",

@@ -3,11 +3,11 @@ import { ConfirmationSheet, SheetFact, spacing, Text } from "@pilates/mobile-cor
 import { StyleSheet, View } from "react-native";
 
 import { FailureNotice } from "../administrator/review-pieces";
-import { isPaid, sheetWhen } from "./admin-evaluations";
+import { awaitsPayment, isPaid, sheetWhen } from "./admin-evaluations";
 
 /**
  * E-H15a «¿Liberar este horario?» for a paid evaluation, E-H15c «¿Cancelar
- * esta evaluación?» for an included one: the facts, «No se puede deshacer.»
+ * esta evaluación?» for an included one or a transfer not approved yet (V07-09): the facts, «No se puede deshacer.»
  * and the one outlined Destructivo action. A refusal shows in red inside.
  */
 export function EndEvaluationSheet({
@@ -44,7 +44,14 @@ export function EndEvaluationSheet({
           text={paid ? "Le avisamos y elige otro turno" : "Le avisamos y el horario queda libre"}
         />
         {paid ? null : (
-          <SheetFact icon="receipt" text="Puede reservar otra dentro de las fechas de su plan." />
+          <SheetFact
+            icon="receipt"
+            text={
+              awaitsPayment(evaluation)
+                ? "Su pago aún no está aprobado: queda rechazado"
+                : "Puede reservar otra dentro de las fechas de su plan."
+            }
+          />
         )}
       </View>
       <Text variant="cuerpo">No se puede deshacer.</Text>
