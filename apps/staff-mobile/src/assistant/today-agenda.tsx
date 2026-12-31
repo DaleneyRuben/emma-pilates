@@ -1,8 +1,4 @@
-import {
-  getListSessionAvailabilityQueryKey,
-  useListSessionAvailability,
-  type SessionAvailabilityDto,
-} from "@pilates/api-contracts";
+import { useListSessionAvailability, type SessionAvailabilityDto } from "@pilates/api-contracts";
 import {
   civilDateRange,
   BoneMainCard,
@@ -11,7 +7,6 @@ import {
   spacing,
   surfaces,
   Text,
-  useRefetchOnFocus,
   useBoliviaDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -75,7 +70,6 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
     { branchId, from, until, limit: 100, includeAttendees: true },
     { fetcher, query: { refetchOnMount: "always" } },
   );
-  useRefetchOnFocus([getListSessionAvailabilityQueryKey()]);
 
   // The pending rows always follow the lead, whatever the classes' state.
   const frame = (lead: ReactNode, after: ReactNode = null) => (
