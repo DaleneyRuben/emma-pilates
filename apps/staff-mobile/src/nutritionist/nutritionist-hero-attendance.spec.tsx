@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { agendaFetcher, marked, noContent, startedAgo } from "./agenda-fixtures";
@@ -77,6 +77,41 @@ describe("Nutritionist agenda: attendance on the hero", () => {
       "/api/v1/nutritionist/evaluations/eval-mariana/attended",
       expect.objectContaining({ method: "POST" }),
     );
+  });
+
+  // The trainer's roster on the device walk of 2026-12-31 (check 26): the second
+  // tap comes before «Asistió» is drawn as being saved.
+  it("sends one mark when the other is tapped right after it", async () => {
+    let attendance: "attended" | "no_show" | null = null;
+    const sent: string[] = [];
+    const record = (outcome: "attended" | "no_show") => () => {
+      sent.push(outcome);
+      attendance = outcome;
+      return noContent();
+    };
+    const screen = await openApp(
+      agendaFetcher({
+        agenda: () => [inProgress(attendance)],
+        unmarked: () => [inProgress(attendance)],
+        extra: {
+          "POST /api/v1/nutritionist/evaluations/eval-mariana/attended": record("attended"),
+          "POST /api/v1/nutritionist/evaluations/eval-mariana/no-show": record("no_show"),
+        },
+      }),
+    );
+    const hero = within(await screen.findByTestId("next-appointment"));
+    const came = hero.getByRole("button", { name: "Mariana Peña: Asistió" });
+    const missed = hero.getByRole("button", { name: "Mariana Peña: Faltó" });
+
+    await act(async () => {
+      came.props.onClick();
+      missed.props.onClick();
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Mariana Peña: Asistió" })).toBeSelected(),
+    );
+    expect(sent).toEqual(["attended"]);
   });
 
   it("asks nothing before the evaluation starts", async () => {
