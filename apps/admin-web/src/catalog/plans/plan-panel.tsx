@@ -144,11 +144,21 @@ export function PlanPanelForm({
     },
   });
 
-  const run = async (work: () => Promise<unknown>) => {
+  // V09-17: the visibility is saved apart from the form, so showing the Plan
+  // with changes typed would publish the old price.
+  const unsaved = form.formState.isDirty;
+  const [showRefused, setShowRefused] = useState(false);
+  if (showRefused && !unsaved) setShowRefused(false);
+  // Hidden here with changes typed: the form stays, and a list of visible
+  // Plans no longer brings its row.
+  const [hiddenHere, setHiddenHere] = useState(false);
+  const hidden = hiddenHere || (plan !== undefined && plan.hiddenAt !== null);
+
+  const run = async (work: () => Promise<unknown>, after = onDone) => {
     setFailure(null);
     try {
       await work();
-      onDone();
+      after();
     } catch (error) {
       if (isApiError(error) && error.code === "plan_name_taken") {
         form.setError(
@@ -281,6 +291,11 @@ export function PlanPanelForm({
               precio.
             </NeutralNotice>
           )}
+          {showRefused ? (
+            <InlineError>
+              Tienes cambios sin guardar. Guárdalos antes de mostrar el plan.
+            </InlineError>
+          ) : null}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         {fixed ? null : (
@@ -301,15 +316,13 @@ export function PlanPanelForm({
                   !hiding
                 }
                 disabled={change.isPending}
-                onClick={() =>
-                  plan.hiddenAt === null
-                    ? setHiding(true)
-                    : void run(() => setVisibility(plan.id, true))
-                }
+                onClick={() => {
+                  if (!hidden) setHiding(true);
+                  else if (unsaved) setShowRefused(true);
+                  else void run(() => setVisibility(plan.id, true));
+                }}
               >
-                {plan.hiddenAt === null
-                  ? "Ocultar en la app"
-                  : "Mostrar en la app"}
+                {hidden ? "Mostrar en la app" : "Ocultar en la app"}
               </SecondAction>
             )}
           </SidePanelFooter>
@@ -326,9 +339,10 @@ export function PlanPanelForm({
           tone="primary"
           busy={change.isPending}
           onConfirm={() =>
-            void run(() => setVisibility(plan.id, false)).then(() =>
-              setHiding(false),
-            )
+            void run(
+              () => setVisibility(plan.id, false),
+              unsaved ? () => setHiddenHere(true) : onDone,
+            ).then(() => setHiding(false))
           }
         >
           <p>
