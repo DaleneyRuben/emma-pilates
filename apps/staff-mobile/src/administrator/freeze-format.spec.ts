@@ -152,4 +152,14 @@ describe("a withdrawn freeze", () => {
     expect(freezeDecidedDetail(withdrawn)).toBe("Retirada");
     expect(freezePlanEndRow(withdrawn)).toEqual({ label: "Vence", value: "vie 5 feb" });
   });
+
+  // testing-guide Test 257: a health pause of the studio takes off the request she had made.
+  it("reads «Retirada por el estudio» when it was not hers", () => {
+    const byStudio = { ...withdrawn, decidedByName: "Carolina Rivas" };
+    expect(freezeDecision(byStudio)).toBe("Retirada por el estudio el dom 8 nov a las 10:15");
+    expect(freezeDecidedNotice(byStudio)).toEqual({ line: "Retirada por el estudio el 8 nov" });
+    expect(freezeDecision({ ...withdrawn, decidedByName: null })).toMatch(
+      /^Retirada por la clienta/,
+    );
+  });
 });

@@ -57,15 +57,21 @@ const outcome = (freeze: FreezeReviewDto) =>
       : "Rechazada";
 
 /**
+ * A withdrawal is the Client's own (owner 2026-11-08), unless the server names
+ * someone else: a health pause or a voided sale of the studio took it off.
+ */
+const withdrawnBy = ({ clientName, decidedByName }: FreezeReviewDto) =>
+  decidedByName && decidedByName !== clientName ? " por el estudio" : " por la clienta";
+
+/**
  * «Aprobada por Paola Mendoza el dom 8 nov a las 10:15» in La Paz time,
  * dropping what an older API leaves out; undefined while still requested.
  */
 export function freezeDecision(freeze: FreezeReviewDto): string | undefined {
   if (freeze.state === "requested") return undefined;
-  // A withdrawal is the Client's own (owner 2026-11-08).
   const by =
     freeze.state === "withdrawn"
-      ? " por la clienta"
+      ? withdrawnBy(freeze)
       : freeze.decidedByName
         ? ` por ${freeze.decidedByName}`
         : "";
@@ -99,7 +105,7 @@ export function freezeDecidedNotice(
   if (freeze.state === "requested") return undefined;
   const firstName = freeze.decidedByName?.trim().split(/\s+/)[0];
   const by =
-    freeze.state === "withdrawn" ? " por la clienta" : firstName ? ` por ${firstName}` : "";
+    freeze.state === "withdrawn" ? withdrawnBy(freeze) : firstName ? ` por ${firstName}` : "";
   // «27 nov»: the list date without its weekday.
   const at = freeze.decidedAt
     ? ` el ${formatListDate(freeze.decidedAt).split(" ").slice(1).join(" ")}`
