@@ -16552,7 +16552,7 @@ B. **The admin web.**
    - **Contactada** in «Compras sin terminar»: the notice has **Deshacer** for 8 seconds, and she returns to the list.
    - Send a new receipt for an observed payment: «Por revisar» in **Pagos** says it waits in the app Emma Pilates Staff, and never «Todo al día» or «nada por revisar».
 C. **A bounced address (V09-6).**
-   - Record a hard bounce of an active client (Test 206) and open her file, on the web and in the Staff app: «El correo rebotó», that we stopped sending to that address, and that she puts another one in her app. There is no button. The Administrator and the Coordinator see it on both, and reception in the Staff app.
+   - Record a hard bounce of an active client (Test 206) and open her file, on the web and in the Staff app: «El correo rebotó», the address, and that she puts another one in her app. There is no button. The Administrator and the Coordinator see it on both, and reception in the Staff app.
    - She changes her address in her app (Perfil, **Editar**) and confirms it from the new mailbox: the notice goes.
    - A client who never activated keeps the card she had (Test 206), and only one of the two is shown.
    - Record a complaint instead: there is no notice.
