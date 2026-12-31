@@ -16475,6 +16475,7 @@ B. **Booking in the client app.**
    - Leave a class open past its start and tap **Reservar esta clase**: «Esta clase ya empezó.», and the button goes. If the studio cancelled it: «Esta clase se canceló.».
    - Get the place while the class is open and tap **Salir de la lista de espera**: «Ya tienes una reserva en esta clase.». The same in Mis reservas.
    - Cancel, lose the answer and cancel again: it is cancelled, with no error.
+   - In **Mis reservas**, cancel a class with another one booked after it and lose the answer: the class leaves the list and «Reserva cancelada» shows, never «No pudimos cancelar la reserva» over the other class. Leaving a waitlist from there says «Saliste de la lista de espera» the same way, and a cancelled evaluation leaves no failure behind. From the class detail, the failure stays and cancelling again settles it.
    - With the studio rules failing, **Cancelar reserva** from «Después»: «No pudimos cancelar la reserva. Inténtalo de nuevo.» and it stays booked. With them back, inside the 2 h 30, the sheet says the class is lost.
 C. **Evaluations.**
    - At 8:00 move an evaluation to today at 12:00: nobody reads «es mañana». Each date gets its own reminder.
