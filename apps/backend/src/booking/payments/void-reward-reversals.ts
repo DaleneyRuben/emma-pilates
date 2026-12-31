@@ -12,6 +12,7 @@ import {
   findRewardSubscription,
 } from './grant-invite-reward';
 import { standingPlanWhere } from './gift-class-history';
+import { collectOwedCampaignClasses } from './owed-campaign-classes';
 import {
   readFriendsOfRewards,
   readRewardsWithoutPass,
@@ -393,6 +394,23 @@ const reoweCampaignClasses = async (
       metadata: { clientId: context.clientId },
     });
   }
+  // As the class she won: a next Plan already paid has no sale left for it.
+  const next =
+    collected.length === 0
+      ? null
+      : await findRewardSubscription(
+          transaction,
+          context.clientId,
+          context.now,
+        );
+  if (next === null) return;
+  await collectOwedCampaignClasses(transaction, {
+    clientId: context.clientId,
+    subscriptionId: next.id,
+    author: context.actor,
+    now: context.now,
+    correlationId: context.paymentId,
+  });
 };
 
 // Owner decision 3: the gift class and the invite reward the sale earned,

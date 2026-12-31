@@ -127,4 +127,24 @@ describe('the campaign class of a voided sale', () => {
       { classes: 1, subscriptionId: taken ? wrong.id : right.id },
     ]);
   });
+
+  it('goes to the next Plan she had already paid', async () => {
+    const ana = await world.newClient(`Ana ${randomUUID().slice(0, 4)}`);
+    await createPrismaCampaignGrant(world.prisma, () => now).grant(
+      { name: 'Navidad', classes: 1, idempotencyKey: randomUUID() },
+      admin,
+    );
+    const wrong = await sell(ana.clientId, fourClasses, now);
+    const next = await sell(ana.clientId, plan.id, at(1));
+    await createPrismaVoidPayment(world.prisma).voidPayment({
+      paymentId: wrong.paymentId!,
+      reason: 'Era el plan de 8',
+      actor: auditActorOf(admin),
+      now: at(2),
+    });
+
+    await expect(campaignClasses(ana.clientId)).resolves.toEqual([
+      { classes: 1, subscriptionId: next.id },
+    ]);
+  });
 });
