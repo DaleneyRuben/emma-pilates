@@ -1,4 +1,7 @@
-import { readHealthPauses } from '../health-pause/live-pauses';
+import {
+  readApprovedFreezes,
+  readHealthPauses,
+} from '../health-pause/live-pauses';
 import { openContactAlerts } from './open-contact-alerts';
 import { isPausedOn, withoutPausedDays } from './paused-days';
 import { findClientAlertStates } from './prisma-client-alert-states';
@@ -58,7 +61,7 @@ const firstRealPlan = (
   return [...first.values()];
 };
 
-// Days in a health pause are not days of hers: nothing is sent on them, and
+// Days paused, by a Freeze or for health, are not days of hers: nothing is sent on them, and
 // what is due later waits as many days (booking ADR-0017).
 const findFirstRealPlans = async (
   prisma: PrismaClient,
@@ -103,12 +106,16 @@ const findFirstRealPlans = async (
       },
     })
     .then(firstRealPlan);
-  const pauses = await readHealthPauses(
-    prisma,
-    plans.map((plan) => plan.clientId),
-  );
+  const clientIds = plans.map((plan) => plan.clientId);
+  const [pauses, freezes] = await Promise.all([
+    readHealthPauses(prisma, clientIds),
+    readApprovedFreezes(prisma, clientIds),
+  ]);
   return plans.flatMap((plan) => {
-    const own = pauses.get(plan.clientId) ?? [];
+    const own = [
+      ...(pauses.get(plan.clientId) ?? []),
+      ...(freezes.get(plan.clientId) ?? []),
+    ];
     return isPausedOn(today, own)
       ? []
       : [

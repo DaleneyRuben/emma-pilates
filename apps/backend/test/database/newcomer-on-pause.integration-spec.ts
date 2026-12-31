@@ -71,4 +71,17 @@ describe('the first days of a new Client on a pause', () => {
       'no_booking_7_days',
     ]);
   });
+
+  // Booking ADR-0017: the lifecycle messages wait as long as she is paused.
+  it.each([
+    ['asked', 0],
+    ['health', 0],
+    ['none', 1],
+  ] as const)('her first messages with a pause %s', async (pause, sent) => {
+    const clientId = await newcomer(pause);
+    await sweep(at('2026-09-28'));
+    await expect(
+      world.prisma.lifecycleMessage.count({ where: { clientId } }),
+    ).resolves.toBe(sent);
+  });
 });
