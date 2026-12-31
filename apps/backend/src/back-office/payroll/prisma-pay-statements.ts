@@ -11,6 +11,7 @@ import {
 } from '../back-office-errors';
 import { recordBackOfficeAudit } from '../prisma-audit';
 import { coordinatorPay, type CoordinatorNewClient } from './coordinator-pay';
+import { redraftCoordinatorStatement } from './coordinator-statement-redraft';
 import { isWholeMonth, monthPeriod, type PayPeriod } from './pay-period';
 import {
   replaceDraft,
@@ -283,6 +284,11 @@ export const createPrismaPayStatements = (
           factsOfPeriod: dependencies.factsOfMonth,
         });
       }
+      await redraftCoordinatorStatement(prisma, {
+        statementId: input.statementId,
+        now,
+        factsOfMonth: dependencies.coordinatorFactsOfMonth,
+      });
       return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
           SELECT "id" FROM "back_office"."pay_statements"
