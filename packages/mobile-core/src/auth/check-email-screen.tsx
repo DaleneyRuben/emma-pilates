@@ -16,6 +16,7 @@ import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { useCountdown } from "./countdown";
 import type { EmailRequestLog } from "./email-request-log";
 import { type PendingRegistration, RegistrationLapsed } from "./pending-registration-screens";
+import { limitKeepsSentLink, ownWaitCopy } from "./request-limit-copy";
 import { SentEmail } from "./sent-email";
 import { useRegistrationConfirmed } from "./use-registration-confirmed";
 
@@ -56,6 +57,7 @@ export function CheckEmailScreen({
   const [submitting, setSubmitting] = useState(false);
   const [sheet, setSheet] = useState<CheckEmailSheetKind>(null);
   const [waitSeconds, startWait] = useCountdown();
+  const [waitMessage, setWaitMessage] = useState(limitKeepsSentLink);
   const { height, width } = useWindowDimensions();
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const layout = checkEmailLayout({ height, insetTop, width });
@@ -72,9 +74,11 @@ export function CheckEmailScreen({
 
   /** V03-24: the address's own wait, unless the server gave a longer one. */
   function waits(): boolean {
-    const wait = Math.max(waitSeconds, emailRequestLog.wait(pending.email)?.seconds ?? 0);
-    if (wait > 0) startWait(wait);
-    return wait > 0;
+    const own = emailRequestLog.wait(pending.email);
+    if (own === null || own.seconds < waitSeconds) return waitSeconds > 0;
+    startWait(own.seconds);
+    setWaitMessage(ownWaitCopy(own.limit));
+    return true;
   }
 
   function openOptions() {
@@ -107,6 +111,7 @@ export function CheckEmailScreen({
       } else {
         // The countdown lives on the sheet's row (C01c5).
         startWait(wait);
+        setWaitMessage(limitKeepsSentLink);
         setSheet("options");
       }
     } finally {
@@ -221,6 +226,7 @@ export function CheckEmailScreen({
         onCorrect={correct}
         onResend={() => void resend()}
         submitting={submitting}
+        waitMessage={waitMessage}
         waitSeconds={waitSeconds}
       />
     </Screen>

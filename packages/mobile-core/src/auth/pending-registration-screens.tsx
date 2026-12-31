@@ -9,7 +9,7 @@ import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api"
 import { isEmailAddress } from "./email-address";
 import type { EmailRequestLog } from "./email-request-log";
 import { useCountdown } from "./countdown";
-import { limitKeepsCurrentLink } from "./request-limit-copy";
+import { limitKeepsCurrentLink, ownWaitCopy } from "./request-limit-copy";
 import { ResultScreen } from "./result-screen";
 import { useEmailWait } from "./use-email-wait";
 
@@ -69,7 +69,12 @@ export function CorrectEmailScreen({
   const [failure, setFailure] = useState<string | null>(null);
   const [serverWait, startWait] = useCountdown();
   const { hold, wait: emailWait } = useEmailWait(emailRequestLog, email);
-  const waitSeconds = serverWait > 0 ? serverWait : (emailWait?.seconds ?? 0);
+  const limited =
+    serverWait > 0
+      ? { message: limitKeepsCurrentLink, seconds: serverWait }
+      : emailWait === null
+        ? null
+        : { message: ownWaitCopy(emailWait.limit), seconds: emailWait.seconds };
   const [submitting, setSubmitting] = useState(false);
 
   async function submit() {
@@ -119,17 +124,17 @@ export function CorrectEmailScreen({
       />
       {/* C01m3: between the field and «Enviar enlace», the danger aviso. */}
       {failure === null ? null : <FormAlert>{failure}</FormAlert>}
-      {waitSeconds > 0 ? (
+      {limited === null ? null : (
         <WaitNotice
-          message={limitKeepsCurrentLink}
-          remainingSeconds={waitSeconds}
+          message={limited.message}
+          remainingSeconds={limited.seconds}
           waitLabel="Podrás intentarlo en"
         />
-      ) : null}
+      )}
       <View style={styles.send}>
         <PrimaryButton
           busy={submitting}
-          disabled={waitSeconds > 0}
+          disabled={limited !== null}
           label="Enviar enlace"
           onPress={submit}
         />

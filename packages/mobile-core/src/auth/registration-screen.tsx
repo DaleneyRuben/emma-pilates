@@ -17,7 +17,7 @@ import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api"
 import { useCountdown } from "./countdown";
 import type { EmailRequestLog } from "./email-request-log";
 import { restartPendingWindow, type PendingRegistration } from "./pending-registration-screens";
-import { limitKeepsAnyLink, waitAMinute, waitLonger } from "./request-limit-copy";
+import { limitKeepsAnyLink, ownWaitCopy } from "./request-limit-copy";
 import { ReferralCodeBlock } from "./referral-code-block";
 import { useEmailWait } from "./use-email-wait";
 import { useReferralCode } from "./use-referral-code";
@@ -201,7 +201,7 @@ export function RegistrationScreen({
         />
       ) : emailWait !== null ? (
         <WaitNotice
-          message={emailWait.limit === "minute" ? waitAMinute : waitLonger}
+          message={ownWaitCopy(emailWait.limit)}
           remainingSeconds={emailWait.seconds}
           waitLabel="Podrás intentarlo en"
         />

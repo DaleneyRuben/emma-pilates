@@ -138,6 +138,9 @@ describe("asking again for an email this phone just asked for", () => {
     await press(screen, "No me llegó");
 
     expect(screen.getByRole("button", { name: "Reenviar en 0:45" })).toBeDisabled();
+    // The phone only knows it asked: it cannot say an email went out.
+    expect(screen.getByText(minuteNotice)).toBeOnTheScreen();
+    expect(screen.queryByText(/sigue sirviendo/)).toBeNull();
     await later(45);
     await press(screen, "Reenviar correo");
     expect(api.resendRegistrationVerification).toHaveBeenCalledTimes(1);
@@ -156,9 +159,8 @@ describe("asking again for an email this phone just asked for", () => {
     await press(screen, "Enviar enlace");
 
     expect(api.correctRegistrationEmail).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Demasiadas solicitudes. El enlace que ya tienes sigue sirviendo.",
-    );
+    expect(screen.getByRole("alert")).toHaveTextContent(minuteNotice);
+    expect(screen.queryByText(/sigue sirviendo/)).toBeNull();
     expect(screen.getByText("Podrás intentarlo en 1:00.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeDisabled();
 
@@ -169,5 +171,26 @@ describe("asking again for an email this phone just asked for", () => {
     // The corrected address waits from its own request.
     await press(screen, "No me llegó");
     expect(screen.getByRole("button", { name: "Reenviar en 1:00" })).toBeDisabled();
+  });
+
+  it("says neither to resend nor to correct that a link works once the hour's five are spent", async () => {
+    const api = createApiMock();
+    const log = createEmailRequestLog();
+    for (let asked = 0; asked < 4; asked += 1) {
+      await log.send("gilian@example.com", async () => undefined);
+      jest.setSystemTime(Date.now() + 60_000);
+    }
+    const screen = await render(<AuthenticationFlow api={api} emailRequestLog={log} />);
+    await fillForm(screen);
+    await press(screen, "Crear cuenta");
+    await press(screen, "No me llegó");
+
+    expect(screen.getByRole("button", { name: "Reenviar en 56:00" })).toBeDisabled();
+    expect(screen.getByText(severalNotice)).toBeOnTheScreen();
+    await press(screen, "Cambiar correo");
+    await press(screen, "Enviar enlace");
+    expect(screen.getByRole("alert")).toHaveTextContent(severalNotice);
+    expect(screen.queryByText(/sigue sirviendo/)).toBeNull();
+    expect(api.correctRegistrationEmail).not.toHaveBeenCalled();
   });
 });
