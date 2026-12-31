@@ -4,6 +4,7 @@ import {
   homeButtonLabel,
   type MobileNavigationProps,
   MobileQueryProvider,
+  useTransientNotice,
 } from "@pilates/mobile-core";
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet } from "react-native";
@@ -27,6 +28,8 @@ const windowMetrics = initialWindowMetrics ?? {
   frame: { x: 0, y: 0, width: 0, height: 0 },
   insets: { top: 0, right: 0, bottom: 0, left: 0 },
 };
+
+const exitFailedMilliseconds = 5000;
 
 export function StaffNavigation({
   accountId,
@@ -59,19 +62,30 @@ export function StaffNavigation({
     if (authenticationIntent !== null) onAuthenticationIntentHandled?.(authenticationIntent);
   };
   const [notice, setNotice] = useState<string | null>(null);
+  const [exitFailed, setExitFailed] = useState(false);
   const refresh = useCallback(() => refreshSession?.() ?? Promise.resolve(), [refreshSession]);
   const leave = useCallback(
     async (line: ImpersonationNotice, end: boolean) => {
       const name = impersonation?.staffMemberName ?? "";
+      let left = true;
       if (end) {
+        setExitFailed(false);
         try {
           await createImpersonationApi(fetcher).end();
         } catch {
           // The row may already have ended on the server; the refresh tells.
+          left = false;
         }
       }
       setNotice(`${line} ${name}.`);
-      await refresh();
+      try {
+        await refresh();
+      } catch {
+        left = false;
+        setNotice(null);
+      }
+      // Only the strip says it, so nothing shows when the refresh took her out.
+      if (end && !left) setExitFailed(true);
     },
     [fetcher, impersonation?.staffMemberName, refresh],
   );
@@ -81,6 +95,7 @@ export function StaffNavigation({
     [leave],
   );
   const clearNotice = useCallback(() => setNotice(null), []);
+  useTransientNotice(exitFailed || undefined, exitFailedMilliseconds, () => setExitFailed(false));
   const impersonationState = useMemo(
     () => ({
       impersonation: impersonation ?? null,
@@ -131,6 +146,7 @@ export function StaffNavigation({
                     <ImpersonationFrame
                       banner={
                         <ImpersonationBanner
+                          exitFailed={exitFailed}
                           impersonation={impersonation}
                           onExit={onExit}
                           onExpire={onExpire}
