@@ -41,7 +41,7 @@ that environment's database, as its operator:
 ```sql
 SELECT id, reason, provider_event_id, provider_occurred_at
 FROM system.email_suppressions
-WHERE resolved_at IS NULL AND reason = 'HARD_BOUNCE'
+WHERE resolved_at IS NULL AND reason = 'hard_bounce'
 ORDER BY provider_occurred_at DESC;
 ```
 
@@ -61,7 +61,7 @@ SET resolved_at = now(),
       WHERE email = '<administrator email>' AND deleted_at IS NULL
     )
 WHERE id = '<suppression id>'
-  AND reason = 'HARD_BOUNCE' AND resolved_at IS NULL;
+  AND reason = 'hard_bounce' AND resolved_at IS NULL;
 -- «UPDATE 1», or ROLLBACK.
 COMMIT;
 ```
