@@ -96,4 +96,51 @@ describe('the reserved count of a changed block', () => {
         .map((block) => block.upcomingBookedCount),
     ).toEqual([1, 0]);
   });
+
+  // Device walk, 2026-12-31 (check 32): replaced before its first day, the old
+  // block is left without days and no list shows it.
+  it('counts it when a block that has not started yet changes, even twice', async () => {
+    const carla = await world.principalOf('carla@example.com');
+    const hours = {
+      branchId: branchIdOf('centro'),
+      weekday: 5,
+      startsAtLocal: '09:00',
+      endsAtLocal: '12:00',
+      effectiveFrom: civil('2026-10-01'),
+    };
+    const friday = await commands().createAvailabilityBlock(
+      hours,
+      carla,
+      randomUUID(),
+    );
+    const slot = await world.prisma.evaluationSlot.findFirstOrThrow({
+      where: { availabilityBlockId: friday.id },
+      orderBy: { startsAt: 'asc' },
+    });
+    const ana = await world.principalOf('ana@example.com');
+    await commands().bookEvaluation(slot.id, ana, randomUUID());
+
+    let blockId = friday.id;
+    for (const endsAtLocal of ['13:00', '14:00']) {
+      const { replacement } = await commands().replaceAvailabilityBlock(
+        {
+          ...hours,
+          endsAtLocal,
+          blockId,
+          effectiveFrom: civil('2026-09-21'),
+        },
+        carla,
+        randomUUID(),
+      );
+      expect(replacement.upcomingBookedCount).toBe(1);
+      blockId = replacement.id;
+    }
+
+    const blocks = await commands().listAvailabilityBlocks(carla);
+    expect(
+      blocks
+        .filter((block) => block.weekday === 5)
+        .map((block) => block.upcomingBookedCount),
+    ).toEqual([1]);
+  });
 });

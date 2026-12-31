@@ -8,7 +8,8 @@ const minuteMs = 60_000;
 /**
  * The Evaluations ahead within a block's hours: those on its own slots, and
  * those kept from the block it replaced, whose slots stay with the old one.
- * While the old one is still listed, until its last day, it counts them.
+ * While the old one is still listed, until its last day, it counts them; one
+ * replaced before its first day is left without days and is never listed.
  */
 export const countUpcomingBooked = async (
   database: PrismaClient | Prisma.TransactionClient,
@@ -28,7 +29,14 @@ export const countUpcomingBooked = async (
               nutritionistStaffMemberId: block.nutritionistStaffMemberId,
               branchId: block.branchId,
               weekday: definition.weekday,
-              effectiveUntil: { lte: boliviaDate(now) },
+              OR: [
+                { effectiveUntil: { lte: boliviaDate(now) } },
+                {
+                  effectiveUntil: {
+                    lte: database.availabilityBlock.fields.effectiveFrom,
+                  },
+                },
+              ],
             },
             startsAt: {
               gte: boliviaInstant(definition.effectiveFrom, 0),
