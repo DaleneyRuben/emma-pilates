@@ -24,6 +24,7 @@ import {
 } from "../../../components/panel/side-panel";
 import { Button } from "../../../components/ui/button";
 import { InlineError } from "../../../components/ui/inline-error";
+import { NeutralNotice } from "../../../components/ui/neutral-notice";
 import { Input } from "../../../components/ui/input";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
@@ -34,6 +35,7 @@ import {
   SalaryReceiptField,
   type SalaryReceipt,
 } from "../salary-receipt-field";
+import { totalChanged } from "../total-changed";
 import { OwedBlock } from "./owed-block";
 import { payFailure } from "./pay-failure";
 import { calculatedHelp } from "./staff-pay-format";
@@ -88,11 +90,18 @@ export function PayStaffForm({
     useWatch({ control: form.control, name: "amountCentavos" }),
   );
   const pay = useMutation({
-    mutationFn: (values: PayOutput & { receiptImageAssetId: string }) =>
+    mutationFn: (
+      values: PayOutput & {
+        receiptImageAssetId: string;
+        /** V03-04: only the owed total itself is checked, never a typed amount. */
+        expectedTotalCentavos?: number;
+      },
+    ) =>
       payStatementRequest(row.statement.id, {
         receiptImageAssetId: values.receiptImageAssetId,
         amountCentavos: values.amountCentavos,
         paidOn: values.date,
+        expectedTotalCentavos: values.expectedTotalCentavos,
       }),
     onSuccess: async (_, values) => {
       onPaid(
@@ -107,7 +116,10 @@ export function PayStaffForm({
       const problem = backOfficeProblem(error);
       if (problem.code === "salary_receipt_not_ready") setReceipt(null);
       // 3-A6-02: the review opened after the page loaded; its row says so now.
-      if (problem.code === "pay_statement_attendance_in_review") {
+      if (
+        problem.code === "pay_statement_attendance_in_review" ||
+        totalChanged(error)
+      ) {
         void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
       }
       if (problem.field === "date") {
@@ -117,7 +129,13 @@ export function PayStaffForm({
   });
   const submit = form.handleSubmit((values) => {
     if (receipt?.kind !== "uploaded") return;
-    pay.mutate({ ...values, receiptImageAssetId: receipt.imageAssetId });
+    pay.mutate({
+      ...values,
+      receiptImageAssetId: receipt.imageAssetId,
+      ...(form.getFieldState("amountCentavos").isDirty
+        ? {}
+        : { expectedTotalCentavos: owed }),
+    });
   });
 
   return (
@@ -177,7 +195,11 @@ export function PayStaffForm({
             hintId={receiptHintId}
             onUploadingChange={setUploading}
           />
-          {pay.isError && backOfficeProblem(pay.error).field !== "date" ? (
+          {pay.isError && totalChanged(pay.error) ? (
+            <NeutralNotice icon="info">
+              {`El monto cambió: antes era ${formatBolivianos(pay.variables.amountCentavos)}. Revísalo antes de pagar.`}
+            </NeutralNotice>
+          ) : pay.isError && backOfficeProblem(pay.error).field !== "date" ? (
             <InlineError>{payFailure(pay.error, row)}</InlineError>
           ) : null}
         </SidePanelBody>

@@ -90,6 +90,8 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const [sheet, setSheet] = useState<"amount" | "date" | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // V03-04: the total she saw, once the salary changed under her.
+  const [totalBefore, setTotalBefore] = useState<number | null>(null);
   const receipt = useSalaryReceipt((assetId) => changeDraft({ receiptAssetId: assetId }));
   const linesRow = salaryLinesRow(row);
 
@@ -97,19 +99,28 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
     if (receiptAssetId === null) return;
     setSubmitting(true);
     setFailure(null);
+    setTotalBefore(null);
     try {
       const response = await approvePayStatement(
         statement.id,
         {
           receiptImageAssetId: receiptAssetId,
-          ...(amount === statement.totalCentavos ? {} : { amountCentavos: amount }),
+          ...(amount === statement.totalCentavos
+            ? { expectedTotalCentavos: amount }
+            : { amountCentavos: amount }),
           ...(paidOn === today ? {} : { paidOn }),
         },
         undefined,
         fetcher,
       );
       if (response.status !== 200) {
-        setFailure(approvalRefusal(problemCode(response.data), name, row.role));
+        const code = problemCode(response.data);
+        if (code === "pay_statement_total_changed") {
+          await queryClient.invalidateQueries({ queryKey: staffPayQueryKey() });
+          setTotalBefore(amount);
+        } else {
+          setFailure(approvalRefusal(code, name, row.role));
+        }
         setSubmitting(false);
         return;
       }
@@ -200,7 +211,16 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
         ),
       )}
       {/* E-D32 «pie de acción»: the receipt first, then the payment (off while it uploads, E-D32i/j). */}
-      <View style={bodyScroll.end}>
+      <View style={[bodyScroll.end, styles.end]}>
+        {totalBefore === null ? null : (
+          <View accessibilityLiveRegion="polite" accessibilityRole="alert">
+            <NoticeRow
+              icon="info"
+              message={`El monto cambió: antes era ${formatMoney(totalBefore)}. Si ya lo transferiste, ponlo en «Cambiar monto».`}
+              testID="pay-salary-changed"
+            />
+          </View>
+        )}
         {receiptAssetId === null && receipt.uploading === null ? (
           // Follow-up 339a (E-D32p to E-D32r): it takes her to the receipt, never off.
           <PrimaryButton
@@ -228,6 +248,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           onClose={() => setSheet(null)}
           onSave={(centavos) => {
             // The same total is no change of hers: it keeps following the salary.
+            setTotalBefore(null);
             changeDraft({ amount: centavos === statement.totalCentavos ? null : centavos });
             setSheet(null);
           }}
@@ -318,5 +339,6 @@ export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } 
 }
 
 const styles = StyleSheet.create({
+  end: { gap: spacing.sm },
   screen: { paddingHorizontal: spacing.lg },
 });
