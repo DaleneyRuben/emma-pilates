@@ -53,6 +53,9 @@ export function executeReschedule(
           clientId: true,
           subscriptionId: true,
           state: true,
+          rescheduledTo: {
+            select: { id: true, sessionId: true, state: true },
+          },
           session: {
             select: {
               id: true,
@@ -70,6 +73,10 @@ export function executeReschedule(
             ...booking,
             state: booking.state.toLowerCase() as
               'booked' | 'cancelled' | 'rescheduled',
+            movedTo:
+              booking.rescheduledTo?.state === BookingState.BOOKED
+                ? booking.rescheduledTo
+                : null,
             session: {
               ...booking.session,
               state: booking.session.state.toLowerCase() as
@@ -139,10 +146,11 @@ export function executeReschedule(
         where: { id: input.bookingId },
         select: { sessionId: true },
       });
-      // An entry of hers from before she had this place would take it back.
+      // An entry of hers in either Session would book her again: in the one
+      // she leaves now, in the one she enters when she cancels it (V02-03).
       await transaction.waitlistEntry.updateMany({
         where: {
-          sessionId: left.sessionId,
+          sessionId: { in: [left.sessionId, input.targetSessionId] },
           clientId: input.clientId,
           closedAt: null,
         },
