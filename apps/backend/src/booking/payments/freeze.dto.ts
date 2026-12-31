@@ -190,6 +190,12 @@ export class FreezeReviewDto {
   })
   cancelledBookings?: FreezeCancelledBookingDto[];
 
+  @ApiPropertyOptional({
+    description:
+      "The plan's payment is to regularize, so approving is refused until an Administrator resolves it. Only while the request is to decide (audit V05-02)",
+  })
+  paymentHeld?: boolean;
+
   @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
   decidedAt?: string | null;
 

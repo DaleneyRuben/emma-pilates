@@ -92,6 +92,38 @@ describe('requested freezes for review (PostgreSQL)', () => {
     ).resolves.toMatchObject({ clientPhoto: { imageAssetId: photo } });
   });
 
+  // Audit V05-02: approving was refused with no reason on the screen.
+  it('says that the payment of the plan is to regularize, until it is solved', async () => {
+    const { clientId, freezeId } = await requestFreeze('Con pago observado');
+    const administrator = await world.staffPrincipal(
+      'paola.mendoza@example.com',
+    );
+    const says = async (paymentHeld: boolean) => {
+      expect(
+        await world.commands().readFreezeReview({ freezeId }, administrator),
+      ).toMatchObject({ paymentHeld });
+      const listed = await world.commands().listRequestedFreezes(administrator);
+      expect(listed.find(({ id }) => id === freezeId)).toMatchObject({
+        paymentHeld,
+      });
+    };
+    await says(false);
+
+    const { id: paymentId } = await prisma.payment.findFirstOrThrow({
+      where: { clientId },
+      select: { id: true },
+    });
+    await prisma.paymentObservation.create({
+      data: {
+        paymentId,
+        reason: 'El monto no coincide',
+        observedByAccountId: administrator.accountId,
+        observedAt: new Date('2026-09-22T15:30:00.000Z'),
+      },
+    });
+    await says(true);
+  });
+
   const addDays = (civil: string, days: number) => {
     const date = new Date(`${civil}T00:00:00.000Z`);
     date.setUTCDate(date.getUTCDate() + days);

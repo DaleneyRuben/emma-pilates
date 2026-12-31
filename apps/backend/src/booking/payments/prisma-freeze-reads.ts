@@ -14,6 +14,7 @@ import {
 import { noClosedDays, type ClosedDays } from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 import { endWithFreeze } from './freeze';
+import { isPlanHeld } from './freeze-window';
 import { readFreezeEffects, type FreezeEffects } from './freeze-moves';
 import { PaymentRuleError } from './payment-errors';
 
@@ -30,6 +31,7 @@ const reviewSelect = {
   client: clientNameSelect,
   subscription: {
     select: {
+      id: true,
       planNameSnapshot: true,
       endsOn: true,
       remainingClassAllowance: true,
@@ -48,6 +50,7 @@ const frozenDays = (startsOn: Date, endsOn: Date) =>
 type DecisionEnds = {
   planEndsOn?: string;
   planEndsOnAfter?: string;
+  paymentHeld?: boolean;
 } & FreezeEffects;
 
 const isCivilText = (value: unknown): value is string =>
@@ -92,6 +95,16 @@ export const loadDecisionEnds = async (
     }),
   );
 };
+
+/** What the review of a request to decide says beside its own dates. */
+const readRequestFacts = async (
+  prisma: PrismaClient,
+  row: { id: string; subscription: { id: string } },
+  now: Date,
+) => ({
+  ...(await readFreezeEffects(prisma, row.id, now)),
+  paymentHeld: await isPlanHeld(prisma, row.subscription.id),
+});
 
 const toReview = (
   row: {
@@ -157,6 +170,9 @@ const toReview = (
     ...(recorded.cancelledBookings === undefined
       ? {}
       : { cancelledBookings: recorded.cancelledBookings }),
+    ...(recorded.paymentHeld === undefined
+      ? {}
+      : { paymentHeld: recorded.paymentHeld }),
     decidedAt: row.decidedAt?.toISOString() ?? null,
     decidedByName,
     refusalReason: row.refusalReason,
@@ -182,7 +198,7 @@ export const createFreezeReads = (
     const reviews: ReturnType<typeof toReview>[] = [];
     for (const row of rows) {
       reviews.push(
-        toReview(row, await readFreezeEffects(prisma, row.id, now()), closed),
+        toReview(row, await readRequestFacts(prisma, row, now()), closed),
       );
     }
     return reviews;
@@ -244,7 +260,7 @@ export const createFreezeReads = (
     if (row.state === FreezeState.REQUESTED) {
       return toReview(
         row,
-        await readFreezeEffects(prisma, row.id, now()),
+        await readRequestFacts(prisma, row, now()),
         await readClosedDays(prisma),
       );
     }

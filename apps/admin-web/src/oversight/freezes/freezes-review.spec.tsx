@@ -11,7 +11,10 @@ import {
   useMockServer,
 } from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
-import { signedInHandlers } from "../../test/session-handlers";
+import {
+  coordinatorHandlers,
+  signedInHandlers,
+} from "../../test/session-handlers";
 
 const valeria: FreezeReviewDto = {
   id: "freeze-1",
@@ -80,6 +83,71 @@ describe("Pausas por decidir", () => {
     expect(
       within(row).queryByRole("button", { name: "Aprobar" }),
     ).not.toBeInTheDocument();
+  });
+
+  // Audit V05-02: «No pudimos guardar la decisión.» and no reason.
+  it.each([
+    [
+      "administrator",
+      signedInHandlers,
+      "Hay un pago por regularizar. Resuélvelo antes de aprobar la pausa.",
+    ],
+    [
+      "coordinator",
+      coordinatorHandlers,
+      "Hay un pago por regularizar. Lo resuelve Administración.",
+    ],
+  ] as const)(
+    "says that a payment is to regularize instead of offering to approve (%s)",
+    async (_role, handlers, line) => {
+      server.use(...handlers());
+      server.use(
+        http.get(apiUrl(freezesPath), () =>
+          jsonResponse([{ ...valeria, paymentHeld: true }]),
+        ),
+      );
+      const { user } = renderAdmin("/clientas/congelamientos");
+      const row = await rowOf("Valeria Quiroga");
+      await user.click(
+        within(row).getByRole("button", { name: "Valeria Quiroga" }),
+      );
+
+      const panel = await screen.findByRole("region", {
+        name: "Valeria Quiroga · pausa",
+      });
+      expect(within(panel).getByText(line)).toBeVisible();
+      expect(
+        within(panel).queryByRole("button", { name: "Aprobar" }),
+      ).toBeNull();
+      expect(
+        within(panel).getByRole("button", { name: "Rechazar" }),
+      ).toBeVisible();
+    },
+  );
+
+  // Put to regularize while the list was open.
+  it("reads it again when approving is refused", async () => {
+    let held = false;
+    server.use(
+      http.get(apiUrl(freezesPath), () =>
+        jsonResponse([{ ...valeria, paymentHeld: held }]),
+      ),
+      http.post(apiUrl(`${freezesPath}/freeze-1/decision`), () => {
+        held = true;
+        return problemResponse(409, "freeze_not_allowed");
+      }),
+    );
+    const { user } = renderAdmin("/clientas/congelamientos");
+    const row = await rowOf("Valeria Quiroga");
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Aprobar" }));
+
+    expect(
+      await screen.findByText(/^Hay un pago por regularizar\. Resuélvelo/),
+    ).toBeVisible();
+    expect(screen.queryByText(/No pudimos guardar la decisión/)).toBeNull();
   });
 
   it("opens the request with its context and approves it", async () => {

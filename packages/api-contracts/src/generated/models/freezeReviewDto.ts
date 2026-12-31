@@ -45,6 +45,8 @@ export interface FreezeReviewDto {
   nextPlanStartsOnAfter?: string;
   /** Every booking the approval cancels, on the paused days or in the next plan before its new start, soonest first; each class comes back to her plan. Only while the request is to decide; empty when it cancels none (1.7.0) */
   cancelledBookings?: FreezeCancelledBookingDto[];
+  /** The plan's payment is to regularize, so approving is refused until an Administrator resolves it. Only while the request is to decide (audit V05-02) */
+  paymentHeld?: boolean;
   /** @nullable */
   decidedAt?: string | null;
   /**
