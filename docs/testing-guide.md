@@ -16524,7 +16524,7 @@ I. **Staff app.**
    - Book a class for a client, or put her on a waitlist, and lose the answer; tap again: one booking and no refusal. On a full class, a client with a plan and no classes left can join the waitlist.
    - Cancel her booking from another device and then here: «Reserva cancelada», and it leaves the list.
    - With «Ver la app como…» on and no connection, tap **Salir**: «No pudimos salir. Inténtalo de nuevo.».
-   - Tap «Llegó» twice quickly: she stays as arrived. Change a saved mark, leave without saving and come back: the saved mark shows. While **Guardar asistencia** saves, the marks cannot change.
+   - Tap «Llegó» twice quickly: she stays as arrived. Change a saved mark, leave without saving and come back: the saved mark shows. While **Guardar asistencia** saves, the marks cannot change, not even with a tap at the very moment of saving: what the screen shows is what is saved. A mark tapped just before saving is the one saved. On the nutritionist's card, tap «Asistió» and at once «Faltó»: only the first is saved.
    - Open a review from its notice on a slow connection: it loads, and never says first that it is over.
    - Pull Horario down after adding an evaluation on the web: it appears. Leave Hoy open while a class starts: the next class moves on within a minute.
    - Refuse days off while the Nutritionist has them open: the reason replaces «Pedido enviado». On a tablet, change an availability block: it stays selected.
