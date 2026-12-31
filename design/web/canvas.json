@@ -9565,33 +9565,19 @@
    "h": 1608,
    "title": "Personal · invitación pendiente · tiene clases asignadas, no se cancela · laptop"
   },
-  "RW-clientas-ficha-correo-permitir-cel.dc.html": {
+  "RW-clientas-ficha-correo-no-llega-cel.dc.html": {
    "x": 0,
    "y": 306717,
    "w": 390,
-   "h": 1447,
-   "title": "Clientas · ficha · correo rebotado, «Permitir este correo» (administradora) · celular"
+   "h": 1395,
+   "title": "Clientas · ficha · con plan, su correo rebotó · celular"
   },
-  "RW-clientas-ficha-correo-permitir.dc.html": {
+  "RW-clientas-ficha-correo-no-llega.dc.html": {
    "x": 470,
    "y": 306717,
    "w": 1440,
-   "h": 1798,
-   "title": "Clientas · ficha · correo rebotado, «Permitir este correo» (administradora) · laptop"
-  },
-  "RW-clientas-ficha-correo-permitido-cel.dc.html": {
-   "x": 1990,
-   "y": 306717,
-   "w": 390,
-   "h": 1356,
-   "title": "Clientas · ficha · correo permitido otra vez · celular"
-  },
-  "RW-clientas-ficha-correo-permitido.dc.html": {
-   "x": 2460,
-   "y": 306717,
-   "w": 1440,
-   "h": 1730,
-   "title": "Clientas · ficha · correo permitido otra vez · laptop"
+   "h": 1765,
+   "title": "Clientas · ficha · con plan, su correo rebotó · laptop"
   },
   "RW-ajustes-reglas-apertura-cel.dc.html": {
    "x": 3980,
@@ -11072,10 +11058,8 @@
   "RW-clientas-ficha-evaluaciones-no-asistio.dc.html",
   "RW-personal-invitacion-con-clases-cel.dc.html",
   "RW-personal-invitacion-con-clases.dc.html",
-  "RW-clientas-ficha-correo-permitir-cel.dc.html",
-  "RW-clientas-ficha-correo-permitir.dc.html",
-  "RW-clientas-ficha-correo-permitido-cel.dc.html",
-  "RW-clientas-ficha-correo-permitido.dc.html",
+  "RW-clientas-ficha-correo-no-llega-cel.dc.html",
+  "RW-clientas-ficha-correo-no-llega.dc.html",
   "RW-ajustes-reglas-apertura-cel.dc.html",
   "RW-ajustes-reglas-apertura.dc.html",
   "RW-ajustes-reglas-apertura-lejana-cel.dc.html",

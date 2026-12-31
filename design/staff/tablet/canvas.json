@@ -2472,42 +2472,21 @@
    "y": 74858,
    "w": 834,
    "h": 1194,
-   "title": "C08gT · Ficha (administradora) · su correo rebotó, «Permitir este correo» · iPad vertical"
+   "title": "C08gT · Ficha (administradora) · con plan, su correo rebotó · iPad vertical"
   },
   "E-C08gTH-ficha-correo-rebotado-horizontal.dc.html": {
    "x": 0,
    "y": 76397,
    "w": 1194,
    "h": 834,
-   "title": "C08gTH · Ficha (administradora) · su correo rebotó, «Permitir este correo» · iPad horizontal"
+   "title": "C08gTH · Ficha (administradora) · con plan, su correo rebotó · iPad horizontal"
   },
   "E-C08gT2-ficha-correo-rebotado-android.dc.html": {
    "x": 1274,
    "y": 76397,
    "w": 800,
    "h": 1280,
-   "title": "C08gT2 · Ficha (administradora) · su correo rebotó, «Permitir este correo» · tablet Android"
-  },
-  "E-C08hT-ficha-correo-permitido.dc.html": {
-   "x": 2154,
-   "y": 76397,
-   "w": 834,
-   "h": 1194,
-   "title": "C08hT · Ficha (administradora) · correo permitido otra vez · iPad vertical"
-  },
-  "E-C08hTH-ficha-correo-permitido-horizontal.dc.html": {
-   "x": 3068,
-   "y": 76397,
-   "w": 1194,
-   "h": 834,
-   "title": "C08hTH · Ficha (administradora) · correo permitido otra vez · iPad horizontal"
-  },
-  "E-C08hT2-ficha-correo-permitido-android.dc.html": {
-   "x": 4342,
-   "y": 76397,
-   "w": 800,
-   "h": 1280,
-   "title": "C08hT2 · Ficha (administradora) · correo permitido otra vez · tablet Android"
+   "title": "C08gT2 · Ficha (administradora) · con plan, su correo rebotó · tablet Android"
   },
   "E-H14bT-horario-evaluaciones-otra.dc.html": {
    "x": 5222,
@@ -2947,9 +2926,6 @@
   "E-C08gT-ficha-correo-rebotado.dc.html",
   "E-C08gTH-ficha-correo-rebotado-horizontal.dc.html",
   "E-C08gT2-ficha-correo-rebotado-android.dc.html",
-  "E-C08hT-ficha-correo-permitido.dc.html",
-  "E-C08hTH-ficha-correo-permitido-horizontal.dc.html",
-  "E-C08hT2-ficha-correo-permitido-android.dc.html",
   "E-H14bT-horario-evaluaciones-otra.dc.html",
   "E-H14bTH-horario-evaluaciones-otra-horizontal.dc.html",
   "E-H14bT2-horario-evaluaciones-otra-android.dc.html",
