@@ -52,8 +52,8 @@ It returns one result per context:
 
 | Context | What it returns |
 | --- | --- |
-| System Identity | The Account (dates, no password hash), sessions, devices, inbox notifications, and audit records that name the Account |
-| Booking & Membership | The Client profile, Subscriptions, Payments, Bookings with attendance, Waitlist entries, Evaluations, Credit ledger, and Referrals |
+| System Identity | The Account (dates, no password hash), sessions, devices, inbox notifications, the comments sent from the app, and audit records that name the Account |
+| Booking & Membership | The Client profile with her saved invoice data, Subscriptions, Payments with their NIT and invoice name, the pauses she asked for with their reason, health pauses with their note, Bookings with attendance, Waitlist entries, Evaluations, Credit ledger, and Referrals |
 | Back Office | Salary Payments, only when the person is a Staff Member |
 
 The query file does not read promotions yet. Search the person's name, email,
