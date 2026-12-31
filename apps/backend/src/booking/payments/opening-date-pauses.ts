@@ -65,11 +65,57 @@ type Settlement = {
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
+const ofUnconfirmedSale = {
+  days: { gt: 0 },
+  OR: [
+    { payment: { state: PaymentState.PENDING } },
+    { purchaseIntent: { state: PurchaseIntentState.OPEN } },
+    { purchaseIntent: { payment: { state: PaymentState.PENDING } } },
+  ],
+};
+
+/**
+ * What nobody confirmed yet keeps, of the days this pause moved it, only
+ * those still paused: it would start late if the Plan before it were voided.
+ */
+const shortenSaleMoves = async (
+  transaction: Transaction,
+  { pause, plan, startsOn }: Pick<Settlement, 'pause' | 'plan' | 'startsOn'>,
+  closed: ClosedDays,
+): Promise<void> => {
+  const end = plan === undefined ? pause.endsOn : addCivilDays(startsOn, -1);
+  if (end < pause.startsOn) return;
+  const left = openDaysIn({ startsOn: pause.startsOn, endsOn: end }, closed);
+  const select = { id: true, days: true } as const;
+  const kept = (days: number) => ({ days: Math.max(0, days - left) });
+  if (pause.kind === 'pause') {
+    const moves = await transaction.healthPauseSaleMove.findMany({
+      where: { healthPauseId: pause.id, ...ofUnconfirmedSale },
+      select,
+    });
+    for (const { id, days } of moves) {
+      await transaction.healthPauseSaleMove.update({
+        where: { id },
+        data: kept(days),
+      });
+    }
+    return;
+  }
+  const moves = await transaction.freezeMove.findMany({
+    where: { freezeId: pause.id, ...ofUnconfirmedSale },
+    select,
+  });
+  for (const { id, days } of moves) {
+    await transaction.freezeMove.update({ where: { id }, data: kept(days) });
+  }
+};
+
 const settleHealthPause = async (
   transaction: Transaction,
   { pause, own, plan, startsOn }: Settlement,
-  { actor, now }: { actor: AuditActor; now: Date },
+  { actor, now, closed }: { actor: AuditActor; now: Date; closed: ClosedDays },
 ): Promise<void> => {
+  await shortenSaleMoves(transaction, { pause, plan, startsOn }, closed);
   const event = plan === undefined ? 'removed' : 'changed';
   await transaction.healthPause.update({
     where: { id: pause.id },
@@ -122,48 +168,12 @@ const settleHealthPause = async (
   });
 };
 
-/**
- * What nobody confirmed yet keeps, of the days this Freeze moved it, only
- * those still paused: it would start late if the Plan before it were voided.
- */
-const shortenSaleMoves = async (
-  transaction: Transaction,
-  freezeId: string,
-  left: number,
-): Promise<void> => {
-  const moves = await transaction.freezeMove.findMany({
-    where: {
-      freezeId,
-      days: { gt: 0 },
-      OR: [
-        { payment: { state: PaymentState.PENDING } },
-        { purchaseIntent: { state: PurchaseIntentState.OPEN } },
-        { purchaseIntent: { payment: { state: PaymentState.PENDING } } },
-      ],
-    },
-    select: { id: true, days: true },
-  });
-  for (const { id, days } of moves) {
-    await transaction.freezeMove.update({
-      where: { id },
-      data: { days: Math.max(0, days - left) },
-    });
-  }
-};
-
 const settleFreeze = async (
   transaction: Transaction,
   { pause, own, plan, startsOn }: Settlement,
   { actor, now, closed }: { actor: AuditActor; now: Date; closed: ClosedDays },
 ): Promise<void> => {
-  const end = plan === undefined ? pause.endsOn : addCivilDays(startsOn, -1);
-  if (end >= pause.startsOn) {
-    await shortenSaleMoves(
-      transaction,
-      pause.id,
-      openDaysIn({ startsOn: pause.startsOn, endsOn: end }, closed),
-    );
-  }
+  await shortenSaleMoves(transaction, { pause, plan, startsOn }, closed);
   const freeze = { id: pause.id, subscriptionId: own.id };
   const audit = { pauseId: pause.id, audit: actor, now };
   if (plan === undefined) {

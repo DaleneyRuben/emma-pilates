@@ -161,17 +161,31 @@ describe('pauses between a new Opening Date and a voided sale', () => {
     await expect(planDates(first.id)).resolves.toBe('2026-11-02 → 2027-02-05');
   });
 
-  it('forgets what a Freeze moved a sale once the Opening Date takes it off', async () => {
-    const client = await world.newClient('Andrea');
-    await setOpeningDate(world, '2026-10-05', '2026-09-21');
-    const plan = await sell(client, quarterly, '2026-10-05');
-    const confirm = await world.sendTransfer(client, at('2026-10-05'));
-    await setOpeningDate(world, '2026-10-12', '2026-10-05');
-    await freeze(client, plan, '2026-10-14', '2026-10-19', '2026-10-06');
-    await setOpeningDate(world, '2026-10-26', '2026-10-07');
+  it.each([
+    ['Freeze', '2026-10-26'],
+    ['health pause', '2026-10-26'],
+    // Two of its six days are still inside the plan, until it is voided.
+    ['health pause', '2026-10-18'],
+  ])(
+    'forgets what a %s moved a sale once the Opening Date of %s takes its days',
+    async (kind, opening) => {
+      const client = await world.newClient('Andrea');
+      await setOpeningDate(world, '2026-10-05', '2026-09-21');
+      const plan = await sell(client, quarterly, '2026-10-05');
+      const confirm = await world.sendTransfer(client, at('2026-10-05'));
+      await setOpeningDate(world, '2026-10-12', '2026-10-05');
+      if (kind === 'Freeze') {
+        await freeze(client, plan, '2026-10-14', '2026-10-19', '2026-10-06');
+      } else {
+        await world.grant(client.clientId, '2026-10-14', '2026-10-19', {
+          now: at('2026-10-06'),
+        });
+      }
+      await setOpeningDate(world, opening, '2026-10-07');
 
-    await voidPlan(plan, '2026-10-08');
+      await voidPlan(plan, '2026-10-08');
 
-    await expect(confirm(at('2026-10-09'))).resolves.toBe('2027-01-03');
-  });
+      await expect(confirm(at('2026-10-09'))).resolves.toBe('2027-01-03');
+    },
+  );
 });
