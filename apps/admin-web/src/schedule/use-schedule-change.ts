@@ -4,6 +4,7 @@ import {
   createSessionSchedules,
   endSessionSchedule,
   getGetBookingAnnouncementQueryKey,
+  getListEquipmentFlaggedSessionsQueryKey,
   getListSessionSchedulesQueryKey,
   pauseSessionSchedule,
   resumeSessionSchedule,
@@ -21,6 +22,7 @@ import {
   type SessionScheduleResumeDto,
 } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isBranchScopedKey } from "../api/branch-scoped-key";
 import { adminFetch } from "../api/fetcher";
 import { isBranchSessionsKey } from "./schedule-queries";
 
@@ -127,7 +129,7 @@ async function send(change: ScheduleChange): Promise<ScheduleChangeResult> {
 
 /**
  * ADR-0042: every schedule change refetches exactly the selected Branch's
- * cached weeks and weekly schedules; other Branches' weeks stay as they are.
+ * cached weeks, their equipment flags and weekly schedules; other Branches' weeks stay as they are.
  */
 export function useScheduleChange(branchId: string) {
   const queryClient = useQueryClient();
@@ -138,6 +140,12 @@ export function useScheduleChange(branchId: string) {
       Promise.all([
         queryClient.invalidateQueries({
           predicate: isBranchSessionsKey(branchId),
+        }),
+        queryClient.invalidateQueries({
+          predicate: isBranchScopedKey(
+            getListEquipmentFlaggedSessionsQueryKey()[0],
+            branchId,
+          ),
         }),
         queryClient.invalidateQueries({
           queryKey: getListSessionSchedulesQueryKey({ branchId }),

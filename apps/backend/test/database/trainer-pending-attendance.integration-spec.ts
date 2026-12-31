@@ -115,10 +115,10 @@ describe('The Trainer’s pending attendance', () => {
     );
   });
 
-  it('lists earlier days’ pending classes from the previous month on, oldest first', async () => {
+  it('lists every earlier class still to save, however old, oldest first', async () => {
     const yesterday = await sessionAt(local('2026-09-14', '09:00'));
     const lastMonth = await sessionAt(local('2026-08-03', '09:00'));
-    await sessionAt(local('2026-07-30', '09:00'));
+    const beforeThat = await sessionAt(local('2026-07-30', '09:00'));
     await sessionAt(local('2026-09-13', '09:00'), { attended: true });
     const cancelled = await sessionAt(local('2026-09-12', '09:00'));
     await prisma.session.update({
@@ -138,10 +138,11 @@ describe('The Trainer’s pending attendance', () => {
     });
 
     expect(pending.map((session) => session.sessionId)).toEqual([
+      beforeThat,
       lastMonth,
       yesterday,
     ]);
-    expect(pending[1]).toMatchObject({
+    expect(pending[2]).toMatchObject({
       attendancePending: true,
       bookedCount: 1,
       cancellation: null,

@@ -19,7 +19,8 @@ describe('Feedback counts per status (PostgreSQL)', () => {
   const clientAccountId = randomUUID();
   const actor = {
     accountId: randomUUID(),
-    staffMemberId: randomUUID(),
+    role: 'ADMINISTRATOR' as const,
+    impersonationId: null,
   };
 
   const message = () => ({
@@ -55,7 +56,7 @@ describe('Feedback counts per status (PostgreSQL)', () => {
     });
     await prisma.staffMember.create({
       data: {
-        id: actor.staffMemberId,
+        id: randomUUID(),
         name: 'Administradora Ana',
         role: 'ADMINISTRATOR',
         account: {

@@ -12,6 +12,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -21,6 +22,8 @@ import type { PrincipalResolver } from '../../system-identity/authentication/bea
 import {
   BackOfficeController,
   backOfficeOperations,
+  idempotencyHeader,
+  optionalIdempotencyKey,
   parsed,
   requireId,
   run,
@@ -67,12 +70,15 @@ export class TrainerSessionEquipmentController extends BackOfficeController {
   @Post(':sessionId/equipment-issues')
   @ApiOperation({ operationId: 'reportTrainerEquipmentIssue' })
   @ApiParam({ name: 'sessionId', format: 'uuid' })
+  // Optional: an app or a page from before 2026-12-31 sends none.
+  @ApiHeader({ ...idempotencyHeader, required: false })
   @ApiBody({ type: SessionEquipmentIssueInputDto })
   @ApiCreatedResponse({ type: EquipmentIssueDto })
   @Header('Cache-Control', 'no-store')
   async report(
     @Param('sessionId') sessionId: string,
     @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') key: string | undefined,
     @Body() body: unknown,
   ): Promise<EquipmentIssueDto> {
     const id = requireId(sessionId, 'Invalid Session identifier');
@@ -82,6 +88,7 @@ export class TrainerSessionEquipmentController extends BackOfficeController {
       this.operations.sessionEquipment.reportSessionIssue(
         { ...input, sessionId: id },
         principal,
+        optionalIdempotencyKey(key),
       ),
     );
   }
@@ -121,12 +128,15 @@ export class StaffBranchEquipmentController extends BackOfficeController {
   @Post(':branchId/equipment-issues')
   @ApiOperation({ operationId: 'reportStaffBranchEquipmentIssue' })
   @ApiParam({ name: 'branchId', format: 'uuid' })
+  // Optional: an app or a page from before 2026-12-31 sends none.
+  @ApiHeader({ ...idempotencyHeader, required: false })
   @ApiBody({ type: SessionEquipmentIssueInputDto })
   @ApiCreatedResponse({ type: EquipmentIssueDto })
   @Header('Cache-Control', 'no-store')
   async report(
     @Param('branchId') branchId: string,
     @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') key: string | undefined,
     @Body() body: unknown,
   ): Promise<EquipmentIssueDto> {
     const id = requireId(branchId, 'Invalid Branch identifier');
@@ -136,6 +146,7 @@ export class StaffBranchEquipmentController extends BackOfficeController {
       this.operations.sessionEquipment.reportBranchIssue(
         { ...input, branchId: id },
         principal,
+        optionalIdempotencyKey(key),
       ),
     );
   }

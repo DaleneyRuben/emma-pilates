@@ -1,4 +1,5 @@
 import type { StaffPhotoRef } from './photo/staff-photo-of';
+import type { TrainerPendingAttendance } from './trainer-unsaved-attendance';
 import type { StaffGenderName } from '../../system-identity/authentication/staff-gender';
 import {
   auditActorOf,
@@ -28,6 +29,7 @@ export type StaffManagementErrorCode =
   | 'email_throttled'
   | 'invalid_branch_assignment'
   | 'trainer_has_upcoming_sessions'
+  | 'trainer_attendance_pending'
   | 'last_administrator'
   | 'own_staff_member'
   | 'staff_member_deactivated'
@@ -47,6 +49,8 @@ export class StaffManagementError extends Error {
     readonly code: StaffManagementErrorCode,
     /** WEB-012 W6: the recipient wait of `email_throttled`, in seconds. */
     readonly retryAfterSeconds = 0,
+    /** V03-05: what `trainer_attendance_pending` waits for. */
+    readonly pendingAttendance: TrainerPendingAttendance | null = null,
   ) {
     super(code);
     this.name = 'StaffManagementError';
@@ -115,6 +119,12 @@ export interface StaffManagementTransaction {
     branchIds?: string[];
     now: Date;
   }) => Promise<number>;
+  // The oldest class of hers that started with someone booked and no saved
+  // Attendance, and how many more there are; null when none.
+  findUnsavedAttendance: (input: {
+    staffMemberId: string;
+    now: Date;
+  }) => Promise<TrainerPendingAttendance | null>;
   // Seconds until the activation recipient lane has room, 0 when it has.
   activationEmailWaitSeconds: (input: {
     email: string;
@@ -361,6 +371,17 @@ export const requireNoTrainerCommitments = async (
 ): Promise<void> => {
   if ((await transaction.countTrainerCommitments(input)) > 0) {
     throw new StaffManagementError('trainer_has_upcoming_sessions');
+  }
+};
+
+// V03-05: once she is out of the Role, nobody else can save it.
+export const requireAttendanceSaved = async (
+  transaction: StaffManagementTransaction,
+  input: { staffMemberId: string; now: Date },
+): Promise<void> => {
+  const pending = await transaction.findUnsavedAttendance(input);
+  if (pending !== null) {
+    throw new StaffManagementError('trainer_attendance_pending', 0, pending);
   }
 };
 

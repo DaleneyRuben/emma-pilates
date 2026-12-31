@@ -13,6 +13,7 @@ import { saveFile } from "../lib/save-file";
 import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
 import { InvoicePanel } from "./invoice-panel";
 import { fetchAllPayments } from "./invoice-queries";
+import { NewReceiptsNotice } from "./new-receipts-notice";
 import { paymentActions } from "./payment-actions";
 import { paymentCard } from "./payment-card";
 import { paymentColumns, paymentTemplate } from "./payment-columns";
@@ -74,7 +75,18 @@ const empty: Record<PaymentStatusFilter, [string, string?]> = {
   all: ["Todavía no hay pagos."],
 };
 
-function EmptyPayments({ search }: { search: PaymentSearch }) {
+const pageSubtitle = (pending: number | undefined, receipts: number): string =>
+  pending === undefined || (pending === 0 && receipts > 0)
+    ? "Todo el estudio"
+    : `Todo el estudio · ${pending === 0 ? "nada" : countFormat.format(pending)} por revisar`;
+
+function EmptyPayments({
+  search,
+  receiptsInApp,
+}: {
+  search: PaymentSearch;
+  receiptsInApp: number;
+}) {
   const [message, hint] =
     search.q !== undefined
       ? [
@@ -86,7 +98,9 @@ function EmptyPayments({ search }: { search: PaymentSearch }) {
             "No hay facturas pendientes.",
             "Cuando una venta con datos de factura se confirma, aparece aquí.",
           ]
-        : empty[search.status];
+        : search.status === "pending" && receiptsInApp > 0
+          ? ["No hay otros pagos pendientes."]
+          : empty[search.status];
   return (
     <span className="flex flex-col items-center gap-1">
       <span>{message}</span>
@@ -126,6 +140,7 @@ export function PaymentsPage({
   } | null>(null);
   const [one, many] = nouns[search.status];
   const pendingCount = query.data?.pendingCount;
+  const receiptsInApp = query.data?.regularizationCount ?? 0;
   const exportPayments = useMutation({
     mutationFn: () => fetchAllPayments(search),
     onSuccess: (rows) =>
@@ -140,15 +155,13 @@ export function PaymentsPage({
     <>
       <CatalogPage
         title="Pagos"
-        subtitle={
-          pendingCount === undefined
-            ? "Todo el estudio"
-            : `Todo el estudio · ${pendingCount === 0 ? "nada" : countFormat.format(pendingCount)} por revisar`
-        }
+        subtitle={pageSubtitle(pendingCount, receiptsInApp)}
         loadingMessage="Cargando pagos…"
         loadingRows={5}
         what="los pagos"
-        emptyMessage={<EmptyPayments search={search} />}
+        emptyMessage={
+          <EmptyPayments search={search} receiptsInApp={receiptsInApp} />
+        }
         panelTitles={{
           create: "Revisar pago",
           edit: (row) =>
@@ -213,6 +226,9 @@ export function PaymentsPage({
                 }
               />
             )}
+            {search.status === "pending" && receiptsInApp > 0 ? (
+              <NewReceiptsNotice count={receiptsInApp} />
+            ) : null}
             {exportPayments.isError ? (
               <InlineError>
                 No pudimos exportar los pagos. Inténtalo de nuevo.

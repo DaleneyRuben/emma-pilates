@@ -144,6 +144,34 @@ describe('Reschedule and the Waitlist of the Session she leaves', () => {
     ).resolves.toEqual({ closureReason: 'LEFT' });
   });
 
+  // Cancelled in time, the class returns: her old entry must not spend it.
+  it('never books her again into the Session she moved to and cancelled', async () => {
+    const mover = await createFixture(prisma, { now, startsAt: hours(4) });
+    const target = await createFixture(prisma, { now, startsAt: hours(9) });
+    // Her last class: with one left, the freed place would have been hers.
+    await prisma.subscription.update({
+      where: { id: mover.subscriptionId },
+      data: { remainingClassAllowance: 1 },
+    });
+    const booking = await book(mover.sessionId, mover);
+    await prisma.waitlistEntry.create({
+      data: {
+        sessionId: target.sessionId,
+        clientId: mover.clientId,
+        joinedByAccountId: mover.accountId,
+      },
+    });
+
+    const moved = await moves.reschedule(
+      { bookingId: booking.id, targetSessionId: target.sessionId },
+      as(mover),
+    );
+    await moves.cancel({ bookingId: moved.id }, as(mover));
+
+    await expect(bookedClients(target.sessionId)).resolves.toEqual([]);
+    await expect(classesLeft(mover.subscriptionId)).resolves.toBe(1);
+  });
+
   it('leaves the Waitlist alone when the move is refused', async () => {
     const mover = await createFixture(prisma, {
       now,

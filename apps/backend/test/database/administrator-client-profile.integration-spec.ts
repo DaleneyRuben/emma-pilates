@@ -59,6 +59,30 @@ describe('Client profile corrections on PostgreSQL', () => {
     expect(detail.creditAvailableCentavos).toBe(0);
   });
 
+  // Owner, 2026-12-31 (V09-11): only what the form changed is saved.
+  it('keeps the phone she changed meanwhile when only the name is corrected', async () => {
+    const coordinator = await world.principalOf('carolina.rivas@example.com');
+    await world.prisma.client.update({
+      where: { id: lucia },
+      data: { phone: '+591 70099999' },
+    });
+
+    await expect(
+      updateAdministratorClientProfile(
+        { clientId: lucia, name: 'Lucía Paz' },
+        coordinator,
+        dependencies(),
+      ),
+    ).resolves.toMatchObject({ name: 'Lucía Paz', phone: '+591 70099999' });
+    await expect(
+      updateAdministratorClientProfile(
+        { clientId: lucia, phone: '70088888' },
+        coordinator,
+        dependencies(),
+      ),
+    ).resolves.toMatchObject({ name: 'Lucía Paz', phone: '+591 70088888' });
+  });
+
   it('marks that she does not want promotions, keeps the day, and audits each change', async () => {
     const coordinator = await world.principalOf('carolina.rivas@example.com');
     const at = (day: number) =>

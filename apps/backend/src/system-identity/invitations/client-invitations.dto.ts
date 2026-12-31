@@ -102,10 +102,19 @@ export class ClientVerificationEmailDto {
   email!: string;
 }
 
-// Walkthrough n.º 2: the email to a pending Client hard-bounced.
+// Walkthrough n.º 2, audit V09-6: an email to the Client hard-bounced.
 export class ClientEmailDeliveryDto extends ClientVerificationEmailDto {
   @ApiProperty()
   bounced!: boolean;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description:
+      'When it bounced and we stopped sending; null when it has not bounced. A complaint is not reported here',
+  })
+  bouncedAt!: Date | null;
 }
 
 export class ClientInvitationDto {

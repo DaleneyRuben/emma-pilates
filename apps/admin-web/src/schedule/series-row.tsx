@@ -12,7 +12,6 @@ import {
   boliviaToday,
   formatDayMonth,
   weekdayName,
-  weekdayOf,
 } from "../lib/bolivia-time";
 import { EndSeriesAction } from "./end-series-action";
 import { PauseSeriesAction } from "./pause-series-action";
@@ -74,7 +73,8 @@ export function SeriesRow({
   const earliest = firstChangeDate(schedule, today);
   const sessionDate = boliviaParts(session.startsAt).date;
   const defaultDate = sessionDate > earliest ? sessionDate : earliest;
-  const weekday = weekdayName(weekdayOf(sessionDate)).toLocaleLowerCase("es");
+  // The series' own, whatever this class was moved to (ADR-0059).
+  const weekday = weekdayName(schedule.weekday).toLocaleLowerCase("es");
 
   const resume = async () => {
     onFailure(null);
@@ -91,7 +91,7 @@ export function SeriesRow({
 
   return (
     <PanelBlock
-      title={`Serie semanal · cada ${weekday} ${boliviaParts(session.startsAt).time}${pause === null ? "" : " · en pausa"}`}
+      title={`Serie semanal · cada ${weekday} ${schedule.startsAtLocal.slice(0, 5)}${pause === null ? "" : " · en pausa"}`}
     >
       <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap">
         {pause === null ? (

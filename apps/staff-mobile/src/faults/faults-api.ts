@@ -10,6 +10,7 @@ export type FaultsApi = {
   reportBranchIssue: (
     branchId: string,
     issue: SessionEquipmentIssueInputDto,
+    options?: RequestInit,
   ) => Promise<EquipmentIssueDto>;
 };
 
@@ -17,9 +18,9 @@ export type FaultsApi = {
 // Branch rather than a class. A class's report keeps its own endpoint.
 export function createFaultsApi(fetcher: typeof globalThis.fetch): FaultsApi {
   return {
-    async reportBranchIssue(branchId, issue) {
+    async reportBranchIssue(branchId, issue, options) {
       return requireStaffSuccess(
-        await reportStaffBranchEquipmentIssue(branchId, issue, undefined, fetcher),
+        await reportStaffBranchEquipmentIssue(branchId, issue, options, fetcher),
       );
     },
   };

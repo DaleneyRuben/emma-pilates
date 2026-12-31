@@ -120,25 +120,19 @@ describe("AW22 Editar perfil", () => {
 
     await choose("No quiere recibirlas");
     await within(panel).findByText("Guardamos los cambios del perfil.");
-    expect(saved).toEqual([
-      {
-        name: "Lucía Fernández",
-        phone: luciaDetail.phone,
-        promotionsRefused: true,
-      },
-    ]);
+    expect(saved).toEqual([{ promotionsRefused: true }]);
     // «Para contactar» does not keep the message from before.
     await waitFor(() => expect(contactLists).toHaveBeenCalledTimes(2));
 
     server.use(...handlers({ ...luciaDetail, promotionsRefused: true }));
     await choose("Sin indicar");
     await waitFor(() => expect(saved).toHaveLength(2));
-    expect(saved[1]).toMatchObject({ promotionsRefused: false });
+    expect(saved[1]).toEqual({ promotionsRefused: false });
   });
 
-  // FIX-037 review: a stored phone left untouched goes back as it was, even
-  // one from a country outside the list or from before the rule.
-  it("keeps an untouched stored phone when only the name changes", async () => {
+  // V09-11: a phone nobody touched is not sent, even one from a country outside
+  // the list or from before the rule, so it never overwrites a newer one.
+  it("sends only the name when only the name changes", async () => {
     server.use(
       ...signedInHandlers(),
       ...handlers({ ...luciaDetail, phone: "+44 7911123456" }),
@@ -158,9 +152,7 @@ describe("AW22 Editar perfil", () => {
     expect(
       await within(panel).findByText("Guardamos los cambios del perfil."),
     ).toBeInTheDocument();
-    expect(saved).toEqual([
-      { name: "Lucía Fernández Paz", phone: "+44 7911123456" },
-    ]);
+    expect(saved).toEqual([{ name: "Lucía Fernández Paz" }]);
   });
 
   it("asks for a name and keeps the form on a failed save", async () => {

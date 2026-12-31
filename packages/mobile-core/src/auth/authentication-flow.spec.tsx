@@ -20,6 +20,16 @@ function createApiMock(overrides: Partial<AuthenticationApi> = {}): Authenticati
   } as AuthenticationApi;
 }
 
+/** V03-24: the address may ask for another email a minute after the last one. */
+function aMinuteLater() {
+  const later = Date.now() + 61_000;
+  jest.spyOn(Date, "now").mockReturnValue(later);
+}
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe("AuthenticationFlow", () => {
   it("keeps Client registration out of the Staff authentication flow", async () => {
     const screen = await render(
@@ -56,6 +66,7 @@ describe("AuthenticationFlow", () => {
     });
     expect(screen.getByText("Revisa tu correo")).toBeOnTheScreen();
     expect(screen.getByText("ana@example.com")).toBeOnTheScreen();
+    aMinuteLater();
     await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     expect(screen.getByRole("button", { name: "Reenviar correo" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toBeOnTheScreen();
@@ -109,6 +120,7 @@ describe("AuthenticationFlow", () => {
     });
     expect(screen.getByText("ana.corrected@example.com")).toBeOnTheScreen();
 
+    aMinuteLater();
     await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
     expect(resendRegistrationVerification).toHaveBeenCalledWith("continuation");

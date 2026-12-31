@@ -11,7 +11,7 @@ import {
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { PrismaClientRegistrationTransaction } from '../registration/prisma-client-registration-unit-of-work';
 import { removePendingAccount } from '../registration/remove-pending-account';
-import { isEmailBounced } from '../email-suppression/bounced-email';
+import { emailBouncedAt } from '../email-suppression/bounced-email';
 import type {
   ClientInvitationRecord,
   ClientInvitationTransaction,
@@ -67,7 +67,15 @@ const createInvitationTransaction = (
   digestEmail: (email: string) => Uint8Array,
   registration: PrismaClientRegistrationTransaction,
 ): ClientInvitationTransaction => ({
-  isEmailBounced: (email) => isEmailBounced(transaction, digestEmail, email),
+  // Through the Client, which the store-review wall filters (ADR-0114).
+  findClientEmail: async (clientId) => {
+    const client = await transaction.client.findFirst({
+      where: { id: clientId, deletedAt: null, account: { deletedAt: null } },
+      select: { account: { select: { email: true } } },
+    });
+    return client?.account?.email ?? null;
+  },
+  emailBouncedAt: (email) => emailBouncedAt(transaction, digestEmail, email),
   findAccountByEmail: async (email): Promise<ExistingAccount | null> => {
     const [existing, account] = await Promise.all([
       registration.findAccountByEmail(email),

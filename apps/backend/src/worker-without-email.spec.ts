@@ -41,6 +41,7 @@ describe('worker without an email provider', () => {
       evaluationReminders: idle({ sent: 0 }),
       classReminders: idle({ sent: 0 }),
       attendanceReminders: idle({ sent: 0 }),
+      expiringEvaluationPayments: idle({ sent: 0 }),
       presaleStarted: idle({ sent: 0 }),
       waitingGuestPasses: idle({ opened: 0 }),
       hostRewards: idle({ rewarded: 0 }),

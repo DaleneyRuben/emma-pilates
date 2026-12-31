@@ -74,8 +74,18 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const online = useIsOnline();
   const focused = useIsFocused();
   // Follow-up 294 §3: her saved data and setting, or the rejected payment's
-  // choice when she sends another receipt.
-  const invoice = usePaymentInvoice(route?.params?.invoice);
+  // choice when she sends another receipt, whatever way she came back to it.
+  const lastPayment = payment.data?.status === 200 ? payment.data.data : undefined;
+  const standing = paymentStandingOf(lastPayment);
+  const repeated =
+    standing.kind === "rejected" && standing.payment.planId === purchase?.planId
+      ? standing.payment.invoiceData
+      : undefined;
+  const chosenInvoice = route?.params?.invoice;
+  const invoice = usePaymentInvoice(
+    chosenInvoice === undefined ? repeated : chosenInvoice,
+    chosenInvoice === undefined && payment.isLoading,
+  );
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,8 +121,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const qr = usePaymentQr(fetcher, intentId);
   // Back on it after the result: there is nothing left to send here.
   useFocusEffect(useCallback(() => setFinished(null), []));
-  const lastPayment = payment.data?.status === 200 ? payment.data.data : undefined;
-  const standing = paymentStandingOf(lastPayment);
   const purchaseId = route?.params?.purchaseIntentId;
   // Its receipt was already sent, from here or from an old notice.
   const alreadySent =

@@ -1,7 +1,5 @@
 import {
   getGetUnreadNotificationCountQueryKey,
-  getListNotificationsQueryKey,
-  useListNotifications,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   type NotificationDto,
@@ -12,12 +10,14 @@ import {
   illustrations,
   LoadingState,
   NoticeRow,
+  notificationPagesKey,
   QueryFailure,
   Screen,
   ScreenTopBar,
   SmallButton,
   spacing,
   useMobileIdentity,
+  useNotificationPages,
   usePullToRefresh,
   useNotificationRemoval,
   useRefetchOnFocus,
@@ -40,9 +40,9 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { useMinuteClock } from "../ui/use-minute-clock";
 
-const params = { limit: 50 };
-const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
+const queryKeys = [notificationPagesKey, getGetUnreadNotificationCountQueryKey()];
 
 /**
  * S20 for the team (FIX-083, Notificaciones pick A): one list where notices
@@ -60,10 +60,9 @@ export function StaffNotificationsScreen() {
   const role = useMobileIdentity().session?.role;
   const queryClient = useQueryClient();
   const tablet = useIsTablet();
-  const notifications = useListNotifications(params, {
-    fetcher,
-    query: { refetchOnMount: "always" },
-  });
+  // V07-04: an open list stops saying a payment lapses once its hour comes.
+  const now = useMinuteClock();
+  const notifications = useNotificationPages(fetcher);
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const invalidate = () =>
@@ -101,7 +100,7 @@ export function StaffNotificationsScreen() {
       </Screen>
     );
   }
-  if (notifications.isError || notifications.data.status !== 200) {
+  if (notifications.failed) {
     return (
       <Screen style={styles.screen}>
         {header()}
@@ -113,7 +112,7 @@ export function StaffNotificationsScreen() {
     );
   }
 
-  const items = notifications.data.data.items.filter((item) => !removal.isRemoved(item.id));
+  const items = notifications.items.filter((item) => !removal.isRemoved(item.id));
   if (items.length === 0) {
     // E-F08, E-F08a: the drawing and the title; the header leads back.
     return (
@@ -149,8 +148,9 @@ export function StaffNotificationsScreen() {
   const remove = (notification: NotificationDto) => removal.remove(notification.id);
   // Walkthrough n.º 12 (E-F07): the Administrator's reviews, not grouped.
   const split =
-    role === "administrator" ? splitStaffNotices(items) : { pending: [], decided: [], rest: items };
-  const now = new Date();
+    role === "administrator"
+      ? splitStaffNotices(items, now)
+      : { pending: [], decided: [], rest: items };
   return (
     <Screen style={styles.screen}>
       {header(
@@ -167,6 +167,7 @@ export function StaffNotificationsScreen() {
       )}
       <FootScrollView
         contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
+        onScroll={notifications.onScroll}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
         testID="notifications-scroll"

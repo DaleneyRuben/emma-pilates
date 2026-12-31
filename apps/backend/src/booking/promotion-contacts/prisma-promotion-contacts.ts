@@ -6,6 +6,7 @@ import {
   type PrismaClient,
 } from '../../generated/prisma/client';
 import type { AdministratorActor } from '../administration/administration-errors';
+import { phoneMatches } from '../phone-search';
 import { containsPattern } from '../search-pattern';
 import type {
   PromotionContactFilter,
@@ -30,17 +31,27 @@ const filterCondition = ({
   const pattern = containsPattern(query);
   return Prisma.sql`${ofKind} AND (booking.search_text(name) LIKE booking.search_text(${pattern})
     OR booking.search_text(email) LIKE booking.search_text(${pattern})
-    OR phone ILIKE ${pattern})`;
+    OR ${phoneMatches(Prisma.sql`phone`, query)})`;
 };
 
 // FIX-060 (walkthrough finding 85): former Clients' Promotion Contacts and
 // every live Client of the directory, whatever her Promotions Consent says,
 // read with her current name, email, and phone, as one list. Who carries the
-// mark «No quiere promociones» stays out of it (owner, 2026-12-24).
+// mark «No quiere promociones» stays out of it (owner, 2026-12-24), her former
+// account too.
 const contacts = Prisma.sql`(
   SELECT id, 'former_client' AS kind, name, email, phone, consented_at AS since
   FROM booking.promotion_contacts
   WHERE deleted_at IS NULL AND withdrawn_at IS NULL
+    AND NOT EXISTS (
+      SELECT 1
+      FROM booking.clients refused
+      JOIN system.accounts own
+        ON own.client_id = refused.id AND own.deleted_at IS NULL
+      WHERE refused.deleted_at IS NULL
+        AND refused.promotions_refused_at IS NOT NULL
+        AND lower(own.email) = lower(promotion_contacts.email)
+    )
   UNION ALL
   SELECT client.id, 'client', client.name, account.email, client.phone,
     client.created_at

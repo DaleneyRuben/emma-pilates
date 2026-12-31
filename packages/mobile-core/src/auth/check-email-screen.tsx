@@ -14,7 +14,9 @@ import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api"
 import { checkEmailLayout } from "./check-email-layout";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { useCountdown } from "./countdown";
+import type { EmailRequestLog } from "./email-request-log";
 import { type PendingRegistration, RegistrationLapsed } from "./pending-registration-screens";
+import { limitKeepsSentLink, ownWaitCopy } from "./request-limit-copy";
 import { SentEmail } from "./sent-email";
 import { useRegistrationConfirmed } from "./use-registration-confirmed";
 
@@ -26,6 +28,7 @@ import { useRegistrationConfirmed } from "./use-registration-confirmed";
  */
 export function CheckEmailScreen({
   api,
+  emailRequestLog,
   onBack,
   onCancelled,
   onConfirmed,
@@ -36,6 +39,7 @@ export function CheckEmailScreen({
   resendOnOpen = false,
 }: {
   api: AuthenticationApi;
+  emailRequestLog: EmailRequestLog;
   onBack: () => void;
   onCancelled: () => void;
   /** The email was confirmed elsewhere meanwhile (C01c2). */
@@ -53,6 +57,7 @@ export function CheckEmailScreen({
   const [submitting, setSubmitting] = useState(false);
   const [sheet, setSheet] = useState<CheckEmailSheetKind>(null);
   const [waitSeconds, startWait] = useCountdown();
+  const [waitMessage, setWaitMessage] = useState(limitKeepsSentLink);
   const { height, width } = useWindowDimensions();
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const layout = checkEmailLayout({ height, insetTop, width });
@@ -67,13 +72,33 @@ export function CheckEmailScreen({
     return <RegistrationLapsed onBack={onBack} onRegisterAgain={onRegisterAgain} />;
   }
 
+  /** V03-24: the address's own wait, unless the server gave a longer one. */
+  function waits(): boolean {
+    const own = emailRequestLog.wait(pending.email);
+    if (own === null || own.seconds < waitSeconds) return waitSeconds > 0;
+    startWait(own.seconds);
+    setWaitMessage(ownWaitCopy(own.limit));
+    return true;
+  }
+
+  function openOptions() {
+    waits();
+    setSheet("options");
+  }
+
   async function resend() {
+    if (waits()) {
+      setSheet("options");
+      return;
+    }
     setSubmitting(true);
     setResent(false);
     setFailure(null);
 
     try {
-      await api.resendRegistrationVerification(pending.registrationContinuation);
+      await emailRequestLog.send(pending.email, () =>
+        api.resendRegistrationVerification(pending.registrationContinuation),
+      );
       setSheet(null);
       setResent(true);
       onResent();
@@ -86,6 +111,7 @@ export function CheckEmailScreen({
       } else {
         // The countdown lives on the sheet's row (C01c5).
         startWait(wait);
+        setWaitMessage(limitKeepsSentLink);
         setSheet("options");
       }
     } finally {
@@ -163,7 +189,7 @@ export function CheckEmailScreen({
             <OutlinedButton
               busy={submitting && sheet === null}
               label="No me llegó"
-              onPress={() => setSheet("options")}
+              onPress={openOptions}
               tone="rose"
             />
           </>
@@ -200,6 +226,7 @@ export function CheckEmailScreen({
         onCorrect={correct}
         onResend={() => void resend()}
         submitting={submitting}
+        waitMessage={waitMessage}
         waitSeconds={waitSeconds}
       />
     </Screen>

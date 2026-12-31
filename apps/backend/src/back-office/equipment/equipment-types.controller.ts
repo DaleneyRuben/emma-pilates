@@ -17,6 +17,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -27,6 +28,8 @@ import type { PrincipalResolver } from '../../system-identity/authentication/bea
 import {
   BackOfficeController,
   backOfficeOperations,
+  idempotencyHeader,
+  optionalIdempotencyKey,
   parsed,
   requireId,
   run,
@@ -169,17 +172,24 @@ export class AdministratorEquipmentStocksController extends EquipmentTypeControl
 
   @Post('damage')
   @ApiOperation({ operationId: 'reportEquipmentStockDamage' })
+  // Optional: an app or a page from before 2026-12-31 sends none.
+  @ApiHeader({ ...idempotencyHeader, required: false })
   @ApiBody({ type: EquipmentDamageInputDto })
   @ApiCreatedResponse({ type: EquipmentIssueDto })
   @Header('Cache-Control', 'no-store')
   async damage(
     @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') key: string | undefined,
     @Body() body: unknown,
   ): Promise<EquipmentIssueDto> {
     const input = parsed(parseDamageInput(body), 'Invalid damage report');
     const principal = await this.authenticate(authorization);
     return run(() =>
-      this.operations.equipmentStocks.reportStockDamage(input, principal),
+      this.operations.equipmentStocks.reportStockDamage(
+        input,
+        principal,
+        optionalIdempotencyKey(key),
+      ),
     );
   }
 }

@@ -29,8 +29,10 @@ export function useEvaluationCommands(
 ) {
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
+  // Test 304 B: a cancellation that seemed to fail may have landed.
+  const [notCancelledId, setNotCancelledId] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
-  const [receiptReady, setReceiptReady] = useState<Record<string, true>>({});
+  const [receiptSentAt, setReceiptSentAt] = useState<Record<string, number>>({});
   const [movingBusy, setMovingBusy] = useState(false);
   // One upload at a time, even for two taps before the next render.
   const uploadBusy = useRef(false);
@@ -57,6 +59,11 @@ export function useEvaluationCommands(
       queryClient.invalidateQueries({ queryKey: getListEvaluationSlotsQueryKey() }),
     ]);
 
+  const clearFailure = () => {
+    setFailure(null);
+    setNotCancelledId(null);
+  };
+
   const fail = (message: string) => {
     setFailure(message);
     AccessibilityInfo.announceForAccessibility(message);
@@ -64,6 +71,7 @@ export function useEvaluationCommands(
 
   const cancel = async (evaluation: ClientEvaluationDto) => {
     setFailure(null);
+    setNotCancelledId(evaluation.id);
     try {
       const response = await cancelEvaluation(evaluation.id, undefined, fetcher);
       if (response.status !== 204) fail("No pudimos cancelar la evaluación. Inténtalo de nuevo.");
@@ -81,7 +89,7 @@ export function useEvaluationCommands(
   const attachReceipt = async (evaluation: ClientEvaluationDto): Promise<ReceiptOutcome> => {
     if (uploadBusy.current) return "skipped";
     uploadBusy.current = true;
-    setFailure(null);
+    clearFailure();
     setUploadingId(evaluation.id);
     try {
       const picked = await pickReceipt();
@@ -97,7 +105,7 @@ export function useEvaluationCommands(
         fail("No pudimos adjuntar el comprobante. Inténtalo de nuevo.");
         return "failed";
       }
-      setReceiptReady((current) => ({ ...current, [evaluation.id]: true }));
+      setReceiptSentAt((current) => ({ ...current, [evaluation.id]: Date.now() }));
       await refresh();
       return "attached";
     } catch {
@@ -116,7 +124,7 @@ export function useEvaluationCommands(
   ): Promise<ClientEvaluationDto | null> => {
     if (movingBusy) return null;
     setMovingBusy(true);
-    setFailure(null);
+    clearFailure();
     try {
       const response = await moveEvaluation(
         evaluation.id,
@@ -143,11 +151,15 @@ export function useEvaluationCommands(
   return {
     attachReceipt,
     cancel,
-    clearFailure: () => setFailure(null),
-    failure,
+    clearFailure,
+    /** Null once her list, `upcoming`, no longer has the one she could not cancel. */
+    failureOver: (upcoming: readonly ClientEvaluationDto[]) =>
+      notCancelledId === null || upcoming.some(({ id }) => id === notCancelledId) ? failure : null,
     move,
     movingBusy,
-    receiptReady,
+    /** She sent a receipt that a list read at `readAt` does not know about yet. */
+    sentReceiptSince: (evaluationId: string, readAt: number) =>
+      (receiptSentAt[evaluationId] ?? 0) > readAt,
     uploadingId,
   };
 }

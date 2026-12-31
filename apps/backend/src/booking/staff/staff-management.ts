@@ -8,6 +8,7 @@ import {
   requireAdministrator,
   requireBranchAssigner,
   requireManageable,
+  requireAttendanceSaved,
   requireNoTrainerCommitments,
   requireNotLastAdministrator,
   reread,
@@ -188,6 +189,10 @@ export const changeStaffRole = async (
         staffMemberId: member.id,
         now,
       });
+      await requireAttendanceSaved(transaction, {
+        staffMemberId: member.id,
+        now,
+      });
     }
     if (member.role === 'nutritionist') {
       await transaction.endNutritionistAvailability({
@@ -297,6 +302,10 @@ export const deactivateStaffMember = async (
     await requireNotLastAdministrator(transaction, member);
     if (member.role === 'trainer') {
       await requireNoTrainerCommitments(transaction, {
+        staffMemberId: member.id,
+        now,
+      });
+      await requireAttendanceSaved(transaction, {
         staffMemberId: member.id,
         now,
       });

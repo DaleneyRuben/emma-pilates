@@ -40,9 +40,14 @@ export interface AuthenticationEmailWorkerBoss {
   ): Promise<string>;
 }
 
+export type AuthenticationEmailWorkerDependencies =
+  AuthenticationEmailProcessorDependencies & {
+    reportError?: (error: unknown, context: { job: string }) => void;
+  };
+
 const processJob = async (
   job: AuthenticationEmailWorkerJob,
-  dependencies: AuthenticationEmailProcessorDependencies,
+  dependencies: AuthenticationEmailWorkerDependencies,
   now: () => Date,
 ): Promise<AuthenticationEmailWorkerResult> => {
   let payload;
@@ -66,6 +71,12 @@ const processJob = async (
     return { id: job.id, status: 'completed', output: { outcome } };
   } catch (error) {
     const failure = classifyAuthenticationEmailFailure(error);
+    // The provider's own failures are counted by the queue; these are ours.
+    if (failure.category === 'database' || failure.category === 'unexpected') {
+      dependencies.reportError?.((error as Error).cause ?? error, {
+        job: AUTHENTICATION_EMAIL_QUEUE,
+      });
+    }
     return {
       id: job.id,
       status: failure.retryable ? 'failed' : 'deadletter',
@@ -76,7 +87,7 @@ const processJob = async (
 
 export const registerAuthenticationEmailWorker = async (
   boss: AuthenticationEmailWorkerBoss,
-  dependencies: AuthenticationEmailProcessorDependencies,
+  dependencies: AuthenticationEmailWorkerDependencies,
   now: () => Date = () => new Date(),
 ): Promise<void> => {
   await boss.work(

@@ -420,11 +420,20 @@ export const parseClientDirectoryExportQuery = (value: unknown) =>
 // IDN-009 (AW22 «Editar perfil»): the name and phone; the login email stays
 // the Client's own (IDN-008).
 export class UpdateAdminClientProfileDto {
-  @ApiProperty({ minLength: 1, maxLength: 100 })
-  name!: string;
+  @ApiPropertyOptional({
+    minLength: 1,
+    maxLength: 100,
+    description: 'Left as it is when absent',
+  })
+  name?: string;
 
-  @ApiProperty({ type: String, nullable: true, maxLength: 30 })
-  phone!: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 30,
+    description: 'Left as it is when absent',
+  })
+  phone?: string | null;
 
   @ApiPropertyOptional({
     description:
@@ -436,8 +445,8 @@ export class UpdateAdminClientProfileDto {
 export const parseUpdateAdminClientProfile = (value: unknown) =>
   z
     .strictObject({
-      name: z.string().max(100),
-      phone: z.string().max(30).nullable(),
+      name: z.string().max(100).optional(),
+      phone: z.string().max(30).nullable().optional(),
       promotionsRefused: z.boolean().optional(),
     })
     .safeParse(value);

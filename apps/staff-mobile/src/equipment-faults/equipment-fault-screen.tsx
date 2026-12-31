@@ -27,6 +27,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { faultOf, faultTitle, resolveNote } from "./fault-copy";
+import { useFaultPage } from "./use-open-fault-count";
 
 type FaultNavigation = {
   goBack: () => void;
@@ -66,6 +67,7 @@ export function EquipmentFaultScreen({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const title = faultTitle(issue);
+  const open = useFaultPage(branchId, "open");
   // Redesign E-H06T: beside the list, whose field already names the Branch.
   const inPanel = useInDetailPanel();
 
@@ -157,7 +159,7 @@ export function EquipmentFaultScreen({
         tone="primary"
         visible={asking}
       >
-        <Text variant="cuerpo">{resolveNote(issue)}</Text>
+        <Text variant="cuerpo">{resolveNote(issue, open.data)}</Text>
       </ConfirmationSheet>
     </Screen>
   );

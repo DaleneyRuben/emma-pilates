@@ -25,4 +25,9 @@ export interface NotificationReviewDto {
   decidedByName: string | null;
   /** @nullable */
   decidedAt: string | null;
+  /**
+   * When a paid Evaluation waiting for its confirmation lapses; only in `payment_expiring`
+   * @nullable
+   */
+  expiresAt?: string | null;
 }

@@ -1,5 +1,5 @@
 import { deviceStorage } from "@pilates/mobile-core";
-import { type SetStateAction, useCallback, useEffect, useState } from "react";
+import { type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
 import type { AttendanceOutcome } from "../ui/attendance-choice";
 
@@ -29,7 +29,8 @@ function store(sessionId: string, marks: RosterMarks | undefined): Promise<void>
     .then(async () => {
       const all = await readAll();
       if (marks === undefined || Object.keys(marks).length === 0) delete all[sessionId];
-      else all[sessionId] = marks;
+      // The ones kept from an earlier visit stay under this visit's.
+      else all[sessionId] = { ...all[sessionId], ...marks };
       await deviceStorage.setItem(preClassMarksKey, JSON.stringify(all));
     })
     .catch(() => undefined);
@@ -39,26 +40,30 @@ function store(sessionId: string, marks: RosterMarks | undefined): Promise<void>
 /**
  * The Trainer's unsaved taps on one class (owner decision 1.2b, E-I07T):
  * they live on the device until attendance is saved, so marks made before
- * the class survive leaving the roster. `stored` says the class came back
- * with marks, so the roster reopens on attendance.
+ * the class survive leaving the roster. `kept` are the ones an earlier visit
+ * left, which never stand over a saved outcome; `marks` are this visit's.
+ * `latest` reads them at once, before a tap is drawn.
+ * `stored` says the class came back with marks, so the roster reopens on
+ * attendance.
  */
 export function useRosterMarks(sessionId: string): {
   clear: () => void;
+  kept: RosterMarks;
+  latest: () => RosterMarks;
   marks: RosterMarks;
   setMarks: (update: SetStateAction<RosterMarks>) => void;
   stored: boolean;
 } {
   const [marks, setLocal] = useState<RosterMarks>({});
-  const [stored, setStored] = useState(false);
+  const [kept, setKept] = useState<RosterMarks>({});
+  const taps = useRef<RosterMarks>({});
 
   useEffect(() => {
     let live = true;
     void readAll().then((all) => {
       const saved = all[sessionId];
       if (!live || saved === undefined || Object.keys(saved).length === 0) return;
-      setStored(true);
-      // A tap made while the store was read stays over the stored mark.
-      setLocal((current) => ({ ...saved, ...current }));
+      setKept(saved);
     });
     return () => {
       live = false;
@@ -66,19 +71,20 @@ export function useRosterMarks(sessionId: string): {
   }, [sessionId]);
 
   const setMarks = useCallback(
-    (update: SetStateAction<RosterMarks>) =>
-      setLocal((current) => {
-        const next = typeof update === "function" ? update(current) : update;
-        void store(sessionId, next);
-        return next;
-      }),
+    (update: SetStateAction<RosterMarks>) => {
+      taps.current = typeof update === "function" ? update(taps.current) : update;
+      setLocal(taps.current);
+      void store(sessionId, taps.current);
+    },
     [sessionId],
   );
+  const latest = useCallback(() => taps.current, []);
   const clear = useCallback(() => {
+    taps.current = {};
     setLocal({});
-    setStored(false);
+    setKept({});
     void store(sessionId, undefined);
   }, [sessionId]);
 
-  return { clear, marks, setMarks, stored };
+  return { clear, kept, latest, marks, setMarks, stored: Object.keys(kept).length > 0 };
 }

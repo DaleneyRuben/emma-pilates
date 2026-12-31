@@ -47,7 +47,7 @@ type SessionManagerOptions = {
 
 /**
  * Audit rows 35–36: the saved session could not be checked at launch, because
- * the server did not answer in time or could not be reached. The session is
+ * the server did not answer in time, failed, or could not be reached. The session is
  * not lost: the app says so with «Reintentar» instead of showing Login.
  */
 export class SessionUnreachableError extends Error {
@@ -340,7 +340,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
       try {
         return await resolveInTime(credential);
       } catch (error) {
-        // Only no answer is unreachable; any other failure (a 500) is a real error.
+        // No answer, or a server that fails, is unreachable; the rest is a real error.
         throw failedToConnect(error) ? new SessionUnreachableError(error) : error;
       }
     },

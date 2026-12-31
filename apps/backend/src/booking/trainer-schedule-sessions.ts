@@ -1,9 +1,5 @@
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
-import {
-  boliviaDate,
-  boliviaInstant,
-  boliviaMonth,
-} from '../time/bolivia-time';
+import { boliviaDate, boliviaInstant } from '../time/bolivia-time';
 import {
   cancellationFields,
   countBookingsAtCancellation,
@@ -33,15 +29,20 @@ const sessionSelect = {
   },
 } as const satisfies Prisma.SessionSelect;
 
-// BG-4: the attendance-reminder sweep's «still due» rule without its sent
-// column: a held class that ended, someone booked, and no Attendance saved.
-const pendingAttendance = (now: Date): Prisma.SessionWhereInput => ({
+/** A held class with someone booked and no Attendance saved. */
+export const attendanceMissing = {
   state: 'SCHEDULED',
-  endsAt: { lte: now },
   bookings: { some: { state: 'BOOKED' } },
   NOT: {
     bookings: { some: { state: 'BOOKED', attendanceRecord: { isNot: null } } },
   },
+} satisfies Prisma.SessionWhereInput;
+
+// BG-4: the attendance-reminder sweep's «still due» rule without its sent
+// column: one that ended.
+const pendingAttendance = (now: Date): Prisma.SessionWhereInput => ({
+  ...attendanceMissing,
+  endsAt: { lte: now },
 });
 
 const readSessions = async (
@@ -102,28 +103,20 @@ export const findTrainerScheduleSessions =
   };
 
 // BG-4 «Pendiente de ayer»: earlier days' classes still without Attendance,
-// oldest first, back to the first day of the previous month (the pay
-// statement that a late Attendance can still change).
+// oldest first. Attendance never closes and an unsaved class pays Bs 0 until
+// it is saved, so one stays however old it is.
 export const findTrainerPendingAttendance =
   (prisma: PrismaClient, now: () => Date = () => new Date()) =>
   async (input: {
     trainerStaffMemberId: string;
   }): Promise<TrainerScheduleSession[]> => {
     const instant = now();
-    const today = boliviaDate(instant);
-    const thisMonth = boliviaMonth(instant);
-    const previousMonth = new Date(
-      Date.UTC(thisMonth.getUTCFullYear(), thisMonth.getUTCMonth() - 1, 1),
-    );
     return readSessions(
       prisma,
       {
         trainerStaffMemberId: input.trainerStaffMemberId,
         ...pendingAttendance(instant),
-        startsAt: {
-          gte: boliviaInstant(previousMonth, 0),
-          lt: boliviaInstant(today, 0),
-        },
+        startsAt: { lt: boliviaInstant(boliviaDate(instant), 0) },
       },
       instant,
     );

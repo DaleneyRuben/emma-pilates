@@ -24,6 +24,15 @@ describe("parsePushPayload (ADR-0036)", () => {
     });
   });
 
+  // V11-21: the first-90-days notices carry their day in the type.
+  it.each(["lifecycle_week_1", "lifecycle_day_2", "lifecycle_day_30", "lifecycle_day_90"])(
+    "accepts the type %s",
+    (type) => {
+      const payload = { ...valid, type, destinationType: null, destinationId: null };
+      expect(parsePushPayload(payload)).toEqual(payload);
+    },
+  );
+
   it("keeps only the known fields", () => {
     expect(parsePushPayload({ ...valid, scopeKey: "@emma-pilates/client" })).toEqual(valid);
   });

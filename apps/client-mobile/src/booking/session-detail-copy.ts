@@ -9,6 +9,10 @@ export const planStartsLine = (startsOn: string): string =>
 export const planEndsLine = (endsOn: string): string =>
   `Tu plan termina el ${formatCivilDate(endsOn)}.`;
 
+/** V02-16: why the server no longer takes anyone into the class. */
+export const classStartedLine = "Esta clase ya empezó.";
+export const classCancelledLine = "Esta clase se canceló.";
+
 /** Why a Booking or a waitlist entry was refused, from the API's problem body. */
 export function problemMessage(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return null;

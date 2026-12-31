@@ -1,10 +1,7 @@
 import {
-  type ClientEmailDeliveryDto,
   type ClientInvitationDto,
   formatListDate,
-  getClientEmailDelivery,
   getClientInvitation,
-  getGetClientEmailDeliveryQueryKey,
   getGetClientInvitationQueryKey,
   resendClientInvitation,
 } from "@pilates/api-contracts";
@@ -20,6 +17,7 @@ import { StatusPill } from "../../components/ui/status-pill";
 import { EmailLimitNotice } from "../staff/staff-email-limit";
 import { isAccountEmailLimit } from "../staff/staff-problems";
 import { useEmailLimit } from "../staff/use-email-limit";
+import { clientEmailDeliveryQueryOptions } from "./client-email-delivery-query";
 
 type Result = { ok: boolean; message: string };
 
@@ -48,13 +46,7 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
   });
   // Walkthrough n.º 2 (RW-clientas-ficha-correo-rebotado): Resend reported a
   // hard bounce, so the notice says so; unreadable, it stays «Pendiente».
-  const delivery = useQuery({
-    queryKey: getGetClientEmailDeliveryQueryKey(clientId),
-    queryFn: async ({ signal }) =>
-      (await getClientEmailDelivery(clientId, { signal }, adminFetch))
-        .data as ClientEmailDeliveryDto,
-    staleTime: 0,
-  });
+  const delivery = useQuery(clientEmailDeliveryQueryOptions(clientId));
   const bounced = delivery.data?.bounced === true;
   const resend = useMutation({
     mutationFn: async () =>
@@ -92,6 +84,10 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
     }
   };
 
+  // She registered herself: her password exists, only her email is unconfirmed.
+  const unconfirmed =
+    isApiError(invitation.error) &&
+    invitation.error.code === "client_verification_pending";
   const expiry = expiryLine(invitation.data?.activationExpiresAt);
   // A 4xx means there is no invitation to follow up (a self-registered
   // Client, or one already activated); anything else can be read again.
@@ -115,7 +111,9 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
       <p>
         {bounced
           ? `No pudimos entregar el correo de activación a ${delivery.data?.email}: esa dirección no existe. Confirma el correo con la clienta.`
-          : "Todavía no abrió el enlace del correo para crear su contraseña."}
+          : unconfirmed
+            ? "Todavía no confirmó su correo."
+            : "Todavía no abrió el enlace del correo para crear su contraseña."}
       </p>
       {expiry === null || bounced ? null : <p>{expiry}</p>}
       {result === null ? null : result.ok ? (

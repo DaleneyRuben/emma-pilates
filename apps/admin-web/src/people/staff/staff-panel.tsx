@@ -1,8 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { StaffMemberDto } from "@pilates/api-contracts";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { isApiError } from "../../api/problem";
 import {
   Form,
   FormControl,
@@ -36,10 +37,11 @@ import {
 } from "./staff-form-schema";
 import {
   accountEmailLimitMessage,
+  inviteAgainLater,
   isAccountEmailLimit,
   staffProblem,
 } from "./staff-problems";
-import { useStaffChange } from "./staff-queries";
+import { hasWorkingInvitation, useStaffChange } from "./staff-queries";
 import { StaffReadOnly } from "./staff-read-only";
 import { StaffRoleFields } from "./staff-role-fields";
 import { PayPeriodField } from "./pay-period/pay-period-field";
@@ -58,6 +60,7 @@ const helpers: Partial<Record<keyof StaffFormInput, string>> = {
 // Link; nobody sees or relays a password.
 function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
   const change = useStaffChange();
+  const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
   const [accountWait, startAccountWait] = useCountdown();
   const form = useForm<StaffFormInput, unknown, StaffFormOutput>({
@@ -93,6 +96,18 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
       } catch (error) {
         if (isAccountEmailLimit(error)) {
           startAccountWait(error.problem.retryAfterSeconds ?? 0);
+          return;
+        }
+        // One code for two cases: an invitation still pending, whose link
+        // works, and one that was cancelled, whose links do not.
+        if (
+          isApiError(error) &&
+          error.code === "email_throttled" &&
+          !(await hasWorkingInvitation(queryClient, values.email).catch(
+            () => false,
+          ))
+        ) {
+          setFailure(inviteAgainLater(error.problem.retryAfterSeconds ?? 0));
           return;
         }
         const problem = staffProblem(error);

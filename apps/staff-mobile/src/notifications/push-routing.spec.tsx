@@ -78,20 +78,24 @@ describe("Staff push notifications (NOT-002)", () => {
     await waitFor(() => expect(device.state.badgeCounts.at(-1)).toBe(2));
   });
 
-  it("opens the submitted payment from a tapped push", async () => {
-    const { device, screen } = await renderAdministrator();
+  // V07-04: a payment about to lapse opens the same screen as a receipt.
+  it.each(["payment_submitted", "payment_expiring"])(
+    "opens the payment of a tapped %s",
+    async (type) => {
+      const { device, screen } = await renderAdministrator();
 
-    await act(async () =>
-      device.tap({
-        notificationId,
-        type: "payment_submitted",
-        destinationType: "payment",
-        destinationId: paymentId,
-      }),
-    );
+      await act(async () =>
+        device.tap({
+          notificationId,
+          type,
+          destinationType: "payment",
+          destinationId: paymentId,
+        }),
+      );
 
-    await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen());
-  });
+      await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen());
+    },
+  );
 
   // E-D43: «Venta con error» names the sale; it opens the report, not Confirmar pago.
   it("opens the sale mistake from a tapped push", async () => {

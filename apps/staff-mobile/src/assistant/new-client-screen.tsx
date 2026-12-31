@@ -45,6 +45,9 @@ type NewClientNavigation = {
   replace: (screen: "ClientOverview", params: { clientId: string; reopened?: boolean }) => void;
 };
 
+// The longest name and code an account takes (inviteClient).
+const nameLength = 120;
+const codeLength = 64;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Walkthrough 20: only a trainer or a friend hands over a code.
@@ -71,6 +74,8 @@ export function NewClientScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [emailInUse, setEmailInUse] = useState(false);
+  // An address the server refused: E-C06 says it as one badly written.
+  const [emailRefused, setEmailRefused] = useState(false);
   const [accountLimited, setAccountLimited] = useState(false);
   const [waitSeconds, startWait] = useCountdown();
   const [selfRegistered, setSelfRegistered] = useState<{
@@ -81,7 +86,7 @@ export function NewClientScreen() {
   const nameError = submitted && name.trim().length === 0 ? "Escribe el nombre." : undefined;
   const emailError = emailInUse
     ? "Este correo ya pertenece a otra cuenta."
-    : submitted && !emailPattern.test(email.trim())
+    : emailRefused || (submitted && !emailPattern.test(email.trim()))
       ? "Escribe un correo válido."
       : undefined;
 
@@ -118,6 +123,7 @@ export function NewClientScreen() {
     setSubmitted(true);
     setFailure(null);
     setEmailInUse(false);
+    setEmailRefused(false);
     setAccountLimited(false);
     setCodeUnknown(false);
     if (
@@ -150,6 +156,13 @@ export function NewClientScreen() {
         setCodeUnknown(true);
       } else if (problem?.code === "email_in_use") {
         setEmailInUse(true);
+      } else if (
+        problem?.code === "invalid_request" &&
+        name.trim().length <= nameLength &&
+        code.length <= codeLength
+      ) {
+        setEmailRefused(true);
+        setIncompleteSaves((count) => count + 1);
       } else if (problem?.code === accountEmailLimitCode) {
         startWait(problem.retryAfterSeconds);
         setAccountLimited(true);
@@ -244,6 +257,7 @@ export function NewClientScreen() {
                   onChangeText={(value) => {
                     setEmail(value);
                     setEmailInUse(false);
+                    setEmailRefused(false);
                   }}
                   testID="new-client-email"
                   value={email}

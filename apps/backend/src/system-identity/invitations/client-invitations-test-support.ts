@@ -44,7 +44,8 @@ export const createTransaction = (
   removeInvitation: jest.fn().mockResolvedValue(undefined),
   scheduleAuthenticationEmail: jest.fn().mockResolvedValue(undefined),
   recordAudit: jest.fn().mockResolvedValue(undefined),
-  isEmailBounced: jest.fn().mockResolvedValue(false),
+  findClientEmail: jest.fn().mockResolvedValue(invitation.email),
+  emailBouncedAt: jest.fn().mockResolvedValue(null),
   ...overrides,
 });
 

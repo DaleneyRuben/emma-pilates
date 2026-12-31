@@ -2,7 +2,7 @@ import type { StaffMemberDto } from "@pilates/api-contracts";
 import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
-import { staffProblem } from "./staff-problems";
+import { memberProblem } from "./staff-problems";
 import { useStaffChange } from "./staff-queries";
 
 // Deactivation disables the Account and revokes every Authentication
@@ -29,7 +29,7 @@ export function DeactivateAction({
       onDone(`${member.name} ya no tiene acceso: cerramos todas sus sesiones.`);
     } catch (error) {
       setConfirming(false);
-      onFailure(staffProblem(error).message);
+      onFailure(memberProblem(error, member).message);
     }
   };
 

@@ -35,6 +35,23 @@ describe("createDefaultMobileRuntime", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer protected-credential");
   });
 
+  // V03-24: signed in she never sees the forms that read it, and an address a
+  // day old would stay on her phone.
+  it("reads the kept email requests at launch, so the old ones are forgotten", () => {
+    const emailRequestLog = {
+      load: jest.fn(async () => undefined),
+      send: jest.fn(),
+      wait: jest.fn(),
+    };
+    createDefaultMobileRuntime({
+      acceptedIdentityKind: "client",
+      credentialStore: { clear: jest.fn(), load: jest.fn(), save: jest.fn() },
+      emailRequestLog,
+    });
+
+    expect(emailRequestLog.load).toHaveBeenCalledTimes(1);
+  });
+
   // Audit 1.7.0, common cause A: the wiring every screen's reads go through.
   it("fails a read the server answered with an error, and hands over a refused write", async () => {
     jest

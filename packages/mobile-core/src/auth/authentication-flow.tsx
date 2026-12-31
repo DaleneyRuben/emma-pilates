@@ -4,6 +4,7 @@ import { BackHandler } from "react-native";
 import type { AuthenticationLinkIntent } from "../ingress/verified-link";
 import type { AuthenticationApi } from "./authentication-api";
 import { CheckEmailScreen } from "./check-email-screen";
+import { createEmailRequestLog, type EmailRequestLog } from "./email-request-log";
 import {
   type BiometricLock,
   LoginScreen,
@@ -34,6 +35,8 @@ type AuthenticationFlowProps = {
   intent?: AuthenticationLinkIntent | null;
   notice?: string | null;
   biometricLock?: BiometricLock;
+  /** What this phone asked for each address, kept across launches (V03-24). */
+  emailRequestLog?: EmailRequestLog;
   /**
    * Called once a link's screen has used it (verified, invalid, left for
    * Login, or signed in), so the app forgets it (walkthrough n.º 17).
@@ -77,6 +80,7 @@ export function AuthenticationFlow({
   api,
   intent,
   biometricLock,
+  emailRequestLog: keptRequestLog,
   notice = null,
   onIntentHandled,
   onLogin,
@@ -97,6 +101,9 @@ export function AuthenticationFlow({
     restore: intent === null || intent === undefined,
     store: pendingRegistrationStore,
   });
+
+  const [emailRequestLog] = useState(() => keptRequestLog ?? createEmailRequestLog());
+  useEffect(() => void emailRequestLog.load(), [emailRequestLog]);
 
   // A link received while the flow is up opens its screen in the same render
   // (state adjusted when a prop changes, as the React docs prescribe).
@@ -157,6 +164,7 @@ export function AuthenticationFlow({
     return (
       <RegistrationScreen
         api={api}
+        emailRequestLog={emailRequestLog}
         initialReferralCode={link?.type === "referral-invite" ? link.token : suggestedReferralCode}
         onBack={showLogin}
         readClipboardCode={readClipboardCode}
@@ -173,6 +181,7 @@ export function AuthenticationFlow({
     return (
       <CheckEmailScreen
         api={api}
+        emailRequestLog={emailRequestLog}
         onBack={showLogin}
         onCancelled={() => {
           setPending(null);
@@ -207,6 +216,7 @@ export function AuthenticationFlow({
     return (
       <CorrectEmailScreen
         api={api}
+        emailRequestLog={emailRequestLog}
         onBack={() => setRoute("check-email")}
         onCorrected={(corrected) => {
           setPending(corrected);

@@ -43,6 +43,8 @@ const operation = (): Operation =>
   jest.fn<(...args: unknown[]) => Promise<unknown>>();
 
 // BKO-004: AW37's Equipment and faults, AW02's flags, and S26's report.
+const reportKey = '99999999-9999-4999-8999-999999999999';
+
 describe('equipment endpoints (e2e)', () => {
   let app: INestApplication<App>;
   const equipment = {
@@ -174,6 +176,7 @@ describe('equipment endpoints (e2e)', () => {
     await server()
       .post(`/api/v1/administrator/equipment/${equipmentId}/issues`)
       .set('authorization', bearer)
+      .set('idempotency-key', reportKey)
       .send({ description: 'El resorte rojo se soltó.', outOfService: true })
       .expect(201)
       .expect(({ body }) => expect(body).toEqual(issue));
@@ -184,6 +187,7 @@ describe('equipment endpoints (e2e)', () => {
         outOfService: true,
       },
       expect.anything(),
+      reportKey,
     );
     await server()
       .post(`/api/v1/administrator/equipment/${equipmentId}/issues`)
@@ -266,6 +270,7 @@ describe('equipment endpoints (e2e)', () => {
     await server()
       .post(`/api/v1/trainer/sessions/${sessionId}/equipment-issues`)
       .set('authorization', bearer)
+      .set('idempotency-key', reportKey)
       .send({
         equipmentId,
         description: 'El resorte rojo se soltó.',
@@ -280,6 +285,7 @@ describe('equipment endpoints (e2e)', () => {
         outOfService: true,
       },
       expect.anything(),
+      reportKey,
     );
     await server()
       .post(`/api/v1/trainer/sessions/not-a-uuid/equipment-issues`)

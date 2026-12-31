@@ -14,9 +14,17 @@ import { Button } from "../components/ui/button";
 import { IconDisc } from "../components/ui/icon-disc";
 import { Gift } from "../components/ui/icons";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
-import { givenOn, grantedLine, owedLine } from "./campaign-copy";
+import {
+  campaignsGivenBefore,
+  givenOn,
+  grantedLine,
+  owedLine,
+  pastCampaignLine,
+  type LostGrant,
+} from "./campaign-copy";
 import {
   campaignSchema,
+  classesEach,
   type CampaignInput,
   type CampaignOutput,
 } from "./campaign-form";
@@ -35,6 +43,9 @@ const failureMessage = (error: unknown): string => {
   }
   return "No pudimos dar las clases. Inténtalo de nuevo.";
 };
+
+const sameCampaign = (sent: CampaignOutput, now: CampaignInput): boolean =>
+  sent.name === now.name.trim() && sent.classes === classesEach(now.classes);
 
 const historyColumns: ColumnDef<PastCampaignDto>[] = [
   { accessorKey: "name", header: "Campaña" },
@@ -68,6 +79,7 @@ export function CampaignPage() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [lost, setLost] = useState<LostGrant | null>(null);
   const [result, setResult] = useState<{
     granted: number;
     classes: number;
@@ -85,10 +97,51 @@ export function CampaignPage() {
     setPanelOpen(open);
   };
 
+  const readGiven = () =>
+    queryClient.invalidateQueries({
+      queryKey: campaignPreviewQueryOptions().queryKey,
+    });
+
+  // After a lost answer the campaigns given are read again before asking, and
+  // one that turns out to be given is shown in the panel first.
+  const ask = async () => {
+    setFailure(null);
+    if (lost !== null && preview.isPaused) {
+      setFailure(failureMessage(null));
+      return;
+    }
+    if (lost !== null && (preview.isError || preview.isFetching)) {
+      const typed = campaignSchema.parse(form.getValues());
+      const read = await preview.refetch();
+      // Changed or closed while it was read: nothing to ask any more.
+      if (!sameCampaign(typed, form.getValues())) return;
+      if (read.isError || read.data === undefined) {
+        setFailure(failureMessage(read.error));
+        return;
+      }
+      const past = read.data.pastCampaigns ?? [];
+      if (
+        pastCampaignLine(
+          typed.name,
+          campaignsGivenBefore(typed, past, lost),
+        ) !== null
+      ) {
+        return;
+      }
+    }
+    setConfirming(true);
+  };
+
   const confirm = async () => {
     const values = campaignSchema.parse(form.getValues());
+    const past = campaignsGivenBefore(
+      values,
+      preview.data?.pastCampaigns ?? [],
+      lost,
+    );
     try {
       const granted = await grant.mutateAsync(values);
+      setLost(null);
       // An older backend answers without `owed`.
       const owed = granted.owed ?? [];
       setResult({
@@ -99,14 +152,15 @@ export function CampaignPage() {
       // Walkthrough finding 92: an empty form cannot give the classes twice,
       // and the refreshed preview now names this campaign as given.
       form.reset();
-      void queryClient.invalidateQueries({
-        queryKey: campaignPreviewQueryOptions().queryKey,
-      });
+      void readGiven();
       setConfirming(false);
       setPanelOpen(false);
     } catch (error) {
       setFailure(failureMessage(error));
       setConfirming(false);
+      // The classes may have been given: only the answer is missing.
+      setLost({ ...values, past });
+      void readGiven();
     }
   };
 
@@ -134,7 +188,7 @@ export function CampaignPage() {
       )}
       {preview.isPending ? (
         <LoadingNotice>Cargando las clientas…</LoadingNotice>
-      ) : preview.isError ? (
+      ) : preview.data === undefined ? (
         <QueryFailure
           error={preview.error}
           what="las clientas de la campaña"
@@ -158,11 +212,9 @@ export function CampaignPage() {
             onOpenChange={changePanel}
             form={form}
             preview={preview.data}
+            lost={lost}
             failure={failure}
-            onSubmit={() => {
-              setFailure(null);
-              setConfirming(true);
-            }}
+            onSubmit={() => void ask()}
           />
         </>
       )}

@@ -25,8 +25,7 @@ export const daysOffWiring = {
       ) =>
         createPrismaDaysOff(prisma, {
           recordNotification,
-          cancelEvaluation: (evaluationId, principal) =>
-            evaluations.cancelEvaluationAsStaff(evaluationId, principal),
+          cancelEvaluation: evaluations.cancelAsStaffWithin,
         }),
     },
   ],

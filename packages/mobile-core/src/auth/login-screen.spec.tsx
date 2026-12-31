@@ -240,4 +240,21 @@ describe("LoginScreen", () => {
     expect(check).toHaveProp("width", 18);
     expect(check).toHaveProp("stroke", "#4A4A4A");
   });
+
+  // Owner, 2026-12-31 (V03-35): the keyboard adds a space after the address.
+  it("takes the address with spaces around it, and never trims the password", async () => {
+    const onSubmit = jest.fn().mockResolvedValue(undefined);
+    const screen = await render(<LoginScreen onSubmit={onSubmit} />);
+
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), " ana@example.com ");
+    await fireEvent.changeText(screen.getByLabelText("Contraseña"), " local password ");
+    await fireEvent.press(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        email: "ana@example.com",
+        password: " local password ",
+      }),
+    );
+  });
 });

@@ -9,6 +9,7 @@ import { createPrismaEmailSuppressions } from './system-identity/email-suppressi
 import { createWorkerLog } from './jobs/worker-log';
 import { createErrorReporter } from './monitoring/error-reporting';
 import { createHeartbeatPing } from './monitoring/heartbeat-ping';
+import { createExpiringEvaluationPaymentsJob } from './booking/evaluations/evaluation-payment-expiry';
 import { createPrismaEvaluationCommands } from './booking/evaluations/prisma-evaluation-commands';
 import { createPrismaSessionMaterializer } from './booking/sessions/prisma-session-materializer';
 import { createPrismaSessionStartChecks } from './booking/sessions/prisma-session-start-checks';
@@ -39,6 +40,7 @@ import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
 import { createSalaryReminders } from './back-office/payroll/salary-reminders';
 import { trainerMonthFacts } from './back-office/payroll/trainer-pay-facts';
 import { keepStoreReviewStudio } from './booking/store-review/review-upkeep';
+import { recomputeStudioFactsOfTheNight } from './studio/nightly-studio-facts';
 import { recomputeCurrentStudioMonth } from './studio/studio.module';
 import { boliviaDate } from './time/bolivia-time';
 import { startWorker } from './worker';
@@ -144,6 +146,11 @@ async function bootstrap(): Promise<void> {
         return evaluations.sendDueEvaluationReminders();
       },
     }),
+    expiringEvaluationPayments: createExpiringEvaluationPaymentsJob(
+      prisma,
+      now,
+      recordNotification,
+    ),
     classReminders: acrossStoreReviewWall(
       createClassReminderJob(prisma, now, recordNotification),
     ),
@@ -167,7 +174,15 @@ async function bootstrap(): Promise<void> {
       expoAccessToken: environment.EXPO_ACCESS_TOKEN,
       now,
     }),
-    studioFacts: { execute: () => recomputeCurrentStudioMonth(prisma) },
+    studioFacts: {
+      execute: () => {
+        const now = new Date();
+        return recomputeStudioFactsOfTheNight(prisma, {
+          now,
+          recompute: () => recomputeCurrentStudioMonth(prisma, now),
+        });
+      },
+    },
     storeReviewUpkeep: {
       execute: () => keepStoreReviewStudio(prisma, { now }),
     },

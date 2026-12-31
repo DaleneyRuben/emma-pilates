@@ -102,6 +102,9 @@ export function FailureNotice({ message }: { message: string | null }) {
   );
 }
 
+/** Booking ADR-0015: the reason of a refusal, which the other person reads, is 1 to 300 characters. */
+export const reasonMaxLength = 300;
+
 /** The first word of a name, as the boards address people («Motivo para Gabriela»). */
 export const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 

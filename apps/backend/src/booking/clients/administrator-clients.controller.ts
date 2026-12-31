@@ -74,8 +74,8 @@ export type AdministratorClientOperations = {
   updateProfile: (
     command: {
       clientId: string;
-      name: string;
-      phone: string | null;
+      name?: string;
+      phone?: string | null;
       promotionsRefused?: boolean;
     },
     principal: AuthenticatedPrincipal,

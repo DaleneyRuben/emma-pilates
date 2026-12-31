@@ -1,3 +1,4 @@
+import { auditActorOf, type AuditActor } from '../authentication/audit-actor';
 import type { StaffGenderName } from '../authentication/staff-gender';
 import type { AuthenticatedPrincipal } from '../authentication/resolve-authenticated-principal';
 
@@ -100,7 +101,7 @@ export type FeedbackListQuery = {
   type?: FeedbackType;
 };
 
-export type FeedbackActor = { accountId: string; staffMemberId: string };
+export type FeedbackActor = AuditActor;
 
 export interface FeedbackStore {
   send: (
@@ -157,10 +158,7 @@ const requireTriage = (principal: AuthenticatedPrincipal): FeedbackActor => {
   ) {
     throw new FeedbackError('feedback_access_denied');
   }
-  return {
-    accountId: principal.accountId,
-    staffMemberId: principal.identity.staffMemberId,
-  };
+  return auditActorOf(principal);
 };
 
 export const sendFeedback = async (

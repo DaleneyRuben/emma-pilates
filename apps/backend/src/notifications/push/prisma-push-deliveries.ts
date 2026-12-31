@@ -3,6 +3,8 @@ import {
   AccountDeviceDeactivationReason,
   NotificationDeliveryState,
 } from '../../generated/prisma/enums';
+import { createNotificationStore } from '../prisma-notification-store';
+import { notificationCutoff } from '../remove-notification';
 import type { DispatchPushDependencies } from './dispatch-push';
 import { isClassReminder, pushExpiry } from './push-expiry';
 import { reachableDevice } from './reachable-device';
@@ -117,9 +119,11 @@ export const createPrismaPushDeliveries = (
   },
 
   countUnread: (accountId) =>
-    prisma.notification.count({
-      where: { accountId, readAt: null, deletedAt: null },
-    }),
+    // What «Notificaciones» counts, so the icon never says more.
+    createNotificationStore(prisma).countUnread(
+      accountId,
+      notificationCutoff(now()),
+    ),
 
   recordTickets: (tickets, at) =>
     prisma.$transaction(async (transaction) => {

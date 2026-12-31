@@ -177,6 +177,38 @@ export const createAndMaterialize = async (
   return { schedule, ...counts };
 };
 
+/**
+ * A series saved again after a lost answer is the one already there (ADR-0060):
+ * its twin would open every class cancelled on the first one again.
+ */
+export const createOnce = async (
+  transaction: Transaction,
+  input: ScheduleInput & { effectiveFrom: Date; effectiveUntil: Date | null },
+  now: Date,
+) => {
+  const schedule = await transaction.sessionSchedule.findFirst({
+    where: {
+      branchId: input.branchId,
+      classTypeId: input.classTypeId,
+      trainerStaffMemberId: input.trainerStaffMemberId,
+      weekday: input.weekday,
+      startsAtLocal: wallClock(input.startsAtLocal),
+      durationMinutes: input.durationMinutes,
+      capacity: input.capacity,
+      effectiveFrom: input.effectiveFrom,
+      effectiveUntil: input.effectiveUntil,
+      pausedFrom: null,
+    },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: scheduleSelect,
+  });
+  if (schedule === null) return createAndMaterialize(transaction, input, now);
+  const created = await transaction.session.count({
+    where: { sessionScheduleId: schedule.id },
+  });
+  return { schedule, created, skipped: 0 };
+};
+
 type Pause = { pausedFrom: Date | null; pausedUntil: Date | null };
 
 // BKM-018: the part of a pause inside a series' range [from, until), so a

@@ -62,11 +62,14 @@ function NewPill() {
  */
 export function AttendanceRow({
   booking,
+  disabled = false,
   fetcher,
   onChoose,
   outcome,
 }: {
   booking: TrainerRosterBookingDto;
+  /** The marks are on their way to the server. */
+  disabled?: boolean;
   fetcher: typeof globalThis.fetch;
   onChoose: (outcome: AttendanceOutcome) => void;
   outcome: AttendanceOutcome | undefined;
@@ -88,6 +91,7 @@ export function AttendanceRow({
         {line === "" ? null : <Text variant="secundario">{line}</Text>}
       </View>
       <AttendanceChoice
+        disabled={disabled}
         name={booking.clientName}
         onChoose={onChoose}
         outcome={outcome}

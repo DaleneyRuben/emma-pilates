@@ -43,7 +43,7 @@ const evaluationSlotIntervalMs = 60 * 60 * 1_000;
 const evaluationReminderIntervalMs = 60 * 1_000;
 const sessionStartCheckIntervalMs = 60 * 1_000;
 const retentionSweepIntervalMs = 60 * 60 * 1_000;
-const studioFactsIntervalMs = 24 * 60 * 60 * 1_000;
+const studioFactsIntervalMs = 15 * 60 * 1_000;
 const trainerPayDraftIntervalMs = 60 * 60 * 1_000;
 const pushReceiptIntervalMs = 5 * 60 * 1_000;
 const storeReviewUpkeepIntervalMs = 60 * 60 * 1_000;
@@ -105,6 +105,9 @@ type WorkerDependencies = {
   evaluationReminders: {
     execute(): Promise<{ sent: number }>;
   };
+  expiringEvaluationPayments: {
+    execute(): Promise<{ sent: number }>;
+  };
   classReminders: {
     execute(): Promise<{ sent: number }>;
   };
@@ -164,10 +167,10 @@ export const startWorker = async (
       serviceVersion: dependencies.serviceVersion,
     });
   } else {
-    await registerAuthenticationEmailWorker(
-      dependencies.boss,
-      dependencies.authenticationEmail,
-    );
+    await registerAuthenticationEmailWorker(dependencies.boss, {
+      ...dependencies.authenticationEmail,
+      reportError: (error, context) => errorReporter.report(error, context),
+    });
   }
   await registerFinalizeUploadWorker(dependencies.boss, {
     process: (job) => dependencies.finalizeUpload.process(job),
@@ -279,6 +282,12 @@ export const startWorker = async (
             job: 'evaluation_reminders',
             execute: () => dependencies.evaluationReminders.execute(),
           },
+          // V07-04: after the holds are released, and apart, so a reminder
+          // that fails never silences it.
+          {
+            job: 'expiring_evaluation_payments',
+            execute: () => dependencies.expiringEvaluationPayments.execute(),
+          },
           {
             job: 'class_reminders',
             execute: () => dependencies.classReminders.execute(),
@@ -329,7 +338,8 @@ export const startWorker = async (
           },
         ],
       },
-      // Studio facts recompute the current Bolivia month nightly (STU-001).
+      // Studio facts recompute the current Bolivia month once a night
+      // (STU-001): each pass asks whether tonight's run is done.
       {
         intervalMs: studioFactsIntervalMs,
         steps: [

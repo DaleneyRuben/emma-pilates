@@ -292,6 +292,9 @@ describe('worker entrypoint occurrence jobs', () => {
         .mockRejectedValueOnce(new Error('sensitive reminder failure'))
         .mockResolvedValue({ sent: 1 }),
     };
+    const expiringEvaluationPayments = {
+      execute: jest.fn().mockResolvedValue({ sent: 0 }),
+    };
     const emit = jest.fn();
 
     const stopWorker = await startWorker({
@@ -322,6 +325,7 @@ describe('worker entrypoint occurrence jobs', () => {
       ...occurrenceJobs(),
       evaluationSlots,
       evaluationReminders,
+      expiringEvaluationPayments,
       serviceVersion: '1.2.3',
       emit,
     });
@@ -331,6 +335,8 @@ describe('worker entrypoint occurrence jobs', () => {
 
     await jest.advanceTimersByTimeAsync(60 * 1_000);
     expect(evaluationReminders.execute).toHaveBeenCalledTimes(2);
+    // V07-04: a reminder that fails does not silence a payment about to lapse.
+    expect(expiringEvaluationPayments.execute).toHaveBeenCalledTimes(2);
     expect(emit).toHaveBeenCalledWith({
       event: 'evaluation_reminders_failed',
       serviceVersion: '1.2.3',

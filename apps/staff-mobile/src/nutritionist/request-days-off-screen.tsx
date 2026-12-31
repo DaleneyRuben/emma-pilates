@@ -1,5 +1,4 @@
 import {
-  type DayOffDto,
   getListNutritionistAgendaQueryKey,
   getListOwnDaysOffQueryKey,
 } from "@pilates/api-contracts";
@@ -24,7 +23,7 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { CivilDateSheet } from "./civil-date-sheet";
-import { requestProblem } from "./days-off-copy";
+import { requestProblem, type SentRequest } from "./days-off-copy";
 import { useBookedEvaluationsIn } from "./days-off-preview";
 import { createNutritionistApi } from "./nutritionist-api";
 import { addCivilDays, boliviaToday } from "./nutritionist-format";
@@ -34,7 +33,7 @@ type RequestNavigation = {
   goBack: () => void;
   popTo: (
     screen: "Availability",
-    params: { daysOff: DayOffDto["state"] },
+    params: { daysOff: SentRequest },
     options: { merge: boolean },
   ) => void;
 };
@@ -55,7 +54,7 @@ export function RequestDaysOffScreen({
 }: {
   embedded?: boolean;
   /** Beside the list: what sending does instead of going back. */
-  onDone?: (state: DayOffDto["state"]) => void;
+  onDone?: (request: SentRequest) => void;
 }) {
   const navigation = useNavigation<RequestNavigation>();
   const fetcher = useStaffFetcher();
@@ -94,7 +93,7 @@ export function RequestDaysOffScreen({
     setSending(true);
     setMessage(null);
     try {
-      const dayOff = await createNutritionistApi(fetcher).requestDaysOff({
+      const { dayOffId, state } = await createNutritionistApi(fetcher).requestDaysOff({
         startsOn,
         endsOn,
         reason: trimmed,
@@ -103,8 +102,8 @@ export function RequestDaysOffScreen({
         queryClient.invalidateQueries({ queryKey: getListOwnDaysOffQueryKey() }),
         queryClient.invalidateQueries({ queryKey: getListNutritionistAgendaQueryKey() }),
       ]);
-      if (embedded) onDone?.(dayOff.state);
-      else navigation.popTo("Availability", { daysOff: dayOff.state }, { merge: true });
+      if (embedded) onDone?.({ dayOffId, state });
+      else navigation.popTo("Availability", { daysOff: { dayOffId, state } }, { merge: true });
     } catch (error) {
       setMessage(requestProblem(error));
     } finally {

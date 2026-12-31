@@ -1,8 +1,10 @@
 import {
   cancelBooking,
+  cancelBookingLate,
   createBooking,
   getAdministratorSessionRoster,
   getGetAdministratorSessionRosterQueryKey,
+  getGetStudioRulesQueryKey,
   getListAdminClientsQueryKey,
   joinSessionWaitlist,
   listAdminClients,
@@ -17,6 +19,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { adminFetch } from "../api/fetcher";
+import { isWindowRefusal } from "./booking-problems";
 import { isBranchSessionsKey } from "./schedule-queries";
 
 // WEB-039: who booked a Session and who waits for it.
@@ -79,14 +82,29 @@ export function useBookClient(sessionId: string, branchId: string) {
 /**
  * W1 (Editar clase A): «Quitar» cancels a Client's booking on her behalf,
  * as the assistant's app does; the backend returns the class to her Plan
- * and promotes the Waitlist. Success refetches the roster and the weeks.
+ * and promotes the Waitlist. `late` accepts that the class is spent, inside
+ * the Cancellation Window. Success refetches the roster and the weeks; a
+ * refusal over the window, the rules that say how long it is.
  */
 export function useRemoveBooking(sessionId: string, branchId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (bookingId: string) => {
-      await cancelBooking(bookingId, undefined, adminFetch);
+    mutationFn: async ({
+      bookingId,
+      late,
+    }: {
+      bookingId: string;
+      late: boolean;
+    }) => {
+      const send = late ? cancelBookingLate : cancelBooking;
+      await send(bookingId, undefined, adminFetch);
+    },
+    onError: async (error) => {
+      if (!isWindowRefusal(error)) return;
+      await queryClient.invalidateQueries({
+        queryKey: getGetStudioRulesQueryKey(),
+      });
     },
     onSuccess: () =>
       Promise.all([

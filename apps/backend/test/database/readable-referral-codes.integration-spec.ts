@@ -155,7 +155,7 @@ describe('Readable Referral Codes (PostgreSQL)', () => {
       referralCode: 'ISA-PILATES',
       previousReferralCode: 'ISABEL',
       previousChangedAt: null,
-      actorAccountId: account.id,
+      actor: { accountId: account.id, role: null, impersonationId: null },
       occurredAt,
     });
 
@@ -202,7 +202,7 @@ describe('Readable Referral Codes (PostgreSQL)', () => {
         referralCode,
         previousReferralCode: 'ROSA',
         previousChangedAt: null,
-        actorAccountId: account.id,
+        actor: { accountId: account.id, role: null, impersonationId: null },
         occurredAt,
       });
 

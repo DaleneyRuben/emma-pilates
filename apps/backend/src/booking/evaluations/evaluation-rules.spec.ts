@@ -3,12 +3,12 @@ import {
   assertBlockValues,
   cancellableUntil,
   dueReminders,
-  evaluationHoldExpiresAt,
   isEvaluationBookable,
   plannedSlots,
   resolveBlockChangeDate,
   slotsPerWeek,
 } from './evaluation-rules';
+import { evaluationHoldExpiresAt } from './evaluation-hold';
 
 const civil = (date: string): Date => new Date(`${date}T00:00:00.000Z`);
 const at = (instant: string): Date => new Date(instant);
@@ -250,7 +250,7 @@ describe('block change dates', () => {
 describe('Evaluation reminders', () => {
   const startsAt = at('2026-09-28T13:00:00.000Z');
   const booked = {
-    createdAt: at('2026-09-20T12:00:00.000Z'),
+    bookedAt: at('2026-09-20T12:00:00.000Z'),
     startsAt,
     dayReminderRecordedAt: null,
     hourReminderRecordedAt: null,
@@ -279,7 +279,7 @@ describe('Evaluation reminders', () => {
   it('skips the day reminder for an Evaluation booked inside 24 hours and never repeats a recorded one', () => {
     expect(
       dueReminders(
-        { ...booked, createdAt: at('2026-09-28T00:00:00.000Z') },
+        { ...booked, bookedAt: at('2026-09-28T00:00:00.000Z') },
         at('2026-09-28T01:00:00.000Z'),
       ),
     ).toEqual([]);

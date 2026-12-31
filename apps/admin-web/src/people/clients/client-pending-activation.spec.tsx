@@ -265,11 +265,6 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
     );
     const { notice, queryClient } = await openLucia();
 
-    expect(
-      within(notice).getByText(
-        "Todavía no abrió el enlace del correo para crear su contraseña.",
-      ),
-    ).toBeVisible();
     await waitFor(() =>
       expect(
         queryClient.getQueryState(getGetClientInvitationQueryKey(lucia.id))
@@ -277,6 +272,11 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
       ).toBe("error"),
     );
     expect(reads).toBe(1);
+    // She registered herself: her password exists, her email is unconfirmed.
+    expect(
+      await within(notice).findByText("Todavía no confirmó su correo."),
+    ).toBeVisible();
+    expect(within(notice).queryByText(/crear su contraseña/)).toBeNull();
     expect(within(notice).queryByText(/No pudimos comprobar/)).toBeNull();
     expect(
       within(notice).queryByRole("button", { name: "Reenviar enlace" }),

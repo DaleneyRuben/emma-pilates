@@ -69,6 +69,23 @@ const payableText = (names: string[]): string => {
   return `${shown.slice(0, -1).join(', ')} y ${shown.at(-1)} ya se pueden pagar`;
 };
 
+// The statements among these that an Administrator has the notice of.
+const toldStatements = async (
+  prisma: PrismaClient,
+  prefix: 'salary-held' | 'salary-released',
+  ids: string[],
+): Promise<Set<string>> => {
+  const told = await prisma.notification.findMany({
+    where: { businessEventKey: { in: ids.map((id) => `${prefix}:${id}`) } },
+    select: { businessEventKey: true },
+  });
+  return new Set(
+    told.map(({ businessEventKey }) =>
+      businessEventKey.slice(prefix.length + 1),
+    ),
+  );
+};
+
 // «quincena», «semana», «mes», «día» or «período»: what her held period is.
 const periodNouns: Record<PayPeriodShape, string> = {
   day: 'día',
@@ -153,8 +170,42 @@ export const createSalaryReminders = (
     const since = await lastAnnouncedDay(prisma, lookbackFrom, today);
     const opensOn = (draft: (typeof drafts)[number]) =>
       draft.approvableOn.getTime();
+    // Told as held, and nothing holds it any more: it has its own notice, since
+    // its day may have been announced without it (V03-11).
+    const free = drafts.filter(
+      (draft) => draft.lines.length === 0 && draft.role === 'TRAINER',
+    );
+    const freeIds = free.map(({ id }) => id);
+    const wasHeld = await toldStatements(prisma, 'salary-held', freeIds);
+    const wasReleased = await toldStatements(
+      prisma,
+      'salary-released',
+      freeIds,
+    );
+    for (const draft of free) {
+      if (!wasHeld.has(draft.id) || wasReleased.has(draft.id)) continue;
+      await prisma.$transaction(async (transaction) => {
+        for (const account of administrators) {
+          await dependencies.record(transaction, {
+            accountId: account.id,
+            category: 'reminder',
+            type: 'salaries_due',
+            businessEventKey: `salary-released:${draft.id}`,
+            title: `Sueldos por pagar · ${bolivianosText(draft.totalCentavos)}`,
+            message: payableText([firstName(draft.staffMember.name)]),
+            destination: { type: 'staff_pay', id: null },
+            occurredAt,
+          });
+          due += 1;
+        }
+      });
+    }
     const payable = drafts.filter((draft) => {
-      if (draft.lines.length > 0 || draft.role === 'COORDINATOR') {
+      if (
+        draft.lines.length > 0 ||
+        draft.role === 'COORDINATOR' ||
+        wasHeld.has(draft.id)
+      ) {
         return false;
       }
       return draft.evaluationId === null

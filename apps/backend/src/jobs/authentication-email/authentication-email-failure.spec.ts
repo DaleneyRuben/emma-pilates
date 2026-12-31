@@ -4,16 +4,19 @@ import {
 } from './authentication-email-failure';
 
 describe('authentication email failure classification', () => {
-  it.each(['network', 'timeout', 'rate_limit', 'provider_server'] as const)(
-    'retries %s delivery failures',
-    (category) => {
-      expect(
-        classifyAuthenticationEmailFailure(
-          new AuthenticationEmailDeliveryError(category),
-        ),
-      ).toEqual({ category, retryable: true });
-    },
-  );
+  it.each([
+    'network',
+    'timeout',
+    'rate_limit',
+    'provider_server',
+    'database',
+  ] as const)('retries %s delivery failures', (category) => {
+    expect(
+      classifyAuthenticationEmailFailure(
+        new AuthenticationEmailDeliveryError(category),
+      ),
+    ).toEqual({ category, retryable: true });
+  });
 
   it.each([
     'invalid_input',

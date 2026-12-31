@@ -2,6 +2,7 @@ import {
   formatDateTime,
   formatListDate,
   getGetAssistantClientOverviewQueryKey,
+  getGetClientEmailDeliveryQueryKey,
   getGetClientInvitationQueryKey,
   getListClientHealthPausesQueryKey,
   useGetAssistantClientOverview,
@@ -43,6 +44,7 @@ import { BackBar } from "../ui/back-bar";
 import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
 import { canBookFor, canBookNow, planBackOn, planOpensOn } from "./bookable-classes";
+import { ClientBouncedEmail } from "./client-bounced-email";
 import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { noPlanSaleLine } from "./plan-sale-line";
@@ -107,6 +109,7 @@ export function ClientOverviewScreen({
     () => [
       getGetAssistantClientOverviewQueryKey(clientId),
       getGetClientInvitationQueryKey(clientId),
+      getGetClientEmailDeliveryQueryKey(clientId),
       getListClientHealthPausesQueryKey(clientId),
     ],
     [clientId],
@@ -259,6 +262,7 @@ export function ClientOverviewScreen({
             reopened={reopened}
           />
         ) : null}
+        {client.accountStatus === "active" ? <ClientBouncedEmail clientId={client.id} /> : null}
         {subscription === null ? (
           inReview === null ? (
             // E-C10 draws the state alone; a pending Account (E-C12) and the

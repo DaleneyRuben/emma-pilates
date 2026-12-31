@@ -1,3 +1,4 @@
+import { AuthenticationLinkCipher } from '../../src/system-identity/security/authentication-link-cipher';
 import { createHmac } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PgBoss } from 'pg-boss';
@@ -39,6 +40,9 @@ export const startRegistrationWorld = async (): Promise<RegistrationWorld> => {
     },
   };
 };
+
+export const testLinkCipher = () =>
+  new AuthenticationLinkCipher('local-test-key', Buffer.alloc(32, 7));
 
 export const digestTestEmail = (email: string): Buffer =>
   createHmac('sha256', 'test-email-digest-key').update(email).digest();

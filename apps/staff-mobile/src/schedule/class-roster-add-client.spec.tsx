@@ -2,7 +2,14 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { assistant, expiredOverview, lucia, sessionDetail } from "../assistant/assistant-fixtures";
+import {
+  assistant,
+  expiredOverview,
+  lucia,
+  overview,
+  sessionDetail,
+  subscription,
+} from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { sessionRoster } from "../test-support/usability-fixtures";
 import {
@@ -121,6 +128,52 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
       await within(screen.getByTestId("add-client-confirm")).findByText(reason),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+  });
+
+  // booking CONTEXT.md, Waitlist: joining does not require allowance to remain.
+  describe("on a full class, a Client with no classes left", () => {
+    const find = async (full: boolean) => {
+      const joined = jest.fn();
+      const { screen } = await openClass("assistant", assistant, {
+        "/api/v1/sessions/session-1": () => jsonResponse(full ? fullDetail : sessionDetail),
+        "/api/v1/assistant/clients/client-lucia": () =>
+          jsonResponse({
+            ...overview,
+            subscription: {
+              status: "active",
+              subscription: { ...subscription, remainingClassAllowance: 0 },
+            },
+          }),
+        "POST /api/v1/sessions/session-1/waitlist-entries": () => {
+          joined();
+          return jsonResponse({ id: "entry-1" }, 201);
+        },
+      });
+      await fireEvent.press(
+        screen.getByRole("button", {
+          name: full ? "Anotar en lista de espera" : "Agregar una clienta",
+        }),
+      );
+      const sheet = within(await screen.findByTestId("add-client-sheet"));
+      await fireEvent.changeText(
+        sheet.getByLabelText("Buscar por nombre, teléfono o correo"),
+        "luc",
+      );
+      await sheet.findByText("0 clases disponibles");
+      return { joined, row: sheet.queryByRole("button", { name: /Lucía Fernández/ }), screen };
+    };
+
+    it("joins the waitlist with her plan current", async () => {
+      const { joined, row, screen } = await find(true);
+      await fireEvent.press(row!);
+      await fireEvent.press(await screen.findByTestId("add-client-confirm-action"));
+      await waitFor(() => expect(joined).toHaveBeenCalledTimes(1));
+    });
+
+    it("cannot be chosen for a class with places", async () => {
+      const { row } = await find(false);
+      expect(row).toBeNull();
+    });
   });
 
   it("asks for the waitlist when the class filled meanwhile", async () => {

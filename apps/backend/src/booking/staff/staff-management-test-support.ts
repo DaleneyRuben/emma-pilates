@@ -53,6 +53,7 @@ export const createTransaction = (
     ),
   countActiveAdministrators: jest.fn().mockResolvedValue(2),
   countTrainerCommitments: jest.fn().mockResolvedValue(0),
+  findUnsavedAttendance: jest.fn().mockResolvedValue(null),
   activationEmailWaitSeconds: jest.fn().mockResolvedValue(0),
   emailChangeWaitSeconds: jest.fn().mockResolvedValue(0),
   requestEmailChange: jest.fn().mockResolvedValue(undefined),

@@ -134,9 +134,22 @@ describe('administrator Client profile corrections (e2e)', () => {
     );
   });
 
+  // V09-11: what is not sent is not changed.
+  it('takes only the field that changed', async () => {
+    operations.updateProfile.mockResolvedValue(detail);
+    await request(app.getHttpServer())
+      .patch(`/api/v1/administrator/clients/${clientId}`)
+      .set('authorization', bearer)
+      .send({ phone: '+591 70011001' })
+      .expect(200);
+    expect(operations.updateProfile).toHaveBeenCalledWith(
+      { clientId, phone: '+591 70011001' },
+      expect.anything(),
+    );
+  });
+
   it.each([
     ['an unknown field', { name: 'Lucía', phone: null, email: 'x@y.z' }],
-    ['a missing name', { phone: '+591 70011001' }],
     ['a name over 100 characters', { name: 'a'.repeat(101), phone: null }],
   ])('refuses %s as invalid_request', async (_case, body) => {
     await request(app.getHttpServer())

@@ -83,4 +83,28 @@ describe("Client Session detail keeping her own Booking current", () => {
     await waitFor(() => expect(deletes).toBeGreaterThan(0));
     expect(deletes).toBe(1);
   });
+
+  // V02-17: the first try got through and its answer was lost, so the server
+  // no longer finds a booking to cancel.
+  it.each([
+    ["booking_access_denied", 403],
+    ["booking_not_cancellable", 409],
+  ])("shows as done a cancellation that was already done (%s)", async (code, status) => {
+    let cancelled = false;
+    const { screen } = await openDetail({
+      "/api/v1/sessions/session-1": () =>
+        jsonResponse({ ...detail(3), yourBooking: cancelled ? null : thisClass }),
+      "DELETE /api/v1/bookings/booking-1": () => {
+        cancelled = true;
+        return jsonResponse({ code, status }, status);
+      },
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
+
+    expect(await screen.findByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar reserva" })).toBeNull();
+  });
 });

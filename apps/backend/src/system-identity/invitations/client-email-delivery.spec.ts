@@ -7,46 +7,47 @@ import {
   client,
   createTransaction,
   dependencies,
-  invitation,
   staff,
 } from './client-invitations-test-support';
 
-// Walkthrough n.º 2 (RW-clientas-ficha-correo-rebotado): the Clientas file
-// says the pending Client's email bounced instead of «Pendiente de activación».
-describe('reading whether a pending Client email bounced', () => {
+const bouncedAt = new Date('2026-11-20T15:00:00.000Z');
+
+// Walkthrough n.º 2 and audit V09-6 (owner, 2026-12-31): the Clientas file
+// says that her email bounced, whether or not she ever activated.
+describe('reading whether a Client’s email bounced', () => {
   it.each([
-    ['staff_invitation', true],
-    ['self_registration', false],
+    ['bounced', bouncedAt, true],
+    ['reaches her', null, false],
   ] as const)(
-    'answers for a %s Account (bounced %s)',
-    async (pendingFlow, bounced) => {
+    'answers for any Client whose email %s',
+    async (_label, at, bounced) => {
       const transaction = createTransaction({
-        findInvitation: jest
-          .fn()
-          .mockResolvedValue({ ...invitation, pendingFlow }),
-        isEmailBounced: jest.fn().mockResolvedValue(bounced),
+        // Active: there is no invitation left to follow up.
+        findInvitation: jest.fn().mockResolvedValue(null),
+        emailBouncedAt: jest.fn().mockResolvedValue(at),
       });
 
       await expect(
         readClientEmailDelivery(
           { clientId: 'client-1' },
-          staff('administrator'),
+          staff('assistant'),
           dependencies(transaction),
         ),
       ).resolves.toEqual({
         clientId: 'client-1',
         email: 'ana@example.com',
         bounced,
+        bouncedAt: at,
       });
-      expect(transaction.isEmailBounced).toHaveBeenCalledWith(
+      expect(transaction.emailBouncedAt).toHaveBeenCalledWith(
         'ana@example.com',
       );
     },
   );
 
-  it('has nothing to say once the Account is active', async () => {
+  it('has nothing to say of a Client without an Account', async () => {
     const transaction = createTransaction({
-      findInvitation: jest.fn().mockResolvedValue(null),
+      findClientEmail: jest.fn().mockResolvedValue(null),
     });
 
     await expect(
@@ -59,7 +60,7 @@ describe('reading whether a pending Client email bounced', () => {
   });
 
   it.each([staff('trainer'), client])(
-    'is only for the staff who follow up invitations',
+    'is only for the staff who see her file',
     async (principal) => {
       const transaction = createTransaction();
 
@@ -70,7 +71,7 @@ describe('reading whether a pending Client email bounced', () => {
           dependencies(transaction),
         ),
       ).rejects.toBeInstanceOf(InvitationAccessDeniedError);
-      expect(transaction.isEmailBounced).not.toHaveBeenCalled();
+      expect(transaction.findClientEmail).not.toHaveBeenCalled();
     },
   );
 });

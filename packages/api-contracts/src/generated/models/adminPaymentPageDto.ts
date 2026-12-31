@@ -25,4 +25,9 @@ export interface AdminPaymentPageDto {
    * @minimum 0
    */
   pendingCount: number;
+  /**
+   * New receipts of observed Payments waiting for a decision, which only the Staff app shows
+   * @minimum 0
+   */
+  regularizationCount: number;
 }

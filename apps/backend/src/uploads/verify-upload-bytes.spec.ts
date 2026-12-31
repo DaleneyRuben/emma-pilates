@@ -42,6 +42,26 @@ describe('verifyUploadBytes', () => {
     ).resolves.toMatchObject({ mediaType: 'image/png', width: 8, height: 4 });
   });
 
+  it('takes an invoice scanned at 600 dpi', async () => {
+    const bytes = await sharp({
+      create: { width: 4960, height: 7016, channels: 3, background: '#ffffff' },
+    })
+      .jpeg()
+      .toBuffer();
+
+    await expect(
+      verifyUploadBytes(
+        bytes,
+        {
+          mediaType: 'image/jpeg',
+          byteSize: bytes.byteLength,
+          checksum: checksumOf(bytes),
+        },
+        'invoice',
+      ),
+    ).resolves.toMatchObject({ width: 4960, height: 7016 });
+  });
+
   it('refuses image bytes declared as a PDF', async () => {
     const bytes = await sharp({
       create: { width: 8, height: 4, channels: 3, background: '#ffffff' },

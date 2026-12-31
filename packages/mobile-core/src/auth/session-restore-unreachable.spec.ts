@@ -47,9 +47,8 @@ describe("restoring a session the server cannot answer", () => {
     expect(clear).toHaveBeenCalledTimes(1);
   });
 
-  // Review of #437: a server that answers with an error is not «can't connect».
-  it("lets a server error through as it is", async () => {
-    const failure = new Error("Current Authentication Session failed with 500");
+  it("lets any other failure through as it is", async () => {
+    const failure = new Error("The keychain cannot be read");
     const manager = managerWith(jest.fn().mockRejectedValue(failure));
 
     await expect(manager.restore()).rejects.toBe(failure);
@@ -78,22 +77,39 @@ describe("restoring a session the server cannot answer", () => {
     expect(clear).not.toHaveBeenCalled();
   });
 
+  // Owner, 2026-12-31 (V03-33): a server that fails is not a sign-out either.
   it.each([
     ["500", () => new Response("{}", { status: 500 })],
     ["502 page", () => new Response("<html>Bad gateway</html>", { status: 502 })],
-  ])("does not say unreachable when the server answers with a %s", async (_answer, respond) => {
-    const clear = jest.fn();
+  ])(
+    "says unreachable and keeps the session when the server answers with a %s",
+    async (_answer, respond) => {
+      const clear = jest.fn();
+      const { resolveCurrent } = createSessionApi({
+        baseUrl: "https://api.example.test",
+        fetch: jest.fn(async () => respond()),
+      });
+      const failure: unknown = await managerWith(jest.fn(resolveCurrent), clear)
+        .restore()
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(SessionUnreachableError);
+      expect(clear).not.toHaveBeenCalled();
+    },
+  );
+
+  // Not the server failing: «Reintentar» would answer the same for ever.
+  it("lets a refused request through as it is", async () => {
     const { resolveCurrent } = createSessionApi({
       baseUrl: "https://api.example.test",
-      fetch: jest.fn(async () => respond()),
+      fetch: jest.fn(async () => new Response("{}", { status: 400 })),
     });
-    const failure: unknown = await managerWith(jest.fn(resolveCurrent), clear)
+    const failure: unknown = await managerWith(jest.fn(resolveCurrent))
       .restore()
       .catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(Error);
     expect(failure).not.toBeInstanceOf(SessionUnreachableError);
-    expect(clear).not.toHaveBeenCalled();
   });
 
   // Expo on Android ends an answer cut before its first byte as an empty 200.

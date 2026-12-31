@@ -20,6 +20,16 @@ export const clientFileHandlers = ({ payments }: { payments: boolean }) => [
     apiUrl("/api/v1/administrator/clients/:clientId/health-pauses"),
     () => jsonResponse(noHealthPauses),
   ),
+  http.get(
+    apiUrl("/api/v1/assistant/client-invitations/:clientId/email-delivery"),
+    ({ params }) =>
+      jsonResponse({
+        clientId: String(params.clientId),
+        email: "clienta@example.com",
+        bounced: false,
+        bouncedAt: null,
+      }),
+  ),
   http.get(apiUrl("/api/v1/administrator/evaluations"), ({ request }) =>
     new URL(request.url).searchParams.has("clientId")
       ? jsonResponse(emptyPage)

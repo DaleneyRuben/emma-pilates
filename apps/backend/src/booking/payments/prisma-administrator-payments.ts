@@ -10,6 +10,7 @@ import type {
   AdministratorPaymentStatusFilter,
 } from './administrator-payments';
 import type { InvoiceMediaType } from './invoice-file/invoice-file';
+import { pendingRegularizationWhere } from './prisma-pending-payments';
 import { saleLabel } from './payment-label';
 
 type PaymentRow = {
@@ -125,8 +126,9 @@ export const createPrismaAdministratorPayments = (
       AND ${realClientWhere('p.client_id')}
       ${stateCondition(status)} ${invoiceCondition(invoice)}
       ${searchCondition(query)} ${clientCondition(clientId)}`;
-    const [rows, [counted], pendingCount] = await Promise.all([
-      prisma.$queryRaw<PaymentRow[]>`
+    const [rows, [counted], pendingCount, regularizationCount] =
+      await Promise.all([
+        prisma.$queryRaw<PaymentRow[]>`
         SELECT p.id, p.client_id, c.name AS client_name,
           c.profile_image_asset_id AS client_profile_image_asset_id,
           p.plan_name_snapshot AS plan_name, p.kind::text AS kind,
@@ -176,15 +178,18 @@ export const createPrismaAdministratorPayments = (
           p.decided_at DESC NULLS LAST,
           p.id
         LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
-      prisma.$queryRaw<{ total: bigint }[]>`
+        prisma.$queryRaw<{ total: bigint }[]>`
         SELECT count(*) AS total
         FROM booking.payments p
         JOIN booking.clients c ON c.id = p.client_id
         ${where}`,
-      prisma.payment.count({
-        where: { method: 'TRANSFER', state: 'PENDING' },
-      }),
-    ]);
+        prisma.payment.count({
+          where: { method: 'TRANSFER', state: 'PENDING' },
+        }),
+        prisma.paymentRegularization.count({
+          where: pendingRegularizationWhere,
+        }),
+      ]);
 
     return {
       items: rows.map(toRow),
@@ -192,6 +197,7 @@ export const createPrismaAdministratorPayments = (
       pageSize,
       totalItems: Number(counted?.total ?? 0),
       pendingCount,
+      regularizationCount,
     };
   },
 });

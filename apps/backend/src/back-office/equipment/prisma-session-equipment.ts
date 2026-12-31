@@ -15,6 +15,7 @@ import {
   type EquipmentView,
   type IssueReport,
 } from './equipment-records';
+import { reportOnce } from './report-once';
 import { recordStockDamage } from './equipment-stock-records';
 import { requireActiveBranch } from '../booking-references';
 import type { BackOfficeActor } from '../back-office-errors';
@@ -172,9 +173,18 @@ export const createPrismaSessionEquipment = (
   reportSessionIssue: async (
     input: SessionIssueReport & { sessionId: string },
     principal: AuthenticatedPrincipal,
+    key?: string,
   ) =>
-    prisma
-      .$transaction(async (transaction) => {
+    reportOnce(
+      prisma,
+      {
+        principal,
+        command: 'report_session_equipment_issue',
+        key,
+        input,
+        now: dependencies.now,
+      },
+      async (transaction) => {
         const { actor, session } = await findLedSession(
           transaction,
           input.sessionId,
@@ -184,8 +194,8 @@ export const createPrismaSessionEquipment = (
           now: dependencies.now(),
           record: dependencies.record ?? defaultNotificationRecorder,
         });
-      })
-      .catch(translateEquipmentError),
+      },
+    ).catch(translateEquipmentError),
 
   // Staff usability 1.3 and 3.9: from her Perfil, without a Session.
   listBranchEquipment: async (
@@ -201,17 +211,26 @@ export const createPrismaSessionEquipment = (
   reportBranchIssue: async (
     input: SessionIssueReport & { branchId: string },
     principal: AuthenticatedPrincipal,
+    key?: string,
   ) => {
     const actor = requireBranchReporter(principal, input.branchId);
-    return prisma
-      .$transaction(async (transaction) => {
+    return reportOnce(
+      prisma,
+      {
+        principal,
+        command: 'report_branch_equipment_issue',
+        key,
+        input,
+        now: dependencies.now,
+      },
+      async (transaction) => {
         await requireActiveBranch(transaction, input.branchId);
         return reportAt(transaction, input.branchId, input, actor, {
           now: dependencies.now(),
           record: dependencies.record ?? defaultNotificationRecorder,
         });
-      })
-      .catch(translateEquipmentError);
+      },
+    ).catch(translateEquipmentError);
   },
 });
 

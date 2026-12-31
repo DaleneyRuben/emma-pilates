@@ -15,9 +15,11 @@ import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useCountdown } from "./countdown";
+import type { EmailRequestLog } from "./email-request-log";
 import { restartPendingWindow, type PendingRegistration } from "./pending-registration-screens";
-import { limitKeepsAnyLink } from "./request-limit-copy";
+import { limitKeepsAnyLink, ownWaitCopy } from "./request-limit-copy";
 import { ReferralCodeBlock } from "./referral-code-block";
+import { useEmailWait } from "./use-email-wait";
 import { useReferralCode } from "./use-referral-code";
 import { ClipboardInviteSheet, useClipboardInvite } from "./clipboard-invite";
 
@@ -39,12 +41,14 @@ function problemCode(error: unknown): string | null {
 
 export function RegistrationScreen({
   api,
+  emailRequestLog,
   initialReferralCode = null,
   onBack,
   onRegistered,
   readClipboardCode,
 }: {
   api: AuthenticationApi;
+  emailRequestLog: EmailRequestLog;
   /** A friend's code it was given (invite link, install referrer, n.º 13). */
   initialReferralCode?: string | null;
   onBack: () => void;
@@ -64,6 +68,8 @@ export function RegistrationScreen({
   const [attempts, setAttempts] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [waitSeconds, startWait] = useCountdown();
+  const { hold, wait: emailWait } = useEmailWait(emailRequestLog, email);
+  const waiting = waitSeconds > 0 || emailWait !== null;
   const clipboard = useClipboardInvite(
     api,
     initialReferralCode === null ? readClipboardCode : undefined,
@@ -122,17 +128,21 @@ export function RegistrationScreen({
       return;
     }
 
+    // V03-24: the server would answer «Revisa tu correo» and send nothing.
+    if (hold()) return;
+
     setSubmitting(true);
 
+    const registration = {
+      acquisitionChannel: code.channel,
+      email: email.trim(),
+      name: name.trim(),
+      password,
+      phone: storedPhone(phone.country, phone.digits),
+      ...(code.sent === "" ? {} : { referralCode: code.sent }),
+    };
     try {
-      const result = await api.register({
-        acquisitionChannel: code.channel,
-        email: email.trim(),
-        name: name.trim(),
-        password,
-        phone: storedPhone(phone.country, phone.digits),
-        ...(code.sent === "" ? {} : { referralCode: code.sent }),
-      });
+      const result = await emailRequestLog.send(email, () => api.register(registration));
       onRegistered(restartPendingWindow(result));
     } catch (failure) {
       const wait = serverWaitSeconds(failure);
@@ -156,7 +166,7 @@ export function RegistrationScreen({
         <>
           <PrimaryButton
             busy={submitting}
-            disabled={waitSeconds > 0}
+            disabled={waiting}
             label="Crear cuenta"
             onPress={submit}
           />
@@ -178,7 +188,7 @@ export function RegistrationScreen({
       revealOpened={code.openedByAnswer ? codeBlock : undefined}
       // E2: the server's error and the wait notice sit above the fields.
       // A repeated refusal scrolls up again: the key counts the attempts.
-      revealTopOn={error !== null || waitSeconds > 0 ? String(attempts) : null}
+      revealTopOn={error !== null || waiting ? String(attempts) : null}
       topBar={{ backLabel: "Iniciar sesión", onBack, title: "Crea tu cuenta" }}
     >
       {error === null ? null : <FormAlert>{error}</FormAlert>}
@@ -187,6 +197,12 @@ export function RegistrationScreen({
         <WaitNotice
           message={limitKeepsAnyLink}
           remainingSeconds={waitSeconds}
+          waitLabel="Podrás intentarlo en"
+        />
+      ) : emailWait !== null ? (
+        <WaitNotice
+          message={ownWaitCopy(emailWait.limit)}
+          remainingSeconds={emailWait.seconds}
           waitLabel="Podrás intentarlo en"
         />
       ) : null}

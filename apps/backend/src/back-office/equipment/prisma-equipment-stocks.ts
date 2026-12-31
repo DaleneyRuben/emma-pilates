@@ -22,6 +22,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { reportOnce } from './report-once';
 
 export type { EquipmentStockView } from './equipment-stock-records';
 
@@ -103,10 +104,19 @@ export const createPrismaEquipmentStocks = (
       description: string;
     },
     principal: AuthenticatedPrincipal,
+    key?: string,
   ) => {
     const actor = requireEquipmentManager(principal);
-    return prisma
-      .$transaction(async (transaction) => {
+    return reportOnce(
+      prisma,
+      {
+        principal,
+        command: 'report_equipment_stock_damage',
+        key,
+        input,
+        now: dependencies.now,
+      },
+      async (transaction) => {
         await requireActiveBranch(transaction, input.branchId);
         const issue = await recordStockDamage(
           transaction,
@@ -120,8 +130,8 @@ export const createPrismaEquipmentStocks = (
           dependencies.record ?? defaultNotificationRecorder,
         );
         return issue;
-      })
-      .catch(translateEquipmentError);
+      },
+    ).catch(translateEquipmentError);
   },
 
   // «Dar de baja»: the damage is resolved as written off and the stock loses

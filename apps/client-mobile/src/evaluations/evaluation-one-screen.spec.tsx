@@ -119,6 +119,29 @@ describe("One Evaluación nutricional screen", () => {
     expect(screen.getByText("Reserva tu evaluación")).toBeOnTheScreen();
   });
 
+  // Test 304 B: «Inténtalo de nuevo» would stand over the turnos, or over another Evaluation.
+  it("does not say a cancellation failed once the evaluation is gone", async () => {
+    let cancelled = false;
+    const failed = "No pudimos cancelar la evaluación. Inténtalo de nuevo.";
+    const before = paid({ cancellable: true });
+    const screen = await openProfileRow(
+      fetcherWith([], {
+        "/api/v1/evaluations?scope=upcoming": () => jsonResponse(page(cancelled ? [] : [before])),
+        "DELETE /api/v1/evaluations/evaluation-paid": () => {
+          cancelled = true;
+          throw new TypeError("Network request failed");
+        },
+      }),
+      "Evaluación nutricional",
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar evaluación" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar evaluación" }));
+
+    expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
+    expect(screen.queryByText(failed)).toBeNull();
+  });
+
   // Audit 5-04: «Evaluación confirmada» or «reprogramada» over a cancelled one read as standing.
   it("puts the earlier toast away when she cancels", async () => {
     let cancelled = false;

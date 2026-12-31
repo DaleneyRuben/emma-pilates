@@ -17,13 +17,15 @@ import {
   cancelEvaluationRow,
   rejectPaymentOfCancelledEvaluation,
 } from './evaluation-payment-decision';
-import { evaluationBookedNotice } from './evaluation-notifications';
+import {
+  evaluationBookedNotice,
+  evaluationPaymentExpiredNotice,
+  type EvaluationPaymentLapse,
+} from './evaluation-notifications';
 import { releaseSlot } from './evaluation-slot-release';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
-import {
-  evaluationHoldExpiresAt,
-  isEvaluationBookable,
-} from './evaluation-rules';
+import { isEvaluationBookable } from './evaluation-rules';
+import { evaluationHoldExpiresAt } from './evaluation-hold';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -158,8 +160,24 @@ export const evaluationTransferHoldUntil = (submittedAt: Date): Date =>
 
 export const releaseExpiredEvaluationHolds = async (
   transaction: Transaction,
+  recordNotification: NotificationRecorder,
   now: Date,
 ): Promise<number> => {
+  const tell = async (
+    row: { id: string; client: { account: { id: string } | null } },
+    why: EvaluationPaymentLapse,
+  ) => {
+    if (row.client.account === null) return;
+    await recordNotification(
+      transaction,
+      evaluationPaymentExpiredNotice({
+        accountId: row.client.account.id,
+        evaluationId: row.id,
+        why,
+        occurredAt: now,
+      }),
+    );
+  };
   const due = await transaction.evaluation.findMany({
     where: {
       state: EvaluationState.BOOKED,
@@ -175,6 +193,8 @@ export const releaseExpiredEvaluationHolds = async (
       paymentId: true,
       state: true,
       evaluationSlotId: true,
+      client: { select: { account: { select: { id: true } } } },
+      payment: { select: { receiptImageAssetId: true } },
     },
   });
   for (const row of due) {
@@ -195,6 +215,12 @@ export const releaseExpiredEvaluationHolds = async (
       actor: null,
       reason: evaluationPaymentReason,
     });
+    await tell(
+      row,
+      row.payment?.receiptImageAssetId == null
+        ? 'receipt_missing'
+        : 'not_reviewed',
+    );
   }
   // Board C13h: a rejected receipt keeps the slot for a day, and never past
   // the time the slot can still be booked, while she sends another one.
@@ -213,6 +239,7 @@ export const releaseExpiredEvaluationHolds = async (
       evaluationSlotId: true,
       slot: { select: { startsAt: true } },
       payment: { select: { decidedAt: true } },
+      client: { select: { account: { select: { id: true } } } },
     },
   });
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1_000);
@@ -239,6 +266,7 @@ export const releaseExpiredEvaluationHolds = async (
       accountId: null,
       cause: EvaluationCancellationCause.PAYMENT_EXPIRED,
     });
+    await tell(row, 'receipt_rejected');
     released += 1;
   }
   return due.length + released;

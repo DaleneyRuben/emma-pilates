@@ -89,6 +89,7 @@ import {
   listNutritionistAgenda as listAgenda,
   type NutritionistAgendaQuery,
 } from './prisma-nutritionist-agenda';
+import { countUpcomingBooked } from './upcoming-booked-count';
 
 export { InvalidEvaluationCursorError, type Page };
 
@@ -455,12 +456,12 @@ export const createPrismaEvaluationCommands = (
     effectiveFrom: block.effectiveFrom,
     effectiveUntil: block.effectiveUntil,
     slotsPerWeek: slotsPerWeek(definitionOf(block)),
-    upcomingBookedCount: await database.evaluation.count({
-      where: {
-        ...occupyingEvaluation,
-        slot: { availabilityBlockId: block.id, endsAt: { gt: now } },
-      },
-    }),
+    upcomingBookedCount: await countUpcomingBooked(
+      database,
+      block,
+      definitionOf(block),
+      now,
+    ),
   });
 
   const loadBlockView = async (
@@ -1399,7 +1400,9 @@ export const createPrismaEvaluationCommands = (
   };
 
   const releaseExpiredEvaluationHolds = async (): Promise<number> =>
-    transact((transaction) => releaseHolds(transaction, dependencies.now()));
+    transact((transaction) =>
+      releaseHolds(transaction, recordNotification, dependencies.now()),
+    );
 
   const listClientEvaluations = async (
     query: { scope: 'upcoming' | 'past'; cursor?: string; limit?: number },
@@ -1656,13 +1659,13 @@ export const createPrismaEvaluationCommands = (
   ) => listAgenda(prisma, dependencies.now(), query, principal);
 
   // Reminder sweep (ADR-0058, D18): each due reminder and its marker are
-  // recorded in one transaction; markers make reruns no-ops.
+  // recorded in one transaction; markers make reruns no-ops. A marker is set
+  // once, so the date of a moved Evaluation is settled by its own notice.
   const sendDueEvaluationReminders = async (): Promise<{ sent: number }> => {
     const now = dependencies.now();
     const candidates = await prisma.evaluation.findMany({
       where: {
         ...occupyingEvaluation,
-        hourReminderRecordedAt: null,
         slot: {
           startsAt: {
             gt: now,
@@ -1699,9 +1702,17 @@ export const createPrismaEvaluationCommands = (
         ) {
           return 0;
         }
+        const lastMove = await transaction.auditRecord.findFirst({
+          where: {
+            actionCode: 'evaluation.rescheduled',
+            targetId: evaluation.id,
+          },
+          orderBy: { occurredAt: 'desc' },
+          select: { occurredAt: true },
+        });
         const [kind] = dueReminders(
           {
-            createdAt: evaluation.createdAt,
+            bookedAt: lastMove?.occurredAt ?? evaluation.createdAt,
             startsAt: evaluation.slot.startsAt,
             dayReminderRecordedAt: evaluation.dayReminderRecordedAt,
             hourReminderRecordedAt: evaluation.hourReminderRecordedAt,
@@ -1710,20 +1721,31 @@ export const createPrismaEvaluationCommands = (
         );
         if (kind === undefined) return 0;
 
+        const moved =
+          (kind === 'day'
+            ? evaluation.dayReminderRecordedAt
+            : evaluation.hourReminderRecordedAt) !== null;
         // A Client without an Account receives nothing; the marker still
         // settles the reminder.
         if (evaluation.client.account !== null) {
-          await recordNotification(
-            transaction,
-            evaluationReminderNotice({
-              accountId: evaluation.client.account.id,
-              evaluationId: evaluation.id,
-              kind,
-              startsAt: evaluation.slot.startsAt,
-              occurredAt: now,
-            }),
-          );
+          const notice = evaluationReminderNotice({
+            accountId: evaluation.client.account.id,
+            evaluationId: evaluation.id,
+            kind,
+            moved,
+            startsAt: evaluation.slot.startsAt,
+            occurredAt: now,
+          });
+          const { accountId, businessEventKey } = notice;
+          const told =
+            moved &&
+            (await transaction.notification.count({
+              where: { accountId, businessEventKey },
+            })) > 0;
+          if (told) return 0;
+          await recordNotification(transaction, notice);
         }
+        if (moved) return evaluation.client.account === null ? 0 : 1;
         await transaction.evaluation.update({
           where: { id },
           data:

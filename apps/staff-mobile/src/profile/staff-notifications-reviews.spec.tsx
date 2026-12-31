@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -87,7 +87,7 @@ const items = [
   },
 ];
 
-async function openNotifications() {
+async function openNotifications(listed: readonly object[] = items) {
   const calls: string[] = [];
   const fetcher = routeFetcher({
     "/api/v1/staff-members/current": () =>
@@ -100,7 +100,8 @@ async function openNotifications() {
         branches: [],
       }),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 2 }),
-    "/api/v1/notifications": () => jsonResponse({ items, hasMore: false, nextCursor: null }),
+    "/api/v1/notifications": () =>
+      jsonResponse({ items: listed, hasMore: false, nextCursor: null }),
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
     [`/api/v1/administrator/feedback/${feedbackId}`]: () =>
       jsonResponse({
@@ -148,6 +149,7 @@ async function openNotifications() {
 // Walkthrough n.º 12 (E-F07) and n.º 10 (E-F15).
 describe("Staff Notificaciones for the Administrator", () => {
   afterEach(async () => {
+    jest.restoreAllMocks();
     await cleanup();
     clearMobileQueryCache();
   });
@@ -171,6 +173,30 @@ describe("Staff Notificaciones for the Administrator", () => {
     expect(
       pending.getAllByTestId("glyph-money", { includeHiddenElements: true }).length,
     ).toBeGreaterThan(0);
+  });
+
+  // V07-04: a list left open past the hour cannot go on saying the payment lapses.
+  it("stops saying a payment lapses when its hour comes on an open screen", async () => {
+    const start = Date.now();
+    const every = jest.spyOn(globalThis, "setInterval");
+    const { screen } = await openNotifications([
+      {
+        ...items[0]!,
+        type: "payment_expiring",
+        review: {
+          ...review("pending", "Carla Mendoza"),
+          expiresAt: new Date(start + 60_000).toISOString(),
+        },
+      },
+    ]);
+    expect(screen.getByText(/^Comprobante por confirmar · vence (hoy|mañana) a las/)).toBeTruthy();
+
+    jest.spyOn(Date, "now").mockReturnValue(start + 61_000);
+    await act(async () => {
+      for (const [tick, delay] of every.mock.calls) if (delay === 30_000) (tick as () => void)();
+    });
+
+    expect(screen.getByText("Comprobante por confirmar")).toBeOnTheScreen();
   });
 
   it("opens the payment review from a pending one", async () => {

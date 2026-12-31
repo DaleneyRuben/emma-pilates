@@ -21,3 +21,7 @@ export const recommendedLabel = (classes: number | null): string =>
 
 export const allowanceLabel = (classes: number): string =>
   classes === 1 ? "1 clase" : `${classes} clases`;
+
+/** The app draws the single class as a line of its own, without a tag. */
+export const isSingleClass = (classAllowance: number | string): boolean =>
+  Number(classAllowance) === 1;

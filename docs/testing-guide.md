@@ -72,14 +72,14 @@ numbered tests.
 | Biometric device key | The short offer, the prompt on every launch, «Hola de nuevo» after cancel or sign-out, «Usar otra cuenta», the offline error, Perfil's switch, server revocation (Test 195) | Needs a development build; Expo Go has no Face ID permission |
 | Phones checked by libphonenumber | Every «Celular» field, the backend and the tester script accept any real mobile Google's libphonenumber knows (a Bolivian `57007684` too) and refuse fixed lines (`22123456`), with «Ese número no parece un celular de <país>.»; every country in the list (Test 197) | The country names come from Node's Spanish ICU names when the list is regenerated |
 | Walkthrough fixes without new design | A failed email-link check offers «Reintentar» and «Ir a iniciar sesión»; signing out after using a link opens Login; the invoice picker opens with «Elegir una imagen» or «Elegir un PDF»; a Guest Pass only from a host with a paid Plan and `codeActive` on the referrals API; the receipt notice read for every Administrator; faster uploads and 1024 px profile photos (Test 198) | The app copy for an inactive code waits for its design; the worker's instant pickup needs an approved migration |
-| Walkthrough designs: sign-in and forms | «Todavía no confirmaste tu correo» on Login, «Revisa tu correo» that leaves once the email is confirmed elsewhere, no «Guardar contraseña» where Face ID or a fingerprint works, buttons at the end of every form and always on, and «Código de Lucía» on «Crea tu cuenta» (Test 199) | The «Guardar contraseña» rule needs real phones with and without biometrics to see the system's own prompt |
+| Walkthrough designs: sign-in and forms | the line for a new account and the line for who already had one on Login (Test 305), «Revisa tu correo» that leaves once the email is confirmed elsewhere, no «Guardar contraseña» where Face ID or a fingerprint works, buttons at the end of every form and always on, and «Código de Lucía» on «Crea tu cuenta» (Test 199) | The «Guardar contraseña» rule needs real phones with and without biometrics to see the system's own prompt |
 | Walkthrough designs: payments, photo, invoice, referrals | The receipt uploads on pick with its progress, then «Comprobante listo» with «Cambiar», the × and the receipt big; the notification offer after sending it; the profile photo at once under a ring, with «Reintentar» only on failure, and «Guardar cambios» at the end of Editar perfil; the Staff invoice chosen first, a PDF uploaded at once and shown page by page, and sent with «Subir factura»; «Invita a una amiga» shares the link through the system sheet, shows each friend's next step, and asks a host without a paid Plan to buy one (Test 201) | The invite link opens no page yet |
 | Notifications and comments (walkthrough designs) | Swipe a notification away in either app and bring it back with «Deshacer»; notices older than 30 days leave the list; the Administrator's «Por revisar» and «Ya revisados» with whose receipt or Freeze and how it was decided; comment notices with the author and the start of the text; «Comentarios» from Perfil with Nuevos / Revisados / Resueltos, «Filtrar» and the triage (Test 200) | No «Borrar todas» by design; a notice removed more than two minutes ago cannot be brought back |
 | Invite link and the guest's Inicio | `links…/client/invite/CODE`: Google Play with the code on Android, one «Copiar código y abrir App Store» on iPhone, both stores elsewhere, a WhatsApp preview; the app opens «Crea tu cuenta» with the code; «Te invitó Lucía» and «Reservar mi clase gratis», «Usaste tu clase gratis…», and «El código de Lucía todavía no está activo» (Test 202) | The app half (invite links opening the app, the install referrer, the clipboard offer) needs the 1.3.0 native build |
 | Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancela y vuelve a tu plan hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
 | One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» offer the next step (their look is Test 301's); both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
 | Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Editar código» (the Staff one with «Copiar código» too), and «Compartir tu código» (the system sheet with the invite link) as the solid button; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
-| A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
+| A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206); an active client's file says it too (Test 305) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
 | Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; «Entra con Face ID» is a screen of its own before the app, so «Save Password?» covers nothing; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
 | «Cerrar sesión» last | Both Perfil screens end with **Cerrar sesión** alone on a white card in brick red (`#A04640`); «Cuenta» (Client) and «Ajustes» (Staff) no longer hold it; the «¿Cerrar sesión?» sheet's button is filled in the same red; the Client keeps the version and «Cerrar mi cuenta» under it, the Staff app has nothing under it (Test 208) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» in the left column: its board was not redrawn |
 | Perfil with no single-row group | Every role's Perfil: the Role and Branches under the Staff name, «Tu cuenta» gone; Client «Tu plan» · «Ajustes» · «Ayuda», Staff «Tus pagos» (the Administradora «Administración») · «Ajustes» · «Ayuda» (none for the Administradora or while seeing the app as someone); «Envíanos tu opinión» and «Preguntas frecuentes» (the support page); no group with one row, with or without Face ID; a two-line footer straight on the page in `#8A5B57` with «Política de privacidad» (and the Client's «Cerrar mi cuenta») (Test 209) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» and puts the footer in the left column: its board was not redrawn. The Face ID switch keeps its note under the label («Sin escribir tu contraseña»), which the boards do not draw |
@@ -2393,7 +2393,9 @@ shows how to log in and authorize):
    Branches. A Nutritionist's Availability Blocks end from today when her Role
    changes or she loses a Branch (booked Evaluations stay). A Trainer who still
    leads upcoming Sessions or Session Schedules cannot lose that Branch, change
-   Role, or be deactivated (`409 trainer_has_upcoming_sessions`).
+   Role, or be deactivated (`409 trainer_has_upcoming_sessions`). With a
+   started class whose attendance is not saved she cannot change Role or be
+   deactivated either (`409 trainer_attendance_pending`, Test 305 E).
 5. `POST …/{id}/deactivation` disables the Account and signs it out
    everywhere.
 
@@ -3193,9 +3195,9 @@ the admin web, exactly as Test 24 describes, and log in as
    invitación ya no existe; vuelve a abrir la ficha.». If her invitation
    cannot be read (the API is down), the aviso says «No pudimos comprobar su
    enlace de activación.» with **Reintentar**. A Client who registered
-   herself and has not verified her email shows the aviso without the link
-   (its password sentence does not fit her yet; the Staff app's
-   verification offer is not on the web). The reads are `GET
+   herself and has not verified her email shows «Todavía no confirmó su
+   correo.» without the link (the Staff app's verification offer is not on
+   the web). The reads are `GET
    /api/v1/assistant/client-invitations/{clientId}` and `POST
    …/{clientId}/resends` (`429 email_throttled` or `staff_email_throttled`
    with `Retry-After`, `404 client_invitation_not_found`). Nothing else
@@ -6998,8 +7000,11 @@ the current month every night. Use a disposable database, never
    `400 invalid_request`.
 2. **The nightly pass.** Start the worker against the same database
    (`pnpm --filter @pilates/backend start:worker`). It recomputes the
-   current Bolivia month once at startup and then every 24 hours; the log
-   names a failure `studio_facts_failed` and the worker keeps running.
+   current Bolivia month once each night, within 15 minutes after 00:00 in
+   Bolivia, and leaves the audit record `studio_facts.recomputed`. A worker
+   that was down at midnight does it when it starts; one that restarts after
+   the run does not repeat it. The log names a failure `studio_facts_failed`,
+   the worker keeps running and tries again 15 minutes later.
 3. **What a row holds.** `studio.session_facts` has the Session's date,
    Branch, Class Type, Trainer, capacity, bookings still booked, attended,
    and no-shows. A Session with no Bookings still has a row, with zeros.
@@ -9773,7 +9778,7 @@ A. **«Revisa tu correo» (client app, iPhone, iPad, Android).** Register a
    **Cambiar correo** reads «Escribe el correo
    correcto y te enviamos un enlace nuevo.» with **Enviar enlace**. A resend
    says «Te enviamos otro correo. Usa el enlace más reciente.»; a fast second
-   one opens the options again with «El enlace que te enviamos sigue sirviendo.» and
+   one opens the options again with «Espera un minuto y vuelve a intentar.» and
    «Reenviar en 0:…», disabled.
 B. **«Emma Staff» (staff app build).** Install a development build of the
    Staff app (Expo Go keeps its own name): the home screen label reads
@@ -11973,8 +11978,8 @@ grey, no other hue.
    asks «¿Quitar a <nombre> de esta clase?» («La clase vuelve a su plan y, si
    hay lista de espera, entra la primera.»); confirming says «Quitamos a
    <nombre> de la clase.», the count drops and her class returns to her
-   Plan. Inside the cancellation window the dialog says «La clase ya está
-   dentro del plazo de cancelación: no se puede quitar esta reserva.». A
+   Plan. Inside the cancellation window the dialog says the class is spent
+   and still lets her be removed (Test 305 B). A
    past class has no **Quitar**. **Cerrar** at the foot closes the panel.
 6. **W4 Pagos.** With nothing to review, «Por revisar · 0» shows «No hay
    pagos pendientes.». Click **Todos**: the payments appear; «Todavía no hay
@@ -12471,10 +12476,9 @@ emulator. Emails land in `apps/backend/.data/email-capture/` (Test 34).
 A. **An unconfirmed email on Login (n.º 4, C01e2).** In the Client app
    register a new Client and leave «Revisa tu correo» with **Iniciar
    sesión**. Log in with that address and its password: instead of «El
-   correo o la contraseña no son correctos.» Login shows «Todavía no
-   confirmaste tu correo · Te enviamos un enlace a … Ábrelo para activar tu
-   cuenta y después inicia sesión.» with **Reenviar correo**, which opens
-   «Revisa tu correo» and sends the email again. Any other address keeps the
+   correo o la contraseña no son correctos.» Login shows the two lines of
+   Test 305 D: one for a new account, with **Reenviar correo**, which opens
+   «Revisa tu correo», and one for who already had an account. Any other address keeps the
    generic message (the server still answers the same for both).
 B. **Confirmed elsewhere (n.º 4, C01c2).** With «Revisa tu correo» open,
    confirm the email from its link in a browser
@@ -12834,7 +12838,8 @@ B. **The Clientas file.** Invite a Client from the Staff app and record the
    «Reenviar enlace» and no expiry line. A pending Client whose email did not
    bounce keeps «Pendiente de activación». `GET
    /api/v1/assistant/client-invitations/{clientId}/email-delivery` answers
-   `{ clientId, email, bounced }` to the Administrator and the Coordinator.
+   `{ clientId, email, bounced, bouncedAt }` for every Client, to the
+   Administrator, the Coordinator and the Assistant.
 C. **Automated.** `pnpm test:e2e e2e/clients.spec.ts` in `apps/admin-web`
    walks B at 1440 and 420 px through the real backend.
 
@@ -16331,7 +16336,7 @@ F. **Tablet.** Upright, a centred column. On its side, the amount on the left an
 Boards C01c, C01c3 to C01c11, C01o to C01o3, C01x, 01Tc to 01Tc3 and 01To (follow-up 361).
 
 A. **After registering.** The email comes out of its envelope with the words of the real one: «Confirma tu correo para activar tu cuenta» and «Confirmar mi correo». Compare it with the email. Under it «Te enviamos este mensaje a», her address and one button, **No me llegó**.
-B. **No me llegó.** «Mira en correo no deseado. El enlace vence en 24 horas.» with **Reenviar correo**, **Cambiar correo** and **Cancelar registro**. A resend closes the sheet and says «Te enviamos otro correo. Usa el enlace más reciente.». A second one too soon: «El enlace que te enviamos sigue sirviendo.» and «Reenviar en 0:30», counting down.
+B. **No me llegó.** «Mira en correo no deseado. El enlace vence en 24 horas.» with **Reenviar correo**, **Cambiar correo** and **Cancelar registro**. A resend closes the sheet and says «Te enviamos otro correo. Usa el enlace más reciente.». A second one too soon: «Espera un minuto y vuelve a intentar.» and «Reenviar en 0:30», counting down; past the 5 an hour or 10 a day, «Ya pediste varios correos. Podrás intentarlo más tarde.». «El enlace que te enviamos sigue sirviendo.» is only for the server's own limit.
 C. **It bounced.** The envelope is closed with a warning: «El correo no llegó» and **Cambiar correo**.
 D. **Failures.** Without a connection, a resend and a cancellation each say so in red over the button.
 
@@ -16453,3 +16458,114 @@ J. **The other thirteen approved boards and the two migrations (follow-up 388).*
    - Mark «Faltó» on an Evaluation with its payment in review: it is saved, and her web file says «No asistió». Approve the payment afterwards: Gabriela is paid for it.
    - Web, an invited trainer with classes: the first notice says her invitation is not removed until they have another trainer.
    - Change a weekly series from its first class, and end another one from its first class: both save, the first has no class twice and the second has none left.
+
+## Test 304: the smaller errors the audit confirmed (2026-12-31)
+
+The server goes out before the web and the apps. There is no migration, and nothing already saved is repaired.
+
+A. **Classes and series.**
+   - Save a series, lose the answer and save it again: there is one series. Cancel one of its classes: an hour later it is still cancelled.
+   - Edit one class nobody booked and end its series: that class goes too, and the notice counts as kept only those with bookings.
+   - Pause a series and then end it: Horario has no «Serie en pausa» left.
+   - Move a Monday 9:00 class to Tuesday 11:00 and open **Serie semanal**: «cada lunes 09:00».
+   - **Quitar** in a full class with no waitlist: «Llena» becomes «1 lugar» and **Reservar a una clienta** appears.
+   - Change a booking, lose the answer and send it again: the booking is moved once. If she was waiting for the class she moves to, she leaves its list.
+B. **Booking in the client app.**
+   - With one class left, book and lose only the answer; tap **Reservar esta clase** again: Mis reservas has the booking, never «No te quedan clases en tu plan.».
+   - Leave a class open past its start and tap **Reservar esta clase**: «Esta clase ya empezó.», and the button goes. If the studio cancelled it: «Esta clase se canceló.».
+   - Get the place while the class is open and tap **Salir de la lista de espera**: «Ya tienes una reserva en esta clase.». The same in Mis reservas.
+   - Cancel, lose the answer and cancel again: it is cancelled, with no error.
+   - In **Mis reservas**, cancel a class with another one booked after it and lose the answer: the class leaves the list and «Reserva cancelada» shows, never «No pudimos cancelar la reserva» over the other class. Leaving a waitlist from there says «Saliste de la lista de espera» the same way, and a cancelled evaluation leaves no failure behind. From the class detail, the failure stays and cancelling again settles it.
+   - With the studio rules failing, **Cancelar reserva** from «Después»: «No pudimos cancelar la reserva. Inténtalo de nuevo.» and it stays booked. With them back, inside the 2 h 30, the sheet says the class is lost.
+C. **Evaluations.**
+   - At 8:00 move an evaluation to today at 12:00: nobody reads «es mañana». Each date gets its own reminder.
+   - Approve days off with an evaluation inside: both are saved, or neither.
+   - Lengthen from today a block that has one evaluation: its row still counts it.
+   - Confirm an evaluation's transfer in the web: «su evaluación queda reservada», then «su evaluación quedó reservada». The Administrator's notice says «Evaluación nutricional».
+   - Reject an evaluation receipt, send another, reject it and pull to refresh: «Pago rechazado» with **Subir comprobante**.
+D. **Payments, plans and invitations.**
+   - Send a new receipt for an observed payment: its review has the day of the new one.
+   - The client won a class and already paid her next plan. Void the current one: the next has the class.
+   - A friend who registered and never confirmed is not in «Tus invitadas»; if she registers again she is there once. In Referidos, a single class is no purchase.
+   - Reject a payment with an invoice, **Subir otro comprobante**, leave and come back from «Te falta un paso»: «Factura» is on with the same data. Void a purchase and open an older notice of it: Mi plan.
+   - Web, upload an invoice scanned as an A4 JPG at 600 dpi under 10 MB: it is taken.
+   - A salary held for a class in review is announced once, when nothing holds it.
+E. **Lists and people.**
+   - With an approved pause in her first weeks, she is not in «Para contactar». Her health pause makes a request she had waiting read «Retirada por el estudio».
+   - With «Compras sin terminar» open, she sends her receipt; press **Contactada**: «Ya no está en la lista.» and her row goes.
+   - Give a campaign, cut the connection while confirming and change the number: the warning of a campaign already given appears first.
+   - Search a client with no plan classes and 2 gift classes: «2 restantes».
+   - Cancel a staff invitation and invite the same address within a minute: «Espera un minuto y vuelve a invitar.».
+   - Mark «No quiere promociones» on who came back after closing her account: neither of her two rows is in the contacts.
+   - Run the personal data query: it has her pauses with their reason, the note of a health pause, her NIT and invoice name, and her comments.
+   - View the app as the Coordinator and refuse a pause: the audit names the Administrator.
+   - Close two days: a guest who used her class is not told she has more days.
+F. **Equipment and supplies.**
+   - Report damage, lose the answer and send it again, in the Staff app and in the web: it counts once and there is one notice.
+   - Retire a machine with an open fault: the fault is under **Resueltas**.
+   - Lower a class to the machines that work: the warning goes without reloading. Restock and return to Movimientos: the row is there. **Retiro** on another supply starts empty.
+   - Planes: the single class has no «Etiqueta (opcional)».
+G. **Access and notices.**
+   - After too many sign-in tries, leave the app during the wait: the count has gone down by that time when you return.
+   - Tap the push «Tu primera semana»: it is read. The number on the icon is the number of the inbox.
+   - With more than 50 notices, scrolling brings the older ones, and **Marcar leídas** is there while one is unread.
+   - With no connection, Mi plan and Perfil keep the data under «Sin conexión. Mostrando lo último guardado.».
+   - Register with an address that already has an account: every answer reads the same as for a new one.
+   - Open on an iPhone, in Safari, the link of a code of 20 letters, with wide ones such as MARIAFERNANDAGUZMANM: the whole code is on one line inside its card, smaller only when it does not fit, also after turning the phone.
+H. **Six more, approved on 2026-12-31.**
+   - Both apps: sign in, and create an account, with a space before or after the address: it is taken. A space in the password still counts.
+   - Staff app and web: search a client saved as «+591 70010001» by «+591 700 10001», «59170010001», «700 10001» and «700-10001»: she is found.
+   - Web: open **Editar perfil**, let her change her phone in the app, change only the name and save: her new phone stays.
+   - Staff app: the reason to reject a payment and to refuse days off stops at 300 characters.
+   - Both apps: with the API answering 500, open the app with a saved session: «No pudimos conectarnos» with **Reintentar**, never the sign-in. With the API back, **Reintentar** enters without the password.
+   - Worker: the month's figures are calculated once a night, within 15 minutes after 00:00 (Test 98, step 2). On the 1st at 9:00, «El mes» already counts who has a plan.
+I. **Staff app.**
+   - Choose a studio QR whose image cannot load: «No pudimos mostrar el QR. Inténtalo de nuevo.» and no QR stays chosen.
+   - Book a class for a client, or put her on a waitlist, and lose the answer; tap again: one booking and no refusal. On a full class, a client with a plan and no classes left can join the waitlist.
+   - Cancel her booking from another device and then here: «Reserva cancelada», and it leaves the list.
+   - With «Ver la app como…» on and no connection, tap **Salir**: «No pudimos salir. Inténtalo de nuevo.».
+   - Tap «Llegó» twice quickly: she stays as arrived. Change a saved mark, leave without saving and come back: the saved mark shows. While **Guardar asistencia** saves, the marks cannot change, not even with a tap at the very moment of saving: what the screen shows is what is saved. A mark tapped just before saving is the one saved. On the nutritionist's card, tap «Asistió» and at once «Faltó»: only the first is saved.
+   - Open a review from its notice on a slow connection: it loads, and never says first that it is over.
+   - Pull Horario down after adding an evaluation on the web: it appears. Leave Hoy open while a class starts: the next class moves on within a minute.
+   - Refuse days off while the Nutritionist has them open: the reason replaces «Pedido enviado». On a tablet, change an availability block: it stays selected. Change the end of a block that has an evaluation booked, one already in force and one that starts another day: its row still says «1 reservado».
+   - Create a client with an address the server refuses: «Escribe un correo válido.» on the field. On a tablet, cancel a pending client: the list beside changes at once.
+   - Sell a plan from Clientas and go back to Hoy: what waits there is up to date.
+   - Resolve one of two faults of a machine: the note promises it back only «si no tiene otra falla abierta que lo deje fuera de servicio».
+   - Type «1.500» in **Cerrar caja** or in a salary: Bs 1500.
+   - A comment from a man of the team has his role in the masculine.
+   - The Administrator's Inicio with the server stopped keeps its boxes under «Sin conexión. Mostrando lo último guardado.».
+
+## Test 305: the eleven changes with a drawing (2026-12-31)
+
+The server goes out before the web and the apps. There is no migration.
+
+A. **A nutrition payment about to lapse (V07-04).** Run the worker.
+   - Buy an evaluation by transfer and send the receipt. Four hours before the 24 hours end, the Administrator gets «Un pago vence hoy a las 16:00», «Revísalo antes de esa hora.». It is first under **Por revisar** and opens the payment, and the first notice of that payment goes.
+   - If those four hours fall between 21:00 and 8:00, the notice goes out at 20:00 of the evening before, and says «mañana» when the payment lapses the next day.
+   - Send the receipt inside those four hours, between 8:00 and 21:00: only that notice arrives, not «Comprobante por revisar» too. The payment of a store reviewer gives none (ADR-0114).
+   - Confirm or reject the payment: its notice moves to **Ya revisados** and no longer says when it lapses.
+   - Let one lapse with its receipt unreviewed: the client gets «Tu cita se canceló» on the locked screen. In the app it says «Evaluación cancelada», «No revisamos tu pago a tiempo. Si ya pagaste, escríbenos.», with **Elegir otro horario**. If her receipt had been rejected, or she never sent one, the sentence says that instead.
+   - A payment that lapsed still cannot be confirmed: it is solved by hand.
+B. **The admin web.**
+   - **Ajustes**, the opening date: a date more than 90 days ahead or already past asks before it is saved, with the year and how many sold plans move. Today and 90 days ahead save at once. Closing the question keeps what was typed.
+   - Change a plan's price and press **Mostrar en la app** without saving: it says there are unsaved changes and the plan stays hidden. **Ocultar en la app** keeps the form with what was typed.
+   - **Quitar** inside the cancellation window: it says the class is spent, and removes her. Leave the question open until the window begins: it changes to that text and asks again.
+   - **Contactada** in «Compras sin terminar»: the notice has **Deshacer** for 8 seconds, and she returns to the list.
+   - Send a new receipt for an observed payment: «Por revisar» in **Pagos** says it waits in the app Emma Pilates Staff, and never «Todo al día» or «nada por revisar».
+   - The same on **Inicio**, on the laptop and the phone: that notice takes the place of «Todo al día», or goes above the boxes when more is waiting; «Pagos por revisar» does not count it. On the laptop the number beside **Dinero** does. As the Coordinator, neither shows.
+C. **A bounced address (V09-6).**
+   - Record a hard bounce of an active client (Test 206) and open her file, on the web and in the Staff app: «El correo rebotó», the address, and that she puts another one in her app. There is no button. The Administrator and the Coordinator see it on both, and reception in the Staff app.
+   - She changes her address in her app (Perfil, **Editar**) and confirms it from the new mailbox: the notice goes.
+   - A client who never activated keeps the card she had (Test 206), and only one of the two is shown.
+   - Record a complaint instead: there is no notice.
+   - To let email reach the same address again, follow [the runbook](./runbooks/unblock-a-bounced-address.md); no screen does it.
+D. **Registering (V03-24, V03-30).**
+   - Create an account and ask again with the same address within a minute: nothing is sent, and the notice says to wait, with the seconds left. Another address may ask at once. After 5 in an hour or 10 in a day the wait is the real one, in hours and minutes. It is the phone that counts, the same for every address, so it never says who has an account. The wait is still there after closing the app.
+   - Register with an address that already has an account, go to **Inicia sesión** and use another password: one line is for a new account and another, under the password, for who already had one. Neither says an email was sent.
+E. **A trainer with attendance to save (V03-05).**
+   - Give a class of a trainer a booking and let it start. Deactivating her, or changing her role, is refused: it names the oldest class, how many more there are, and who can save it. With no bookings, or once it is saved, both work.
+   - As the Administrator, use **Ver la app como…** in the Staff app, save the attendance of that class, even one from months ago, and deactivate her.
+   - A nutritionist with an evaluation to mark can still be deactivated.
+F. **Horario in the Staff app (V13-9).**
+   - With «Días adelante que una clienta puede reservar» in 8, the last button of the days is **Otra** and opens the days left. With 7 or fewer there is no **Otra**. **Evaluaciones** reaches 30 days ahead.
+   - Choose a day in **Evaluaciones** that **Clases** does not reach and change to **Clases**: it is today.

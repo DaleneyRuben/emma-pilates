@@ -28,6 +28,7 @@ import {
   type EquipmentTypeInputDto,
   type EquipmentTypeListDto,
 } from "@pilates/api-contracts";
+import { idempotencyHeaders } from "../../api/idempotency-key";
 import {
   queryOptions,
   useMutation,
@@ -134,6 +135,8 @@ export type EquipmentChange =
       equipmentId: string;
       description: string;
       outOfService: boolean;
+      /** The same report again after a lost answer counts once (ADR-0060). */
+      idempotencyKey: string;
     }
   | { kind: "resolve"; issueId: string }
   | { kind: "write-off"; issueId: string }
@@ -141,7 +144,11 @@ export type EquipmentChange =
   | { kind: "rename-type"; typeId: string; name: string }
   | { kind: "archive-type"; typeId: string }
   | { kind: "set-stock"; input: EquipmentStockInputDto }
-  | { kind: "damage"; input: EquipmentDamageInputDto };
+  | {
+      kind: "damage";
+      input: EquipmentDamageInputDto;
+      idempotencyKey: string;
+    };
 
 const send = async (change: EquipmentChange): Promise<unknown> => {
   switch (change.kind) {
@@ -153,7 +160,7 @@ const send = async (change: EquipmentChange): Promise<unknown> => {
       return reportEquipmentIssue(
         change.equipmentId,
         { description: change.description, outOfService: change.outOfService },
-        undefined,
+        idempotencyHeaders(change.idempotencyKey),
         adminFetch,
       );
     case "resolve":
@@ -174,7 +181,11 @@ const send = async (change: EquipmentChange): Promise<unknown> => {
     case "set-stock":
       return setEquipmentStockQuantity(change.input, undefined, adminFetch);
     case "damage":
-      return reportEquipmentStockDamage(change.input, undefined, adminFetch);
+      return reportEquipmentStockDamage(
+        change.input,
+        idempotencyHeaders(change.idempotencyKey),
+        adminFetch,
+      );
   }
 };
 

@@ -2,6 +2,9 @@ import { bookingNoticeLine } from "@pilates/mobile-core";
 
 import { pausedBookingLine } from "../subscription/pause-copy";
 
+/** C04k7; also V02-08, when the waitlist place she leaves is already hers. */
+export const placeIsHersLine = "Ya tienes una reserva en esta clase.";
+
 // MOB-070: a business rejection is named by its stable problem code, never by
 // the human-readable detail. A Booking before the Start Date (BKM-006) answers
 // booking_before_start_date; a cancellation once the class started answers
@@ -26,7 +29,7 @@ const bookingRejections: Record<string, string> = {
   // Session detail (04) raises these. Reprogramar raises booking_overlap too
   // and used to show its generic line for it.
   booking_overlap: "Ya tienes una reserva a esa hora.",
-  active_booking_exists: "Ya tienes una reserva en esta clase.",
+  active_booking_exists: placeIsHersLine,
   active_waitlist_entry_exists: "Ya estás en la lista de espera.",
   no_eligible_subscription: "No te quedan clases en tu plan.",
   // V02-06: it closes with the Cancellation Window.
@@ -37,6 +40,14 @@ const bookingRejections: Record<string, string> = {
 
 export function bookingRejectionMessage(code: string | undefined): string | null {
   return code === undefined ? null : (bookingRejections[code] ?? null);
+}
+
+/**
+ * V02-17: the server finds no Booking left to cancel, as when an earlier try
+ * got through and its answer was lost. What she asked for is already so.
+ */
+export function alreadyCancelled(code: string | undefined): boolean {
+  return code === "booking_access_denied" || code === "booking_not_cancellable";
 }
 
 export function problemCode(body: unknown): string | undefined {

@@ -101,6 +101,36 @@ describe('authentication email worker', () => {
     ]);
   });
 
+  // Audit V11-11: the register screen already said «Revisa tu correo».
+  it.each(['state', 'suppressions'])(
+    'tries again and reports it when the database fails reading the %s',
+    async (read) => {
+      const failure = new Error('Connection terminated unexpectedly');
+      const reportError = jest.fn();
+      const failing = { ...dependencies(), reportError };
+      const reader =
+        read === 'state'
+          ? failing.stateReader.find
+          : failing.suppressions.isSuppressed;
+      reader.mockRejectedValueOnce(failure);
+      const handler = await register(failing);
+
+      await expect(handler([{ id: 'job-5', data: payload }])).resolves.toEqual([
+        {
+          id: 'job-5',
+          status: 'failed',
+          output: { failureCategory: 'database' },
+        },
+      ]);
+      expect(reportError).toHaveBeenCalledWith(failure, {
+        job: AUTHENTICATION_EMAIL_QUEUE,
+      });
+      await expect(handler([{ id: 'job-5', data: payload }])).resolves.toEqual([
+        { id: 'job-5', status: 'completed', output: { outcome: 'delivered' } },
+      ]);
+    },
+  );
+
   it('dead-letters permanent delivery errors immediately', async () => {
     const handler = await register(
       dependencies(

@@ -17,6 +17,7 @@ import { useAdminRole, type AdminRole } from "../../session/admin-role";
 import { hasActivePlan } from "./active-plan";
 import { AllowanceAdjustmentAction } from "./allowance-adjustment-action";
 import { ClientAcquisitionBlock } from "./client-acquisition-block";
+import { ClientBouncedEmail } from "./client-bounced-email";
 import { ClientBookingsTab } from "./client-bookings-tab";
 import { clientDetailQueryOptions } from "./client-detail-query";
 import { ClientEvaluationsTab } from "./client-evaluations-tab";
@@ -236,6 +237,9 @@ export function ClientDetailPanel({
       )}
       {account === "pending" ? (
         <ClientPendingActivation clientId={clientId} />
+      ) : null}
+      {query.data?.accountStatus === "active" ? (
+        <ClientBouncedEmail clientId={clientId} email={query.data.email} />
       ) : null}
       {account === "disabled" ? (
         <NeutralNotice icon="lock">
