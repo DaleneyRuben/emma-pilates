@@ -7,7 +7,7 @@ const identifier = z.uuid();
 const code = z
   .string()
   .max(64)
-  .regex(/^[a-z][a-z_]*$/);
+  .regex(/^[a-z][a-z0-9_]*$/);
 
 const pushPayloadSchema = z.object({
   notificationId: identifier,
