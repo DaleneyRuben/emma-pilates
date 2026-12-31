@@ -268,6 +268,16 @@ describe('Prisma Back Office cash closes', () => {
       randomUUID(),
     );
     await voidAfterTheClose(firstOfToday.id);
+    // V13-6: the closed day names the voided sales it expected, and no later one.
+    await voidAfterTheClose(late.id);
+    await expect(
+      closes(new Date(evening.getTime() + 2 * hour)).readToday(
+        { branchId: urubo },
+        administrator,
+      ),
+    ).resolves.toMatchObject({
+      voidedCashCentavos: firstOfToday.amountDueCentavos,
+    });
 
     const history = await closes(nextMorning).listCashCloses(
       { branchId: urubo, month: '2026-09' },
@@ -284,7 +294,8 @@ describe('Prisma Back Office cash closes', () => {
       status: 'closed',
       cashSalesCentavos: today.expectedCentavos + late.amountDueCentavos,
       cashPaymentCount: today.cashPaymentCount + 1,
-      voidedCashCentavos: firstOfToday.amountDueCentavos,
+      voidedCashCentavos:
+        firstOfToday.amountDueCentavos + late.amountDueCentavos,
       close: {
         ...close,
         adjustmentCentavos: late.amountDueCentavos,

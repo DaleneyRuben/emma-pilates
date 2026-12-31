@@ -46,17 +46,19 @@ export function useRecordCashClose(
   branchId: string,
   fetcher: typeof globalThis.fetch,
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>,
+  /** V01-7: more cash came in since the count, so nothing was closed. */
+  onExpectedChanged: () => Promise<void>,
 ) {
   const [idempotencyKey] = useState(() => randomUUID());
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const waiting = useRef<CashCloseDto | null>(null);
-  const record = async (countedCentavos: number, note: string | null) => {
+  const record = async (countedCentavos: number, expectedCentavos: number, note: string | null) => {
     setSubmitting(true);
     setFailure(null);
     try {
       const response = await recordCashClose(
-        { branchId, countedCentavos, note },
+        { branchId, countedCentavos, expectedCentavos, note },
         { headers: { "idempotency-key": idempotencyKey } },
         fetcher,
       );
@@ -66,6 +68,10 @@ export function useRecordCashClose(
         return;
       }
       const code = problemCode(response.data);
+      if (code === "cash_close_expected_changed") {
+        await onExpectedChanged();
+        return;
+      }
       const message = (code === null ? undefined : cashCloseProblems[code]) ?? cashCloseFailure;
       setFailure(message);
       if (code === "cash_close_already_recorded") await onClosed(null, message);
@@ -99,6 +105,7 @@ export function CashCloseForm({
   keyboardOffset,
   lead,
   onClosed,
+  onExpectedChanged,
   onNoCash,
   onTyping,
   root,
@@ -113,6 +120,7 @@ export function CashCloseForm({
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
+  onExpectedChanged: () => Promise<void>;
   /** E34 (owner, 2026-12-02, pick A): back to closing at zero, on a day without cash payments. */
   onNoCash?: () => void;
   /** The Branch once she types here, also if she erases it to type again; null once the form is gone. */
@@ -122,12 +130,22 @@ export function CashCloseForm({
 }) {
   const tablet = useIsTablet();
   const [counted, setCounted] = useState("");
+  // V01-7: what was expected when she counted, not what a refresh says since.
+  const [expectedAtCount, setExpectedAtCount] = useState(expectedCentavos);
   const [note, setNote] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [focused, setFocused] = useState(false);
   const [noting, setNoting] = useState(false);
   const [countTop, setCountTop] = useState<number | null>(null);
-  const { failure, left, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
+  const { failure, left, record, submitting } = useRecordCashClose(
+    branch.id,
+    fetcher,
+    onClosed,
+    async () => {
+      await onExpectedChanged();
+      setCounted("");
+    },
+  );
   // However it goes: closed here or by someone else, or another Branch.
   useEffect(() => () => onTyping(null), [onTyping]);
   const countedCentavos = parseCountedCentavos(counted);
@@ -136,7 +154,7 @@ export function CashCloseForm({
 
   const close = async () => {
     if (countedCentavos === null) return;
-    await record(countedCentavos, note.trim() === "" ? null : note.trim());
+    await record(countedCentavos, expectedAtCount, note.trim() === "" ? null : note.trim());
     setConfirming(false);
   };
 
@@ -193,6 +211,7 @@ export function CashCloseForm({
             onBlur={() => setFocused(false)}
             onChangeText={(text) => {
               setCounted(text);
+              setExpectedAtCount(expectedCentavos);
               onTyping(branch.id);
             }}
             onFocus={() => setFocused(true)}

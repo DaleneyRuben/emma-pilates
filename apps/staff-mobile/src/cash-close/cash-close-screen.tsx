@@ -4,6 +4,7 @@ import {
   type CashCloseDto,
   type CashCloseExplanationDto,
   type CashTodayDto,
+  formatMoney,
   formatTitleDate,
   getTodayCashClose,
 } from "@pilates/api-contracts";
@@ -91,6 +92,19 @@ export function CashCloseScreen() {
     } catch {
       return null;
     }
+  };
+  // V01-7: a payment came in while she counted. A blind count hears that much
+  // and never the total (owner, 2026-12-30).
+  const expectedChanged = async () => {
+    const read = await reread();
+    setNotice({
+      branchId,
+      info: true,
+      message:
+        read === null || read.blindCount === true
+          ? "Entró otro pago en efectivo. Cuenta otra vez."
+          : `Entró otro pago: ahora se esperan ${formatMoney(read.expectedCentavos)} en efectivo. Cuenta otra vez.`,
+    });
   };
   const answered = (explanation: CashCloseExplanationDto) => {
     setAsked(null);
@@ -197,6 +211,7 @@ export function CashCloseScreen() {
           </>
         }
         root={root}
+        voidedCashCentavos={day.voidedCashCentavos}
       />
     );
   } else if (!blind && day.cashPaymentCount === 0 && !countAnyway) {
@@ -208,6 +223,7 @@ export function CashCloseScreen() {
         key={branchId}
         lead={openLead}
         onClosed={refresh}
+        onExpectedChanged={expectedChanged}
         onHasCash={() => setCountAnyway(true)}
         root={root}
       />
@@ -223,6 +239,7 @@ export function CashCloseScreen() {
         key={branchId}
         lead={openLead}
         onClosed={refresh}
+        onExpectedChanged={expectedChanged}
         onTyping={setTypingAt}
         onNoCash={
           !blind && day.cashPaymentCount === 0 && countAnyway

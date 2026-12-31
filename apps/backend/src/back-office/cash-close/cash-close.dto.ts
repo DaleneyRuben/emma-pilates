@@ -126,7 +126,7 @@ export class CashCloseInputDto {
   @ApiPropertyOptional({
     minimum: 0,
     description:
-      'The expected cash on the screen; another one now answers 409 cash_close_expected_changed and closes nothing. A blind count sends none',
+      'The expected cash on the screen; another one now answers 409 cash_close_expected_changed and closes nothing. A blind count sends it too, and never shows it',
   })
   expectedCentavos?: number;
 }

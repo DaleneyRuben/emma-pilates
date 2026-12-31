@@ -39,6 +39,16 @@ describe("CashCloseSummary", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  // V13-6: «Faltan» alone read as lost money.
+  it("names the voided sales between what was expected and what she counted", async () => {
+    const screen = await render(<CashCloseSummary close={close} root voidedCashCentavos={1_000} />);
+
+    expect(screen.getByLabelText("Ventas anuladas (efectivo en caja), Bs 10")).toBeOnTheScreen();
+    expect(
+      screen.getAllByText(/^(Esperado|Ventas anuladas .*|Contaste)$/).map((row) => row.children[0]),
+    ).toEqual(["Esperado", "Ventas anuladas (efectivo en caja)", "Contaste"]);
+  });
+
   it("asks nothing about a close that matches", async () => {
     const screen = await render(
       <CashCloseSummary

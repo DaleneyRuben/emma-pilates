@@ -25,6 +25,7 @@ export function CashCloseNoCash({
   fetcher,
   lead,
   onClosed,
+  onExpectedChanged,
   onHasCash,
   root,
 }: {
@@ -33,11 +34,17 @@ export function CashCloseNoCash({
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
+  onExpectedChanged: () => Promise<void>;
   onHasCash: () => void;
   root: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
-  const { failure, left, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
+  const { failure, left, record, submitting } = useRecordCashClose(
+    branch.id,
+    fetcher,
+    onClosed,
+    onExpectedChanged,
+  );
   const footer = (
     <>
       <PrimaryButton
@@ -83,7 +90,7 @@ export function CashCloseNoCash({
         confirmTestID="cash-close-confirm"
         note={`Cerrarás la caja de ${branch.name} en Bs 0,00. No se puede deshacer.`}
         onConfirm={() =>
-          void record(0, null).then(() => {
+          void record(0, 0, null).then(() => {
             setConfirming(false);
           })
         }
