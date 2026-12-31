@@ -116,14 +116,21 @@ export function CashCloseScreen() {
   const answered = (explanation: CashCloseExplanationDto) => {
     setAsked(null);
     setNotice(null);
-    if (day === undefined) return;
-    queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
-      ...today.data,
-      data:
-        asked?.earlier === false && day.close
-          ? { ...day, close: { ...day.close, explanation } }
-          : { ...day, toExplain: day.toExplain?.id === asked?.close.id ? null : day.toExplain },
-    });
+    // Over what is shown by then: Caja may have been read while it was saved.
+    queryClient.setQueryData<typeof today.data>(
+      getGetTodayCashCloseQueryKey({ branchId }),
+      (shown) => {
+        if (shown?.status !== 200) return shown;
+        const { close, toExplain } = shown.data;
+        return {
+          ...shown,
+          data:
+            asked?.earlier === false && close
+              ? { ...shown.data, close: { ...close, explanation } }
+              : { ...shown.data, toExplain: toExplain?.id === asked?.close.id ? null : toExplain },
+        };
+      },
+    );
     // An earlier day may still wait behind the one just answered.
     if (asked?.earlier === true) void reread();
   };
