@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { BrandLogoImage } from "./brand-logo-image";
 import { TeamAccessBadge } from "./auth-layout";
-import { UnconfirmedEmailCard } from "./unconfirmed-email-card";
+import { UnconfirmedEmailStrip, usualPasswordHint } from "./unconfirmed-email-strip";
 import { emailAutofill } from "./autofill-fields";
 import { FooterPrompt, FormAlert, WaitNotice } from "./auth-parts";
 import { useCountdown } from "./countdown";
@@ -62,7 +62,7 @@ type LoginScreenProps = {
   teamAccess?: boolean;
   /**
    * The address this phone registered and has not confirmed (n.º 4): a
-   * refusal for it says so, with «Reenviar correo», instead of the generic one.
+   * refusal for it speaks to who is new and to who had an account (V03-30).
    */
   unconfirmedEmail?: string | null;
   onResendConfirmation?: () => void;
@@ -198,7 +198,7 @@ export function LoginScreen({
             {biometricLock === undefined ? (
               <>
                 {rejected === null ? null : unconfirmed ? (
-                  <UnconfirmedEmailCard email={unconfirmedEmail} onResend={onResendConfirmation} />
+                  <UnconfirmedEmailStrip onResend={onResendConfirmation} />
                 ) : (
                   <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
                 )}
@@ -238,6 +238,7 @@ export function LoginScreen({
                     <FormField
                       autoComplete="current-password"
                       error={errors.password?.message}
+                      hint={unconfirmed ? usualPasswordHint : undefined}
                       label="Contraseña"
                       onBlur={onBlur}
                       onChangeText={onChange}
