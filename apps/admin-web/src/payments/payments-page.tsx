@@ -7,13 +7,13 @@ import type { SearchChange } from "../catalog/catalog-search";
 import { countFormat } from "../components/table/pagination";
 import { SearchFilter } from "../components/table/search-filter";
 import { InlineError } from "../components/ui/inline-error";
-import { NeutralNotice } from "../components/ui/neutral-notice";
 import { Button } from "../components/ui/button";
 import { FilterChips } from "../components/ui/filter-chips";
 import { saveFile } from "../lib/save-file";
 import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
 import { InvoicePanel } from "./invoice-panel";
 import { fetchAllPayments } from "./invoice-queries";
+import { NewReceiptsNotice } from "./new-receipts-notice";
 import { paymentActions } from "./payment-actions";
 import { paymentCard } from "./payment-card";
 import { paymentColumns, paymentTemplate } from "./payment-columns";
@@ -74,13 +74,6 @@ const empty: Record<PaymentStatusFilter, [string, string?]> = {
   voided: ["Todavía no hay ventas anuladas."],
   all: ["Todavía no hay pagos."],
 };
-
-// List 19: the new receipt of an observed Payment is reviewed only in the
-// Staff app, so this page never says that nothing waits.
-const newReceipts = (count: number): string =>
-  count === 1
-    ? "Hay un comprobante nuevo de un pago que no había llegado. Revísalo en la app Emma Pilates Staff."
-    : `Hay ${countFormat.format(count)} comprobantes nuevos de pagos que no habían llegado. Revísalos en la app Emma Pilates Staff.`;
 
 const pageSubtitle = (pending: number | undefined, receipts: number): string =>
   pending === undefined || (pending === 0 && receipts > 0)
@@ -234,9 +227,7 @@ export function PaymentsPage({
               />
             )}
             {search.status === "pending" && receiptsInApp > 0 ? (
-              <NeutralNotice still icon="info">
-                {newReceipts(receiptsInApp)}
-              </NeutralNotice>
+              <NewReceiptsNotice count={receiptsInApp} />
             ) : null}
             {exportPayments.isError ? (
               <InlineError>

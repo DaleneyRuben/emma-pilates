@@ -10,7 +10,7 @@ import {
 import { branchSuppliesQueryOptions } from "../../back-office/supplies/supply-queries";
 import { countFormat } from "../../components/table/pagination";
 import { useContactCount } from "../../people/contact-alerts/use-contact-count";
-import { pendingPaymentCountQueryOptions } from "../../payments/payment-queries";
+import { pendingPaymentCountsQueryOptions } from "../../payments/payment-queries";
 import { useAdminRole } from "../../session/admin-role";
 import { staffProfileQueryOptions } from "../../session/staff-profile-query";
 import { useBranchSelection } from "../branch/use-branch-selection";
@@ -23,11 +23,15 @@ const badgeLabels: Record<Badge, string> = {
   contactAlerts: "para contactar",
 };
 
-// AW28: the transfers waiting for review; nothing when none wait or the
+// AW28: the transfers waiting for review, with the new receipts only the
+// Staff app reviews (follow-up 393); nothing when none wait or the
 // count cannot be read.
 function usePendingPaymentCount(enabled: boolean): number {
-  const { data } = useQuery({ ...pendingPaymentCountQueryOptions(), enabled });
-  return data ?? 0;
+  const { data } = useQuery({
+    ...pendingPaymentCountsQueryOptions(),
+    enabled,
+  });
+  return data === undefined ? 0 : data.toReview + data.receiptsInApp;
 }
 
 // AW08: the selected Branch's Supplies at or below their threshold; another
