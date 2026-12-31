@@ -1,4 +1,9 @@
-import { cancelBooking, type SessionOwnBookingDto } from "@pilates/api-contracts";
+import {
+  cancelBooking,
+  getGetStudioRulesQueryKey,
+  getStudioRules,
+  type SessionOwnBookingDto,
+} from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   ConfirmationSheet,
@@ -8,6 +13,7 @@ import {
   PrimaryButton,
   useMountedAt,
 } from "@pilates/mobile-core";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
@@ -28,6 +34,10 @@ export type MoveOffer = {
 /** Why she cannot book while she holds another class at that time (C04q, follow-up 337h). */
 const overlappingReason = (booking: SessionOwnBookingDto) =>
   `Ya tienes otra reserva a las ${formatStartTime(booking.startsAt)}.`;
+
+/** Until when a cancellation returns the class. */
+const deadlineOf = (booking: SessionOwnBookingDto, windowMinutes: number) =>
+  new Date(booking.startsAt).getTime() - windowMinutes * 60_000;
 
 /**
  * Walkthrough n.º 1 (C04p, C04q): the class detail's footer when she already
@@ -101,6 +111,7 @@ function BookedFooter({
   openLateCancel: boolean;
 }) {
   const fetcher = useClientFetcher();
+  const queryClient = useQueryClient();
   // M13 (C04z2): inside the window the sheet warns the class is deducted.
   const [confirming, setConfirming] = useState<"usual" | "late" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -110,7 +121,7 @@ function BookedFooter({
   const deadline =
     cancellationWindowMinutes === undefined
       ? null
-      : new Date(new Date(booking.startsAt).getTime() - cancellationWindowMinutes * 60_000);
+      : new Date(deadlineOf(booking, cancellationWindowMinutes));
   // AFT-017a: asked for on arrival, the late sheet stands until she closes or
   // answers it, and only once the window is known to have started.
   const arrivedAt = useMountedAt();
@@ -152,6 +163,30 @@ function BookedFooter({
     // The places may have gone since the class opened.
     if (alternatives.data !== undefined) void alternatives.refetch();
   };
+  /** Null, with the failure said, when the studio's rules cannot be read. */
+  const readWindow = async (): Promise<number | null> => {
+    setBusy(true);
+    setFailure(null);
+    try {
+      const rules = await getStudioRules(undefined, fetcher);
+      if ((rules.status as number) !== 200) throw new Error("studio_rules_unread");
+      queryClient.setQueryData(getGetStudioRulesQueryKey(), rules);
+      return rules.data.cancellationWindowMinutes;
+    } catch (error) {
+      setFailure(actionFailure("No pudimos cancelar la reserva.", error));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+  // ADR-0016: a late cancel spends the class and warns first, so nothing is
+  // asked, or sent, before it is known whether this one is late.
+  const ask = async () => {
+    const minutes = cancellationWindowMinutes ?? (await readWindow());
+    if (minutes === null) return;
+    if (deadlineOf(booking, minutes) <= Date.now()) askLate();
+    else setConfirming("usual");
+  };
   const cancel = async () => {
     if (started.current) return;
     started.current = true;
@@ -184,9 +219,7 @@ function BookedFooter({
       <PrimaryButton
         busy={busy}
         label="Cancelar reserva"
-        onPress={() =>
-          deadline !== null && deadline.getTime() <= Date.now() ? askLate() : setConfirming("usual")
-        }
+        onPress={() => void ask()}
         testID="session-cancel"
         tone="error"
       />
