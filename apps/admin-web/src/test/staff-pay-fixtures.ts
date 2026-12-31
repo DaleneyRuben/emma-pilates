@@ -144,6 +144,7 @@ export const staffPay = (rows: StaffPayRowDto[]): StaffPayDto => ({
     true,
   ),
   rows,
+  withoutAmount: [],
 });
 
 export const november = () =>

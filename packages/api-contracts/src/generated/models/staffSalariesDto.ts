@@ -12,4 +12,9 @@ export interface StaffSalariesDto {
   kind: StaffSalariesDtoKind;
   /** Newest first */
   history: StaffSalaryDto[];
+  /**
+   * The first month with Evaluations no amount pays yet; a new amount may start there. Null when there is none
+   * @nullable
+   */
+  owedSince: string | null;
 }

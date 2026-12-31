@@ -20,6 +20,13 @@ export type StaffSalaryGateway = {
     staffMemberId: string,
     kind: StaffSalaryKind,
   ) => Promise<StaffSalaryRow[]>;
+  /** The Evaluations she held that no amount pays, oldest first (V12-5). */
+  unpaidEvaluations: (
+    staffMemberId: string,
+    now: Date,
+  ) => Promise<{ evaluationId: string; month: Date }[]>;
+  /** Writes what she is owed for them, now that an amount covers them. */
+  draftEvaluations: (evaluationIds: string[], now: Date) => Promise<void>;
   /** Keeps the amount from that month, removing a live row of the same month. */
   replace: (input: {
     staffMemberId: string;
@@ -71,6 +78,12 @@ export const createStaffSalaries = (dependencies: {
     return kind;
   };
 
+  // Only a Nutritionist's pay counts Evaluations.
+  const unpaidOf = (staffMemberId: string, kind: StaffSalaryKind) =>
+    kind === 'per_evaluation'
+      ? gateway.unpaidEvaluations(staffMemberId, dependencies.now())
+      : Promise.resolve([]);
+
   return {
     read: async (
       query: { staffMemberId: string },
@@ -81,8 +94,10 @@ export const createStaffSalaries = (dependencies: {
       const rows = [...(await gateway.list(query.staffMemberId, kind))].sort(
         (a, b) => b.effectiveFrom.getTime() - a.effectiveFrom.getTime(),
       );
+      const unpaid = await unpaidOf(query.staffMemberId, kind);
       return {
         kind,
+        owedSince: unpaid[0]?.month ?? null,
         history: rows.map((row, index) => ({
           amountCentavos: row.amountCentavos,
           effectiveFrom: row.effectiveFrom,
@@ -92,7 +107,8 @@ export const createStaffSalaries = (dependencies: {
     },
 
     // A month already begun or past keeps what was paid for it; the
-    // Administrator sets the current month or a later one.
+    // Administrator sets the current month or a later one. A month with
+    // Evaluations no amount pays has nothing to keep, so it takes one (V12-5).
     set: async (
       input: {
         staffMemberId: string;
@@ -112,10 +128,17 @@ export const createStaffSalaries = (dependencies: {
         throw new BackOfficeError('invalid_back_office_value');
       }
       const now = dependencies.now();
-      if (effectiveFrom < monthOf(boliviaDate(now))) {
+      const past = effectiveFrom < monthOf(boliviaDate(now));
+      const kind = await kindFor(input.staffMemberId);
+      const unpaid = await unpaidOf(input.staffMemberId, kind);
+      const covered = unpaid.filter(({ month }) => month >= effectiveFrom);
+      const oldest = unpaid[0]?.month;
+      if (
+        past &&
+        (oldest === undefined || effectiveFrom < oldest || covered.length === 0)
+      ) {
         throw new BackOfficeError('staff_salary_month_past');
       }
-      const kind = await kindFor(input.staffMemberId);
       await gateway.replace({
         staffMemberId: input.staffMemberId,
         kind,
@@ -124,6 +147,10 @@ export const createStaffSalaries = (dependencies: {
         actor: auditActorOf(principal),
         now,
       });
+      await gateway.draftEvaluations(
+        covered.map(({ evaluationId }) => evaluationId),
+        now,
+      );
     },
   };
 };

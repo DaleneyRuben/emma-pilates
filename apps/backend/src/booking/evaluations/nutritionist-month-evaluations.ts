@@ -16,10 +16,16 @@ export type HeldEvaluation = {
   attendance: EvaluationAttendance;
 };
 
+// Held as BKO-005 counts it: a cost was written, it was not cancelled and its
+// slot was not released for another day. A missed one is held too.
+const held = {
+  nutritionistCostCentavos: { not: null },
+  state: { in: ['BOOKED', 'NO_SHOW'] },
+  slotReleasedAt: null,
+} satisfies Prisma.EvaluationWhereInput;
+
 // Booking's read of a month's Evaluations each Nutritionist held, for her pay
-// (owner, 2026-11-28). Held as BKO-005 counts it (a cost was written and it
-// was not cancelled), already started, its slot not released for another
-// day; one the Client missed without notice is held too. Back Office asks
+// (owner, 2026-11-28), those already started. Back Office asks
 // through this slice and never reads the evaluation table itself (ADR-0103).
 export const nutritionistEvaluationsOfMonth = async (
   reader: Reader,
@@ -27,9 +33,7 @@ export const nutritionistEvaluationsOfMonth = async (
 ): Promise<HeldEvaluation[]> => {
   const rows = await reader.evaluation.findMany({
     where: {
-      nutritionistCostCentavos: { not: null },
-      state: { in: ['BOOKED', 'NO_SHOW'] },
-      slotReleasedAt: null,
+      ...held,
       slot: { localMonth: input.month, startsAt: { lt: input.now } },
     },
     orderBy: [{ slot: { startsAt: 'asc' } }, { id: 'asc' }],
@@ -49,3 +53,25 @@ export const nutritionistEvaluationsOfMonth = async (
     attendance: attendanceOf(row),
   }));
 };
+
+/** Those one Nutritionist already held in the months before all of `months`. */
+export const nutritionistEvaluationsBefore = (
+  reader: Reader,
+  input: { nutritionistStaffMemberId: string; months: Date[]; now: Date },
+): Promise<{ id: string; startsAt: Date }[]> =>
+  reader.evaluation
+    .findMany({
+      where: {
+        ...held,
+        slot: {
+          nutritionistStaffMemberId: input.nutritionistStaffMemberId,
+          startsAt: { lt: input.now },
+          AND: input.months.map((month) => ({ localMonth: { lt: month } })),
+        },
+      },
+      orderBy: [{ slot: { startsAt: 'asc' } }, { id: 'asc' }],
+      select: { id: true, slot: { select: { startsAt: true } } },
+    })
+    .then((rows) =>
+      rows.map(({ id, slot }) => ({ id, startsAt: slot.startsAt })),
+    );

@@ -28,6 +28,7 @@ describe('staff salaries controller (owner, 2026-11-28)', () => {
     resolvePrincipal.mockResolvedValue(principal);
     staffSalaries.read.mockResolvedValue({
       kind: 'monthly',
+      owedSince: null,
       history: [
         {
           amountCentavos: 280_000,
@@ -45,6 +46,7 @@ describe('staff salaries controller (owner, 2026-11-28)', () => {
 
   const expected = {
     kind: 'monthly',
+    owedSince: null,
     history: [
       {
         amountCentavos: 280_000,

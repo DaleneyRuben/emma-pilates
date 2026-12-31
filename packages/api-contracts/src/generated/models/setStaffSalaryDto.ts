@@ -8,6 +8,6 @@
 export interface SetStaffSalaryDto {
   /** @minimum 1 */
   amountCentavos: number;
-  /** The current month or a later one */
+  /** The current month or a later one, or from `owedSince` on */
   effectiveFrom: string;
 }

@@ -81,7 +81,7 @@ export const signedInHandlers = () => [
   // Owner, 2026-11-28: «Editar miembro» › Sueldo; no salary by default.
   http.get(
     apiUrl("/api/v1/administrator/staff-members/:staffMemberId/salaries"),
-    () => jsonResponse({ kind: "monthly", history: [] }),
+    () => jsonResponse({ kind: "monthly", owedSince: null, history: [] }),
   ),
 ];
 

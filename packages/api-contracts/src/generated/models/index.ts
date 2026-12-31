@@ -653,6 +653,7 @@ export * from "./staffProfileDtoRole";
 export * from "./staffSalariesDto";
 export * from "./staffSalariesDtoKind";
 export * from "./staffSalaryDto";
+export * from "./staffWithoutAmountDto";
 export * from "./startClientRegistrationDto";
 export * from "./startClientRegistrationDtoAcquisitionChannel";
 export * from "./startImpersonationDto";

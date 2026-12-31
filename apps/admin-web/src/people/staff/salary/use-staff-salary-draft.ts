@@ -11,6 +11,7 @@ import { useRequest } from "../../../api/use-request";
 import { isApiError } from "../../../api/problem";
 import { addMonths, boliviaMonth } from "../../../lib/bolivia-time";
 import { parseBolivianos } from "../../../lib/money";
+import { staffPayKeyPrefix } from "../../../back-office/payroll/staff-pay/staff-pay-queries";
 import type { StaffRole } from "../../people-search";
 
 /** The Roles whose pay the Administrator sets here (owner, 2026-11-28). */
@@ -41,7 +42,8 @@ const failureMessage = (error: unknown): string =>
  * Owner, 2026-11-28 (RW-personal-sueldo*): a new salary is a draft of the
  * panel's form, saved by its one «Guardar cambios» only when an amount was
  * typed, like a Trainer's code (FIX-091). It starts next month, or this
- * one while she has no salary yet.
+ * one while she has no salary yet, or the first month with evaluations no
+ * amount pays (V12-5).
  */
 export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
   const applies = salaryRoles.includes(role);
@@ -57,6 +59,7 @@ export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
   const [error, setError] = useState<string | null>(null);
   const from =
     chosenFrom ??
+    query.data?.owedSince ??
     (query.data?.history.length === 0 ? current : addMonths(current, 1));
   const changed = applies && query.data !== undefined && amount.trim() !== "";
 
@@ -78,9 +81,13 @@ export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
           adminFetch,
         ),
       );
-      await queryClient.invalidateQueries({
-        queryKey: getGetStaffMemberSalariesQueryKey(staffMemberId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getGetStaffMemberSalariesQueryKey(staffMemberId),
+        }),
+        // What Sueldos says she is owed follows her amount.
+        queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix }),
+      ]);
       setAmount("");
       return true;
     } catch (failure) {

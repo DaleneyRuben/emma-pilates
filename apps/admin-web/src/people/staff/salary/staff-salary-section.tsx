@@ -122,7 +122,7 @@ function SalaryFields({
             value={draft.from}
             onChange={(event) => draft.changeFrom(event.target.value)}
           >
-            {fromMonths(draft.current).map((month) => (
+            {fromMonths(draft.current, data).map((month) => (
               <option key={month} value={month}>
                 {longMonth(month)}
               </option>

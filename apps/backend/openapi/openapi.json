@@ -27640,11 +27640,18 @@
             "items": {
               "$ref": "#/components/schemas/StaffSalaryDto"
             }
+          },
+          "owedSince": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12",
+            "description": "The first month with Evaluations no amount pays yet; a new amount may start there. Null when there is none"
           }
         },
         "required": [
           "kind",
-          "history"
+          "history",
+          "owedSince"
         ]
       },
       "SetStaffSalaryDto": {
@@ -27657,7 +27664,7 @@
           "effectiveFrom": {
             "type": "string",
             "example": "2026-12",
-            "description": "The current month or a later one"
+            "description": "The current month or a later one, or from `owedSince` on"
           }
         },
         "required": [
@@ -27838,6 +27845,22 @@
           "payoutQr"
         ]
       },
+      "StaffWithoutAmountDto": {
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "staffMemberName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "staffMemberId",
+          "staffMemberName"
+        ]
+      },
       "StaffPayDto": {
         "type": "object",
         "properties": {
@@ -27860,6 +27883,13 @@
             "items": {
               "$ref": "#/components/schemas/StaffPayRowDto"
             }
+          },
+          "withoutAmount": {
+            "description": "Nutritionists who held Evaluations by this month with no pay per Evaluation set for them, so no row says what they are owed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffWithoutAmountDto"
+            }
           }
         },
         "required": [
@@ -27867,7 +27897,8 @@
           "toPay",
           "later",
           "paid",
-          "rows"
+          "rows",
+          "withoutAmount"
         ]
       },
       "StudioRecomputeInputDto": {

@@ -230,6 +230,7 @@ describe("Sueldos por aprobar", () => {
           later: { count: 0, totalCentavos: 0 },
           paid: { count: 0, totalCentavos: 0 },
           rows: [],
+          withoutAmount: [],
         }),
       ),
     );

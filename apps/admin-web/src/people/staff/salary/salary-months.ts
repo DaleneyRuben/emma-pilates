@@ -1,4 +1,4 @@
-import type { StaffSalaryDto } from "@pilates/api-contracts";
+import type { StaffSalariesDto, StaffSalaryDto } from "@pilates/api-contracts";
 import { addMonths, formatMonth } from "../../../lib/bolivia-time";
 
 const shortMonths = [
@@ -41,9 +41,27 @@ export function salarySpan(salary: StaffSalaryDto): string {
     : `${shortMonth(salary.effectiveFrom)} – ${shortMonth(last)}`;
 }
 
-/** The months «Desde» offers: this one and the next twelve. */
-export const fromMonths = (current: string): string[] =>
-  Array.from({ length: 13 }, (_, index) => addMonths(current, index));
+/**
+ * The months «Desde» offers: this one and the next twelve, after those since
+ * `owedSince` that no amount pays yet (V12-5).
+ */
+export const fromMonths = (
+  current: string,
+  { owedSince, history }: Pick<StaffSalariesDto, "owedSince" | "history">,
+): string[] => {
+  const months = Array.from({ length: 13 }, (_, index) =>
+    addMonths(current, index),
+  );
+  const owed: string[] = [];
+  for (
+    let month = owedSince ?? current;
+    month < current && salaryOn(history, month) === undefined;
+    month = addMonths(month, 1)
+  ) {
+    owed.push(month);
+  }
+  return [...owed, ...months];
+};
 
 /** The amount paying `month`: the newest one that started by then. */
 export const salaryOn = (

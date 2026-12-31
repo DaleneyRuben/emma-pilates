@@ -28,13 +28,21 @@ export class StaffSalariesDto {
   kind!: (typeof staffSalaryKinds)[number];
   @ApiProperty({ type: [StaffSalaryDto], description: 'Newest first' })
   history!: StaffSalaryDto[];
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: '2026-12',
+    description:
+      'The first month with Evaluations no amount pays yet; a new amount may start there. Null when there is none',
+  })
+  owedSince!: string | null;
 }
 
 export class SetStaffSalaryDto {
   @ApiProperty({ minimum: 1 }) amountCentavos!: number;
   @ApiProperty({
     example: '2026-12',
-    description: 'The current month or a later one',
+    description: 'The current month or a later one, or from `owedSince` on',
   })
   effectiveFrom!: string;
 }
@@ -53,6 +61,7 @@ export const toStaffSalariesDto = (
   view: Awaited<ReturnType<StaffSalaries['read']>>,
 ): StaffSalariesDto => ({
   kind: view.kind,
+  owedSince: view.owedSince === null ? null : monthText(view.owedSince),
   history: view.history.map((row) => ({
     amountCentavos: row.amountCentavos,
     effectiveFrom: monthText(row.effectiveFrom),
