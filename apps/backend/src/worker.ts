@@ -164,10 +164,10 @@ export const startWorker = async (
       serviceVersion: dependencies.serviceVersion,
     });
   } else {
-    await registerAuthenticationEmailWorker(
-      dependencies.boss,
-      dependencies.authenticationEmail,
-    );
+    await registerAuthenticationEmailWorker(dependencies.boss, {
+      ...dependencies.authenticationEmail,
+      reportError: (error, context) => errorReporter.report(error, context),
+    });
   }
   await registerFinalizeUploadWorker(dependencies.boss, {
     process: (job) => dependencies.finalizeUpload.process(job),
