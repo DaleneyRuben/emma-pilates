@@ -9,6 +9,7 @@ import { createPrismaEmailSuppressions } from './system-identity/email-suppressi
 import { createWorkerLog } from './jobs/worker-log';
 import { createErrorReporter } from './monitoring/error-reporting';
 import { createHeartbeatPing } from './monitoring/heartbeat-ping';
+import { createExpiringEvaluationPaymentsJob } from './booking/evaluations/evaluation-payment-expiry';
 import { createPrismaEvaluationCommands } from './booking/evaluations/prisma-evaluation-commands';
 import { createPrismaSessionMaterializer } from './booking/sessions/prisma-session-materializer';
 import { createPrismaSessionStartChecks } from './booking/sessions/prisma-session-start-checks';
@@ -81,6 +82,11 @@ async function bootstrap(): Promise<void> {
     now,
     recordNotification,
   });
+  const expiringEvaluationPayments = createExpiringEvaluationPaymentsJob(
+    prisma,
+    now,
+    recordNotification,
+  );
   const sessionMaterializer = createPrismaSessionMaterializer(prisma, { now });
   const sessionStartChecks = createPrismaSessionStartChecks(prisma, {
     now,
@@ -142,7 +148,9 @@ async function bootstrap(): Promise<void> {
     evaluationReminders: acrossStoreReviewWall({
       execute: async () => {
         await evaluations.releaseExpiredEvaluationHolds();
-        return evaluations.sendDueEvaluationReminders();
+        const reminders = await evaluations.sendDueEvaluationReminders();
+        await expiringEvaluationPayments.execute();
+        return reminders;
       },
     }),
     classReminders: acrossStoreReviewWall(

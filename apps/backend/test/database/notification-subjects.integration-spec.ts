@@ -77,6 +77,7 @@ describe('what a review or feedback notice is about', () => {
         outcome: 'pending',
         decidedByName: null,
         decidedAt: null,
+        expiresAt: null,
       },
       feedback: null,
     });

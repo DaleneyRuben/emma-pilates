@@ -1400,7 +1400,9 @@ export const createPrismaEvaluationCommands = (
   };
 
   const releaseExpiredEvaluationHolds = async (): Promise<number> =>
-    transact((transaction) => releaseHolds(transaction, dependencies.now()));
+    transact((transaction) =>
+      releaseHolds(transaction, recordNotification, dependencies.now()),
+    );
 
   const listClientEvaluations = async (
     query: { scope: 'upcoming' | 'past'; cursor?: string; limit?: number },

@@ -126,6 +126,32 @@ export const evaluationCancelledByStudioNotice = (
   occurredAt: facts.occurredAt,
 });
 
+// V07-04 (owner, 2026-12-31): why her transfer lapsed. «No revisamos» is only
+// true of a receipt that waited for the studio.
+const lapseWords = {
+  not_reviewed: 'No revisamos tu pago a tiempo.',
+  receipt_missing: 'No recibimos tu comprobante a tiempo.',
+  receipt_rejected: 'No recibimos otro comprobante a tiempo.',
+} as const;
+
+export type EvaluationPaymentLapse = keyof typeof lapseWords;
+
+export const evaluationPaymentExpiredNotice = (facts: {
+  accountId: string;
+  evaluationId: string;
+  why: EvaluationPaymentLapse;
+  occurredAt: Date;
+}): NewNotification => ({
+  accountId: facts.accountId,
+  category: 'booking_schedule',
+  type: 'evaluation_payment_expired',
+  businessEventKey: `evaluation-payment-expired:${facts.evaluationId}`,
+  title: 'Evaluación cancelada',
+  message: `${lapseWords[facts.why]} Si ya pagaste, escríbenos.`,
+  destination: { type: 'evaluation', id: facts.evaluationId },
+  occurredAt: facts.occurredAt,
+});
+
 export const evaluationRescheduledNotice = (
   facts: EvaluationFacts & {
     accountId: string;

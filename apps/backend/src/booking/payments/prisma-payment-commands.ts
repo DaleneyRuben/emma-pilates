@@ -14,7 +14,6 @@ import {
 } from '../../generated/prisma/client';
 import {
   recordNotification as defaultNotificationRecorder,
-  settleReviewNotices,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { withClosedDays } from '../studio-closures/plan-with-closed-days';
@@ -160,7 +159,7 @@ import {
 import { evaluationSaleSelect, evaluationStartsAtOf } from './evaluation-sale';
 import {
   notifyPaymentSubmitted,
-  paymentSubmittedKey,
+  settlePaymentNotices,
 } from './payment-submitted-notice';
 import { receiptRejectionMessage } from './receipt-rejection-message';
 import { carryPausesToPlan } from './carry-pauses';
@@ -978,8 +977,8 @@ export function createPrismaPaymentCommands(
 
     const paymentId = await inSaleTransaction(async (transaction) => {
       const payment = await loadTransferPayment(transaction, command.paymentId);
-      await settleReviewNotices(transaction, {
-        businessEventKey: paymentSubmittedKey(payment.id),
+      await settlePaymentNotices(transaction, {
+        paymentId: payment.id,
         settledAt: dependencies.now(),
       });
       if (payment.kind === PaymentKind.EVALUATION) {
@@ -1164,8 +1163,8 @@ export function createPrismaPaymentCommands(
 
     const paymentId = await inSaleTransaction(async (transaction) => {
       const payment = await loadTransferPayment(transaction, command.paymentId);
-      await settleReviewNotices(transaction, {
-        businessEventKey: paymentSubmittedKey(payment.id),
+      await settlePaymentNotices(transaction, {
+        paymentId: payment.id,
         settledAt: dependencies.now(),
       });
       if (payment.kind === PaymentKind.EVALUATION) {

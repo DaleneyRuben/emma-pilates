@@ -1,3 +1,4 @@
+import { evaluationHoldExpiresAt } from '../booking/evaluations/evaluation-rules';
 import { saleLabel } from '../booking/payments/payment-label';
 import type { PrismaClient } from '../generated/prisma/client';
 import { readNewReceipts } from './new-receipt-notices';
@@ -15,6 +16,8 @@ export type NotificationReview = {
   outcome: 'pending' | 'approved' | 'rejected' | 'withdrawn';
   decidedByName: string | null;
   decidedAt: Date | null;
+  /** When a pending paid Evaluation lapses, once its notice says so (V07-04). */
+  expiresAt: Date | null;
 };
 
 // Walkthrough n.º 11 (E-F20): a feedback notice shows who wrote and how the
@@ -52,6 +55,12 @@ const excerptOf = (text: string): string => {
   const cut = flat.slice(0, end > 0 ? end : excerptLength);
   return `${cut.replace(/[\s.,;:]+$/, '')}…`;
 };
+
+/** The Administrator's notices about a receipt. */
+const receiptTypes: ReadonlySet<string> = new Set([
+  'payment_submitted',
+  'payment_expiring',
+]);
 
 const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
 
@@ -107,7 +116,9 @@ export const readNotificationSubjects = async (
   >,
   notices: NoticeRef[],
 ): Promise<Map<string, NotificationSubject>> => {
-  const paymentIds = idsOf(notices, 'payment_submitted', 'payment');
+  const paymentIds = [...receiptTypes].flatMap((type) =>
+    idsOf(notices, type, 'payment'),
+  );
   const freezeIds = idsOf(notices, 'freeze_requested', 'freeze');
   const feedbackIds = idsOf(notices, 'feedback_received', 'feedback');
   const payments =
@@ -123,6 +134,7 @@ export const readNotificationSubjects = async (
             amountDueCentavos: true,
             decidedAt: true,
             decidedByAccountId: true,
+            submittedAt: true,
             client: { select: { name: true } },
           },
         });
@@ -180,7 +192,7 @@ export const readNotificationSubjects = async (
   const subjects = new Map<string, NotificationSubject>();
   for (const notice of notices) {
     const payment = payments.find((row) => row.id === notice.destinationId);
-    if (notice.type === 'payment_submitted' && payment !== undefined) {
+    if (receiptTypes.has(notice.type) && payment !== undefined) {
       const newReceipt = newReceipts.get(notice.id);
       const outcome = newReceipt?.state ?? paymentOutcome[payment.state];
       const decided = newReceipt ?? payment;
@@ -198,6 +210,10 @@ export const readNotificationSubjects = async (
               ? null
               : deciderName(decided.decidedByAccountId),
           decidedAt: outcome === 'pending' ? null : decided.decidedAt,
+          expiresAt:
+            notice.type === 'payment_expiring' && outcome === 'pending'
+              ? evaluationHoldExpiresAt(payment.submittedAt)
+              : null,
         },
         feedback: null,
       });
@@ -216,6 +232,7 @@ export const readNotificationSubjects = async (
           outcome: freezeOutcome[freeze.state],
           decidedByName: deciderName(freeze.decidedByAccountId),
           decidedAt: freeze.decidedAt,
+          expiresAt: null,
         },
         feedback: null,
       });

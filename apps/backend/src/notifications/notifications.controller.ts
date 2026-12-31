@@ -93,6 +93,16 @@ export class NotificationReviewDto {
 
   @ApiProperty({ type: String, nullable: true, format: 'date-time' })
   decidedAt!: Date | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    format: 'date-time',
+    description:
+      'When a paid Evaluation waiting for its confirmation lapses; only in `payment_expiring`',
+  })
+  expiresAt?: Date | null;
 }
 
 // Walkthrough n.º 11 (E-F20): who wrote a comment and how it begins.
