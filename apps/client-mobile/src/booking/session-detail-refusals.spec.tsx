@@ -41,6 +41,20 @@ describe("Client Session detail after a refused Booking", () => {
     expectNoCancelRow(screen);
   });
 
+  // V02-05: the server knew her Plan ends before the class; this phone did not yet.
+  it("names the day her plan ends when the server gives it", async () => {
+    const screen = await bookRefused({
+      "POST /api/v1/sessions/session-1/bookings": refuse(
+        "no_eligible_subscription",
+        "No eligible Subscription: the Plan ends on 2026-11-27",
+      ),
+    });
+
+    const reason = `Tu plan termina el ${formatCivilDate("2026-11-27")}.`;
+    await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
+    expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+  });
+
   it.each([
     ["booking_during_freeze", "Tu plan está en pausa ese día.", "Elegir otro día"],
     [

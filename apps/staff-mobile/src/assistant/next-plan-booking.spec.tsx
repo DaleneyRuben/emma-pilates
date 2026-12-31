@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { formatListDate } from "@pilates/api-contracts";
 import {
   addCivilDays,
   boliviaCivilDate,
@@ -51,7 +52,7 @@ const file = (left: number, startsOn = nextStarts) => ({
   },
 });
 
-const routesFor = (view: ReturnType<typeof file>, classDay: string) => {
+const routesFor = (view: unknown, classDay: string) => {
   const at = { startsAt: `${classDay}T21:00:00.000Z`, endsAt: `${classDay}T21:50:00.000Z` };
   const { from, until } = civilDateRange(classDay);
   return {
@@ -63,8 +64,8 @@ const routesFor = (view: ReturnType<typeof file>, classDay: string) => {
 };
 
 /** Horario, the class of that day, «Agregar una clienta», her row. */
-async function rowInHorario(left: number, classDay: string) {
-  const fetcher = routeFetcher(classRosterRoutes(assistant, routesFor(file(left), classDay)));
+async function rowInHorario(left: number, classDay: string, view: unknown = file(left)) {
+  const fetcher = routeFetcher(classRosterRoutes(assistant, routesFor(view, classDay)));
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "assistant")} />);
   await fireEvent.press(await screen.findByTestId("tab-schedule", {}, { timeout: 10_000 }));
   await fireEvent.press(await screen.findByTestId(`schedule-day-${classDay}`));
@@ -73,7 +74,7 @@ async function rowInHorario(left: number, classDay: string) {
   await fireEvent.press(screen.getByRole("button", { name: "Agregar una clienta" }));
   const sheet = within(await screen.findByTestId("add-client-sheet"));
   await fireEvent.changeText(sheet.getByLabelText("Buscar por nombre, teléfono o correo"), "luc");
-  await waitFor(() => expect(sheet.getByText(/clases? disponibles?$/)).toBeOnTheScreen());
+  await waitFor(() => expect(sheet.getByText(/clases? disponibles?$|^Su plan/)).toBeOnTheScreen());
   return sheet;
 }
 
@@ -121,6 +122,49 @@ describe("Booking on the next Plan she already paid", () => {
     const screen = await classFromHerFile(0, before);
     expect(await screen.findByText("Lucía no tiene clases disponibles.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+  });
+
+  // Audit V02-05: five classes left, and her Plan ends before the class.
+  describe("a class after her Plan's last day", () => {
+    const only = (view = file(5)) => ({
+      ...view,
+      subscription: { ...view.subscription, nextSubscription: null },
+    });
+    const line = `Su plan termina el ${formatListDate(ends)}`;
+    const openFrom = async (view: unknown) => {
+      const screen = await openLucia({ ...assistantRoutes(), ...routesFor(view, covered) });
+      await fireEvent.press(await screen.findByRole("button", { name: "Reservar clase" }));
+      await fireEvent.press(await screen.findByTestId(`assistant-day-${covered}`));
+      await fireEvent.press(await screen.findByTestId("session-card-session-1"));
+      await screen.findByText(/^Sucursal /);
+      return screen;
+    };
+
+    it("says when it ends and offers to take the next payment", async () => {
+      const screen = await openFrom(only());
+
+      expect(await screen.findByText(`${line}.`)).toBeOnTheScreen();
+      expect(screen.getByText(/5 clases disponibles/)).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: "Reservar para Lucía" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Registrar pago" })).toBeOnTheScreen();
+    });
+
+    it("says it in the class's own list, where her row does not open", async () => {
+      const sheet = await rowInHorario(5, covered, only());
+
+      expect(sheet.getByText(line)).toBeOnTheScreen();
+      expect(sheet.queryByRole("button", { name: /^Lucía Fernández/ })).toBeNull();
+    });
+
+    it("names the next Plan's start when the class falls before it", async () => {
+      const starts = addCivilDays(covered, 2);
+      const screen = await openFrom(file(5, starts));
+
+      expect(
+        await screen.findByText(`Su plan empieza el ${formatListDate(starts)}.`),
+      ).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+    });
   });
 
   it("offers no booking while the next Plan is past the booking window", async () => {

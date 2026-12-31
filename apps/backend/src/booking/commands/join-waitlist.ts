@@ -5,10 +5,16 @@ import { bookingDuringFreezeMessage } from '../payments/freeze';
 import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
+import { NoEligibleSubscriptionError } from './no-eligible-subscription';
 import {
   BookingAccessDeniedError,
   type BookableSubscription,
 } from './create-booking';
+
+/** The waitlist closes with the Cancellation Window (audit V02-06): a reason of its own. */
+export class WaitlistClosedError extends BookingAccessDeniedError {
+  override message = 'Waitlist is closed';
+}
 
 type SessionForWaitlist = {
   id: string;
@@ -35,6 +41,10 @@ type JoinWaitlistDependencies = {
     clientId: string;
     onDate: Date;
   }): Promise<{ startsOn: Date } | null>;
+  findPlanEndBefore?(input: {
+    clientId: string;
+    onDate: Date;
+  }): Promise<Date | null>;
   hasLiveBooking(input: {
     sessionId: string;
     clientId: string;
@@ -90,19 +100,20 @@ export const joinWaitlist = async (
 ): Promise<{ id: string }> => {
   const session = await dependencies.loadSession(command.sessionId);
 
+  if (session === null || session.state !== 'scheduled') {
+    throw new BookingAccessDeniedError();
+  }
+
+  const clientId = resolveClientId(command, session, dependencies.principal);
   if (
-    session === null ||
-    session.state !== 'scheduled' ||
     isInsideCancellationWindow(
       session.startsAt,
       dependencies.now(),
       await dependencies.cancellationWindowMinutes(),
     )
   ) {
-    throw new BookingAccessDeniedError();
+    throw new WaitlistClosedError();
   }
-
-  const clientId = resolveClientId(command, session, dependencies.principal);
   await assertInsideBookingWindow(
     session.startsAt,
     dependencies.now(),
@@ -141,7 +152,12 @@ export const joinWaitlist = async (
     if (pending !== null) {
       throw new Error(bookingBeforeStartMessage(pending.startsOn));
     }
-    throw new Error('No eligible Subscription');
+    throw new NoEligibleSubscriptionError(
+      await dependencies.findPlanEndBefore?.({
+        clientId,
+        onDate: session.startsAt,
+      }),
+    );
   }
 
   if (await dependencies.hasLiveBooking({ sessionId: session.id, clientId })) {

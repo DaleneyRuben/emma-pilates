@@ -1,5 +1,11 @@
 import type { ClientOverviewDto } from "@pilates/api-contracts";
-import { addCivilDays, boliviaCivilDate, bookingOpensOn, planToStart } from "@pilates/mobile-core";
+import {
+  addCivilDays,
+  boliviaCivilDate,
+  bookingOpensOn,
+  planEndBefore,
+  planToStart,
+} from "@pilates/mobile-core";
 
 type SubscriptionView = ClientOverviewDto["subscription"];
 
@@ -38,12 +44,35 @@ function planFor(
     : view.subscription;
 }
 
+/** Audit V02-05: her Plan in force has classes and ends before this one. */
+function planEndOf(view: SubscriptionView | null | undefined, classStartsAt: string) {
+  if (view == null || planToStart(view) !== null) return null;
+  return planEndBefore(
+    view,
+    boliviaCivilDate(new Date(classStartsAt)),
+    boliviaCivilDate(new Date()),
+  );
+}
+
+/** The last day of her Plan when the class comes after it and no other Plan is paid. */
+export function planEndsBefore(
+  view: SubscriptionView | null | undefined,
+  classStartsAt: string,
+): string | null {
+  const end = planEndOf(view, classStartsAt);
+  return end === null || end.nextStartsOn !== null ? null : end.endsOn;
+}
+
 /** Whether a Plan of hers has a class for this one. */
 export function canBookClass(
   view: SubscriptionView | null | undefined,
   classStartsAt: string,
 ): boolean {
-  return view != null && canBookFor({ ...view, subscription: planFor(view, classStartsAt) });
+  return (
+    view != null &&
+    planEndOf(view, classStartsAt) === null &&
+    canBookFor({ ...view, subscription: planFor(view, classStartsAt) })
+  );
 }
 
 /** The count beside her name for this class, from the Plan it would use. */
@@ -93,7 +122,10 @@ export function planOpensOn(
 /** «Por empezar»: paid, and its first day is still ahead (owner, 2026-12-23). */
 export const planToStartLabel = "Por empezar";
 
-/** The day her Plan starts when the class falls before it, so it books nothing there. */
+/**
+ * The day her Plan starts when the class falls before it, so it books nothing
+ * there; also the next one's, for a class between the two (V02-05).
+ */
 export function planStartsAfter(
   view: SubscriptionView | null | undefined,
   classStartsAt: string,
@@ -101,7 +133,7 @@ export function planStartsAfter(
   const plan = planToStart(view);
   return plan !== null && boliviaCivilDate(new Date(classStartsAt)) < plan.startsOn
     ? plan.startsOn
-    : null;
+    : (planEndOf(view, classStartsAt)?.nextStartsOn ?? null);
 }
 
 /**

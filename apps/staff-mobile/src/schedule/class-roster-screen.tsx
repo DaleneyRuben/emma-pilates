@@ -23,11 +23,14 @@ import { StyleSheet, View } from "react-native";
 import { ReviewColumn } from "../administrator/review-pieces";
 import type { ClassRosterParams } from "../navigation/staff-route-params";
 import { AssistantApiError } from "../assistant/assistant-api";
+import { waitlistClosedLine } from "../assistant/booking-refusals";
+import { isWaitlistClosed } from "../assistant/waitlist-closed";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { minutesLabel, startTime } from "../ui/session-time";
+import { useMinuteClock } from "../ui/use-minute-clock";
 import { AddClientSheets } from "./add-client-sheet";
 import { BookedRows, ClassRosterHero, ClassSummaryHero, WaitlistRows } from "./class-roster-rows";
 import { useClassRoster } from "./use-class-roster";
@@ -87,7 +90,9 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   const navigation = useNavigation<RosterNavigation>();
   const fetcher = useStaffFetcher();
   // Owner, 2026-12-23: nobody books before the studio opens booking.
-  const closed = bookingClosure(useStudioRules(fetcher)) !== null;
+  const rules = useStudioRules(fetcher);
+  const closed = bookingClosure(rules) !== null;
+  const now = useMinuteClock();
   // Cross-role decision: only the front desk marks «Llegó».
   const assistant = useStaffRole() === "assistant";
   const tablet = useIsTablet();
@@ -158,6 +163,8 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
     }
     await roster.refresh();
   };
+  const waitlistClosed = full && isWaitlistClosed(session.startsAt, now, rules);
+  const offersAdd = !closed && !waitlistClosed;
   const addLabel = full ? "Anotar en lista de espera" : "Agregar una clienta";
   const notice = roster.notice;
   // Beside Horario it fills the panel; on its own it is one 560 column.
@@ -197,13 +204,18 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
           <WaitlistRows counted={!assistant} entries={list.waitlist} fetcher={fetcher} />
           {/* E-H12: the Assistant's one outline action; E-H13: a solid add, an outline cancel. */}
           <View style={bodyScroll.end}>
+            {waitlistClosed && !closed ? (
+              <NoticeRow icon="info" message={waitlistClosedLine} />
+            ) : null}
             {assistant ? (
-              closed ? null : (
+              offersAdd ? (
                 <OutlinedButton label={addLabel} onPress={() => setAdding(true)} />
-              )
+              ) : null
             ) : (
               <>
-                {closed ? null : <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />}
+                {offersAdd ? (
+                  <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />
+                ) : null}
                 <OutlinedButton
                   label="Cancelar esta clase"
                   onPress={() => navigation.navigate("CancelSession", { sessionId })}

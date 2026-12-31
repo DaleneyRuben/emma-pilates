@@ -21,10 +21,10 @@ import { classPanelName } from "../test/class-panel";
 
 const mariana = clientRow("Mariana Peña");
 
-const refuseWith = (status: number, code: string) =>
+const refuseWith = (status: number, code: string, detail?: string) =>
   server.use(
     http.post(apiUrl(bookingsPath(mondayReformer.id)), () =>
-      problemResponse(status, code),
+      problemResponse(status, code, { detail }),
     ),
   );
 
@@ -113,6 +113,23 @@ describe("A refused booking from Horario", () => {
     expect(await within(panel).findByRole("status")).toHaveTextContent(
       /^Mariana Peña no tiene clases disponibles en su plan\.$/,
     );
+  });
+
+  // Audit V02-05: she has classes left; her plan ends before this one.
+  it("says the day her plan ends when that is the reason", async () => {
+    refuseWith(
+      409,
+      "no_eligible_subscription",
+      "No eligible Subscription: the Plan ends on 2026-11-27",
+    );
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(
+      /^El plan de Mariana Peña termina el vie 27 nov\.$/,
+    );
+    expect(
+      within(panel).getByRole("button", { name: "Elegir otra clase" }),
+    ).toBeVisible();
   });
 
   // The rule's own reason, never «Inténtalo de nuevo»: a retry cannot fix it.

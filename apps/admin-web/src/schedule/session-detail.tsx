@@ -68,6 +68,7 @@ export function SessionDetail({
     <SessionBookingsTab
       roster={roster}
       sessionId={session.id}
+      startsAt={session.startsAt}
       branchId={branchId}
       full={full}
       past={past}

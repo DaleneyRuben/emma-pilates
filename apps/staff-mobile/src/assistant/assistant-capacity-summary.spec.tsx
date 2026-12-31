@@ -3,7 +3,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { assistantRoutes, openLucia, sessionDetail } from "./assistant-fixtures";
+import { assistantRoutes, hour, minute, openLucia, sessionDetail } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
 
@@ -75,5 +75,21 @@ describe("Assistant Session detail capacity summary", () => {
     ).toBeOnTheScreen();
     // Redesign E-R04: the button alone, no loose line.
     expect(screen.queryByText("Si se libera un lugar, le avisamos a Lucía.")).toBeNull();
+  });
+
+  // Audit V02-06: inside the Cancellation Window the server takes nobody else.
+  it("says the waiting list is closed 2 h 30 before the class", async () => {
+    const soon = Date.now() + 2 * hour;
+    const { screen } = await openDetail({
+      ...sessionDetail,
+      startsAt: new Date(soon).toISOString(),
+      endsAt: new Date(soon + 50 * minute).toISOString(),
+      bookedCount: 12,
+      availableSeats: 0,
+      waitlistCount: 2,
+    });
+
+    expect(await screen.findByText("La lista de espera ya está cerrada.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Anotarla en la lista de espera" })).toBeNull();
   });
 });

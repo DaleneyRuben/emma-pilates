@@ -1,10 +1,24 @@
 import { ForbiddenException, HttpException, HttpStatus } from '@nestjs/common';
 import { BookingAccessDeniedError } from './commands/create-booking';
+import { WaitlistClosedError } from './commands/join-waitlist';
+import { NoEligibleSubscriptionError } from './commands/no-eligible-subscription';
 
 // The booking commands signal a broken rule with an Error whose message names
 // it; each becomes a stable problem code (409), and access denial a 403
 // (BE-024: none of them may surface as 500).
 export const commandProblem = (error: Error): HttpException | null => {
+  if (error instanceof WaitlistClosedError) {
+    return new ForbiddenException({
+      code: 'waitlist_closed',
+      detail: 'The waitlist closes with the Cancellation Window',
+    });
+  }
+  if (error instanceof NoEligibleSubscriptionError) {
+    return new HttpException(
+      { code: 'no_eligible_subscription', detail: error.detail },
+      HttpStatus.CONFLICT,
+    );
+  }
   if (error instanceof BookingAccessDeniedError) {
     return new ForbiddenException({
       code: 'booking_access_denied',

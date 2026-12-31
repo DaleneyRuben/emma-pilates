@@ -252,6 +252,23 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.queryByRole("button", { name: "Agregar una clienta" })).toBeNull();
   });
 
+  // Audit V02-06: the button stayed and answered «Solo puedes reservar en tus sucursales».
+  it.each([
+    ["assistant", assistant],
+    ["administrator", administrator],
+  ] as const)("says the waitlist is closed 2 h 30 before the class (%s)", async (role, profile) => {
+    const { screen } = await openClass(role, profile, {
+      "/api/v1/sessions/session-1": () =>
+        jsonResponse({
+          ...fullDetail,
+          startsAt: new Date(Date.now() + 2 * 3_600_000).toISOString(),
+        }),
+    });
+
+    expect(await screen.findByText("La lista de espera ya está cerrada.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Anotar en lista de espera" })).toBeNull();
+  });
+
   it("says when nobody has booked", async () => {
     const screen = await render(
       <App

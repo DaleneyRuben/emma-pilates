@@ -2,6 +2,7 @@ import { InlineError, PrimaryButton } from "@pilates/mobile-core";
 
 import type { PaymentStanding } from "../payments/payment-standing";
 import { BlockedFooter } from "./blocked-footer";
+import { planEndsLine } from "./session-detail-copy";
 
 /** Why Reservar is off on the class detail (follow-up 246, C04c–C04f). */
 export type BookingOffReason = "no_plan" | "no_classes" | "in_review" | "rejected";
@@ -28,6 +29,7 @@ export function BookingOffFooter({
   error,
   guestPassUsed = false,
   onAction,
+  planEndsOn = null,
   reason,
 }: {
   busy: boolean;
@@ -35,6 +37,8 @@ export function BookingOffFooter({
   /** C04k6: her only «plan» is a Guest Pass she already used. */
   guestPassUsed?: boolean;
   onAction: () => void;
+  /** V02-05: her Plan has classes and ends before this one. */
+  planEndsOn?: string | null;
   reason: BookingOffReason;
 }) {
   // C04c: without a Plan the footer is only the solid way to buy one.
@@ -45,9 +49,11 @@ export function BookingOffFooter({
         // C04f2: the label stays while the new payment is prepared, with the spinner.
         action={{ busy, label: copy[reason].action, onPress: onAction }}
         reason={
-          reason === "no_classes" && guestPassUsed
-            ? "Ya usaste tu clase de invitada."
-            : copy[reason].reason
+          reason === "no_classes" && planEndsOn !== null
+            ? planEndsLine(planEndsOn)
+            : reason === "no_classes" && guestPassUsed
+              ? "Ya usaste tu clase de invitada."
+              : copy[reason].reason
         }
       />
       {/* C04f3: a centred group, a 16 pt alert and a 13 pt sentence. */}

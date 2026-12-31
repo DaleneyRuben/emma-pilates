@@ -34,16 +34,23 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
 import { CenteredCard } from "./assistant-layout";
-import { bookingRefusal, bookingRefusalOf } from "./booking-refusals";
+import {
+  bookingRefusal,
+  bookingRefusalOf,
+  planEndsLine,
+  waitlistClosedLine,
+} from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
-import { canBookClass, classesLeftFor, planStartsAfter } from "./bookable-classes";
+import { canBookClass, classesLeftFor, planEndsBefore, planStartsAfter } from "./bookable-classes";
 import { ClientBanner } from "./client-banner";
 import { noPlanSaleLine } from "./plan-sale-line";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
 import { FootColumnScrollView } from "../ui/foot-column";
+import { useMinuteClock } from "../ui/use-minute-clock";
+import { isWaitlistClosed } from "./waitlist-closed";
 
 export type ConfirmedBooking = {
   bookingId: string;
@@ -70,6 +77,7 @@ export function AssistantSessionDetailScreen({
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const studioRules = useStudioRules(fetcher);
+  const now = useMinuteClock();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const session = useGetSession(sessionId, {
     fetcher,
@@ -86,11 +94,14 @@ export function AssistantSessionDetailScreen({
   const alreadyBooked = bookingRefusal("active_booking_exists");
   const alreadyWaiting = bookingRefusal("active_waitlist_entry_exists");
   // E-R05: with nothing to book the banner gives no count; the actions say why.
-  // Which of her Plans is counted depends on the class's day.
+  // Which of her Plans is counted depends on the class's day; one that ends
+  // before it still says what it has left (V02-05).
   const startsAt = session.data?.status === 200 ? session.data.data.startsAt : undefined;
   const plans = overview.data?.status === 200 ? overview.data.data.subscription : undefined;
   const left =
-    plans !== undefined && startsAt !== undefined && canBookClass(plans, startsAt)
+    plans !== undefined &&
+    startsAt !== undefined &&
+    (canBookClass(plans, startsAt) || planEndsBefore(plans, startsAt) !== null)
       ? classesLeftFor(plans, startsAt)
       : undefined;
   const back = <BackBar back="Reservar una clase" onBack={() => navigation.goBack()} />;
@@ -127,6 +138,8 @@ export function AssistantSessionDetailScreen({
   const inReview = overview.data?.status === 200 && overview.data.data.pendingPayment !== undefined;
   const hasAllowance = canBookClass(view, detail.startsAt);
   const planStartsOn = planStartsAfter(view, detail.startsAt);
+  const planEndsOn = planEndsBefore(view, detail.startsAt);
+  const waitlistClosed = isWaitlistClosed(detail.startsAt, now, studioRules);
   const full = forcedFull || detail.availableSeats === 0;
   const booked = bookedSessionIds.has(detail.id);
 
@@ -186,6 +199,17 @@ export function AssistantSessionDetailScreen({
     }
   };
 
+  // The API refuses a second sale while one is in review (audit 5-02) or a Plan waits.
+  const nextSale =
+    inReview || view?.nextSubscription != null ? null : noOpeningDate(studioRules) ? (
+      <NoticeRow icon="info" message={noPlanSaleLine} />
+    ) : (
+      <OutlinedButton
+        label="Registrar pago"
+        onPress={() => navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })}
+      />
+    );
+
   // E-R03: the band stays put; the class and its actions scroll under it.
   return (
     <Screen style={styles.screen}>
@@ -237,11 +261,18 @@ export function AssistantSessionDetailScreen({
                 icon="info"
                 message={`Su plan empieza el ${formatListDate(planStartsOn)}.`}
               />
+            ) : planEndsOn !== null && !waitlisted ? (
+              <>
+                <NoticeRow icon="info" message={planEndsLine(planEndsOn)} />
+                {nextSale}
+              </>
             ) : full ? (
               waitlisted ? (
                 <Text style={styles.note} variant="secundario">
                   {alreadyWaiting}
                 </Text>
+              ) : waitlistClosed ? (
+                <NoticeRow icon="info" message={waitlistClosedLine} />
               ) : (
                 <PrimaryButton
                   busy={submitting}
@@ -272,17 +303,7 @@ export function AssistantSessionDetailScreen({
               <>
                 {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
                 <NoticeRow icon="info" message={`${firstName} no tiene clases disponibles.`} />
-                {/* The API refuses a second sale while one is in review (audit 5-02) or a Plan waits. */}
-                {inReview || view.nextSubscription != null ? null : noOpeningDate(studioRules) ? (
-                  <NoticeRow icon="info" message={noPlanSaleLine} />
-                ) : (
-                  <OutlinedButton
-                    label="Registrar pago"
-                    onPress={() =>
-                      navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
-                    }
-                  />
-                )}
+                {nextSale}
               </>
             )}
           </View>

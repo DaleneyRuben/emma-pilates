@@ -29,6 +29,8 @@ const bookingRejections: Record<string, string> = {
   active_booking_exists: "Ya tienes una reserva en esta clase.",
   active_waitlist_entry_exists: "Ya estás en la lista de espera.",
   no_eligible_subscription: "No te quedan clases en tu plan.",
+  // V02-06: it closes with the Cancellation Window.
+  waitlist_closed: "La lista de espera ya está cerrada.",
   // C04b3: a place freed up before she joined the waitlist.
   session_has_capacity: "Se liberó un lugar: ya puedes reservar.",
 };

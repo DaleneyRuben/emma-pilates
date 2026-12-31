@@ -8,6 +8,7 @@ import {
   findApprovedFreeze,
   findNotYetStartedSubscription,
 } from './eligible-subscription';
+import { findPlanEndBefore } from './no-eligible-subscription';
 import { fundBooking } from './fund-booking';
 import { spendGuestPass, wouldSpendGuestPass } from './spend-guest-pass';
 import { findSubscriptionForBooking } from './subscription-for-booking';
@@ -39,6 +40,8 @@ export function executeCreate(
       findHeldSubscription(transaction, { clientId, onDate }),
     findNotYetStartedSubscription: ({ clientId, onDate }) =>
       findNotYetStartedSubscription(transaction, { clientId, onDate }),
+    findPlanEndBefore: ({ clientId, onDate }) =>
+      findPlanEndBefore(transaction, { clientId, onDate, now: now() }),
     hasOverlappingBooking: (window) =>
       transaction.booking
         .findFirst({

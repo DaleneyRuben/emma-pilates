@@ -1,5 +1,5 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
-import { boliviaCivilDate } from "@pilates/mobile-core";
+import { boliviaCivilDate, planEndBefore } from "@pilates/mobile-core";
 
 import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { pausedDays, pauseOn } from "./paused-days";
@@ -19,8 +19,11 @@ export const classCover = (view: ClientSubscriptionDto | null, startsAt: string)
   // books against the Subscription that covers the class's day.
   const next = view?.nextSubscription;
   const nextCovers = next != null && next.remainingClassAllowance > 0 && classDay >= next.startsOn;
+  // Audit V02-05: her Plan ends before the class, whatever it has left.
+  const planEnd = hasPlan ? planEndBefore(view, classDay, boliviaCivilDate(new Date())) : null;
   return {
     classDay,
+    planEnd,
     // Walkthrough finding 53 (owner 2026-11-08): the server refuses a Booking
     // or a waitlist entry inside an approved Freeze, so say it before the tap,
     // with the last day of the one that holds the class.
@@ -33,6 +36,7 @@ export const classCover = (view: ClientSubscriptionDto | null, startsAt: string)
       (next == null || classDay < next.startsOn),
     hasAllowance:
       hasPlan &&
+      planEnd === null &&
       (nextCovers ||
         (!spentGuestPass &&
           (subscription.remainingClassAllowance > 0 ||
