@@ -1,3 +1,4 @@
+import { saleLabel } from '../booking/payments/payment-label';
 import type { PrismaClient } from '../generated/prisma/client';
 import { readNewReceipts } from './new-receipt-notices';
 
@@ -117,6 +118,7 @@ export const readNotificationSubjects = async (
           select: {
             id: true,
             state: true,
+            kind: true,
             planNameSnapshot: true,
             amountDueCentavos: true,
             decidedAt: true,
@@ -186,7 +188,7 @@ export const readNotificationSubjects = async (
         review: {
           subject: 'payment',
           clientName: payment.client.name,
-          planName: payment.planNameSnapshot,
+          planName: saleLabel(payment),
           amountCentavos: payment.amountDueCentavos,
           startsOn: null,
           endsOn: null,
