@@ -73,6 +73,9 @@ const sharedContextSlices = [
   // One real-sale rule, with REL-016's store-review seam, for first Plans,
   // renewals, and income.
   'booking/payments/real-plan-sale',
+  // One name for what a sale sold, for the Administrator's notice of it
+  // (V01-16): an Evaluation's row keeps the Client's Plan as its snapshot.
+  'booking/payments/payment-label',
   // One definition of when booking is open (booking ADR-0022): El mes names a
   // Client who has not booked only once she can.
   'booking/studio-settings/booking-opening',
