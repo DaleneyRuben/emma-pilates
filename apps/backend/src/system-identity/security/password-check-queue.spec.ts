@@ -57,7 +57,7 @@ describe('password check queue', () => {
     await expect(Promise.all(all)).resolves.toEqual(['a', 'b', 'c', 'd']);
   });
 
-  it('lets addresses take turns, so a busy one delays another by one check', async () => {
+  it('lets addresses take turns, so a busy one barely delays another', async () => {
     const { run } = queue();
     for (const name of ['x1', 'x2', 'x3', 'x4']) void run('x', check(name));
     void run('y', check('y1'));
