@@ -209,7 +209,8 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
           await rememberOpenPurchase(queryClient, open);
-          if (open.data.planId === detail.id) {
+          const sameDay = open.data.startsOn === undefined || open.data.startsOn === chosen;
+          if (open.data.planId === detail.id && sameDay) {
             navigation.navigate("Payment", { purchaseIntentId: open.data.id });
             return;
           }
@@ -234,6 +235,8 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
       setBusy(false);
     }
   };
+
+  const asked = openPurchase.step?.kind === "asking" ? openPurchase.step.purchase : null;
 
   return (
     <Screen style={styles.screen}>
@@ -327,15 +330,15 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
         change={openPurchase}
         onClosed={() => continueToPayment(shown)}
         onSend={() => {
-          const open = openPurchase.step?.kind === "asking" ? openPurchase.step.purchase.id : null;
           openPurchase.dismiss();
-          if (open !== null) navigation.navigate("Payment", { purchaseIntentId: open });
+          if (asked !== null) navigation.navigate("Payment", { purchaseIntentId: asked.id });
         }}
         onStatus={() => {
           openPurchase.dismiss();
           navigation.navigate("PaymentStatus");
         }}
         other
+        startDay={asked?.planId === detail.id ? chosen : undefined}
       />
     </Screen>
   );
