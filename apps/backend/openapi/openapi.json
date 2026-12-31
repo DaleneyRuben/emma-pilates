@@ -27854,11 +27854,18 @@
           },
           "staffMemberName": {
             "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11",
+            "description": "The first month without an amount, of who has one that starts later; null for who has none at all"
           }
         },
         "required": [
           "staffMemberId",
-          "staffMemberName"
+          "staffMemberName",
+          "month"
         ]
       },
       "StaffPayDto": {

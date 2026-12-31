@@ -136,7 +136,11 @@ describe("Sueldos › Personal", () => {
           jsonResponse({
             ...month(),
             withoutAmount: [
-              { staffMemberId: gabriela.id, staffMemberName: gabriela.name },
+              {
+                staffMemberId: gabriela.id,
+                staffMemberName: gabriela.name,
+                month: null,
+              },
             ],
           }),
         ),
@@ -163,6 +167,30 @@ describe("Sueldos › Personal", () => {
       expect(within(panel).getByDisplayValue("Gabriela Rojas")).toBeVisible();
     },
   );
+
+  it("names the month when her amount starts later", async () => {
+    server.use(
+      http.get(apiUrl(staffPayPath), () =>
+        jsonResponse({
+          ...november(),
+          withoutAmount: [
+            {
+              staffMemberId: "gabriela",
+              staffMemberName: "Gabriela Rojas",
+              month: "2026-10",
+            },
+          ],
+        }),
+      ),
+    );
+    renderAdmin("/dinero/sueldos?month=2026-11");
+
+    expect(
+      await screen.findByText(
+        "Gabriela Rojas no tiene pago por evaluación en octubre. Escríbelo para calcular lo que se le debe.",
+      ),
+    ).toBeVisible();
+  });
 
   it("says nothing when every Nutritionist has her amount", async () => {
     renderAdmin("/dinero/sueldos?month=2026-11");

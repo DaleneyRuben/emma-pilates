@@ -8,4 +8,9 @@
 export interface StaffWithoutAmountDto {
   staffMemberId: string;
   staffMemberName: string;
+  /**
+   * The first month without an amount, of who has one that starts later; null for who has none at all
+   * @nullable
+   */
+  month: string | null;
 }

@@ -3,27 +3,30 @@ import { nutritionistEvaluationsBefore } from '../../booking/evaluations/nutriti
 import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
 import { monthOf } from './pay-period';
 
-export type EvaluationWithoutAmount = {
+type HeldEvaluation = {
   evaluationId: string;
   staffMemberId: string;
   staffMemberName: string;
+  day: Date;
   month: Date;
+  /** Whether an amount of hers covers its month. */
+  hasAmount: boolean;
+  /** Whether she has an amount at all, for this month or another. */
+  hasAnyAmount: boolean;
 };
 
-/**
- * V12-5 (owner, 2026-12-30): the Evaluations each Nutritionist held in a
- * month no amount covers, so nothing is owed for them yet: every month before
- * her first amount, or all of them while she has none.
- */
-export const evaluationsWithoutAmount = async (
+type Asked = {
+  now: Date;
+  /** Only those of the months before this one. */
+  before?: Date;
+  staffMemberId?: string;
+};
+
+/** Every Evaluation each Nutritionist held that her pay counts. */
+export const heldEvaluations = async (
   prisma: PrismaClient,
-  input: {
-    now: Date;
-    /** Only those of the months before this one. */
-    before?: Date;
-    staffMemberId?: string;
-  },
-): Promise<EvaluationWithoutAmount[]> => {
+  input: Asked,
+): Promise<HeldEvaluation[]> => {
   const nutritionists = await prisma.staffMember.findMany({
     where: {
       role: 'NUTRITIONIST',
@@ -45,22 +48,27 @@ export const evaluationsWithoutAmount = async (
   });
   const perPerson = await Promise.all(
     nutritionists.map(async (member) => {
-      const limits = [input.before, member.salaries[0]?.effectiveFrom].filter(
-        (limit) => limit !== undefined,
-      );
       const held = await nutritionistEvaluationsBefore(prisma, {
         nutritionistStaffMemberId: member.id,
         now: input.now,
-        months: limits,
+        before: input.before,
       });
+      const first = member.salaries.at(0)?.effectiveFrom;
       const disabledAt = member.account?.disabledAt ?? null;
       return held
-        .map((evaluation) => ({
-          evaluationId: evaluation.id,
-          staffMemberId: member.id,
-          staffMemberName: member.name,
-          month: monthOf(boliviaDate(evaluation.startsAt)),
-        }))
+        .map(({ id, startsAt }) => {
+          const day = boliviaDate(startsAt);
+          const month = monthOf(day);
+          return {
+            evaluationId: id,
+            staffMemberId: member.id,
+            staffMemberName: member.name,
+            day,
+            month,
+            hasAmount: first !== undefined && first <= month,
+            hasAnyAmount: first !== undefined,
+          };
+        })
         .filter(
           // As her pay counts them: none of a month after she was deactivated.
           ({ month }) =>
@@ -70,3 +78,14 @@ export const evaluationsWithoutAmount = async (
   );
   return perPerson.flat();
 };
+
+/**
+ * V12-5 (owner, 2026-12-30): the Evaluations each Nutritionist held in a
+ * month no amount covers, so nothing is owed for them yet: every month before
+ * her first amount, or all of them while she has none.
+ */
+export const evaluationsWithoutAmount = async (
+  prisma: PrismaClient,
+  input: Asked,
+): Promise<HeldEvaluation[]> =>
+  (await heldEvaluations(prisma, input)).filter(({ hasAmount }) => !hasAmount);

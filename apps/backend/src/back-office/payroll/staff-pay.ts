@@ -113,14 +113,21 @@ export const createPrismaStaffPay = (
       },
     });
     // V12-5: who held Evaluations by this month that no amount pays yet.
-    const withoutAmount = new Map(
-      (
-        await evaluationsWithoutAmount(prisma, { now, before: window.until })
-      ).map(({ staffMemberId, staffMemberName }) => [
-        staffMemberId,
-        staffMemberName,
-      ]),
-    );
+    const withoutAmount = new Map<
+      string,
+      { staffMemberId: string; staffMemberName: string; month: Date | null }
+    >();
+    for (const held of await evaluationsWithoutAmount(prisma, {
+      now,
+      before: window.until,
+    })) {
+      if (withoutAmount.has(held.staffMemberId)) continue;
+      withoutAmount.set(held.staffMemberId, {
+        staffMemberId: held.staffMemberId,
+        staffMemberName: held.staffMemberName,
+        month: held.hasAnyAmount ? held.month : null,
+      });
+    }
     const qrs = await prisma.staffPayoutQr.findMany({
       where: {
         staffMemberId: {
@@ -172,12 +179,7 @@ export const createPrismaStaffPay = (
     return {
       month: window.from,
       rows: listed,
-      withoutAmount: [...withoutAmount].map(
-        ([staffMemberId, staffMemberName]) => ({
-          staffMemberId,
-          staffMemberName,
-        }),
-      ),
+      withoutAmount: [...withoutAmount.values()],
       ...summarizeStaffPay(
         listed.map((row) => ({
           staffMemberId: row.statement.staffMemberId,

@@ -42,8 +42,8 @@ const failureMessage = (error: unknown): string =>
  * Owner, 2026-11-28 (RW-personal-sueldo*): a new salary is a draft of the
  * panel's form, saved by its one «Guardar cambios» only when an amount was
  * typed, like a Trainer's code (FIX-091). It starts next month, or this
- * one while she has no salary yet, or the first month with evaluations no
- * amount pays (V12-5).
+ * one while she has no salary yet: the first month with evaluations, if any
+ * is past (V12-5).
  */
 export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
   const applies = salaryRoles.includes(role);
@@ -59,8 +59,9 @@ export function useStaffSalaryDraft(staffMemberId: string, role: StaffRole) {
   const [error, setError] = useState<string | null>(null);
   const from =
     chosenFrom ??
-    query.data?.owedSince ??
-    (query.data?.history.length === 0 ? current : addMonths(current, 1));
+    (query.data?.history.length === 0
+      ? (query.data.owedSince ?? current)
+      : addMonths(current, 1));
   const changed = applies && query.data !== undefined && amount.trim() !== "";
 
   /** Saves a typed salary; false when refused (the reason shows). */

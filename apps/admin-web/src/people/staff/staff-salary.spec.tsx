@@ -276,6 +276,33 @@ describe("AW24 Editar miembro › Sueldo", () => {
     );
   });
 
+  it("keeps a raise for next month when an earlier month has no amount", async () => {
+    server.use(
+      http.get(apiUrl(salariesPath(sofia.id)), () =>
+        jsonResponse({
+          kind: "per_evaluation",
+          owedSince: lastMonth,
+          history: [
+            {
+              amountCentavos: 5_000,
+              effectiveFrom: thisMonth,
+              effectiveUntil: null,
+            },
+          ],
+        }),
+      ),
+    );
+    const { panel } = await openMember("Sofía Mercado");
+    const from = await within(
+      within(panel).getByRole("region", { name: "Sueldo" }),
+    ).findByLabelText("Desde");
+
+    expect(from).toHaveDisplayValue(long(nextMonth));
+    expect(
+      within(from).getByRole("option", { name: long(lastMonth) }),
+    ).toBeInTheDocument();
+  });
+
   it("says only the month before when an evaluation paid another amount earlier", async () => {
     server.use(
       http.get(apiUrl(salariesPath(sofia.id)), () =>

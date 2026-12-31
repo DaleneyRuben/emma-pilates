@@ -54,10 +54,10 @@ export const nutritionistEvaluationsOfMonth = async (
   }));
 };
 
-/** Those one Nutritionist already held in the months before all of `months`. */
+/** Those one Nutritionist already held, in the months before `before`. */
 export const nutritionistEvaluationsBefore = (
   reader: Reader,
-  input: { nutritionistStaffMemberId: string; months: Date[]; now: Date },
+  input: { nutritionistStaffMemberId: string; before?: Date; now: Date },
 ): Promise<{ id: string; startsAt: Date }[]> =>
   reader.evaluation
     .findMany({
@@ -66,7 +66,9 @@ export const nutritionistEvaluationsBefore = (
         slot: {
           nutritionistStaffMemberId: input.nutritionistStaffMemberId,
           startsAt: { lt: input.now },
-          AND: input.months.map((month) => ({ localMonth: { lt: month } })),
+          ...(input.before === undefined
+            ? {}
+            : { localMonth: { lt: input.before } }),
         },
       },
       orderBy: [{ slot: { startsAt: 'asc' } }, { id: 'asc' }],

@@ -32,6 +32,7 @@ import { cleanupAbandonedUploads } from './uploads/cleanup-abandoned-uploads';
 import { createObjectStorage } from './uploads/create-object-storage';
 import { createUploadCleanupGateway } from './uploads/prisma-upload-cleanup-gateway';
 import { createFinalizeUploadJobCommands } from './uploads/prisma-upload-commands';
+import { draftEvaluationsLeftOut } from './back-office/payroll/evaluations-left-out';
 import { coordinatorMonthFacts } from './back-office/payroll/coordinator-pay-facts';
 import { createPrismaPayStatements } from './back-office/payroll/prisma-pay-statements';
 import { salariedMonthFacts } from './back-office/payroll/salaried-pay-facts';
@@ -188,6 +189,7 @@ async function bootstrap(): Promise<void> {
         // One after the other: a Trainer's period can cross the two months.
         const past = await statements.draftMonth(previous);
         const present = await statements.draftMonth(current);
+        await draftEvaluationsLeftOut(prisma, now());
         // Owner, 2026-11-28: the Administrator's salary notices follow the
         // drafts they read.
         const notices = await createSalaryReminders(prisma, {

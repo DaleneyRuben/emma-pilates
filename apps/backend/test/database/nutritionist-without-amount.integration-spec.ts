@@ -1,6 +1,8 @@
 import { createPrismaStaffPay } from '../../src/back-office/payroll/staff-pay';
+import { draftEvaluationsLeftOut } from '../../src/back-office/payroll/evaluations-left-out';
 import { createPrismaStaffSalaries } from '../../src/back-office/payroll/prisma-staff-salaries';
 import { createStaffSalaries } from '../../src/back-office/payroll/staff-salaries';
+import { auditActorOf } from '../../src/system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import {
   startEvaluationTestWorld,
@@ -72,7 +74,10 @@ describe('a Nutritionist without her pay per Evaluation', () => {
     await evaluationWithGabriela(world, new Date('2027-01-20T14:00:00.000Z'));
 
     const missing = [
-      expect.objectContaining({ staffMemberId: gabrielaId }) as unknown,
+      expect.objectContaining({
+        staffMemberId: gabrielaId,
+        month: null,
+      }) as unknown,
     ];
     expect((await pay('2027-01')).withoutAmount).toEqual(missing);
     expect((await pay('2026-12')).withoutAmount).toEqual(missing);
@@ -107,9 +112,39 @@ describe('a Nutritionist without her pay per Evaluation', () => {
   it('keeps asking for the months before an amount that started too late', async () => {
     await set('2027-01', 6_000);
 
-    expect((await pay('2027-01')).withoutAmount).toHaveLength(1);
+    // She has an amount: what is missing is that month's.
+    expect((await pay('2027-01')).withoutAmount).toMatchObject([
+      { staffMemberId: gabrielaId, month: month('2026-12') },
+    ]);
     await expect(owedSince()).resolves.toEqual(month('2026-12'));
     await set('2026-12');
     expect((await pay('2027-01')).withoutAmount).toEqual([]);
+  });
+
+  it('is owed later what was left without a statement when her amount was saved', async () => {
+    const { id } = await evaluationWithGabriela(
+      world,
+      new Date('2026-10-14T14:00:00.000Z'),
+      'Rosa Choque',
+    );
+    // The amount was kept and the process ended before drafting.
+    await createPrismaStaffSalaries(world.prisma).replace({
+      staffMemberId: gabrielaId,
+      kind: 'per_evaluation',
+      amountCentavos: 5_000,
+      effectiveFrom: month('2026-10'),
+      actor: auditActorOf(admin),
+      now,
+    });
+    const owed = () =>
+      world.prisma.payStatement.count({
+        where: { evaluationId: id, deletedAt: null, state: 'DRAFT' },
+      });
+    await expect(owed()).resolves.toBe(0);
+
+    await draftEvaluationsLeftOut(world.prisma, now);
+    await expect(owed()).resolves.toBe(1);
+    await draftEvaluationsLeftOut(world.prisma, now);
+    await expect(owed()).resolves.toBe(1);
   });
 });
