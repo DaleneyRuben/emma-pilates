@@ -68,6 +68,8 @@ export function SessionBookingsTab({
                     branchId={branchId}
                     bookingId={booking.bookingId}
                     clientName={booking.clientName}
+                    startsAt={startsAt}
+                    windowMinutes={rules.data?.cancellationWindowMinutes}
                     onRemoved={setNotice}
                     onFailure={setFailure}
                   />

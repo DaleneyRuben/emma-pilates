@@ -6,13 +6,7 @@ import {
   boliviaToday,
   weekStartOf,
 } from "../lib/bolivia-time";
-import {
-  apiUrl,
-  jsonResponse,
-  problemResponse,
-  server,
-  useMockServer,
-} from "../test/msw";
+import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { renderAdmin } from "../test/render-admin";
 import { roster, rosterPath } from "../test/roster-fixtures";
 import {
@@ -200,29 +194,6 @@ describe("W1 the class panel's bookings", () => {
             : "Agregar a la lista de espera",
       }),
     ).toBeVisible();
-  });
-
-  it("explains a booking inside the cancellation window cannot be removed", async () => {
-    server.use(
-      http.delete(apiUrl("/api/v1/bookings/:bookingId"), () =>
-        problemResponse(409, "booking_cancellation_window"),
-      ),
-    );
-    const { panel, user } = await openSession(/Reformer Pilates, 07:00/);
-    await within(panel).findByRole("region", { name: "Reservaron (3)" });
-
-    await user.click(
-      within(panel).getByRole("button", { name: "Quitar a Lucía Fernández" }),
-    );
-    const confirm = await screen.findByRole("alertdialog");
-    await user.click(within(confirm).getByRole("button", { name: "Quitar" }));
-
-    expect(
-      await within(panel).findByText(
-        "La clase ya está dentro del plazo de cancelación: no se puede quitar esta reserva.",
-      ),
-    ).toBeVisible();
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("closes beside the week with the × and gives the focus back to its class", async () => {

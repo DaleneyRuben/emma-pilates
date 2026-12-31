@@ -66,11 +66,13 @@ export function bookingProblem(
 
 // W1: why the backend refused «Quitar», by its stable code.
 const removalProblems: Record<string, string> = {
-  booking_cancellation_window:
-    "La clase ya está dentro del plazo de cancelación: no se puede quitar esta reserva.",
   booking_access_denied:
     "Esta reserva ya no se puede quitar. Cierra el panel y actualiza el horario.",
 };
+
+/** The class would be spent, and the request did not say so. */
+export const isWindowRefusal = (error: unknown): boolean =>
+  isApiError(error) && error.code === "booking_cancellation_window";
 
 export function removalProblem(error: unknown): string {
   if (isApiError(error)) {
