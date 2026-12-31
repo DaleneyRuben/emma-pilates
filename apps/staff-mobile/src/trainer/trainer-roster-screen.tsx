@@ -29,7 +29,7 @@ import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
-import { createTrainerApi } from "../trainer-api";
+import { createTrainerApi, RosterChangedError } from "../trainer-api";
 import { BackBar } from "../ui/back-bar";
 import { useHasStarted } from "../ui/use-has-started";
 import { useMinuteClock } from "../ui/use-minute-clock";
@@ -100,7 +100,7 @@ export function TrainerRosterScreen({
     stored,
   } = useRosterMarks(route.params.sessionId);
   const [tapped, setTaking] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<"changed" | "failed" | null>(null);
   // Owner, 2026-11-03: attendance opens when the class starts, with no closing
   // time; a roster opened before the start opens it by itself at the start.
   const started = useHasStarted(
@@ -148,7 +148,7 @@ export function TrainerRosterScreen({
   const attendance = started || tapped || stored;
   const complete = session.bookings.every((booking) => outcomes[booking.bookingId] !== undefined);
   const saveAttendance = async () => {
-    setSaveError(false);
+    setSaveError(null);
     try {
       await trainerApi.saveAttendance(
         session.sessionId,
@@ -172,8 +172,10 @@ export function TrainerRosterScreen({
         void roster.refetch();
       }
       navigation.popTo("Agenda", { attendanceSaved: true }, { merge: true });
-    } catch {
-      setSaveError(true);
+    } catch (error) {
+      // V06-4: read who is on it now; her marks stay on those still there.
+      const read = error instanceof RosterChangedError ? await roster.refetch() : undefined;
+      setSaveError(read?.isSuccess === true ? "changed" : "failed");
     }
   };
 
@@ -266,7 +268,10 @@ export function TrainerRosterScreen({
               )}
             </RowCard>
           )}
-          {saveError ? (
+          {saveError === "changed" ? (
+            <NoticeRow icon="info" message="La lista cambió. Revísala y guarda otra vez." />
+          ) : null}
+          {saveError === "failed" ? (
             <NoticeRow bordered danger message="No pudimos guardar la asistencia." />
           ) : null}
           {/* Redesign E-I05, E-I06 (rule 27): the actions end the content. */}
