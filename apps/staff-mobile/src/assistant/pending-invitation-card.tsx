@@ -2,6 +2,7 @@ import {
   getGetAssistantClientOverviewQueryKey,
   getGetClientEmailDeliveryQueryKey,
   getGetClientInvitationQueryKey,
+  getSearchAssistantClientsQueryKey,
   useGetClientEmailDelivery,
   useGetClientInvitation,
   formatListDate,
@@ -108,8 +109,12 @@ export function PendingInvitationCard({
   if (invitation.data?.status !== 200) return null;
   const pending = invitation.data.data;
 
+  // On a tablet the search stands beside her file, with her name and address.
+  const refreshSearch = () =>
+    queryClient.invalidateQueries({ queryKey: getSearchAssistantClientsQueryKey() });
   const refresh = () =>
     Promise.all([
+      refreshSearch(),
       queryClient.invalidateQueries({
         queryKey: getGetClientInvitationQueryKey(clientId),
       }),
@@ -171,6 +176,7 @@ export function PendingInvitationCard({
     run(async () => {
       await api.cancelInvitation(clientId);
       setConfirmingCancel(false);
+      void refreshSearch();
       onCancelled();
     }, "No pudimos cancelar la invitación. Inténtalo de nuevo.");
 
