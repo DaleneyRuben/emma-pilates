@@ -30,7 +30,7 @@ export function useEvaluationCommands(
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
-  const [receiptReady, setReceiptReady] = useState<Record<string, true>>({});
+  const [receiptSentAt, setReceiptSentAt] = useState<Record<string, number>>({});
   const [movingBusy, setMovingBusy] = useState(false);
   // One upload at a time, even for two taps before the next render.
   const uploadBusy = useRef(false);
@@ -97,7 +97,7 @@ export function useEvaluationCommands(
         fail("No pudimos adjuntar el comprobante. Inténtalo de nuevo.");
         return "failed";
       }
-      setReceiptReady((current) => ({ ...current, [evaluation.id]: true }));
+      setReceiptSentAt((current) => ({ ...current, [evaluation.id]: Date.now() }));
       await refresh();
       return "attached";
     } catch {
@@ -147,7 +147,9 @@ export function useEvaluationCommands(
     failure,
     move,
     movingBusy,
-    receiptReady,
+    /** She sent a receipt that a list read at `readAt` does not know about yet. */
+    sentReceiptSince: (evaluationId: string, readAt: number) =>
+      (receiptSentAt[evaluationId] ?? 0) > readAt,
     uploadingId,
   };
 }

@@ -147,13 +147,11 @@ export function EvaluationAvailabilityScreen({
     );
   }
 
-  const items = upcoming.data.data.items.map((evaluation) => ({
-    ...evaluation,
-    receiptAttached:
-      commands.receiptReady[evaluation.id] === true || evaluation.receiptAttached === true,
-    receiptUploadable:
-      commands.receiptReady[evaluation.id] === true ? false : evaluation.receiptUploadable,
-  }));
+  const items = upcoming.data.data.items.map((evaluation) =>
+    commands.sentReceiptSince(evaluation.id, upcoming.dataUpdatedAt)
+      ? { ...evaluation, receiptAttached: true, receiptUploadable: false }
+      : { ...evaluation, receiptAttached: evaluation.receiptAttached === true },
+  );
   const pastItems = past.data?.status === 200 ? past.data.data.items : [];
   const status = subscription.data?.status === 200 ? subscription.data.data.status : "none";
   // The server says whether a Plan in force lets her book one (a Guest Pass
