@@ -103,6 +103,26 @@ describe('Administrator Client directory «Avísame» (PostgreSQL)', () => {
     expect(page.presaleClientCount).toBe(3);
   });
 
+  // Audit V04-7: the line kept promising a notice that had already gone out.
+  it('says they were told once nobody who can hear it still waits', async () => {
+    const told = async () =>
+      (await directory().list({ page: 1, pageSize: 20, today, now }))
+        .presaleTold;
+    const tell = (...names: string[]) =>
+      prisma.presaleInterest.updateMany({
+        where: { client: { name: { in: names } } },
+        data: { notifiedAt: now },
+      });
+
+    expect(await told()).toBe(false);
+    await tell('Ana Antigua', 'Jimena Soria');
+    expect(await told()).toBe(false);
+    await tell('Gilian Torres');
+    // «Quitada» and «Cerrada» are never told and hold nothing back.
+    expect(await told()).toBe(true);
+    await prisma.presaleInterest.updateMany({ data: { notifiedAt: null } });
+  });
+
   it('counts the chip and keeps the name order without the filter', async () => {
     const page = await directory().list({
       page: 1,

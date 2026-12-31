@@ -2,6 +2,7 @@ import {
   type AdministratorRosterBookingDto,
   type AnswerAttendanceReviewDtoAnswer,
   formatListDate,
+  formatMoney,
   useGetAdministratorSessionRoster,
   useGetSession,
   useListAttendanceReviews,
@@ -51,6 +52,18 @@ const classMoment = (startsAt: string) => {
   const date = formatListDate(startsAt);
   return `${date.charAt(0).toUpperCase()}${date.slice(1)} · ${formatStartTime(startsAt)}`;
 };
+
+/** What each answer pays; V03-07 A: half of the class may already be paid. */
+const consequencesOf = (missingCentavos: number | null) =>
+  missingCentavos === null
+    ? {
+        someone: "Se le paga la clase completa, según las reservas.",
+        nobody: "Se le paga la mitad (50 %).",
+      }
+    : {
+        someone: `Ya se pagó la mitad: faltan ${formatMoney(missingCentavos)}, que se pagan aparte.`,
+        nobody: "Ya se pagó la mitad: no falta nada.",
+      };
 
 /**
  * E-D41a/D41aT «Clase»: what the Trainer marked against the front desk's
@@ -113,6 +126,7 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
       setAnswering(null);
     }
   };
+  const consequences = consequencesOf(review.halfPaidMissingCentavos);
   const booked = Math.max(0, klass.capacity - Math.max(0, klass.availableSeats));
   const arrivals = list.bookings.filter((booking) => (booking.arrivedAt ?? null) !== null).length;
 
@@ -142,7 +156,7 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
           onPress={() => void answer("someone_attended")}
         />
         <Text style={styles.consequence} variant="secundario">
-          Se le paga la clase completa, según las reservas.
+          {consequences.someone}
         </Text>
         <OutlinedButton
           busy={answering === "nobody_attended"}
@@ -151,7 +165,7 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
           onPress={() => void answer("nobody_attended")}
         />
         <Text style={styles.consequence} variant="secundario">
-          Se le paga la mitad (50 %).
+          {consequences.nobody}
         </Text>
       </View>
     </FootScrollView>,

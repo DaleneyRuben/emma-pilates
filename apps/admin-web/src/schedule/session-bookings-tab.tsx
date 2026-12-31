@@ -6,9 +6,12 @@ import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
 import { Plus } from "../components/ui/icons";
 import { InlineError } from "../components/ui/inline-error";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { studioRulesQueryOptions } from "../studio-rules/studio-rules-queries";
+import { waitlistClosedLine } from "./booking-problems";
 import { RemoveBookingAction } from "./remove-booking-action";
 import { SessionRoster } from "./session-roster";
+import { isInsideWindow } from "./session-seats";
 
 // FIX-091 (W1, Editar clase A): the Reservas tab. Who booked and who waits,
 // and under them the button to book a Client (or add her to the waitlist
@@ -17,6 +20,7 @@ import { SessionRoster } from "./session-roster";
 export function SessionBookingsTab({
   roster,
   sessionId,
+  startsAt,
   branchId,
   full,
   past,
@@ -24,6 +28,7 @@ export function SessionBookingsTab({
 }: {
   roster: UseQueryResult<AdministratorSessionRosterDto>;
   sessionId: string;
+  startsAt: string;
   branchId: string;
   full: boolean;
   past: boolean;
@@ -34,6 +39,11 @@ export function SessionBookingsTab({
   // Booking ADR-0022: nobody books before the studio opens booking.
   const rules = useQuery(studioRulesQueryOptions());
   const closed = rules.data?.bookingOpen === false;
+  // V02-06: nobody joins the waitlist inside the Cancellation Window.
+  const waitlistClosed =
+    full &&
+    rules.data !== undefined &&
+    isInsideWindow(startsAt, rules.data.cancellationWindowMinutes);
 
   return (
     <>
@@ -66,7 +76,9 @@ export function SessionBookingsTab({
         />
       )}
       {failure === null ? null : <InlineError>{failure}</InlineError>}
-      {past || closed ? null : (
+      {past || closed ? null : waitlistClosed ? (
+        <NeutralNotice icon="info">{waitlistClosedLine}</NeutralNotice>
+      ) : (
         <Button variant="secondary" className="md:self-start" onClick={onBook}>
           <Plus aria-hidden="true" />
           {full ? "Agregar a la lista de espera" : "Reservar a una clienta"}

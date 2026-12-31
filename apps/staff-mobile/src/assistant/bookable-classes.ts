@@ -1,5 +1,11 @@
 import type { ClientOverviewDto } from "@pilates/api-contracts";
-import { addCivilDays, boliviaCivilDate, bookingOpensOn, planToStart } from "@pilates/mobile-core";
+import {
+  addCivilDays,
+  boliviaCivilDate,
+  bookingOpensOn,
+  planEndBefore,
+  planToStart,
+} from "@pilates/mobile-core";
 
 type SubscriptionView = ClientOverviewDto["subscription"];
 
@@ -19,6 +25,76 @@ export function canBookFor(view: SubscriptionView | null | undefined): boolean {
   if (view === null || view === undefined) return false;
   const active = view.status === "active" || view.status === "expiring_soon";
   return active && bookableClasses(view.subscription) > 0;
+}
+
+/**
+ * The Plan a class of that day would use: the next one, already paid, from its
+ * first day with classes in it (as the client app's class-cover.ts); else the
+ * one in force.
+ */
+function planFor(
+  view: SubscriptionView,
+  classStartsAt: string,
+): SubscriptionView["subscription"] | undefined {
+  const next = view.nextSubscription;
+  return next != null &&
+    bookableClasses(next) > 0 &&
+    boliviaCivilDate(new Date(classStartsAt)) >= next.startsOn
+    ? next
+    : view.subscription;
+}
+
+/** Audit V02-05: her Plan in force has classes and ends before this one. */
+function planEndOf(view: SubscriptionView | null | undefined, classStartsAt: string) {
+  if (view == null || planToStart(view) !== null) return null;
+  return planEndBefore(
+    view,
+    boliviaCivilDate(new Date(classStartsAt)),
+    boliviaCivilDate(new Date()),
+  );
+}
+
+/** The last day of her Plan when the class comes after it and no other Plan is paid. */
+export function planEndsBefore(
+  view: SubscriptionView | null | undefined,
+  classStartsAt: string,
+): string | null {
+  const end = planEndOf(view, classStartsAt);
+  return end === null || end.nextStartsOn !== null ? null : end.endsOn;
+}
+
+/** Whether a Plan of hers has a class for this one. */
+export function canBookClass(
+  view: SubscriptionView | null | undefined,
+  classStartsAt: string,
+): boolean {
+  return (
+    view != null &&
+    planEndOf(view, classStartsAt) === null &&
+    canBookFor({ ...view, subscription: planFor(view, classStartsAt) })
+  );
+}
+
+/** The count beside her name for this class, from the Plan it would use. */
+export function classesLeftFor(view: SubscriptionView, classStartsAt: string): string | undefined {
+  return classesLeftLabel(planFor(view, classStartsAt));
+}
+
+/** Whether she can book some class today: one of either Plan inside the booking window. */
+export function canBookNow(
+  view: SubscriptionView | null | undefined,
+  windowDays: number,
+  now = new Date(),
+): boolean {
+  if (canBookFor(view) && planOpensOn(view, windowDays, now) === null) return true;
+  // A Plan yet to start comes in both fields and was answered above.
+  const next = planToStart(view) === null ? view?.nextSubscription : null;
+  return (
+    view != null &&
+    next != null &&
+    canBookFor({ ...view, subscription: next }) &&
+    bookingOpensOn(next.startsOn, windowDays) <= boliviaCivilDate(now)
+  );
 }
 
 /** The day after an approved pause her Plan to start begins with; its first days are not hers to book. */
@@ -46,7 +122,10 @@ export function planOpensOn(
 /** «Por empezar»: paid, and its first day is still ahead (owner, 2026-12-23). */
 export const planToStartLabel = "Por empezar";
 
-/** The day her Plan starts when the class falls before it, so it books nothing there. */
+/**
+ * The day her Plan starts when the class falls before it, so it books nothing
+ * there; also the next one's, for a class between the two (V02-05).
+ */
 export function planStartsAfter(
   view: SubscriptionView | null | undefined,
   classStartsAt: string,
@@ -54,7 +133,7 @@ export function planStartsAfter(
   const plan = planToStart(view);
   return plan !== null && boliviaCivilDate(new Date(classStartsAt)) < plan.startsOn
     ? plan.startsOn
-    : null;
+    : (planEndOf(view, classStartsAt)?.nextStartsOn ?? null);
 }
 
 /**

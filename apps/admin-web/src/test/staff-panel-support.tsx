@@ -1,3 +1,4 @@
+import type { StaffMemberDto } from "@pilates/api-contracts";
 import { screen } from "@testing-library/react";
 import { http } from "msw";
 import { apiUrl, jsonResponse } from "./msw";
@@ -27,9 +28,9 @@ export const record =
     return respond();
   };
 
-export const list = () =>
+export const list = (pending: StaffMemberDto = valentina) =>
   http.get(apiUrl(staffMembersPath), () =>
-    jsonResponse(staffPage([emma, paolaMember, rita, valentina])),
+    jsonResponse(staffPage([emma, paolaMember, rita, pending])),
   );
 
 export const openMember = async (name: string) => {

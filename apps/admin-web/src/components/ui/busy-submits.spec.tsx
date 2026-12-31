@@ -122,7 +122,7 @@ describe("busy submit buttons (WEB-023, follow-up 93)", () => {
 
   it("keeps the confirming button of a dialog busy while it works", async () => {
     const answer = held();
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
       http.post(

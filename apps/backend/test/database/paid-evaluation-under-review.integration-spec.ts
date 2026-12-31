@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaEvaluationCommands } from '../../src/booking/evaluations/prisma-evaluation-commands';
+import { listAdminEvaluations } from '../../src/booking/administration/prisma-admin-evaluations';
 import { PaymentState } from '../../src/generated/prisma/client';
 import {
   createCarlaBlocks,
@@ -57,6 +58,20 @@ describe('a paid evaluation under review', () => {
     expect(page.items.find((item) => item.id === booked.id)).toMatchObject({
       paymentState: 'pending',
     });
+  });
+
+  // V07-09: «Pagada» and «Liberar horario» were offered before the transfer
+  // was approved, and releasing it cancelled the evaluation instead.
+  it('tells the studio its payment is not approved yet', async () => {
+    const { items } = await listAdminEvaluations(
+      world.prisma,
+      { page: 1, pageSize: 20, branchId: undefined },
+      fixtureNow,
+    );
+
+    expect(items.find((item) => item.evaluationId === booked.id)).toMatchObject(
+      { coverage: 'paid', paymentApproved: false },
+    );
   });
 
   it('moves the evaluation to another slot and keeps the payment under review', async () => {

@@ -14,7 +14,8 @@ const bookings = [
 ];
 
 // A class that started ten minutes ago, so the roster takes attendance.
-async function openRoster(saveStatus: number) {
+async function openRoster(saveStatus: number, change?: () => typeof bookings) {
+  let current = bookings;
   const session = {
     bookedCount: bookings.length,
     branchName: "Achumani",
@@ -26,11 +27,17 @@ async function openRoster(saveStatus: number) {
   };
   const fetcher = routeFetcher({
     "/api/v1/trainer/sessions": () => jsonResponse([session]),
-    "/api/v1/trainer/sessions/session-1/roster": () => jsonResponse({ ...session, bookings }),
-    "POST /api/v1/sessions/session-1/attendance": () =>
-      saveStatus === 201
+    "/api/v1/trainer/sessions/session-1/roster": () =>
+      jsonResponse({ ...session, bookings: current }),
+    "POST /api/v1/sessions/session-1/attendance": () => {
+      if (change !== undefined && current === bookings) {
+        current = change();
+        return jsonResponse({ code: "attendance_roster_incomplete", status: 409 }, 409);
+      }
+      return saveStatus === 201
         ? new Response(null, { status: 201 })
-        : jsonResponse({ code: "service_unavailable" }, saveStatus),
+        : jsonResponse({ code: "service_unavailable" }, saveStatus);
+    },
     "/api/v1/staff-members/current": () =>
       jsonResponse({
         id: "staff-1",
@@ -70,6 +77,30 @@ describe("saving the Trainer's attendance", () => {
     await waitFor(() => expect(screen.queryByTestId("roster-block")).toBeNull());
     expect(screen.getByText("Asistencia guardada")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Hoy" })).toBeOnTheScreen();
+  });
+
+  // Audit V06-4: a late cancellation left the roster unable to save, unexplained.
+  it("reads the list again when someone cancelled, and saves on the next tap", async () => {
+    const screen = await openRoster(201, () => bookings.slice(1));
+
+    expect(
+      await screen.findByText("La lista cambió. Revísala y guarda otra vez."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos guardar la asistencia.")).toBeNull();
+    expect(screen.queryByText("Lucía Fernández")).toBeNull();
+    expect(screen.getByRole("button", { name: "Elena Prueba: Faltó" })).toBeSelected();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar asistencia" }));
+    expect(await screen.findByText("Asistencia guardada")).toBeOnTheScreen();
+  });
+
+  it("asks for the mark of someone who booked meanwhile", async () => {
+    const added = { bookingId: "booking-3", clientName: "Rosa Nueva", classNumber: 2 };
+    const screen = await openRoster(201, () => [...bookings, added]);
+
+    expect(await screen.findByText("Rosa Nueva")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Lucía Fernández: Asistió" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Guardar asistencia" })).toBeDisabled();
   });
 
   it("stays on the roster with the error and keeps the marks when saving fails", async () => {

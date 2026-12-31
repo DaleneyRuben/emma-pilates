@@ -19,7 +19,12 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
+import {
+  CommonActions,
+  useNavigation,
+  type NavigationProp,
+  type ParamListBase,
+} from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -65,8 +70,6 @@ const targetOf = (session: SessionDetailDto): CancelTarget => ({
 // A server before 1.7.0 does not say whom the notice cannot reach.
 type Cancelled = Pick<SessionCancellationDto, "affectedBookings"> & Partial<SessionCancellationDto>;
 
-type CancelSessionNavigation = { goBack: () => void };
-
 // Walkthrough 24: the app says the real reason for each refusal.
 const cancelProblems: Record<string, string> = {
   booking_access_denied: "Tu cuenta no puede cancelar clases.",
@@ -97,7 +100,7 @@ export function CancelSessionScreen({ route }: { route: { params: CancelSessionP
 }
 
 function CancelSessionById({ sessionId }: { sessionId: string }) {
-  const navigation = useNavigation<CancelSessionNavigation>();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const fetcher = useStaffFetcher();
   const detail = useGetSession(sessionId, { fetcher });
   const loaded = detail.data?.status === 200 ? detail.data.data : null;
@@ -126,7 +129,7 @@ function CancelSession({
   besideList?: "every-branch" | "one-branch";
   session: CancelTarget;
 }) {
-  const navigation = useNavigation<CancelSessionNavigation>();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
@@ -134,11 +137,24 @@ function CancelSession({
   const [cancelled, setCancelled] = useState<Cancelled | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
+  // «Clase» cannot load a cancelled class, so every way back skips it. Another
+  // class opened while the answer was on its way stays.
+  const leaveClassBehind = () =>
+    navigation.dispatch((state) => {
+      const routes = state.routes.filter(
+        ({ name, params }) =>
+          name !== "ClassRoster" ||
+          (params as { sessionId?: string } | undefined)?.sessionId !== session.id,
+      );
+      return CommonActions.reset({ ...state, index: routes.length - 1, routes });
+    });
+
   const cancel = async () => {
     setSubmitting(true);
     setFailure(null);
     try {
       const result: Cancelled = await api.cancelSession(session.id);
+      leaveClassBehind();
       await queryClient.invalidateQueries();
       setCancelled(result);
     } catch (error) {

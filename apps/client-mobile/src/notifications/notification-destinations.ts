@@ -3,14 +3,10 @@ export type ClientNotificationRoute =
       "ProfileTab",
       {
         screen:
-          | "Subscription"
-          | "EvaluationAvailability"
-          | "PaymentStatus"
-          | "MyInvoices"
-          | "Plans"
-          | "RegularizePayment";
+          "Subscription" | "EvaluationAvailability" | "PaymentStatus" | "MyInvoices" | "Plans";
       },
     ]
+  | readonly ["ProfileTab", { screen: "RegularizePayment"; params: { paymentId?: string } }]
   | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
   | readonly ["Booking", { screen: "Browse" }]
   | readonly ["Bookings", { screen: "MyBookings" }];
@@ -30,11 +26,11 @@ const routes: Readonly<Record<string, ClientNotificationRoute>> = {
 };
 
 // Follow-up 331 (C1): these payment notices open where she sends a new
-// receipt, not the status of her latest purchase.
-const byType: Readonly<Record<string, ClientNotificationRoute>> = {
-  payment_observed: ["ProfileTab", { screen: "RegularizePayment" }],
-  payment_regularization_rejected: ["ProfileTab", { screen: "RegularizePayment" }],
-};
+// receipt for that payment, not the status of her latest purchase.
+const regularizes: ReadonlySet<string> = new Set([
+  "payment_observed",
+  "payment_regularization_rejected",
+]);
 
 const classes: ClientNotificationRoute = ["Booking", { screen: "Browse" }];
 
@@ -52,15 +48,19 @@ export function clientNotificationDestination(
       { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
     ];
   }
+  if (type !== undefined && regularizes.has(type)) {
+    return [
+      "ProfileTab",
+      { screen: "RegularizePayment", params: { paymentId: destinationId ?? undefined } },
+    ];
+  }
   // Booking ADR-0022: «Ya puedes reservar tu primera clase» opens the classes.
   // Who cannot book yet gets the same type with her Plan as its destination.
   const announcesBooking = type === "booking_opened" && destinationType === "booking";
   const listed =
-    type !== undefined && Object.hasOwn(byType, type)
-      ? byType[type]
-      : destinationType !== null && Object.hasOwn(routes, destinationType)
-        ? routes[destinationType]
-        : null;
+    destinationType !== null && Object.hasOwn(routes, destinationType)
+      ? routes[destinationType]
+      : null;
   const route = announcesBooking ? classes : listed;
   if (route === null) return null;
   // Walkthrough n.º 55: React Navigation applies a params object only once,

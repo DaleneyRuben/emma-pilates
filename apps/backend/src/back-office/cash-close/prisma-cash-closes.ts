@@ -3,7 +3,6 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import {
   AuditActorKind,
   AuditOutcome,
-  PaymentMethod,
   PaymentState,
 } from '../../generated/prisma/enums';
 import { auditActorOf } from '../../system-identity/authentication/audit-actor';
@@ -29,6 +28,8 @@ import {
   requireCashCount,
   type CashDayStatus,
 } from './cash-close-rules';
+import { cashIncome, sumCash } from './cash-income';
+import { requireSeenCash } from './require-seen-cash';
 import {
   latestExplanation,
   toExplanationView,
@@ -85,17 +86,6 @@ export type CashCloseHistory = {
   days: CashDay[];
 };
 
-// Cash in the drawer: a confirmed cash Payment, and a voided one too, since a
-// void returns no money (owner decision 4, 2026-10-28). The voided part is
-// shown on its own line; money given back is recorded as an outflow.
-const cashIncome = (branchId: string, from: Date, until: Date) =>
-  ({
-    method: PaymentMethod.CASH,
-    state: { in: [PaymentState.CONFIRMED, PaymentState.VOIDED] },
-    collectedAtBranchId: branchId,
-    decidedAt: { gte: from, lt: until },
-  }) satisfies Prisma.PaymentWhereInput;
-
 const closeSelect = {
   id: true,
   branchId: true,
@@ -150,33 +140,6 @@ export const createPrismaCashCloses = (
   prisma: PrismaClient,
   dependencies: { now: () => Date },
 ) => {
-  const sumCash = async (
-    database: Database,
-    branchId: string,
-    from: Date,
-    until: Date,
-  ) => {
-    const [total, voided] = await Promise.all([
-      database.payment.aggregate({
-        where: cashIncome(branchId, from, until),
-        _sum: { amountDueCentavos: true },
-        _count: { _all: true },
-      }),
-      database.payment.aggregate({
-        where: {
-          ...cashIncome(branchId, from, until),
-          state: PaymentState.VOIDED,
-        },
-        _sum: { amountDueCentavos: true },
-      }),
-    ]);
-    return {
-      expectedCentavos: total._sum.amountDueCentavos ?? 0,
-      cashPaymentCount: total._count._all,
-      voidedCashCentavos: voided._sum.amountDueCentavos ?? 0,
-    };
-  };
-
   // The expected cash so far today: sales recorded up to this instant.
   const today = async (database: Database, branchId: string) => {
     const now = dependencies.now();
@@ -235,12 +198,23 @@ export const createPrismaCashCloses = (
         },
         select: closeSelect,
       });
+      // V13-6: «Esperado» of a closed day ends at its close, so its voided
+      // sales do too; a later sale voided since was never in it.
+      const voided =
+        close === null
+          ? day
+          : await sumCash(
+              prisma,
+              query.branchId,
+              cashDayWindow(day.businessDate).from,
+              close.closedAt,
+            );
       return {
         branchId: query.branchId,
         businessDate: day.businessDate,
         expectedCentavos: day.expectedCentavos,
         cashPaymentCount: day.cashPaymentCount,
-        voidedCashCentavos: day.voidedCashCentavos,
+        voidedCashCentavos: voided.voidedCashCentavos,
         blindCount:
           close === null &&
           principal.identity.kind === 'staff' &&
@@ -251,7 +225,13 @@ export const createPrismaCashCloses = (
     },
 
     recordCashClose: async (
-      input: { branchId: string; countedCentavos: number; note: string | null },
+      input: {
+        branchId: string;
+        countedCentavos: number;
+        note: string | null;
+        /** What the screen read when she counted; older apps send none. */
+        expectedCentavos?: number;
+      },
       principal: AuthenticatedPrincipal,
       idempotencyKey: string,
     ): Promise<CashCloseView> => {
@@ -263,12 +243,17 @@ export const createPrismaCashCloses = (
           accountId: principal.accountId,
           command: 'record_cash_close',
           idempotencyKey,
-          request: { branchId: input.branchId, ...count },
+          request: { ...input, ...count },
           now: dependencies.now,
         },
         async (transaction) => {
           await requireActiveBranch(transaction, input.branchId);
           const day = await today(transaction, input.branchId);
+          await requireSeenCash(
+            transaction,
+            { branchId: input.branchId, ...day },
+            input.expectedCentavos,
+          );
           const created = await transaction.cashClose.create({
             data: {
               branchId: input.branchId,

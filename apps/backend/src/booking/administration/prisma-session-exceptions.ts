@@ -156,11 +156,15 @@ export const createPrismaSessionExceptions = (
           input.startsAt !== undefined &&
           input.startsAt.getTime() !== session.startsAt.getTime();
         if (trainerChanged) {
-          await requireAssignable(transaction, {
-            branchId: session.branchId,
-            classTypeId: session.classTypeId,
-            trainerStaffMemberId: input.trainerStaffMemberId!,
-          });
+          await requireAssignable(
+            transaction,
+            {
+              branchId: session.branchId,
+              classTypeId: session.classTypeId,
+              trainerStaffMemberId: input.trainerStaffMemberId!,
+            },
+            { existingClass: true },
+          );
         }
         if (startChanged && input.startsAt! <= now) {
           throw new AdministrationError('effective_date_invalid');

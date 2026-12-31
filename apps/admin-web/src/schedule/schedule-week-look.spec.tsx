@@ -32,7 +32,7 @@ const cancelled = {
 describe("RW-horario: today, the classes and the cancelled ones", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("marks today with a solid header over a soft column", async () => {

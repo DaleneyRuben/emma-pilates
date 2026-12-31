@@ -51,7 +51,7 @@ const openWeek = async (week = nextMonday) => {
 describe("AW02 empty slots on a desktop browser", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("opens Nueva clase on that day and hour in the selected Branch, everything else as the header button", async () => {
@@ -191,7 +191,7 @@ describe("AW02 on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(weekHandler());
   });
 

@@ -124,4 +124,22 @@ describe("Assistant reschedule option card", () => {
       expect(bookingsRead.mock.calls.length).toBeGreaterThan(readsBefore);
     });
   });
+
+  it.each([
+    ["reschedule_target_ineligible", "Esa clase no está disponible para reprogramar."],
+    ["reschedule_outside_window", "Solo puedes reprogramar dentro de la ventana de cancelación."],
+    ["session_full", "La clase ya no tiene lugares."],
+    ["guest_pass_last_place", "Una clase de invitada no puede tomar el último lugar."],
+  ])("gives the reason of a refused change: %s", async (code, reason) => {
+    const { button, screen } = await openReschedule({
+      "POST /api/v1/bookings/booking-soon/reschedule": () =>
+        jsonResponse({ code, status: 409 }, 409),
+    });
+
+    await fireEvent.press(button);
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar cambio" }));
+
+    expect(await screen.findByText(reason)).toBeOnTheScreen();
+    expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+  });
 });

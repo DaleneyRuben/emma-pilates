@@ -3,6 +3,7 @@ import {
   toStaffGender,
 } from '../../system-identity/authentication/staff-gender';
 import { staffPhotoOf } from './photo/staff-photo-of';
+import { startEvaluationPay } from './start-evaluation-pay';
 import { startMonthlyPayUnlessSet } from './start-monthly-pay';
 import type { PgBoss } from 'pg-boss';
 import { retrySerializable } from '../../database/retry-serializable';
@@ -10,15 +11,14 @@ import {
   AuditActorKind,
   AuditOutcome,
   AuthenticationTokenPurpose,
-  SessionState,
   StaffRole,
 } from '../../generated/prisma/enums';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
+import { countTrainerCommitments } from './trainer-commitments';
 import {
   createStaffAccountOperations,
   type StaffAccountDependencies,
 } from '../../system-identity/staff-accounts/staff-accounts';
-import { boliviaDate } from '../../time/bolivia-time';
 import { endNutritionistAvailability } from '../evaluations/prisma-evaluation-commands';
 import {
   claimReadableReferralCode,
@@ -118,6 +118,21 @@ const toRecord = (row: StaffRow, now: Date): StaffMemberRecord | null => {
   };
 };
 
+// V07-14: only an invited Trainer's classes change what the web says of her.
+const readRecord = async (
+  client: Prisma.TransactionClient,
+  row: StaffRow | null,
+  now: Date,
+): Promise<StaffMemberRecord | null> => {
+  const member = row === null ? null : toRecord(row, now);
+  if (member?.status !== 'pending' || member.role !== 'trainer') return member;
+  const commitments = await countTrainerCommitments(client, {
+    staffMemberId: member.id,
+    now,
+  });
+  return { ...member, hasUpcomingClasses: commitments > 0 };
+};
+
 const statusFilter = (status: StaffStatus): Prisma.AccountWhereInput => {
   if (status === 'deactivated') return { disabledAt: { not: null } };
   return status === 'active'
@@ -175,7 +190,7 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
           where: { id: staffMemberId, deletedAt: null },
           select: staffSelect,
         });
-        return row === null ? null : toRecord(row, this.dependencies.now());
+        return readRecord(transaction, row, this.dependencies.now());
       },
       findUsableBranchIds: async (branchIds) =>
         (
@@ -192,37 +207,8 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
             staffMember: { role: StaffRole.ADMINISTRATOR },
           },
         }),
-      countTrainerCommitments: async (input) => {
-        const branchFilter =
-          input.branchIds === undefined
-            ? {}
-            : { branchId: { in: input.branchIds } };
-        const [sessions, schedules] = await Promise.all([
-          transaction.session.count({
-            where: {
-              trainerStaffMemberId: input.staffMemberId,
-              state: SessionState.SCHEDULED,
-              startsAt: { gt: input.now },
-              ...branchFilter,
-            },
-          }),
-          transaction.sessionSchedule.count({
-            where: {
-              trainerStaffMemberId: input.staffMemberId,
-              OR: [
-                { effectiveUntil: null },
-                {
-                  effectiveUntil: {
-                    gt: boliviaDate(input.now),
-                  },
-                },
-              ],
-              ...branchFilter,
-            },
-          }),
-        ]);
-        return sessions + schedules;
-      },
+      countTrainerCommitments: (input) =>
+        countTrainerCommitments(transaction, input),
       activationEmailWaitSeconds: (input) =>
         accounts.activationEmailWaitSeconds(input),
       emailChangeWaitSeconds: (input) => accounts.emailChangeWaitSeconds(input),
@@ -255,6 +241,12 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
               create: input.branchIds.map((branchId) => ({ branchId })),
             },
             payPeriods: { create: input.payPeriod ?? [] },
+            salaries: {
+              create:
+                input.evaluationPay === null
+                  ? []
+                  : { kind: 'PER_EVALUATION', ...input.evaluationPay },
+            },
           },
         });
         await accounts.createPendingAccount({
@@ -271,6 +263,7 @@ export class PrismaStaffManagementUnitOfWork implements StaffManagementUnitOfWor
           data: { phone: input.phone },
         });
       },
+      startEvaluationPay: (input) => startEvaluationPay(transaction, input),
       setName: async (input) => {
         await transaction.staffMember.update({
           where: { id: input.staffMemberId },
@@ -384,7 +377,9 @@ export const createPrismaStaffDirectory = (
       prisma.staffMember.count({ where }),
     ]);
     return {
-      items: rows.flatMap((row) => toRecord(row, now()) ?? []),
+      items: (
+        await Promise.all(rows.map((row) => readRecord(prisma, row, now())))
+      ).filter((member) => member !== null),
       page: query.page,
       pageSize: query.pageSize,
       totalItems,
@@ -395,6 +390,6 @@ export const createPrismaStaffDirectory = (
       where: { id: staffMemberId, deletedAt: null },
       select: staffSelect,
     });
-    return row === null ? null : toRecord(row, now());
+    return readRecord(prisma, row, now());
   },
 });

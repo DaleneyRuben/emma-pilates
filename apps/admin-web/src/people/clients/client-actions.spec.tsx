@@ -74,6 +74,19 @@ describe("W7 the Client file's actions at the end", () => {
     expect(footerButtons).toEqual([]);
   });
 
+  it("still offers the returned class in the last days of the Plan", async () => {
+    server.use(
+      ...signedInHandlers(),
+      ...showing({
+        ...luciaDetail,
+        subscription: { ...luciaDetail.subscription, status: "expiring_soon" },
+      }),
+    );
+    const { panel } = await openLucia();
+
+    expect(actionNames(panel)).toContain("Devolver una clase");
+  });
+
   it("offers no returned class without an active Plan", async () => {
     server.use(
       ...signedInHandlers(),

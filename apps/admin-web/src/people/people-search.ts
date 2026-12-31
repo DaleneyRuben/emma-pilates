@@ -47,5 +47,7 @@ export type StaffRole = (typeof staffRoles)[number];
 // AW23: one Role at a time, "Todos" by default (ADR-0062 allowlist).
 export const staffSearchSchema = listSearchSchema.extend({
   role: z.enum(["all", ...staffRoles]).catch("all"),
+  // V12-5: a link from Sueldos opens this member once the list has her.
+  miembro: z.uuid().optional().catch(undefined),
 });
 export type StaffSearch = z.infer<typeof staffSearchSchema>;

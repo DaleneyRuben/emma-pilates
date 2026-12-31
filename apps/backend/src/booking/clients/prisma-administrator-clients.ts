@@ -17,7 +17,10 @@ import type {
   AdministratorClientDirectory,
   AdministratorClientRow,
 } from './administrator-clients';
-import { directoryFilterCondition } from './client-directory-filter';
+import {
+  directoryFilterCondition,
+  readPresaleTold,
+} from './client-directory-filter';
 
 const accountSelect = {
   select: {
@@ -258,6 +261,7 @@ export const createPrismaAdministratorClients = (
         expiringClientCount: Number(expiring?.total ?? 0),
         unbookedClientCount: Number(unbooked?.total ?? 0),
         presaleClientCount: Number(presale?.total ?? 0),
+        presaleTold: await readPresaleTold(prisma),
       };
     },
 

@@ -111,7 +111,8 @@ export const trainerMonthFacts = async (
         ...(staffMemberId === undefined
           ? {}
           : { trainerStaffMemberId: staffMemberId }),
-        trainer: { role: 'TRAINER', deletedAt: null },
+        // Whatever her Role is now: a class she gave is paid (audit V03-02).
+        trainer: { deletedAt: null },
         OR: [
           {
             state: 'SCHEDULED',

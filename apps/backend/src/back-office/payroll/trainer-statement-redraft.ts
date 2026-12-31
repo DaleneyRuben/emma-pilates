@@ -3,10 +3,11 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { BackOfficeError } from '../back-office-errors';
 import {
   replaceDraft,
-  withdrawStaleDrafts,
+  withdrawEmptyTrainerDraft,
   type DraftOutcome,
 } from './pay-statement-drafts';
 import type { PayPeriod } from './pay-period';
+import { lineKinds, trainerLineKinds } from './pay-statement-rows';
 import { trainerPay } from './trainer-pay';
 import { trainerMonthFacts, type TrainerMonthFacts } from './trainer-pay-facts';
 
@@ -36,7 +37,20 @@ export const redraftOpenTrainerStatement = async (
       deletedAt: null,
       periodStart: { lte: input.day },
       periodEnd: { gt: input.day },
-      staffMember: { role: 'TRAINER' },
+      evaluationId: null,
+      OR: [
+        { staffMember: { role: 'TRAINER' } },
+        // Another Role now: her classes, one still without its Attendance
+        // included.
+        {
+          lines: {
+            some: {
+              deletedAt: null,
+              kind: { in: [...trainerLineKinds, lineKinds.attendance_pending] },
+            },
+          },
+        },
+      ],
     },
     select: { periodStart: true, periodEnd: true },
   });
@@ -71,12 +85,10 @@ export const redraftTrainerStatement = async (
   ) ?? { sessions: [], firstPlans: [] };
   const pay = trainerPay(facts.rates, { ...trainer, now: input.now });
   if (pay.lines.length === 0) {
-    await withdrawStaleDrafts(prisma, {
+    await withdrawEmptyTrainerDraft(prisma, {
+      staffMemberId: input.staffMemberId,
       period,
-      current: new Set(),
-      roles: ['TRAINER'],
       now: input.now,
-      only: input.staffMemberId,
     });
     return 'drafted';
   }

@@ -5,6 +5,7 @@ import { assertNotHeld, type FindHeldSubscription } from './held-subscription';
 
 import { bookingBeforeStartMessage } from './booking-before-start';
 import { assertInsideBookingWindow } from './booking-window';
+import { NoEligibleSubscriptionError } from './no-eligible-subscription';
 
 export class BookingAccessDeniedError extends Error {
   constructor() {
@@ -41,6 +42,10 @@ type CreateBookingDependencies = {
     clientId: string;
     onDate: Date;
   }): Promise<{ startsOn: Date } | null>;
+  findPlanEndBefore?(input: {
+    clientId: string;
+    onDate: Date;
+  }): Promise<Date | null>;
   hasOverlappingBooking(input: {
     clientId: string;
     startsAt: Date;
@@ -140,7 +145,12 @@ export const createBooking = async (
     if (pending !== null) {
       throw new Error(bookingBeforeStartMessage(pending.startsOn));
     }
-    throw new Error('No eligible Subscription');
+    throw new NoEligibleSubscriptionError(
+      await dependencies.findPlanEndBefore?.({
+        clientId,
+        onDate: session.startsAt,
+      }),
+    );
   }
 
   if (

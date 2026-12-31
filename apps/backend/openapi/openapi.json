@@ -5384,6 +5384,47 @@
         ]
       }
     },
+    "/api/v1/administrator/clients/{clientId}/class-history": {
+      "get": {
+        "description": "Her past classes with attendance taken, newest first: attended and absent",
+        "operationId": "listAdminClientClassHistory",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassHistoryEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorClients"
+        ]
+      }
+    },
     "/api/v1/administrator/payments": {
       "get": {
         "operationId": "listAdminPayments",
@@ -5483,6 +5524,15 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -9531,6 +9581,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTransferDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -15657,6 +15717,11 @@
             "type": "string",
             "format": "date",
             "description": "Where that plan starts with this Freeze. Requested: if it is approved. Approved: today. Travels with nextPlanStartsOn (1.7.0)"
+          },
+          "planEndsOnAfter": {
+            "type": "string",
+            "format": "date",
+            "description": "Where the current plan ends if this Freeze is approved, without adding again the days the studio already gave back (booking ADR-0024). Only while requested"
           }
         },
         "required": [
@@ -15738,6 +15803,54 @@
           "observedAt",
           "amountDueCentavos",
           "regularization"
+        ]
+      },
+      "ClientObservedPaymentDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The observed Payment; the new receipt goes on it"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why it was observed, as Staff wrote it"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountDueCentavos": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The same amount, in BOB centavos"
+          },
+          "regularization": {
+            "type": "string",
+            "enum": [
+              "awaiting_receipt",
+              "in_review",
+              "rejected"
+            ],
+            "description": "awaiting_receipt: she has sent none; in_review: Staff are checking it; rejected: the last one was refused, she may send another"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "description": "Why the last receipt was refused"
+          },
+          "planName": {
+            "type": "string",
+            "description": "The Plan that Payment bought"
+          }
+        },
+        "required": [
+          "paymentId",
+          "reason",
+          "observedAt",
+          "amountDueCentavos",
+          "regularization",
+          "planName"
         ]
       },
       "ClientSubscriptionDto": {
@@ -15828,6 +15941,14 @@
             "type": "boolean",
             "description": "True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves"
           },
+          "closedDays": {
+            "description": "While she may ask for a Freeze: the days from today on that the studio closed and already gave back. A Freeze never adds one, and no plan ends on one (booking ADR-0024). Absent when there is none",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
           "inactiveInvite": {
             "description": "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
             "allOf": [
@@ -15843,6 +15964,13 @@
                 "$ref": "#/components/schemas/ClientPauseDto"
               }
             ]
+          },
+          "otherObservedPayments": {
+            "description": "Her observed Payments that do not hold the current Plan: the one of her next Plan, or of a Plan already over. She sends the new receipt the same way. Absent when there is none",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientObservedPaymentDto"
+            }
           },
           "voidedOn": {
             "type": "string",
@@ -16441,6 +16569,10 @@
               }
             ]
           },
+          "hasUpcomingClasses": {
+            "type": "boolean",
+            "description": "Of a pending Trainer (V07-14): she already leads classes or a weekly series, so her invitation is neither cancelled nor removed after 30 days"
+          },
           "invitationReopened": {
             "type": "boolean",
             "description": "true when the create reopened a pending invitation with the same email; its Role and Branches did not change"
@@ -16542,6 +16674,12 @@
               "MONTHLY"
             ],
             "description": "AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out"
+          },
+          "evaluationPayCentavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "V12-5: a Nutritionist only; what each Evaluation pays her, in BOB centavos, from the month she is invited"
           }
         },
         "required": [
@@ -17460,6 +17598,14 @@
               "included"
             ],
             "description": "«Pagada» or «Incluida» (staff usability 2.1). A paid one is only released («Liberar horario»), never cancelled."
+          },
+          "paymentApproved": {
+            "type": "boolean",
+            "description": "Of a paid one: false until its transfer is approved. Until then it is cancelled, never released, and its payment rejected"
+          },
+          "missed": {
+            "type": "boolean",
+            "description": "She did not come («No asistió»). Only a list of one Client has these"
           },
           "clientId": {
             "type": "string",
@@ -19081,6 +19227,10 @@
               "$ref": "#/components/schemas/FreezeCancelledBookingDto"
             }
           },
+          "paymentHeld": {
+            "type": "boolean",
+            "description": "The plan's payment is to regularize, so approving is refused until an Administrator resolves it. Only while the request is to decide (audit V05-02)"
+          },
           "decidedAt": {
             "type": "string",
             "format": "date-time",
@@ -20112,6 +20262,10 @@
             "type": "number",
             "minimum": 0,
             "description": "Clients of the studio who asked to hear when the preventa starts: «Avísame» (follow-up 338b)"
+          },
+          "presaleTold": {
+            "type": "boolean",
+            "description": "The notice that the preventa started already reached those who asked (audit V04-7)"
           }
         },
         "required": [
@@ -21695,6 +21849,11 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "halfPaidMissingCentavos": {
+            "type": "integer",
+            "nullable": true,
+            "description": "What is left to pay if someone attended, when half of the class was already paid; null otherwise"
           }
         },
         "required": [
@@ -21707,7 +21866,8 @@
           "attendedClientNames",
           "openedAt",
           "answer",
-          "decidedAt"
+          "decidedAt",
+          "halfPaidMissingCentavos"
         ]
       },
       "AttendanceReviewListDto": {
@@ -23991,7 +24151,11 @@
           },
           "bookable": {
             "type": "boolean",
-            "description": "Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription"
+            "description": "Published, unbooked and outside the Studio Settings cancellation window. Read alone, also covered by an active Subscription"
+          },
+          "coveredByPlan": {
+            "type": "boolean",
+            "description": "False when no active Subscription covers its date: a new Evaluation cannot be booked there, a Paid Evaluation can still be moved there (audit V07-01)"
           },
           "included": {
             "type": "boolean",
@@ -26691,6 +26855,11 @@
             "type": "string",
             "format": "date",
             "description": "The Bolivia day it was paid, not after today (owner, 2026-11-28); left out, today"
+          },
+          "expectedTotalCentavos": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The statement total on the screen, in BOB centavos; another total now answers 409 pay_statement_total_changed and pays nothing"
           }
         },
         "required": [
@@ -27150,6 +27319,11 @@
             "type": "string",
             "nullable": true,
             "maxLength": 500
+          },
+          "expectedCentavos": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The expected cash on the screen; another one now answers 409 cash_close_expected_changed and closes nothing. A blind count sends it too, and never shows it"
           }
         },
         "required": [
@@ -27498,11 +27672,18 @@
             "items": {
               "$ref": "#/components/schemas/StaffSalaryDto"
             }
+          },
+          "owedSince": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12",
+            "description": "The first month with Evaluations no amount pays yet; a new amount may start there. Null when there is none"
           }
         },
         "required": [
           "kind",
-          "history"
+          "history",
+          "owedSince"
         ]
       },
       "SetStaffSalaryDto": {
@@ -27515,7 +27696,7 @@
           "effectiveFrom": {
             "type": "string",
             "example": "2026-12",
-            "description": "The current month or a later one"
+            "description": "The current month or a later one, or from `owedSince` on"
           }
         },
         "required": [
@@ -27696,6 +27877,29 @@
           "payoutQr"
         ]
       },
+      "StaffWithoutAmountDto": {
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "staffMemberName": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-11",
+            "description": "The first month without an amount, of who has one that starts later; null for who has none at all"
+          }
+        },
+        "required": [
+          "staffMemberId",
+          "staffMemberName",
+          "month"
+        ]
+      },
       "StaffPayDto": {
         "type": "object",
         "properties": {
@@ -27718,6 +27922,13 @@
             "items": {
               "$ref": "#/components/schemas/StaffPayRowDto"
             }
+          },
+          "withoutAmount": {
+            "description": "Nutritionists who held Evaluations by this month with no pay per Evaluation set for them, so no row says what they are owed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffWithoutAmountDto"
+            }
           }
         },
         "required": [
@@ -27725,7 +27936,8 @@
           "toPay",
           "later",
           "paid",
-          "rows"
+          "rows",
+          "withoutAmount"
         ]
       },
       "StudioRecomputeInputDto": {

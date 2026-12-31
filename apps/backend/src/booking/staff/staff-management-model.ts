@@ -36,7 +36,8 @@ export type StaffManagementErrorCode =
   | 'email_unchanged'
   | 'staff_member_not_active'
   | 'email_change_not_pending'
-  | 'pay_period_trainer_only';
+  | 'pay_period_trainer_only'
+  | 'evaluation_pay_nutritionist_only';
 
 // AFT-026: how a Trainer is paid; other Roles have no period to choose.
 export type StaffPayPeriodName = 'DAILY' | 'WEEKLY' | 'SEMIMONTHLY' | 'MONTHLY';
@@ -66,6 +67,8 @@ export type StaffMemberRecord = {
   photo: StaffPhotoRef;
   /** FIX-039: the login email the studio asked for, until its link is opened. */
   pendingEmail: { email: string; expiresAt: Date } | null;
+  /** V07-14: an invited Trainer already leads classes; only while pending. */
+  hasUpcomingClasses?: boolean;
   /** WEB-012 W4: the create reopened this pending invitation. */
   invitationReopened?: boolean;
 };
@@ -88,7 +91,7 @@ export type StaffAudit = {
   impersonationId: string | null;
   targetAccountId: string;
   correlationId: string;
-  metadata: Record<string, string | string[]> | null;
+  metadata: Record<string, string | string[] | number> | null;
   occurredAt: Date;
 };
 
@@ -157,6 +160,12 @@ export interface StaffManagementTransaction {
     branchIds: string[];
     /** AFT-026: a Trainer's first pay period, from the day she is created. */
     payPeriod: { period: StaffPayPeriodName; effectiveFrom: Date } | null;
+    /** V12-5: a Nutritionist's first pay per Evaluation. */
+    evaluationPay: {
+      amountCentavos: number;
+      effectiveFrom: Date;
+      createdByAccountId: string;
+    } | null;
     pendingExpiresAt: Date;
     activationExpiresAt: Date;
   }) => Promise<void>;
@@ -168,6 +177,13 @@ export interface StaffManagementTransaction {
     staffMemberId: string;
     phone: string | null;
   }) => Promise<void>;
+  /** V12-5: false when a Nutritionist already has an amount, which stays. */
+  startEvaluationPay: (input: {
+    staffMemberId: string;
+    amountCentavos: number;
+    effectiveFrom: Date;
+    createdByAccountId: string;
+  }) => Promise<boolean>;
   /** FIX-038: the Administrator corrects the name. */
   setName: (input: { staffMemberId: string; name: string }) => Promise<void>;
   /** FIX-081: the Administrator corrects how her Role reads. */

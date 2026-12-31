@@ -67,9 +67,13 @@ export const moveSalesToOpening = async (
 ): Promise<void> => {
   const moved = movedBy(input);
   if (moved === null) return;
-  const moves = await moveSales(transaction, { ...moved, now: input.now });
-  if (moves.length === 0) return;
   const { audit } = input.actor;
+  const moves = await moveSales(transaction, {
+    ...moved,
+    now: input.now,
+    actor: audit,
+  });
+  if (moves.length === 0) return;
   await transaction.auditRecord.createMany({
     data: moves.map((move) => ({
       actionCode: saleStartMoved,

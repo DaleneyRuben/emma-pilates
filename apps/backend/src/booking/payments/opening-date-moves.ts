@@ -1,8 +1,11 @@
 import { Prisma } from '../../generated/prisma/client';
 import { PaymentMethod, SubscriptionState } from '../../generated/prisma/enums';
+import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
+import type { CivilRange } from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
-import { moveSoldPlansWithClosures } from './opening-date-moves-with-closures';
+import { moveSoldPlansWithDaysOff } from './opening-date-moves-with-days-off';
+import { readPausesOfPlansAhead } from './opening-date-pauses';
 
 /**
  * Booking ADR-0018: a sale nobody confirmed yet starts no earlier than an
@@ -48,8 +51,9 @@ const followMovedPlan = async (
   sale: Sale,
   opening: Date,
   start: Date,
+  dates?: ReadonlyMap<string, CivilRange>,
 ): Promise<Date> => {
-  const moved = await transaction.subscription.findFirst({
+  const plans = await transaction.subscription.findMany({
     where: {
       client:
         'paymentId' in sale
@@ -57,8 +61,6 @@ const followMovedPlan = async (
           : { purchaseIntents: { some: { id: sale.purchaseIntentId } } },
       state: SubscriptionState.ACTIVE,
       endedByVoid: false,
-      startsOn: { gte: opening, lte: start },
-      endsOn: { gte: start },
       payment: {
         method: { not: PaymentMethod.COURTESY },
         // Its own Plan, once confirmed, is not one to follow. A cash sale has
@@ -73,10 +75,15 @@ const followMovedPlan = async (
             }),
       },
     },
-    orderBy: { endsOn: 'desc' },
-    select: { endsOn: true },
+    select: { id: true, startsOn: true, endsOn: true },
   });
-  return moved === null ? start : addCivilDays(moved.endsOn, 1);
+  return plans
+    .map((plan) => dates?.get(plan.id) ?? plan)
+    .filter(
+      ({ startsOn, endsOn }) =>
+        startsOn >= opening && startsOn <= start && endsOn >= start,
+    )
+    .reduce((day, { endsOn }) => latest(day, addCivilDays(endsOn, 1)), start);
 };
 
 const latest = (day: Date, other: Date | null): Date =>
@@ -85,17 +92,19 @@ const latest = (day: Date, other: Date | null): Date =>
 /**
  * The day a sale nobody confirmed yet starts, given the day it would start
  * without a new Opening Date: that date at the earliest, and after the Plan
- * the same change moved onto it.
+ * the same change moved onto it. `dates` are the Plans' own, when not as
+ * stored: while a pause is being changed or taken off.
  */
 export const startAfterOpening = async (
   transaction: Prisma.TransactionClient,
   sale: Sale,
   day: Date,
+  dates?: ReadonlyMap<string, CivilRange>,
 ): Promise<Date> => {
   const opening = await readOpeningSetSince(transaction, sale);
   return opening === null
     ? day
-    : followMovedPlan(transaction, sale, opening, latest(day, opening));
+    : followMovedPlan(transaction, sale, opening, latest(day, opening), dates);
 };
 
 export type StartMove = {
@@ -185,7 +194,7 @@ export const countUnconfirmedMoved = async (
  */
 export const moveSales = async (
   transaction: Prisma.TransactionClient,
-  input: SoldBefore & { now: Date },
+  input: MoveInput,
 ): Promise<StartMove[]> => {
   const { openingDate } = input;
   const startOf = (
@@ -209,8 +218,15 @@ export const moveSales = async (
     before.push({ sale, startsOn: await startOf(sale, sale.opening) });
   }
   const sold = await moveSoldPlans(transaction, input);
+  // Again: a Freeze the move took off no longer moves what came after it.
+  const now = new Map(
+    (
+      await readUnconfirmed(transaction, openingDate, input.notStartedAfter)
+    ).map((sale) => [sale.id, sale]),
+  );
   const unconfirmed: StartMove[] = [];
-  for (const { sale, startsOn: previousStartsOn } of before) {
+  for (const { sale: read, startsOn: previousStartsOn } of before) {
+    const sale = now.get(read.id) ?? read;
     const startsOn = await startOf(sale, latest(openingDate, sale.opening));
     if (startsOn.getTime() === previousStartsOn.getTime()) continue;
     const { target, id, clientId } = sale;
@@ -247,6 +263,9 @@ export const readOpeningDays = async (
 };
 
 export type SoldBefore = { openingDate: Date; notStartedAfter: Date };
+
+/** The move itself, and who saved the new Opening Date. */
+export type MoveInput = SoldBefore & { now: Date; actor: AuditActor };
 
 // Two Plans of one Client follow each other from that day, and the next Plan
 // follows them by as many days as they would overlap.
@@ -297,11 +316,12 @@ export const countSoldPlansMoved = async (
  */
 const moveSoldPlans = async (
   transaction: Prisma.TransactionClient,
-  input: SoldBefore & { now: Date },
+  input: MoveInput,
 ): Promise<StartMove[]> => {
   const closed = await readClosedDays(transaction);
-  if (closed.size > 0)
-    return moveSoldPlansWithClosures(transaction, input, closed);
+  const pauses = await readPausesOfPlansAhead(transaction, input);
+  if (closed.size > 0 || pauses.length > 0)
+    return moveSoldPlansWithDaysOff(transaction, input, { closed, pauses });
   const rows = await transaction.$queryRaw<
     Pick<StartMove, 'id' | 'clientId' | 'previousStartsOn' | 'startsOn'>[]
   >`

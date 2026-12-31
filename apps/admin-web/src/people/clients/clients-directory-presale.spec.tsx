@@ -24,13 +24,15 @@ const jimena = clientRow("Jimena Soria Paz", {
 });
 
 const reads: URLSearchParams[] = [];
-const clientTable = (presale: number) =>
+const clientTable = (presale: number, presaleTold = false) =>
   http.get(apiUrl(clientsPath), ({ request }) => {
     const params = new URL(request.url).searchParams;
     reads.push(params);
     const asked = params.get("filter") === "presale";
     const items = asked ? [gilian, jimena].slice(0, presale) : [gilian, jimena];
-    return jsonResponse(clientPage(items, { presaleClientCount: presale }));
+    return jsonResponse(
+      clientPage(items, { presaleClientCount: presale, presaleTold }),
+    );
   });
 
 const chip = (name: string) =>
@@ -76,7 +78,7 @@ describe("Clientas › «Avísame»", () => {
     await waitFor(() => expect(reads.at(-1)?.get("filter")).toBe("presale"));
     expect(
       await screen.findByText(
-        "2 clientas pidieron que les avisemos cuando empiece la preventa. Les llega una notificación cuando hagas visibles los planes.",
+        "2 clientas pidieron que les avisemos cuando empiece la preventa. Les llega una notificación cuando haya planes visibles y fecha de apertura.",
       ),
     ).toBeInTheDocument();
     const first = screen.getByRole("cell", { name: /Gilian Torres/ })
@@ -98,9 +100,26 @@ describe("Clientas › «Avísame»", () => {
 
     expect(
       await screen.findByText(
-        "1 clienta pidió que le avisemos cuando empiece la preventa. Le llega una notificación cuando hagas visibles los planes.",
+        "1 clienta pidió que le avisemos cuando empiece la preventa. Le llega una notificación cuando haya planes visibles y fecha de apertura.",
       ),
     ).toBeInTheDocument();
+  });
+
+  // Audit V04-7: it promised a notice that had already gone out.
+  it.each([
+    [
+      2,
+      "2 clientas pidieron que les avisemos cuando empiece la preventa. Ya les avisamos.",
+    ],
+    [
+      1,
+      "1 clienta pidió que le avisemos cuando empiece la preventa. Ya le avisamos.",
+    ],
+  ])("says they were told (%i)", async (count, line) => {
+    server.use(...signedInHandlers(), clientTable(count, true));
+    renderAdmin("/clientas?filter=presale");
+
+    expect(await screen.findByText(line)).toBeInTheDocument();
   });
 
   it("says nobody asked yet, without the bell line", async () => {

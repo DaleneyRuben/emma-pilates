@@ -42,6 +42,19 @@ export class StaffPayRowDto {
   payoutQr!: (typeof payoutQrStates)[number];
 }
 
+export class StaffWithoutAmountDto {
+  @ApiProperty({ format: 'uuid' }) staffMemberId!: string;
+  @ApiProperty() staffMemberName!: string;
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: '2026-11',
+    description:
+      'The first month without an amount, of who has one that starts later; null for who has none at all',
+  })
+  month!: string | null;
+}
+
 export class StaffPayDto {
   @ApiProperty({ example: '2026-11' }) month!: string;
   @ApiProperty({ type: StaffPayTotalDto }) toPay!: StaffPayTotalDto;
@@ -52,6 +65,12 @@ export class StaffPayDto {
     description: 'Por pagar, then Más adelante, then Pagado (newest first)',
   })
   rows!: StaffPayRowDto[];
+  @ApiProperty({
+    type: [StaffWithoutAmountDto],
+    description:
+      'Nutritionists who held Evaluations by this month with no pay per Evaluation set for them, so no row says what they are owed',
+  })
+  withoutAmount!: StaffWithoutAmountDto[];
 }
 
 export const toStaffPayDto = (
@@ -67,4 +86,8 @@ export const toStaffPayDto = (
   toPay: view.toPay,
   later: view.later,
   paid: view.paid,
+  withoutAmount: view.withoutAmount.map(({ month, ...person }) => ({
+    ...person,
+    month: month === null ? null : month.toISOString().slice(0, 7),
+  })),
 });

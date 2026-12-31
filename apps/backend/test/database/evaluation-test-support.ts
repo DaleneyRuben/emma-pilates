@@ -80,6 +80,12 @@ export const startEvaluationTestWorld =
       });
     }
 
+    // She coordinates since before every month the tests pay (V03-03).
+    await prisma.staffMember.updateMany({
+      where: { role: 'COORDINATOR' },
+      data: { createdAt: new Date('2026-06-01T12:00:00.000Z') },
+    });
+
     const plan = fixtures.plans[0];
     for (const [key, name] of [
       ['ana', 'Ana Justiniano'],

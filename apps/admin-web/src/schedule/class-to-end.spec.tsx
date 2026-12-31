@@ -34,7 +34,7 @@ const rowsOf = (dialog: HTMLElement) =>
 describe("16B: which class is cancelled", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
       http.get(apiUrl(studioRulesPath), () => jsonResponse(studioRules)),

@@ -23,6 +23,51 @@ export type DraftLine = {
   amountCentavos: number;
 };
 
+/** The lines only a Trainer's statement has. */
+export const trainerLineKinds = [
+  lineKinds.class,
+  lineKinds.minimum_not_met,
+  lineKinds.commission,
+  lineKinds.nobody_attended,
+  lineKinds.attendance_in_review,
+];
+
+/** A statement with some of them, whatever her Role is now. */
+export const taughtLines = {
+  deletedAt: null,
+  kind: { in: trainerLineKinds },
+} satisfies Prisma.PayStatementLineWhereInput;
+
+/** The classes a Coordinator gave before she was one are not her month. */
+export const notCoordinatorMonth = {
+  OR: [
+    { staffMember: { role: { not: 'COORDINATOR' } } },
+    { lines: { some: taughtLines } },
+  ],
+} satisfies Prisma.PayStatementWhereInput;
+
+/** A Trainer's, or the classes of who was one. */
+export const ofTrainer = {
+  OR: [{ staffMember: { role: 'TRAINER' } }, { lines: { some: taughtLines } }],
+} satisfies Prisma.PayStatementWhereInput;
+
+/**
+ * The Role a statement pays. Hers now, unless its lines are the classes she
+ * gave as a Trainer before she changed (audit V03-02).
+ */
+export const paidRoleOf = (statement: {
+  staffMember: { role: string };
+  lines?: { kind: string }[];
+}): string =>
+  statement.lines?.some(
+    ({ kind }) =>
+      (trainerLineKinds as string[]).includes(kind) ||
+      (kind === lineKinds.attendance_pending &&
+        statement.staffMember.role !== 'NUTRITIONIST'),
+  ) === true
+    ? 'TRAINER'
+    : statement.staffMember.role;
+
 const kindText = (kind: (typeof lineKinds)[LineKind]): LineKind =>
   (Object.entries(lineKinds).find(([, value]) => value === kind)?.[0] ??
     'class') as LineKind;
@@ -33,7 +78,7 @@ const kindText = (kind: (typeof lineKinds)[LineKind]): LineKind =>
  * the Administrator, who approves from that day.
  */
 export const withoutUndecidedBonus = <
-  Row extends Parameters<typeof approvableOn>[0] & {
+  Row extends Omit<Parameters<typeof approvableOn>[0], 'lines'> & {
     state: string;
     totalCentavos: number;
     lines: { kind: string; amountCentavos: number }[];
@@ -86,6 +131,7 @@ export const approvableOn = (statement: {
   periodEnd: Date;
   evaluationId?: string | null;
   staffMember: { role: string };
+  lines?: { kind: string }[];
 }): Date => {
   if (
     statement.evaluationId !== undefined &&
@@ -94,7 +140,7 @@ export const approvableOn = (statement: {
   ) {
     return statement.periodStart;
   }
-  return statement.staffMember.role === 'COORDINATOR'
+  return paidRoleOf(statement) === 'COORDINATOR'
     ? addCivilDays(statement.periodEnd, 7)
     : statement.periodEnd;
 };
@@ -143,7 +189,7 @@ export const toView = (row: StatementRow) => ({
 const unmarkedEvaluationsOf = (
   row: StatementRow,
 ): { unmarkedEvaluations?: number } =>
-  row.staffMember.role === 'NUTRITIONIST'
+  paidRoleOf(row) === 'NUTRITIONIST'
     ? {
         unmarkedEvaluations: row.lines.filter(
           (line) => line.kind === lineKinds.attendance_pending,
@@ -159,7 +205,7 @@ const unmarkedEvaluationsOf = (
 const classesWithoutAttendanceOf = (
   row: StatementRow,
 ): { classesWithoutAttendance?: number; classesInReview?: number } => {
-  if (row.staffMember.role !== 'TRAINER') return {};
+  if (paidRoleOf(row) !== 'TRAINER') return {};
   const count = (kind: string) =>
     row.lines.filter((line) => line.kind === kind).length;
   return {
@@ -174,17 +220,14 @@ const classesWithoutAttendanceOf = (
 export const toOwnView = (stored: StatementRow, today: Date) => {
   const row = withoutUndecidedBonus(stored, today);
   const view = toView(row);
-  if (
-    row.staffMember.role !== 'NUTRITIONIST' &&
-    row.staffMember.role !== 'TRAINER'
-  )
-    return view;
+  const role = paidRoleOf(row);
+  if (role !== 'NUTRITIONIST' && role !== 'TRAINER') return view;
   const lines = view.lines.filter(
     (line) =>
       line.kind !== 'attendance_pending' &&
       line.kind !== 'attendance_in_review',
   );
-  if (row.staffMember.role !== 'TRAINER') return { ...view, lines };
+  if (role !== 'TRAINER') return { ...view, lines };
   // AFT-027 (E-M01q): «Falta guardar la asistencia de Reformer del mar 15
   // dic, 19:00»; the line reads «mar 15 dic · 19:00 · Centro · Reformer · …».
   const missingAttendance = view.lines

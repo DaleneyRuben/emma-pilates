@@ -5,12 +5,12 @@ import {
   getListStaffInvoicesQueryKey,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   LoadingState,
   QueryFailure,
   Screen,
   spacing,
   usePullToRefresh,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { Keyboard, StyleSheet, View } from "react-native";
@@ -61,7 +61,7 @@ export function TodayScreen() {
   const roleLabel = useOwnRoleLabel();
   const refreshControl = usePullToRefresh([...refreshKeys, ...cashBranchesQueryKeys()]);
   const branch = branches.branch;
-  const eyebrow = `${roleLabel} · ${formatTitleDate(boliviaCivilDate(new Date()))}`;
+  const eyebrow = `${roleLabel} · ${formatTitleDate(useBoliviaDay())}`;
   // E-S01a: with several Branches the field under the title names the one picked.
   const title = branch === null || branches.options.length > 1 ? "Hoy" : `Hoy en ${branch.name}`;
 

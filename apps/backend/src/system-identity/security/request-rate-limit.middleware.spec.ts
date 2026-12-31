@@ -74,7 +74,16 @@ describe('BE-025 request rate limit middleware', () => {
       jest.fn(),
     );
 
+    middleware(
+      request('/api/v1/administrator/clients', {
+        authorization: `AdminSession ${credential} automatic`,
+      }),
+      response().value,
+      jest.fn(),
+    );
+
     expect(charged[0]).toEqual(charged[1]);
+    expect(charged[0]).toEqual(charged[2]);
   });
 
   it('treats a malformed authorization as anonymous', () => {

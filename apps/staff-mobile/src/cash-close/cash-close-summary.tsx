@@ -30,6 +30,7 @@ export function CashCloseSummary({
   lead,
   onExplain,
   root,
+  voidedCashCentavos = 0,
 }: {
   close: CashCloseDto;
   /** What leads the body, such as the Branch chips. */
@@ -37,6 +38,8 @@ export function CashCloseSummary({
   /** Opens «¿Qué pasó?», to answer or to correct (17B). */
   onExplain?: (close: CashCloseDto) => void;
   root: boolean;
+  /** V13-6: the voided sales inside «Esperado», whose cash is still in the drawer. */
+  voidedCashCentavos?: number;
 }) {
   const explanation = close.explanation ?? null;
   const difference = summaryDifference(close.differenceCentavos);
@@ -60,6 +63,18 @@ export function CashCloseSummary({
       </View>
       <RowCard>
         <ValueRow compact label="Esperado" value={formatMoney(close.expectedCentavos)} />
+        {voidedCashCentavos > 0 ? (
+          <View
+            accessibilityLabel={`Ventas anuladas (efectivo en caja), ${formatMoney(voidedCashCentavos)}`}
+            accessible
+          >
+            <ValueRow
+              compact
+              label="Ventas anuladas (efectivo en caja)"
+              value={formatMoney(voidedCashCentavos)}
+            />
+          </View>
+        ) : null}
         <ValueRow compact label="Contaste" value={formatMoney(close.countedCentavos)} />
         {close.note === null ? null : <ValueRow compact label="Nota" long value={close.note} />}
         {explanation === null ? null : (

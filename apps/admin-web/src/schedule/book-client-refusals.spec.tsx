@@ -21,10 +21,10 @@ import { classPanelName } from "../test/class-panel";
 
 const mariana = clientRow("Mariana Peña");
 
-const refuseWith = (status: number, code: string) =>
+const refuseWith = (status: number, code: string, detail?: string) =>
   server.use(
     http.post(apiUrl(bookingsPath(mondayReformer.id)), () =>
-      problemResponse(status, code),
+      problemResponse(status, code, { detail }),
     ),
   );
 
@@ -64,7 +64,7 @@ const confirmMariana = async () => {
 describe("A refused booking from Horario", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse([mondayReformer])),
       http.get(apiUrl(rosterPath(mondayReformer.id)), () =>
@@ -113,6 +113,39 @@ describe("A refused booking from Horario", () => {
     expect(await within(panel).findByRole("status")).toHaveTextContent(
       /^Mariana Peña no tiene clases disponibles en su plan\.$/,
     );
+  });
+
+  // Audit V02-05: she has classes left; her plan ends before this one.
+  it("says the day her plan ends when that is the reason", async () => {
+    refuseWith(
+      409,
+      "no_eligible_subscription",
+      "No eligible Subscription: the Plan ends on 2026-11-27",
+    );
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(
+      /^El plan de Mariana Peña termina el vie 27 nov\.$/,
+    );
+    expect(
+      within(panel).getByRole("button", { name: "Elegir otra clase" }),
+    ).toBeVisible();
+  });
+
+  // The rule's own reason, never «Inténtalo de nuevo»: a retry cannot fix it.
+  it.each([
+    [
+      "guest_pass_last_place",
+      "Una clase de invitada no puede tomar el último lugar.",
+    ],
+    ["guest_pass_already_used", "Mariana Peña ya usó su clase de invitada."],
+    ["subscription_paused", "Falta regularizar su pago."],
+  ])("gives the reason of %s", async (code, reason) => {
+    refuseWith(409, code);
+    const { panel } = await confirmMariana();
+
+    expect(await within(panel).findByRole("status")).toHaveTextContent(reason);
+    expect(within(panel).queryByRole("alert")).toBeNull();
   });
 
   it("says the class filled up without pointing to the waiting list", async () => {

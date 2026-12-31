@@ -64,6 +64,7 @@ describe('staff pay controller', () => {
       toPay: { count: 0, totalCentavos: 0 },
       later: { count: 0, totalCentavos: 0 },
       paid: { count: 1, totalCentavos: 45_000 },
+      withoutAmount: [],
     });
 
     const read = await controller.read(bearer, '2026-11');
@@ -94,6 +95,7 @@ describe('staff pay controller', () => {
       toPay: { count: 0, totalCentavos: 0 },
       later: { count: 0, totalCentavos: 0 },
       paid: { count: 1, totalCentavos: 45_000 },
+      withoutAmount: [],
     });
   });
 

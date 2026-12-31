@@ -167,7 +167,7 @@ export function SessionDetailScreen({
   };
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
   const cover = classCover(view, detail.startsAt);
-  const { classDay, guestClass, hasAllowance, hasPlan, pausedUntil, usesNote } = cover;
+  const { classDay, guestClass, hasAllowance, hasPlan, pausedUntil, planEnd, usesNote } = cover;
   const frozenOnClassDay = pausedUntil !== null;
   const full = forcedFull || detail.availableSeats === 0;
   // Joining inside the window is refused (the server answers 403), so the
@@ -175,6 +175,10 @@ export function SessionDetailScreen({
   const waitlistOpen =
     studioRules !== undefined &&
     !isInsideCancellationWindow(detail.startsAt, new Date(), studioRules.cancellationWindowMinutes);
+  // Joining needs an active Plan (CONTEXT.md, Waitlist): without one a full
+  // class says what any other class says (C04c, C04e).
+  const forWaitlist =
+    full && (waitlisted || !waitlistOpen || view === null || (hasPlan && planEnd === null));
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
   const pause = hasPlan ? view?.pause : undefined;
@@ -189,7 +193,9 @@ export function SessionDetailScreen({
   });
   // Board I1-clase-antes: a class before her Plan starts is not covered by it.
   const ahead = planToStart(view);
-  const beforePlan = ahead !== null && !waitlisted && classDay < ahead.startsOn;
+  // Between her Plan's end and the next one she paid, that one's start is the answer (V02-05).
+  const startsOn = ahead?.startsOn ?? planEnd?.nextStartsOn ?? null;
+  const beforePlan = startsOn !== null && !waitlisted && classDay < startsOn;
   const blocked =
     ownBooking === null
       ? refusal !== null ||
@@ -197,7 +203,7 @@ export function SessionDetailScreen({
         (pause !== undefined
           ? !awaitsReceipt(pause)
           : frozenOnClassDay ||
-            (full
+            (forWaitlist
               ? !waitlisted && !waitlistOpen
               : !hasAllowance &&
                 !paymentPending &&
@@ -288,10 +294,10 @@ export function SessionDetailScreen({
               pause={pause}
             />
           ) : beforePlan ? (
-            <BlockedFooter reason={planStartsLine(ahead.startsOn)} />
+            <BlockedFooter reason={planStartsLine(startsOn)} />
           ) : pausedUntil !== null ? (
             <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
-          ) : full ? (
+          ) : forWaitlist ? (
             <WaitlistFooter
               canLeave={actions.canLeaveWaitlist}
               onJoin={() => void joinWaitlist(detail)}
@@ -330,6 +336,7 @@ export function SessionDetailScreen({
                 else navigation.navigate("Plans");
               }}
               guestPassUsed={guestClass}
+              planEndsOn={planEnd?.endsOn}
               reason={bookingOffReason(standing, hasPlan)}
             />
           )}

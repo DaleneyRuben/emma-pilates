@@ -20,6 +20,7 @@ import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
+import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { freezeDecidedNotice, freezeDecision } from "./freeze-format";
@@ -61,6 +62,7 @@ export function ReviewFreezeScreen({
   route: { params: { freezeId: string } };
 }) {
   const navigation = useNavigation<ReviewNavigation>();
+  const role = useStaffRole();
   const fetcher = useStaffFetcher();
   // D09T keeps a 560 pt column; beside Pausas (D07T) it fills the panel.
   const inPanel = useInDetailPanel();
@@ -117,6 +119,8 @@ export function ReviewFreezeScreen({
   const freeze = review.data.data;
   const firstName = freeze.clientName.trim().split(/\s+/)[0] ?? freeze.clientName;
   const requested = freeze.state === "requested";
+  // Audit V05-02: nothing to approve until its payment is solved.
+  const held = requested && freeze.paymentHeld === true;
   // E-D09b, E-D09b4: decided elsewhere, the notice replaces the decision card.
   const decidedElsewhere = notice?.tone === "decided" ? freezeDecidedNotice(freeze) : undefined;
   const decision = decidedElsewhere === undefined ? freezeDecision(freeze) : undefined;
@@ -175,7 +179,18 @@ export function ReviewFreezeScreen({
             freeze={freeze}
             refusalReasonShown={decidedElsewhere?.reason === undefined}
           />
-          {error}
+          {held ? (
+            <NoticeRow
+              icon="info"
+              message={
+                role === "administrator"
+                  ? "Hay un pago por regularizar. Resuélvelo antes de aprobar la pausa."
+                  : "Hay un pago por regularizar. Lo resuelve Administración."
+              }
+            />
+          ) : (
+            error
+          )}
           {decision === undefined ? null : (
             <View style={styles.decision} testID="review-freeze-decision">
               <Text variant="cuerpo">{decision}</Text>
@@ -184,12 +199,14 @@ export function ReviewFreezeScreen({
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           {deciding ? (
             <View style={bodyScroll.end}>
-              <PrimaryButton
-                busy={pending === "approved"}
-                disabled={pending !== null}
-                label="Aprobar"
-                onPress={() => void decide("approved")}
-              />
+              {held ? null : (
+                <PrimaryButton
+                  busy={pending === "approved"}
+                  disabled={pending !== null}
+                  label="Aprobar"
+                  onPress={() => void decide("approved")}
+                />
+              )}
               <OutlinedButton
                 disabled={pending !== null}
                 label="Rechazar con un motivo"

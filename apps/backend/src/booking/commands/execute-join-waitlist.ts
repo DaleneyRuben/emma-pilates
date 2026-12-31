@@ -7,6 +7,7 @@ import {
   findApprovedFreeze,
   findNotYetStartedSubscription,
 } from './eligible-subscription';
+import { findPlanEndBefore } from './no-eligible-subscription';
 import { joinWaitlist } from './join-waitlist';
 import { findSubscriptionForBooking } from './subscription-for-booking';
 import { loadSession } from './waitlist-promotion';
@@ -36,6 +37,8 @@ export function executeJoinWaitlist(
       findHeldSubscription(transaction, { clientId, onDate }),
     findNotYetStartedSubscription: ({ clientId, onDate }) =>
       findNotYetStartedSubscription(transaction, { clientId, onDate }),
+    findPlanEndBefore: ({ clientId, onDate }) =>
+      findPlanEndBefore(transaction, { clientId, onDate, now: now() }),
     hasLiveBooking: ({ sessionId, clientId }) =>
       transaction.booking
         .findFirst({

@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { executeCreate } from './execute-create-booking';
+import { tellStudioBooking } from './tell-studio-booking';
 import {
   promoteWaitlistInTransaction,
   type WaitlistPromotionDependencies,
@@ -33,12 +34,19 @@ export const bookAfterPromotion = async (
     dependencies,
   );
   try {
-    return await executeCreate(
+    const booking = await executeCreate(
       transaction,
       command,
       principal,
       dependencies.now,
     );
+    await tellStudioBooking(
+      transaction,
+      { bookingId: booking.id, happened: 'made' },
+      principal,
+      dependencies,
+    );
+    return booking;
   } catch (error) {
     if (!(error instanceof Error) || !alreadyHerPlace.has(error.message)) {
       throw error;

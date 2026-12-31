@@ -24,7 +24,9 @@ export const toClientEvaluationView = (
     row.payment?.state === 'CONFIRMED' ||
     row.payment?.state === 'PENDING' ||
     // C13h: a booked Evaluation still shows what its new receipt must cover.
-    (row.payment?.state === 'REJECTED' && row.state === EvaluationState.BOOKED)
+    (row.payment?.state === 'REJECTED' &&
+      row.state === EvaluationState.BOOKED &&
+      row.attendedAt === null)
       ? row.payment.amountDueCentavos
       : 0,
   paymentId: row.paymentId,
@@ -77,9 +79,20 @@ export const clientEvaluationScope = (
 ): Prisma.EvaluationWhereInput =>
   scope === 'upcoming'
     ? {
+        state: EvaluationState.BOOKED,
         OR: [
           { slot: { endsAt: { gt: now } } },
           { slotReleasedAt: { not: null } },
         ],
       }
-    : { slot: { endsAt: { lte: now } }, slotReleasedAt: null };
+    : {
+        OR: [
+          {
+            state: EvaluationState.BOOKED,
+            slot: { endsAt: { lte: now } },
+            slotReleasedAt: null,
+          },
+          // C13n2: «No asistió», from the moment it is marked.
+          { state: EvaluationState.NO_SHOW },
+        ],
+      };

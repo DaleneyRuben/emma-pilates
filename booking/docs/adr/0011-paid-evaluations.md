@@ -13,6 +13,14 @@ Amended 2026-12-05 (owner, BG-1): booking, cancelling and rescheduling close at 
 
 Amended 2026-12-17 (owner): the Nutritionist is paid for every Evaluation that was not cancelled, also when the client misses it ([ADR-0116](../../../docs/adr/0116-pay-each-trainer-by-her-own-pay-period.md)).
 
+Clarified 2026-12-30 (audit of confirmed errors):
+
+- An Evaluation that already started is never released, a paid one included: it took place.
+- With «Asistió» marked, a bad transfer can still be rejected. Only the Payment changes; the Evaluation stays held.
+- A slot of an ended Availability Block is withdrawn as soon as its Evaluation moves or lapses.
+- A missed Evaluation stays in the client's history and in her file.
+- The Nutritionist hears of a Paid Evaluation when it is booked, as of an included one.
+
 Cash at the front desk was never built: a Paid Evaluation is paid by QR in the app.
 
 Making Payment able to settle something other than a Plan is the larger change here; the alternative, a fake Plan for each Evaluation, would have put Evaluations in Plan reports and the Founder discount.

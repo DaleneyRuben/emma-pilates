@@ -36,6 +36,7 @@ import {
   SessionPanel,
   type SessionPanelState,
 } from "./session-panel";
+import { PausedSeriesNotice } from "./paused-series-notice";
 import { useReturnFocus } from "./use-return-focus";
 import type { SessionStart } from "./session-create-form";
 import { TypeKey } from "./type-key";
@@ -171,6 +172,9 @@ function BranchSchedule({
         onUnreached={(result) => writeTo(opened, result)}
       />
     );
+  const pausedSeries = (
+    <PausedSeriesNotice branchId={branch.id} onDone={setNotice} />
+  );
   const equipment = sessions.isSuccess ? (
     <EquipmentFlagsNotice flags={flags.data ?? []} />
   ) : null;
@@ -250,6 +254,7 @@ function BranchSchedule({
               <>
                 <BookingAnnouncementBand />
                 {equipment}
+                {pausedSeries}
                 {cut}
               </>
             }
@@ -268,6 +273,7 @@ function BranchSchedule({
         ) : (
           <>
             {equipment}
+            {pausedSeries}
             {cut}
             <div
               className={cn(

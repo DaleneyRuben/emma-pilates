@@ -12,7 +12,8 @@ const unlimitedPaths = ['/health/', '/api/v1/email-delivery-events'];
 
 // Runs after the admin-web middleware, which turns the session cookie into
 // an `AdminSession` authorization.
-const credentialPattern = /^(?:Bearer|AdminSession) ([A-Za-z0-9_-]{43})$/;
+const credentialPattern =
+  /^(?:Bearer|AdminSession) ([A-Za-z0-9_-]{43})(?: automatic)?$/;
 
 /** BE-025: the general per-credential and per-address request limit. */
 export const createRequestRateLimitMiddleware =

@@ -2158,6 +2158,279 @@
    "w": 800,
    "h": 1280,
    "title": "S05cT2 · Caja · al día siguiente, con la diferencia sin explicar · tablet Android"
+  },
+  "E-C12hT-ficha-correo-rebotado.dc.html": {
+   "x": 0,
+   "y": 64402,
+   "w": 834,
+   "h": 1194,
+   "title": "C12hT · Ficha · pendiente de activación, el correo rebotó · iPad vertical"
+  },
+  "E-C12hTH-ficha-correo-rebotado-horizontal.dc.html": {
+   "x": 914,
+   "y": 64402,
+   "w": 1194,
+   "h": 834,
+   "title": "C12hTH · Ficha · pendiente de activación, el correo rebotó · iPad horizontal"
+  },
+  "E-C12hT2-ficha-correo-rebotado-android.dc.html": {
+   "x": 2188,
+   "y": 64402,
+   "w": 800,
+   "h": 1280,
+   "title": "C12hT2 · Ficha · pendiente de activación, el correo rebotó · tablet Android"
+  },
+  "E-D41bT-vino-alguien-ya-pagada.dc.html": {
+   "x": 3068,
+   "y": 64402,
+   "w": 834,
+   "h": 1194,
+   "title": "D41bT · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad · iPad vertical"
+  },
+  "E-D41bTH-vino-alguien-ya-pagada-horizontal.dc.html": {
+   "x": 3982,
+   "y": 64402,
+   "w": 1194,
+   "h": 834,
+   "title": "D41bTH · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad · iPad horizontal"
+  },
+  "E-D41bT2-vino-alguien-ya-pagada-android.dc.html": {
+   "x": 5256,
+   "y": 64402,
+   "w": 800,
+   "h": 1280,
+   "title": "D41bT2 · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad · tablet Android"
+  },
+  "E-S08cT-cerrar-caja-entro-otro-pago.dc.html": {
+   "x": 0,
+   "y": 65882,
+   "w": 834,
+   "h": 1194,
+   "title": "S08cT · Cerrar caja · desde Pagos (administración), entró otro pago mientras contaba · iPad vertical"
+  },
+  "E-S08cTH-cerrar-caja-entro-otro-pago-horizontal.dc.html": {
+   "x": 914,
+   "y": 65882,
+   "w": 1194,
+   "h": 834,
+   "title": "S08cTH · Cerrar caja · desde Pagos (administración), entró otro pago mientras contaba · iPad horizontal"
+  },
+  "E-S08cT2-cerrar-caja-entro-otro-pago-android.dc.html": {
+   "x": 2188,
+   "y": 65882,
+   "w": 800,
+   "h": 1280,
+   "title": "S08cT2 · Cerrar caja · desde Pagos (administración), entró otro pago mientras contaba · tablet Android"
+  },
+  "E-S05fT-entro-otro-pago.dc.html": {
+   "x": 3068,
+   "y": 65882,
+   "w": 834,
+   "h": 1194,
+   "title": "S05fT · Caja · conteo a ciegas, entró otro pago mientras contaba · iPad vertical"
+  },
+  "E-S05fTH-entro-otro-pago-horizontal.dc.html": {
+   "x": 3982,
+   "y": 65882,
+   "w": 1194,
+   "h": 834,
+   "title": "S05fTH · Caja · conteo a ciegas, entró otro pago mientras contaba · iPad horizontal"
+  },
+  "E-S05fT2-entro-otro-pago-android.dc.html": {
+   "x": 5256,
+   "y": 65882,
+   "w": 800,
+   "h": 1280,
+   "title": "S05fT2 · Caja · conteo a ciegas, entró otro pago mientras contaba · tablet Android"
+  },
+  "E-D33aT-pagar-sueldo-monto-cambio.dc.html": {
+   "x": 6136,
+   "y": 65882,
+   "w": 834,
+   "h": 1194,
+   "title": "D33aT · Pagar sueldo · el monto cambió antes de guardarlo · iPad vertical"
+  },
+  "E-D33aTH-pagar-sueldo-monto-cambio-horizontal.dc.html": {
+   "x": 0,
+   "y": 67362,
+   "w": 1194,
+   "h": 900,
+   "title": "D33aTH · Pagar sueldo · el monto cambió antes de guardarlo · iPad horizontal"
+  },
+  "E-D33aT2-pagar-sueldo-monto-cambio-android.dc.html": {
+   "x": 1274,
+   "y": 67362,
+   "w": 800,
+   "h": 1280,
+   "title": "D33aT2 · Pagar sueldo · el monto cambió antes de guardarlo · tablet Android"
+  },
+  "E-R04bT-detalle-lista-de-espera-cerrada.dc.html": {
+   "x": 2154,
+   "y": 67362,
+   "w": 834,
+   "h": 1194,
+   "title": "R04bT · Detalle de clase · llena, la lista de espera ya cerró · iPad vertical"
+  },
+  "E-R04bTH-detalle-lista-de-espera-cerrada-horizontal.dc.html": {
+   "x": 3068,
+   "y": 67362,
+   "w": 1194,
+   "h": 834,
+   "title": "R04bTH · Detalle de clase · llena, la lista de espera ya cerró · iPad horizontal"
+  },
+  "E-R04bT2-detalle-lista-de-espera-cerrada-android.dc.html": {
+   "x": 4342,
+   "y": 67362,
+   "w": 800,
+   "h": 1280,
+   "title": "R04bT2 · Detalle de clase · llena, la lista de espera ya cerró · tablet Android"
+  },
+  "E-H12gT-clase-lista-de-espera-cerrada.dc.html": {
+   "x": 5222,
+   "y": 67362,
+   "w": 834,
+   "h": 1328,
+   "title": "H12gT · Clase llena · la lista de espera ya cerró · iPad vertical"
+  },
+  "E-H12gTH-clase-lista-de-espera-cerrada-horizontal.dc.html": {
+   "x": 0,
+   "y": 68890,
+   "w": 1194,
+   "h": 1328,
+   "title": "H12gTH · Clase llena · la lista de espera ya cerró · iPad horizontal"
+  },
+  "E-H12gT2-clase-lista-de-espera-cerrada-android.dc.html": {
+   "x": 1274,
+   "y": 68890,
+   "w": 800,
+   "h": 1328,
+   "title": "H12gT2 · Clase llena · la lista de espera ya cerró · tablet Android"
+  },
+  "E-I06cT-tomar-asistencia-la-lista-cambio.dc.html": {
+   "x": 2154,
+   "y": 68890,
+   "w": 834,
+   "h": 1194,
+   "title": "I06cT · Tomar asistencia · la lista cambió · iPad vertical"
+  },
+  "E-I06cTH-tomar-asistencia-la-lista-cambio-horizontal.dc.html": {
+   "x": 3068,
+   "y": 68890,
+   "w": 1194,
+   "h": 834,
+   "title": "I06cTH · Tomar asistencia · la lista cambió · iPad horizontal"
+  },
+  "E-I06cT2-tomar-asistencia-la-lista-cambio-android.dc.html": {
+   "x": 4342,
+   "y": 68890,
+   "w": 800,
+   "h": 1280,
+   "title": "I06cT2 · Tomar asistencia · la lista cambió · tablet Android"
+  },
+  "E-H15dT-cancelar-evaluacion-pago-sin-aprobar.dc.html": {
+   "x": 5222,
+   "y": 68890,
+   "w": 834,
+   "h": 1194,
+   "title": "H15dT · ¿Cancelar esta evaluación? · con el pago sin aprobar · iPad vertical"
+  },
+  "E-H15dTH-cancelar-evaluacion-pago-sin-aprobar-horizontal.dc.html": {
+   "x": 0,
+   "y": 70418,
+   "w": 1194,
+   "h": 834,
+   "title": "H15dTH · ¿Cancelar esta evaluación? · con el pago sin aprobar · iPad horizontal"
+  },
+  "E-H15dT2-cancelar-evaluacion-pago-sin-aprobar-android.dc.html": {
+   "x": 1274,
+   "y": 70418,
+   "w": 800,
+   "h": 1280,
+   "title": "H15dT2 · ¿Cancelar esta evaluación? · con el pago sin aprobar · tablet Android"
+  },
+  "E-S07oT-caja-venta-anulada.dc.html": {
+   "x": 2154,
+   "y": 70418,
+   "w": 834,
+   "h": 1194,
+   "title": "S07oT · Caja · cerrada, con una venta anulada · iPad vertical"
+  },
+  "E-S07oTH-caja-venta-anulada-horizontal.dc.html": {
+   "x": 3068,
+   "y": 70418,
+   "w": 1194,
+   "h": 834,
+   "title": "S07oTH · Caja · cerrada, con una venta anulada · iPad horizontal"
+  },
+  "E-S07oT2-caja-venta-anulada-android.dc.html": {
+   "x": 4342,
+   "y": 70418,
+   "w": 800,
+   "h": 1280,
+   "title": "S07oT2 · Caja · cerrada, con una venta anulada · tablet Android"
+  },
+  "E-R05bT-detalle-plan-termina-antes.dc.html": {
+   "x": 5222,
+   "y": 70418,
+   "w": 834,
+   "h": 1194,
+   "title": "R05bT · Detalle de clase · su plan termina antes · iPad vertical"
+  },
+  "E-R05bTH-detalle-plan-termina-antes-horizontal.dc.html": {
+   "x": 0,
+   "y": 71898,
+   "w": 1194,
+   "h": 834,
+   "title": "R05bTH · Detalle de clase · su plan termina antes · iPad horizontal"
+  },
+  "E-R05bT2-detalle-plan-termina-antes-android.dc.html": {
+   "x": 1274,
+   "y": 71898,
+   "w": 800,
+   "h": 1280,
+   "title": "R05bT2 · Detalle de clase · su plan termina antes · tablet Android"
+  },
+  "E-D09fT-revisar-pausa-pago-por-regularizar.dc.html": {
+   "x": 2154,
+   "y": 71898,
+   "w": 834,
+   "h": 1194,
+   "title": "D09fT · Revisar pausa · pago por regularizar (administración) · iPad vertical"
+  },
+  "E-D09fTH-revisar-pausa-pago-por-regularizar-horizontal.dc.html": {
+   "x": 3068,
+   "y": 71898,
+   "w": 1194,
+   "h": 834,
+   "title": "D09fTH · Revisar pausa · pago por regularizar (administración) · iPad horizontal"
+  },
+  "E-D09fT2-revisar-pausa-pago-por-regularizar-android.dc.html": {
+   "x": 4342,
+   "y": 71898,
+   "w": 800,
+   "h": 1280,
+   "title": "D09fT2 · Revisar pausa · pago por regularizar (administración) · tablet Android"
+  },
+  "E-D09gT-revisar-pausa-lo-resuelve-administracion.dc.html": {
+   "x": 5222,
+   "y": 71898,
+   "w": 834,
+   "h": 1194,
+   "title": "D09gT · Revisar pausa · pago por regularizar (coordinación) · iPad vertical"
+  },
+  "E-D09gTH-revisar-pausa-lo-resuelve-administracion-horizontal.dc.html": {
+   "x": 0,
+   "y": 73378,
+   "w": 1194,
+   "h": 834,
+   "title": "D09gTH · Revisar pausa · pago por regularizar (coordinación) · iPad horizontal"
+  },
+  "E-D09gT2-revisar-pausa-lo-resuelve-administracion-android.dc.html": {
+   "x": 1274,
+   "y": 73378,
+   "w": 800,
+   "h": 1280,
+   "title": "D09gT2 · Revisar pausa · pago por regularizar (coordinación) · tablet Android"
   }
  },
  "order": [
@@ -2465,7 +2738,46 @@
   "E-S07lT2-caja-cerrada-con-nota-android.dc.html",
   "E-S05cT-caja-dia-siguiente.dc.html",
   "E-S05cTH-caja-dia-siguiente-horizontal.dc.html",
-  "E-S05cT2-caja-dia-siguiente-android.dc.html"
+  "E-S05cT2-caja-dia-siguiente-android.dc.html",
+  "E-C12hT-ficha-correo-rebotado.dc.html",
+  "E-C12hTH-ficha-correo-rebotado-horizontal.dc.html",
+  "E-C12hT2-ficha-correo-rebotado-android.dc.html",
+  "E-D41bT-vino-alguien-ya-pagada.dc.html",
+  "E-D41bTH-vino-alguien-ya-pagada-horizontal.dc.html",
+  "E-D41bT2-vino-alguien-ya-pagada-android.dc.html",
+  "E-S08cT-cerrar-caja-entro-otro-pago.dc.html",
+  "E-S08cTH-cerrar-caja-entro-otro-pago-horizontal.dc.html",
+  "E-S08cT2-cerrar-caja-entro-otro-pago-android.dc.html",
+  "E-S05fT-entro-otro-pago.dc.html",
+  "E-S05fTH-entro-otro-pago-horizontal.dc.html",
+  "E-S05fT2-entro-otro-pago-android.dc.html",
+  "E-D33aT-pagar-sueldo-monto-cambio.dc.html",
+  "E-D33aTH-pagar-sueldo-monto-cambio-horizontal.dc.html",
+  "E-D33aT2-pagar-sueldo-monto-cambio-android.dc.html",
+  "E-R04bT-detalle-lista-de-espera-cerrada.dc.html",
+  "E-R04bTH-detalle-lista-de-espera-cerrada-horizontal.dc.html",
+  "E-R04bT2-detalle-lista-de-espera-cerrada-android.dc.html",
+  "E-H12gT-clase-lista-de-espera-cerrada.dc.html",
+  "E-H12gTH-clase-lista-de-espera-cerrada-horizontal.dc.html",
+  "E-H12gT2-clase-lista-de-espera-cerrada-android.dc.html",
+  "E-I06cT-tomar-asistencia-la-lista-cambio.dc.html",
+  "E-I06cTH-tomar-asistencia-la-lista-cambio-horizontal.dc.html",
+  "E-I06cT2-tomar-asistencia-la-lista-cambio-android.dc.html",
+  "E-H15dT-cancelar-evaluacion-pago-sin-aprobar.dc.html",
+  "E-H15dTH-cancelar-evaluacion-pago-sin-aprobar-horizontal.dc.html",
+  "E-H15dT2-cancelar-evaluacion-pago-sin-aprobar-android.dc.html",
+  "E-S07oT-caja-venta-anulada.dc.html",
+  "E-S07oTH-caja-venta-anulada-horizontal.dc.html",
+  "E-S07oT2-caja-venta-anulada-android.dc.html",
+  "E-R05bT-detalle-plan-termina-antes.dc.html",
+  "E-R05bTH-detalle-plan-termina-antes-horizontal.dc.html",
+  "E-R05bT2-detalle-plan-termina-antes-android.dc.html",
+  "E-D09fT-revisar-pausa-pago-por-regularizar.dc.html",
+  "E-D09fTH-revisar-pausa-pago-por-regularizar-horizontal.dc.html",
+  "E-D09fT2-revisar-pausa-pago-por-regularizar-android.dc.html",
+  "E-D09gT-revisar-pausa-lo-resuelve-administracion.dc.html",
+  "E-D09gTH-revisar-pausa-lo-resuelve-administracion-horizontal.dc.html",
+  "E-D09gT2-revisar-pausa-lo-resuelve-administracion-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {

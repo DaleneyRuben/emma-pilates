@@ -3,7 +3,11 @@ import type { CreditLedgerEntryKind } from '../../generated/prisma/client';
 import { summarizeCredit } from './credit-summary';
 import { assertExpectedAmount } from './expected-amount';
 import { priceTransferForGap } from './founder-gap';
-import { activeSubscriptionOf, lockBuyer } from './lock-buyer';
+import {
+  activeSubscriptionOf,
+  lockBuyer,
+  requireLiveBuyer,
+} from './lock-buyer';
 import {
   allocateStartDate,
   parseRequestedStartDate,
@@ -31,6 +35,7 @@ export const quoteDeskTransfer = async (
   const { clientId, now } = input;
   await requirePlansOnSale(transaction, now);
   const buyer = await lockBuyer(transaction, { clientId, now });
+  requireLiveBuyer(buyer);
   const plan = await transaction.plan.findUnique({
     where: { id: input.planId },
     select: {

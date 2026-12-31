@@ -114,7 +114,12 @@ describe("payout QR in Sueldos' «Aprobar pago»", () => {
       within(dialog).getByRole("button", { name: "Aprobar Bs 297" }),
     );
     await waitFor(() => expect(approved).toBe(true));
-    expect(bodies).toEqual([{ receiptImageAssetId: uploadedAssetId }]);
+    expect(bodies).toEqual([
+      {
+        receiptImageAssetId: uploadedAssetId,
+        expectedTotalCentavos: expect.any(Number),
+      },
+    ]);
     expect(
       await screen.findByText(
         "Aprobamos Bs 297 a Emma Vargas con su comprobante. Quedó en Pagados y Emma lo verá en su app.",

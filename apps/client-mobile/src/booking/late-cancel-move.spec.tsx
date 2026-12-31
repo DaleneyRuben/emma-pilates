@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -116,7 +116,9 @@ describe("The late-cancel sheet with other classes that day", () => {
 
   /** The sheet as it was, once the day's classes were read (or never asked for). */
   async function expectTodaysSheet({ sheet }: Awaited<ReturnType<typeof openLateSheet>>) {
-    await jest.advanceTimersByTimeAsync(500);
+    // Timers are real here (package.json), so this waits for real, inside act:
+    // the tab bar settles 32 ms after its last change, on a slow machine now.
+    await act(async () => new Promise((done) => setTimeout(done, 100)));
     expect(await sheet.findByText(todaysNote)).toBeOnTheScreen();
     expect(sheet.queryByRole("button", { name: "Ver otras clases de hoy" })).toBeNull();
     expect(sheet.getByRole("button", { name: "Cancelar y descontar la clase" })).toBeOnTheScreen();

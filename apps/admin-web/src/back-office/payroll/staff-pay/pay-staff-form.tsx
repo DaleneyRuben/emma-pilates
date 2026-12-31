@@ -1,11 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { StaffPayRowDto } from "@pilates/api-contracts";
-import { formatListDate } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { isApiError } from "../../../api/problem";
 import { CivilDateInput } from "../../../components/form/civil-date-input";
 import { pastCivilDateField } from "../../../components/form/date-field";
 import {
@@ -26,21 +24,20 @@ import {
 } from "../../../components/panel/side-panel";
 import { Button } from "../../../components/ui/button";
 import { InlineError } from "../../../components/ui/inline-error";
+import { NeutralNotice } from "../../../components/ui/neutral-notice";
 import { Input } from "../../../components/ui/input";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
-import {
-  attendanceInReviewMessage,
-  attendancePendingMessage,
-} from "../attendance-pending-message";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
 import {
   SalaryReceiptField,
   type SalaryReceipt,
 } from "../salary-receipt-field";
+import { salaryGone, totalChanged } from "../total-changed";
 import { OwedBlock } from "./owed-block";
+import { payFailure } from "./pay-failure";
 import { calculatedHelp } from "./staff-pay-format";
 import { payStatementRequest, staffPayKeyPrefix } from "./staff-pay-queries";
 
@@ -55,29 +52,6 @@ type PayInput = z.input<typeof paySchema>;
 type PayOutput = z.output<typeof paySchema>;
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
-function failureOf(error: unknown, row: StaffPayRowDto): string {
-  if (isApiError(error) && error.code === "pay_statement_month_open") {
-    return `Todavía no se puede pagar: su sueldo se paga desde el ${formatListDate(row.statement.approvableOn)}.`;
-  }
-  if (isApiError(error) && error.code === "pay_statement_attendance_pending") {
-    return attendancePendingMessage(
-      row.statement.staffMemberName,
-      row.role === "nutritionist",
-    );
-  }
-  if (
-    isApiError(error) &&
-    error.code === "pay_statement_attendance_in_review"
-  ) {
-    return attendanceInReviewMessage;
-  }
-  // Review: another Administrator paid her first.
-  if (isApiError(error) && error.code === "pay_statement_already_paid") {
-    return "Este sueldo ya estaba pagado. Cierra y mira Pagados.";
-  }
-  return backOfficeProblem(error).message;
-}
 
 /**
  * Owner, 2026-11-28 (RW-sueldos-personal-nutricionista): «Pagar» pays the
@@ -116,11 +90,18 @@ export function PayStaffForm({
     useWatch({ control: form.control, name: "amountCentavos" }),
   );
   const pay = useMutation({
-    mutationFn: (values: PayOutput & { receiptImageAssetId: string }) =>
+    mutationFn: (
+      values: PayOutput & {
+        receiptImageAssetId: string;
+        /** V03-04: only the owed total itself is checked, never a typed amount. */
+        expectedTotalCentavos?: number;
+      },
+    ) =>
       payStatementRequest(row.statement.id, {
         receiptImageAssetId: values.receiptImageAssetId,
         amountCentavos: values.amountCentavos,
         paidOn: values.date,
+        expectedTotalCentavos: values.expectedTotalCentavos,
       }),
     onSuccess: async (_, values) => {
       onPaid(
@@ -135,7 +116,11 @@ export function PayStaffForm({
       const problem = backOfficeProblem(error);
       if (problem.code === "salary_receipt_not_ready") setReceipt(null);
       // 3-A6-02: the review opened after the page loaded; its row says so now.
-      if (problem.code === "pay_statement_attendance_in_review") {
+      if (
+        problem.code === "pay_statement_attendance_in_review" ||
+        totalChanged(error) ||
+        salaryGone(error)
+      ) {
         void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
       }
       if (problem.field === "date") {
@@ -145,7 +130,13 @@ export function PayStaffForm({
   });
   const submit = form.handleSubmit((values) => {
     if (receipt?.kind !== "uploaded") return;
-    pay.mutate({ ...values, receiptImageAssetId: receipt.imageAssetId });
+    pay.mutate({
+      ...values,
+      receiptImageAssetId: receipt.imageAssetId,
+      ...(form.getFieldState("amountCentavos").isDirty
+        ? {}
+        : { expectedTotalCentavos: owed }),
+    });
   });
 
   return (
@@ -205,8 +196,12 @@ export function PayStaffForm({
             hintId={receiptHintId}
             onUploadingChange={setUploading}
           />
-          {pay.isError && backOfficeProblem(pay.error).field !== "date" ? (
-            <InlineError>{failureOf(pay.error, row)}</InlineError>
+          {pay.isError && totalChanged(pay.error) ? (
+            <NeutralNotice icon="info">
+              {`El monto cambió: antes era ${formatBolivianos(pay.variables.amountCentavos)}. Revísalo antes de pagar.`}
+            </NeutralNotice>
+          ) : pay.isError && backOfficeProblem(pay.error).field !== "date" ? (
+            <InlineError>{payFailure(pay.error, row)}</InlineError>
           ) : null}
         </SidePanelBody>
         <SidePanelFooter>

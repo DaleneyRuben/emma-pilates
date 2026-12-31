@@ -359,11 +359,7 @@ const reoweCampaignClasses = async (
     const adjustment = row.allowanceAdjustment;
     if (
       adjustment === null ||
-      !(await unspentOn(
-        transaction,
-        adjustment.subscriptionId,
-        adjustment.classes,
-      ))
+      !(await freeOnVoided(transaction, context, adjustment.classes))
     ) {
       continue;
     }

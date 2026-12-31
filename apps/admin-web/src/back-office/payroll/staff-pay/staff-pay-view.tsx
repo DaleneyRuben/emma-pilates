@@ -24,6 +24,7 @@ import {
 } from "./staff-pay-format";
 import { staffPayQueryOptions } from "./staff-pay-queries";
 import { StaffPayTable } from "./staff-pay-table";
+import { WithoutAmountNotice } from "./without-amount-notice";
 
 /**
  * Owner, 2026-11-28 (RW-sueldos-personal): Sueldos › Personal for one
@@ -157,10 +158,14 @@ function StaffPayMonth({
   const standing = (which: StaffPayRowDto["standing"]) =>
     pay.rows.filter((row) => row.standing === which);
   // Three zeros say nothing: an empty month is only its message.
+  const missing = <WithoutAmountNotice people={pay.withoutAmount} />;
   return pay.rows.length === 0 ? (
-    <EmptyState
-      title={`${label}: nadie tiene un sueldo por pagar ni pagado.`}
-    />
+    <>
+      {missing}
+      <EmptyState
+        title={`${label}: nadie tiene un sueldo por pagar ni pagado.`}
+      />
+    </>
   ) : (
     <>
       <StatTiles
@@ -190,6 +195,7 @@ function StaffPayMonth({
           line={laterNote(standing("later"))}
         />
       </StatTiles>
+      {missing}
       <StaffPayTable
         rows={pay.rows}
         staff={staff}

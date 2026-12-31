@@ -4,7 +4,6 @@ import {
   type SessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   civilDateRange,
   BoneMainCard,
   LoadingState,
@@ -13,6 +12,7 @@ import {
   surfaces,
   Text,
   useRefetchOnFocus,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import type { ReactNode } from "react";
@@ -70,7 +70,7 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
   const navigation = useNavigation<AgendaNavigation>();
   // Decision 3.1 (E-H12): the hero and every row open «Clase», back to «Hoy».
   const openClass = (sessionId: string) => navigation.navigate("ClassRoster", { sessionId });
-  const { from, until } = civilDateRange(boliviaCivilDate(new Date()));
+  const { from, until } = civilDateRange(useBoliviaDay());
   const sessions = useListSessionAvailability(
     { branchId, from, until, limit: 100, includeAttendees: true },
     { fetcher, query: { refetchOnMount: "always" } },

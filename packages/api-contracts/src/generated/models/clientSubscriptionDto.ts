@@ -6,6 +6,7 @@
  */
 import type { ClientFreezeDto } from "./clientFreezeDto";
 import type { ClientInactiveInviteDto } from "./clientInactiveInviteDto";
+import type { ClientObservedPaymentDto } from "./clientObservedPaymentDto";
 import type { ClientOtherPauseDto } from "./clientOtherPauseDto";
 import type { ClientPauseDto } from "./clientPauseDto";
 import type { ClientPreviousPlanDto } from "./clientPreviousPlanDto";
@@ -47,10 +48,14 @@ export interface ClientSubscriptionDto {
   queuedPlanStartsOn?: string;
   /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves */
   freezeMovesNextPlan?: boolean;
+  /** While she may ask for a Freeze: the days from today on that the studio closed and already gave back. A Freeze never adds one, and no plan ends on one (booking ADR-0024). Absent when there is none */
+  closedDays?: string[];
   /** With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise. */
   inactiveInvite?: ClientInactiveInviteDto;
   /** Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise. */
   pause?: ClientPauseDto;
+  /** Her observed Payments that do not hold the current Plan: the one of her next Plan, or of a Plan already over. She sends the new receipt the same way. Absent when there is none */
+  otherObservedPayments?: ClientObservedPaymentDto[];
   /** Follow-up 331: the expired Plan ended because its sale was voided on this date. Absent otherwise. */
   voidedOn?: string;
 }

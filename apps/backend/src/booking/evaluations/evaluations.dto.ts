@@ -33,9 +33,16 @@ export class EvaluationSlotDto {
 
   @ApiProperty({
     description:
-      'Published, unbooked, outside the Studio Settings cancellation window, and covered by an active Subscription',
+      'Published, unbooked and outside the Studio Settings cancellation window. Read alone, also covered by an active Subscription',
   })
   bookable!: boolean;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'False when no active Subscription covers its date: a new Evaluation cannot be booked there, a Paid Evaluation can still be moved there (audit V07-01)',
+  })
+  coveredByPlan?: boolean;
 
   @ApiProperty({
     description:

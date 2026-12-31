@@ -10,6 +10,7 @@ import { useRequest } from "../../api/use-request";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useIdempotencyKey } from "../../api/idempotency-key";
+import { isApiError } from "../../api/problem";
 import {
   Form,
   FormControl,
@@ -59,6 +60,14 @@ type ExpenseOutput = z.output<typeof expenseSchema>;
 const monthOfExpense = (expense: AdminExpenseDto): string =>
   (expense.recurringMonth ?? expense.incurredOn).slice(0, 7);
 
+/** No answer, or a broken one: the server may have recorded it already. */
+const mayBeRecorded = (error: unknown): boolean =>
+  !isApiError(error) ||
+  error.status === 0 ||
+  error.status === 401 ||
+  error.status === 429 ||
+  error.status >= 500;
+
 // AW14: an Expense of the Branch the top bar names, which it keeps for good
 // (BKO-001 D11); its category can be added inline without leaving the form.
 export function ExpensePanelForm({
@@ -95,6 +104,12 @@ export function ExpensePanelForm({
     record: ExpenseInputDto;
     offers: PendingExpenseDto[];
   } | null>(null);
+  // What was typed and the request it became, while its answer is unknown:
+  // saving the same again is that request, not a new question.
+  const [inDoubt, setInDoubt] = useState<{
+    typed: string;
+    sent: ExpenseInputDto;
+  } | null>(null);
   const nameOf = (expenseCategoryId: string) =>
     categories.data?.find((item) => item.id === expenseCategoryId)?.name ?? "";
   const none = categories.isSuccess && categories.data.length === 0;
@@ -108,12 +123,21 @@ export function ExpensePanelForm({
     }
   };
 
-  const record = async (input: ExpenseInputDto) => {
-    const saved = await change.mutateAsync({
-      kind: "record",
-      input,
-      idempotencyKey: keyFor(input),
-    });
+  const record = async (typed: ExpenseInputDto, input = typed) => {
+    const saved = await change
+      .mutateAsync({
+        kind: "record",
+        input,
+        idempotencyKey: keyFor(input),
+      })
+      .catch((error: unknown) => {
+        setInDoubt(
+          mayBeRecorded(error)
+            ? { typed: JSON.stringify(typed), sent: input }
+            : null,
+        );
+        throw error;
+      });
     onSavedOn?.(monthOfExpense(saved));
     onDone(
       `Gasto de ${formatBolivianos(input.amountCentavos)} en ${nameOf(input.expenseCategoryId)} registrado en ${branch.name}.`,
@@ -124,6 +148,7 @@ export function ExpensePanelForm({
     if (asked === null) return;
     try {
       await record(
+        asked.record,
         offer === null
           ? asked.record
           : {
@@ -158,6 +183,10 @@ export function ExpensePanelForm({
           ...(detail === null ? {} : { detail }),
           ...(values.repeatsMonthly ? { repeatsMonthly: true } : {}),
         };
+        if (inDoubt?.typed === JSON.stringify(typed)) {
+          await record(typed, inDoubt.sent);
+          return;
+        }
         const offers = await request(() =>
           pendingExpensesOf(branch.id, input.expenseCategoryId),
         );

@@ -1,6 +1,6 @@
 import { getListAdminClientsQueryKey } from "@pilates/api-contracts";
 import { screen, waitFor, within } from "@testing-library/react";
-import { http } from "msw";
+import { http, HttpResponse } from "msw";
 import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
 import {
   acquisitionHandler,
@@ -80,6 +80,82 @@ describe("AW22 courtesy and class return", () => {
     await waitFor(() =>
       expect(adjustments).toEqual([{ classes: 1, reason: "class_return" }]),
     );
+  });
+
+  const openReturn = async () => {
+    const { user } = renderAdmin("/clientas");
+    await user.click(
+      await screen.findByRole("button", { name: "Lucía Fernández" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Lucía Fernández",
+    });
+    const send = async () => {
+      if (screen.queryByRole("alertdialog") === null) {
+        await user.click(
+          await within(panel).findByRole("button", {
+            name: "Devolver una clase",
+          }),
+        );
+      }
+      await user.click(
+        within(await screen.findByRole("alertdialog")).getByRole("button", {
+          name: "Registrar devolución",
+        }),
+      );
+    };
+    return { send };
+  };
+  const answerReturns = (loseFirst: boolean) => {
+    const keys: (string | null)[] = [];
+    server.use(
+      http.post(
+        apiUrl(`${clientsPath}/:clientId/allowance-adjustments`),
+        ({ request }) => {
+          keys.push(request.headers.get("idempotency-key"));
+          return loseFirst && keys.length === 1
+            ? HttpResponse.error()
+            : jsonResponse(
+                {
+                  id: "aa000000-0000-5000-8000-000000000001",
+                  classes: 1,
+                  reason: "class_return",
+                },
+                201,
+              );
+        },
+      ),
+    );
+    return keys;
+  };
+
+  // ADR-0060: the saved return whose answer was lost is not counted again.
+  it("sends the same key again when the answer is lost", async () => {
+    const keys = answerReturns(true);
+    const { send } = await openReturn();
+    await send();
+    await screen.findByText(
+      "No pudimos registrar la clase. Inténtalo de nuevo.",
+    );
+    await send();
+
+    await waitFor(() => expect(keys).toHaveLength(2));
+    expect(keys[0]).toEqual(expect.any(String));
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  it("sends a new key for another return", async () => {
+    const keys = answerReturns(false);
+    const { send } = await openReturn();
+    await send();
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    await send();
+
+    await waitFor(() => expect(keys).toHaveLength(2));
+    expect(keys[1]).toEqual(expect.any(String));
+    expect(keys[1]).not.toBe(keys[0]);
   });
 
   // Her row beside the file says «le quedan N de M» too.

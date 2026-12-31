@@ -114,7 +114,7 @@ async function fill() {
 describe("«Cerrar días» on Horario", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
   });
 
   it("counts, closes once and says whom to write to", async () => {
@@ -324,7 +324,7 @@ describe("«Cerrar días» on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
   it("is a screen of its own that goes back to Horario", async () => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     closures([]);
     const { panel, user } = await fill();
     await user.click(

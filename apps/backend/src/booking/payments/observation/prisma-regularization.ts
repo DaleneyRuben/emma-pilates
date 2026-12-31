@@ -31,7 +31,7 @@ export type SubmittedRegularization = {
 export const regularizationKey = (regularizationId: string): string =>
   `payment-regularization:${regularizationId}`;
 
-const liveObservation = (transaction: Transaction, paymentId: string) =>
+export const liveObservation = (transaction: Transaction, paymentId: string) =>
   transaction.paymentObservation.findFirst({
     where: { paymentId, endedAt: null },
     select: {

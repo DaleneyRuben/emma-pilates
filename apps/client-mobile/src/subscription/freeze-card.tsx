@@ -99,7 +99,7 @@ export function FreezeCard({
       title: range,
       rows: [
         ["Días", summary.days],
-        ["Tu plan vencería el", summary.newEnd],
+        ["Tu plan vencería el", dayMonth(freeze.planEndsOnAfter ?? summary.newEndsOn)],
       ],
       note: null,
     },

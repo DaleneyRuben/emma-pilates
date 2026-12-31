@@ -10,6 +10,9 @@ import {
   DatabaseTestContext,
   startDatabaseTestContext,
 } from './database-test-context';
+import { clientWithPlan } from './recommendation-test-support';
+
+const october = { startsOn: '2026-10-01', endsOn: '2026-10-31' };
 
 describe('recommendations', () => {
   let context: DatabaseTestContext;
@@ -61,7 +64,7 @@ describe('recommendations', () => {
 
   it('upserts findings for the month and a second run does not duplicate them', async () => {
     const trainerId = randomUUID();
-    const clientId = randomUUID();
+    const clientId = await clientWithPlan(prisma, october);
     await insertFacts(trainerId, clientId);
     const month = new Date('2026-10-01T00:00:00.000Z');
     const today = new Date('2026-10-23T00:00:00.000Z');
@@ -102,7 +105,7 @@ describe('recommendations', () => {
 
   it('keeps a dismissed finding dismissed across a recompute', async () => {
     const trainerId = randomUUID();
-    const clientId = randomUUID();
+    const clientId = await clientWithPlan(prisma, october);
     await insertFacts(trainerId, clientId);
     const month = new Date('2026-10-01T00:00:00.000Z');
     const today = new Date('2026-10-23T00:00:00.000Z');
@@ -126,8 +129,8 @@ describe('recommendations', () => {
   // 1.7.0, review of 9F: the page says «Ya reservó.» of a resolved one. The
   // daily work recalculates the month before until the 8th.
   it('resolves an inactive client only when she booked, also once her month is over', async () => {
-    const waiting = randomUUID();
-    const bookedLate = randomUUID();
+    const waiting = await clientWithPlan(prisma, october);
+    const bookedLate = await clientWithPlan(prisma, october);
     const trainerId = randomUUID();
     await insertFacts(trainerId, waiting);
     await context.pool.query(

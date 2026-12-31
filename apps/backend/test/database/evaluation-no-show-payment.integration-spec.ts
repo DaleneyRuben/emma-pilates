@@ -66,10 +66,14 @@ describe('no show evaluation payment', () => {
     if (booked.paymentId === null) {
       throw new Error('A paid Evaluation books with its own Payment');
     }
-    await world.prisma.evaluation.update({
-      where: { id: booked.id },
-      data: { state: 'NO_SHOW', nutritionistCostCentavos: 5_000 },
+    // V07-08: she missed it while her receipt was still in review.
+    const commands = createPrismaEvaluationCommands(world.prisma, {
+      now: () => new Date('2026-10-12T17:00:00.000Z'),
     });
+    const nutritionist = await world.principalOf('carla@example.com');
+    await commands.recordEvaluationNoShow(booked.id, nutritionist);
+    await commands.recordEvaluationAttended(booked.id, nutritionist);
+    await commands.recordEvaluationNoShow(booked.id, nutritionist);
 
     await createPrismaPaymentCommands(world.prisma, {
       now: () => fixtureNow,
@@ -81,9 +85,17 @@ describe('no show evaluation payment', () => {
     await expect(
       world.prisma.payment.findUniqueOrThrow({
         where: { id: booked.paymentId },
-        select: { state: true },
+        select: {
+          state: true,
+          evaluation: {
+            select: { state: true, nutritionistCostCentavos: true },
+          },
+        },
       }),
-    ).resolves.toEqual({ state: 'CONFIRMED' });
+    ).resolves.toEqual({
+      state: 'CONFIRMED',
+      evaluation: { state: 'NO_SHOW', nutritionistCostCentavos: 5_000 },
+    });
   });
 
   it('rejects the payment of an expired no show and keeps the outcome', async () => {

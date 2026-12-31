@@ -10,7 +10,7 @@ import {
 } from './health-pause-test-support';
 import { plan as eightClasses } from './payment-lifecycle-test-support';
 
-describe('the founder place after voiding the sale that cut her plan', () => {
+describe('the founder place after voiding the sale that cost it', () => {
   let world: HealthPauseWorld;
   let branchId: string;
   beforeAll(async () => {
@@ -184,5 +184,46 @@ describe('the founder place after voiding the sale that cut her plan', () => {
     await expect(
       world.prisma.founderMembership.findUniqueOrThrow({ where: { id } }),
     ).resolves.toMatchObject({ status: 'LOST' });
+  });
+
+  // Her plan runs out on 24 September; the wrong sale is made two days later.
+  const wrongStart = async (name: string, startsOn: string) => {
+    const client = await world.newClient(name);
+    await world.sell(client.clientId, '2026-09-01', '2026-09-24', 0);
+    const { id } = await world.prisma.founderMembership.create({
+      data: {
+        clientId: client.clientId,
+        number: (placeNumber += 1),
+        since: at('2026-09-01'),
+      },
+    });
+    const sale = await cash(client, startsOn, at('2026-09-26'));
+    const status = async () =>
+      (
+        await world.prisma.founderMembership.findUniqueOrThrow({
+          where: { id },
+        })
+      ).status;
+    return { sale, status };
+  };
+
+  it('gives it back when the voided sale itself started too late', async () => {
+    const { sale, status } = await wrongStart('Fecha errada', '2026-10-10');
+    expect(await status()).toBe('LOST');
+    await voidSale(sale.id, at('2026-09-26'));
+    expect(await status()).toBe('ACTIVE');
+  });
+
+  it('keeps it when the voided sale started in time', async () => {
+    const { sale, status } = await wrongStart('Fecha a tiempo', '2026-09-28');
+    expect(await status()).toBe('ACTIVE');
+    await voidSale(sale.id, at('2026-09-26'));
+    expect(await status()).toBe('ACTIVE');
+  });
+
+  it('leaves it lost when that sale is voided after her days to renew', async () => {
+    const { sale, status } = await wrongStart('Anulada tarde', '2026-10-10');
+    await voidSale(sale.id, at('2026-10-30'));
+    expect(await status()).toBe('LOST');
   });
 });

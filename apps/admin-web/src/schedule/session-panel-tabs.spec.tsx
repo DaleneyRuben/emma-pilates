@@ -42,7 +42,7 @@ const openSession = async (name: RegExp, week = nextMonday) => {
 describe("W1 the class panel in tabs", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () =>
         jsonResponse([mondayReformer, saturdayEmpty, pastReformer]),

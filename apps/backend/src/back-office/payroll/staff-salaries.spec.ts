@@ -31,6 +31,8 @@ const gatewayWith = (
 ): jest.Mocked<StaffSalaryGateway> => ({
   findRole: jest.fn().mockResolvedValue(role),
   list: jest.fn().mockResolvedValue(rows),
+  unpaidEvaluations: jest.fn().mockResolvedValue([]),
+  draftEvaluations: jest.fn().mockResolvedValue(undefined),
   replace: jest.fn().mockResolvedValue(undefined),
 });
 
@@ -54,6 +56,7 @@ describe('staff salaries', () => {
       ),
     ).resolves.toEqual({
       kind: 'monthly',
+      owedSince: null,
       history: [
         {
           amountCentavos: 280_000,
@@ -76,7 +79,11 @@ describe('staff salaries', () => {
         { staffMemberId: 'staff-sofia' },
         staff('administrator'),
       ),
-    ).resolves.toEqual({ kind: 'per_evaluation', history: [] });
+    ).resolves.toEqual({
+      kind: 'per_evaluation',
+      owedSince: null,
+      history: [],
+    });
     await expect(
       salaries(gatewayWith('COORDINATOR')).read(
         { staffMemberId: 'staff-paula' },
@@ -135,6 +142,30 @@ describe('staff salaries', () => {
     await expect(
       set({ amountCentavos: 300_000, effectiveFrom: '2026-11' }, 'TRAINER'),
     ).rejects.toEqual(new BackOfficeError('staff_salary_not_applicable'));
+  });
+
+  it('starts a Nutritionist’s amount in a past month only from the first she is owed (V12-5)', async () => {
+    const owing = () => {
+      const gateway = gatewayWith('NUTRITIONIST');
+      gateway.unpaidEvaluations.mockResolvedValue([
+        { evaluationId: 'september', month: month('2026-09') },
+        { evaluationId: 'october', month: month('2026-10') },
+      ]);
+      return gateway;
+    };
+    const set = (gateway: StaffSalaryGateway, effectiveFrom: string) =>
+      salaries(gateway).set(
+        { staffMemberId: 'staff-sofia', amountCentavos: 5_000, effectiveFrom },
+        staff('administrator'),
+      );
+
+    await expect(set(owing(), '2026-08')).rejects.toEqual(
+      new BackOfficeError('staff_salary_month_past'),
+    );
+    const gateway = owing();
+    await set(gateway, '2026-10');
+    expect(gateway.replace).toHaveBeenCalledTimes(1);
+    expect(gateway.draftEvaluations).toHaveBeenCalledWith(['october'], now);
   });
 
   it('answers not found for no Staff Member, and refuses anyone but the Administrator', async () => {

@@ -86,6 +86,7 @@ export type AdministratorClientPage = {
   unbookedClientCount: number;
   /** «Avísame»: live Clients who asked to hear of the preventa (338b). */
   presaleClientCount: number;
+  presaleTold: boolean;
 };
 
 export type AdministratorClientRecord = {

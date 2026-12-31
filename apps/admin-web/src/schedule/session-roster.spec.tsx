@@ -34,7 +34,10 @@ import {
   coordinatorHandlers,
   signedInHandlers,
 } from "../test/session-handlers";
-import { studioRulesHandler } from "../test/studio-settings-fixtures";
+import {
+  studioRules,
+  studioRulesHandler,
+} from "../test/studio-settings-fixtures";
 import { classPanelName } from "../test/class-panel";
 
 const mariana = clientRow("Mariana Peña");
@@ -82,7 +85,7 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
   let searched: string | null;
   beforeEach(() => {
     searched = null;
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () =>
         jsonResponse([mondayReformer, wednesdayMat, pastReformer]),
@@ -270,6 +273,24 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Mariana Peña quedó en la lista de espera.",
     );
+  });
+
+  // Audit V02-06: the button stayed and the server refused every try.
+  it("says the waitlist is closed inside the Cancellation Window", async () => {
+    const month = 30 * 24 * 60;
+    server.use(
+      studioRulesHandler({ ...studioRules, cancellationWindowMinutes: month }),
+    );
+    const { panel } = await openSession(/Mat Pilates, 16:00/);
+
+    expect(
+      await within(panel).findByText("La lista de espera ya está cerrada."),
+    ).toBeVisible();
+    expect(
+      within(panel).queryByRole("button", {
+        name: "Agregar a la lista de espera",
+      }),
+    ).toBeNull();
   });
 
   it("keeps a past class read-only, with no booking control", async () => {

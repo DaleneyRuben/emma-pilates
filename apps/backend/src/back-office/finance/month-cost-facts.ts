@@ -7,6 +7,8 @@ import {
 } from '../expenses/prisma-repeated-expenses';
 import { pendingRepeated } from '../expenses/repeated-expenses';
 import { monthOf, type PayPeriod } from '../payroll/pay-period';
+import { taughtLines } from '../payroll/pay-statement-rows';
+import { readRoleStartDays } from '../payroll/role-changes';
 import { salariesInForce } from '../payroll/salaried-pay-facts';
 import { withMonthlyFromCreation } from '../payroll/trainer-pay-periods';
 import { costLines } from './cost-lines';
@@ -49,9 +51,19 @@ const readStatements = async (prisma: PrismaClient) => {
       },
     },
   });
+  const taught = new Set(
+    (
+      await prisma.payStatementLine.findMany({
+        where: taughtLines,
+        distinct: ['payStatementId'],
+        select: { payStatementId: true },
+      })
+    ).map((line) => line.payStatementId),
+  );
   const statements = rows.map(({ staffMember, state, ...row }) => ({
     ...row,
-    role: staffMember.role,
+    // Her classes stay a Trainer's after she changes Role (audit V03-02).
+    role: taught.has(row.id) ? 'TRAINER' : staffMember.role,
     // Its payment corrected to another person, a statement pays nobody.
     paid:
       state === 'APPROVED' &&
@@ -160,17 +172,21 @@ const readUnstatedSalaries = async (
         },
       ],
     },
-    select: { id: true, role: true },
+    select: { id: true, role: true, createdAt: true },
   });
+  // A month before she coordinated owes her nothing (audit V03-03).
+  const changedOn = await readRoleStartDays(prisma, 'coordinator');
   const amounts = await salariesInForce(prisma, {
     staffMemberIds: staff.map(({ id }) => id),
     kind: 'MONTHLY',
     month: month.from,
   });
   return unstatedSalaryDues(
-    staff.flatMap(({ id, role }) => {
+    staff.flatMap(({ id, role, createdAt }) => {
       const amountCentavos = amounts.get(id);
-      return amountCentavos === undefined
+      const since = changedOn.get(id) ?? boliviaDate(createdAt);
+      return amountCentavos === undefined ||
+        (role === 'COORDINATOR' && since >= month.until)
         ? []
         : [{ staffMemberId: id, role, amountCentavos }];
     }),

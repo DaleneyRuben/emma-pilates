@@ -34,7 +34,12 @@ import {
 import { parseUuid } from '../booking.dto';
 import { BookingAccessDeniedError } from '../commands/create-booking';
 import { PaymentRuleError } from '../payments/payment-errors';
-import { AttachReceiptDto, parseAttachReceipt } from '../payments/payments.dto';
+import {
+  AttachReceiptDto,
+  parseAttachReceipt,
+  parseSubmitTransfer,
+  SubmitTransferDto,
+} from '../payments/payments.dto';
 import { EvaluationRuleError } from './evaluation-errors';
 import {
   ClientEvaluationDto,
@@ -203,6 +208,8 @@ export class EvaluationSlotsController {
   @Post(':slotId/evaluation-payments')
   @ApiOperation({ operationId: 'bookPaidEvaluation' })
   @ApiParam({ name: 'slotId', format: 'uuid' })
+  // Audit V09-22: a release before it sends no body («Sin factura»).
+  @ApiBody({ type: SubmitTransferDto, required: false })
   @ApiHeader(idempotencyHeader)
   @ApiCreatedResponse({ type: ClientEvaluationDto })
   @Header('Cache-Control', 'no-store')
@@ -210,15 +217,18 @@ export class EvaluationSlotsController {
     @Param('slotId') slotId: string,
     @Headers('authorization') authorization: string | undefined,
     @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Body() body?: unknown,
   ): Promise<ClientEvaluationDto> {
     const id = requireId(slotId, 'Invalid Evaluation slot identifier');
     const key = requireIdempotencyKey(idempotencyKey);
+    const parsed = parseSubmitTransfer(body);
+    if (parsed === null) throw invalidRequest('Invalid invoice data');
     const principal = await authenticateBearer(
       this.principalResolver,
       authorization,
     );
     return runEvaluationCommand(() =>
-      this.commands.bookPaidEvaluation(id, principal, key),
+      this.commands.bookPaidEvaluation(id, principal, key, parsed.invoiceData),
     );
   }
 }

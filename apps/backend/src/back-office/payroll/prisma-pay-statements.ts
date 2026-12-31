@@ -11,6 +11,7 @@ import {
 } from '../back-office-errors';
 import { recordBackOfficeAudit } from '../prisma-audit';
 import { coordinatorPay, type CoordinatorNewClient } from './coordinator-pay';
+import { redraftCoordinatorStatement } from './coordinator-statement-redraft';
 import { isWholeMonth, monthPeriod, type PayPeriod } from './pay-period';
 import {
   replaceDraft,
@@ -21,6 +22,8 @@ import {
   approvableOn,
   evaluationClientOf,
   statementSelect,
+  ofTrainer,
+  notCoordinatorMonth,
   toOwnView,
   toView,
   type DraftLine,
@@ -43,7 +46,15 @@ import {
   type TrainerFactsOfPeriod,
 } from './trainer-statement-redraft';
 export type CoordinatorMonthFacts = {
-  coordinators: { staffMemberId: string; baseCentavos: number | null }[];
+  coordinators: {
+    staffMemberId: string;
+    baseCentavos: number | null;
+    /** Her own, when she began within the month. */
+    newClients?: CoordinatorNewClient[];
+    renewalRatePercent?: number | null;
+  }[];
+  /** Had another Role all month: what it left drafted stays. */
+  startedLater?: string[];
   newClients: CoordinatorNewClient[];
   renewalRatePercent: number | null;
   renewalTargetPercent: number;
@@ -88,18 +99,19 @@ export const createPrismaPayStatements = (
   // and the Assistant keep whole months.
   const draftPeriod = async (period: PayPeriod, mode: DraftMode) => {
     const now = dependencies.now();
-    let drafted = (
-      await draftTrainerPeriods(prisma, {
-        window: period,
-        now,
-        factsOfPeriod: dependencies.factsOfMonth,
-      })
-    ).drafted;
-    const current = new Set<string>();
+    const trainers = await draftTrainerPeriods(prisma, {
+      window: period,
+      now,
+      factsOfPeriod: dependencies.factsOfMonth,
+    });
+    let drafted = trainers.drafted;
+    // The classes of who changed Role stay: no other pay takes their place.
+    const current = new Set(trainers.kept);
     const draft = async (
       staffMemberId: string,
       pay: { lines: DraftLine[]; totalCentavos: number },
     ) => {
+      if (trainers.kept.includes(staffMemberId)) return;
       current.add(staffMemberId);
       const outcome = await prisma
         .$transaction((transaction) =>
@@ -148,11 +160,13 @@ export const createPrismaPayStatements = (
       drafted += (
         await draftEvaluationStatements(prisma, {
           window: period,
+          keptClasses: trainers.kept,
           nutritionists: salariedFacts.nutritionists,
           now,
         })
       ).drafted;
     }
+    for (const id of coordinatorFacts?.startedLater ?? []) current.add(id);
     await withdrawStaleDrafts(prisma, {
       period,
       current,
@@ -191,9 +205,7 @@ export const createPrismaPayStatements = (
           deletedAt: null,
           periodStart: { lt: window.until },
           periodEnd: { gt: window.from },
-          ...(isWholeMonth(window)
-            ? {}
-            : { staffMember: { role: { not: 'COORDINATOR' } } }),
+          ...(isWholeMonth(window) ? {} : notCoordinatorMonth),
         },
         orderBy: [{ staffMember: { name: 'asc' } }, { periodStart: 'asc' }],
         select: statementSelect,
@@ -240,6 +252,8 @@ export const createPrismaPayStatements = (
         receiptImageAssetId?: string;
         amountCentavos?: number;
         paidOn?: string;
+        /** The total on the payer's screen; older apps send none. */
+        expectedTotalCentavos?: number;
       },
       principal: AuthenticatedPrincipal,
     ) => {
@@ -255,7 +269,7 @@ export const createPrismaPayStatements = (
           id: input.statementId,
           deletedAt: null,
           state: 'DRAFT',
-          staffMember: { role: 'TRAINER' },
+          ...ofTrainer,
         },
         select: { staffMemberId: true, periodStart: true, periodEnd: true },
       });
@@ -270,6 +284,11 @@ export const createPrismaPayStatements = (
           factsOfPeriod: dependencies.factsOfMonth,
         });
       }
+      await redraftCoordinatorStatement(prisma, {
+        statementId: input.statementId,
+        now,
+        factsOfMonth: dependencies.coordinatorFactsOfMonth,
+      });
       return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
           SELECT "id" FROM "back_office"."pay_statements"
@@ -302,6 +321,14 @@ export const createPrismaPayStatements = (
           throw new BackOfficeError('pay_statement_month_open');
         }
         await requireNoAttendanceInReview(transaction, statement);
+        // Audit V03-04: a sale voided or an attendance corrected since then
+        // moved the total, and the transfer was made for the one seen.
+        if (
+          input.expectedTotalCentavos !== undefined &&
+          input.expectedTotalCentavos !== statement.totalCentavos
+        ) {
+          throw new BackOfficeError('pay_statement_total_changed');
+        }
         // Finding 112: approving pays her, so it carries the transfer's photo.
         const receiptImageAssetId = requireSalaryReceipt(
           input.receiptImageAssetId,

@@ -4258,6 +4258,97 @@
    "w": 390,
    "h": 844,
    "title": "A11a3 · Antes de entrar por primera vez · «Entra con Face ID» · letra grande"
+  },
+  "E-C12h.dc.html": {
+   "x": 0,
+   "y": 60497,
+   "w": 390,
+   "h": 844,
+   "title": "C12h · Ficha · pendiente de activación, el correo rebotó"
+  },
+  "E-D41b.dc.html": {
+   "x": 470,
+   "y": 60497,
+   "w": 390,
+   "h": 876,
+   "title": "D41b · Asistencia por revisar · «¿Vino alguien?» de una clase ya pagada a la mitad"
+  },
+  "E-S08c.dc.html": {
+   "x": 0,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "S08c · Cerrar caja · desde Pagos (administración), entró otro pago mientras contaba"
+  },
+  "E-S05f.dc.html": {
+   "x": 470,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "S05f · Caja · conteo a ciegas, entró otro pago mientras contaba"
+  },
+  "E-D33a.dc.html": {
+   "x": 940,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "D33a · Pagar sueldo · el monto cambió antes de guardarlo"
+  },
+  "E-R04b.dc.html": {
+   "x": 1410,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "R04b · Detalle de clase · llena, la lista de espera ya cerró"
+  },
+  "E-H12g.dc.html": {
+   "x": 1880,
+   "y": 61573,
+   "w": 390,
+   "h": 1313,
+   "title": "H12g · Clase llena · la lista de espera ya cerró"
+  },
+  "E-I06c.dc.html": {
+   "x": 2350,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "I06c · Tomar asistencia · la lista cambió"
+  },
+  "E-H15d.dc.html": {
+   "x": 2820,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "H15d · ¿Cancelar esta evaluación? · con el pago sin aprobar"
+  },
+  "E-S07o.dc.html": {
+   "x": 3290,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "S07o · Caja · cerrada, con una venta anulada"
+  },
+  "E-R05b.dc.html": {
+   "x": 3760,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "R05b · Detalle de clase · su plan termina antes"
+  },
+  "E-D09f.dc.html": {
+   "x": 4230,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "D09f · Revisar pausa · pago por regularizar (administración)"
+  },
+  "E-D09g.dc.html": {
+   "x": 4700,
+   "y": 61573,
+   "w": 390,
+   "h": 844,
+   "title": "D09g · Revisar pausa · pago por regularizar (coordinación)"
   }
  },
  "order": [
@@ -4867,7 +4958,20 @@
   "E-S07n.dc.html",
   "E-S05c.dc.html",
   "E-S05d.dc.html",
-  "E-S05e.dc.html"
+  "E-S05e.dc.html",
+  "E-C12h.dc.html",
+  "E-D41b.dc.html",
+  "E-S08c.dc.html",
+  "E-S05f.dc.html",
+  "E-D33a.dc.html",
+  "E-R04b.dc.html",
+  "E-H12g.dc.html",
+  "E-I06c.dc.html",
+  "E-H15d.dc.html",
+  "E-S07o.dc.html",
+  "E-R05b.dc.html",
+  "E-D09f.dc.html",
+  "E-D09g.dc.html"
  ],
  "notes": {
   "t0": {

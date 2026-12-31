@@ -5,12 +5,14 @@ import { isApiError } from "../../api/problem";
 import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { formatBolivianos } from "../../lib/money";
 import { refreshAfterSalaryPayment } from "../back-office-cache";
 import {
   attendanceInReviewMessage,
   attendancePendingMessage,
 } from "./attendance-pending-message";
+import { salaryGone, salaryGoneMessage, totalChanged } from "./total-changed";
 import { PayoutQrSlot } from "./payout-qr/payout-qr-slot";
 import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
 import { SalaryReceiptField, type SalaryReceipt } from "./salary-receipt-field";
@@ -37,6 +39,7 @@ const failures: Record<string, string> = {
   pay_statement_month_open:
     "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Otro período hasta ayer y vuelve a calcular.",
   pay_statement_attendance_in_review: attendanceInReviewMessage,
+  pay_statement_not_found: salaryGoneMessage,
   salary_receipt_not_ready: "No pudimos usar ese comprobante. Súbelo de nuevo.",
   salary_receipt_required: "Sube el comprobante para aprobar el pago.",
 };
@@ -82,8 +85,10 @@ export function ApproveStatementDialog({
     statement.periodEnd,
   );
   const approve = useMutation({
-    mutationFn: (receiptImageAssetId: string) =>
-      approvePayStatementRequest(statement.id, receiptImageAssetId),
+    mutationFn: (input: {
+      receiptImageAssetId: string;
+      expectedTotalCentavos: number;
+    }) => approvePayStatementRequest(statement.id, input),
     onSuccess: async () => {
       onOpenChange(false);
       setReceipt(null);
@@ -103,6 +108,12 @@ export function ApproveStatementDialog({
       if (isApiError(error) && error.code === "salary_receipt_not_ready") {
         setReceipt(null);
       }
+      // V03-04: the dialog then shows the new total, and which it was.
+      if (totalChanged(error)) {
+        void queryClient.invalidateQueries({
+          queryKey: payStatementsQueryOptions(period).queryKey,
+        });
+      }
     },
   });
   const lines = statement.lines.length;
@@ -111,6 +122,13 @@ export function ApproveStatementDialog({
       open={open}
       onOpenChange={(next) => {
         if (!next) {
+          // Read again only now: its card, and this dialog, leave the list.
+          if (salaryGone(approve.error)) {
+            void queryClient.invalidateQueries({
+              queryKey: payStatementsQueryOptions(period).queryKey,
+            });
+            void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
+          }
           approve.reset();
           setReceipt(null);
         }
@@ -124,7 +142,12 @@ export function ApproveStatementDialog({
       pending={receipt?.kind !== "uploaded" || uploading}
       confirmDescribedBy={receipt === null ? receiptHintId : undefined}
       onConfirm={() => {
-        if (receipt?.kind === "uploaded") approve.mutate(receipt.imageAssetId);
+        if (receipt?.kind === "uploaded") {
+          approve.mutate({
+            receiptImageAssetId: receipt.imageAssetId,
+            expectedTotalCentavos: statement.totalCentavos,
+          });
+        }
       }}
     >
       {/* FIX-072 (follow-up 276): the QR she is paid by, or why there is none. */}
@@ -149,7 +172,11 @@ export function ApproveStatementDialog({
         hintId={receiptHintId}
         onUploadingChange={setUploading}
       />
-      {approve.isError ? (
+      {approve.isError && totalChanged(approve.error) ? (
+        <NeutralNotice icon="info">
+          {`El monto cambió: antes era ${formatBolivianos(approve.variables.expectedTotalCentavos)}. Revísalo antes de aprobar.`}
+        </NeutralNotice>
+      ) : approve.isError ? (
         <InlineError>{failureOf(approve.error, statement)}</InlineError>
       ) : null}
     </ConfirmDialog>

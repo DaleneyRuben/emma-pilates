@@ -23,6 +23,7 @@ import {
 } from '../../time/bolivia-time';
 import { BookingAccessDeniedError } from '../commands/create-booking';
 import { rejectPaymentOfCancelledEvaluation } from './evaluation-payment-decision';
+import type { InvoiceData } from '../payments/invoice-data/invoice-data';
 import { attachEvaluationReceipt as attachPaidEvaluationReceipt } from './evaluation-payment-receipt';
 import {
   coveringSubscription,
@@ -139,7 +140,8 @@ export type EvaluationSlotView = {
   branchName: string;
   nutritionistName: string;
   bookable: boolean;
-  // Additive (ADR-0016): an older build ignores both.
+  // Additive (ADR-0016): an older build ignores the three.
+  coveredByPlan: boolean;
   included: boolean;
   priceCentavos: number;
 };
@@ -266,6 +268,7 @@ const evaluationSelect = {
   evaluationSlotId: true,
   paymentId: true,
   slotReleasedAt: true,
+  attendedAt: true,
   payment: {
     select: { amountDueCentavos: true, state: true, receiptImageAssetId: true },
   },
@@ -880,6 +883,7 @@ export const createPrismaEvaluationCommands = (
     slot: Prisma.EvaluationSlotGetPayload<{ select: typeof slotSelect }>,
     bookable: boolean,
     offer: { included: boolean; priceCentavos: number },
+    coveredByPlan: boolean,
   ): EvaluationSlotView => ({
     id: slot.id,
     startsAt: slot.startsAt,
@@ -889,6 +893,7 @@ export const createPrismaEvaluationCommands = (
     branchName: slot.branch.name,
     nutritionistName: slot.nutritionist.name,
     bookable,
+    coveredByPlan,
     included: offer.included,
     priceCentavos: offer.priceCentavos,
   });
@@ -983,12 +988,13 @@ export const createPrismaEvaluationCommands = (
     const usedKeys = new Set(used.map((row) => row.eligibilityMonth.getTime()));
     const offerFor = async (slotDate: Date) => {
       const quote = await evaluationQuote(prisma, clientId, slotDate);
-      return (
-        quote?.offer ?? {
+      return {
+        coveredByPlan: quote !== null,
+        ...(quote?.offer ?? {
           included: false,
           priceCentavos: (await studioPrice(prisma)).evaluationPriceCentavos,
-        }
-      );
+        }),
+      };
     };
 
     const slots =
@@ -1013,17 +1019,14 @@ export const createPrismaEvaluationCommands = (
           });
 
     const days = new Map<number, BookableSlots['days'][number]>();
-    const offers = new Map<
-      number,
-      { included: boolean; priceCentavos: number }
-    >();
+    const offers = new Map<number, Awaited<ReturnType<typeof offerFor>>>();
     for (const slot of slots) {
       if (!isEvaluationBookable(slot.startsAt, now, windowMinutes)) continue;
       const date = boliviaDate(slot.startsAt);
       const offer = offers.get(date.getTime()) ?? (await offerFor(date));
       offers.set(date.getTime(), offer);
       const day = days.get(date.getTime()) ?? { date, slots: [] };
-      day.slots.push(toSlotView(slot, true, offer));
+      day.slots.push(toSlotView(slot, true, offer, offer.coveredByPlan));
       days.set(date.getTime(), day);
     }
 
@@ -1100,6 +1103,7 @@ export const createPrismaEvaluationCommands = (
         included: false,
         priceCentavos: settings.evaluationPriceCentavos,
       },
+      quote !== null,
     );
   };
 
@@ -1266,6 +1270,7 @@ export const createPrismaEvaluationCommands = (
     slotId: string,
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
+    invoiceData: InvoiceData | null = null,
   ): Promise<ClientEvaluationView> => {
     const clientId = requireClient(principal);
     const now = dependencies.now();
@@ -1276,7 +1281,14 @@ export const createPrismaEvaluationCommands = (
           accountId: principal.accountId,
           command: 'book_paid_evaluation',
           idempotencyKey,
-          request: { slotId },
+          request:
+            invoiceData === null
+              ? { slotId }
+              : {
+                  slotId,
+                  invoiceTaxId: invoiceData.taxId,
+                  invoiceName: invoiceData.name,
+                },
         },
         async () => {
           await lockClient(transaction, clientId);
@@ -1331,23 +1343,28 @@ export const createPrismaEvaluationCommands = (
               'This Evaluation is included',
             );
           }
-          const started = await startEvaluationTransfer(transaction, {
-            clientId,
-            slotId: slot.id,
-            eligibilityMonth: slot.localMonth,
-            quote: {
-              priceCentavos: quote.offer.priceCentavos,
-              feeCentavos: quote.feeCentavos,
-              planId: quote.subscription.planId,
-              planName: quote.subscription.planNameSnapshot,
-              durationDays: quote.subscription.durationDaysSnapshot,
-              weeklyClassCap: quote.subscription.weeklyClassCapSnapshot,
-              classAllowance: quote.subscription.originalClassAllowance,
-              startsOn: quote.subscription.startsOn,
+          const started = await startEvaluationTransfer(
+            transaction,
+            recordNotification,
+            {
+              clientId,
+              slotId: slot.id,
+              eligibilityMonth: slot.localMonth,
+              quote: {
+                priceCentavos: quote.offer.priceCentavos,
+                feeCentavos: quote.feeCentavos,
+                planId: quote.subscription.planId,
+                planName: quote.subscription.planNameSnapshot,
+                durationDays: quote.subscription.durationDaysSnapshot,
+                weeklyClassCap: quote.subscription.weeklyClassCapSnapshot,
+                classAllowance: quote.subscription.originalClassAllowance,
+                startsOn: quote.subscription.startsOn,
+              },
+              invoiceData,
+              principal,
+              now,
             },
-            principal,
-            now,
-          });
+          );
           return { evaluationId: started.evaluationId };
         },
       );
@@ -1400,7 +1417,6 @@ export const createPrismaEvaluationCommands = (
     const rows = await prisma.evaluation.findMany({
       where: {
         clientId,
-        state: EvaluationState.BOOKED,
         AND: [
           clientEvaluationScope(query.scope, now),
           after === null

@@ -50,4 +50,6 @@ export interface AdminClientPageDto {
    * @minimum 0
    */
   presaleClientCount?: number;
+  /** The notice that the preventa started already reached those who asked (audit V04-7) */
+  presaleTold?: boolean;
 }

@@ -41,7 +41,9 @@ export const materializeSchedule = async (
   client: PrismaClient | Prisma.TransactionClient,
   schedule: MaterializableSchedule,
   clock: { today: Date; now: Date },
+  settled: readonly Date[] = [],
 ): Promise<{ created: number; skipped: number }> => {
+  const settledTimes = new Set(settled.map((date) => date.getTime()));
   const closed = await readBranchClosedDays(
     client,
     schedule.branchId,
@@ -58,7 +60,11 @@ export const materializeSchedule = async (
       pausedUntil: schedule.pausedUntil,
     },
     clock,
-  ).filter(({ startsAt }) => !isClosed(closed, boliviaDate(startsAt)));
+  ).filter(
+    ({ startsAt }) =>
+      !isClosed(closed, boliviaDate(startsAt)) &&
+      !settledTimes.has(startsAt.getTime()),
+  );
   if (planned.length === 0) return { created: 0, skipped: 0 };
 
   const { count } = await client.session.createMany({

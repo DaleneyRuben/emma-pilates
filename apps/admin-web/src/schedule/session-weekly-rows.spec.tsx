@@ -52,7 +52,7 @@ const hour = (panel: HTMLElement, row: number) =>
 describe("AW03 Cada semana with several days", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
     );

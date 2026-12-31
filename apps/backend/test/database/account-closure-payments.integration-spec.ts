@@ -3,6 +3,7 @@ import { createPrismaAccountClosure } from '../../src/booking/account-closure/pr
 import { createPrismaObservation } from '../../src/booking/payments/observation/prisma-observation';
 import { createPrismaRegularization } from '../../src/booking/payments/observation/prisma-regularization';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
+import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { auditActorOf } from '../../src/system-identity/authentication/audit-actor';
 import { toPrismaBytes } from '../../src/database/prisma-bytes';
 import {
@@ -179,35 +180,106 @@ describe('closing a Client Account with Payments and Credit (PostgreSQL)', () =>
     ).resolves.toBe(0);
   });
 
-  // Booking ADR-0015: a new receipt for an observed sale is a decision still
-  // to land, like a pending transfer.
-  it('refuses closure while a regularization receipt awaits review', async () => {
-    const lia = await world.newClient('Lía Observada', {
-      subscription: false,
-    });
-    const { id: paymentId } = await submitTransfer(lia);
+  // Her sale is observed and the new receipt she sent waits for a decision.
+  const waitingForReview = async (name: string) => {
+    const client = await world.newClient(name, { subscription: false });
+    const { id: paymentId } = await submitTransfer(client);
+    const actor = auditActorOf(world.administrator);
     await payments().confirmTransfer({ paymentId }, world.administrator);
     await createPrismaObservation(world.prisma).observe({
       paymentId,
       reason: 'El banco no muestra la transferencia.',
-      actor: auditActorOf(world.administrator),
+      actor,
       now: closureNow,
     });
-    const receipt = await newReceipt(lia);
-    await createPrismaRegularization(world.prisma).submit({
+    const receipt = await newReceipt(client);
+    const { regularizationId } = await createPrismaRegularization(
+      world.prisma,
+    ).submit({
       paymentId,
       imageAssetId: receipt.id,
-      principal: lia.principal,
+      principal: client.principal,
+      now: closureNow,
+    });
+    return { client, paymentId, receipt, regularizationId, actor };
+  };
+
+  // Booking ADR-0015: a new receipt for an observed sale is a decision still
+  // to land, like a pending transfer.
+  it('refuses closure while a regularization receipt awaits review', async () => {
+    const { client } = await waitingForReview('Lía Observada');
+
+    await expect(
+      closure().close(
+        { clientId: client.clientId, password: closurePassword },
+        client.principal,
+      ),
+    ).rejects.toMatchObject({ code: 'closure_payment_pending', status: 409 });
+  });
+
+  it('ends the waiting receipt with the voided sale, and she can close', async () => {
+    const { client, paymentId, receipt, regularizationId, actor } =
+      await waitingForReview('Lía Anulada');
+    const unreadReviews = () =>
+      world.prisma.notification.count({
+        where: {
+          businessEventKey: `payment-regularization:${regularizationId}`,
+          readAt: null,
+        },
+      });
+    expect(await unreadReviews()).toBeGreaterThan(0);
+
+    await createPrismaVoidPayment(world.prisma).voidPayment({
+      paymentId,
+      reason: 'El dinero nunca llegó',
+      actor,
       now: closureNow,
     });
 
     await expect(
-      closure().close(
-        { clientId: lia.clientId, password: closurePassword },
-        lia.principal,
-      ),
-    ).rejects.toMatchObject({ code: 'closure_payment_pending', status: 409 });
+      world.prisma.paymentRegularization.findUniqueOrThrow({
+        where: { id: regularizationId },
+        select: {
+          state: true,
+          rejectionReason: true,
+          decidedAt: true,
+          decidedByAccountId: true,
+        },
+      }),
+    ).resolves.toEqual({
+      state: 'rejected',
+      rejectionReason: 'Venta anulada',
+      decidedAt: closureNow,
+      decidedByAccountId: actor.accountId,
+    });
+    const asset = await world.prisma.imageAsset.findUniqueOrThrow({
+      where: { id: receipt.id },
+      select: { deletionDueAt: true },
+    });
+    expect(asset.deletionDueAt).not.toBeNull();
+    expect(await unreadReviews()).toBe(0);
+    // «Compra anulada» already tells her; «Comprobante rechazado» would ask
+    // for another receipt.
+    await expect(
+      world.prisma.notification.count({
+        where: {
+          accountId: client.accountId,
+          type: 'payment_regularization_rejected',
+        },
+      }),
+    ).resolves.toBe(0);
+    await closure().close(
+      { clientId: client.clientId, password: closurePassword },
+      client.principal,
+    );
+    await expect(
+      world.prisma.client.findUniqueOrThrow({
+        where: { id: client.clientId },
+        select: { deletedAt: true },
+      }),
+    ).resolves.toEqual({ deletedAt: closureNow });
   });
+
   it('releases the founder reservation when the open intent expires with the Account', async () => {
     const ana = await world.newClient('Ana Fundadora', { subscription: false });
     const chosen = await plan();

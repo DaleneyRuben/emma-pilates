@@ -93,6 +93,93 @@ describe("Sueldos por aprobar: what an approval answers", () => {
     },
   );
 
+  // V03-04: a voided sale moved it while the dialog was open.
+  it("approves nothing when the total changed, and shows the new one", async () => {
+    const bodies: unknown[] = [];
+    let current = statement;
+    server.use(
+      ...salaryReceiptHandlers(),
+      http.get(apiUrl(statementsPath), () => jsonResponse([current])),
+      http.post(
+        apiUrl(`${statementsPath}/statement-1/approve`),
+        async ({ request }) => {
+          bodies.push(await request.json());
+          current = { ...statement, totalCentavos: 20_000 };
+          return problemResponse(409, "pay_statement_total_changed");
+        },
+      ),
+    );
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Aprobar Bs 297" }),
+    );
+    const confirming = await screen.findByRole("alertdialog");
+    await attachSalaryReceipt(user, confirming);
+    await user.click(
+      within(confirming).getByRole("button", { name: "Aprobar Bs 297" }),
+    );
+
+    expect(
+      await within(confirming).findByText(
+        "El monto cambió: antes era Bs 297. Revísalo antes de aprobar.",
+      ),
+    ).toBeVisible();
+    const again = await within(confirming).findByRole("button", {
+      name: "Aprobar Bs 200",
+    });
+    expect(
+      within(confirming).getByText(/^¿Aprobar Bs 200 a Emma Vargas/),
+    ).toBeVisible();
+    expect(
+      within(confirming).queryByText("No pudimos aprobar el pago."),
+    ).not.toBeInTheDocument();
+    await user.click(again);
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies).toEqual([
+      expect.objectContaining({ expectedTotalCentavos: 29_700 }),
+      expect.objectContaining({ expectedTotalCentavos: 20_000 }),
+    ]);
+  });
+
+  // A Coordinator without a base whose only sale was voided.
+  it("says nothing is left to pay, and the list follows once closed", async () => {
+    let listed = [statement];
+    server.use(
+      ...salaryReceiptHandlers(),
+      http.get(apiUrl(statementsPath), () => jsonResponse(listed)),
+      http.post(apiUrl(`${statementsPath}/statement-1/approve`), () => {
+        listed = [];
+        return problemResponse(404, "pay_statement_not_found");
+      }),
+    );
+    const { user } = renderAdmin(
+      "/dinero/sueldos?month=2026-09&period=range&from=2026-09-01&to=2026-09-30",
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Aprobar Bs 297" }),
+    );
+    const confirming = await screen.findByRole("alertdialog");
+    await attachSalaryReceipt(user, confirming);
+    await user.click(
+      within(confirming).getByRole("button", { name: "Aprobar Bs 297" }),
+    );
+    expect(
+      await within(confirming).findByText(
+        "Este sueldo ya no está por pagar. Cierra y mira la lista.",
+      ),
+    ).toBeVisible();
+    await user.click(
+      within(confirming).getByRole("button", { name: "Cerrar" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Aprobar Bs 297" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
   // The notice says it is in Pagados, so what was read there is old.
   it("reads Pagados and Personal again after approving", async () => {
     server.use(

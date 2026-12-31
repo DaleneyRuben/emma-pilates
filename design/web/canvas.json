@@ -2198,7 +2198,7 @@
    "x": 8700,
    "y": 62054,
    "w": 390,
-   "h": 1031,
+   "h": 1050,
    "title": "Clientas · chip Avísame · celular"
   },
   "RW-clientas-avisame-vacio.dc.html": {
@@ -2226,7 +2226,7 @@
    "x": 3590,
    "y": 63433,
    "w": 390,
-   "h": 1031,
+   "h": 1050,
    "title": "Clientas · chip Avísame con un celular incompleto · celular"
   },
   "RW-clientas-ficha.dc.html": {
@@ -7707,7 +7707,7 @@
    "x": 3590,
    "y": 221018,
    "w": 390,
-   "h": 863,
+   "h": 882,
    "title": "Ajustes · Tipos de clase · editar tipo de clase · celular"
   },
   "RW-ajustes-tipo-archivar.dc.html": {
@@ -9382,6 +9382,188 @@
    "w": 1440,
    "h": 900,
    "title": "Pagos · revisar desde «Todos»"
+  },
+  "RW-horario-aviso-series-en-pausa.dc.html": {
+   "x": 0,
+   "y": 298451,
+   "w": 1440,
+   "h": 1134,
+   "title": "Horario · semana · una serie en pausa sin fecha de regreso · laptop"
+  },
+  "RW-horario-aviso-series-en-pausa-cel.dc.html": {
+   "x": 1520,
+   "y": 298451,
+   "w": 390,
+   "h": 1041,
+   "title": "Horario · semana · una serie en pausa sin fecha de regreso · celular"
+  },
+  "RW-horario-aviso-series-en-pausa-varias.dc.html": {
+   "x": 1990,
+   "y": 298451,
+   "w": 1440,
+   "h": 1333,
+   "title": "Horario · semana · dos series en pausa sin fecha de regreso · laptop"
+  },
+  "RW-horario-aviso-series-en-pausa-varias-cel.dc.html": {
+   "x": 3510,
+   "y": 298451,
+   "w": 390,
+   "h": 1225,
+   "title": "Horario · semana · dos series en pausa sin fecha de regreso · celular"
+  },
+  "RW-sueldos-registrar-sueldo-pendiente.dc.html": {
+   "x": 3980,
+   "y": 298451,
+   "w": 1440,
+   "h": 1240,
+   "title": "Sueldos · pagados · registrar pago a quien tiene un sueldo por pagar · laptop"
+  },
+  "RW-sueldos-registrar-sueldo-pendiente-cel.dc.html": {
+   "x": 5500,
+   "y": 298451,
+   "w": 390,
+   "h": 940,
+   "title": "Sueldos · pagados · registrar pago a quien tiene un sueldo por pagar · celular"
+  },
+  "RW-sueldos-personal-falta-monto-cel.dc.html": {
+   "x": 5970,
+   "y": 298451,
+   "w": 390,
+   "h": 1934,
+   "title": "Sueldos · personal del mes · falta el pago por evaluación · celular"
+  },
+  "RW-sueldos-personal-falta-monto.dc.html": {
+   "x": 0,
+   "y": 300585,
+   "w": 1440,
+   "h": 1183,
+   "title": "Sueldos · personal del mes · falta el pago por evaluación · laptop"
+  },
+  "RW-sueldos-aprobar-monto-cambio-cel.dc.html": {
+   "x": 0,
+   "y": 301968,
+   "w": 390,
+   "h": 844,
+   "title": "Sueldos · otro período · el monto cambió antes de aprobar · celular"
+  },
+  "RW-sueldos-aprobar-monto-cambio.dc.html": {
+   "x": 470,
+   "y": 301968,
+   "w": 1440,
+   "h": 900,
+   "title": "Sueldos · otro período · el monto cambió antes de aprobar · laptop"
+  },
+  "RW-horario-clase-llena-lista-cerrada-cel.dc.html": {
+   "x": 1990,
+   "y": 301968,
+   "w": 390,
+   "h": 1155,
+   "title": "Horario · clase llena · la lista de espera ya cerró · celular"
+  },
+  "RW-horario-clase-llena-lista-cerrada.dc.html": {
+   "x": 2460,
+   "y": 301968,
+   "w": 1440,
+   "h": 1436,
+   "title": "Horario · clase llena · la lista de espera ya cerró · laptop"
+  },
+  "RW-horario-reservar-plan-termina-antes-cel.dc.html": {
+   "x": 3980,
+   "y": 301968,
+   "w": 390,
+   "h": 844,
+   "title": "Horario · reservar a una clienta · su plan termina antes · celular"
+  },
+  "RW-horario-reservar-plan-termina-antes.dc.html": {
+   "x": 4450,
+   "y": 301968,
+   "w": 1440,
+   "h": 1134,
+   "title": "Horario · reservar a una clienta · su plan termina antes · laptop"
+  },
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar-cel.dc.html": {
+   "x": 5970,
+   "y": 301968,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausas · revisar · pago por regularizar (administración) · celular"
+  },
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar.dc.html": {
+   "x": 0,
+   "y": 303604,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausas · revisar · pago por regularizar (administración) · laptop"
+  },
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar-coordinadora-cel.dc.html": {
+   "x": 1520,
+   "y": 303604,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausas · revisar · pago por regularizar (coordinación) · celular"
+  },
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar-coordinadora.dc.html": {
+   "x": 1990,
+   "y": 303604,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausas · revisar · pago por regularizar (coordinación) · laptop"
+  },
+  "RW-clientas-avisame-ya-avisadas-cel.dc.html": {
+   "x": 3510,
+   "y": 303604,
+   "w": 390,
+   "h": 1031,
+   "title": "Clientas · chip Avísame · ya les avisamos · celular"
+  },
+  "RW-clientas-avisame-ya-avisadas.dc.html": {
+   "x": 3980,
+   "y": 303604,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · chip Avísame · ya les avisamos · laptop"
+  },
+  "RW-personal-nuevo-nutricionista-cel.dc.html": {
+   "x": 5500,
+   "y": 303604,
+   "w": 390,
+   "h": 1105,
+   "title": "Personal · nuevo miembro · nutricionista, con su pago por evaluación · celular"
+  },
+  "RW-personal-nuevo-nutricionista.dc.html": {
+   "x": 0,
+   "y": 304909,
+   "w": 1440,
+   "h": 1320,
+   "title": "Personal · nuevo miembro · nutricionista, con su pago por evaluación · laptop"
+  },
+  "RW-clientas-ficha-evaluaciones-no-asistio-cel.dc.html": {
+   "x": 1520,
+   "y": 304909,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · ficha · evaluaciones · no asistió · celular"
+  },
+  "RW-clientas-ficha-evaluaciones-no-asistio.dc.html": {
+   "x": 1990,
+   "y": 304909,
+   "w": 1440,
+   "h": 1178,
+   "title": "Clientas · ficha · evaluaciones · no asistió · laptop"
+  },
+  "RW-personal-invitacion-con-clases-cel.dc.html": {
+   "x": 3510,
+   "y": 304909,
+   "w": 390,
+   "h": 1442,
+   "title": "Personal · invitación pendiente · tiene clases asignadas, no se cancela · celular"
+  },
+  "RW-personal-invitacion-con-clases.dc.html": {
+   "x": 3980,
+   "y": 304909,
+   "w": 1440,
+   "h": 1608,
+   "title": "Personal · invitación pendiente · tiene clases asignadas, no se cancela · laptop"
   }
  },
  "order": [
@@ -10723,7 +10905,33 @@
   "RW-pagos-confirmar-tableta-parada.dc.html",
   "RW-horario-terminar-tableta.dc.html",
   "RW-horario-terminar-tableta-parada.dc.html",
-  "RW-pagos-revisar-todos.dc.html"
+  "RW-pagos-revisar-todos.dc.html",
+  "RW-horario-aviso-series-en-pausa.dc.html",
+  "RW-horario-aviso-series-en-pausa-cel.dc.html",
+  "RW-horario-aviso-series-en-pausa-varias.dc.html",
+  "RW-horario-aviso-series-en-pausa-varias-cel.dc.html",
+  "RW-sueldos-registrar-sueldo-pendiente.dc.html",
+  "RW-sueldos-registrar-sueldo-pendiente-cel.dc.html",
+  "RW-sueldos-personal-falta-monto-cel.dc.html",
+  "RW-sueldos-personal-falta-monto.dc.html",
+  "RW-sueldos-aprobar-monto-cambio-cel.dc.html",
+  "RW-sueldos-aprobar-monto-cambio.dc.html",
+  "RW-horario-clase-llena-lista-cerrada-cel.dc.html",
+  "RW-horario-clase-llena-lista-cerrada.dc.html",
+  "RW-horario-reservar-plan-termina-antes-cel.dc.html",
+  "RW-horario-reservar-plan-termina-antes.dc.html",
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar-cel.dc.html",
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar.dc.html",
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar-coordinadora-cel.dc.html",
+  "RW-clientas-revisar-congelamiento-pago-por-regularizar-coordinadora.dc.html",
+  "RW-clientas-avisame-ya-avisadas-cel.dc.html",
+  "RW-clientas-avisame-ya-avisadas.dc.html",
+  "RW-personal-nuevo-nutricionista-cel.dc.html",
+  "RW-personal-nuevo-nutricionista.dc.html",
+  "RW-clientas-ficha-evaluaciones-no-asistio-cel.dc.html",
+  "RW-clientas-ficha-evaluaciones-no-asistio.dc.html",
+  "RW-personal-invitacion-con-clases-cel.dc.html",
+  "RW-personal-invitacion-con-clases.dc.html"
  ],
  "notes": {
   "marca-brand-book": {

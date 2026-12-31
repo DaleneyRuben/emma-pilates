@@ -107,6 +107,12 @@ export class StaffMemberDto {
 
   @ApiPropertyOptional({
     description:
+      'Of a pending Trainer (V07-14): she already leads classes or a weekly series, so her invitation is neither cancelled nor removed after 30 days',
+  })
+  hasUpcomingClasses?: boolean;
+
+  @ApiPropertyOptional({
+    description:
       'true when the create reopened a pending invitation with the same email; its Role and Branches did not change',
   })
   invitationReopened?: boolean;
@@ -176,6 +182,15 @@ export class CreateStaffMemberDto {
       'AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out',
   })
   payPeriod?: StaffPayPeriodName;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 1,
+    maximum: 100_000_000,
+    description:
+      'V12-5: a Nutritionist only; what each Evaluation pays her, in BOB centavos, from the month she is invited',
+  })
+  evaluationPayCentavos?: number;
 }
 
 export class ChangeStaffRoleDto {
@@ -208,6 +223,7 @@ const createSchema = z.strictObject({
   gender: z.enum(staffGenders).default('female'),
   branchIds: branchIdsSchema,
   payPeriod: z.enum(staffPayPeriods).optional(),
+  evaluationPayCentavos: z.number().int().min(1).max(100_000_000).optional(),
 });
 
 const roleSchema = z.strictObject({

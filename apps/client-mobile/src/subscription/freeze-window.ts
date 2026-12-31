@@ -62,19 +62,42 @@ export type FreezeSummary = {
   range: string;
   days: string;
   frozenDays: number;
+  /** The paused days the plan gets back: not the ones the studio closed. */
+  addedDays: number;
   newEndsOn: string;
   newEnd: string;
   was: string;
 };
 
+/**
+ * A plan's end that many open days later, as the backend's closed-days.ts
+ * counts them: a day the studio already gave back adds nothing and no plan
+ * ends or starts on one (booking ADR-0024).
+ */
+function addOpenDays(day: string, days: number, closedDays: readonly string[]): string {
+  let moved = day;
+  for (let left = days; left > 0;) {
+    moved = addCivilDays(moved, 1);
+    if (!closedDays.includes(moved)) left -= 1;
+  }
+  return moved;
+}
+
 /** The summary card: «Del lun 16 al dom 22 de noviembre», days, moved end. */
-export function freezeSummary(termEndsOn: string, start: string, end: string): FreezeSummary {
+export function freezeSummary(
+  termEndsOn: string,
+  start: string,
+  end: string,
+  closedDays: readonly string[] = [],
+): FreezeSummary {
   const frozenDays = civilDaysBetween(start, end) + 1;
-  const newEndsOn = addCivilDays(termEndsOn, frozenDays);
+  const addedDays = frozenDays - closedDays.filter((day) => day >= start && day <= end).length;
+  const newEndsOn = addOpenDays(termEndsOn, addedDays, closedDays);
   return {
     range: freezeRange(start, end),
     days: frozenDays === 1 ? "1 día" : `${frozenDays} días`,
     frozenDays,
+    addedDays,
     newEndsOn,
     newEnd: dayMonth(newEndsOn),
     was: `antes, el ${dayMonth(termEndsOn)}`,
@@ -82,20 +105,26 @@ export function freezeSummary(termEndsOn: string, start: string, end: string): F
 }
 
 /** What the server says of the plan after this one. */
-export type QueuedPlan = Pick<ClientSubscriptionDto, "freezeMovesNextPlan" | "queuedPlanStartsOn">;
+export type QueuedPlan = Pick<
+  ClientSubscriptionDto,
+  "closedDays" | "freezeMovesNextPlan" | "queuedPlanStartsOn"
+>;
 
 /** When her next plan starts, before and after the pause. */
 export type MovedNextPlan = { startsOn: string; startsOnAfter: string };
 
 /** Follow-up 348: where the days she chose take her next plan; null when nothing moves. */
 export function movedNextPlan(
-  { freezeMovesNextPlan, queuedPlanStartsOn }: QueuedPlan,
+  { closedDays = [], freezeMovesNextPlan, queuedPlanStartsOn }: QueuedPlan,
   days: number,
 ): MovedNextPlan | null {
   if (freezeMovesNextPlan !== true || queuedPlanStartsOn === undefined) return null;
+  let firstOpenDay = queuedPlanStartsOn;
+  while (days > 0 && closedDays.includes(firstOpenDay))
+    firstOpenDay = addCivilDays(firstOpenDay, 1);
   return {
     startsOn: queuedPlanStartsOn,
-    startsOnAfter: addCivilDays(queuedPlanStartsOn, days),
+    startsOnAfter: addOpenDays(firstOpenDay, days, closedDays),
   };
 }
 

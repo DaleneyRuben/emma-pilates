@@ -1,12 +1,12 @@
 import {
+  getListAdminClientClassHistoryQueryKey,
   getListAdminEvaluationsQueryKey,
   getListAdminPaymentsQueryKey,
   getListAssistantClientBookingsQueryKey,
-  getListAssistantClientHistoryQueryKey,
+  listAdminClientClassHistory,
   listAdminEvaluations,
   listAdminPayments,
   listAssistantClientBookings,
-  listAssistantClientHistory,
   type AdminEvaluationPageDto,
   type AdminPaymentPageDto,
   type AssistantClientBookingDto,
@@ -31,11 +31,12 @@ export const clientBookingsQueryOptions = (clientId: string) =>
     staleTime: 0,
   });
 
+// Her past classes, those she missed too.
 export const clientHistoryQueryOptions = (clientId: string) =>
   queryOptions({
-    queryKey: getListAssistantClientHistoryQueryKey(clientId),
+    queryKey: getListAdminClientClassHistoryQueryKey(clientId),
     queryFn: async ({ signal }) =>
-      (await listAssistantClientHistory(clientId, { signal }, adminFetch))
+      (await listAdminClientClassHistory(clientId, { signal }, adminFetch))
         .data as ClassHistoryEntryDto[],
     staleTime: 0,
   });

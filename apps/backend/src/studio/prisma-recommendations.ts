@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { readBookingOpening } from '../booking/studio-settings/booking-opening';
 import type { PrismaClient } from '../generated/prisma/client';
+import { boliviaDate } from '../time/bolivia-time';
 import {
   recommendFromFacts,
   type RecommendationFinding,
@@ -39,6 +41,7 @@ type FactClientRow = {
   classes_booked: number;
   classes_attended: number;
   renewed: boolean;
+  plan_in_force: boolean;
 };
 
 type RecommendationRow = {
@@ -129,7 +132,7 @@ export const readRecommendations = async (
 const readFindings = async (
   prisma: PrismaClient,
   month: Date,
-  today: Date,
+  now: Date,
 ): Promise<{ findings: RecommendationFinding[]; booked: string[] }> => {
   const sessions = await prisma.$queryRaw<FactSessionRow[]>`
     SELECT trainer_staff_member_id, session_date, bookings_at_window_close
@@ -145,12 +148,28 @@ const readFindings = async (
       AND session_date >= ${month}::date
       AND session_date < (${month}::date + INTERVAL '1 month')
   `;
+  // The month's plan days say nothing of today: her plan may have ended or
+  // still be ahead. The same plans as the facts, read on this day.
+  const day = boliviaDate(now);
   const clientMonths = await prisma.$queryRaw<FactClientRow[]>`
-    SELECT client_id, plan_days, classes_booked, classes_attended, renewed
-    FROM studio.client_month_facts
-    WHERE deleted_at IS NULL
-      AND month = ${month}::date
+    SELECT f.client_id, f.plan_days, f.classes_booked, f.classes_attended,
+           f.renewed,
+           EXISTS (
+             SELECT 1
+             FROM booking.subscriptions s
+             LEFT JOIN booking.payments p ON p.id = s.payment_id
+             WHERE s.client_id = f.client_id
+               AND s.starts_on <= ${day}::date
+               AND s.ends_on >= ${day}::date
+               AND NOT s.ended_by_void
+               AND (s.payment_id IS NULL
+                 OR (p.state = 'confirmed' AND p.method <> 'courtesy'))
+           ) AS plan_in_force
+    FROM studio.client_month_facts f
+    WHERE f.deleted_at IS NULL
+      AND f.month = ${month}::date
   `;
+  const { open } = await readBookingOpening(prisma, now);
   const findings = recommendFromFacts({
     sessions: [
       ...sessions.map((row) => ({
@@ -173,9 +192,10 @@ const readFindings = async (
       classesBooked: Number(row.classes_booked),
       classesAttended: Number(row.classes_attended),
       renewed: row.renewed,
+      canBookToday: open && row.plan_in_force,
     })),
     month,
-    today,
+    today: now,
   });
   const booked = clientMonths
     .filter(

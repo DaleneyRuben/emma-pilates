@@ -121,7 +121,7 @@ describe('the Cancellation Window from Studio Settings', () => {
   it('deducts a cancelled class, closes the Waitlist, and offers Reschedule under 4 hours', async () => {
     await expect(cancel(240)).resolves.toBe('class deducted');
     await expect(outcome(join(240))).resolves.toBe(
-      'refused: Booking access is denied',
+      'refused: Waitlist is closed',
     );
     await expect(promote()).resolves.toBe(1);
     await expect(reschedule(240)).resolves.toBe('rescheduled');

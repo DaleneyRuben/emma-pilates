@@ -3,6 +3,7 @@ import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
+import { assistantRoutes, openClientSearch } from "../assistant/assistant-fixtures";
 import { closed, openCash, over, question, said } from "./cash-close-explanation-fixtures";
 
 jest.setTimeout(20_000);
@@ -52,6 +53,60 @@ describe("«¿Qué pasó?» in Caja", () => {
     expect(screen.getByText("Qué pasó")).toBeOnTheScreen();
     expect(screen.getByText("Di mal el cambio")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Decir qué pasó" })).toBeNull();
+  });
+
+  // V13-6: the read after the close ends while her answer is on its way.
+  it("keeps the voided sales read after the close once she answers", async () => {
+    const day = {
+      branchId: "branch-centro",
+      businessDate: "2026-11-27",
+      expectedCentavos: 85_000,
+      cashPaymentCount: 3,
+      blindCount: true,
+      close: null,
+      toExplain: null,
+      voidedCashCentavos: 19_040,
+    };
+    let read: (response: Response) => void = () => {};
+    let save: (response: Response) => void = () => {};
+    let isClosed = false;
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/cash-closes/today?branchId=branch-centro": () =>
+        isClosed
+          ? new Promise<Response>((resolve) => {
+              read = resolve;
+            })
+          : jsonResponse(day),
+      "POST /api/v1/cash-closes": () => {
+        isClosed = true;
+        return jsonResponse(closed, 201);
+      },
+      "POST /api/v1/cash-closes/close-1/explanations": () =>
+        new Promise<Response>((resolve) => {
+          save = resolve;
+        }),
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+    await fireEvent.changeText(await screen.findByLabelText(question), "840");
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar caja" }));
+    const left = screen.getByTestId("cash-close-confirmation-modal").props.onDismiss as () => void;
+    await fireEvent.press(screen.getByTestId("cash-close-confirm"));
+    await waitFor(() => expect(screen.queryByText("¿Cerrar la caja de hoy?")).toBeNull());
+    await act(() => left());
+    const sheet = within(await screen.findByTestId("difference-question"));
+    await fireEvent.press(sheet.getByRole("button", answer("Di mal el cambio")));
+
+    await act(async () =>
+      read(jsonResponse({ ...day, close: closed, voidedCashCentavos: 23_800 })),
+    );
+    const voided = "Ventas anuladas (efectivo en caja), Bs 238";
+    expect(await screen.findByLabelText(voided, hidden)).toBeOnTheScreen();
+    await act(async () => save(jsonResponse(said("wrong_change"), 201)));
+
+    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
+    expect(screen.getByText("Di mal el cambio")).toBeOnTheScreen();
+    expect(screen.getByLabelText(voided)).toBeOnTheScreen();
   });
 
   it("offers other answers for money left over, and «Decir qué pasó» after the X", async () => {

@@ -53,6 +53,12 @@ describe("clientNotificationAction", () => {
     [notice("presale_started", "plans"), "Ver los planes", ["ProfileTab", { screen: "Plans" }]],
     [notice("studio_closed"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
     [notice("session_cancelled"), "Reservar otra clase", ["Booking", { screen: "Browse" }]],
+    [notice("booking_made_by_studio"), "Ver mis reservas", ["Bookings", { screen: "MyBookings" }]],
+    [
+      notice("booking_cancelled_by_studio"),
+      "Reservar otra clase",
+      ["Booking", { screen: "Browse" }],
+    ],
     [
       notice("session_rescheduled_by_studio"),
       "Ver mis reservas",
@@ -94,12 +100,12 @@ describe("clientNotificationAction", () => {
     [
       notice("payment_observed", "payment", "payment-1"),
       "Regularizar mi pago",
-      ["ProfileTab", { screen: "RegularizePayment" }],
+      ["ProfileTab", { screen: "RegularizePayment", params: { paymentId: "payment-1" } }],
     ],
     [
       notice("payment_regularization_rejected", "payment", "payment-1"),
       "Regularizar mi pago",
-      ["ProfileTab", { screen: "RegularizePayment" }],
+      ["ProfileTab", { screen: "RegularizePayment", params: { paymentId: "payment-1" } }],
     ],
     [
       notice("payment_regularized", "subscription"),

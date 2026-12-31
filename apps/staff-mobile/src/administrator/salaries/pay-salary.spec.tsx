@@ -158,7 +158,9 @@ describe("Pagar un sueldo", () => {
     // E-D34: the toast alone, without «Le avisamos…».
     expect(await screen.findByText("Pagaste Bs 450 a Sofía")).toBeOnTheScreen();
     expect(screen.queryByText(/Le avisamos/)).toBeNull();
-    expect(bodies).toEqual([{ receiptImageAssetId: "asset-receipt" }]);
+    expect(bodies).toEqual([
+      { receiptImageAssetId: "asset-receipt", expectedTotalCentavos: 45_000 },
+    ]);
     await waitFor(() =>
       expect(
         within(screen.getByTestId("salary-row-statement-sofia")).getByText("Pagado hoy"),
@@ -195,7 +197,11 @@ describe("Pagar un sueldo", () => {
 
     await attachReceipt(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
-    await waitFor(() => expect(bodies).toEqual([{ receiptImageAssetId: "asset-receipt" }]));
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        { receiptImageAssetId: "asset-receipt", expectedTotalCentavos: 50_000 },
+      ]),
+    );
   });
 
   it("pays another amount on an earlier day", async () => {

@@ -6,12 +6,19 @@ import {
   PaymentMethod,
   PaymentState,
 } from '../../generated/prisma/client';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import {
+  invoiceColumns,
+  type InvoiceData,
+} from '../payments/invoice-data/invoice-data';
 import { EvaluationRuleError } from './evaluation-errors';
 import {
   cancelEvaluationRow,
   rejectPaymentOfCancelledEvaluation,
 } from './evaluation-payment-decision';
+import { evaluationBookedNotice } from './evaluation-notifications';
+import { releaseSlot } from './evaluation-slot-release';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import {
   evaluationHoldExpiresAt,
@@ -42,11 +49,14 @@ const evaluationPaymentReason = 'El pago de la evaluación venció';
 // A paid Evaluation is a Payment of its own, with no Subscription (ADR-0011).
 export const startEvaluationTransfer = async (
   transaction: Transaction,
+  recordNotification: NotificationRecorder,
   input: {
     clientId: string;
     slotId: string;
     eligibilityMonth: Date;
     quote: PaidEvaluationQuote;
+    /** Audit V09-22: she asks for its invoice as for a Plan's. */
+    invoiceData?: InvoiceData | null;
     principal: AuthenticatedPrincipal;
     now: Date;
   },
@@ -82,6 +92,7 @@ export const startEvaluationTransfer = async (
         method: PaymentMethod.TRANSFER,
         kind: PaymentKind.EVALUATION,
         state: PaymentState.PENDING,
+        ...invoiceColumns(input.invoiceData),
         submittedByAccountId: input.principal.accountId,
         submittedAt: input.now,
         createdAt: input.now,
@@ -107,7 +118,16 @@ export const startEvaluationTransfer = async (
         createdByAccountId: input.principal.accountId,
         createdAt: input.now,
       },
-      select: { id: true },
+      select: {
+        id: true,
+        client: { select: { name: true } },
+        slot: {
+          select: {
+            startsAt: true,
+            nutritionist: { select: { account: { select: { id: true } } } },
+          },
+        },
+      },
     })
     .catch((error: unknown) => {
       if (!isUniqueViolation(error)) throw error;
@@ -116,6 +136,20 @@ export const startEvaluationTransfer = async (
         'The Evaluation slot is no longer available',
       );
     });
+  // She hears of a paid one like an included one (audit V07-11).
+  const { account } = evaluation.slot.nutritionist;
+  if (account !== null) {
+    await recordNotification(
+      transaction,
+      evaluationBookedNotice({
+        accountId: account.id,
+        evaluationId: evaluation.id,
+        clientName: evaluation.client.name,
+        startsAt: evaluation.slot.startsAt,
+        occurredAt: input.now,
+      }),
+    );
+  }
   return { paymentId: payment.id, evaluationId: evaluation.id };
 };
 
@@ -136,7 +170,12 @@ export const releaseExpiredEvaluationHolds = async (
         submittedAt: { lte: new Date(now.getTime() - 24 * 60 * 60 * 1_000) },
       },
     },
-    select: { id: true, paymentId: true, state: true },
+    select: {
+      id: true,
+      paymentId: true,
+      state: true,
+      evaluationSlotId: true,
+    },
   });
   for (const row of due) {
     if (row.state === EvaluationState.BOOKED) {
@@ -148,6 +187,7 @@ export const releaseExpiredEvaluationHolds = async (
           cancellationCause: 'PAYMENT_EXPIRED',
         },
       });
+      await releaseSlot(transaction, row.evaluationSlotId, now);
     }
     await rejectPaymentOfCancelledEvaluation(transaction, {
       evaluationId: row.id,
@@ -161,6 +201,8 @@ export const releaseExpiredEvaluationHolds = async (
   const rejected = await transaction.evaluation.findMany({
     where: {
       state: EvaluationState.BOOKED,
+      // She came: it took place, whatever its payment (audit V07-03).
+      attendedAt: null,
       payment: {
         kind: PaymentKind.EVALUATION,
         state: PaymentState.REJECTED,

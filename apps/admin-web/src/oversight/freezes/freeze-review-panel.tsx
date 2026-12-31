@@ -10,13 +10,16 @@ import {
 import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { formatDayCount, formatDayRange } from "../../lib/day-range";
 import { PauseEffectRows } from "../../plan-pause/pause-effect-rows";
 import { freezeEffects } from "../../plan-pause/pause-effects";
+import { useAdminRole } from "../../session/admin-role";
 import { freezePendingPlanEnd } from "./freeze-format";
+import { requestedFreezesQueryOptions } from "./freeze-queries";
 
 const problemOf = (error: unknown): string | null => {
   if (error === null) return null;
@@ -57,6 +60,9 @@ export function FreezeReviewPanel({
   onDone: (message: string) => void;
 }) {
   const queryClient = useQueryClient();
+  const role = useAdminRole();
+  // Audit V05-02: nothing to approve until its payment is solved.
+  const held = freeze.paymentHeld === true;
   const [refusing, setRefusing] = useState(false);
   // W16 B/C (owner 2026-11-19): sent to the Client with a refusal only.
   const [refusalReason, setRefusalReason] = useState("");
@@ -78,6 +84,11 @@ export function FreezeReviewPanel({
       await queryClient.invalidateQueries();
       onDone(decision === "approved" ? "Pausa aprobada" : "Pausa rechazada");
     },
+    // Its payment may have been put to regularize since the list was read.
+    onError: () =>
+      queryClient.invalidateQueries({
+        queryKey: requestedFreezesQueryOptions().queryKey,
+      }),
   });
   const problem = problemOf(mutation.error);
   const end = freezePendingPlanEnd(freeze);
@@ -109,16 +120,28 @@ export function FreezeReviewPanel({
             {`Se lo enviamos a ${firstName(freeze.clientName)}`}
           </p>
         </div>
-        {problem === null ? null : <InlineError>{problem}</InlineError>}
+        {held ? (
+          <NeutralNotice icon="info">
+            {role === "administrator"
+              ? "Hay un pago por regularizar. Resuélvelo antes de aprobar la pausa."
+              : "Hay un pago por regularizar. Lo resuelve Administración."}
+          </NeutralNotice>
+        ) : null}
+        {problem === null ||
+        (held && mutation.variables === "approved") ? null : (
+          <InlineError>{problem}</InlineError>
+        )}
       </SidePanelBody>
       <SidePanelFooter>
-        <Button
-          busy={mutation.isPending && mutation.variables === "approved"}
-          disabled={mutation.isPending}
-          onClick={() => mutation.mutate("approved")}
-        >
-          Aprobar
-        </Button>
+        {held ? null : (
+          <Button
+            busy={mutation.isPending && mutation.variables === "approved"}
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate("approved")}
+          >
+            Aprobar
+          </Button>
+        )}
         <Button
           variant="destructive"
           disabled={mutation.isPending}

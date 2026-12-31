@@ -20,6 +20,9 @@ export type TrainerApi = {
   saveAttendance: (sessionId: string, outcomes: AttendanceEntry[]) => Promise<void>;
 };
 
+/** V06-4: a Client booked or cancelled since the roster was read. */
+export class RosterChangedError extends Error {}
+
 function requireSuccessfulResponse({ status }: { status: number }): void {
   if (status < 200 || status >= 300) {
     throw new Error("The Trainer request could not be completed");
@@ -47,6 +50,8 @@ export function createTrainerApi(fetcher: typeof globalThis.fetch): TrainerApi {
         },
         fetcher,
       );
+      const { code } = (response.data ?? {}) as { code?: string };
+      if (code === "attendance_roster_incomplete") throw new RosterChangedError();
       requireSuccessfulResponse(response);
     },
   };

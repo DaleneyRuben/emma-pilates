@@ -1,4 +1,4 @@
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client';
 import type { ClientDirectoryFilter } from './administrator-clients';
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
@@ -55,6 +55,23 @@ const liveFounderPlace = Prisma.sql`EXISTS (
 export const livePresaleInterest = Prisma.sql`EXISTS (
   SELECT 1 FROM booking.presale_interests p
   WHERE p.client_id = c.id AND p.deleted_at IS NULL)`;
+
+/**
+ * Audit V04-7: somebody was told that the preventa started, and nobody who can
+ * be told still waits (a disabled Account hears nothing).
+ */
+export const readPresaleTold = async (
+  prisma: PrismaClient,
+): Promise<boolean> => {
+  const [row] = await prisma.$queryRaw<{ told: boolean }[]>`
+    SELECT count(p.notified_at) > 0 AND count(*) FILTER (
+      WHERE p.notified_at IS NULL AND a.disabled_at IS NULL) = 0 AS told
+    FROM booking.presale_interests p
+    JOIN booking.clients c ON c.id = p.client_id
+    JOIN system.accounts a ON a.client_id = c.id
+    WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL AND NOT a.store_review`;
+  return row?.told ?? false;
+};
 
 // WEB-040: Clientas › Todas's chips as a condition on the directory's
 // `booking.clients c`. `expired` and `none` mirror the row's

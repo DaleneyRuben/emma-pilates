@@ -9,6 +9,7 @@ import {
   DatabaseTestContext,
   startDatabaseTestContext,
 } from './database-test-context';
+import { clientWithPlan } from './recommendation-test-support';
 
 // Walkthrough finding 107: a finding names who it is about, and a recompute
 // retires the findings that no longer hold.
@@ -33,16 +34,14 @@ describe('recommendation subjects', () => {
 
   const seed = async () => {
     const trainerId = randomUUID();
-    const clientId = randomUUID();
+    const clientId = await clientWithPlan(prisma, {
+      startsOn: '2026-10-01',
+      endsOn: '2026-10-31',
+    });
     await context.pool.query(
       `INSERT INTO booking.staff_members (id, name, role, updated_at)
        VALUES ($1, 'Daniela Rojas', 'trainer', CURRENT_TIMESTAMP)`,
       [trainerId],
-    );
-    await context.pool.query(
-      `INSERT INTO booking.clients (id, name, referral_code, updated_at)
-       VALUES ($1, 'Luz Pérez', $2, CURRENT_TIMESTAMP)`,
-      [clientId, `LUZ${clientId.slice(0, 6)}`],
     );
     for (const day of ['2026-10-06', '2026-10-13', '2026-10-20']) {
       await context.pool.query(

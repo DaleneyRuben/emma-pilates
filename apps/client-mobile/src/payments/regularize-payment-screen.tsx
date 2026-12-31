@@ -11,7 +11,7 @@ import {
   spacing,
   usePushNotifications,
 } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -26,6 +26,7 @@ import { PaymentAmount, PaymentPage, usePaymentLayout } from "./payment-page";
 import { PaymentQrLayer, usePaymentQr } from "./payment-qr";
 import { PaymentReceiptLayer } from "./payment-receipt";
 import { paymentPermissionCopy } from "./payment-screen";
+import { paymentToRegularize } from "./payment-to-regularize";
 import { ReceiptFullScreen } from "./receipt-full-screen";
 import { stoppable, useReceiptAttachment } from "./use-receipt-attachment";
 
@@ -35,13 +36,20 @@ type RegularizeNavigation = {
   navigate: (screen: "HomeTab", params: { screen: "Home" }) => void;
 };
 
+type RegularizeRoute = RouteProp<
+  { RegularizePayment: { paymentId?: string } | undefined },
+  "RegularizePayment"
+>;
+
 /**
  * Follow-up 331 (C-regulariza-tu-pago; Pago's layers since 362): an observed payment
  * held her Plan, so she pays the same amount again with the studio's QR and
- * sends the new receipt on that same payment.
+ * sends the new receipt on that same payment. A notice names its payment, which
+ * may be the one of her next Plan or of a Plan already over.
  */
 export function RegularizePaymentScreen() {
   const navigation = useNavigation<RegularizeNavigation>();
+  const { params } = useRoute<RegularizeRoute>();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const { offerPermission: offerPushPermission } = usePushNotifications();
@@ -65,8 +73,9 @@ export function RegularizePaymentScreen() {
     },
   });
   const layout = usePaymentLayout();
-  const paused = view.data?.status === 200 ? view.data.data.pause : undefined;
-  const qr = usePaymentQr(fetcher, paused?.paymentId ?? "");
+  const pause =
+    view.data?.status === 200 ? paymentToRegularize(view.data.data, params?.paymentId) : undefined;
+  const qr = usePaymentQr(fetcher, pause?.paymentId ?? "");
   const backLabel = useBackLabel();
   const header = (
     <ScreenTopBar
@@ -85,8 +94,6 @@ export function RegularizePaymentScreen() {
       </Screen>
     );
   }
-  const data = view.data?.status === 200 ? view.data.data : undefined;
-  const pause = data?.pause;
   if (view.isError || pause === undefined) {
     return (
       <Screen style={styles.screen}>
@@ -126,7 +133,6 @@ export function RegularizePaymentScreen() {
     }
   };
 
-  const planName = data?.subscription?.planName;
   const refused =
     pause.regularization === "rejected" && pause.rejectionReason !== undefined
       ? `Tu comprobante fue rechazado: ${pause.rejectionReason}`
@@ -137,7 +143,7 @@ export function RegularizePaymentScreen() {
       amountCentavos={pause.amountDueCentavos}
       extra="el mismo monto de tu compra"
       layout={layout}
-      planName={planName}
+      planName={pause.planName}
       refused={refused}
       title="Regulariza tu pago"
     />

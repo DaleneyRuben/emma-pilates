@@ -24,11 +24,8 @@ export const draftPayStatementsRequest = (period: PayPeriodQuery) =>
 
 export const approvePayStatementRequest = (
   statementId: string,
-  receiptImageAssetId: string,
+  input: { receiptImageAssetId: string; expectedTotalCentavos: number },
 ) =>
-  approvePayStatement(
-    statementId,
-    { receiptImageAssetId },
-    undefined,
-    adminFetch,
-  ).then((response) => response.data);
+  approvePayStatement(statementId, input, undefined, adminFetch).then(
+    (response) => response.data,
+  );

@@ -42,7 +42,7 @@ import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
-import { canBookFor, planBackOn, planOpensOn } from "./bookable-classes";
+import { canBookFor, canBookNow, planBackOn, planOpensOn } from "./bookable-classes";
 import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { noPlanSaleLine } from "./plan-sale-line";
@@ -172,7 +172,7 @@ export function ClientOverviewScreen({
   const opensNote = backOn === null ? opensOn : pauses.manages ? backOn : null;
   // Owner, 2026-12-23: nobody books for her before the studio opens booking.
   const closed = bookingClosure(studioRules) !== null;
-  const canBook = canBookFor(data.subscription) && opensOn === null && !closed;
+  const canBook = canBookNow(data.subscription, bookingWindowDays(studioRules)) && !closed;
   const opensLine = closed
     ? canBookFor(data.subscription)
       ? "Todavía no puede reservar."

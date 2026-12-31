@@ -1,4 +1,5 @@
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { settleCorrectedPayment } from './corrected-payment-statement';
 import { salaryPaidNotice } from './salary-notices';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
@@ -276,6 +277,15 @@ export const createPrismaSalaryPayments = (
         if (previous.staffMemberId !== updated.staffMemberId) {
           metadata.previousStaffMemberId = previous.staffMemberId;
           metadata.staffMemberId = updated.staffMemberId;
+          Object.assign(
+            metadata,
+            await settleCorrectedPayment(transaction, {
+              salaryPaymentId: updated.id,
+              staffMemberId: updated.staffMemberId,
+              actorAccountId: actor.accountId,
+              now: dependencies.now(),
+            }),
+          );
         }
         if (previous.amountCentavos !== updated.amountCentavos) {
           metadata.previousAmountCentavos = previous.amountCentavos;

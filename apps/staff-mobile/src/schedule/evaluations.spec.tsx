@@ -39,7 +39,17 @@ const deletions = (fetcher: jest.Mock, id: string) =>
       (init as RequestInit | undefined)?.method === "DELETE",
   );
 
+// The day's evaluations are at 10:30 and 16:00: the tests read them at `time`.
+const realNow = Date.now;
+const readAt = (time: string) => {
+  const start = realNow();
+  const chosen = new Date(`${boliviaCivilDate(new Date())}T${time}:00.000-04:00`).getTime();
+  jest.spyOn(Date, "now").mockImplementation(() => chosen + realNow() - start);
+};
+
 describe("Evaluaciones in Horario (E-H14/H15)", () => {
+  beforeEach(() => readAt("08:00"));
+
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -130,6 +140,29 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(await screen.findByText("2 evaluaciones hoy")).toBeOnTheScreen();
   });
 
+  // V07-09: releasing it cancelled the appointment and rejected her transfer.
+  it("says what happens to a payment still in review, and never «Pagada»", async () => {
+    const cancel = jest.fn(() => new Response(null, { status: 204 }));
+    const inReview = { ...isabel, paymentApproved: false };
+    const { screen } = await openEvaluations("coordinator", [inReview], {
+      "DELETE /api/v1/administrator/evaluations/evaluation-isabel": cancel,
+    });
+
+    await fireEvent.press(await screen.findByTestId("evaluation-row-evaluation-isabel"));
+    await screen.findByTestId("evaluation-hero");
+    expect(screen.queryByText("Pagada")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Liberar horario" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
+
+    const sheet = within(await screen.findByTestId("cancel-evaluation-sheet"));
+    expect(sheet.getByText("¿Cancelar esta evaluación?")).toBeOnTheScreen();
+    expect(sheet.getByText("Le avisamos y el horario queda libre")).toBeOnTheScreen();
+    expect(sheet.getByText("Su pago aún no está aprobado: queda rechazado")).toBeOnTheScreen();
+    expect(sheet.queryByText(/^Puede reservar otra/)).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1));
+  });
+
   it("cancels an included evaluation for the Administrator (E-H15b/H15c)", async () => {
     const cancel = jest.fn(() => new Response(null, { status: 204 }));
     const { screen } = await openEvaluations("administrator", [isabel, sofiaEvaluation], {
@@ -191,6 +224,20 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(screen.queryByText("Plan")).toBeNull();
     expect(screen.queryByText("Vence")).toBeNull();
     expect(screen.queryByText("Teléfono")).toBeNull();
+  });
+
+  // Audit V07-02: once it starts it took place; nobody frees its time.
+  it.each([
+    ["10:29", true],
+    ["10:31", false],
+  ])("offers «Liberar horario» only before the start (%s)", async (time, offered) => {
+    readAt(time);
+    const { screen } = await openEvaluations("coordinator", [isabel]);
+
+    await fireEvent.press(await screen.findByTestId("evaluation-row-evaluation-isabel"));
+
+    expect(await screen.findByTestId("evaluation-hero")).toBeOnTheScreen();
+    expect(screen.queryByTestId("evaluation-end") !== null).toBe(offered);
   });
 
   it("opens the detail in the tablet's centred column (E-H14T/H15T)", async () => {

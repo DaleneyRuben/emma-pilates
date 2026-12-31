@@ -6,6 +6,8 @@ import {
   requiredPhone,
   type PhoneValue,
 } from "../../components/form/phone-value";
+import { bolivianosText } from "../../components/form/money-field";
+import { parseBolivianos } from "../../lib/money";
 import { holdsEveryBranch, staffRoles, type StaffRole } from "../people-search";
 import { defaultPayPeriod, payPeriods } from "./pay-period/pay-period-options";
 
@@ -37,6 +39,8 @@ const staffSchema = (phone: z.ZodType<string | null, PhoneValue>) =>
       branchIds: z.array(z.string()),
       // AFT-026: a new Trainer's pay period; «Editar» saves it on its own.
       payPeriod: z.enum(payPeriods).optional(),
+      // V12-5: a new Nutritionist's pay per Evaluation, as it is typed.
+      evaluationPay: z.string().optional(),
     })
     .refine(
       (values) => !needsBranches(values.role) || values.branchIds.length > 0,
@@ -46,6 +50,18 @@ const staffSchema = (phone: z.ZodType<string | null, PhoneValue>) =>
         // Say it together with the other fields' errors, not after them.
         when: ({ value }) =>
           needsBranches((value as { role?: unknown } | undefined)?.role),
+      },
+    )
+    .refine(
+      ({ role, evaluationPay }) =>
+        role !== "nutritionist" ||
+        evaluationPay === undefined ||
+        (parseBolivianos(evaluationPay) ?? 0) > 0,
+      {
+        path: ["evaluationPay"],
+        message: "Escribe un monto como 50,00.",
+        when: ({ value }) =>
+          (value as { role?: unknown } | undefined)?.role === "nutritionist",
       },
     );
 
@@ -63,6 +79,9 @@ export type TrainerBranchesInput = z.input<typeof trainerBranchesSchema>;
 export type StaffFormInput = z.input<typeof staffCreateSchema>;
 export type StaffFormOutput = z.output<typeof staffCreateSchema>;
 
+// Owner, 2026-12-30: what an Evaluation usually pays; she can change it.
+const usualEvaluationPayCentavos = 5_000;
+
 export const emptyStaffForm = (): StaffFormInput => ({
   name: "",
   email: "",
@@ -71,4 +90,5 @@ export const emptyStaffForm = (): StaffFormInput => ({
   gender: "" as StaffGenderCode,
   branchIds: [],
   payPeriod: defaultPayPeriod,
+  evaluationPay: bolivianosText(usualEvaluationPayCentavos),
 });

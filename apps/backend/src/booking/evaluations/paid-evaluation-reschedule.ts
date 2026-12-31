@@ -150,6 +150,9 @@ export const movePaidEvaluation = async (
       slotReleasedAt: null,
     },
   });
+  if (found.slotReleasedAt === null) {
+    await releaseSlot(transaction, found.evaluationSlotId, input.now);
+  }
   const actor = auditActorOf(input.principal);
   await transaction.auditRecord.create({
     data: {
@@ -214,6 +217,14 @@ export const releaseConfirmedPaidEvaluation = async (
   }
   // Released already: the Client was told once and keeps waiting.
   if (evaluation.slotReleasedAt !== null) return true;
+  // It took place: she would get another free, and nobody would be paid for
+  // this one (audit V07-02).
+  if (input.now >= evaluation.slot.startsAt) {
+    throw new EvaluationRuleError(
+      'evaluation_started',
+      'The Evaluation has already started',
+    );
+  }
   await transaction.evaluation.update({
     where: { id: evaluation.id },
     data: { slotReleasedAt: input.now },

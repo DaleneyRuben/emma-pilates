@@ -1,12 +1,11 @@
 import type { EvaluationSlotDto } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   colors,
   formatBolivianos,
   radii,
   spacing,
   Text,
-  useMountedAt,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -38,7 +37,7 @@ export function NextSlots({
   days: OpenDay[];
   onPick: (slot: EvaluationSlotDto) => void;
 }) {
-  const today = boliviaCivilDate(new Date(useMountedAt()));
+  const today = useBoliviaDay();
   const slots = days.flatMap((day) => day.slots).slice(0, 3);
   const differs = (pick: (slot: EvaluationSlotDto) => string) => new Set(slots.map(pick)).size > 1;
   const captions = (slot: EvaluationSlotDto) => [

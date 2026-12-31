@@ -39,17 +39,18 @@ const openReview = async (
   review: FreezeReviewDto,
   entry: string,
   rowLabel = "Revisar la pausa de",
+  role: "administrator" | "coordinator" = "administrator",
 ) => {
   const requested = review.state === "requested";
   const fetcher = routeFetcher({
-    "/api/v1/staff-members/current": () => jsonResponse(profile),
+    "/api/v1/staff-members/current": () => jsonResponse({ ...profile, role }),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
     "/api/v1/administrator/freezes": () => jsonResponse(requested ? [review] : []),
     "/api/v1/administrator/freezes/decided": () => jsonResponse(requested ? [] : [review]),
     [`/api/v1/administrator/freezes/${review.id}`]: () => jsonResponse(review),
   });
-  const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+  const screen = await render(<App runtime={createStaffRuntime(fetcher, role)} />);
   await waitFor(() => expect(screen.getByRole("button", { name: entry })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole("button", { name: entry }));
   const row = `${rowLabel} ${review.clientName}`;
@@ -125,6 +126,34 @@ describe("freeze review", () => {
         screen.getByText("Ya empezó: recházala y dile que pida otra desde mañana."),
       ).toBeOnTheScreen(),
     );
+  });
+
+  // Audit V05-02: «No pudimos guardar la decisión.» and no reason.
+  it("says that a payment is to regularize instead of offering to approve", async () => {
+    const screen = await openReview(
+      { ...requestedFreeze, paymentHeld: true },
+      "Pausas, 1, Por revisar",
+    );
+
+    expect(
+      screen.getByText("Hay un pago por regularizar. Resuélvelo antes de aprobar la pausa."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toBeOnTheScreen();
+  });
+
+  it("tells the Coordinator who solves it", async () => {
+    const screen = await openReview(
+      { ...requestedFreeze, paymentHeld: true },
+      "Pausas, 1, Por aprobar",
+      undefined,
+      "coordinator",
+    );
+
+    expect(
+      await screen.findByText("Hay un pago por regularizar. Lo resuelve Administración."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
   });
 
   // FIX-089's confirmation for a refusal is now E9 B's own step: see

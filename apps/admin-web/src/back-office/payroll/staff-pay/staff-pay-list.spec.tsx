@@ -1,6 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import { http } from "msw";
 import { apiUrl, jsonResponse, server, useMockServer } from "../../../test/msw";
+import {
+  allBranchesHandler,
+  member,
+  staffMembersPath,
+  staffPage,
+} from "../../../test/people-fixtures";
 import { payrollStaffHandler } from "../../../test/payroll-fixtures";
 import { renderAdmin } from "../../../test/render-admin";
 import { signedInHandlers } from "../../../test/session-handlers";
@@ -115,5 +121,81 @@ describe("Sueldos › Personal", () => {
         "Noviembre de 2026: nadie tiene un sueldo por pagar ni pagado.",
       ),
     ).toBeInTheDocument();
+  });
+
+  // V12-5 A (owner, 2026-12-30): her evaluations are owed, and no row says it.
+  it.each([
+    ["beside other pay", () => november()],
+    ["when nobody else has pay", () => staffPay([])],
+  ])(
+    "names the Nutritionist without an amount and leads to write it, %s",
+    async (_, month) => {
+      const gabriela = member("08", "Gabriela Rojas", { role: "nutritionist" });
+      server.use(
+        http.get(apiUrl(staffPayPath), () =>
+          jsonResponse({
+            ...month(),
+            withoutAmount: [
+              {
+                staffMemberId: gabriela.id,
+                staffMemberName: gabriela.name,
+                month: null,
+              },
+            ],
+          }),
+        ),
+        allBranchesHandler(),
+        http.get(apiUrl(staffMembersPath), () =>
+          jsonResponse(staffPage([gabriela])),
+        ),
+      );
+      const { user } = renderAdmin("/dinero/sueldos?month=2026-11");
+
+      expect(
+        await screen.findByText(
+          "Gabriela Rojas no tiene pago por evaluación. Escríbelo para calcular lo que se le debe.",
+        ),
+      ).toBeVisible();
+      const link = screen.getByRole("link", { name: /^Escribir el monto/ });
+      expect(link).toHaveTextContent("Escribir el monto");
+      await user.click(link);
+
+      const panel = await screen.findByRole("region", {
+        name: "Editar miembro",
+      });
+      expect(await within(panel).findByText("Sueldo")).toBeVisible();
+      expect(within(panel).getByDisplayValue("Gabriela Rojas")).toBeVisible();
+    },
+  );
+
+  it("names the month when her amount starts later", async () => {
+    server.use(
+      http.get(apiUrl(staffPayPath), () =>
+        jsonResponse({
+          ...november(),
+          withoutAmount: [
+            {
+              staffMemberId: "gabriela",
+              staffMemberName: "Gabriela Rojas",
+              month: "2026-10",
+            },
+          ],
+        }),
+      ),
+    );
+    renderAdmin("/dinero/sueldos?month=2026-11");
+
+    expect(
+      await screen.findByText(
+        "Gabriela Rojas no tiene pago por evaluación en octubre. Escríbelo para calcular lo que se le debe.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("says nothing when every Nutritionist has her amount", async () => {
+    renderAdmin("/dinero/sueldos?month=2026-11");
+    await rowOf("Daniela Ortiz");
+
+    expect(screen.queryByText(/no tiene pago por evaluación/)).toBeNull();
   });
 });

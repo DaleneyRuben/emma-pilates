@@ -1,5 +1,6 @@
 import {
   EvaluationState,
+  PaymentState,
   type Prisma,
   type PrismaClient,
 } from '../../generated/prisma/client';
@@ -20,7 +21,8 @@ export type AdminEvaluationQuery = {
   branchId?: string;
 };
 
-// Staff usability 2.1: «Pagada» or «Incluida», never the payment state.
+// Staff usability 2.1: how it is covered; `paymentApproved` says apart whether
+// its transfer was approved (audit V07-09).
 const coverageOf = (paymentId: string | null): 'paid' | 'included' =>
   paymentId === null ? 'included' : 'paid';
 
@@ -56,7 +58,10 @@ export const listAdminEvaluations = async (
 ) => {
   const forClient = query.clientId !== undefined;
   const where: Prisma.EvaluationWhereInput = {
-    state: EvaluationState.BOOKED,
+    // Her file keeps the one she missed (audit V07-12); an agenda does not.
+    state: forClient
+      ? { in: [EvaluationState.BOOKED, EvaluationState.NO_SHOW] }
+      : EvaluationState.BOOKED,
     // A released slot is no appointment (walkthrough finding 67); her
     // file still lists the Evaluation she paid for.
     ...(forClient ? { clientId: query.clientId } : { slotReleasedAt: null }),
@@ -80,7 +85,9 @@ export const listAdminEvaluations = async (
       select: {
         id: true,
         clientId: true,
+        state: true,
         paymentId: true,
+        payment: { select: { state: true } },
         client: clientContactSelect,
         slot: {
           select: {
@@ -115,6 +122,10 @@ export const listAdminEvaluations = async (
         endsAt: row.slot.endsAt,
         kind: kindOf(row.clientId, row.slot.startsAt),
         coverage: coverageOf(row.paymentId),
+        ...(row.payment === null
+          ? {}
+          : { paymentApproved: row.payment.state === PaymentState.CONFIRMED }),
+        missed: row.state === EvaluationState.NO_SHOW,
         planName: plan?.planNameSnapshot ?? null,
         planEndsOn: plan === undefined ? null : civil(plan.endsOn),
       };

@@ -2,6 +2,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaInstant } from '../../time/bolivia-time';
 import { requireAdministrator } from '../back-office-errors';
+import { evaluationsWithoutAmount } from './evaluations-without-amount';
 import { monthPeriod } from './pay-period';
 import {
   approvableOn,
@@ -111,6 +112,22 @@ export const createPrismaStaffPay = (
         },
       },
     });
+    // V12-5: who held Evaluations by this month that no amount pays yet.
+    const withoutAmount = new Map<
+      string,
+      { staffMemberId: string; staffMemberName: string; month: Date | null }
+    >();
+    for (const held of await evaluationsWithoutAmount(prisma, {
+      now,
+      before: window.until,
+    })) {
+      if (withoutAmount.has(held.staffMemberId)) continue;
+      withoutAmount.set(held.staffMemberId, {
+        staffMemberId: held.staffMemberId,
+        staffMemberName: held.staffMemberName,
+        month: held.hasAnyAmount ? held.month : null,
+      });
+    }
     const qrs = await prisma.staffPayoutQr.findMany({
       where: {
         staffMemberId: {
@@ -162,6 +179,7 @@ export const createPrismaStaffPay = (
     return {
       month: window.from,
       rows: listed,
+      withoutAmount: [...withoutAmount.values()],
       ...summarizeStaffPay(
         listed.map((row) => ({
           staffMemberId: row.statement.staffMemberId,

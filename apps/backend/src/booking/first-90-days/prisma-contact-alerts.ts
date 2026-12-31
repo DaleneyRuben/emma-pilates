@@ -9,9 +9,11 @@ import {
   AuditOutcome,
   BookingState,
   ContactAlertReason as PrismaContactAlertReason,
+  PaymentState,
 } from '../../generated/prisma/enums';
 import { clientPhotoOf } from '../client/client-photo-of';
 import { pausedOn } from '../health-pause/paused-on';
+import { realPlanSaleWhere } from '../payments/real-plan-sale';
 import { classesLeftOf } from './classes-left';
 import type { LastContact } from './client-contact';
 import type { ContactAlertReason } from './first-90-days-alerts';
@@ -64,6 +66,21 @@ export const createPrismaContactAlerts = (
             deletedAt: null,
             // Nobody calls her while she is paused (booking ADR-0017).
             healthPauses: { none: pausedOn(boliviaDate(now())) },
+          },
+          // Who sent the receipt of her next Plan is not asked to renew; a
+          // rejected one lists her again.
+          NOT: {
+            reason: {
+              in: [
+                PrismaContactAlertReason.PLAN_ENDS_WITHIN_5_DAYS,
+                PrismaContactAlertReason.PLAN_EXPIRED_NOT_RENEWED,
+              ],
+            },
+            client: {
+              payments: {
+                some: { ...realPlanSaleWhere, state: PaymentState.PENDING },
+              },
+            },
           },
         },
         orderBy: [{ openedAt: 'asc' }, { id: 'asc' }],

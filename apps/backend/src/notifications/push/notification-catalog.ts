@@ -25,6 +25,9 @@ const catalog: Record<string, PushPresentation> = {
   // and Nutritionist. Theirs says a count, never a Client or a time.
   studio_closed: { sound: true, lockScreen: 'entry' },
   session_rescheduled_by_studio: { sound: true, lockScreen: 'entry' },
+  // V02-12 (owner, 2026-12-30): what the studio booked or cancelled for her.
+  booking_made_by_studio: { sound: true, lockScreen: 'entry' },
+  booking_cancelled_by_studio: { sound: true, lockScreen: 'entry' },
   session_assigned: { sound: true, lockScreen: 'entry' },
   evaluation_reminder_day: {
     sound: true,

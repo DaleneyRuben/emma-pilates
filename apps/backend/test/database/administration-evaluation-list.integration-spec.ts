@@ -1,4 +1,5 @@
 import { createPrismaOversight } from '../../src/booking/administration/prisma-oversight';
+import { createPrismaEvaluationCommands } from '../../src/booking/evaluations/prisma-evaluation-commands';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
 import {
   branchIdOf,
@@ -141,5 +142,52 @@ describe('Prisma administration Evaluation list for AW25', () => {
       ['Ana Justiniano', 'first'],
     ]);
     expect(page.totalItems).toBe(2);
+  });
+
+  // Audit V07-12: a missed Evaluation used to leave her file and her app.
+  it('keeps a missed one in her file and her history, not in the agenda', async () => {
+    const ana = deterministicId('test-client:ana');
+    const missed = await world.prisma.evaluation.findFirstOrThrow({
+      where: { clientId: ana },
+      orderBy: { slot: { startsAt: 'asc' } },
+      select: { id: true, slot: { select: { startsAt: true } } },
+    });
+    const later = new Date(missed.slot.startsAt.getTime() + 60_000);
+    const commands = createPrismaEvaluationCommands(world.prisma, {
+      now: () => later,
+    });
+    const client = await world.principalOf(
+      (
+        await world.prisma.account.findFirstOrThrow({
+          where: { clientId: ana },
+        })
+      ).email,
+    );
+    await commands.recordEvaluationNoShow(missed.id, await administrator());
+
+    const file = await oversight().listEvaluations(
+      { clientId: ana, page: 1, pageSize: 20 },
+      await administrator(),
+    );
+    expect(file.items.map((item) => item.missed)).toEqual([false, true]);
+    const agenda = await oversight().listEvaluations(
+      range,
+      await administrator(),
+    );
+    expect(agenda.items.map((item) => item.evaluationId)).not.toContain(
+      missed.id,
+    );
+    const past = await commands.listClientEvaluations(
+      { scope: 'past' },
+      client,
+    );
+    expect(past.items).toEqual([
+      expect.objectContaining({ id: missed.id, state: 'no_show' }),
+    ]);
+    const upcoming = await commands.listClientEvaluations(
+      { scope: 'upcoming' },
+      client,
+    );
+    expect(upcoming.items.map(({ id }) => id)).not.toContain(missed.id);
   });
 });

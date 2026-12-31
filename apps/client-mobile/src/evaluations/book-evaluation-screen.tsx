@@ -28,6 +28,7 @@ import {
   TabletColumn,
   Text,
   usePushNotifications,
+  type InvoiceData,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -35,10 +36,13 @@ import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
+import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
+import { PaymentInvoice } from "../payments/payment-invoice";
 import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
 import { pickReceipt, type AttachedReceipt } from "../payments/receipt-upload";
 import { TransferQrCard } from "../payments/transfer-qr-card";
+import { usePaymentInvoice } from "../payments/use-payment-invoice";
 import { idempotency, uploadImage } from "../uploads/image-upload";
 import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
 import { useEvaluationWindow } from "./evaluation-window";
@@ -71,6 +75,8 @@ const problemMessage = (body: unknown, cancelWindow: string | null): string => {
   );
 };
 
+const receiptFailure = "Reservamos la evaluación, pero no pudimos adjuntar el comprobante.";
+
 export function BookEvaluationScreen({
   route,
 }: {
@@ -87,8 +93,15 @@ export function BookEvaluationScreen({
   const [uploading, setUploading] = useState(false);
   const [receipt, setReceipt] = useState<AttachedReceipt | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Audit V09-22: the same «Factura» as a Plan's payment.
+  const invoice = usePaymentInvoice(undefined);
   // One key per confirmation screen, so a retried tap replays the same booking.
   const idempotencyKey = useRef(randomUUID());
+  // The invoice that first tap carried: if its answer was lost, the server
+  // knows the booking with it and refuses the key with another one.
+  const sentInvoice = useRef<InvoiceData | null>(null);
+  // Booked with its receipt still to attach: a new tap only attaches it.
+  const [booking, setBooking] = useState<ClientEvaluationDto | null>(null);
 
   const attach = async () => {
     setMessage(null);
@@ -106,20 +119,33 @@ export function BookEvaluationScreen({
     }
   };
 
+  const book = async () => {
+    const options = { headers: { "idempotency-key": idempotencyKey.current } };
+    if (slot.included) return bookEvaluation(slot.id, options, fetcher);
+    const pay = (invoiceData: InvoiceData | null) =>
+      bookPaidEvaluation(slot.id, { invoiceData }, options, fetcher);
+    const earlier = sentInvoice.current;
+    sentInvoice.current = invoice.payload;
+    const response = await pay(invoice.payload);
+    if (problemCode(response.data) !== "idempotency_key_reused") return response;
+    sentInvoice.current = earlier;
+    return pay(earlier);
+  };
+
   const confirm = async () => {
     if (!slot.included && receipt === null) return;
     setSubmitting(true);
     setMessage(null);
-    let booked = false;
+    let booked = booking;
     try {
-      const book = slot.included ? bookEvaluation : bookPaidEvaluation;
-      const response = await book(
-        slot.id,
-        { headers: { "idempotency-key": idempotencyKey.current } },
-        fetcher,
-      );
-      if (response.status === 201) {
-        booked = true;
+      if (booked === null) {
+        const response = await book();
+        if (response.status !== 201) {
+          setMessage(problemMessage(response.data, cancelWindow));
+          return;
+        }
+        booked = response.data;
+        setBooking(booked);
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: getListEvaluationSlotsQueryKey() }),
           queryClient.invalidateQueries({
@@ -127,34 +153,31 @@ export function BookEvaluationScreen({
           }),
         ]);
       }
-      if (response.status === 201 && !slot.included && receipt !== null) {
+      if (!slot.included && receipt !== null) {
         const attached = await attachEvaluationReceipt(
-          response.data.id,
+          booked.id,
           { imageAssetId: receipt.imageAssetId },
           idempotency(),
           fetcher,
         );
         if (attached.status !== 204) {
-          setMessage("Reservamos la evaluación, pero no pudimos adjuntar el comprobante.");
+          setMessage(receiptFailure);
           return;
         }
       }
-      if (response.status === 201) {
-        offerPushPermission();
-        navigation.popTo("EvaluationAvailability", { confirmed: response.data });
-        return;
-      }
-      setMessage(problemMessage(response.data, cancelWindow));
+      offerPushPermission();
+      navigation.popTo("EvaluationAvailability", { confirmed: booked });
     } catch {
       setMessage(
-        booked
-          ? "Reservamos la evaluación, pero no pudimos adjuntar el comprobante."
-          : "No pudimos reservar la evaluación. Inténtalo de nuevo.",
+        booked === null ? "No pudimos reservar la evaluación. Inténtalo de nuevo." : receiptFailure,
       );
     } finally {
       setSubmitting(false);
     }
   };
+
+  const shownMessage =
+    message ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
   return (
     <Screen edges={footerEdges} style={styles.screen}>
@@ -227,9 +250,10 @@ export function BookEvaluationScreen({
                   />
                 </View>
               </View>
+              {booking === null ? <PaymentInvoice invoice={invoice} /> : null}
             </>
           )}
-          {message !== null ? <NoticeRow danger message={message} /> : null}
+          {shownMessage !== null ? <NoticeRow danger message={shownMessage} /> : null}
         </TabletColumn>
       </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
@@ -237,7 +261,7 @@ export function BookEvaluationScreen({
         <TabletColumn gap={spacing.smd} width={520}>
           <PrimaryButton
             busy={submitting}
-            disabled={!slot.included && (receipt === null || uploading)}
+            disabled={!slot.included && (receipt === null || uploading || invoice.loading)}
             label="Confirmar evaluación"
             onPress={() => void confirm()}
           />

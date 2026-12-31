@@ -40,6 +40,7 @@ describe("freezeSummary", () => {
       range: "Del lun 16 al dom 22 nov",
       days: "7 días",
       frozenDays: 7,
+      addedDays: 7,
       newEndsOn: "2027-02-06",
       newEnd: "sáb 6 feb",
       was: "antes, el sáb 30 ene",

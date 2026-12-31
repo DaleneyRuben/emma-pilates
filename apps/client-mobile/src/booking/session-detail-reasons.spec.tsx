@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { formatCivilDate } from "../home/home-format";
 import { payment } from "../payments/purchase-test-support";
 import { jsonResponse } from "../test-support";
 import { expectNeutralReason, expectNoCancelRow } from "./blocked-footer-test-support";
-import { openDetail } from "./session-detail-test-support";
+import { openDetail, startsAt, subscription } from "./session-detail-test-support";
 
 const inReview = "Tu pago está en revisión. Podrás reservar cuando lo confirmemos.";
 
@@ -58,6 +59,68 @@ describe("Client Session detail when Reservar is off", () => {
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     expectNoCancelRow(screen);
+  });
+
+  // Audit V02-05: five classes left, and the class is after her Plan's last day.
+  describe("a class after her Plan ends", () => {
+    const today = boliviaCivilDate(new Date());
+    const tomorrow = new Date(startsAt.getTime() + 24 * 60 * 60 * 1_000);
+    const plan = subscription(5).subscription;
+    const openTomorrow = (
+      routes: Parameters<typeof openDetail>[0] = {},
+      next: { startsOn: string } | null = null,
+      seats = 3,
+    ) =>
+      openDetail(
+        {
+          "/api/v1/clients/current/subscription": () =>
+            jsonResponse({
+              status: "expiring_soon",
+              subscription: { ...plan, endsOn: today },
+              nextSubscription: next === null ? null : { ...plan, id: "subscription-2", ...next },
+            }),
+          ...routes,
+        },
+        5,
+        seats,
+        {},
+        tomorrow,
+      );
+    const reason = `Tu plan termina el ${formatCivilDate(today)}.`;
+
+    it.each([
+      ["with places", 3],
+      ["full", 0],
+    ])("says when it ends and offers the next one, %s", async (_, seats) => {
+      const { screen } = await openTomorrow({}, null, seats);
+
+      expectNeutralReason(screen, reason);
+      expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+      expectNoCancelRow(screen);
+    });
+
+    it("puts her next payment in review first", async () => {
+      const { screen } = await openTomorrow({
+        "/api/v1/payments/current": () => jsonResponse(pendingPayment),
+      });
+
+      expectNeutralReason(screen, inReview);
+      expect(screen.queryByText(reason)).toBeNull();
+    });
+
+    it("names the next Plan's start before it, and books what it covers", async () => {
+      const later = addCivilDays(today, 9);
+      const { screen } = await openTomorrow({}, { startsOn: later });
+      expectNeutralReason(screen, `Tu plan empieza el ${formatCivilDate(later)}.`);
+      expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+      await cleanup();
+      clearMobileQueryCache();
+
+      const covered = await openTomorrow({}, { startsOn: addCivilDays(today, 1) });
+      expect(covered.screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
+    });
   });
 
   it("says the payment is in review and opens Estado del pago (C04e)", async () => {

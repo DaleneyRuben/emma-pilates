@@ -89,6 +89,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
       http.get(apiUrl(salariesPath(camila.id)), () =>
         jsonResponse({
           kind: "monthly",
+          owedSince: null,
           history: [
             {
               amountCentavos: 280_000,
@@ -106,6 +107,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
       http.get(apiUrl(salariesPath(paula.id)), () =>
         jsonResponse({
           kind: "monthly",
+          owedSince: null,
           history: [
             {
               amountCentavos: 350_000,
@@ -116,7 +118,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
         }),
       ),
       http.get(apiUrl(salariesPath(sofia.id)), () =>
-        jsonResponse({ kind: "per_evaluation", history: [] }),
+        jsonResponse({ kind: "per_evaluation", owedSince: null, history: [] }),
       ),
       ...[camila, paula, sofia].map((one) =>
         http.post(apiUrl(salariesPath(one.id)), async ({ request }) => {
@@ -124,7 +126,11 @@ describe("AW24 Editar miembro › Sueldo", () => {
             path: new URL(request.url).pathname,
             body: await request.json(),
           });
-          return jsonResponse({ kind: "monthly", history: [] });
+          return jsonResponse({
+            kind: "monthly",
+            owedSince: null,
+            history: [],
+          });
         }),
       ),
     );
@@ -237,11 +243,72 @@ describe("AW24 Editar miembro › Sueldo", () => {
     );
   });
 
+  it("starts a Nutritionist's pay in the first month she is owed evaluations (V12-5 A)", async () => {
+    server.use(
+      http.get(apiUrl(salariesPath(sofia.id)), () =>
+        jsonResponse({
+          kind: "per_evaluation",
+          owedSince: lastMonth,
+          history: [],
+        }),
+      ),
+    );
+    const { panel, user } = await openMember("Sofía Mercado");
+    const section = within(panel).getByRole("region", { name: "Sueldo" });
+    const from = await within(section).findByLabelText("Desde");
+    expect(from).toHaveDisplayValue(long(lastMonth));
+    expect(within(from).getAllByRole("option")).toHaveLength(14);
+
+    await user.type(
+      within(section).getByLabelText("Nuevo pago por evaluación"),
+      "50",
+    );
+    await user.click(
+      within(panel).getByRole("button", { name: "Guardar cambios" }),
+    );
+    await waitFor(() =>
+      expect(posted).toEqual([
+        {
+          path: salariesPath(sofia.id),
+          body: { amountCentavos: 5_000, effectiveFrom: lastMonth },
+        },
+      ]),
+    );
+  });
+
+  it("keeps a raise for next month when an earlier month has no amount", async () => {
+    server.use(
+      http.get(apiUrl(salariesPath(sofia.id)), () =>
+        jsonResponse({
+          kind: "per_evaluation",
+          owedSince: lastMonth,
+          history: [
+            {
+              amountCentavos: 5_000,
+              effectiveFrom: thisMonth,
+              effectiveUntil: null,
+            },
+          ],
+        }),
+      ),
+    );
+    const { panel } = await openMember("Sofía Mercado");
+    const from = await within(
+      within(panel).getByRole("region", { name: "Sueldo" }),
+    ).findByLabelText("Desde");
+
+    expect(from).toHaveDisplayValue(long(nextMonth));
+    expect(
+      within(from).getByRole("option", { name: long(lastMonth) }),
+    ).toBeInTheDocument();
+  });
+
   it("says only the month before when an evaluation paid another amount earlier", async () => {
     server.use(
       http.get(apiUrl(salariesPath(sofia.id)), () =>
         jsonResponse({
           kind: "per_evaluation",
+          owedSince: null,
           history: [
             {
               amountCentavos: 5_000,

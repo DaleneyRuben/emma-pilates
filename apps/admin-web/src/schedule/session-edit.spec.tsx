@@ -50,7 +50,7 @@ const openSession = async (name: RegExp, tab?: string) => {
 describe("AW03 Editar clase on a desktop browser", () => {
   useMockServer();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
     );
@@ -381,7 +381,7 @@ describe("AW03 Editar clase on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => {
-    server.use(...signedInHandlers(), ...sessionFormHandlers());
+    server.use(...sessionFormHandlers(), ...signedInHandlers());
     server.use(
       http.get(apiUrl(sessionsPath), () => jsonResponse(weekSessions)),
     );

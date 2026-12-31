@@ -62,6 +62,7 @@ describe('createStaffMember', () => {
         period: 'MONTHLY',
         effectiveFrom: new Date('2026-09-23T00:00:00.000Z'),
       },
+      evaluationPay: null,
       pendingExpiresAt: new Date(now.getTime() + 30 * day),
       activationExpiresAt: new Date(now.getTime() + 7 * day),
     });

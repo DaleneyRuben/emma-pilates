@@ -34,28 +34,38 @@ export const decideHealthPauseRemoval = async (
     current,
   });
   const closed = loaded.facts.closedDays ?? noClosedDays;
-  const freezes = await restorableFreezes(transaction, current, now);
-  const { planDates: without, sales } = withoutHealthPause(
-    loaded.facts,
-    current.subscriptionId,
-    freezes.map((effect) => ({
-      freezeId: effect.freezeId,
-      subscriptionId: effect.freeze.subscriptionId,
-      // One beyond the end a renewal left its plan with had given it none.
-      days:
-        effect.freeze.startsOn >
-        (loaded.stored.get(effect.freeze.subscriptionId)?.endsOn ??
-          effect.freeze.startsOn)
-          ? 0
-          : openDaysIn(
-              {
-                startsOn: effect.freeze.startsOn,
-                endsOn: effect.endsOnBefore,
-              },
-              closed,
-            ),
-    })),
-  );
+  const withFreezes = (effects: StoredHealthPause['freezeEffects']) =>
+    withoutHealthPause(
+      loaded.facts,
+      current.subscriptionId,
+      effects.map((effect) => ({
+        freezeId: effect.freezeId,
+        subscriptionId: effect.freeze.subscriptionId,
+        // One beyond the end a renewal left its plan with had given it none.
+        days:
+          effect.freeze.startsOn >
+          (loaded.stored.get(effect.freeze.subscriptionId)?.endsOn ??
+            effect.freeze.startsOn)
+            ? 0
+            : openDaysIn(
+                {
+                  startsOn: effect.freeze.startsOn,
+                  endsOn: effect.endsOnBefore,
+                },
+                closed,
+              ),
+      })),
+    );
+  const candidates = await restorableFreezes(transaction, current, now);
+  // A new Opening Date may have moved a plan past its Freeze. The start that
+  // counts is the one the plan has with this pause off, which had moved it too.
+  const { planDates: starts } = withFreezes(candidates);
+  const freezes = candidates.filter(({ freeze }) => {
+    const plan = starts.get(freeze.subscriptionId);
+    // The plan of a voided sale is not among them, and its Freeze went with it.
+    return plan !== undefined && plan.startsOn <= freeze.startsOn;
+  });
+  const { planDates: without, sales } = withFreezes(freezes);
   if (
     leavesPauseOutside(
       loaded.facts.otherPauses,

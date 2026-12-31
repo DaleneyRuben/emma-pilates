@@ -5,9 +5,9 @@ import {
   listStaffMembers,
   recordSalaryPayment,
   updateSalaryPayment,
-  type AdminSalaryPaymentDto,
   type AdminSalaryPaymentPageDto,
   type ListAdminSalaryPaymentsParams,
+  type PayStatementApprovalDto,
   type SalaryPaymentInputDto,
   type StaffMemberPageDto,
 } from "@pilates/api-contracts";
@@ -21,6 +21,10 @@ import { adminFetch } from "../../api/fetcher";
 import { idempotencyHeaders } from "../../api/idempotency-key";
 import { refreshAfterSalaryPayment } from "../back-office-cache";
 import type { PayrollSearch } from "./payroll-search";
+import {
+  payStatementRequest,
+  staffPayKeyPrefix,
+} from "./staff-pay/staff-pay-queries";
 
 // Studio-wide, so no key names the selected Branch (AW34 shows the selector
 // but ignores it here).
@@ -57,31 +61,39 @@ export const payrollStaffQueryOptions = () =>
   });
 
 type SalaryPaymentChange =
+  | { kind: "salary"; statementId: string; input: PayStatementApprovalDto }
   | { kind: "record"; input: SalaryPaymentInputDto; idempotencyKey: string }
   | { kind: "correct"; salaryPaymentId: string; input: SalaryPaymentInputDto };
 
-// AW12: record a payment once per Idempotency-Key, or correct one; both are
-// audited by the backend (BKO-001 D17).
+// AW12: pay a salary she is owed, record another payment once per
+// Idempotency-Key, or correct one; all are audited by the backend (BKO-001
+// D17). Any of them can change what is «Por pagar», and so can a refusal:
+// somebody else paid it first.
 export function useSalaryPaymentChange() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (
-      change: SalaryPaymentChange,
-    ): Promise<AdminSalaryPaymentDto> =>
-      (change.kind === "record"
-        ? await recordSalaryPayment(
+    mutationFn: async (change: SalaryPaymentChange): Promise<unknown> => {
+      switch (change.kind) {
+        case "salary":
+          return payStatementRequest(change.statementId, change.input);
+        case "record":
+          return recordSalaryPayment(
             change.input,
             idempotencyHeaders(change.idempotencyKey),
             adminFetch,
-          )
-        : await updateSalaryPayment(
+          );
+        case "correct":
+          return updateSalaryPayment(
             change.salaryPaymentId,
             change.input,
             undefined,
             adminFetch,
-          )
-      ).data as AdminSalaryPaymentDto,
+          );
+      }
+    },
     onSuccess: () => refreshAfterSalaryPayment(queryClient),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix }),
   });
 }

@@ -62,6 +62,7 @@ export const decideEvaluationTransfer = async (
           state: true,
           evaluationSlotId: true,
           slotReleasedAt: true,
+          attendedAt: true,
           slot: { select: { startsAt: true } },
         },
       },
@@ -170,7 +171,10 @@ const rejectEvaluationTransfer = async (
     evaluation.state === EvaluationState.BOOKED &&
     evaluation.slotReleasedAt === null &&
     isEvaluationBookable(evaluation.slot.startsAt, input.now, windowMinutes);
-  if (evaluation.state === EvaluationState.BOOKED && !keepsSlot) {
+  // «Asistió» is marked: it took place, so only its payment is rejected
+  // (audit V07-03).
+  const attended = evaluation.attendedAt !== null;
+  if (evaluation.state === EvaluationState.BOOKED && !keepsSlot && !attended) {
     await cancelEvaluationRow(transaction, {
       evaluation,
       now: input.now,
@@ -288,6 +292,7 @@ type EvaluationPayment = {
     state: EvaluationState;
     evaluationSlotId: string;
     slotReleasedAt: Date | null;
+    attendedAt: Date | null;
     slot: { startsAt: Date };
   };
 };

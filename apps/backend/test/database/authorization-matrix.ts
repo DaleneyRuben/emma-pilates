@@ -273,6 +273,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   // FIX-065: Clientas › «Exportar CSV», the same people as the list.
   'GET /api/v1/administrator/clients/export': both('allow'),
   'GET /api/v1/administrator/clients/{clientId}': both('allow'),
+  'GET /api/v1/administrator/clients/{clientId}/class-history': both('allow'),
   'PATCH /api/v1/administrator/clients/{clientId}': both('allow'),
   'POST /api/v1/administrator/clients/{clientId}/closure': administratorOnly(),
   'GET /api/v1/administrator/contact-alerts': both('allow'),

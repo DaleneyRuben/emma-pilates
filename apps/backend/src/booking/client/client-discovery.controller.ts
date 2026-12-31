@@ -212,12 +212,16 @@ export class ClientProfileController {
       ...(view.freezeMovesNextPlan === undefined
         ? {}
         : { freezeMovesNextPlan: view.freezeMovesNextPlan }),
+      ...(view.closedDays === undefined ? {} : { closedDays: view.closedDays }),
       // Walkthrough n.º 22 (C02j): whose code was not active yet.
       ...(view.inactiveInvite === undefined
         ? {}
         : { inactiveInvite: view.inactiveInvite }),
       // Follow-up 331: the hold, or the void that ended her Plan.
       ...(view.pause === undefined ? {} : { pause: view.pause }),
+      ...(view.otherObservedPayments === undefined
+        ? {}
+        : { otherObservedPayments: view.otherObservedPayments }),
       ...(view.classesRanOut === undefined
         ? {}
         : { classesRanOut: view.classesRanOut }),

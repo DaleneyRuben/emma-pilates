@@ -10,13 +10,13 @@ import {
   useLoadFailed,
   bookingStrip,
   bookingWindowDays,
-  boliviaCivilDate,
   civilDateRange,
   hasStarted,
   upcomingCivilDates,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { useMemo, useState } from "react";
@@ -42,7 +42,7 @@ export function useBrowseSessions(opening?: BrowseOpening) {
     () => bookedDays(upcoming.data?.status === 200 ? upcoming.data.data : []),
     [upcoming.data],
   );
-  const today = boliviaCivilDate(new Date());
+  const today = useBoliviaDay();
   const windowDays = bookingWindowDays(useStudioRules(fetcher));
   const dates = useMemo(() => upcomingCivilDates(today, windowDays), [today, windowDays]);
   const { strip, later } = bookingStrip(dates);

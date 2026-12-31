@@ -23,6 +23,7 @@ import { StyleSheet, View } from "react-native";
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
 import { forgetReceipt } from "./kept-receipt";
+import { StartDayQuestion } from "./start-day-question";
 
 type Next = () => Promise<void> | void;
 type Step =
@@ -97,6 +98,7 @@ export function ChangePlanSheet({
   onSend,
   onStatus,
   other = false,
+  startDay,
 }: {
   /** What the receipt is sent with is not here yet. */
   busy?: boolean;
@@ -109,6 +111,8 @@ export function ChangePlanSheet({
   onStatus: () => void;
   /** From another Plan's detail, which she was about to buy. */
   other?: boolean;
+  /** The day she chose now, when her open purchase of this Plan has another. */
+  startDay?: string;
 }) {
   const { busy, dismiss, step } = change;
   if (step === null) return null;
@@ -128,6 +132,26 @@ export function ChangePlanSheet({
   const warning = hasPhoto
     ? "Tienes una foto sin enviar: si ya pagaste, envíala."
     : "Si ya pagaste, no la cierres: envía tu comprobante.";
+  if (startDay !== undefined && purchase.startsOn !== undefined) {
+    return (
+      <FormSheet
+        locked={busy}
+        onClose={dismiss}
+        onDismissed={change.dismissed}
+        testID="change-plan-sheet"
+        visible={leaving !== true}
+      >
+        <StartDayQuestion
+          busy={busy}
+          chosen={startDay}
+          kept={purchase.startsOn}
+          onChange={() => void change.close(purchase, onClosed, true)}
+          onKeep={onSend}
+        />
+        {failed ? <CloseFailure message="No pudimos cambiar el día. Inténtalo de nuevo." /> : null}
+      </FormSheet>
+    );
+  }
   return (
     <FormSheet
       locked={busy}
@@ -155,15 +179,19 @@ export function ChangePlanSheet({
         onPress={() => void change.close(purchase, onClosed, other)}
         tone="error"
       />
-      {failed ? (
-        <View accessibilityRole="alert" style={styles.failure}>
-          <Glyph color={colors.destructivo} name="alert" size={16} strokeWidth={1.7} />
-          <Text style={styles.failureText} tone="destructivo" variant="secundario">
-            No pudimos cerrar tu compra. Inténtalo de nuevo.
-          </Text>
-        </View>
-      ) : null}
+      {failed ? <CloseFailure message="No pudimos cerrar tu compra. Inténtalo de nuevo." /> : null}
     </FormSheet>
+  );
+}
+
+function CloseFailure({ message }: { message: string }) {
+  return (
+    <View accessibilityRole="alert" style={styles.failure}>
+      <Glyph color={colors.destructivo} name="alert" size={16} strokeWidth={1.7} />
+      <Text style={styles.failureText} tone="destructivo" variant="secundario">
+        {message}
+      </Text>
+    </View>
   );
 }
 

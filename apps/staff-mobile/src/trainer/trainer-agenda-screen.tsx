@@ -7,7 +7,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   BrandToast,
-  boliviaCivilDate,
   BoneList,
   BoneMainCard,
   BoneTitle,
@@ -25,6 +24,8 @@ import {
   usePullToRefresh,
   useStickyNotice,
   useRefetchOnFocus,
+  useBoliviaDay,
+  useChosenDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -71,9 +72,9 @@ export function TrainerAgendaScreen({
   const saved = useStickyNotice(route?.params?.attendanceSaved, dismissSaved);
   const fetcher = useStaffFetcher();
   const profile = useGetCurrentStaffMemberProfile({ fetcher });
-  const today = boliviaCivilDate(new Date());
+  const today = useBoliviaDay();
   const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
-  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedDate, setSelectedDate] = useChosenDay(today);
   // Redesign I01T (decision 7): on a tablet the chosen class's list stands beside the day.
   const [chosenId, setChosenId] = useState<string | undefined>();
   // FIX-042: the day's cancelled classes come too, shown muted in place.

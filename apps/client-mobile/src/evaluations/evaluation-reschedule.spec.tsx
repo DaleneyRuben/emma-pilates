@@ -3,6 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse, routeFetcher } from "../test-support";
 import {
+  availability,
   baseRoutes,
   boliviaInstant,
   dayName,
@@ -63,6 +64,47 @@ const openPicker = async (fetcher: typeof globalThis.fetch) => {
   expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
   return screen;
 };
+
+describe("The times her plan does not reach (audit V07-01)", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  const beyond = () => ({
+    ...availability,
+    planCoversEvaluation: true,
+    days: availability.days.map((day) => ({
+      ...day,
+      slots: day.slots.map((entry) => ({ ...entry, coveredByPlan: day.date === firstDay })),
+    })),
+  });
+
+  it("are not offered for a new one, and are to move the one she paid", async () => {
+    const booking = await openProfileRow(
+      routeFetcher(baseRoutes({ "/api/v1/evaluation-slots": () => jsonResponse(beyond()) })),
+      "Evaluación nutricional",
+    );
+    expect(await booking.findByRole("button", { name: dayName(firstDay) })).toBeOnTheScreen();
+    expect(booking.queryByRole("button", { name: dayName(secondDay) })).toBeNull();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const paid = upcomingEvaluation("evaluation-paid", boliviaInstant(firstDay, "09:45"), {
+      ...paidFields,
+      slotId: "slot-2",
+    });
+    const moving = await openPicker(
+      routeFetcher(
+        baseRoutes({
+          "/api/v1/evaluation-slots": () => jsonResponse(beyond()),
+          "/api/v1/evaluations?scope=upcoming": () => jsonResponse(page([paid])),
+        }),
+      ),
+    );
+    expect(await moving.findByRole("button", { name: dayName(secondDay) })).toBeOnTheScreen();
+  });
+});
 
 describe("Rescheduling a paid Evaluation", () => {
   afterEach(async () => {

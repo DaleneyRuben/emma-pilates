@@ -140,7 +140,12 @@ export class AdministratorPayStatementsController extends BackOfficeController {
     @Body() body: unknown,
   ): Promise<PayStatementDto> {
     const id = requireId(statementId, 'Invalid Pay Statement identifier');
-    const { receiptImageAssetId, amountCentavos, paidOn } = parsed(
+    const {
+      receiptImageAssetId,
+      amountCentavos,
+      paidOn,
+      expectedTotalCentavos,
+    } = parsed(
       parsePayStatementApproval(body),
       'Invalid Pay Statement approval',
     );
@@ -155,6 +160,9 @@ export class AdministratorPayStatementsController extends BackOfficeController {
               : { receiptImageAssetId }),
             ...(amountCentavos === undefined ? {} : { amountCentavos }),
             ...(paidOn === undefined ? {} : { paidOn }),
+            ...(expectedTotalCentavos === undefined
+              ? {}
+              : { expectedTotalCentavos }),
           },
           principal,
         ),

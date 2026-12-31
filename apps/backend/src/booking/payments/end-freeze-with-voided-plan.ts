@@ -9,13 +9,18 @@ import {
   addOpenDays,
   noClosedDays,
   openDaysIn,
+  type CivilRange,
+  type ClosedDays,
 } from '../studio-closures/closed-days';
 import { daysFrom } from '../health-pause/later-plans';
 import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
 } from '../health-pause/load-health-pause';
-import { type HealthPauseSale } from '../health-pause/plan-health-pause';
+import type {
+  HealthPausePlan,
+  HealthPauseSale,
+} from '../health-pause/plan-health-pause';
 import { withoutHealthPause } from '../health-pause/without-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -46,6 +51,33 @@ const bringSalesBack = async (
           data: { days: { increment: days } },
         }));
   }
+};
+
+/**
+ * The days not used yet, by the plan that has them. A new Opening Date may
+ * have moved the plan before this one over the Freeze, which then lengthened
+ * that one; the rest are its own.
+ */
+const unusedByPlan = (
+  plans: readonly HealthPausePlan[],
+  subscriptionId: string,
+  unused: CivilRange,
+  closed: ClosedDays,
+): Map<string, number> => {
+  const days = new Map<string, number>();
+  let own = openDaysIn(unused, closed);
+  for (const { id, kind, startsOn, endsOn } of plans) {
+    if (id === subscriptionId || kind !== 'paid') continue;
+    const inside = {
+      startsOn: startsOn > unused.startsOn ? startsOn : unused.startsOn,
+      endsOn: endsOn < unused.endsOn ? endsOn : unused.endsOn,
+    };
+    if (inside.startsOn > inside.endsOn) continue;
+    const covered = openDaysIn(inside, closed);
+    days.set(id, covered);
+    own -= covered;
+  }
+  return days.set(subscriptionId, own);
 };
 
 /**
@@ -86,22 +118,27 @@ export const endFreezeOfVoidedPlan = async (
     current: null,
   });
   const closed = loaded.facts.closedDays ?? noClosedDays;
-  const unused = openDaysIn(
+  const { plans } = loaded.facts;
+  const unused = unusedByPlan(
+    plans,
+    subscriptionId,
     { startsOn: running ? today : freeze.startsOn, endsOn: freeze.endsOn },
     closed,
   );
+  const [first] = plans
+    .filter(({ id }) => unused.has(id))
+    .sort((one, other) => one.startsOn.getTime() - other.startsOn.getTime());
   const { planDates, sales } = withoutHealthPause(
     {
       ...loaded.facts,
-      plans: loaded.facts.plans.map((plan) =>
-        plan.id === subscriptionId
-          ? { ...plan, endsOn: addOpenDays(plan.endsOn, -unused, closed) }
-          : plan,
-      ),
+      plans: plans.map((plan) => ({
+        ...plan,
+        endsOn: addOpenDays(plan.endsOn, -(unused.get(plan.id) ?? 0), closed),
+      })),
       withdrawnFreezes: [freeze.id],
-      withdrawnFreezeDays: new Map([[subscriptionId, unused]]),
+      withdrawnFreezeDays: unused,
     },
-    subscriptionId,
+    first.id,
     [],
   );
   await writePlanDates(transaction, loaded, planDates, now);
@@ -116,7 +153,7 @@ export const endFreezeOfVoidedPlan = async (
       now,
       planEndsOn: addOpenDays(
         loaded.stored.get(subscriptionId)!.endsOn,
-        -unused,
+        -unused.get(subscriptionId)!,
         closed,
       ),
     },

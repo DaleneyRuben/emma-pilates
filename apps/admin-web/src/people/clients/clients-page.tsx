@@ -75,15 +75,18 @@ function FounderPlaces() {
 }
 
 // Follow-up 338b (RW-clientas-avisame): what reaches those who asked.
-function PresaleLine({ count }: { count: number }) {
+// It goes out once a Plan is visible and there is an Opening Date (V04-7).
+function PresaleLine({ count, told }: { count: number; told: boolean }) {
   if (count === 0) return null;
   const one = count === 1;
   return (
     <NeutralNotice icon="info">
       {clientas(count)}{" "}
       {one ? "pidió que le avisemos" : "pidieron que les avisemos"} cuando
-      empiece la preventa. {one ? "Le llega" : "Les llega"} una notificación
-      cuando hagas visibles los planes.
+      empiece la preventa.{" "}
+      {told
+        ? `Ya ${one ? "le" : "les"} avisamos.`
+        : `${one ? "Le" : "Les"} llega una notificación cuando haya planes visibles y fecha de apertura.`}
     </NeutralNotice>
   );
 }
@@ -236,7 +239,10 @@ export function ClientsPage({
         <FounderPlaces />
       ) : null}
       {search.filter === "presale" && query.data !== undefined ? (
-        <PresaleLine count={query.data.presaleClientCount ?? 0} />
+        <PresaleLine
+          count={query.data.presaleClientCount ?? 0}
+          told={query.data.presaleTold === true}
+        />
       ) : null}
       {closed ? (
         <NeutralNotice icon="info">

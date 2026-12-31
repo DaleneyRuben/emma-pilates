@@ -73,6 +73,7 @@ export * from "./plans/plan-to-start";
 export * from "./plans/start-date-options";
 export * from "./plans/start-price";
 export * from "./time/session-format";
+export * from "./time/use-bolivia-day";
 export * from "./ui/avatar-circle";
 export * from "./ui/back-link";
 export * from "./ui/brand-toast";

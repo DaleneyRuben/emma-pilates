@@ -38,6 +38,8 @@ export interface StaffMemberDto {
    * @nullable
    */
   pendingEmail: StaffPendingEmailDto | null;
+  /** Of a pending Trainer (V07-14): she already leads classes or a weekly series, so her invitation is neither cancelled nor removed after 30 days */
+  hasUpcomingClasses?: boolean;
   /** true when the create reopened a pending invitation with the same email; its Role and Branches did not change */
   invitationReopened?: boolean;
 }

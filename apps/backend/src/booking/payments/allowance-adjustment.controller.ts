@@ -13,6 +13,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
+  ApiHeader,
   ApiOperation,
   ApiParam,
   ApiProperty,
@@ -24,6 +25,10 @@ import {
   type PrincipalResolver,
 } from '../../system-identity/authentication/bearer-principal';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import {
+  idempotencyHeader,
+  requireIdempotencyKey,
+} from '../../http/idempotency-key';
 import { run } from '../administration/administration-http';
 import { parseUuid } from '../booking.dto';
 import { AllowanceAdjustmentError } from './record-allowance-adjustment';
@@ -35,6 +40,8 @@ export type AllowanceAdjustmentCommand = (
     clientId: string;
     classes: number;
     reason: 'courtesy' | 'class_return';
+    /** ADR-0060: the same key again answers the first return. */
+    idempotencyKey?: string;
   },
   principal: AuthenticatedPrincipal,
 ) => Promise<{ id: string; classes: number; reason: string }>;
@@ -85,12 +92,15 @@ export class AllowanceAdjustmentController {
   @Post(':clientId/allowance-adjustments')
   @ApiOperation({ operationId: 'recordAllowanceAdjustment' })
   @ApiParam({ name: 'clientId', format: 'uuid' })
+  // Optional: a page opened before 2026-12-30 sends none.
+  @ApiHeader({ ...idempotencyHeader, required: false })
   @ApiBody({ type: RecordAllowanceAdjustmentDto })
   @ApiCreatedResponse({ type: AllowanceAdjustmentDto })
   @Header('Cache-Control', 'no-store')
   async create(
     @Param('clientId') clientId: string,
     @Headers('authorization') authorization: string | undefined,
+    @Headers('idempotency-key') key: string | undefined,
     @Body() body: unknown,
   ): Promise<AllowanceAdjustmentDto> {
     const id = parseUuid(clientId);
@@ -99,13 +109,18 @@ export class AllowanceAdjustmentController {
     if (!parsed.success || parsed.data.classes === 0) {
       throw invalid('Invalid allowance adjustment');
     }
+    const idempotencyKey =
+      key === undefined ? undefined : requireIdempotencyKey(key);
     const principal = await authenticateBearer(
       this.principalResolver,
       authorization,
     );
     try {
       return await run(() =>
-        this.record({ clientId: id, ...parsed.data }, principal),
+        this.record(
+          { clientId: id, ...parsed.data, idempotencyKey },
+          principal,
+        ),
       );
     } catch (error) {
       if (error instanceof AllowanceAdjustmentError) {

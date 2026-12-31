@@ -62,6 +62,7 @@ export const createTransaction = (
   removePendingStaffMember: jest.fn().mockResolvedValue(undefined),
   createPendingStaffMember: jest.fn().mockResolvedValue(undefined),
   setPhone: jest.fn().mockResolvedValue(undefined),
+  startEvaluationPay: jest.fn().mockResolvedValue(true),
   setName: jest.fn().mockResolvedValue(undefined),
   setGender: jest.fn().mockResolvedValue(undefined),
   reissueActivation: jest.fn().mockResolvedValue(undefined),

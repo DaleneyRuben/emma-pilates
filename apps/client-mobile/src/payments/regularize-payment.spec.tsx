@@ -5,6 +5,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
 import App from "../../App";
+import { readRoutes } from "../profile/profile-test-support";
 import { pausedView } from "../subscription/paused-plan-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { baseRoutes, receiptBytes } from "./purchase-test-support";
@@ -122,5 +123,60 @@ describe("Regulariza tu pago", () => {
     expect(
       screen.getByText("Tu comprobante fue rechazado: El comprobante no se lee."),
     ).toBeOnTheScreen();
+  });
+
+  // Audit V01-3: the observed payment may be of her next Plan or of one over,
+  // which hold nothing, and only its notice leads here.
+  describe("from the notice of a payment that holds no Plan in force", () => {
+    const { pause, subscription, ...rest } = pausedView("awaiting_receipt");
+    const otherObservedPayments = [{ ...pause, planName: "Mensual 8 clases" }];
+
+    it.each([
+      ["her next Plan", "active"],
+      ["a Plan already over", "expired"],
+    ])("asks for the receipt of %s", async (_, status) => {
+      const screen = await render(
+        <App
+          runtime={createClientRuntime(
+            routeFetcher({
+              ...readRoutes,
+              ...baseRoutes(0),
+              "/api/v1/clients/current/subscription": () =>
+                jsonResponse({ ...rest, status, subscription, otherObservedPayments }),
+              "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 1 }),
+              "/api/v1/notifications?limit=50": () =>
+                jsonResponse({
+                  items: [
+                    {
+                      id: "notice-1",
+                      category: "subscription_payment",
+                      type: "payment_observed",
+                      title: "Revisa tu pago",
+                      message: "Regulariza el pago de tu plan Mensual 8 clases para reservar.",
+                      destinationType: "payment",
+                      destinationId: "payment-9",
+                      createdAt: new Date(Date.now() - 60_000).toISOString(),
+                      readAt: null,
+                    },
+                  ],
+                  hasMore: false,
+                  nextCursor: null,
+                }),
+            }),
+          )}
+        />,
+      );
+      await fireEvent.press(
+        await screen.findByRole("button", { name: /^Notificaciones/ }, { timeout: 10_000 }),
+      );
+      await fireEvent.press(await screen.findByRole("button", { name: "Regularizar mi pago" }));
+
+      const hero = within(await screen.findByTestId("payment-hero"));
+      expect(hero.getByText("Bs 1.862")).toBeOnTheScreen();
+      expect(
+        hero.getByText("Plan Mensual 8 clases · el mismo monto de tu compra"),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
+    });
   });
 });

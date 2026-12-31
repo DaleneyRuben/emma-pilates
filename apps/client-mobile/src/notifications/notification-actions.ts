@@ -7,14 +7,10 @@ export type ClientNotificationActionRoute =
       "ProfileTab",
       {
         screen:
-          | "EvaluationAvailability"
-          | "MyInvoices"
-          | "PaymentStatus"
-          | "Plans"
-          | "RegularizePayment"
-          | "Subscription";
+          "EvaluationAvailability" | "MyInvoices" | "PaymentStatus" | "Plans" | "Subscription";
       },
     ]
+  | readonly ["ProfileTab", { screen: "RegularizePayment"; params: { paymentId?: string } }]
   | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
   | readonly ["ProfileTab", { screen: "InvoiceDetail"; params: { paymentId: string } }];
 
@@ -35,10 +31,13 @@ const anotherSlot = { ...myEvaluation, label: "Elegir otro horario" };
 const plans = { label: "Ver planes", route: ["ProfileTab", { screen: "Plans" }] } as const;
 const myPlan = { label: "Ver mi plan", route: ["ProfileTab", { screen: "Subscription" }] } as const;
 // Follow-up 331 (C1): an observed payment, or its new receipt refused.
-const regularize = {
+const regularize = ({ destinationId }: Notice): ClientNotificationAction => ({
   label: "Regularizar mi pago",
-  route: ["ProfileTab", { screen: "RegularizePayment" }],
-} as const;
+  route: [
+    "ProfileTab",
+    { screen: "RegularizePayment", params: { paymentId: destinationId ?? undefined } },
+  ],
+});
 
 const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationAction>> = {
   // An evaluation's payment notices belong to the evaluation, not the plan.
@@ -63,8 +62,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
       { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
     ],
   }),
-  payment_observed: () => regularize,
-  payment_regularization_rejected: () => regularize,
+  payment_observed: regularize,
+  payment_regularization_rejected: regularize,
   payment_regularized: () => myPlan,
   // C7: a voided sale says nothing more than Mi plan does.
   purchase_voided: () => myPlan,
@@ -89,6 +88,9 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   // «Cerrar días» (owner, 2026-12-23).
   studio_closed: () => myPlan,
   session_rescheduled_by_studio: () => myBookings,
+  // V02-12 (owner, 2026-12-30): the studio booked or cancelled for her.
+  booking_made_by_studio: () => myBookings,
+  booking_cancelled_by_studio: () => ({ ...book, label: "Reservar otra clase" }),
   waitlist_promoted: () => myBookings,
   class_reminder_day: () => myBookings,
   class_reminder_hour: () => myBookings,

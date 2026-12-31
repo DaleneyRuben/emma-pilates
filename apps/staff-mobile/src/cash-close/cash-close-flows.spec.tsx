@@ -101,7 +101,12 @@ describe("Cerrar caja (S25)", () => {
     ).toHaveStyle({ backgroundColor: "#EFE1DD", height: 56, width: 56 });
     expect(posted).toEqual([
       {
-        body: { branchId: "branch-centro", countedCentavos: 51_000, note: "Faltó cambio" },
+        body: {
+          branchId: "branch-centro",
+          countedCentavos: 51_000,
+          expectedCentavos: 52_000,
+          note: "Faltó cambio",
+        },
         key: expect.any(String) as string,
       },
     ]);
@@ -294,7 +299,9 @@ describe("Cerrar caja (S25)", () => {
     await fireEvent.press(await screen.findByTestId("cash-close-confirm"));
 
     await waitFor(() => expect(screen.getByLabelText("Caja cerrada")).toBeOnTheScreen());
-    expect(posted).toEqual([{ branchId: "branch-centro", countedCentavos: 0, note: null }]);
+    expect(posted).toEqual([
+      { branchId: "branch-centro", countedCentavos: 0, expectedCentavos: 0, note: null },
+    ]);
   });
 
   it("still lets her count cash on a day without cash payments", async () => {

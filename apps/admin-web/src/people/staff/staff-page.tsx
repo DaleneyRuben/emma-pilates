@@ -78,9 +78,12 @@ const activeLine = (count: number | undefined): string =>
 export function StaffPage({
   search,
   onSearchChange,
+  onLinkSettled,
 }: {
   search: StaffSearch;
   onSearchChange: SearchChange<StaffSearch>;
+  /** Drops `miembro` from the address without a new history entry. */
+  onLinkSettled?: () => void;
 }) {
   const query = useQuery(staffTableQueryOptions(search));
   const branches = useQuery(everyBranchesQueryOptions());
@@ -110,6 +113,8 @@ export function StaffPage({
         />
       }
       search={search}
+      openRowId={search.miembro}
+      onLinkSettled={onLinkSettled}
       onPageChange={(page) => onSearchChange({ page })}
       rangeLabel={(window) => countedRange(window, "miembro", "miembros")}
       query={query}

@@ -4,6 +4,8 @@ import {
   AuditOutcome,
   type PrismaClient,
 } from '../../generated/prisma/client';
+import { evaluationsWithoutAmount } from './evaluations-without-amount';
+import { redraftNutritionistPayOfEvaluation } from './nutritionist-statement-redraft';
 import type { StaffSalaryGateway, StaffSalaryKind } from './staff-salaries';
 
 const kinds = {
@@ -27,6 +29,16 @@ export const createPrismaStaffSalaries = (
       where: { staffMemberId, kind: kinds[kind], deletedAt: null },
       select: { amountCentavos: true, effectiveFrom: true },
     }),
+
+  unpaidEvaluations: (staffMemberId, now) =>
+    evaluationsWithoutAmount(prisma, { staffMemberId, now }),
+
+  // One after another: they are all hers.
+  draftEvaluations: async (evaluationIds, now) => {
+    for (const evaluationId of evaluationIds) {
+      await redraftNutritionistPayOfEvaluation(prisma, evaluationId, now);
+    }
+  },
 
   replace: (input) =>
     prisma.$transaction(async (transaction) => {

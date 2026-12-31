@@ -26,7 +26,8 @@ import {
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { parsed, run } from '../administration/administration.controller';
 import type { PlanPause } from '../health-pause/live-pauses';
-import { parseUuid } from '../booking.dto';
+import { ClassHistoryEntryDto, parseUuid } from '../booking.dto';
+import type { ClassHistoryEntry } from '../class-history';
 import type {
   AdministratorClientDetail,
   AdministratorClientPage,
@@ -59,6 +60,11 @@ export type AdministratorClientOperations = {
     command: { clientId: string },
     principal: AuthenticatedPrincipal,
   ) => Promise<AdministratorClientDetail>;
+  /** Her past classes, those she missed too. */
+  classHistory: (
+    command: { clientId: string },
+    principal: AuthenticatedPrincipal,
+  ) => Promise<ClassHistoryEntry[]>;
   /** Every row the chip and search match; audited (FIX-065). */
   export: (
     query: Omit<ClientDirectoryQuery, 'page' | 'pageSize'>,
@@ -245,6 +251,26 @@ export class AdministratorClientsController {
     return toDetailDto(
       await run(() => this.operations.read({ clientId: id }, principal)),
     );
+  }
+
+  // RW-clientas-ficha-reservas: «Asistió» and «Faltó». The Assistant's own read
+  // lists attended classes only, and the Staff app keeps it.
+  @Get(':clientId/class-history')
+  @ApiOperation({
+    operationId: 'listAdminClientClassHistory',
+    description:
+      'Her past classes with attendance taken, newest first: attended and absent',
+  })
+  @ApiParam({ name: 'clientId', format: 'uuid' })
+  @ApiOkResponse({ type: ClassHistoryEntryDto, isArray: true })
+  @Header('Cache-Control', 'no-store')
+  async classHistory(
+    @Param('clientId') clientId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<ClassHistoryEntryDto[]> {
+    const id = requireClientId(clientId);
+    const principal = await this.authenticate(authorization);
+    return run(() => this.operations.classHistory({ clientId: id }, principal));
   }
 
   // IDN-009: the Administrator and the Coordinator correct a Client's name

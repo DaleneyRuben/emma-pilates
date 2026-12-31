@@ -20,7 +20,7 @@ import {
   type StaffRoleName,
   type StaffStatus,
 } from './staff-management-model';
-import { boliviaDate } from '../../time/bolivia-time';
+import { boliviaDate, boliviaMonth } from '../../time/bolivia-time';
 import { reopenStaffInvitation } from './staff-invitations';
 import type { StaffGenderName } from '../../system-identity/authentication/staff-gender';
 
@@ -35,6 +35,7 @@ export const createStaffMember = async (
     gender?: StaffGenderName;
     branchIds: string[];
     payPeriod?: StaffPayPeriodName;
+    evaluationPayCentavos?: number;
   },
   principal: AuthenticatedPrincipal,
   dependencies: StaffManagementDependencies,
@@ -45,6 +46,10 @@ export const createStaffMember = async (
   const phone = normalizeContactPhone(command.phone);
   if (command.role !== 'trainer' && command.payPeriod !== undefined) {
     throw new StaffManagementError('pay_period_trainer_only');
+  }
+  const evaluationPay = command.evaluationPayCentavos;
+  if (command.role !== 'nutritionist' && evaluationPay !== undefined) {
+    throw new StaffManagementError('evaluation_pay_nutritionist_only');
   }
 
   return dependencies.unitOfWork.execute(async (transaction) => {
@@ -60,6 +65,7 @@ export const createStaffMember = async (
       return reopenStaffInvitation(transaction, dependencies, actor, {
         staffMemberId: existing.staffMemberId,
         phone,
+        evaluationPayCentavos: evaluationPay,
         now,
       });
     }
@@ -89,13 +95,28 @@ export const createStaffMember = async (
               effectiveFrom: boliviaDate(now),
             }
           : null,
+      evaluationPay:
+        evaluationPay === undefined
+          ? null
+          : {
+              amountCentavos: evaluationPay,
+              effectiveFrom: boliviaMonth(now),
+              createdByAccountId: actor.accountId,
+            },
       ...activationWindow(now),
     });
     await transaction.recordAudit(
       audit(dependencies, actor, {
         actionCode: 'staff_member.created',
         targetAccountId: accountId,
-        metadata: { role: command.role, gender, branchIds },
+        metadata: {
+          role: command.role,
+          gender,
+          branchIds,
+          ...(evaluationPay === undefined
+            ? {}
+            : { evaluationPayCentavos: evaluationPay }),
+        },
         occurredAt: now,
       }),
     );

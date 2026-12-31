@@ -51,6 +51,7 @@ const directoryPage = {
   expiringClientCount: 4,
   unbookedClientCount: 9,
   presaleClientCount: 3,
+  presaleTold: false,
 };
 const detail = {
   id: clientId,
@@ -213,6 +214,7 @@ describe('administrator Client endpoints (e2e)', () => {
         expiringClientCount: 4,
         unbookedClientCount: 9,
         presaleClientCount: 3,
+        presaleTold: false,
       });
     }
   });

@@ -154,6 +154,71 @@ describe('Acquisition administration (PostgreSQL)', () => {
     ).resolves.toBeNull();
   });
 
+  // Decision 13 (2026-11-02): the friend counts for the code's owner, not for
+  // its text, so an old code on her file stays good while nobody edits it.
+  describe('when the referrer changed her code', () => {
+    const friendOf = async () => {
+      const oldCode = `LUCIA${suffix()}`;
+      const host = await prisma.client.create({
+        data: { name: 'Lucía', referralCode: oldCode },
+      });
+      const friend = await newClient('Ana Amiga');
+      await prisma.clientAcquisition.create({
+        data: {
+          clientId: friend.id,
+          declaredChannel: 'INSTAGRAM',
+          channel: 'FRIEND',
+          referralCode: oldCode,
+          referrerClientId: host.id,
+        },
+      });
+      await prisma.client.update({
+        where: { id: host.id },
+        data: { referralCode: `LU${suffix()}` },
+      });
+      return { host, friend, oldCode };
+    };
+    const correct = (clientId: string, referralCode: string | null) =>
+      createPrismaClientAcquisitionStore(prisma).correct({
+        clientId,
+        declaredChannel: 'walk_in',
+        referralCode,
+        actor: actor(),
+        occurredAt,
+      });
+
+    it('corrects the channel and keeps the referrer', async () => {
+      const { host, friend, oldCode } = await friendOf();
+
+      await expect(correct(friend.id, oldCode)).resolves.toEqual({
+        clientId: friend.id,
+        declaredChannel: 'walk_in',
+        channel: 'friend',
+        referralCode: oldCode,
+        referrer: { kind: 'client', id: host.id, name: 'Lucía' },
+      });
+    });
+
+    it('takes the referrer off when the code is emptied', async () => {
+      const { friend } = await friendOf();
+
+      await expect(correct(friend.id, null)).resolves.toMatchObject({
+        channel: 'walk_in',
+        referralCode: null,
+        referrer: null,
+      });
+    });
+
+    it('refuses the old code for a Client who never used it', async () => {
+      const { oldCode } = await friendOf();
+      const other = await newClient('Otra');
+
+      await expect(correct(other.id, oldCode)).rejects.toMatchObject({
+        code: 'referral_code_invalid',
+      });
+    });
+  });
+
   it('gives a Trainer her code, audits it, and refuses a code another Trainer or Client holds', async () => {
     const trainers = createPrismaTrainerReferralCodeStore(prisma);
     const sol = await newTrainer('Sol');

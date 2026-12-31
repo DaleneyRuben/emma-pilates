@@ -3,6 +3,9 @@ import { detachImageAsset } from '../../uploads/image-asset-attachments';
 
 export const closedClientName = 'Cliente eliminado';
 
+// A pause always has a reason: «Pausas» shows this one as no value.
+const erasedReason = '—';
+
 // ADR-0097: the closed Client keeps its rows for the studio's history but
 // loses its name, phone, profile photo, and Invoice Data; a Client who ticked the
 // promotions box is first copied into an unlinked Promotion Contact, and an
@@ -59,6 +62,15 @@ export const createPersonalDataSteps = (
     });
     // Why her plan was paused is about her health (booking ADR-0017).
     await transaction.healthPause.updateMany({
+      where: { clientId: input.clientId, note: { not: null } },
+      data: { note: null },
+    });
+    await transaction.freeze.updateMany({
+      where: { clientId: input.clientId },
+      data: { reason: erasedReason, refusalReason: null },
+    });
+    // The team's notes on a contact are about her too.
+    await transaction.clientContact.updateMany({
       where: { clientId: input.clientId, note: { not: null } },
       data: { note: null },
     });

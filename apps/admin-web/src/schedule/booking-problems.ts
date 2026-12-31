@@ -1,4 +1,11 @@
+import { formatListDate } from "@pilates/api-contracts";
 import { isApiError } from "../api/problem";
+
+/** V02-06: said in place of the button once the waitlist closed. */
+export const waitlistClosedLine = "La lista de espera ya está cerrada.";
+
+// V02-05: her Plan has classes and ends before the class.
+const planEnd = /ends on (\d{4}-\d{2}-\d{2})$/;
 
 // WEB-039: why the backend refused to book a Client from Horario, by its
 // stable code (the booking commands' problems), naming the Client. Weekly
@@ -19,8 +26,15 @@ const problems: Record<string, (name: string) => string> = {
   booking_during_freeze: (name) => `${name} tiene su plan en pausa ese día.`,
   booking_before_start_date: (name) =>
     `El plan de ${name} empieza después de esta clase.`,
+  // Booking ADR-0015: the transfer did not arrive.
+  subscription_paused: () => "Falta regularizar su pago.",
+  guest_pass_last_place: () =>
+    "Una clase de invitada no puede tomar el último lugar.",
+  guest_pass_already_used: (name) => `${name} ya usó su clase de invitada.`,
   session_not_found: () =>
     "Esta clase ya no existe. Cierra el panel y actualiza el horario.",
+  // V02-06: it closes with the Cancellation Window.
+  waitlist_closed: () => waitlistClosedLine,
   booking_access_denied: () =>
     "No tienes permiso para reservar por una clienta.",
 };
@@ -34,6 +48,16 @@ export function bookingProblem(
   clientName: string,
 ): BookingProblem {
   if (isApiError(error)) {
+    const endsOn =
+      error.code === "no_eligible_subscription"
+        ? planEnd.exec(error.problem.detail ?? "")?.[1]
+        : undefined;
+    if (endsOn !== undefined) {
+      return {
+        refused: true,
+        text: `El plan de ${clientName} termina el ${formatListDate(endsOn)}.`,
+      };
+    }
     const known = problems[error.code];
     if (known !== undefined) return { refused: true, text: known(clientName) };
   }

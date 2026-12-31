@@ -23,4 +23,10 @@ export interface CreateStaffMemberDto {
   branchIds: string[];
   /** AFT-026: a Trainer only; how she is paid from the day she is created. MONTHLY when left out */
   payPeriod?: CreateStaffMemberDtoPayPeriod;
+  /**
+   * V12-5: a Nutritionist only; what each Evaluation pays her, in BOB centavos, from the month she is invited
+   * @minimum 1
+   * @maximum 100000000
+   */
+  evaluationPayCentavos?: number;
 }

@@ -33,9 +33,8 @@ import { useOpenPurchase } from "./open-purchase";
 import { paymentStandingOf } from "./payment-standing";
 import { PurchaseEnded } from "./purchase-ended";
 import { uploadReceipt } from "./receipt-upload";
-import { InvoiceDataSheet } from "./invoice-data-sheet";
-import { InvoiceRow } from "./invoice-row";
 import { PaymentAction } from "./payment-action";
+import { PaymentInvoice } from "./payment-invoice";
 import { PaymentLoading } from "./payment-loading";
 import { PaymentAmount, PaymentPage, usePaymentLayout } from "./payment-page";
 import { PaymentQrLayer, usePaymentQr } from "./payment-qr";
@@ -77,7 +76,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   // Follow-up 294 §3: her saved data and setting, or the rejected payment's
   // choice when she sends another receipt.
   const invoice = usePaymentInvoice(route?.params?.invoice);
-  const [invoiceSheet, setInvoiceSheet] = useState(false);
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -213,22 +211,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
 
   const notice = (
     <>
-      {/* C10y, C10z: her data for this payment, and for the next ones. */}
-      {invoiceSheet ? (
-        <InvoiceDataSheet
-          confirmLabel="Usar en este pago"
-          initial={invoice.prefill}
-          initialSwitch
-          onConfirm={(data, keep) => {
-            if (data !== null) invoice.use(data, keep);
-            setInvoiceSheet(false);
-          }}
-          onDismiss={() => setInvoiceSheet(false)}
-          requireData
-          switchLabel="Guardar para próximos pagos"
-          visible
-        />
-      ) : null}
       {/* C10v (walkthrough n.º 23): the receipt big, to check before sending. */}
       <ReceiptFullScreen
         onChange={() => void attach()}
@@ -260,19 +242,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     <PaymentPage
       action={
         <>
-          <InvoiceRow
-            invoiceData={invoice.choice.data}
-            onEdit={() => setInvoiceSheet(true)}
-            onToggle={() =>
-              invoice.choice.on
-                ? invoice.turnOff()
-                : invoice.choice.data === null
-                  ? setInvoiceSheet(true)
-                  : invoice.turnOn()
-            }
-            skipped={invoice.skipped}
-            wantsInvoice={invoice.choice.on}
-          />
+          <PaymentInvoice invoice={invoice} />
           <PaymentAction
             error={shownError}
             hasPhoto={photo !== null}

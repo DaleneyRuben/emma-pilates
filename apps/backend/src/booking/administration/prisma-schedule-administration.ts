@@ -3,11 +3,13 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
+import { runningSchedule } from '../sessions/running-schedule';
 import {
   AdministrationError,
   requireOperations,
   type AdministratorActor,
 } from './administration-errors';
+import { carrySingleChanges } from './carry-single-changes';
 import {
   createAndMaterialize,
   isSessionLength,
@@ -75,7 +77,8 @@ export const createPrismaScheduleAdministration = (
     return schedule;
   };
 
-  // A change takes effect today or later, inside the schedule's current range.
+  // A change takes effect today or later, inside the schedule's current range:
+  // from its first class too, which leaves the old one no day (V06-11).
   const requireChangeDate = (
     schedule: { effectiveFrom: Date; effectiveUntil: Date | null },
     date: Date,
@@ -83,7 +86,7 @@ export const createPrismaScheduleAdministration = (
   ) => {
     if (
       date < today ||
-      date <= schedule.effectiveFrom ||
+      date < schedule.effectiveFrom ||
       (schedule.effectiveUntil !== null && date >= schedule.effectiveUntil)
     ) {
       throw new AdministrationError('effective_date_invalid');
@@ -102,7 +105,7 @@ export const createPrismaScheduleAdministration = (
       return prisma.sessionSchedule.findMany({
         where: {
           ...(input.branchId === undefined ? {} : { branchId: input.branchId }),
-          OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: today } }],
+          ...runningSchedule(prisma, today),
         },
         orderBy: [{ weekday: 'asc' }, { startsAtLocal: 'asc' }, { id: 'asc' }],
         select: {
@@ -185,6 +188,12 @@ export const createPrismaScheduleAdministration = (
             }),
           },
           now,
+          (replacement) =>
+            carrySingleChanges(transaction, {
+              sessionScheduleId: old.id,
+              from: input.effectiveFrom,
+              replacement,
+            }),
         );
         return {
           ended,

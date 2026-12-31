@@ -8,7 +8,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   BandScrollView,
-  boliviaCivilDate,
   bookingClosure,
   planToStart,
   QueryFailure,
@@ -18,6 +17,7 @@ import {
   TabletColumn,
   useStudioRules,
   useWideScreen,
+  useBoliviaDay,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -65,6 +65,7 @@ import { planInForce, usePackagesFromPrice } from "./use-packages-from-price";
 
 export function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
+  const today = useBoliviaDay();
   const fetcher = useClientFetcher();
   const queryOptions = { fetcher, query: { refetchOnMount: "always" } } as const;
   const profile = useGetCurrentClientProfile(queryOptions);
@@ -150,7 +151,6 @@ export function HomeScreen() {
       : undefined;
   // Audit 1.7.0, cause A: without them her next class only disappeared.
   const bookingsUnread = (hasActivePlan && serverFailed(bookings)) || guestClass === "unread";
-  const today = boliviaCivilDate(new Date());
   const ranOut =
     view.classesRanOut === true && nothingBought && nextClass === undefined && !bookingsUnread;
   // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked

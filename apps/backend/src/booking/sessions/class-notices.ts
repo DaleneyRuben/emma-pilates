@@ -109,3 +109,30 @@ export const waitlistPlaceNotice = (
   destination: { type: 'booking', id: facts.bookingId },
   occurredAt: facts.occurredAt,
 });
+
+/** V02-12 (owner, 2026-12-30): what the studio booked or cancelled for her. */
+export const studioBookingNotice = (
+  facts: ClassFacts & {
+    bookingId: string;
+    sessionId: string;
+    happened: 'made' | 'cancelled';
+  },
+): NewNotification => ({
+  accountId: facts.accountId,
+  category: 'booking_schedule',
+  occurredAt: facts.occurredAt,
+  message: `${facts.classTypeName}, ${listMoment(facts.startsAt)}.`,
+  ...(facts.happened === 'made'
+    ? {
+        type: 'booking_made_by_studio',
+        businessEventKey: `booking-made-by-studio:${facts.bookingId}`,
+        title: 'Te reservamos una clase',
+        destination: { type: 'booking', id: facts.bookingId },
+      }
+    : {
+        type: 'booking_cancelled_by_studio',
+        businessEventKey: `booking-cancelled-by-studio:${facts.bookingId}`,
+        title: 'Cancelamos tu reserva',
+        destination: { type: 'session', id: facts.sessionId },
+      }),
+});

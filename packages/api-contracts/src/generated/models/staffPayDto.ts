@@ -6,6 +6,7 @@
  */
 import type { StaffPayRowDto } from "./staffPayRowDto";
 import type { StaffPayTotalDto } from "./staffPayTotalDto";
+import type { StaffWithoutAmountDto } from "./staffWithoutAmountDto";
 
 export interface StaffPayDto {
   month: string;
@@ -14,4 +15,6 @@ export interface StaffPayDto {
   paid: StaffPayTotalDto;
   /** Por pagar, then Más adelante, then Pagado (newest first) */
   rows: StaffPayRowDto[];
+  /** Nutritionists who held Evaluations by this month with no pay per Evaluation set for them, so no row says what they are owed */
+  withoutAmount: StaffWithoutAmountDto[];
 }

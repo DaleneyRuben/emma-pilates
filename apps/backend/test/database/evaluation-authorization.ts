@@ -23,6 +23,8 @@ export const evaluationAuthorizationRows = (): Record<string, MatrixRow> => ({
   'POST /api/v1/evaluation-slots/{slotId}/evaluation-payments': {
     ...both('deny'),
     bearer: true,
+    // The body is read before the Role, as for a Plan's transfer.
+    body: { invoiceData: null },
     realIds: { slotId: 'slotId' },
   },
   'GET /api/v1/evaluations': both('deny'),

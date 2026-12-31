@@ -40,7 +40,12 @@ import {
   todayOf,
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
-import { activeSubscriptionOf, type Buyer, lockBuyer } from './lock-buyer';
+import {
+  activeSubscriptionOf,
+  type Buyer,
+  lockBuyer,
+  requireLiveBuyer,
+} from './lock-buyer';
 import { requirePlansOnSale } from './require-plans-on-sale';
 import { readSaleRules } from './sale-rules';
 import {
@@ -248,6 +253,7 @@ export function createPrismaPaymentCommands(
     },
   ) => {
     const { buyer, now } = input;
+    requireLiveBuyer(buyer);
     if (input.started !== true) await requirePlansOnSale(transaction, now);
     const plan = await transaction.plan.findUnique({
       where: { id: input.planId },

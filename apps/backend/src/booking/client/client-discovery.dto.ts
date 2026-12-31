@@ -8,6 +8,7 @@ import { StaffPhotoDto } from '../staff/photo/staff-photo.dto';
 import type { ClientSubscriptionStatus } from './client-subscription';
 import {
   ClientFreezeDto,
+  ClientObservedPaymentDto,
   ClientOtherPauseDto,
   ClientPauseDto,
 } from './client-subscription-state.dto';
@@ -253,6 +254,15 @@ export class ClientSubscriptionDto {
   freezeMovesNextPlan?: boolean;
 
   @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    isArray: true,
+    description:
+      'While she may ask for a Freeze: the days from today on that the studio closed and already gave back. A Freeze never adds one, and no plan ends on one (booking ADR-0024). Absent when there is none',
+  })
+  closedDays?: string[];
+
+  @ApiPropertyOptional({
     type: ClientInactiveInviteDto,
     description:
       "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
@@ -265,6 +275,14 @@ export class ClientSubscriptionDto {
       'Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise.',
   })
   pause?: ClientPauseDto;
+
+  @ApiPropertyOptional({
+    type: ClientObservedPaymentDto,
+    isArray: true,
+    description:
+      'Her observed Payments that do not hold the current Plan: the one of her next Plan, or of a Plan already over. She sends the new receipt the same way. Absent when there is none',
+  })
+  otherObservedPayments?: ClientObservedPaymentDto[];
 
   @ApiPropertyOptional({
     type: String,

@@ -236,7 +236,7 @@ describe("AW06 Tipos de clase on a desktop browser", () => {
     );
     expect(
       within(panel).getByText(
-        "Los cambios se aplican a las clases que se generen desde ahora; las ya programadas no cambian.",
+        "El nombre y la descripción cambian en todas las clases. La capacidad vale para clases y series nuevas; las que ya existen se cambian en Horario.",
       ),
     ).toBeInTheDocument();
 
