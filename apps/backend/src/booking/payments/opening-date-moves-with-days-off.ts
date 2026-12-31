@@ -108,6 +108,10 @@ export const moveSoldPlansWithDaysOff = async (
     });
   }
   await movePlans(transaction, planDays, input.now);
-  await settlePausesAtOpening(transaction, { ...input, pauses }, planDays);
+  await settlePausesAtOpening(
+    transaction,
+    { ...input, pauses, closed },
+    planDays,
+  );
   return moves;
 };

@@ -1,16 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import {
-  createPrismaStudioSettings,
-  readCurrentStudioSettings,
-} from '../../src/booking/studio-settings/prisma-studio-settings';
-import {
   startCloseDaysWorld,
   type CloseDaysWorld,
 } from './close-days-test-support';
 import { day, pauseCodeOf } from './health-pause-test-support';
+import { at, setOpeningDate, settingsAt } from './opening-date-test-support';
 import { fixtures } from './payment-lifecycle-test-support';
 
-const at = (date: string) => new Date(`${date}T14:00:00.000Z`);
 const civil = (date: Date) => date.toISOString().slice(0, 10);
 const monthly = fixtures.plans.find((p) => p.name === 'Paquete de 8 clases')!;
 const quarterly = fixtures.plans.find((p) => p.durationDays === 90)!;
@@ -30,28 +26,8 @@ describe('moving the Opening Date with a pause already granted', () => {
     await world?.stop();
   });
 
-  const settings = (date: string) =>
-    createPrismaStudioSettings(world.prisma, { now: () => at(date) });
-  const setOpening = async (openingDate: string, date: string) => {
-    const current = await readCurrentStudioSettings(world.prisma);
-    return settings(date).update(
-      {
-        expectedVersion: current.version,
-        values: {
-          minimumBookings: current.minimumBookings,
-          taxRatePercent: current.taxRatePercent,
-          renewalTargetMonths1To6Percent:
-            current.renewalTargetMonths1To6Percent,
-          renewalTargetMonths7To12Percent:
-            current.renewalTargetMonths7To12Percent,
-          renewalTargetFromMonth13Percent:
-            current.renewalTargetFromMonth13Percent,
-          openingDate,
-        },
-      },
-      world.administrator,
-    );
-  };
+  const setOpening = (openingDate: string, date: string) =>
+    setOpeningDate(world, openingDate, date);
   const sell = async (
     client: { clientId: string },
     plan: { id: string } = monthly,
@@ -90,7 +66,7 @@ describe('moving the Opening Date with a pause already granted', () => {
     });
 
     await expect(
-      settings('2026-09-25').openingMoves(later, world.administrator),
+      settingsAt(world, '2026-09-25').openingMoves(later, world.administrator),
     ).resolves.toEqual({ plans: 1 });
     await setOpening(later, '2026-09-25');
 

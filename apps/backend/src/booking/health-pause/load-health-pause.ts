@@ -295,6 +295,8 @@ const loadSales = async (
         closed.size === 0 || moved === 0
           ? addCivilDays(startsOn, days - moved)
           : withClosures(sale, startsOn, addCivilDays(startsOn, days)),
+        // The plan it follows, without this pause too.
+        new Map(plans.map((plan) => [plan.id, plan])),
       ),
     });
   }

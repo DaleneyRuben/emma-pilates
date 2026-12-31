@@ -62,7 +62,8 @@ export const decideHealthPauseRemoval = async (
   const { planDates: starts } = withFreezes(candidates);
   const freezes = candidates.filter(({ freeze }) => {
     const plan = starts.get(freeze.subscriptionId);
-    return plan === undefined || plan.startsOn <= freeze.startsOn;
+    // The plan of a voided sale is not among them, and its Freeze went with it.
+    return plan !== undefined && plan.startsOn <= freeze.startsOn;
   });
   const { planDates: without, sales } = withFreezes(freezes);
   if (

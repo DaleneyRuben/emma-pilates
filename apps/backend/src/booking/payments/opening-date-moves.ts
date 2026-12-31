@@ -2,6 +2,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { PaymentMethod, SubscriptionState } from '../../generated/prisma/enums';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
+import type { CivilRange } from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 import { moveSoldPlansWithDaysOff } from './opening-date-moves-with-days-off';
 import { readPausesOfPlansAhead } from './opening-date-pauses';
@@ -50,8 +51,9 @@ const followMovedPlan = async (
   sale: Sale,
   opening: Date,
   start: Date,
+  dates?: ReadonlyMap<string, CivilRange>,
 ): Promise<Date> => {
-  const moved = await transaction.subscription.findFirst({
+  const plans = await transaction.subscription.findMany({
     where: {
       client:
         'paymentId' in sale
@@ -59,8 +61,6 @@ const followMovedPlan = async (
           : { purchaseIntents: { some: { id: sale.purchaseIntentId } } },
       state: SubscriptionState.ACTIVE,
       endedByVoid: false,
-      startsOn: { gte: opening, lte: start },
-      endsOn: { gte: start },
       payment: {
         method: { not: PaymentMethod.COURTESY },
         // Its own Plan, once confirmed, is not one to follow. A cash sale has
@@ -75,10 +75,15 @@ const followMovedPlan = async (
             }),
       },
     },
-    orderBy: { endsOn: 'desc' },
-    select: { endsOn: true },
+    select: { id: true, startsOn: true, endsOn: true },
   });
-  return moved === null ? start : addCivilDays(moved.endsOn, 1);
+  return plans
+    .map((plan) => dates?.get(plan.id) ?? plan)
+    .filter(
+      ({ startsOn, endsOn }) =>
+        startsOn >= opening && startsOn <= start && endsOn >= start,
+    )
+    .reduce((day, { endsOn }) => latest(day, addCivilDays(endsOn, 1)), start);
 };
 
 const latest = (day: Date, other: Date | null): Date =>
@@ -87,17 +92,19 @@ const latest = (day: Date, other: Date | null): Date =>
 /**
  * The day a sale nobody confirmed yet starts, given the day it would start
  * without a new Opening Date: that date at the earliest, and after the Plan
- * the same change moved onto it.
+ * the same change moved onto it. `dates` are the Plans' own, when not as
+ * stored: while a pause is being changed or taken off.
  */
 export const startAfterOpening = async (
   transaction: Prisma.TransactionClient,
   sale: Sale,
   day: Date,
+  dates?: ReadonlyMap<string, CivilRange>,
 ): Promise<Date> => {
   const opening = await readOpeningSetSince(transaction, sale);
   return opening === null
     ? day
-    : followMovedPlan(transaction, sale, opening, latest(day, opening));
+    : followMovedPlan(transaction, sale, opening, latest(day, opening), dates);
 };
 
 export type StartMove = {
@@ -211,8 +218,15 @@ export const moveSales = async (
     before.push({ sale, startsOn: await startOf(sale, sale.opening) });
   }
   const sold = await moveSoldPlans(transaction, input);
+  // Again: a Freeze the move took off no longer moves what came after it.
+  const now = new Map(
+    (
+      await readUnconfirmed(transaction, openingDate, input.notStartedAfter)
+    ).map((sale) => [sale.id, sale]),
+  );
   const unconfirmed: StartMove[] = [];
-  for (const { sale, startsOn: previousStartsOn } of before) {
+  for (const { sale: read, startsOn: previousStartsOn } of before) {
+    const sale = now.get(read.id) ?? read;
     const startsOn = await startOf(sale, latest(openingDate, sale.opening));
     if (startsOn.getTime() === previousStartsOn.getTime()) continue;
     const { target, id, clientId } = sale;

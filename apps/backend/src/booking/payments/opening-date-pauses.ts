@@ -3,12 +3,19 @@ import {
   AuditActorKind,
   AuditOutcome,
   FreezeState,
+  PaymentState,
+  PurchaseIntentState,
 } from '../../generated/prisma/client';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { recordFreezeAudit } from '../health-pause/apply-health-pause-freezes';
 import { eraseNoteOfRemoved } from '../health-pause/erase-health-pause-note';
 import { pauseAuditAction } from '../health-pause/pause-audit-action';
-import type { CivilRange } from '../studio-closures/closed-days';
+import { addCivilDays } from '../../time/bolivia-time';
+import {
+  openDaysIn,
+  type CivilRange,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
 import { holdsFreeze, type LivePause } from './carry-pauses';
 
 type Transaction = Prisma.TransactionClient;
@@ -115,11 +122,48 @@ const settleHealthPause = async (
   });
 };
 
+/**
+ * What nobody confirmed yet keeps, of the days this Freeze moved it, only
+ * those still paused: it would start late if the Plan before it were voided.
+ */
+const shortenSaleMoves = async (
+  transaction: Transaction,
+  freezeId: string,
+  left: number,
+): Promise<void> => {
+  const moves = await transaction.freezeMove.findMany({
+    where: {
+      freezeId,
+      days: { gt: 0 },
+      OR: [
+        { payment: { state: PaymentState.PENDING } },
+        { purchaseIntent: { state: PurchaseIntentState.OPEN } },
+        { purchaseIntent: { payment: { state: PaymentState.PENDING } } },
+      ],
+    },
+    select: { id: true, days: true },
+  });
+  for (const { id, days } of moves) {
+    await transaction.freezeMove.update({
+      where: { id },
+      data: { days: Math.max(0, days - left) },
+    });
+  }
+};
+
 const settleFreeze = async (
   transaction: Transaction,
   { pause, own, plan, startsOn }: Settlement,
-  { actor, now }: { actor: AuditActor; now: Date },
+  { actor, now, closed }: { actor: AuditActor; now: Date; closed: ClosedDays },
 ): Promise<void> => {
+  const end = plan === undefined ? pause.endsOn : addCivilDays(startsOn, -1);
+  if (end >= pause.startsOn) {
+    await shortenSaleMoves(
+      transaction,
+      pause.id,
+      openDaysIn({ startsOn: pause.startsOn, endsOn: end }, closed),
+    );
+  }
   const freeze = { id: pause.id, subscriptionId: own.id };
   const audit = { pauseId: pause.id, audit: actor, now };
   if (plan === undefined) {
@@ -158,7 +202,12 @@ const settleFreeze = async (
  */
 export const settlePausesAtOpening = async (
   transaction: Transaction,
-  input: { pauses: readonly PauseAhead[]; actor: AuditActor; now: Date },
+  input: {
+    pauses: readonly PauseAhead[];
+    actor: AuditActor;
+    now: Date;
+    closed: ClosedDays;
+  },
   plans: readonly MovedPlan[],
 ): Promise<void> => {
   const ordered = [...plans].sort(
