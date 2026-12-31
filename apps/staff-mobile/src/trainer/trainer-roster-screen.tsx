@@ -37,7 +37,7 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import type { AttendanceOutcome } from "../ui/attendance-choice";
 import { RosterBlock } from "./roster-block";
 import { AttendanceRow, ComingRow } from "./roster-rows";
-import { useRosterMarks } from "./pre-class-marks";
+import { type RosterMarks, useRosterMarks } from "./pre-class-marks";
 import { requireOk } from "./require-ok";
 import { FootColumnScrollView } from "../ui/foot-column";
 
@@ -48,18 +48,22 @@ type TrainerRosterNavigation = {
 };
 
 /**
- * Each booking's starting mark: the saved outcome, or «Asistió» for one the
- * front desk saw arrive (redesign E-I16, editable), else none.
+ * Each booking's mark before this visit's taps: the saved outcome, else the one
+ * she left unsaved on the device, else «Asistió» for one the front desk saw
+ * arrive (redesign E-I16, editable), else none.
  */
-function startingOutcomes(bookings: TrainerRosterBookingDto[]): Record<string, AttendanceOutcome> {
+function startingOutcomes(
+  bookings: TrainerRosterBookingDto[],
+  kept: RosterMarks,
+): Record<string, AttendanceOutcome> {
   return Object.fromEntries(
-    bookings.flatMap((booking) =>
-      booking.attendanceOutcome !== undefined && booking.attendanceOutcome !== null
-        ? [[booking.bookingId, booking.attendanceOutcome]]
-        : booking.arrived === true
-          ? [[booking.bookingId, "attended"]]
-          : [],
-    ),
+    bookings.flatMap((booking) => {
+      const outcome =
+        booking.attendanceOutcome ??
+        kept[booking.bookingId] ??
+        (booking.arrived === true ? "attended" : undefined);
+      return outcome === undefined ? [] : [[booking.bookingId, outcome]];
+    }),
   );
 }
 
@@ -95,6 +99,7 @@ export function TrainerRosterScreen({
   // The Trainer's taps sit over the saved outcomes, so a refetch never undoes a tap.
   const {
     clear: clearMarks,
+    kept,
     marks: edits,
     setMarks: setEdits,
     stored,
@@ -142,7 +147,7 @@ export function TrainerRosterScreen({
     );
 
   const session = roster.data.data;
-  const outcomes = { ...startingOutcomes(session.bookings), ...edits };
+  const outcomes = { ...startingOutcomes(session.bookings, kept), ...edits };
   const empty = session.bookings.length === 0;
   // Marks kept from an earlier visit bring her back to attendance.
   const attendance = started || tapped || stored;

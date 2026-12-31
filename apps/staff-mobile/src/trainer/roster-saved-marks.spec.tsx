@@ -1,0 +1,87 @@
+import { act, cleanup, fireEvent, render } from "@testing-library/react-native";
+import { clearMobileQueryCache, deviceStorage } from "@pilates/mobile-core";
+
+import App from "../../App";
+import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { staffMember, trainerRosterBooking } from "../test-support/usability-fixtures";
+import { preClassMarksKey } from "./pre-class-marks";
+
+jest.setTimeout(20_000);
+
+const minute = 60_000;
+type Outcome = "attended" | "no_show";
+const settle = () => act(async () => new Promise((done) => setTimeout(done, 200)));
+
+/** A class that started ten minutes ago, whose server keeps what is posted. */
+async function openRoster(saved: Outcome | null, gate?: Promise<void>) {
+  const server = { outcome: saved, saves: 0 };
+  const session = {
+    bookedCount: 1,
+    branchName: "Achumani",
+    capacity: 8,
+    classTypeName: "Mat Pilates",
+    startsAt: new Date(Date.now() - 10 * minute).toISOString(),
+    endsAt: new Date(Date.now() + 50 * minute).toISOString(),
+    sessionId: "session-1",
+  };
+  const lucia = trainerRosterBooking({ bookingId: "booking-1", clientName: "Lucía Fernández" });
+  const fetcher = routeFetcher({
+    "/api/v1/trainer/sessions": () => jsonResponse([session]),
+    "/api/v1/trainer/sessions/session-1/roster": () =>
+      jsonResponse({ ...session, bookings: [{ ...lucia, attendanceOutcome: server.outcome }] }),
+    "POST /api/v1/sessions/session-1/attendance": async (init) => {
+      const { outcomes } = JSON.parse(String(init?.body)) as { outcomes: { outcome: Outcome }[] };
+      server.saves += 1;
+      await gate;
+      server.outcome = outcomes[0]!.outcome;
+      return new Response(null, { status: 201 });
+    },
+    "/api/v1/staff-members/current": () => jsonResponse(staffMember("trainer", "Daniela Rojas")),
+    "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+  });
+  const screen = await render(<App runtime={createStaffRuntime(fetcher)} />);
+  const open = async () => {
+    await fireEvent.press(
+      await screen.findByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
+    );
+    await screen.findByTestId("roster-block");
+    await settle();
+  };
+  const pill = (label: string) => screen.getByRole("button", { name: `Lucía Fernández: ${label}` });
+  await open();
+  return { open, pill, screen, server };
+}
+
+// ADR-0035: a mark reads as saved only when the server has it.
+describe("the marks of a class whose attendance is being saved or was saved", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+    await deviceStorage.setItem(preClassMarksKey, "{}");
+  });
+
+  const leaveAndReopen = async ({ open, screen }: Awaited<ReturnType<typeof openRoster>>) => {
+    await fireEvent.press(screen.getAllByTestId("back-bar").at(-1)!);
+    await settle();
+    expect(screen.queryByTestId("roster-block")).toBeNull();
+    await open();
+  };
+
+  it("shows the saved mark again after leaving without saving another", async () => {
+    const roster = await openRoster("attended");
+    await fireEvent.press(roster.pill("Faltó"));
+    expect(roster.pill("Faltó")).toBeSelected();
+
+    await leaveAndReopen(roster);
+    expect(roster.pill("Asistió")).toBeSelected();
+    expect(roster.pill("Faltó")).not.toBeSelected();
+  });
+
+  it("keeps the mark of a class not saved yet after leaving", async () => {
+    const roster = await openRoster(null);
+    await fireEvent.press(roster.pill("Faltó"));
+
+    await leaveAndReopen(roster);
+    expect(roster.pill("Faltó")).toBeSelected();
+  });
+});
