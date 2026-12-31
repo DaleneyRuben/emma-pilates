@@ -50,11 +50,18 @@ export function PausedSeriesNotice({
         className="mt-px shrink-0"
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        {paused.map((schedule, index) => (
+        {paused.length === 1 ? null : (
+          <p className="pb-2">
+            <strong className="tipo-boton-chico">
+              {`${paused.length} series en pausa.`}
+            </strong>
+          </p>
+        )}
+        {paused.map((schedule) => (
           <PausedSeries
             key={schedule.id}
             schedule={schedule}
-            count={index === 0 ? paused.length : undefined}
+            only={paused.length === 1}
             branchId={branchId}
             today={today}
             onDone={onDone}
@@ -67,14 +74,14 @@ export function PausedSeriesNotice({
 
 function PausedSeries({
   schedule,
-  count,
+  only,
   branchId,
   today,
   onDone,
 }: {
   schedule: AdminSessionScheduleDto;
-  /** How many there are, said before the first one. */
-  count: number | undefined;
+  /** The count is said beside its only series, else on its own line. */
+  only: boolean;
   branchId: string;
   today: string;
   onDone: (notice: string) => void;
@@ -101,13 +108,11 @@ function PausedSeries({
   return (
     <div>
       <p>
-        {count === undefined ? null : (
+        {only ? (
           <>
-            <strong className="tipo-boton-chico">
-              {count === 1 ? "1 serie en pausa." : `${count} series en pausa.`}
-            </strong>{" "}
+            <strong className="tipo-boton-chico">1 serie en pausa.</strong>{" "}
           </>
-        )}
+        ) : null}
         {line}
       </p>
       <div className="flex gap-6">

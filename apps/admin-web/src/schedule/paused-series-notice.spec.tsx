@@ -11,6 +11,7 @@ import {
 import { renderAdmin } from "../test/render-admin";
 import {
   dayOfNextWeek,
+  mondayReformer,
   mondaySchedule,
   nextMonday,
   schedulesPath,
@@ -110,13 +111,44 @@ describe("Horario with a series paused until further notice", () => {
     renderAdmin(`/horario?week=${nextMonday}`);
 
     const notice = await screen.findByRole("region", { name: noticeName });
-    expect(notice).toHaveTextContent("2 series en pausa.");
+    // The board gives the count a line of its own.
+    expect(
+      within(notice).getByText("2 series en pausa.").closest("p"),
+    ).toHaveTextContent(/^2 series en pausa\.$/);
     expect(
       within(notice).getByRole("button", {
         name: "Reanudar Reformer Pilates, cada sábado 18:00",
       }),
     ).toBeInTheDocument();
     expect(within(notice).getAllByRole("button")).toHaveLength(4);
+  });
+
+  it("comes after the notice of classes short of equipment", async () => {
+    server.use(
+      schedules(() => [paused]),
+      http.get(apiUrl("/api/v1/administrator/equipment-flags"), () =>
+        jsonResponse([
+          {
+            sessionId: mondayReformer.id,
+            typeId: "e9000000-0000-5000-8000-000000000001",
+            typeName: "Reformer",
+            kind: "reformer",
+            workingCount: 2,
+            capacity: 8,
+          },
+        ]),
+      ),
+    );
+    renderAdmin(`/horario?week=${nextMonday}`);
+
+    const notice = await screen.findByRole("region", { name: noticeName });
+    const equipment = await screen.findByText(
+      "1 clase con más lugares que equipos.",
+    );
+    expect(
+      equipment.compareDocumentPosition(notice) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("says why it could not be resumed", async () => {

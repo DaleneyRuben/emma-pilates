@@ -253,8 +253,8 @@ function BranchSchedule({
             notice={
               <>
                 <BookingAnnouncementBand />
-                {pausedSeries}
                 {equipment}
+                {pausedSeries}
                 {cut}
               </>
             }
@@ -272,8 +272,8 @@ function BranchSchedule({
           />
         ) : (
           <>
-            {pausedSeries}
             {equipment}
+            {pausedSeries}
             {cut}
             <div
               className={cn(
