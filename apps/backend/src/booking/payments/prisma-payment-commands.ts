@@ -155,6 +155,7 @@ import {
   observationFieldsOf,
   observationSelect,
   pendingRegularizationReceipt,
+  pendingRegularizationSubmittedAt,
 } from './observation/observation-read';
 import { evaluationSaleSelect, evaluationStartsAtOf } from './evaluation-sale';
 import {
@@ -1467,6 +1468,7 @@ export function createPrismaPaymentCommands(
     const kind = row.kind === 'EVALUATION' ? 'evaluation' : 'plan';
     return {
       ...view,
+      submittedAt: pendingRegularizationSubmittedAt(row) ?? view.submittedAt,
       ...clientNameAndPhoto(row.client),
       // Follow-up 329: who decided it and, once voided, who voided it.
       ...decisionNames(row),
