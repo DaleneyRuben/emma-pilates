@@ -290,6 +290,23 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
 
   it("says when the recipient already got an email a moment ago", async () => {
     server.use(...staffHandlers(() => problemResponse(429, "email_throttled")));
+    // Her invitation is still pending, so its link works.
+    server.use(
+      http.get(apiUrl(staffMembersPath), ({ request }) =>
+        new URL(request.url).searchParams.get("status") === "pending"
+          ? jsonResponse(
+              staffPage([
+                {
+                  ...valentina,
+                  email: "sara@emmapilates.bo",
+                  status: "pending",
+                  activationExpiresAt: "2099-03-05T15:00:00.000Z",
+                },
+              ]),
+            )
+          : undefined,
+      ),
+    );
     const { panel, user } = await openCreate();
 
     await user.type(within(panel).getByLabelText("Nombre"), "Sara Paz");

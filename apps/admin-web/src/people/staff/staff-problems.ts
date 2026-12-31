@@ -72,6 +72,12 @@ export const accountEmailLimitCode = "staff_email_throttled";
 export const accountEmailLimitMessage =
   "Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo.";
 
+/** The address was just emailed and no link of it works any more (V07-28). */
+export const inviteAgainLater = (waitSeconds: number): string => {
+  const minutes = Math.max(1, Math.ceil(waitSeconds / 60));
+  return `Ya enviamos un correo a esa dirección hace poco. Espera ${minutes === 1 ? "un minuto" : `${minutes} minutos`} y vuelve a invitar.`;
+};
+
 export const isAccountEmailLimit = (error: unknown): error is ApiError =>
   isApiError(error) && error.code === accountEmailLimitCode;
 

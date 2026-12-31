@@ -24,6 +24,7 @@ import {
   queryOptions,
   useMutation,
   useQueryClient,
+  type QueryClient,
 } from "@tanstack/react-query";
 import { adminFetch } from "../../api/fetcher";
 import type { StaffSearch } from "../people-search";
@@ -58,6 +59,31 @@ export const activeStaffCountQueryOptions = () => {
           .data as StaffMemberPageDto
       ).totalItems,
   });
+};
+
+/** Whether an invitation to this address still has a link that opens. */
+export const hasWorkingInvitation = async (
+  queryClient: QueryClient,
+  email: string,
+): Promise<boolean> => {
+  const params: ListStaffMembersParams = {
+    status: "pending",
+    page: 1,
+    pageSize: 100,
+  };
+  const { items } = await queryClient.fetchQuery({
+    queryKey: getListStaffMembersQueryKey(params),
+    queryFn: async ({ signal }) =>
+      (await listStaffMembers(params, { signal }, adminFetch))
+        .data as StaffMemberPageDto,
+    staleTime: 0,
+  });
+  return items.some(
+    (member) =>
+      member.email.toLowerCase() === email.toLowerCase() &&
+      member.activationExpiresAt !== null &&
+      Date.parse(member.activationExpiresAt) > Date.now(),
+  );
 };
 
 type StaffChange =
