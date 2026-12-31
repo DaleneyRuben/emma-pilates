@@ -109,7 +109,10 @@ export function useSessionActions(
    */
   const refuseClosedClass = async (detail: SessionDetailDto, code: string) => {
     const read = await getSession(detail.id, undefined, fetcher);
-    const reason = (read.status as number) === 404 ? classCancelledLine : classStartedLine;
+    const status: number = read.status;
+    // Without that answer there is no telling which of the two it is.
+    if (status !== 200 && status !== 404) throw new Error("session_unread");
+    const reason = status === 404 ? classCancelledLine : classStartedLine;
     setRefusal({ code, plan, reason });
     void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
   };

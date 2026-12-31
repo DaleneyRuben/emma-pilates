@@ -174,6 +174,23 @@ describe("Client Session detail after a refused Booking", () => {
     expectNoCancelRow(screen);
   });
 
+  it("does not say the class started when the class could not be read", async () => {
+    let refused = false;
+    const screen = await bookRefused({
+      "/api/v1/sessions/session-1": () =>
+        refused ? jsonResponse({ status: 500 }, 500) : jsonResponse(detail(3)),
+      "POST /api/v1/sessions/session-1/bookings": () => {
+        refused = true;
+        return jsonResponse({ code: "booking_access_denied", status: 403 }, 403);
+      },
+    });
+
+    expect(
+      await screen.findByText("No pudimos reservar. Revisa tu conexión e inténtalo otra vez."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Esta clase ya empezó.")).toBeNull();
+  });
+
   // ADR-0060: a booking whose answer was lost is the same booking when she
   // taps again; as a new one it found her last class already spent.
   it("repeats a booking whose answer was lost with the same key", async () => {
