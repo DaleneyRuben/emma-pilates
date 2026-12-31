@@ -16516,3 +16516,18 @@ H. **Six more, approved on 2026-12-31.**
    - Staff app: the reason to reject a payment and to refuse days off stops at 300 characters.
    - Both apps: with the API answering 500, open the app with a saved session: «No pudimos conectarnos» with **Reintentar**, never the sign-in. With the API back, **Reintentar** enters without the password.
    - Worker: the month's figures are calculated once a night, within 15 minutes after 00:00 (Test 98, step 2). On the 1st at 9:00, «El mes» already counts who has a plan.
+I. **Staff app.**
+   - Choose a studio QR whose image cannot load: «No pudimos mostrar el QR. Inténtalo de nuevo.» and no QR stays chosen.
+   - Book a class for a client, or put her on a waitlist, and lose the answer; tap again: one booking and no refusal. On a full class, a client with a plan and no classes left can join the waitlist.
+   - Cancel her booking from another device and then here: «Reserva cancelada», and it leaves the list.
+   - With «Ver la app como…» on and no connection, tap **Salir**: «No pudimos salir. Inténtalo de nuevo.».
+   - Tap «Llegó» twice quickly: she stays as arrived. Change a saved mark, leave without saving and come back: the saved mark shows. While **Guardar asistencia** saves, the marks cannot change.
+   - Open a review from its notice on a slow connection: it loads, and never says first that it is over.
+   - Pull Horario down after adding an evaluation on the web: it appears. Leave Hoy open while a class starts: the next class moves on within a minute.
+   - Refuse days off while the Nutritionist has them open: the reason replaces «Pedido enviado». On a tablet, change an availability block: it stays selected.
+   - Create a client with an address the server refuses: «Escribe un correo válido.» on the field. On a tablet, cancel a pending client: the list beside changes at once.
+   - Sell a plan from Clientas and go back to Hoy: what waits there is up to date.
+   - Resolve one of two faults of a machine: the note promises it back only «si no tiene otra falla abierta que lo deje fuera de servicio».
+   - Type «1.500» in **Cerrar caja** or in a salary: Bs 1500.
+   - A comment from a man of the team has his role in the masculine.
+   - The Administrator's Inicio with the server stopped keeps its boxes under «Sin conexión. Mostrando lo último guardado.».
