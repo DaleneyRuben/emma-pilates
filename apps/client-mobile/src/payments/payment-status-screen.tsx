@@ -16,8 +16,8 @@ import {
   useRefetchOnFocus,
   useStudioRules,
 } from "@pilates/mobile-core";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback } from "react";
+import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
+import { useCallback, useEffect } from "react";
 import { BackHandler, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -88,7 +88,16 @@ export function PaymentStatusScreen() {
     }, [navigation]),
   );
 
-  if (payment.isPending) {
+  // V01-9: a voided purchase has no result of its own, and Mi plan says it was
+  // voided. An answer kept from before is asked again first: she may have bought since.
+  const voided = payment.data?.status === 200 && payment.data.data.state === "voided";
+  const focused = useIsFocused();
+  const leavesForPlan = voided && focused && !payment.isFetching;
+  useEffect(() => {
+    if (leavesForPlan) navigation.replace("Subscription");
+  }, [leavesForPlan, navigation]);
+
+  if (payment.isPending || (voided && !payment.isError)) {
     return (
       <Screen style={styles.screen}>
         <PaymentStatusLoading />
