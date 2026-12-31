@@ -78,10 +78,14 @@ export function createSessionApi(options: SessionApiOptions) {
       return { credential: response.data.credential, status: "created" };
     },
     async resolveCurrent(credential: string): Promise<CurrentAuthenticationPrincipalDto | null> {
-      const response = await getCurrentAuthenticationSession(
-        undefined,
-        getAuthenticatedFetcher(credential),
-      );
+      const authenticated = getAuthenticatedFetcher(credential);
+      const response = await getCurrentAuthenticationSession(undefined, async (input, init) => {
+        const answer = await authenticated(input, init);
+        // A server that fails says nothing about the session, whatever its
+        // page holds (V03-33): it is kept, with «Reintentar».
+        if (answer.status >= 500) throw new SessionUnreachableError();
+        return answer;
+      });
       const status: number = response.status;
 
       if (status === 401) {
