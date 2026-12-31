@@ -92,6 +92,10 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
     }
   };
 
+  // She registered herself: her password exists, only her email is unconfirmed.
+  const unconfirmed =
+    isApiError(invitation.error) &&
+    invitation.error.code === "client_verification_pending";
   const expiry = expiryLine(invitation.data?.activationExpiresAt);
   // A 4xx means there is no invitation to follow up (a self-registered
   // Client, or one already activated); anything else can be read again.
@@ -115,7 +119,9 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
       <p>
         {bounced
           ? `No pudimos entregar el correo de activación a ${delivery.data?.email}: esa dirección no existe. Confirma el correo con la clienta.`
-          : "Todavía no abrió el enlace del correo para crear su contraseña."}
+          : unconfirmed
+            ? "Todavía no confirmó su correo."
+            : "Todavía no abrió el enlace del correo para crear su contraseña."}
       </p>
       {expiry === null || bounced ? null : <p>{expiry}</p>}
       {result === null ? null : result.ok ? (
