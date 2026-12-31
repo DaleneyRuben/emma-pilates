@@ -18,6 +18,7 @@ export type EmailSourceBudgetGateway = {
    * when the wait is 0, atomically. Answers the wait.
    */
   admit(input: {
+    eventId: string;
     group: EmailBudgetGroup;
     clientDigest: Uint8Array | null;
     networkDigest: Uint8Array;
@@ -25,25 +26,31 @@ export type EmailSourceBudgetGateway = {
     expiresAt: Date;
     waitSeconds: (events: EmailSourceEvents) => number;
   }): Promise<number>;
+  /** Stops counting one admitted request. */
+  giveBack(input: { eventId: string; now: Date }): Promise<void>;
 };
 
 type AdmitEmailRequestDependencies = {
   gateway: EmailSourceBudgetGateway;
   digestSignal: (value: string) => Uint8Array;
   now(): Date;
+  newId(): string;
 };
 
 /**
  * BE-012: every request admitted by the client and network lanes counts,
  * whatever the use case then does, so the budgets reveal nothing about an
- * address; a refused request counts nothing.
+ * address; a refused request counts nothing. Answers how to give the request
+ * back, for one that the use case never got to look at (ADR-0120).
  */
 export const admitEmailRequest = async (
   command: RequestSource & { group: EmailBudgetGroup },
   dependencies: AdmitEmailRequestDependencies,
-): Promise<void> => {
+): Promise<() => Promise<void>> => {
+  const eventId = dependencies.newId();
   const now = dependencies.now();
   const wait = await dependencies.gateway.admit({
+    eventId,
     group: command.group,
     ...sourceDigests(command, dependencies.digestSignal),
     now,
@@ -54,4 +61,7 @@ export const admitEmailRequest = async (
   if (wait > 0) {
     throw new EmailSourceThrottledError(wait);
   }
+
+  return () =>
+    dependencies.gateway.giveBack({ eventId, now: dependencies.now() });
 };
