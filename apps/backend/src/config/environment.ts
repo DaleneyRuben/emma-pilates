@@ -120,9 +120,6 @@ const environmentSchema = z
     // ADR-0094: Resend's sending-only API key; unset captures email locally
     // outside production and leaves the queue untouched in production.
     RESEND_API_KEY: z.string().min(1).nullable().default(null),
-    // V09-6: the API's own key, with full access, to take an address off
-    // Resend's list of blocked ones; unset, production cannot allow it again.
-    RESEND_SUPPRESSIONS_API_KEY: z.string().min(1).nullable().default(null),
     EMAIL_FROM: z
       .string()
       .min(1)
