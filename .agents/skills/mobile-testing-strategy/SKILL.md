@@ -66,7 +66,7 @@ These go through the operating system, so passing on iPhone proves nothing about
 | Push notifications: permission, arrival, opening the right screen | both | partial | **required** |
 | Copy, kept session after a restart, no connection, launch screen, app icon in light and dark | both | yes | icon and launch screen |
 
-Check the list against the dependencies in each app's `package.json` when a batch adds or upgrades a native library, and add a row for a new one. Upgrading Expo, React Native or a native library puts the whole table in scope.
+Check the list against the dependencies in each app's `package.json` when a batch adds or upgrades a native library, and add a row for a new one. A round before a native store release, or an upgrade of Expo, React Native or a native library, puts the whole table in scope.
 
 ## Layer 4: real phones
 
