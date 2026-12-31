@@ -86,7 +86,12 @@ export type ClientInvitationOperations = {
   emailDelivery: (
     command: { clientId: string },
     principal: AuthenticatedPrincipal,
-  ) => Promise<{ clientId: string; email: string; bounced: boolean }>;
+  ) => Promise<{
+    clientId: string;
+    email: string;
+    bounced: boolean;
+    bouncedAt: Date | null;
+  }>;
 };
 
 const invalidRequest = (detail: string): BadRequestException =>
@@ -203,7 +208,7 @@ export class AssistantClientInvitationsController {
     return run(() => this.operations.read({ clientId: id }, principal));
   }
 
-  // Walkthrough n.º 2: whether the pending Client's email hard-bounced.
+  // Walkthrough n.º 2, audit V09-6: whether any Client's email hard-bounced.
   @Get(':clientId/email-delivery')
   @ApiOperation({ operationId: 'getClientEmailDelivery' })
   @ApiParam({ name: 'clientId', format: 'uuid' })

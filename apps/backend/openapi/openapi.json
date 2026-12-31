@@ -1037,80 +1037,6 @@
         ]
       }
     },
-    "/api/v1/administrator/clients/{clientId}/email-bounce": {
-      "get": {
-        "operationId": "getClientEmailBounce",
-        "parameters": [
-          {
-            "name": "clientId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClientEmailBounceDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "ClientEmailBounce"
-        ]
-      }
-    },
-    "/api/v1/administrator/clients/{clientId}/email-bounce/allowance": {
-      "post": {
-        "operationId": "allowClientBouncedEmail",
-        "parameters": [
-          {
-            "name": "clientId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClientEmailBounceDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "",
-        "tags": [
-          "ClientEmailBounce"
-        ]
-      }
-    },
     "/api/v1/client-email-verifications": {
       "post": {
         "operationId": "verifyClientEmail",
@@ -14830,12 +14756,19 @@
           },
           "bounced": {
             "type": "boolean"
+          },
+          "bouncedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When it bounced and we stopped sending; null when it has not bounced. A complaint is not reported here"
           }
         },
         "required": [
           "clientId",
           "email",
-          "bounced"
+          "bounced",
+          "bouncedAt"
         ]
       },
       "CorrectInvitationEmailDto": {
@@ -15067,30 +15000,6 @@
         },
         "required": [
           "staffMemberId"
-        ]
-      },
-      "ClientEmailBounceDto": {
-        "type": "object",
-        "properties": {
-          "clientId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "bouncedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time",
-            "description": "When an email to this address bounced and we stopped sending to it; null while we send. A complaint is not a bounce"
-          }
-        },
-        "required": [
-          "clientId",
-          "email",
-          "bouncedAt"
         ]
       },
       "VerifyClientEmailDto": {
