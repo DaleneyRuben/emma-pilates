@@ -89,6 +89,7 @@ import {
   listNutritionistAgenda as listAgenda,
   type NutritionistAgendaQuery,
 } from './prisma-nutritionist-agenda';
+import { countUpcomingBooked } from './upcoming-booked-count';
 
 export { InvalidEvaluationCursorError, type Page };
 
@@ -455,12 +456,12 @@ export const createPrismaEvaluationCommands = (
     effectiveFrom: block.effectiveFrom,
     effectiveUntil: block.effectiveUntil,
     slotsPerWeek: slotsPerWeek(definitionOf(block)),
-    upcomingBookedCount: await database.evaluation.count({
-      where: {
-        ...occupyingEvaluation,
-        slot: { availabilityBlockId: block.id, endsAt: { gt: now } },
-      },
-    }),
+    upcomingBookedCount: await countUpcomingBooked(
+      database,
+      block,
+      definitionOf(block),
+      now,
+    ),
   });
 
   const loadBlockView = async (
