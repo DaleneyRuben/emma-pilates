@@ -53,7 +53,13 @@ import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
 import { PaymentStartDays, usePaymentStartDay } from "./payment-start-days";
 import { refreshClientAfterSale } from "./refresh-client-after-sale";
-import { noPlanSaleLine } from "./plan-sale-line";
+import {
+  inReviewLine,
+  openPurchaseLine,
+  paymentProblems,
+  qrNotShownLine,
+  recordedLine,
+} from "./payment-refusals";
 import { useQrHold } from "./use-qr-hold";
 
 type ConfirmNavigation = {
@@ -67,11 +73,6 @@ type ConfirmNavigation = {
 type Sent =
   { kind: "cash"; result: AssistantCashPaymentDto } | { kind: "transfer"; paymentId: string };
 
-const inReviewLine = "La clienta tiene un pago en revisión.";
-const recordedLine = "Este pago ya quedó registrado.";
-
-const openPurchaseLine = "La clienta tiene una compra en curso desde la app.";
-
 /** What reception was doing when the API named another price. */
 type Asking = "cash" | "send-qr" | "show-qr";
 
@@ -79,18 +80,6 @@ const confirmLabels: Record<Asking, (amount: string) => string> = {
   cash: (amount) => `Confirmar ${amount} en efectivo`,
   "send-qr": (amount) => `Confirmar ${amount} por QR`,
   "show-qr": (amount) => `Mostrar QR por ${amount}`,
-};
-
-const paymentProblems: Record<string, string> = {
-  subscription_not_expired: "La clienta ya tiene un plan activo.",
-  purchase_intent_open_exists: openPurchaseLine,
-  branch_not_assigned: "Solo puedes registrar pagos en tus sucursales.",
-  opening_date_not_set: noPlanSaleLine,
-  plan_not_purchasable: "Este plan ya no está disponible.",
-  start_date_out_of_window: "Esa fecha de inicio no está disponible.",
-  future_subscription_exists: "La clienta ya tiene un próximo plan.",
-  start_date_before_booked_class:
-    "La clienta tiene una clase reservada con su acceso actual. Elige un inicio después de esa clase.",
 };
 
 /**
@@ -228,7 +217,7 @@ export function ConfirmCashPaymentScreen({
   };
 
   const showQr = (shownCentavos: number, day: string | undefined = start) =>
-    attempt("show-qr", shownCentavos, "No pudimos mostrar el QR. Inténtalo de nuevo.", async () => {
+    attempt("show-qr", shownCentavos, qrNotShownLine, async () => {
       await hold.show({ planId: quote.id, startsOn: day, expectedAmountCentavos: shownCentavos });
       setMethod("qr");
       // The receipt's module loads while she reads the QR, so the first photo
@@ -369,7 +358,12 @@ export function ConfirmCashPaymentScreen({
               />
               {!qr ? null : (
                 <>
-                  <StudioQrCard />
+                  <StudioQrCard
+                    onFailed={() => {
+                      unchoose();
+                      setFailure(qrNotShownLine);
+                    }}
+                  />
                   <FrontDeskReceiptCard
                     onChoose={(source) => void chooseReceipt(source)}
                     receipt={receipt}
