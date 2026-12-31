@@ -149,6 +149,31 @@ describe("Client Session detail after a refused Booking", () => {
     expect(screen.getByRole("button", { name: "Ver esa reserva" })).toBeOnTheScreen();
   });
 
+  // V02-16: the server refuses a class that started or was cancelled with the
+  // same code; only reading the class again tells them apart.
+  it.each([
+    ["started", "Esta clase ya empezó."],
+    ["was cancelled", "Esta clase se canceló."],
+  ])("says the class %s instead of blaming the connection", async (what, reason) => {
+    let refused = false;
+    const screen = await bookRefused({
+      "/api/v1/sessions/session-1": () =>
+        refused && what === "was cancelled"
+          ? jsonResponse({ code: "session_not_found", status: 404 }, 404)
+          : jsonResponse(detail(3)),
+      "POST /api/v1/sessions/session-1/bookings": () => {
+        refused = true;
+        return jsonResponse({ code: "booking_access_denied", status: 403 }, 403);
+      },
+    });
+
+    await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
+    expectNeutralReason(screen, reason);
+    expect(screen.queryByText(/Revisa tu conexión/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
+    expectNoCancelRow(screen);
+  });
+
   // ADR-0060: a booking whose answer was lost is the same booking when she
   // taps again; as a new one it found her last class already spent.
   it("repeats a booking whose answer was lost with the same key", async () => {

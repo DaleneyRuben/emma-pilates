@@ -4,6 +4,7 @@ import {
   getGetSessionQueryKey,
   getListSessionAvailabilityQueryKey,
   getListUpcomingBookingsQueryKey,
+  getSession,
   joinSessionWaitlist,
   leaveWaitlist,
   type SessionDetailDto,
@@ -19,7 +20,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { actionFailure } from "./action-failure";
 import { readAfterBooking } from "./after-booking";
 import { blocksBooking } from "./blocked-footer";
-import { problemMessage } from "./session-detail-copy";
+import { classCancelledLine, classStartedLine, problemMessage } from "./session-detail-copy";
 import type { MovingBooking } from "./same-day-alternatives";
 import type { ConfirmedBooking } from "./session-detail-screen";
 
@@ -99,6 +100,17 @@ export function useSessionActions(
   const refreshUpcoming = () =>
     queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() });
 
+  /**
+   * `booking_access_denied` is the server's one word for a class that started
+   * and for one the studio cancelled; only a cancelled class is not found.
+   */
+  const refuseClosedClass = async (detail: SessionDetailDto, code: string) => {
+    const read = await getSession(detail.id, undefined, fetcher);
+    const reason = (read.status as number) === 404 ? classCancelledLine : classStartedLine;
+    setRefusal({ code, plan, reason });
+    void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
+  };
+
   const book = async (detail: SessionDetailDto) => {
     setSubmitting(true);
     setMessage(null);
@@ -153,6 +165,10 @@ export function useSessionActions(
         void refetch();
         return;
       }
+      if (code === "booking_access_denied") {
+        await refuseClosedClass(detail, code);
+        return;
+      }
       const reason = problemMessage(response.data);
       if (code !== undefined && reason !== null && blocksBooking(code)) {
         setRefusal({ code, plan, reason });
@@ -200,6 +216,10 @@ export function useSessionActions(
         // Already on it elsewhere: Mis reservas' list names the entry to leave.
         setLocal({ kind: "joined" });
         void refreshUpcoming();
+        return;
+      }
+      if (refusal === "booking_access_denied") {
+        await refuseClosedClass(detail, refusal);
         return;
       }
       // E6: a place freed up; read the class again so it offers the booking.
