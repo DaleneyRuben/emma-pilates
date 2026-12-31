@@ -49,6 +49,8 @@ export function CashCloseScreen() {
     branchId: string;
     info: boolean;
     message: string;
+    /** E-S05f, E-S08c: a strip without the rule the others carry. */
+    plain?: boolean;
   } | null>(null);
   // 17B: the close «¿Qué pasó?» asks about, today's or an earlier day's.
   // Held here: an earlier day leaves Caja as soon as its answer is saved.
@@ -63,6 +65,8 @@ export function CashCloseScreen() {
   const day = today.data?.status === 200 ? today.data.data : undefined;
   const blind = day?.blindCount === true;
 
+  const readToday = () => getTodayCashClose({ branchId }, undefined, fetcher).catch(() => null);
+
   const refresh = async (close: CashCloseDto | null, failure: string | null) => {
     setNotice(failure === null ? null : { branchId, info: false, message: failure });
     if (close !== null && day !== undefined) {
@@ -71,6 +75,13 @@ export function CashCloseScreen() {
         data: { ...day, close },
       });
       if (asksExplanation(close)) setAsked({ close, earlier: false });
+      // V13-6: a sale may have been voided since Caja was opened.
+      const now = await readToday();
+      if (now?.status !== 200) return;
+      const { voidedCashCentavos } = now.data;
+      queryClient.setQueryData<typeof now>(getGetTodayCashCloseQueryKey({ branchId }), (shown) =>
+        shown?.status === 200 ? { ...shown, data: { ...shown.data, voidedCashCentavos } } : shown,
+      );
       return;
     }
     await queryClient.invalidateQueries({ queryKey: getGetTodayCashCloseQueryKey({ branchId }) });
@@ -83,15 +94,10 @@ export function CashCloseScreen() {
   // Reads Caja again on the side: a read that fails changes nothing, so the
   // count being typed under the question is never lost to it.
   const reread = async (): Promise<CashTodayDto | null> => {
-    try {
-      const response = await getTodayCashClose({ branchId }, undefined, fetcher);
-      const status: number = response.status;
-      if (status !== 200) return null;
-      queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), response);
-      return response.data;
-    } catch {
-      return null;
-    }
+    const response = await readToday();
+    if (response?.status !== 200) return null;
+    queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), response);
+    return response.data;
   };
   // V01-7: a payment came in while she counted. A blind count hears that much
   // and never the total (owner, 2026-12-30).
@@ -100,6 +106,7 @@ export function CashCloseScreen() {
     setNotice({
       branchId,
       info: true,
+      plain: true,
       message:
         read === null || read.blindCount === true
           ? "Entró otro pago. Cuenta otra vez."
@@ -157,10 +164,11 @@ export function CashCloseScreen() {
     notice?.branchId !== branchId ? null : (
       <View accessibilityLabel={notice.message} accessibilityRole="alert">
         <NoticeRow
-          bordered
+          bordered={notice.plain !== true}
           compact={notice.info}
           icon={notice.info ? "info" : "alert"}
           message={notice.message}
+          testID="cash-close-notice"
         />
       </View>
     );

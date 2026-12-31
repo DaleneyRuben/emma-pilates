@@ -71,6 +71,10 @@ describe("Cerrar caja while a payment comes in", () => {
         "Entró otro pago: ahora se esperan Bs 476 en efectivo. Cuenta otra vez.",
       ),
     ).toBeOnTheScreen();
+    // E-S08c: the plain strip, its icon by the first line.
+    const notice = screen.getByTestId("cash-close-notice");
+    expect(notice).toHaveStyle({ alignItems: "flex-start", gap: 8 });
+    expect(notice).not.toHaveStyle({ borderWidth: 1 });
     expect(posted).toEqual([
       { branchId: "branch-centro", countedCentavos: 0, expectedCentavos: 0, note: null },
     ]);
@@ -83,6 +87,39 @@ describe("Cerrar caja while a payment comes in", () => {
     expect(await screen.findByText("Caja cerrada")).toBeOnTheScreen();
     expect(posted[1]).toMatchObject({ countedCentavos: 47_600, expectedCentavos: 47_600 });
     expect(screen.queryByText(/^Entró otro pago/)).toBeNull();
+  });
+
+  // V13-6: a sale voided while Caja was open came out only on the next visit.
+  it("shows the sales voided until the close, not until Caja was opened", async () => {
+    const open = { ...day, ...later, voidedCashCentavos: 19_040 };
+    const close = {
+      ...day,
+      ...later,
+      id: "close-1",
+      countedCentavos: 47_600,
+      differenceCentavos: 0,
+      note: null,
+      closedAt: "2026-10-23T23:05:00.000Z",
+      closedByName: "Camila Rojas",
+    };
+    let read: object = open;
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/cash-closes/today?branchId=branch-centro": () => jsonResponse(read),
+      "POST /api/v1/cash-closes": () => {
+        read = { ...open, close, voidedCashCentavos: 23_800 };
+        return jsonResponse(close, 201);
+      },
+    });
+    await fireEvent.press(screen.getByTestId("tab-cash"));
+    await fireEvent.changeText(await screen.findByLabelText(question), "476");
+    await fireEvent.press(screen.getByTestId("cash-close-submit"));
+    await confirm(screen);
+
+    expect(await screen.findByText("Caja cerrada")).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText("Ventas anuladas (efectivo en caja), Bs 238"),
+    ).toBeOnTheScreen();
   });
 
   it("empties the old count, keeps the note, and never tells a blind count the total", async () => {
