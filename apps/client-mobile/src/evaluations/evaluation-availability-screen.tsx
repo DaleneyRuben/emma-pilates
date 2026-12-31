@@ -180,10 +180,11 @@ export function EvaluationAvailabilityScreen({
       : hasPlan
         ? navigation.navigate("BookEvaluation", { slot })
         : setNoPlanSheet(true);
+  const commandFailure = commands.failureOver(upcoming.data.data.items);
   const failure =
     // C13e2, C13v2–C13v5: the kit's white Destructivo aviso strip.
-    commands.failure === null ? null : (
-      <NoticeRow danger message={commands.failure} testID="evaluation-failure" />
+    commandFailure === null ? null : (
+      <NoticeRow danger message={commandFailure} testID="evaluation-failure" />
     );
   // 13T: with nothing booked, a tablet sets her offer and the Nutritionist
   // in a 300 pt column beside the turnos.
@@ -201,7 +202,7 @@ export function EvaluationAvailabilityScreen({
   const moveNote =
     cancelWindow === null ||
     movingNow?.slotReleased === true ||
-    commands.failure === rescheduleClosedMessage(cancelWindow)
+    commandFailure === rescheduleClosedMessage(cancelWindow)
       ? null
       : `Puedes reprogramarla hasta ${cancelWindow} antes.`;
   const booking = awaitingNewSlot ? null : (
