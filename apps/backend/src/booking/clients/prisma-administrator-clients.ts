@@ -9,6 +9,7 @@ import { createCatalogRepository } from '../catalog/prisma-catalog-repository';
 import { clientPhotoOf } from '../client/client-photo-of';
 import { toSubscriptionSummary } from '../client/client-subscription';
 import { readPlanPauses } from '../health-pause/live-pauses';
+import { phoneMatches } from '../phone-search';
 import { containsPattern } from '../search-pattern';
 import { readLastClassDates } from './directory-last-class';
 import { readEvaluationBuyers, readLastPlans } from './directory-history';
@@ -61,13 +62,13 @@ const withAccount = {
 } satisfies Prisma.ClientWhereInput;
 
 // STAFF-004's accent- and case-insensitive match on name and email (the name
-// uses the trigram index), phone as typed.
+// uses the trigram index), phone however it is written.
 const searchCondition = (query: string | undefined): Prisma.Sql => {
   if (query === undefined) return Prisma.empty;
   const pattern = containsPattern(query);
   return Prisma.sql`AND (booking.search_text(c.name) LIKE booking.search_text(${pattern})
     OR booking.search_text(a.email) LIKE booking.search_text(${pattern})
-    OR c.phone ILIKE ${pattern})`;
+    OR ${phoneMatches(Prisma.sql`c.phone`, query)})`;
 };
 
 // Follow-up 338b (RW-clientas-avisame): «Avísame» lists who asked newest first.
@@ -342,8 +343,8 @@ export const createPrismaAdministratorClients = (
         await transaction.client.update({
           where: { id: input.clientId },
           data: {
-            name: input.name,
-            phone: input.phone,
+            ...(changedFields.includes('name') ? { name: input.name } : {}),
+            ...(changedFields.includes('phone') ? { phone: input.phone } : {}),
             ...(promotionsChanged
               ? {
                   promotionsRefusedAt: promotionsRefused

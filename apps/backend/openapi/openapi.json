@@ -20514,22 +20514,20 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "Left as it is when absent"
           },
           "phone": {
             "type": "string",
             "nullable": true,
-            "maxLength": 30
+            "maxLength": 30,
+            "description": "Left as it is when absent"
           },
           "promotionsRefused": {
             "type": "boolean",
             "description": "Whether she does not want promotions; left as it is when absent"
           }
-        },
-        "required": [
-          "name",
-          "phone"
-        ]
+        }
       },
       "InvoiceIssuedMarkDto": {
         "type": "object",

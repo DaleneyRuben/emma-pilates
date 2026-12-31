@@ -55,9 +55,9 @@ type ProfileValues = z.output<ReturnType<typeof profileSchema>>;
 
 // IDN-009 (follow-up 156): the Administrator and the Coordinator correct a
 // Client's name and phone in place; the login email stays hers (IDN-008).
-// FIX-037 (follow-up 236): the phone is the «Celular» field; a stored phone
-// left untouched goes back as it was, and any change must be a valid mobile.
-// «Promociones» goes only when it changes: nobody saving a name marks her.
+// FIX-037 (follow-up 236): the phone is the «Celular» field; any change must
+// be a valid mobile. Only what changed since the form opened is sent, so a
+// name saved here never brings back a phone she changed meanwhile.
 export function ClientProfileForm({
   client,
   onCancel,
@@ -68,7 +68,8 @@ export function ClientProfileForm({
   onSaved: () => void;
 }) {
   const queryClient = useQueryClient();
-  const refused = client.promotionsRefused === true;
+  const [opened] = useState(client);
+  const refused = opened.promotionsRefused === true;
   const [failed, setFailed] = useState(false);
   const save = useMutation({
     mutationFn: async (values: ProfileValues) =>
@@ -76,8 +77,8 @@ export function ClientProfileForm({
         await updateAdminClientProfile(
           client.id,
           {
-            name: values.name,
-            phone: values.phone,
+            ...(values.name === opened.name ? {} : { name: values.name }),
+            ...(values.phone === opened.phone ? {} : { phone: values.phone }),
             ...((values.promotions === "refused") === refused
               ? {}
               : { promotionsRefused: !refused }),
@@ -88,10 +89,10 @@ export function ClientProfileForm({
       ).data as AdminClientDetailDto,
   });
   const form = useForm<ProfileInput, unknown, ProfileValues>({
-    resolver: zodResolver(profileSchema(client.phone)),
+    resolver: zodResolver(profileSchema(opened.phone)),
     defaultValues: {
-      name: client.name,
-      phone: phoneValue(client.phone),
+      name: opened.name,
+      phone: phoneValue(opened.phone),
       promotions: refused ? "refused" : "unknown",
     },
   });

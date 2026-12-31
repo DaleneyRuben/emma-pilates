@@ -275,27 +275,30 @@ export const readAdministratorClient = async (
 };
 
 // IDN-009: correcting a Client's name and phone (AW22 «Editar perfil»). The
-// login email stays the Client's own, through IDN-008's verified change. Without
-// `promotionsRefused` (an earlier version asks) the mark stays as it is.
+// login email stays the Client's own, through IDN-008's verified change. What the
+// command leaves out stays as it is, also when she changed it meanwhile.
 export const updateAdministratorClientProfile = async (
   command: {
     clientId: string;
-    name: string;
-    phone: string | null;
+    name?: string;
+    phone?: string | null;
     promotionsRefused?: boolean;
   },
   principal: AuthenticatedPrincipal,
   { directory, now }: Dependencies,
 ): Promise<AdministratorClientRecord> => {
   const actor = requireOperations(principal);
-  const name = command.name.trim();
+  const name = command.name?.trim();
   if (name === '') throw new AdministrationError('client_name_required');
   const client = await directory.read(command.clientId);
   if (client === null) throw new AdministrationError('client_not_found');
   return directory.saveProfile({
     clientId: client.id,
-    name,
-    phone: normalizeContactPhone(command.phone),
+    name: name ?? client.name,
+    phone:
+      command.phone === undefined
+        ? client.phone
+        : normalizeContactPhone(command.phone),
     promotionsRefused: command.promotionsRefused ?? client.promotionsRefused,
     actor: actor.audit,
     occurredAt: now(),
