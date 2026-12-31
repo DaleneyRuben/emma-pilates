@@ -183,8 +183,9 @@ export function ClassTypePanelForm({
           {numberFields.map(renderText)}
           {classType === undefined ? null : (
             <NeutralNotice icon="info" still>
-              Los cambios se aplican a las clases que se generen desde ahora;
-              las ya programadas no cambian.
+              El nombre y la descripción cambian en todas las clases. La
+              capacidad vale para clases y series nuevas; las que ya existen se
+              cambian en Horario.
             </NeutralNotice>
           )}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
