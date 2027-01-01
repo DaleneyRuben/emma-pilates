@@ -2,10 +2,8 @@ import type { OwnSalaryPaymentDto } from "@pilates/api-contracts";
 import {
   colors,
   FullScreenImage,
-  InlineError,
+  NoticeRow,
   loadPrivateImageWithRatio,
-  spacing,
-  surfaces,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -58,9 +56,7 @@ export function useReceiptViewer() {
   };
   const error = failed ? (
     // Right under the block of the payment.
-    <View style={styles.error}>
-      <InlineError row>No pudimos mostrar el comprobante.</InlineError>
-    </View>
+    <NoticeRow danger message="No pudimos mostrar el comprobante." testID="receipt-failure" />
   ) : null;
   const viewer = (
     <FullScreenImage
@@ -76,7 +72,6 @@ export function useReceiptViewer() {
 }
 
 const styles = StyleSheet.create({
-  error: { ...surfaces.card, paddingVertical: spacing.md },
   image: { borderColor: colors.hairline, borderWidth: 1 },
   pending: { backgroundColor: colors.neutralTint },
 });
