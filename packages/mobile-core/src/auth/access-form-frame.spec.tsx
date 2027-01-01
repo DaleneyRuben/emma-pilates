@@ -75,7 +75,7 @@ describe.each([
     expect(screen.getByRole("image", brand)).toHaveStyle({ width: 132 });
     expect(screen.getByTestId(rama)).toBeOnTheScreen();
     // iPhone test of 1.7.0: the title ends before the branch.
-    expect(title.parent).toHaveStyle({ paddingRight: 84 });
+    expect(title.parent).toHaveStyle({ paddingRight: 43 });
   });
 });
 

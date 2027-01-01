@@ -12,10 +12,16 @@ export type GroundBranch = { right: number; top: number; width: number };
 
 /**
  * A phone's title and text beside the branch end before it (iPhone test of
- * 1.7.0): it covers the 92 points at the right edge, 16 of them the page's
+ * 1.7.0): it covers the 51 points at the right edge, 16 of them the page's
  * margin, and 8 stay free.
  */
-export const clearOfBranch = { paddingRight: 84 } as const;
+export const clearOfBranch = { paddingRight: 43 } as const;
+
+/**
+ * The branch at a phone's top right, 1.3 times larger on a tablet. It ends
+ * beside the title, before the list (rule R04, owner 2027-01-01).
+ */
+const cornerBranch: GroundBranch = { right: -11, top: 26, width: 62 };
 
 /**
  * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
@@ -35,9 +41,9 @@ export function Ground({
   const tablet = useIsTablet();
   const scale = tablet ? 1.3 : 1;
   const { right, top, width } = branch ?? {
-    right: -20 * scale,
-    top: 30 * scale,
-    width: 112 * scale,
+    right: cornerBranch.right * scale,
+    top: cornerBranch.top * scale,
+    width: cornerBranch.width * scale,
   };
 
   return (
