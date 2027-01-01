@@ -58,6 +58,8 @@ describe("Trainer damage report for a quantity type", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar reporte" }));
 
     await waitFor(() => expect(screen.getByText("Gracias por avisar")).toBeOnTheScreen());
+    // STB-040: the thanks stand on the whole screen, not on a strip of it.
+    expect(screen.getByTestId("report-fault-done")).not.toHaveStyle({ maxWidth: 560 });
     expect(
       screen.getByText("Administración ya puede ver el daño de Balones (2)."),
     ).toBeOnTheScreen();

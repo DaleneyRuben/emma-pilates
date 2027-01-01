@@ -76,19 +76,21 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
 
   if (sent !== null)
     return (
-      <Screen style={[styles.screen, column]}>
+      <Screen style={styles.screen} testID="report-fault-done">
         <BackBar back={back} onBack={() => navigation.goBack()} />
-        <View style={styles.balance} />
-        <StateScreen
-          discSize={56}
-          icon="check"
-          layout="result"
-          testID="report-fault-sent"
-          note={`Administración ya puede ver ${sent}.`}
-          primaryAction={{ label: "Listo", onPress: () => navigation.goBack() }}
-          title="Gracias por avisar"
-        />
-        <View style={styles.balance} />
+        <View style={[styles.grow, column]}>
+          <View style={styles.balance} />
+          <StateScreen
+            discSize={56}
+            icon="check"
+            layout="result"
+            testID="report-fault-sent"
+            note={`Administración ya puede ver ${sent}.`}
+            primaryAction={{ label: "Listo", onPress: () => navigation.goBack() }}
+            title="Gracias por avisar"
+          />
+          <View style={styles.balance} />
+        </View>
       </Screen>
     );
   if (source.isPending)
