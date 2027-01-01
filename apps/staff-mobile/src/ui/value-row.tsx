@@ -51,7 +51,8 @@ ValueRow.rowLine = "fact" as const;
 
 const styles = StyleSheet.create({
   compact: { minHeight: 44 },
-  label: { flexShrink: 1 },
+  // STA-031: the key never breaks inside a word; the value goes on below.
+  label: { flexShrink: 0, maxWidth: "60%" },
   long: { alignItems: "baseline", gap: spacing.xlSm, paddingVertical: spacing.md },
   longValue: { flex: 1 },
   row: {
@@ -62,6 +63,6 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: spacing.sm,
   },
-  value: { textAlign: "right" },
+  value: { flexShrink: 1, textAlign: "right" },
   wholeLabel: { flexShrink: 0 },
 });

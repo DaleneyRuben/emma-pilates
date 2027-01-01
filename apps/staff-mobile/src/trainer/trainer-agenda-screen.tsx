@@ -35,6 +35,7 @@ import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { DayStrip } from "../ui/day-strip";
+import { useRoleDayEyebrow } from "../ui/role-day-eyebrow";
 import { RootHeader } from "../ui/root-header";
 import { dayHeading } from "../ui/session-time";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -96,12 +97,13 @@ export function TrainerAgendaScreen({
 
   const firstName = profile.data?.status === 200 ? profile.data.data.name.split(" ")[0] : undefined;
   const gender = profile.data?.status === 200 ? profile.data.data.gender : undefined;
+  const eyebrow = useRoleDayEyebrow(staffRoleLabel("trainer", gender), today);
   const isToday = selectedDate === today;
   // 10A: over her one column the greeting keeps its edges; over the day beside a list, the screen's.
   const header = (beside: boolean) => (
     <RootHeader
       bell
-      eyebrow={`${staffRoleLabel("trainer", gender)} · ${dayHeading(today)}`}
+      eyebrow={eyebrow}
       label="Mi agenda"
       tabletWidth={beside ? undefined : 560}
       title={firstName === undefined ? "Hola" : `Hola, ${firstName}`}
@@ -286,7 +288,7 @@ const styles = StyleSheet.create({
   // A tablet day with nothing to list beside it keeps a phone's centred column.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   split: { flex: 1, flexDirection: "row", gap: spacing.xl },
-  loading: { gap: spacing.smLg, paddingTop: spacing.md },
+  loading: { flex: 1, gap: spacing.smLg, paddingTop: spacing.md },
   fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   // The week is a closed card, its label inside (board I01, 344u).
