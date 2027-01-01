@@ -1,7 +1,12 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  type EdgeInsets,
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
 import { Ground } from "../ui/ground";
@@ -83,7 +88,11 @@ export function ViewerFrame({
 }) {
   const tablet = useIsTablet();
   const { height, width } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  // What the Modal covers, strip included: under the offline strip the screen's
+  // own insets leave the top out.
+  const outer = useSafeAreaInsets();
+  const [device, setDevice] = useState<EdgeInsets | null>(null);
+  const insets = device ?? outer;
   const column = viewerColumnWidth({
     tablet,
     width,
@@ -105,6 +114,7 @@ export function ViewerFrame({
         <SafeAreaProvider>
           {/* The light ground takes the dark status bar (follow-up 341a). */}
           {visible ? <CoveringClock /> : null}
+          <ModalInsets onRead={setDevice} />
           <SafeAreaView style={styles.viewer} testID="pdf-invoice-ground">
             {/* C17v, 341a: Marfil with the corner glow. */}
             <Ground decoration="none" />
@@ -151,6 +161,13 @@ export function ViewerFrame({
       </GestureHandlerRootView>
     </Modal>
   );
+}
+
+/** Hands the frame the insets of the Modal it opens. */
+function ModalInsets({ onRead }: { onRead: (insets: EdgeInsets) => void }) {
+  const insets = useSafeAreaInsets();
+  useEffect(() => onRead(insets), [insets, onRead]);
+  return null;
 }
 
 const styles = StyleSheet.create({
