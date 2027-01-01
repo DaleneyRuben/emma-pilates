@@ -64,12 +64,19 @@ export function drawingBox({
     : { bottom: foot, height: Math.round(width / aspect), right: edge, width };
 }
 
-/** What a card hands its drawing: its own size and how far its words reach. */
-export function useCardWords() {
+/**
+ * What a card hands its drawing: its own size and how far its words reach.
+ * `gone` says which lines the card leaves out now: one that was there before
+ * no longer holds its room.
+ */
+export function useCardWords(gone: (line: string) => boolean = () => false) {
   const [card, setCard] = useState<CardBox | null>(null);
   const [block, setBlock] = useState<{ bottom: number; left: number; top: number } | null>(null);
   const [reach, setReach] = useState<Record<string, number>>({});
-  const right = Math.max(0, ...Object.values(reach));
+  const right = Math.max(
+    0,
+    ...Object.entries(reach).map(([key, widest]) => (gone(key) ? 0 : widest)),
+  );
   const reaches = (key: string, widest: number) =>
     setReach((current) => (current[key] === widest ? current : { ...current, [key]: widest }));
   return {

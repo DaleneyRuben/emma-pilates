@@ -68,7 +68,11 @@ export function MainCard({
   titleIsHour = false,
 }: MainCardProps) {
   const footer = emptyFooter || pill !== undefined || link !== undefined;
-  const { card, onCard, onText, onWords, words } = useCardWords();
+  const { card, onCard, onText, onWords, words } = useCardWords((line) => {
+    if (line === "eyebrow") return eyebrow === undefined;
+    if (line === "tag") return tag === undefined;
+    return line.startsWith("line-") && Number(line.slice(5)) >= lines.length;
+  });
   const under = pill !== undefined || link !== undefined;
   // With a sentence or a button under the lines, the drawing stays beside them.
   const foot =

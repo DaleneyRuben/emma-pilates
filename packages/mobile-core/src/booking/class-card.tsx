@@ -91,7 +91,9 @@ export function NextClassHero({
   testID?: string;
   title: string;
 }) {
-  const { card, onCard, onText, onWords, words } = useCardWords();
+  const { card, onCard, onText, onWords, words } = useCardWords(
+    (line) => line === "detail" && detail === undefined,
+  );
   const content = (
     <>
       {figure === undefined ? null : (

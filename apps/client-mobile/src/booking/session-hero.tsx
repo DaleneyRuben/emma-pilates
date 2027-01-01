@@ -43,7 +43,9 @@ export function SessionHero({
   const hour = formatStartTime(detail.startsAt);
   const day = capitalized(formatSessionDate(detail.startsAt));
   const note = `${formatSessionMinutes(detail.startsAt, detail.endsAt)} · termina ${formatStartTime(detail.endsAt)}`;
-  const { card, onCard, onText, onWords, words } = useCardWords();
+  const { card, onCard, onText, onWords, words } = useCardWords(
+    (line) => (line === "day" && !showDay) || (line === "waitlist" && !waitlisted),
+  );
   return (
     <View onLayout={onCard} style={styles.hero} testID="session-hero">
       <CardDrawing

@@ -84,4 +84,33 @@ describe("a class card's drawing", () => {
 
     expect((await measured(150)).queryByTestId("hero-figure", hidden)).toBeNull();
   });
+
+  // Review of PR #489: a line that leaves the card gives its room back.
+  it("grows back when a long line leaves the card", async () => {
+    await typeAt(1);
+    const card = (lines: { text: string }[]) => (
+      <MainCard
+        figure={{ source: illustrations.reformerWhite }}
+        lines={lines}
+        testID="hero"
+        title="09:00"
+      />
+    );
+    const screen = await render(card([{ text: "Sucursal Equipetrol" }]));
+    await fireEvent(screen.getByTestId("hero"), "layout", {
+      nativeEvent: { layout: { height: 110, width: 358, x: 0, y: 0 } },
+    });
+    const title = screen.getByText("09:00");
+    await fireEvent(title.parent ?? title, "layout", {
+      nativeEvent: { layout: { height: 70, width: 230, x: 20, y: 20 } },
+    });
+    await fireEvent(title, "textLayout", { nativeEvent: { lines: [{ width: 60 }] } });
+    await fireEvent(screen.getByText("Sucursal Equipetrol"), "textLayout", {
+      nativeEvent: { lines: [{ width: 300 }] },
+    });
+    expect(screen.queryByTestId("hero-figure", hidden)).toBeNull();
+
+    await screen.rerender(card([]));
+    expect(screen.getByTestId("hero-figure", hidden)).toBeTruthy();
+  });
 });
