@@ -175,7 +175,6 @@ function PickedPdf({
           onOpenChange={setViewing}
           open={viewing}
           pageUrl={(page) => getGetStaffInvoiceUploadPageUrl(upload.assetId, page)}
-          title={fileName}
         />
         <View style={styles.readyText}>
           <Pressable

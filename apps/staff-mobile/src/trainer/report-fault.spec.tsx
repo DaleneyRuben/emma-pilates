@@ -133,9 +133,8 @@ describe("Trainer fault report", () => {
     ).toBeOnTheScreen();
   });
 
-  // Audit SF-18 (E-I10T): on a tablet the header keeps the screen's margin;
-  // only the cards sit in the centred 560 pt column.
-  it("centres only the cards on a tablet", async () => {
+  // R01 (owner, 2027-01-01): on a tablet the title starts where its column does.
+  it("centres the title with its cards on a tablet", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
@@ -146,7 +145,7 @@ describe("Trainer fault report", () => {
     const centred = (node: Node | null): boolean =>
       node !== null &&
       (StyleSheet.flatten(node.props.style)?.maxWidth === 560 || centred(node.parent));
-    expect(centred(screen.getByText("Reportar una falla") as unknown as Node)).toBe(false);
+    expect(centred(screen.getByText("Reportar una falla") as unknown as Node)).toBe(true);
     expect(
       StyleSheet.flatten(screen.getByTestId("report-fault-scroll").props.contentContainerStyle),
     ).toMatchObject({ alignSelf: "center", maxWidth: 560 });

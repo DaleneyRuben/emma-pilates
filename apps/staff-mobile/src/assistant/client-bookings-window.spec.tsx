@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse, studioRules } from "../test-support";
@@ -42,7 +42,10 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
       expect(screen.getByTestId(`booking-cancel-${id}`)).toBeEnabled();
     }
     expect(screen.queryByText(/faltan menos de/)).not.toBeOnTheScreen();
-    expect(screen.getAllByText(/ · Emma Vargas · Centro$/)).toHaveLength(2);
+    // R18: as her own Mis reservas, the day and only the hour it starts.
+    const rows = within(screen.getByTestId("client-bookings"));
+    expect(rows.getAllByText(/^Emma Vargas · Centro$/)).toHaveLength(2);
+    expect(rows.getAllByText(/^(Hoy|[a-záé]{3} \d+ [a-z]{3}) · \d{2}:\d{2}$/)).toHaveLength(3);
     // 344u (E-R07): «Cancelar» ends with the line.
     expect(screen.getByTestId("booking-cancel-booking-soon")).toHaveStyle({ paddingRight: 0 });
   });

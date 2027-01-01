@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -179,6 +179,14 @@ describe("Revisar pago, one payment after another", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante ampliado")).toBeOnTheScreen();
     });
+    // R17: light, its short title beside «Cerrar».
+    expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+    });
+    expect(
+      within(screen.getByTestId("full-screen-image-top")).getByText("Comprobante"),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("full-screen-image-zoom")).toBeOnTheScreen();
     expect(isInsideSafeArea(screen.getByRole("button", { name: "Cerrar" }))).toBe(true);
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
     await waitFor(() => {

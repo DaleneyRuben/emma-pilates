@@ -8,7 +8,6 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { firstName } from "../notifications/review-notices";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -40,11 +39,9 @@ export type PaymentReceipt = ReturnType<typeof usePaymentReceipt>;
  * fails to load.
  */
 export function PaymentReceiptCard({
-  clientName,
   hasReceipt,
   receipt,
 }: {
-  clientName: string;
   hasReceipt: boolean;
   receipt: PaymentReceipt;
 }) {
@@ -96,11 +93,11 @@ export function PaymentReceiptCard({
       </View>
       {body}
       <FullScreenImage
-        aspectRatio={receipt.data?.aspectRatio ?? 1}
         label="Comprobante ampliado"
         onClose={() => setEnlarged(false)}
-        // E-D04g
-        title={`Revisar pago de ${firstName(clientName)} · comprobante`}
+        // R17 (E-D04g): every picture opens light, its short title beside «Cerrar».
+        title="Comprobante"
+        tone="light"
         uri={uri}
         visible={enlarged}
       />

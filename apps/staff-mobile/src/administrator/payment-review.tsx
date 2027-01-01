@@ -262,11 +262,7 @@ export function PaymentReview({
       <ReviewColumn>
         <ClippedFormScrollView foot={pinned ? "pinned" : "clip"} footFade={pinned}>
           <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
-          <PaymentReceiptCard
-            clientName={payment.clientName}
-            hasReceipt={payment.receipt != null}
-            receipt={receipt}
-          />
+          <PaymentReceiptCard hasReceipt={payment.receipt != null} receipt={receipt} />
           {/* E-D04e: a failed receipt has no closing line to share (344u). */}
           <PaymentBreakdown payment={payment} />
           <FactRows payment={payment} />

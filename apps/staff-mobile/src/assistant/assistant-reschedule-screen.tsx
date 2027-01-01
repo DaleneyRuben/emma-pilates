@@ -1,4 +1,5 @@
 import {
+  formatListDate,
   getGetAssistantClientOverviewQueryKey,
   getListAssistantClientBookingsQueryKey,
   listSessionAvailability,
@@ -137,6 +138,9 @@ export function AssistantRescheduleScreen({
   const options = alternatives.data ?? [];
   const offered = !alternatives.isPending && !alternatives.isError && options.length > 0;
 
+  // R18: the day they all share, as her own app says it.
+  const day = formatListDate(boliviaCivilDate(new Date(booking.startsAt)));
+
   // E-R12: the band stays put; the choice and its button scroll under it.
   return (
     <Screen style={styles.screen}>
@@ -153,7 +157,7 @@ export function AssistantRescheduleScreen({
             <CardLabel>Reserva actual</CardLabel>
             <Text variant="titulo-fila">{booking.classTypeName}</Text>
             <Text variant="secundario">
-              {`${booking.trainerName} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`}
+              {`${booking.trainerName} · ${day}, ${formatTimeRange(booking.startsAt, booking.endsAt)}`}
             </Text>
           </View>
           {alternatives.isPending ? (
@@ -168,7 +172,7 @@ export function AssistantRescheduleScreen({
               <Text variant="cuerpo">No hay otras clases disponibles ese día.</Text>
             </View>
           ) : (
-            <RowCard testID="reschedule-options">
+            <RowCard heading={`Otras clases del ${day}`} testID="reschedule-options">
               {options.map((session) => (
                 <RescheduleOption
                   key={session.id}

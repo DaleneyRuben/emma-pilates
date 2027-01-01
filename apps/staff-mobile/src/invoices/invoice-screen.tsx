@@ -332,7 +332,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         footer={<OutlinedButton label="Cambiar" onPress={changeFromViewer} />}
         label="Factura elegida"
         onClose={() => setViewing(false)}
-        title="Tu factura"
+        title="Factura"
         tone="light"
         uri={picked !== null && picked.mediaType !== "application/pdf" ? picked.uri : null}
         visible={viewing}

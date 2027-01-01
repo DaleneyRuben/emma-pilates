@@ -1,4 +1,3 @@
-import { formatListDate } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto } from "@pilates/api-contracts";
 import {
   colors,
@@ -65,10 +64,10 @@ export function useReceiptViewer() {
   ) : null;
   const viewer = (
     <FullScreenImage
-      aspectRatio={full.data?.aspectRatio ?? 1}
       label="Comprobante del pago"
       onClose={() => setOpen(null)}
-      title={open === null ? undefined : `Pago del ${formatListDate(open.paidOn)}`}
+      title="Comprobante"
+      tone="light"
       uri={full.data?.uri ?? null}
       visible={open !== null && !failed}
     />
