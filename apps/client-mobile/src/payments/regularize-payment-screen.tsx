@@ -9,6 +9,7 @@ import {
   QueryFailure,
   Screen,
   ScreenTopBar,
+  TabletColumn,
   spacing,
   usePushNotifications,
 } from "@pilates/mobile-core";
@@ -83,6 +84,8 @@ export function RegularizePaymentScreen() {
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
+      // The notice alone is a centred column.
+      tabletWidth={!view.isError && pause === undefined ? 480 : undefined}
       title="Regulariza tu pago"
     />
   );
@@ -98,7 +101,9 @@ export function RegularizePaymentScreen() {
           <QueryFailure label="No pudimos cargar tu pago." onRetry={() => void view.refetch()} />
         ) : (
           // Nothing went wrong: her payment is up to date.
-          <NoticeRow icon="info" message="No tienes un pago por regularizar." />
+          <TabletColumn width={480}>
+            <NoticeRow icon="info" message="No tienes un pago por regularizar." />
+          </TabletColumn>
         )}
       </Screen>
     );
