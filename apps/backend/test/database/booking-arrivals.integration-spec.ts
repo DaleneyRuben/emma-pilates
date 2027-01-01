@@ -22,7 +22,11 @@ describe('booking arrivals on PostgreSQL', () => {
   let prisma: PrismaClient;
   let assistant: AuthenticatedPrincipal;
   let clients: { clientId: string; subscriptionId: string }[];
-  const fixtures = buildDevelopmentFixtures({ today: boliviaDate(new Date()) });
+  // A fixed day, like the class below: made from today, the fixtures' Sessions
+  // would reach that class for a month before it.
+  const fixtures = buildDevelopmentFixtures({
+    today: boliviaDate(new Date('2026-09-21T15:00:00.000Z')),
+  });
   const trainer = fixtures.staffMembers.find(
     (member) => member.email === 'emma.vargas@example.com',
   )!;
@@ -54,6 +58,9 @@ describe('booking arrivals on PostgreSQL', () => {
         sessionId: session.id,
         ...clients[0],
         createdByAccountId: assistant.accountId,
+        // Before the class whatever day the suite runs: a Booking cannot be
+        // cancelled before it was made.
+        createdAt: new Date(classDay.getTime() - 24 * hour),
       },
     });
     return { session, booking };

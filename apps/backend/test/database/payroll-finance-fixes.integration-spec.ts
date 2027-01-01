@@ -186,6 +186,7 @@ describe('payroll and finance fixes', () => {
       data: {
         name: 'Segunda coordinadora',
         role: 'COORDINATOR',
+        createdAt: fixtureNow,
         account: {
           create: {
             email: `${randomUUID()}@example.com`,
@@ -209,6 +210,7 @@ describe('payroll and finance fixes', () => {
       data: {
         name: 'Coordinadora sin base',
         role: 'COORDINATOR',
+        createdAt: fixtureNow,
         account: {
           create: {
             email: `${randomUUID()}@example.com`,

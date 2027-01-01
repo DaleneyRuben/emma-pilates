@@ -24,6 +24,8 @@ import { type Logged, reviewEmails } from './store-review-seed-test-support';
 // The database stamps the Activation Link with its own clock, so a fixed day here
 // makes a link that expired before it was issued, seven days later.
 const now = new Date();
+// The reset itself refuses from February 2027 on, so its own clock stays before.
+const resetNow = new Date('2027-01-15T12:00:00.000Z');
 const scriptName = '20261217-production-reset';
 const kept = new Set([
   'system.script_runs',
@@ -84,7 +86,7 @@ describe('the production reset script (REL-019)', () => {
   const run = async (
     params: Record<string, unknown>,
     dryRun = false,
-    at: Date = now,
+    at: Date = resetNow,
   ) => {
     const logged: Logged[] = [];
     await productionReset.run({
@@ -295,7 +297,7 @@ describe('the production reset script (REL-019)', () => {
       scripts,
       store: createPrismaScriptRunStore(prisma),
       prisma,
-      now: () => now,
+      now: () => resetNow,
       log: () => undefined,
     });
 
