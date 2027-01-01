@@ -1,25 +1,15 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
+import { showWhole, useFadedSides } from "./sliding-row";
 
 /**
- * A row of tabs that slides where its words have no room: it moves itself,
- * never the page, until the chosen one is whole.
+ * A row of tabs that slides where its words have no room, faded on the side
+ * that has more: it moves itself, never the page, until the chosen one is
+ * whole. `content` is what the tabs say.
  */
-export function useChosenInView(value: string) {
-  const ref = useRef<HTMLDivElement>(null);
+export function useChosenInView(value: string, content: string) {
+  const { ref, fadeClass, measure } = useFadedSides<HTMLDivElement>(content);
   useLayoutEffect(() => {
-    const row = ref.current;
-    const tab = row?.querySelector<HTMLElement>("[aria-selected=true]");
-    if (row === null || tab == null) return;
-    const seen = row.getBoundingClientRect();
-    const place = tab.getBoundingClientRect();
-    if (place.right > seen.right) {
-      row.scrollLeft += place.right - seen.right + edge;
-    } else if (place.left < seen.left) {
-      row.scrollLeft += place.left - seen.left - edge;
-    }
-  }, [value]);
-  return ref;
+    showWhole(ref.current, "[aria-selected=true]");
+  }, [ref, value]);
+  return { ref, fadeClass, onScroll: measure };
 }
-
-/** The row's own air at each end, and its line. */
-const edge = 5;
