@@ -67,7 +67,7 @@ export const contactRowLine = (item: ContactAlertItemDto): string => {
   if (first === undefined) return "Nueva";
   // After her first 90 days she is no longer new; an older server leaves it out.
   return item.isNew === false
-    ? contactAlertReasons[first]
+    ? contactAlertReasons[first].replace(/^./, (letter) => letter.toUpperCase())
     : `Nueva · ${contactAlertReasons[first]}`;
 };
 
