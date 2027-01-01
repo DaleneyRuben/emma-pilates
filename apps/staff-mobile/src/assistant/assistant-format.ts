@@ -4,18 +4,10 @@ export function describeClasses(count: number): string {
   return count === 1 ? "1 clase" : `${count} clases`;
 }
 
-// Walkthrough finding 109: digits that fit no mobile read «Celular incompleto»,
-// as the client file header does (finding 95).
-export function describeContact(phone: string | null | undefined, email: string): string {
-  if (!phone?.trim()) return email;
-  return isCompletePhone(phone)
-    ? `${phoneWithFlag(phone)} · ${email}`
-    : `Celular incompleto · ${email}`;
-}
-
 /**
- * Audit SG-16 (E-S03, E-C02): the search results' two quiet lines, the phone
- * (or «Celular incompleto») over the email; the email alone without a phone.
+ * Audit SG-16 (E-S03, E-C02): the search results' and the file's two quiet lines, the phone
+ * (or «Celular incompleto» when its digits fit no mobile, walkthrough findings
+ * 95 and 109) over the email; the email alone without a phone.
  */
 export function contactLines(
   phone: string | null | undefined,

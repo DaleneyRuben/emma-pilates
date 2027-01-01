@@ -256,6 +256,6 @@ describe("Staff Notificaciones for the Administrator", () => {
       ),
     );
 
-    expect(await screen.findByText("Clienta · lucia@example.com")).toBeOnTheScreen();
+    expect(await screen.findByText("lucia@example.com")).toBeOnTheScreen();
   });
 });
