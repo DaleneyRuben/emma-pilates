@@ -74,7 +74,7 @@ const briefMilliseconds = 4000;
  * The payments to confirm, opened from the block on the Administrator's home
  * (E-D01). Follow-up 329: «Pagos», with «Por revisar | Revisados» under the
  * total (decision 5.3); «Revisados» lists the decided ones and who decided
- * each. A row opens Confirmar pago's queue; its end comes back here with
+ * each. A row opens Revisar pago's queue; its end comes back here with
  * `done` (E-D39a): a brief notice, «Todo al día» and «Listo» to Inicio.
  */
 export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: string } } }) {

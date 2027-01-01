@@ -73,7 +73,7 @@ export type HealthPauseReviewParams = PausedClient & {
 export type HealthPauseDetailParams = PausedClient & { pauseId: string };
 
 /**
- * E-D04/D39 (decision 5.1): `queue` asks Confirmar pago to go on to the next
+ * E-D04/D39 (decision 5.1): `queue` asks Revisar pago to go on to the next
  * pending payment after a decision, as when she opens it from a notification.
  */
 export type ReviewPaymentParams = { paymentId: string; queue?: boolean };

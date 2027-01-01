@@ -43,8 +43,8 @@ type ReviewNavigation = {
 const briefMilliseconds = 4000;
 
 /**
- * Confirmar pago as a queue (decision 5.1, E-D04, E-D39, E-D39a, E-D40):
- * the pending payments in Pagos' order, «N de M por confirmar». Deciding one
+ * Revisar pago as a queue (decision 5.1, E-D04, E-D39, E-D39a, E-D40):
+ * the pending payments in Pagos' order, «N de M por revisar». Deciding one
  * opens the next in place with a brief notice; one that asked for an invoice
  * first offers «Subir factura ahora» (E-D40). At the end she lands on Pagos,
  * all clear, or on Inicio when the queue held only that payment (E-D01b/c).

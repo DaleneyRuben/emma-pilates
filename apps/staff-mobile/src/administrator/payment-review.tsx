@@ -64,7 +64,7 @@ const decidedMeanwhile = (code: string | null) => code !== null && decidedCodes.
 export const reviewLoadingTitle = "Revisar pago";
 
 /**
- * One payment of Confirmar pago (E-D04, D06*): the header with its place in
+ * One payment of Revisar pago (E-D04, D06*): the header with its place in
  * the queue, the amount, the receipt right under it, the folded breakdown,
  * the facts, and «Confirmar pago» / «Rechazar» in the pinned «pie de acción»
  * (decision 5.5); «Rechazar» turns it into E-D05. A decided payment is

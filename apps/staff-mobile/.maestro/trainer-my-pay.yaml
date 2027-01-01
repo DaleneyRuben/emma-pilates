@@ -38,7 +38,7 @@ env:
           commands:
             - tapOn: "Ver el comprobante del pago.*"
             - extendedWaitUntil:
-                visible: "Pago del .*"
+                visible: "Comprobante"
                 timeout: 15000
             - takeScreenshot: bko008-comprobante
             - tapOn: "Cerrar"
