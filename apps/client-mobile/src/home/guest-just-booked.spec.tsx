@@ -110,14 +110,20 @@ describe("a guest who just booked her free class", () => {
   });
 
   it("waits for the new list before Inicio says anything of the class", async () => {
-    let answer: (response: Response) => void = () => undefined;
-    const screen = await bookHerFreeClass(() => new Promise((resolve) => (answer = resolve)));
+    const waiting: ((response: Response) => void)[] = [];
+    const screen = await bookHerFreeClass(() => new Promise((resolve) => waiting.push(resolve)));
     await waitFor(() => expect(screen.getByRole("tab", { name: /^Inicio$/ })).toBeOnTheScreen());
     await fireEvent.press(screen.getByRole("tab", { name: /^Inicio$/ }));
 
     expect(await screen.findByLabelText("Cargando inicio")).toBeOnTheScreen();
     expect(screen.queryByText("Clase de invitada usada")).toBeNull();
-    await act(async () => answer(jsonResponse([booked])));
+    await act(async () => {
+      for (const answer of waiting.splice(0)) answer(jsonResponse([booked]));
+    });
+    // The booking's own reads end here too: one left waiting gives up 1.5 s
+    // later and writes this used Pass into the next test.
+    await screen.findByText("Reserva confirmada");
+    await fireEvent.press(screen.getByRole("tab", { name: /^Inicio$/ }));
     expect(await screen.findByTestId("home-next-class-link")).toBeOnTheScreen();
   });
 
