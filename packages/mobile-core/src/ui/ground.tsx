@@ -108,10 +108,10 @@ export function Ground({
               height: (plankWidth * plankScale) / illustrationAspect.plank,
               right: -34 * plankScale,
               top: plankTop * plankScale,
-              transform:
-                scrollY === undefined
-                  ? undefined
-                  : [{ translateY: Animated.multiply(scrollY, -1) }],
+              // Never `transform: undefined`: Animated hands it on as null, and React Native throws.
+              ...(scrollY === undefined
+                ? null
+                : { transform: [{ translateY: Animated.multiply(scrollY, -1) }] }),
               width: plankWidth * plankScale,
             },
           ]}
