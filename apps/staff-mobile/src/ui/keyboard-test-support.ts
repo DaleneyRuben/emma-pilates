@@ -1,5 +1,5 @@
 import { act, fireEvent } from "@testing-library/react-native";
-import { DeviceEventEmitter, ScrollView, TextInput, View } from "react-native";
+import { AccessibilityInfo, DeviceEventEmitter, ScrollView, TextInput, View } from "react-native";
 
 type TestInstance = Parameters<typeof fireEvent>[0];
 
@@ -46,3 +46,20 @@ export async function typeOverActions(form: TestInstance, actions: string) {
 
 /** 440 + 52 + 12 of room − the 366 pt the keyboard leaves. */
 export const actionsShown = 138;
+
+/**
+ * Every block can be measured, in the order the fields stand. Returns what the
+ * form reads out: the sentence of the field in red it went to.
+ */
+export function measureInOrder() {
+  let y = 0;
+  jest
+    .spyOn(ScrollView.prototype, "getNativeScrollRef")
+    .mockReturnValue({} as ReturnType<ScrollView["getNativeScrollRef"]>);
+  jest.spyOn(View.prototype, "measureLayout").mockImplementation((_frame, onSuccess) => {
+    onSuccess(0, (y += 100), 358, 90);
+  });
+  return jest
+    .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
+    .mockImplementation(() => undefined);
+}

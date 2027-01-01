@@ -3,6 +3,7 @@ import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, invitation, newClient, openClientSearch } from "./assistant-fixtures";
+import { measureInOrder } from "../ui/keyboard-test-support";
 
 jest.setTimeout(20_000);
 
@@ -156,6 +157,7 @@ describe("Assistant invitations (S05, S06)", () => {
   });
 
   it("says nothing changed when the email belongs to another account", async () => {
+    const announce = measureInOrder();
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "POST /api/v1/assistant/client-invitations": () =>
@@ -169,8 +171,12 @@ describe("Assistant invitations (S05, S06)", () => {
         name: "Este correo ya pertenece a otra cuenta.",
       }),
     ).toBeOnTheScreen();
-    // Audit E5 (E38): the field says it; the summary does not count it as missing.
-    expect(screen.queryByTestId("form-error-summary")).toBeNull();
+    // Owner, 2027-01-01: a refused address is a field in red like a missing one.
+    await waitFor(() =>
+      expect(announce).toHaveBeenCalledWith("Este correo ya pertenece a otra cuenta.", {
+        queue: true,
+      }),
+    );
   });
 
   it("tells the Assistant when the same email reopened a pending invitation", async () => {

@@ -93,7 +93,6 @@ export * from "./ui/emphasis-card";
 export * from "./ui/empty-state";
 export * from "./ui/exception-pill";
 export * from "./ui/fonts";
-export * from "./ui/form-error-summary";
 export * from "./ui/form-field";
 export * from "./ui/footer-panel";
 export * from "./ui/country-picker";

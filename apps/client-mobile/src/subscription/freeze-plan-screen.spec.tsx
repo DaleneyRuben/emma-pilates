@@ -127,12 +127,13 @@ describe("Pausar plan", () => {
     });
 
     expect(screen.getByText(/hasta 15 días/)).toBeOnTheScreen();
-    // FormB (FIX-089): sending early lists what is missing at the top.
+    // Owner, 2027-01-01: no box at the top; the calendar and the reason say it.
+    const calendar = screen.getByTestId("freeze-calendar-card");
+    expect(calendar).not.toHaveStyle({ borderColor: "#A04640" });
     await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
-    expect(
-      within(screen.getByTestId("form-error-summary")).getByText("Faltan 2 datos para guardar"),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Fechas · Motivo")).toBeOnTheScreen();
+    expect(screen.queryByText(/Faltan? \d/)).toBeNull();
+    expect(calendar).toHaveStyle({ borderColor: "#A04640", borderWidth: 2 });
+    expect(screen.getByRole("alert", { name: "Toca el primer día." })).toBeOnTheScreen();
     expect(screen.getByText("Falta este dato")).toBeOnTheScreen();
 
     const shown = { month: 0 };
@@ -149,9 +150,8 @@ describe("Pausar plan", () => {
     expect(screen.queryByTestId("freeze-rules")).toBeNull();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
     expect(screen.getByText(`antes, el ${dayMonth(termEndsOn)}`)).toBeOnTheScreen();
-    const left = within(screen.getByTestId("form-error-summary"));
-    expect(left.getByText("Falta 1 dato para guardar")).toBeOnTheScreen();
-    expect(left.getByText("Motivo")).toBeOnTheScreen();
+    expect(calendar).not.toHaveStyle({ borderColor: "#A04640" });
+    expect(screen.getByText("Falta este dato")).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText("Motivo"), "Viaje familiar");
     await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));

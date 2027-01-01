@@ -7,10 +7,11 @@ import {
   boliviaCivilDate,
   Calendar,
   colors,
-  FormErrorSummary,
   FormField,
   FormScrollView,
   Glyph,
+  InlineError,
+  MarkedFieldBlock,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
@@ -62,7 +63,8 @@ export function FreezePlanScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // FormB (FIX-089): what is missing shows only once she tries to send.
-  const [attempted, setAttempted] = useState(false);
+  const [incompleteSends, setIncompleteSends] = useState(0);
+  const attempted = incompleteSends > 0;
   const header = (
     <ScreenTopBar
       backLabel="Mi plan"
@@ -132,6 +134,9 @@ export function FreezePlanScreen() {
           : "Toca el último día."
         : null;
 
+  // A send without the dates marks the calendar, and its own prompt says what to do.
+  const datesMissing = attempted ? (prompt ?? undefined) : undefined;
+
   const pressDay = (day: string) => {
     const off = window.whyOff(day, choosingEnd ? start : null);
     setMessage(null);
@@ -152,7 +157,7 @@ export function FreezePlanScreen() {
 
   const submit = async () => {
     if (start === null || end === null || reason.trim().length === 0) {
-      setAttempted(true);
+      setIncompleteSends((count) => count + 1);
       return;
     }
     setSubmitting(true);
@@ -200,11 +205,6 @@ export function FreezePlanScreen() {
     }
   };
 
-  const missing = [
-    ...(summary === null ? ["Fechas"] : []),
-    ...(reason.trim().length === 0 ? ["Motivo"] : []),
-  ];
-
   // Follow-up 337k (owner, Option A; C12j, C12j2): when she cannot freeze,
   // one neutral line says why and nothing else; the form would be dead.
   if (!open) {
@@ -221,10 +221,13 @@ export function FreezePlanScreen() {
   return (
     <Screen style={titleGap}>
       {header}
-      <FormScrollView contentContainerStyle={styles.content} testID="freeze-form">
+      <FormScrollView
+        contentContainerStyle={styles.content}
+        revealErrorOn={incompleteSends}
+        testID="freeze-form"
+      >
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={560}>
-          {attempted ? <FormErrorSummary fields={missing} /> : null}
           {/* Redesign C12i1: the rules as an informative line, led by the info glyph;
               it goes once the range is chosen (C12i, C12i6) or a reason says the
               rule (C12i3, C12i9). The plan's end keeps it (C12i8). */}
@@ -236,7 +239,11 @@ export function FreezePlanScreen() {
             />
           )}
           {/* Audit d4, d5: the calendar and its prompt on a closed card (344u, C12i). */}
-          <View style={styles.calendarCard} testID="freeze-calendar-card">
+          <MarkedFieldBlock
+            error={datesMissing}
+            style={[styles.calendarCard, datesMissing !== undefined && styles.calendarMissing]}
+            testID="freeze-calendar-card"
+          >
             <Calendar
               firstMonth={window.firstDay.slice(0, 7)}
               isOff={(day) => window.whyOff(day, choosingEnd ? start : null) !== null}
@@ -248,11 +255,15 @@ export function FreezePlanScreen() {
             />
             {why === null ? null : <Reason live text={why} />}
             {prompt === null ? null : (
-              <Text style={styles.prompt} variant="cuerpo">
-                {prompt}
-              </Text>
+              <View style={styles.prompt}>
+                {datesMissing === undefined ? (
+                  <Text variant="cuerpo">{prompt}</Text>
+                ) : (
+                  <InlineError field>{datesMissing}</InlineError>
+                )}
+              </View>
             )}
-          </View>
+          </MarkedFieldBlock>
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
               <Text variant="titulo-seccion">{summary.range}</Text>
@@ -340,6 +351,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.smLg,
     paddingTop: spacing.xs,
   },
+  calendarMissing: { borderColor: colors.destructivo, borderWidth: 2 },
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   end: { marginTop: spacing.xxs },
   info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },

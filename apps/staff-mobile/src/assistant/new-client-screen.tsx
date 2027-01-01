@@ -2,7 +2,6 @@ import {
   acquisitionChannelRequired,
   type AcquisitionChannelChoice,
   formatCountdown,
-  FormErrorSummary,
   FormField,
   bolivia,
   phoneProblem,
@@ -69,8 +68,8 @@ export function NewClientScreen() {
   const [referralCode, setReferralCode] = useState("");
   const [codeUnknown, setCodeUnknown] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  // Tester OBS7: each save with data missing scrolls up to the summary or first field.
-  const [incompleteSaves, setIncompleteSaves] = useState(0);
+  // Each save with a field missing or refused takes them to the first one in red.
+  const [markedSaves, setMarkedSaves] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [emailInUse, setEmailInUse] = useState(false);
@@ -94,16 +93,6 @@ export function NewClientScreen() {
   const phoneMistake = phoneProblem(phone.country, phone.digits, "theirs");
   const phoneError = submitted && phoneMistake !== null ? phoneMistake : undefined;
   const channelError = submitted && channel === null ? acquisitionChannelRequired : undefined;
-
-  // FormB (FIX-089): what a save is missing, named at the top of the form, only
-  // when 3 or more fields are wrong (OQ-3 a); fewer, the red fields say it.
-  const missing = [
-    nameError === undefined ? null : "Nombre",
-    // Audit E5 (E38): a correo already in use is said on its field, not missing.
-    emailError === undefined || emailInUse ? null : "Correo electrónico",
-    phoneError === undefined ? null : "Celular",
-    channelError === undefined ? null : "¿Cómo nos conoció?",
-  ].filter((label): label is string => label !== null);
 
   const workspace = useAssistantWorkspace();
   const openClient = (clientId: string, reopened = false) => {
@@ -132,7 +121,7 @@ export function NewClientScreen() {
       phoneMistake !== null ||
       channel === null
     ) {
-      setIncompleteSaves((count) => count + 1);
+      setMarkedSaves((count) => count + 1);
       return;
     }
     setSubmitting(true);
@@ -154,15 +143,17 @@ export function NewClientScreen() {
       const problem = problemOf(error);
       if (problem?.code === "referral_code_invalid") {
         setCodeUnknown(true);
+        setMarkedSaves((count) => count + 1);
       } else if (problem?.code === "email_in_use") {
         setEmailInUse(true);
+        setMarkedSaves((count) => count + 1);
       } else if (
         problem?.code === "invalid_request" &&
         name.trim().length <= nameLength &&
         code.length <= codeLength
       ) {
         setEmailRefused(true);
-        setIncompleteSaves((count) => count + 1);
+        setMarkedSaves((count) => count + 1);
       } else if (problem?.code === accountEmailLimitCode) {
         startWait(problem.retryAfterSeconds);
         setAccountLimited(true);
@@ -219,9 +210,7 @@ export function NewClientScreen() {
       {/* E-C05T: the header keeps the page margin; only the form is centred. */}
       <BackBar tabletWidth={560} onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
-        <ClippedFormScrollView
-          revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
-        >
+        <ClippedFormScrollView revealErrorOn={markedSaves}>
           {selfRegistered !== null ? (
             <SelfRegisteredNotice
               clientId={selfRegistered.clientId}
@@ -237,7 +226,6 @@ export function NewClientScreen() {
                   waitLabel="Podrás intentarlo en"
                 />
               ) : null}
-              {missing.length >= 3 ? <FormErrorSummary fields={missing} /> : null}
               <View style={styles.card}>
                 <CardLabel title>Datos</CardLabel>
                 <FormField

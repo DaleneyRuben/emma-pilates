@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
-import { ScrollView } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
+import { measureInOrder } from "../ui/keyboard-test-support";
 
 jest.setTimeout(20_000);
 
@@ -21,27 +21,32 @@ async function openNewClient(invited = jest.fn()) {
 }
 
 // FIX-089 (FormB): labels above Crema fields, examples under the field and
-// never in it, and on a save with data missing a Rubor summary at the top
-// with each field marked by a 2 pt Rosa profundo border and a bold message.
+// never in it, and on a save with data missing each field marked by a 2 pt
+// border and its message.
 describe("Nueva clienta form", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.clearAllMocks();
     jest.restoreAllMocks();
   });
 
-  // Tester OBS7: an empty save scrolls back up so «Faltan 4 datos» is in view.
-  it("scrolls back to the summary on each save with data missing", async () => {
+  // Tester OBS7, owner 2027-01-01: each save goes to the first field in red.
+  it("goes to the first field in red on each save with data missing", async () => {
+    const announce = measureInOrder();
     const screen = await openNewClient();
-    const scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo");
 
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
-    await screen.findByText("Faltan 4 datos para guardar");
-    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 }));
+    await waitFor(() =>
+      expect(announce).toHaveBeenLastCalledWith("Escribe el nombre.", { queue: true }),
+    );
 
-    scrollTo.mockClear();
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Ana Nueva");
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
-    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 }));
+    await waitFor(() =>
+      expect(announce).toHaveBeenLastCalledWith("Escribe un correo válido.", { queue: true }),
+    );
+    expect(announce).toHaveBeenCalledTimes(2);
   });
 
   it("draws white fields with a 400 outline and no example under the email", async () => {
@@ -71,17 +76,14 @@ describe("Nueva clienta form", () => {
     ).toBeOnTheScreen();
   });
 
-  it("sums up what is missing at the top and marks each field on save", async () => {
+  it("marks each missing field on save, with no summary at the top", async () => {
     const invited = jest.fn();
     const screen = await openNewClient(invited);
 
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(await screen.findByText("Faltan 4 datos para guardar")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Nombre · Correo electrónico · Celular · ¿Cómo nos conoció?"),
-    ).toBeOnTheScreen();
-    expect(screen.getByTestId("form-error-summary")).toHaveStyle({ borderColor: "#A04640" });
+    expect(await screen.findByText("Escribe el nombre.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Faltan? \d/)).toBeNull();
     for (const label of ["Nombre", "Correo electrónico"]) {
       expect(screen.getByLabelText(label)).toHaveStyle({
         borderColor: "#A04640",
@@ -96,15 +98,5 @@ describe("Nueva clienta form", () => {
     // Follow-up 285: a field's error is a secundario line under it.
     expect(screen.getByText("Escribe el nombre.")).toHaveStyle(textVariants.secundario);
     expect(invited).not.toHaveBeenCalled();
-
-    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Ana Nueva");
-    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
-    expect(await screen.findByText("Faltan 3 datos para guardar")).toBeOnTheScreen();
-
-    // OQ-3 (a), E-C06: with one or two wrong fields only the fields say it.
-    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
-    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
-    await waitFor(() => expect(screen.queryByTestId("form-error-summary")).toBeNull());
-    expect(screen.getByText("Escribe su celular.")).toBeOnTheScreen();
   });
 });

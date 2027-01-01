@@ -3,7 +3,6 @@ import { fireEvent, render } from "@testing-library/react-native";
 import {
   Chip,
   ExceptionPill,
-  FormErrorSummary,
   FormField,
   IconRow,
   IconRowGroup,
@@ -101,49 +100,6 @@ describe("SeatPill", () => {
 
     expect(screen.getByTestId("seat-pill")).not.toHaveStyle({ backgroundColor: "#E7CCBF" });
     expect(screen.getByText("4 de 8 lugares")).toHaveStyle({ color: "#4A4A4A" });
-  });
-});
-
-describe("FormErrorSummary (FormB)", () => {
-  // Audit (kit `aviso` danger): white, outlined in Destructivo, the alert icon, red words.
-  it("counts what is missing in Destructivo with the alert icon and lists the fields", async () => {
-    const screen = await render(<FormErrorSummary fields={["Clases", "Precio"]} />);
-
-    expect(screen.getByTestId("form-error-summary")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#A04640",
-    });
-    expect(
-      screen.getByTestId("form-error-summary-icon", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Faltan 2 datos para guardar")).toHaveStyle({
-      ...textVariants["titulo-fila"],
-      color: "#A04640",
-    });
-    expect(screen.getByText("Clases · Precio")).toHaveStyle({
-      ...textVariants.cuerpo,
-      color: "#A04640",
-    });
-  });
-
-  it("names another action than saving", async () => {
-    const screen = await render(
-      <FormErrorSummary action="enviar" fields={["NIT", "Razón social"]} />,
-    );
-
-    expect(screen.getByText("Faltan 2 datos para enviar")).toBeOnTheScreen();
-  });
-
-  it("speaks in the singular for one field", async () => {
-    const screen = await render(<FormErrorSummary fields={["Nombre"]} />);
-
-    expect(screen.getByText("Falta 1 dato para guardar")).toBeOnTheScreen();
-  });
-
-  it("draws nothing while nothing is missing", async () => {
-    const screen = await render(<FormErrorSummary fields={[]} />);
-
-    expect(screen.queryByTestId("form-error-summary")).toBeNull();
   });
 });
 

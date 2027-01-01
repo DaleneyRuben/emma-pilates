@@ -1,14 +1,12 @@
 import { useRef, useState } from "react";
 import { emailAutofill, newPasswordAutofill } from "./autofill-fields";
-import { StyleSheet, type View } from "react-native";
+import type { View } from "react-native";
 
 import { AcquisitionChannelField } from "../acquisition/acquisition-channel-field";
 import { bolivia, phoneProblem, storedPhone } from "../account/phone-number";
-import { FormErrorSummary } from "../ui/form-error-summary";
 import { FormField } from "../ui/form-field";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { colors } from "../ui/tokens";
 import { isEmailAddress } from "./email-address";
 import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
@@ -27,13 +25,6 @@ import { useReferralCode } from "./use-referral-code";
 import { ClipboardInviteSheet, useClipboardInvite } from "./clipboard-invite";
 
 export const minimumPasswordLength = 8;
-
-/** C6 B: the summary's line, «Revisa 2 datos antes de seguir». */
-const reviewTitle = (count: number) =>
-  count === 1 ? "Revisa 1 dato antes de seguir" : `Revisa ${count} datos antes de seguir`;
-
-/** OQ-3 (a): the summary box shows from this many wrong fields (C01b2a vs C01b2d/e). */
-const summaryFromFields = 3;
 
 const referralProblems = new Set(["referral_code_invalid", "referral_self_reference"]);
 
@@ -95,22 +86,9 @@ export function RegistrationScreen({
   const confirmationMismatch =
     submitted && !confirmationEmpty && passwordError === undefined && password !== confirmation;
   const channelError = submitted && code.channel === null ? "Elige una opción" : undefined;
-  const missing = [
-    [nameError, "Nombre"],
-    [emailError, "Correo electrónico"],
-    [phoneError, "Celular"],
-    [passwordError, "Contraseña"],
-    [confirmationEmpty || confirmationMismatch ? "wrong" : undefined, "Confirmar contraseña"],
-    [channelError, "¿Cómo nos conociste?"],
-  ]
-    .filter(([problem]) => problem !== undefined)
-    .map(([, label]) => label as string);
-  const summaryShown = missing.length >= summaryFromFields;
-  // C01b2a: under the summary an empty confirmation is marked by its red
-  // border alone; without the summary it still says what to do.
   const confirmationError = confirmationMismatch
     ? "Las contraseñas no coinciden"
-    : confirmationEmpty && !summaryShown
+    : confirmationEmpty
       ? "Repite la contraseña"
       : undefined;
 
@@ -156,6 +134,7 @@ export function RegistrationScreen({
         startWait(wait);
       } else if (referralProblems.has(problemCode(failure) ?? "")) {
         code.setRefused(true);
+        setAttempts((count) => count + 1);
       } else {
         setError("No pudimos crear la cuenta. Inténtalo de nuevo.");
       }
@@ -172,6 +151,8 @@ export function RegistrationScreen({
       }
       // C01b3: the code field ends the form, so the form scrolls to its end.
       revealEndWithKeyboard={code.open && code.focused}
+      // Each send takes her to the first field in red, also one the server refused.
+      revealErrorOn={attempts}
       revealOpened={code.openedByAnswer ? codeBlock : undefined}
       // E2: the server's error and the wait notice sit above the fields.
       // A repeated refusal scrolls up again: the key counts the attempts.
@@ -179,7 +160,6 @@ export function RegistrationScreen({
       topBar={{ backLabel: "Iniciar sesión", onBack, title: "Crea tu cuenta" }}
     >
       {error === null ? null : <FormAlert>{error}</FormAlert>}
-      {summaryShown ? <FormErrorSummary fields={missing} title={reviewTitle} /> : null}
       {waitSeconds > 0 ? (
         <WaitNotice
           message={waitMessage}
@@ -225,7 +205,6 @@ export function RegistrationScreen({
         label="Confirmar contraseña"
         onChangeText={setConfirmation}
         secureTextEntry
-        style={confirmationEmpty && summaryShown ? styles.markedField : undefined}
         value={confirmation}
       />
       <AcquisitionChannelField error={channelError} onChange={code.choose} value={code.channel} />
@@ -241,8 +220,3 @@ export function RegistrationScreen({
     </AuthenticationScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  // The field's 2 pt Destructivo error border, with no sentence under it.
-  markedField: { borderColor: colors.destructivo, borderWidth: 2 },
-});
