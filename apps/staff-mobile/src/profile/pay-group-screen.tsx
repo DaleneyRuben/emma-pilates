@@ -3,9 +3,11 @@ import type { PayStatementDto } from "@pilates/api-contracts";
 import {
   ClassList,
   ClassRow,
+  illustrations,
   Screen,
   ScreenHeader,
   spacing,
+  StateScreen,
   surfaces,
   Text,
   useInDetailPanel,
@@ -92,7 +94,7 @@ function groupView(statement: PayStatementDto, key: PayGroupKey) {
   const group = payGroups(statement.lines).find((candidate) => candidate.key === key);
   return {
     eyebrow: names.heading,
-    title: group === undefined ? "Sin líneas" : groupTitle(group),
+    title: group === undefined ? undefined : groupTitle(group),
     subtitle: group === undefined ? undefined : groupSummary(group),
     lines: group?.lines ?? [],
   };
@@ -136,6 +138,14 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 refreshControl={pay.refreshControl}
                 style={bodyScroll.scroll}
               >
+                {view.lines.length === 0 ? (
+                  <StateScreen
+                    icon="money"
+                    illustration={illustrations.empty}
+                    layout="inList"
+                    title="No hay clases en este pago."
+                  />
+                ) : null}
                 {days.map((day) => (
                   <View key={day.title}>
                     <View style={styles.dayStrip} testID="pay-day-strip">
