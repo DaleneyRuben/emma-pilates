@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { CardDrawing, useCardWords } from "../ui/card-drawing";
 import { Chevron } from "../ui/chevron";
 import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
 import { RowLines } from "../ui/row-lines";
-import { colors, figureOnRose, radii, spacing, surfaces } from "../ui/tokens";
+import { colors, radii, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -59,7 +60,7 @@ export function NextClassHero({
   placesChevron = false,
   placesPill = false,
   selected = false,
-  smallFigure = false,
+  smallFigure: closer = false,
   testID = "next-class-hero",
   title,
 }: {
@@ -85,21 +86,23 @@ export function NextClassHero({
   places?: string;
   /** Rule 32 beside a panel: the hero's class is the one open there, ringed in rosa 300. */
   selected?: boolean;
-  /** The drawing at 64, beside two short facts (E-D12a). */
+  /** A tighter card, beside two short facts (E-D12a). */
   smallFigure?: boolean;
   testID?: string;
   title: string;
 }) {
+  const { card, onCard, onText, onWords, words } = useCardWords();
   const content = (
     <>
       {figure === undefined ? null : (
-        <Image
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          resizeMode="contain"
+        <CardDrawing
+          card={card}
+          // Beside the words, never under them nor over the places.
+          foot={card === null || words === null ? 0 : card.height - words.bottom}
           source={figure}
-          style={[styles.heroFigure, smallFigure && styles.heroFigureSmall]}
           testID={`${testID}-figure`}
+          top={words?.top}
+          words={words}
         />
       )}
       {eyebrow === undefined && (places === undefined || placesAtFoot) ? null : (
@@ -127,27 +130,34 @@ export function NextClassHero({
           )}
         </View>
       )}
-      <Text
-        style={figure !== undefined && styles.heroText}
-        tone="onRose"
-        variant={figure === undefined ? "titulo-seccion" : "hora-tarjeta"}
+      <View
+        onLayout={onWords}
+        style={[styles.heroWords, figure !== undefined && styles.heroText]}
+        testID={`${testID}-words`}
       >
-        {title}
-      </Text>
-      {detail === undefined ? null : (
-        <View style={[styles.heroDetail, figure !== undefined && styles.heroText]}>
-          {detailIcon === undefined ? null : (
-            <Glyph color={colors.onEmphasis} name={detailIcon} size={16} strokeWidth={1.7} />
-          )}
-          <Text
-            style={styles.heroDetailText}
-            tone="onRose"
-            variant={detailIcon === undefined && figure === undefined ? "cuerpo" : "compacto"}
-          >
-            {detail}
-          </Text>
-        </View>
-      )}
+        <Text
+          onTextLayout={onText("title")}
+          tone="onRose"
+          variant={figure === undefined ? "titulo-seccion" : "hora-tarjeta"}
+        >
+          {title}
+        </Text>
+        {detail === undefined ? null : (
+          <View style={styles.heroDetail}>
+            {detailIcon === undefined ? null : (
+              <Glyph color={colors.onEmphasis} name={detailIcon} size={16} strokeWidth={1.7} />
+            )}
+            <Text
+              onTextLayout={onText("detail", detailIcon === undefined ? 0 : 16 + spacing.smd)}
+              style={styles.heroDetailText}
+              tone="onRose"
+              variant={detailIcon === undefined && figure === undefined ? "cuerpo" : "compacto"}
+            >
+              {detail}
+            </Text>
+          </View>
+        )}
+      </View>
       <HeroAttendees initials={attendees} />
       {places === undefined || !placesAtFoot ? null : (
         <View style={styles.heroFoot} testID="next-class-hero-foot">
@@ -172,7 +182,8 @@ export function NextClassHero({
       <View
         accessibilityLabel={label}
         accessible
-        style={[styles.hero, smallFigure && styles.heroSmall]}
+        onLayout={onCard}
+        style={[styles.hero, closer && styles.heroSmall]}
         testID={testID}
       >
         {content}
@@ -182,10 +193,11 @@ export function NextClassHero({
         accessibilityLabel={label}
         accessibilityRole="button"
         accessibilityState={selected ? { selected } : undefined}
+        onLayout={onCard}
         onPress={onPress}
         style={({ pressed }) => [
           styles.hero,
-          smallFigure && styles.heroSmall,
+          closer && styles.heroSmall,
           pressed && styles.pressed,
           selected && styles.heroChosen,
         ]}
@@ -385,16 +397,7 @@ const styles = StyleSheet.create({
   heroDetailText: { flex: 1, minWidth: 0 },
   // E-I05: the words stop before the drawing.
   heroText: { maxWidth: 220 },
-  heroFigure: {
-    height: 118 / 1.07,
-    ...figureOnRose,
-    position: "absolute",
-    right: 0,
-    top: 40,
-    width: 118,
-  },
-  // E-D12a.
-  heroFigureSmall: { height: 64 / 1.07, right: 10, top: 44, width: 64 },
+  heroWords: { gap: spacing.smd },
   heroSmall: { paddingBottom: spacing.lgXl, paddingTop: spacing.mdLg },
   heroAction: {
     alignItems: "flex-end",

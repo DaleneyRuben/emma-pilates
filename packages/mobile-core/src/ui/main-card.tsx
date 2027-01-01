@@ -1,18 +1,20 @@
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { CardDrawing, useCardWords } from "./card-drawing";
 import { Chevron } from "./chevron";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, spacing, surfaces } from "./tokens";
 
 export type MainCardFigure = {
-  /** Distance from the card's foot (kit 54; 50 on a compact card). */
+  /** @deprecated The card places its drawing itself (R06). */
   bottom?: number;
-  /** Distance past the card's right edge (kit -46). */
+  /** @deprecated The card places its drawing itself (R06). */
   right?: number;
   source: number;
-  width: number;
+  /** @deprecated The card places its drawing itself (R06). */
+  width?: number;
 };
 
 export type MainCardProps = {
@@ -39,13 +41,15 @@ export type MainCardProps = {
   titleIsHour?: boolean;
 };
 
-// The drawing's aspect: the `_w` files are about 2 : 1 or square; height follows width.
-const figureHeight = (width: number) => width * 0.6;
+/** An icon and the gap before a line's words. */
+const iconRoom = 16 + spacing.smd;
+/** The link's 44 points leave this much free over its words. */
+const overLink = 8;
 
 /**
  * The screen's one main card (1.7.0, 344j/344n): flat Rosa empolvado, rosa
- * cacao text, links and tags with no white pieces, the class drawing on the right that
- * fades out before the text (rule 13), a white label bottom left and a link
+ * cacao text, links and tags with no white pieces, the class drawing where there are
+ * no words (R06), a white label bottom left and a link
  * with a chevron bottom right.
  */
 export function MainCard({
@@ -64,41 +68,35 @@ export function MainCard({
   titleIsHour = false,
 }: MainCardProps) {
   const footer = emptyFooter || pill !== undefined || link !== undefined;
+  const { card, onCard, onText, onWords, words } = useCardWords();
+  const under = pill !== undefined || link !== undefined;
+  // With a sentence or a button under the lines, the drawing stays beside them.
+  const foot =
+    children !== undefined && card !== null && words !== null
+      ? card.height - words.bottom
+      : under
+        ? spacing.sm + 44 - overLink
+        : spacing.sm;
   return (
-    <View style={styles.card} testID={testID}>
+    <View onLayout={onCard} style={styles.card} testID={testID}>
       {figure === undefined ? null : (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={[
-            styles.figure,
-            {
-              bottom: figure.bottom ?? (compact ? 50 : 54),
-              height: figureHeight(figure.width),
-              right: figure.right ?? -46,
-              width: figure.width,
-            },
-          ]}
+        <CardDrawing
+          card={card}
+          foot={foot}
+          source={figure.source}
           testID={testID === undefined ? undefined : `${testID}-figure`}
-        >
-          <Image
-            resizeMode="contain"
-            source={figure.source}
-            style={[styles.figureImage, { tintColor: colors.onEmphasis }]}
-          />
-          {/* The drawing fades out towards the text, so it never crosses it. */}
-          <View style={styles.figureFade} />
-        </View>
+          words={words}
+        />
       )}
-      <View style={[styles.texts, { maxWidth: textWidth }]}>
+      <View onLayout={onWords} style={[styles.texts, { maxWidth: textWidth }]}>
         {eyebrow === undefined ? null : (
-          <Text tone="onRose" variant="etiqueta">
+          <Text onTextLayout={onText("eyebrow")} tone="onRose" variant="etiqueta">
             {eyebrow}
           </Text>
         )}
         {tag === undefined ? null : (
           <Text
+            onTextLayout={onText("tag")}
             testID={testID === undefined ? "main-card-tag" : `${testID}-tag`}
             tone="onRose"
             variant="etiqueta"
@@ -106,15 +104,23 @@ export function MainCard({
             {tag}
           </Text>
         )}
-        <Text tone="onRose" variant={titleIsHour ? "hora-tarjeta" : "titulo-seccion"}>
+        <Text
+          onTextLayout={onText("title")}
+          tone="onRose"
+          variant={titleIsHour ? "hora-tarjeta" : "titulo-seccion"}
+        >
           {title}
         </Text>
-        {lines.map((line) => (
+        {lines.map((line, index) => (
           <View key={line.text} style={styles.line}>
             {line.icon === undefined ? null : (
               <Glyph color={colors.onEmphasis} name={line.icon} size={16} strokeWidth={1.7} />
             )}
-            <Text tone="onRose" variant="compacto">
+            <Text
+              onTextLayout={onText(`line-${index}`, line.icon === undefined ? 0 : iconRoom)}
+              tone="onRose"
+              variant="compacto"
+            >
               {line.text}
             </Text>
           </View>
@@ -175,18 +181,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.xlSm,
   },
-  figure: { opacity: 0.9, position: "absolute" },
-  figureFade: {
-    bottom: 0,
-    // The card's own Rosa empolvado, so the drawing fades out before the text.
-    experimental_backgroundImage:
-      "linear-gradient(to right, rgba(218, 189, 184, 1) 0%, rgba(218, 189, 184, 0) 40%)",
-    left: 0,
-    position: "absolute",
-    right: 0,
-    top: 0,
-  },
-  figureImage: { height: "100%", width: "100%" },
   footer: {
     alignItems: "center",
     flexDirection: "row",

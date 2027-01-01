@@ -85,6 +85,7 @@ export * from "./ui/calendar";
 export * from "./ui/branch-picker-pill";
 export * from "./ui/card-footer";
 export * from "./ui/button-label";
+export * from "./ui/card-drawing";
 export * from "./ui/chevron";
 export * from "./ui/confirmation-sheet";
 export * from "./ui/form-sheet";
