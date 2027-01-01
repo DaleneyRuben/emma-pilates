@@ -85,6 +85,7 @@ describe("the emails this phone asked for", () => {
     const log = createEmailRequestLog();
     const refusals = [
       new AuthenticationApiError("limited", 429, "authentication_email_throttled", 30),
+      new AuthenticationApiError("busy", 429, "password_checks_busy", 5),
       new AuthenticationApiError("unknown code", 422, "referral_code_invalid", 0),
       new AuthenticationApiError("failed", 500, null, 0),
       new Error('fetch failed: Unable to resolve host "api.example.com"'),

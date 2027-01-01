@@ -7,6 +7,9 @@ import type { EmailWait } from "./email-request-log";
 /** Sign-in: too many attempts (C01t, E-A03). */
 export const limitLogin = "Demasiados intentos.";
 
+/** Sign-in and registration: the server's password line is full (ADR-0120). */
+export const passwordLineFull = "Danos unos segundos.";
+
 /** Resend and correction: a link was already sent to this registration. */
 export const limitKeepsCurrentLink =
   "Demasiadas solicitudes. El enlace que ya tienes sigue sirviendo.";

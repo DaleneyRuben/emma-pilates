@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -166,6 +166,43 @@ describe("LoginScreen", () => {
     // C01t: on the white sheet the wait keeps the 50 fill.
     expect(screen.getByTestId("wait-notice")).toHaveStyle({ backgroundColor: "#FAF7F2" });
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeDisabled();
+  });
+
+  // ADR-0120: the same box and countdown, but nobody tried too many times.
+  it("asks for a few seconds when the server's password line is full", async () => {
+    const onSubmit = jest
+      .fn()
+      .mockResolvedValueOnce({ busy: true, retryAfterSeconds: 5, status: "throttled" });
+    const screen = await submitLogin(onSubmit);
+
+    expect(screen.getByRole("alert", { name: "Danos unos segundos." })).toBeOnTheScreen();
+    expect(screen.getByText("Podrás intentarlo en 0:05.")).toBeOnTheScreen();
+    expect(screen.queryByText("Demasiados intentos.")).toBeNull();
+    expect(screen.getByTestId("wait-notice")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeDisabled();
+  });
+
+  it("goes back to «Demasiados intentos.» when the next wait is for her attempts", async () => {
+    jest.useFakeTimers();
+    try {
+      const onSubmit = jest
+        .fn()
+        .mockResolvedValueOnce({ busy: true, retryAfterSeconds: 1, status: "throttled" })
+        .mockResolvedValueOnce({ retryAfterSeconds: 30, status: "throttled" });
+      const screen = await submitLogin(onSubmit);
+      expect(screen.getByText("Danos unos segundos.")).toBeOnTheScreen();
+      await act(async () => {
+        jest.advanceTimersByTime(1_000);
+      });
+      expect(screen.queryByTestId("wait-notice")).toBeNull();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+      expect(screen.getByText("Demasiados intentos.")).toBeOnTheScreen();
+      expect(screen.queryByText("Danos unos segundos.")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   // MOB-060: the button shows it is working while the request is in flight.

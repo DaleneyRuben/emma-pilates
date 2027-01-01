@@ -40,6 +40,17 @@ export function serverWaitSeconds(error: unknown): number | null {
     : null;
 }
 
+/** The code of a server with too many passwords to check at once (ADR-0120). */
+const passwordChecksBusy = "password_checks_busy";
+
+/** The body of a refusal that comes from that server, not from this person's attempts. */
+export const saysPasswordChecksBusy = (body: unknown): boolean =>
+  problemCode(body) === passwordChecksBusy;
+
+/** The same refusal, once it is an error. */
+export const isPasswordChecksBusy = (error: unknown): boolean =>
+  error instanceof AuthenticationApiError && error.code === passwordChecksBusy;
+
 /** The server read the link and refused it: a malformed one, never one it could not check. */
 export function linkRefused(error: unknown): boolean {
   return error instanceof AuthenticationApiError && [400, 404, 410, 422].includes(error.status);
@@ -52,20 +63,18 @@ export function mayHaveBeenDone(error: unknown): boolean {
 
 type ApiResponse = { data: unknown; headers: Headers; status: number };
 
+function problemCode(body: unknown): string | null {
+  const code = (body as { code?: unknown } | null | undefined)?.code;
+  return typeof code === "string" ? code : null;
+}
+
 function failure(label: string, response: ApiResponse): AuthenticationApiError {
-  const body = response.data;
-  const code =
-    typeof body === "object" &&
-    body !== null &&
-    typeof (body as { code?: unknown }).code === "string"
-      ? (body as { code: string }).code
-      : null;
   const retryAfter = Number(response.headers.get("Retry-After") ?? "0");
 
   return new AuthenticationApiError(
     `${label} failed with ${response.status}`,
     response.status,
-    code,
+    problemCode(response.data),
     Number.isFinite(retryAfter) ? Math.max(0, Math.floor(retryAfter)) : 0,
   );
 }

@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 
 import { createApiFetcher } from "../api/fetcher";
+import { saysPasswordChecksBusy } from "./authentication-api";
 import { SessionUnreachableError } from "./session-manager";
 
 type SessionApiOptions = {
@@ -16,7 +17,8 @@ type SessionApiOptions = {
 export type SessionLoginResult =
   | { credential: string; status: "created" }
   | { status: "rejected" }
-  | { retryAfterSeconds: number; status: "throttled" };
+  /** «busy»: the server's password line is full; it says nothing of her attempts. */
+  | { busy?: true; retryAfterSeconds: number; status: "throttled" };
 
 export function createSessionApi(options: SessionApiOptions) {
   const { baseUrl, fetch } = options;
@@ -64,6 +66,7 @@ export function createSessionApi(options: SessionApiOptions) {
         const retryAfterSeconds = Number(response.headers.get("Retry-After") ?? "0");
 
         return {
+          ...(saysPasswordChecksBusy(response.data) ? { busy: true } : {}),
           retryAfterSeconds: Number.isFinite(retryAfterSeconds)
             ? Math.max(0, Math.floor(retryAfterSeconds))
             : 0,

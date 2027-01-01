@@ -13,11 +13,15 @@ import { colors, spacing } from "../ui/tokens";
 import { isEmailAddress } from "./email-address";
 import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
-import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
+import {
+  isPasswordChecksBusy,
+  serverWaitSeconds,
+  type AuthenticationApi,
+} from "./authentication-api";
 import { useCountdown } from "./countdown";
 import type { EmailRequestLog } from "./email-request-log";
 import { restartPendingWindow, type PendingRegistration } from "./pending-registration-screens";
-import { limitKeepsAnyLink, ownWaitCopy } from "./request-limit-copy";
+import { limitKeepsAnyLink, ownWaitCopy, passwordLineFull } from "./request-limit-copy";
 import { ReferralCodeBlock } from "./referral-code-block";
 import { useEmailWait } from "./use-email-wait";
 import { useReferralCode } from "./use-referral-code";
@@ -68,6 +72,7 @@ export function RegistrationScreen({
   const [attempts, setAttempts] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [waitSeconds, startWait] = useCountdown();
+  const [waitMessage, setWaitMessage] = useState(limitKeepsAnyLink);
   const { hold, wait: emailWait } = useEmailWait(emailRequestLog, email);
   const waiting = waitSeconds > 0 || emailWait !== null;
   const clipboard = useClipboardInvite(
@@ -148,6 +153,7 @@ export function RegistrationScreen({
       const wait = serverWaitSeconds(failure);
 
       if (wait !== null) {
+        setWaitMessage(isPasswordChecksBusy(failure) ? passwordLineFull : limitKeepsAnyLink);
         startWait(wait);
       } else if (referralProblems.has(problemCode(failure) ?? "")) {
         code.setRefused(true);
@@ -195,7 +201,7 @@ export function RegistrationScreen({
       {summaryShown ? <FormErrorSummary fields={missing} title={reviewTitle} /> : null}
       {waitSeconds > 0 ? (
         <WaitNotice
-          message={limitKeepsAnyLink}
+          message={waitMessage}
           remainingSeconds={waitSeconds}
           waitLabel="Podrás intentarlo en"
         />
