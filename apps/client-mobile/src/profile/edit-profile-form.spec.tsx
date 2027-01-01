@@ -1,27 +1,13 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { AccessibilityInfo, ScrollView, View } from "react-native";
 
+import { measureInOrder } from "../measure-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { openProfile, profile, readRoutes } from "./profile-test-support";
 
 // FormB (FIX-089): saving with fields missing or wrong marks each field with
 // its own message. Owner, 2027-01-01: no box at the top; the form goes to the
 // first field in red.
-/** Every block can be measured, in the order the fields stand. */
-function measureInOrder() {
-  let y = 0;
-  jest
-    .spyOn(ScrollView.prototype, "getNativeScrollRef")
-    .mockReturnValue({} as ReturnType<ScrollView["getNativeScrollRef"]>);
-  jest.spyOn(View.prototype, "measureLayout").mockImplementation((_frame, onSuccess) => {
-    onSuccess(0, (y += 100), 358, 90);
-  });
-  return jest
-    .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
-    .mockImplementation(() => undefined);
-}
-
 describe("Editar perfil, FormB", () => {
   afterEach(async () => {
     await cleanup();

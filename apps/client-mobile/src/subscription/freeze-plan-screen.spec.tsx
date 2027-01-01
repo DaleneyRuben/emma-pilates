@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
-import { DeviceEventEmitter, Dimensions, StyleSheet } from "react-native";
+import { DeviceEventEmitter, Dimensions, ScrollView, StyleSheet, View } from "react-native";
 
 import App from "../../App";
+import { measureInOrder } from "../measure-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { dayMonth } from "./freeze-window";
 
@@ -109,6 +110,29 @@ describe("Pausar plan", () => {
       screen.getByText("Tus reservas de esos días se cancelan y vuelven a tu plan."),
     ).toBeOnTheScreen();
     expect(screen.queryByText(/^Tranquila/)).toBeNull();
+  });
+
+  it("goes to the calendar when the dates are missing, then to the reason", async () => {
+    const announce = measureInOrder();
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () => jsonResponse(view()),
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
+    await waitFor(() =>
+      expect(announce).toHaveBeenLastCalledWith("Toca el primer día.", { queue: true }),
+    );
+
+    const shown = { month: 0 };
+    await pressDay(screen, start, shown);
+    await pressDay(screen, end, shown);
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
+    await waitFor(() =>
+      expect(announce).toHaveBeenLastCalledWith("Falta este dato", { queue: true }),
+    );
+    announce.mockRestore();
+    jest.mocked(View.prototype.measureLayout).mockRestore();
+    jest.mocked(ScrollView.prototype.getNativeScrollRef).mockRestore();
   });
 
   it("picks a range, shows the days and the moved end, and sends it", async () => {
