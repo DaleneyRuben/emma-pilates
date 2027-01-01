@@ -40,12 +40,12 @@ describe("A notice opened from the inbox in its own tab", () => {
     });
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "trainer")} />);
     await fireEvent.press(await screen.findByTestId("notification-bell", {}, { timeout: 10_000 }));
-    await fireEvent.press(await screen.findByText(reminder.message));
+    await fireEvent.press(await screen.findByText(reminder.title));
 
     const back = await screen.findByRole("button", { name: "Volver a Agenda" });
     await fireEvent.press(back);
 
-    await waitFor(() => expect(screen.queryByText(reminder.message)).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Notificaciones")).toBeNull());
     expect(screen.getByTestId("notification-bell")).toBeOnTheScreen();
   });
 });

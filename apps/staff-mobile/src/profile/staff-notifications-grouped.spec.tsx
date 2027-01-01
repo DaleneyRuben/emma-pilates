@@ -125,7 +125,7 @@ describe("Staff Notificaciones grouped (FIX-083, pick A)", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Carla Prueba subió un comprobante de Bs 450., sin leer",
+        name: "Comprobante por revisar. Carla Prueba subió un comprobante de Bs 450., sin leer",
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText(/^2 sin leer · /)).toBeOnTheScreen();

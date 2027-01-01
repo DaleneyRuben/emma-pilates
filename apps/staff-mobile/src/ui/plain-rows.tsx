@@ -46,6 +46,8 @@ type PlainRowProps = {
   notice?: "group" | "message";
   onPress?: () => void;
   testID?: string;
+  /** A notice's moment, always on its own line under the detail (R10). */
+  time?: string;
   value?: string;
 };
 
@@ -68,6 +70,7 @@ export function PlainRow({
   notice,
   onPress,
   testID,
+  time,
   value,
 }: PlainRowProps) {
   const content = (
@@ -96,6 +99,7 @@ export function PlainRow({
             {detail}
           </Text>
         )}
+        {time === undefined ? null : <Text variant="secundario">{time}</Text>}
       </View>
       {value === undefined ? null : (
         <Text testID="plain-row-value" variant="compacto-600">

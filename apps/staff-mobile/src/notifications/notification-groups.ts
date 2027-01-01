@@ -63,52 +63,6 @@ const icons: Record<string, GlyphName> = {
 
 export const notificationIcon = (type: string): GlyphName => icons[type] ?? "bell";
 
-// The server writes «del lun 14 dic al mié 16 dic», or «el lun 14 dic» for one day.
-const dayOffRange =
-  /\bdel (?:[a-záé]{3} )?(\d{1,2})(?: ([a-z]{3}))? al (?:[a-záé]{3} )?(\d{1,2}) ([a-z]{3})\b/u;
-const oneDayOff = /\bel (?:[a-záé]{3} )?(\d{1,2} [a-z]{3})\b/u;
-
-/** «14 al 16 dic», «30 nov al 2 dic» or «14 dic»: no weekdays, the month once when shared. */
-function daysOff(message: string): string | undefined {
-  const range = dayOffRange.exec(message);
-  if (range === null) return oneDayOff.exec(message)?.[1];
-  const [, first, firstMonth, last, month] = range;
-  const start = firstMonth === undefined || firstMonth === month ? first : `${first} ${firstMonth}`;
-  return `${start} al ${last} ${month}`;
-}
-
-const titled = new Set([
-  "payment_expiring",
-  "payout_qr_problem",
-  "salary_attendance_missing",
-  "salary_paid",
-  "salary_ready",
-]);
-
-/**
- * A lone notice's row: its message, except where a board titles it.
- * E-F06d «Días libres aprobados · 14 al 16 dic»; E-I15a leads with
- * «Falta tomar asistencia» when the message no longer says it (BG-3).
- */
-export function singleNoticeLabel(notification: NotificationDto): string {
-  const { message, title, type } = notification;
-  // A payment's whole sentence is its title (audit 2-169).
-  if (message.trim() === "") return title;
-  // A refusal keeps its message: it carries the reason.
-  if (type === "day_off_approved") {
-    const days = daysOff(message);
-    return days === undefined ? message : `${title} · ${days}`;
-  }
-  // The class, the amount or the person stands in the title (audit 2-169, E-F06p).
-  // A payment sent before follow-up 339b says it whole in its message.
-  if (titled.has(type) && !message.startsWith("Te pagamos"))
-    return `${title.replace(/\.$/, "")}. ${message}`;
-  if (type === "attendance_reminder" && !message.startsWith(title)) {
-    return `${title} · ${message.replace(/\.$/, "")}`;
-  }
-  return message;
-}
-
 function groupLabel(type: string, items: NotificationDto[]): string {
   const plural = plurals[type];
   if (plural !== undefined) return `${items.length} ${plural}`;

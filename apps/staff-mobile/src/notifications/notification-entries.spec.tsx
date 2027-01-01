@@ -44,7 +44,7 @@ describe("NotificationEntries", () => {
     for (const disc of screen.getAllByTestId("plain-row-disc")) {
       expect(disc).toHaveStyle({ borderRadius: 20, height: 40, width: 40 });
     }
-    expect(screen.getByText("Te pagamos Bs 2.340 por octubre.")).toHaveStyle({
+    expect(screen.getByText("Aviso")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
@@ -102,7 +102,13 @@ describe("NotificationEntries", () => {
       <NotificationEntries entries={groupNotifications([dayOff])} now={now} onOpen={jest.fn()} />,
     );
 
-    expect(screen.getByText("Días libres aprobados · 14 al 16 dic")).toBeOnTheScreen();
+    expect(screen.getByText("Días libres aprobados")).toBeOnTheScreen();
+    expect(screen.getByText("14 al 16 dic")).toBeOnTheScreen();
+    // R10: the moment stands on its own line under both.
+    expect(screen.getByText("Hace 1 hora")).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Días libres aprobados. 14 al 16 dic, sin leer" }),
+    ).toBeOnTheScreen();
   });
 
   // E-F06a: one short line and «Abrir Ajustes».

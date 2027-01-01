@@ -5,7 +5,10 @@ import {
 } from "@pilates/api-contracts";
 import { formatCancellationDeadline, formatNotificationTime } from "@pilates/mobile-core";
 
-export type NoticeLine = { title: string; detail: string };
+import { noticeWords } from "./notice-lines";
+
+/** R10: what happened, the facts under it, then the moment. */
+export type NoticeLine = { detail: string; time: string; title: string };
 
 const weekdays = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -23,9 +26,6 @@ function freezeDays(startsOn: string | null, endsOn: string | null): string | nu
 }
 
 export const firstName = (name: string | null) => (name ?? "").trim().split(/\s+/)[0] ?? "";
-
-// «hace 10 minutos», «ayer 19:40»: the notice time, inside a sentence.
-const inline = (time: string) => time.charAt(0).toLowerCase() + time.slice(1).replace(",", "");
 
 const verbs: Record<NotificationReviewDto["outcome"], string> = {
   approved: "aprobado",
@@ -67,7 +67,7 @@ const plainReviewTypes: ReadonlySet<string> = new Set([
 
 /**
  * AFT-027 (E-F07p): «Sueldos por pagar · Bs 880» and «Andrea Suárez · 1–15
- * dic» lead «Por revisar», each read as its title over its body.
+ * dic» lead «Por revisar», each with what it is for over whose it is (R10).
  */
 const salaryReviewTypes: ReadonlySet<string> = new Set(["salaries_due", "salary_held"]);
 
@@ -114,52 +114,56 @@ export function splitStaffNotices(
   return { pending: [...first, ...salaries, ...plain, ...pending], decided, rest };
 }
 
-/** The two lines of a review notice (E-F07). */
+/** «Sueldo sin revisar» over whose it is and why, the server's two lines turned round. */
+function heldSalaryWords({ message, title }: NotificationDto) {
+  const [held = message, ...why] = message.split(" · ");
+  return { title: held, detail: [title, ...why].join(" · ") };
+}
+
+/** The lines of a review notice (E-F07, R10). */
 export function reviewLine(notification: NotificationDto, now: Date): NoticeLine {
   const review = notification.review;
+  const sent = formatNotificationTime(notification.createdAt, now);
   if (review === undefined || review === null) {
-    return plainReviewTypes.has(notification.type)
-      ? { title: notification.message, detail: notification.title }
-      : { title: notification.title, detail: notification.message };
+    const words =
+      notification.type === "salary_held"
+        ? heldSalaryWords(notification)
+        : noticeWords(notification);
+    return { title: words.title, detail: words.detail ?? "", time: sent };
   }
   const amount = review.amountCentavos === null ? null : formatMoney(review.amountCentavos);
-  const days = freezeDays(review.startsOn, review.endsOn);
+  const payment = review.subject === "payment";
+  const facts = (...last: (string | null)[]) =>
+    [review.clientName, ...last].filter(Boolean).join(" · ");
   if (review.outcome === "pending") {
     const lapse = lapsesAt(notification, now);
-    return review.subject === "payment"
+    return payment
       ? {
-          title: [review.clientName, review.planName, amount].filter(Boolean).join(" · "),
-          detail: [
-            "Comprobante por confirmar",
-            lapse === null ? null : `vence ${formatCancellationDeadline(lapse, now)}`,
-          ]
-            .filter(Boolean)
-            .join(" · "),
+          title: "Comprobante por confirmar",
+          detail: facts(review.planName, amount),
+          time: lapse === null ? sent : `Vence ${formatCancellationDeadline(lapse, now)} · ${sent}`,
         }
       : {
-          title: `${review.clientName} · ${review.planName}`,
-          detail: ["Pausa", shortDays(review.startsOn, review.endsOn)].filter(Boolean).join(" · "),
+          title: "Pausa por revisar",
+          detail: facts(review.planName, shortDays(review.startsOn, review.endsOn)),
+          time: sent,
         };
   }
-  const subject = review.subject === "payment" ? "Pago" : "Pausa";
   // E-F07a: a payment is «confirmado»; a withdrawal names nobody.
-  const verb =
-    review.subject !== "payment"
-      ? freezeVerbs[review.outcome]
-      : review.outcome === "approved"
-        ? "confirmado"
-        : verbs[review.outcome];
+  const verb = !payment
+    ? freezeVerbs[review.outcome]
+    : review.outcome === "approved"
+      ? "confirmado"
+      : verbs[review.outcome];
   // One that expired on its own was decided by nobody (audit 2-176).
   const decider = firstName(review.decidedByName);
   const by = review.outcome === "withdrawn" || decider === "" ? verb : `${verb} por ${decider}`;
-  const when =
-    review.decidedAt === null ? null : inline(formatNotificationTime(review.decidedAt, now));
   return {
-    title: [`${subject} de ${review.clientName} ${by}`, when].filter(Boolean).join(" · "),
-    detail:
-      review.subject === "payment"
-        ? [review.planName, amount].filter(Boolean).join(" · ")
-        : (days ?? review.planName),
+    title: `${payment ? "Pago" : "Pausa"} ${by}`,
+    detail: payment
+      ? facts(review.planName, amount)
+      : facts(freezeDays(review.startsOn, review.endsOn) ?? review.planName),
+    time: review.decidedAt === null ? sent : formatNotificationTime(review.decidedAt, now),
   };
 }
 
@@ -167,7 +171,10 @@ const typeWords = { other: "Otro", problem: "Problema", suggestion: "Sugerencia"
 const appWords = { client: "App de clientas", staff: "App del personal" } as const;
 
 /** Walkthrough n.º 11 (E-F20): who wrote a comment and how it begins. */
-export function feedbackLine(notification: NotificationDto, now: Date): NoticeLine {
+export function feedbackLine(
+  notification: NotificationDto,
+  now: Date,
+): Pick<NoticeLine, "detail" | "title"> {
   const feedback = notification.feedback;
   if (feedback === undefined || feedback === null) {
     return {
