@@ -155,6 +155,7 @@ export function AvailabilityScreen() {
   if (sorted.length === 0) {
     // N06: the drawing and title, «Nuevo horario» and the outline «Pedir días libres».
     // Days off already asked for still list under it.
+    const daysOffListed = (daysOff.items ?? []).length > 0;
     const empty = (
       <FootScrollView
         contentContainerStyle={[bodyScroll.content, styles.emptyContent]}
@@ -177,15 +178,18 @@ export function AvailabilityScreen() {
                   testID="availability-new-block"
                 />
               )}
-              <OutlinedButton
-                label="Pedir días libres"
-                onPress={requestDaysOff}
-                testID="availability-request-days-off"
-              />
+              {/* STB-043: the days already asked for bring their own link under it. */}
+              {daysOffListed ? null : (
+                <OutlinedButton
+                  label="Pedir días libres"
+                  onPress={requestDaysOff}
+                  testID="availability-request-days-off"
+                />
+              )}
             </View>
           </StateScreen>
         </View>
-        {(daysOff.items ?? []).length > 0 ? daysOffSection : null}
+        {daysOffListed ? daysOffSection : null}
       </FootScrollView>
     );
     if (tablet) {

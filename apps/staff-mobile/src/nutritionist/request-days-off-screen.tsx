@@ -152,13 +152,12 @@ export function RequestDaysOffScreen({
         <View style={styles.card}>
           <CardLabel>Motivo</CardLabel>
           <TextInput
+            {...reasonText}
             accessibilityLabel="Motivo"
-            maxFontSizeMultiplier={reasonText.maxFontSizeMultiplier}
             maxLength={reasonLength}
             onBlur={() => setWriting(false)}
             onChangeText={setReason}
             onFocus={() => setWriting(true)}
-            placeholderTextColor={reasonText.placeholderTextColor}
             style={[styles.reason, reasonText.style]}
             testID="days-off-reason"
             value={reason}
