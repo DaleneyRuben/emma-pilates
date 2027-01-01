@@ -17,6 +17,8 @@ const pairs: readonly RegExp[] = [
   /(\d[ \u00a0]h) (?=\d)/g,
   // «mié 20»
   new RegExp(`((?:^|[^a-záéíóúñ])(?:${weekdays})) (?=\\d)`, "gi"),
+  // «Reformer 3»: a piece of equipment and its number.
+  /(Reformer|Cadillac|Silla) (?=\d)/gi,
   // «¡Llevas 2 clases esta semana! 💪»: a drawing never stands alone on a line.
   /(\S) (?=[\ud83c-\ud83e])/g,
 ];

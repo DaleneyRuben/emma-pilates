@@ -18,6 +18,7 @@ describe("wholeFigures", () => {
     ["Promoción · 1 de 2", "Promoción · 1_de_2"],
     ["El 20 de enero", "El 20_de_enero"],
     ["¡Llevas 2 clases esta semana! 💪", "¡Llevas 2_clases esta semana!_💪"],
+    ["Revisamos la falla del Reformer 3.", "Revisamos la falla del Reformer_3."],
     ["Calle 12 esquina Sucre", "Calle 12 esquina Sucre"],
     ["Palomar 3", "Palomar 3"],
   ])("ties the figures of %p", (text, tied) => {
