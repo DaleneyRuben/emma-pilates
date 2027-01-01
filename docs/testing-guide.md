@@ -74,7 +74,7 @@ numbered tests.
 | Phones checked by libphonenumber | Every «Celular» field, the backend and the tester script accept any real mobile Google's libphonenumber knows (a Bolivian `57007684` too) and refuse fixed lines (`22123456`), with «Ese número no parece un celular de <país>.»; every country in the list (Test 197) | The country names come from Node's Spanish ICU names when the list is regenerated |
 | Walkthrough fixes without new design | A failed email-link check offers «Reintentar» and «Ir a iniciar sesión»; signing out after using a link opens Login; the invoice picker opens with «Elegir una imagen» or «Elegir un PDF»; a Guest Pass only from a host with a paid Plan and `codeActive` on the referrals API; the receipt notice read for every Administrator; faster uploads and 1024 px profile photos (Test 198) | The app copy for an inactive code waits for its design; the worker's instant pickup needs an approved migration |
 | Walkthrough designs: sign-in and forms | the line for a new account and the line for who already had one on Login (Test 305), «Revisa tu correo» that leaves once the email is confirmed elsewhere, no «Guardar contraseña» where Face ID or a fingerprint works, buttons at the end of every form and always on, and «Código de Lucía» on «Crea tu cuenta» (Test 199) | The «Guardar contraseña» rule needs real phones with and without biometrics to see the system's own prompt |
-| Walkthrough designs: payments, photo, invoice, referrals | The receipt uploads on pick with its progress, then «Comprobante listo» with «Cambiar», the × and the receipt big; the notification offer after sending it; the profile photo at once under a ring, with «Reintentar» only on failure, and «Guardar cambios» at the end of Editar perfil; the Staff invoice chosen first, a PDF uploaded at once and shown page by page, and sent with «Subir factura»; «Invita a una amiga» shares the link through the system sheet, shows each friend's next step, and asks a host without a paid Plan to buy one (Test 201) | The invite link opens no page yet |
+| Walkthrough designs: payments, photo, invoice, referrals | The receipt uploads on pick with its progress, then «Tu comprobante» with «Cambiar», the × and the receipt big; the notification offer after sending it; the profile photo at once under a ring, with «Reintentar» only on failure, and «Guardar cambios» at the end of Editar perfil; the Staff invoice chosen first, a PDF uploaded at once and shown page by page, and sent with «Subir factura»; «Invita a una amiga» shares the link through the system sheet, shows each friend's next step, and asks a host without a paid Plan to buy one (Test 201) | The invite link opens no page yet |
 | Notifications and comments (walkthrough designs) | Swipe a notification away in either app and bring it back with «Deshacer»; notices older than 30 days leave the list; the Administrator's «Por revisar» and «Ya revisados» with whose receipt or Freeze and how it was decided; comment notices with the author and the start of the text; «Comentarios» from Perfil with Nuevos / Revisados / Resueltos, «Filtrar» and the triage (Test 200) | No «Borrar todas» by design; a notice removed more than two minutes ago cannot be brought back |
 | Invite link and the guest's Inicio | `links…/client/invite/CODE`: Google Play with the code on Android, one «Copiar código y abrir App Store» on iPhone, both stores elsewhere, a WhatsApp preview; the app opens «Crea tu cuenta» with the code; «Te invitó Lucía» and «Reservar mi clase gratis», «Usaste tu clase gratis…», and «El código de Lucía todavía no está activo» (Test 202) | The app half (invite links opening the app, the install referrer, the clipboard offer) needs the 1.3.0 native build |
 | Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancela y vuelve a tu plan hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
@@ -105,7 +105,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | --- | --- |
 | 01 Iniciar sesión / Registrarse, «Revisa tu correo», «El registro venció» | 1, 4, 5, 19, 49, 50, 52, 79, 115, 142, 186, 238, 289, 290 |
 | 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186, 234, 238, 291 |
-| 05 Mis reservas, 06 Reprogramar, 07 Historial de clases | 5, 12, 19, 61, 69, 91, 104, 113, 126, 186, 238 |
+| 05 Mis reservas, 06 Cambiar clase, 07 Historial de clases | 5, 12, 19, 61, 69, 91, 104, 113, 126, 186, 238 |
 | 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238, 284, 288, 292 |
 | 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238, 287 |
 | 13 Evaluación nutricional (with the booked ones since FIX-057, the appointment block since C5), 14 Confirmar evaluación | 15, 18, 19, 54, 93, 112, 149, 151, 160, 186, 208, 238 |
@@ -681,7 +681,7 @@ grey icon (Evaluación nutricional, Invita a una amiga). Log in as `mariana@exam
 to see the no-plan hero instead: a «Desde Bs …» pill, «Elige tu plan y
 empieza a moverte», «Mat y Reformer · paga por QR o en el estudio», and the
 white **Comprar un plan** pill; the booking row is locked at 60 % with «Necesitas
-un plan activo», and the two tiles read «Agenda tu cita» and «Su primera clase
+un plan activo», and the two tiles read «Reserva tu evaluación» and «Su primera clase
 es gratis». Close and reopen the app; startup Session restoration should
 return to **Inicio** without asking for the password again.
 
@@ -711,7 +711,7 @@ rosa, the screen's one accent) and the Class Types are tabs over a hairline
 (the chosen one underlined in Palo de rosa). The list
 starts with the day in small capitals and «N clases», then one Lino card
 with a row per Session split by hairlines: the start in Lora 20, the Class
-Type over «Trainer · 50 min», and the seats as grey text («N cupos»,
+Type over «Trainer», and the seats as grey text («N cupos»,
 **Lleno**; «Quedan 2» or «Queda 1» in amber), no pill and no chevron. Empty states have actions (walkthrough n.º 6): a Class Type
 with nothing that day reads «Hoy no hay {tipo}» (or «El martes no hay …»)
 with **Ver todas las clases** (clears the filter) and, when that type has a
@@ -741,13 +741,13 @@ n.º 8). Each upcoming Booking is a Lino card: a day tile, the Class Type in
 Lora 20, «HH:MM – HH:MM · Trainer · Branch», then, under a hairline, the text
 button **Cancelar reserva** in Error. Inside the 2 h 30 window the line ends
 «· faltan menos de 2 h 30», cancelling deducts the class (Test 234), and
-**Reprogramar** is there too in Rosa enlace;
+**Cambiar clase** is there too in Rosa enlace;
 a Waitlist entry shows «En lista de espera» and **Salir de la lista de
 espera**. **Cancelar reserva** opens the sheet «¿Cancelar esta reserva?» with
 the class and «La clase vuelve a tu plan» as rows and the solid Error
 **Sí, cancelar reserva**. With nothing upcoming the tab shows a calendar,
 «Aún no tienes reservas», «Cuando reserves una clase, aparecerá aquí.» and
-**Reservar una clase**. **Reprogramar** (`C06`) shows «Tu reserva actual»
+**Reservar una clase**. **Cambiar clase** (`C06`) shows «Tu reserva actual»
 marked **Se reemplaza**, then «Otras clases de hoy» as rows of one Lino group
 (the start in Lora, the class over «Trainer · N cupos», a radio; the chosen
 row on Rosa tinte), «Tu lugar de las HH:MM se libera al confirmar» and
@@ -761,7 +761,7 @@ to **Inicio**, book a class for Lucía from Swagger or the Staff app, and come
 back: the new card appears within a second, with no loading logo and the
 existing cards still in place (before UX-004 it stayed hidden until the app
 restarted). Returning from a screen a list opened (Detalle de sesión,
-Reprogramar, Historial) refreshes it the same way. Pull any list down
+Cambiar clase, Historial) refreshes it the same way. Pull any list down
 (**Reservar**, **Mis reservas**, **Historial de clases**, **Mi plan**, **Mis
 evaluaciones**, **Notificaciones**, **Mis referidos**, and
 **Inicio** as before): the platform's spinner in Palo de rosa turns while the
@@ -1864,13 +1864,13 @@ reopens the same Intent (the API answers `409 purchase_intent_open_exists`).
 ### C. Review the transfer in the Staff app
 
 Start the Staff app (Test 9E) and log in as `paola.mendoza@example.com`. The
-Administrator root is **Pagos pendientes**: a **Por confirmar** line with the
+Administrator root is **Pagos pendientes**: a **Por revisar** line with the
 count and "Bs 560 en total", then one card per transfer, oldest first: the
 Client's first letter in a tinted circle, her name in Lora over the Plan, a
 Palo de rosa chevron on the right, and under a thin rule the amount in Lora
 and an amber clock with how long ago it was sent ("Hace 3 minutos", "Ayer,
 19:40"; "hace un momento" under a minute, FIX-063) (MOB-042). With nothing to review the screen shows one small
-card: a green check, «Todo al día» and «No hay pagos por confirmar» (Test 177
+card: a green check, «Todo al día» and «No hay pagos por revisar» (Test 177
 E).
 
 Tap Sofía's card. **Revisar pago** shows name and Plan, **Monto a verificar**
@@ -1972,7 +1972,7 @@ efectivo**, and no **Reservar clase**.
 **Reservas** opens **Reservas de la clienta** under the banner "Viendo
 reservas de: Lucía Fernández". Cards mirror the Client app: **Cancelar** for a
 reservation outside the 2 h 30 window; inside it cancelling deducts the class (Test 236); **En lista de espera** plus **Salir de la lista de espera**.
-**Reprogramar** opens **Reprogramar clase** under the banner with the same
+**Cambiar clase** opens **Cambiar clase** under the banner with the same
 option cards as the Client's (Test 5 B: the shared Session card with the
 «N cupos» pill at the footer's right and a 2 px Palo de rosa border once
 selected; MOB-048). Items
@@ -2280,7 +2280,7 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    days with an open turno appear; each turno is 45 minutes and disappears
    2 h 30 before it starts. With more than one Branch, each turno names its
    Branch.
-2. Tap a time and check **Confirma tu cita** (`C14`): the Rosa profundo hero
+2. Tap a time and check **Confirma tu evaluación** (`C14`): the Rosa profundo hero
    with the date, the time in large Lora, and «45 minutos · Nutricionista ·
    Branch», then three rows («Es gratis: no usa clases de tu plan», «Te
    avisamos un día y una hora antes», «Cancela hasta 2 h 30 antes»). Tap
@@ -2292,11 +2292,11 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    initials circle with «Nutricionista · Branch · 45 min», «Gratis · primera
    del trimestre · llega 10 min antes» (a paid one: «Bs 70 · Pagada / Pago
    en revisión / Pago rechazado · llega 10 min antes»), and inside it
-   **Cambiar fecha** (paid only) and **Cancelar** as Crema-outlined buttons.
+   **Cambiar evaluación** (paid only) and **Cancelar** as Crema-outlined buttons.
    Under the block: «Puedes cancelarla hasta 2 h 30 antes.». Below come
    «¿OTRA EVALUACIÓN?» with **Ver más días**, «Próximos horarios con Gabriela
    · Bs 100» (or «· Gratis»), the next three turnos as Crema boxes with an
-   Arcilla border (weekday, day, time; each opens Confirma tu cita), the plan
+   Arcilla border (weekday, day, time; each opens Confirma tu evaluación), the plan
    line and «Puedes reservar hasta 2 h 30 antes.». **Ver más días** opens
    the full day chips and grid in place. The turnos hide while a released
    slot waits for its new time (Test 160), and «Anteriores» sits at the foot
@@ -2449,7 +2449,7 @@ In the Client app as `lucia@example.com`:
    hint) and
    **Invita a una amiga**. Without an active Plan both shortcuts are white
    rows with a chevron: **Reservar una clase** with «Mira los horarios»
-   (it opens Reservar) and **Evaluación nutricional** with «Agenda tu cita»
+   (it opens Reservar) and **Evaluación nutricional** with «Reserva tu evaluación»
    (Test 213 B); a payment in review or rejected keeps the booking row's
    lock; there is no «Invita a una amiga» without a paid Plan
    (walkthrough n.º 22, C02b, C02c, C02d, C02j).
@@ -2612,7 +2612,7 @@ again), `waitlist-join-and-leave` (the flow seeds a one-seat class tomorrow at
 05:00 in Centro that Valeria fills; Lucía joins its Waitlist from 04 and
 leaves it from 05), `reschedule-booking` (the flow books Lucía on a class
 about 10 minutes away, inside the 2 h 30 window where 05 offers
-«Reprogramar», and a later one the same day for Valeria, both ten minutes
+«Cambiar clase», and a later one the same day for Valeria, both ten minutes
 long; Lucía moves to it; it fails after about 23:30, when the second class
 would fall on the next day), and last `close-account` (Sofía closes her Account for good,
 Test 35: nothing after it logs in as her, but the database is spent, so
@@ -3173,8 +3173,7 @@ the admin web, exactly as Test 24 describes, and log in as
    and capitals do not matter ("guzman" finds Sofía Guzmán). A search that
    matches no one keeps the table header and says "No se encontró ninguna
    clienta.", "Revisa cómo escribiste el nombre o el teléfono.", and where
-   accounts come from, with "Mostrando 0 de 6 clientas" and both page buttons
-   disabled.
+   accounts come from, with no "Mostrando 0 de…" nor page buttons.
 3. **Detalle de cliente.** Click a Client: the side panel (the whole screen on
    a phone) opens with focus on her name (UX-018) and shows "Cliente desde dd/mm/aaaa", the contact, the Plan with its
    dates and remaining classes ("5 de 8"), how many Clients she referred, and
@@ -3933,7 +3932,7 @@ A. **Courtesy Access pays for its Evaluation.** As that Client open
    **Inicio → Evaluación nutricional** (or **Perfil → Evaluación
    nutricional**): the plan line says «Cuesta Bs 70 con tu plan.» and every
    turno costs the studio price, never «Gratis», even if the courtesy range
-   is 90 days or longer. Pick a turno: **Confirma tu cita** shows the QR;
+   is 90 days or longer. Pick a turno: **Confirma tu evaluación** shows the QR;
    upload a receipt and confirm. The screen comes back with «Comprobante
    enviado» and the appointment reads «Bs 70 · Pago en revisión». Paola
    finds it in **Pagos pendientes**. `GET /evaluation-slots` answers
@@ -3948,7 +3947,7 @@ B. **No Plan: C13b up front.** As `mariana@example.com` without a Plan (or
    gratis.» and **Ver planes** (C13b, follow-up 294); tapping a time opens
    the C13b2 sheet with **Ver planes** and **Volver**, never Confirma tu
    cita. On the iPhone and on the iPad, even with past Evaluations. `GET /evaluation-slots` answers `planCoversEvaluation:
-   false`. If the Plan ends while she is on Confirma tu cita, the booking
+   false`. If the Plan ends while she is on Confirma tu evaluación, the booking
    still answers «Necesitas un plan activo para reservar tu evaluación.».
 C. **A paid quarterly Plan keeps its free one.** As a Client with a paid
    trimestral (`ana@example.com` in the integration fixtures, or buy one):
@@ -5402,7 +5401,7 @@ Verified on 2026-10-19 with a local debug build of version 1.0.1 on the
 Android emulator (API 36), as Sofía: «Guardar QR» showed the strip and saved
 `DCIM/emma-pilates-qr.png` with no prompt; «Sube tu comprobante de
 transferencia» opened the system photo picker with no prompt, and the picked
-photo uploaded to «Comprobante listo. Toca para cambiarlo.».
+photo uploaded to «Tu comprobante. Toca para cambiarlo.».
 
 ### No photo library read access (MOB-065)
 
@@ -6469,7 +6468,7 @@ and 420 px in a real browser (Test 23).
    selector itself, when its own read fails, reads "No pudimos cargar las
    sucursales. Inténtalo de nuevo."; inside a panel, a list that fails
    reads its own line ("No pudimos cargar las categorías." in Nuevo gasto,
-   "No pudimos cargar al personal" in Registrar pago, "No pudimos cargar
+   "No pudimos cargar al personal." with a filled **Reintentar** in Registrar pago, "No pudimos cargar
    los insumos. Cierra el panel e inténtalo de nuevo." in Registrar
    retiro). Start the API and **Reintentar** fills the card. Each failure
    that TanStack gave up on is one `ApiError` event when a DSN is set (Test
@@ -6747,7 +6746,7 @@ The rollout already uses Test 75 for the studio rules.
    **Sí, cancelar reserva**, and **Volver** stay. The sheet is the shared
    one (UX-014), the same white sheet as «¿Cerrar sesión?».
 4. **S13, the Branch on the row.** As Paola, open Cancelar una clase. The
-   pill still reads «Sucursal: Centro». Each Session row names the Branch
+   pill still reads «Sucursal Centro». Each Session row names the Branch
    alone («Centro»), with no «Sucursal » in front of it. S02 and S07 are
    unchanged.
 5. **S14, the warning.** Open a Session that has Bookings. The amber note
@@ -7283,7 +7282,7 @@ C. **The apps follow the settings without a build.** The Cancellation
    ```
 
    Within a minute (pull to refresh), a booking 5 hours away shows **No
-   cancelable** and **Reprogramar** in Mis reservas (05) and in the
+   cancelable** and **Cambiar clase** in Mis reservas (05) and in the
    Assistant's «Reservas de la clienta» (S21); 09 Detalle del plan reads
    «Cancelación sin costo hasta 6 h antes de cada clase.»; AW03's «Cancelar
    sesión» confirmation says «aunque falten menos de 6 h»; and
@@ -7294,7 +7293,7 @@ C. **The apps follow the settings without a build.** The Cancellation
    on AW04 and the price follows.
 D. **When the rules cannot be read** (stop the API while an app is open on
    a screen that has not loaded them yet), 02 names no price, 09 leaves the cancellation line out, and 05 and
-   S21 show no **Cancelar** or **Reprogramar** until the rules load.
+   S21 show no **Cancelar** or **Cambiar clase** until the rules load.
 
 The Minimum Bookings and its lead time drive the worker's check since BKM-009
 (Test 13): raise the minimum here and the next check uses it. The rules that
@@ -8449,8 +8448,8 @@ Load the fixtures (Test 5A) and start the API and the Client app (Test 5B).
 These are the Client findings of the diagnosis's section 1.8. Devices were
 not walked for this item; the automated tests cover each one.
 
-A. **Reprogramar sends one key.** As `lucia@example.com`, open a Booking
-   inside the window (**No cancelable**, **Reprogramar**) and confirm a
+A. **Cambiar clase sends one key.** As `lucia@example.com`, open a Booking
+   inside the window (**No cancelable**, **Cambiar clase**) and confirm a
    same-day class. The `POST /api/v1/bookings/{id}/reschedule` carries an
    `Idempotency-Key` UUID, and a second tap of **Confirmar cambio** sends
    the same key, so the API replays the first answer instead of moving the
@@ -8464,9 +8463,9 @@ C. **A refusal names the rule.** Cancel a Booking the API refuses with
    `409 booking_cancellation_window`: Mis reservas reads «Ya no se puede
    cancelar: falta menos que la ventana de cancelación.», not «Inténtalo de
    nuevo». A refused reschedule reads, by code:
-   `reschedule_outside_window` «Solo puedes reprogramar dentro de la ventana
+   `reschedule_outside_window` «Solo puedes cambiar la clase dentro de la ventana
    de cancelación.», `reschedule_target_ineligible` «Esa clase no está
-   disponible para reprogramar.», `session_full` «La clase ya no tiene
+   disponible para el cambio.», `session_full` «La clase ya no tiene
    cupos.», and `booking_before_start_date` «Tu plan todavía no empieza:
    podrás reservar desde su fecha de inicio.» (BKM-006). Any other failure
    keeps «Inténtalo de nuevo».
@@ -8541,18 +8540,18 @@ D. **The Plan stays buyable.** `GET /api/v1/payments/current` does not return
    (`no_eligible_subscription`).
 E. **Move a confirmed paid Evaluation (FIX-014, FIX-016, design follow-up
    218).** Once its Payment is confirmed, the appointment block reads «Bs 70 ·
-   Pagada · llega 10 min antes», and under it «Puedes reprogramarla hasta 3
-   horas antes. El pago sigue con ella.»; it offers **Cambiar fecha**,
+   Pagada · llega 10 min antes», and under it «Puedes cambiarla hasta 3
+   horas antes. El pago sigue con ella.»; it offers **Cambiar evaluación**,
    not **Cancelar** (C5, Test 186 G); `DELETE /api/v1/evaluations/{id}` answers `409`
-   `evaluation_paid_not_cancellable`. **Cambiar fecha** turns the same
+   `evaluation_paid_not_cancellable`. **Cambiar evaluación** turns the same
    screen's turnos into «Elige el nuevo horario» with the band «Cambias tu
    cita del …. Elige el nuevo horario.» and **Volver** (FIX-057, Test 151):
-   no «gratuita», no price or receipt, and her current turno is not listed. Tapping a time opens **¿Mover tu evaluación?** with «Antes:»
+   no «gratuita», no price or receipt, and her current turno is not listed. Tapping a time opens **¿Cambiar tu evaluación?** with «Antes:»
    and «Ahora:», «El pago se mantiene: no pagas de nuevo.» and «El horario
    anterior queda libre para otras clientas.». **Volver** sends nothing;
-   **Sí, mover evaluación** sends `POST /api/v1/evaluations/{id}/reschedule`
+   **Sí, cambiar evaluación** sends `POST /api/v1/evaluations/{id}/reschedule`
    (`200`, the same Evaluation and Payment on the new slot) and stays on
-   Evaluación nutricional with **Evaluación reprogramada** and the new time
+   Evaluación nutricional with **Evaluación cambiada** and the new time
    on top. A refused move (the
    slot was just taken) closes the sheet, says why, and refreshes the
    slots; picking another time sends a new idempotency key. A Client whose
@@ -8949,7 +8948,7 @@ D. **Asistente.** Buscar cliente (S04): «Asistente · Centro», the search fiel
    registrado!» with Plan («8 clases» once), Cobrado en efectivo, Vence and
    **Volver a Clientes**. QR shows «Monto exacto a transferir» and the studio
    QR, **Fotografiar comprobante** and **Elegir de la galería** (then
-   «Comprobante listo · Todavía no se envió» and **Cambiar**, Test 143), and
+   «Tu comprobante · Todavía no se envió» and **Cambiar**, Test 143), and
    the one button **Confirmar Bs N por QR**, off with «Primero fotografía el
    comprobante» until there is a photo; the result is «Comprobante enviado»
    with an **En revisión** pill. When a QR receipt is already pending, the
@@ -8957,11 +8956,11 @@ D. **Asistente.** Buscar cliente (S04): «Asistente · Centro», the search fiel
    clienta tiene un pago en revisión.» Reservas de Lucía
    (S21/S22): **Próximas | Historial** under the title; booking cards with a
    day tile and the action as a right-aligned text button under a hairline
-   (**Cancelar reserva** in Error, **Reprogramar** inside the window, **Salir
+   (**Cancelar reserva** in Error, **Cambiar clase** inside the window, **Salir
    de la lista**); the sheet asks «¿Cancelar esta reserva de …?» with **Sí,
    cancelar la reserva** and **No, volver**. Horario (HOR, Test 177 D): the
    week for her Branch, «N clases hoy», one plain card per class («08:00»,
-   «4 de 6 lugares» in grey, «Reformer · Daniela», «50 min»), the cancelled
+   «4 de 6 lugares» in grey, «Reformer · Daniela»), the cancelled
    classes folded at the end («2 canceladas por mínimo · Ver»), and
    **Reservar para una clienta** (opens Clientes). Caja (S25, Test 177 C):
    «¿Cuánto efectivo hay en la caja?» first, the expected cash and
@@ -8969,11 +8968,11 @@ D. **Asistente.** Buscar cliente (S04): «Asistente · Centro», the search fiel
    once closed, «Caja
    cerrada · La cerró … a las …» with the four rows and **Ir a Clientes**.
 E. **Administración.** (Since Test 213 L the home is the Mosaico, E-D01;
-   this step describes the 1.3.0 list.) Pagos pendientes (S11): «Por confirmar · N» with the
+   this step describes the 1.3.0 list.) Pagos pendientes (S11): «Por revisar · N» with the
    total, person rows with the amount in Lora, and «Accesos» as plain rows
    without icons: **Facturas por subir** (count), **Cancelar una clase**,
    **Pausas** («N por revisar») and **Cerrar caja**. With no
-   payments, one small card «Todo al día · No hay pagos por confirmar»
+   payments, one small card «Todo al día · No hay pagos por revisar»
    (Test 177 E). Revisar pago (S12): the
    amount on the Rosa profundo card, Transferencia and «Enviado el …» rows,
    the receipt with **Ampliar**, **Confirmar pago** and **Rechazar** in Error;
@@ -9858,7 +9857,7 @@ F. **Receipt from the gallery (n.º 38).** **Registrar pago › QR**: the
    **Comprobante** card with **Fotografiar comprobante** and **Elegir de la
    galería**. On the iOS Simulator the camera does not fire, so drop an
    image into the Simulator's Photos first (drag a PNG onto it) and use the
-   gallery. After either: «Comprobante listo · Todavía no se envió» and
+   gallery. After either: «Tu comprobante · Todavía no se envió» and
    **Cambiar**, which shows the two buttons again.
 G. **Phone prompt (n.º 34).** Set a Client's phone to null, and another's to
    `7000004`, in `booking.clients`. Opening the Client app shows over
@@ -9870,7 +9869,7 @@ G. **Phone prompt (n.º 34).** Set a Client's phone to null, and another's to
 H. **Tab bars (follow-up 254 § 3).** Staff: the bar stays on the client
    file, Reservas de …, Notificaciones, Facturas por subir and the trainer's
    attendance list; it hides inside Registrar pago (Elige un plan included),
-   Reservar para… (class list and detail), Reprogramar, Nuevo cliente,
+   Reservar para… (class list and detail), Cambiar clase, Nuevo cliente,
    Cancelar una clase, Revisar pago, Revisar pausa, Factura del
    pago, Cambiar contraseña, Envíanos tu opinión, Reportar una falla, Mi
    código and Ver la app como. The Assistant's **Caja** keeps its bar (a
@@ -9878,7 +9877,7 @@ H. **Tab bars (follow-up 254 § 3).** Staff: the bar stays on the client
    Client: the bar stays on the class detail, Mi plan, Notificaciones, Mis
    evaluaciones, Invita a una amiga and Mis facturas; it hides while buying
    a plan (Elige tu plan, Detalle del plan, Pago, Estado del pago), booking
-   an evaluation, Reprogramar, Editar perfil, Cambiar contraseña, Enviar
+   an evaluation, Cambiar clase, Editar perfil, Cambiar contraseña, Enviar
    comentarios and Cerrar mi cuenta. A screen with the bar puts its last
    content above the bar, not under it.
 
@@ -10132,7 +10131,7 @@ C. **A later start clears the end.** With 10:00 – 11:30, change the start to
    11:00: the end goes back to «Elegir»; **Guardar** stays off until a new
    end. **Volver** and tapping above the sheet close it without changing.
 D. **Editar horario** opens the wheel on the block's own times.
-E. **Paid Confirma tu cita (n.º 63).** As Lucía, **Perfil › Evaluación
+E. **Paid Confirma tu evaluación (n.º 63).** As Lucía, **Perfil › Evaluación
    nutricional**, pick a turno. Under the hero: «Cuesta Bs 70 · se paga por
    transferencia», the reminder and cancellation rows, then **1 · Paga con
    el QR del estudio** (the studio QR, «Escanéalo con tu app bancaria y
@@ -10176,12 +10175,12 @@ C. **Gabriela cancels the paid one (n.º 67, 72).** In the staff app,
 D. **Lucía picks another turno (n.º 68).** The notice «El estudio canceló el
    turno de tu evaluación del …. El pago sigue vigente. Elige otro turno.»
    opens **Evaluación nutricional**, where the card's chip says «El estudio
-   liberó tu turno», the line «Tu pago de Bs 70 sigue vigente: elige otro
-   turno y no pagas de nuevo.», with **Elegir turno** (no «Ya no se puede
+   liberó tu horario», the line «Tu pago de Bs 70 sigue vigente: elige otro
+   turno y no pagas de nuevo.», with **Elegir horario** (no «Ya no se puede
    cancelar»; FIX-057, Test 151). It stays there even after the old time
-   passes. **Elegir turno** turns the turnos into «Elige el nuevo horario»; pick one and confirm **Sí, mover
-   evaluación**: «Evaluación reprogramada», and the appointment block shows
-   the new time with **Cambiar fecha**. Gabriela's Agenda and the web list it again at the
+   passes. **Elegir horario** turns the turnos into «Elige el nuevo horario»; pick one and confirm **Sí, mover
+   evaluación**: «Evaluación cambiada», and the appointment block shows
+   the new time with **Cambiar evaluación**. Gabriela's Agenda and the web list it again at the
    new time.
 E. **No reminder for a released slot; failures say why (n.º 80).** With
    Lucía's released evaluation inside the next 24 hours, the worker sends
@@ -10260,27 +10259,27 @@ C. **Book and come back.** Tap a turno, pay with the QR, attach the receipt
    confirmada»). On top, the Palo de rosa appointment block (C5, Test 186
    G): «TU CITA · EN N DÍAS», «Lun 23 nov · 09:45» in Lora, the
    Nutritionist's initials with «Name · Branch · 45 min», «Bs 70 · Pago en
-   revisión · llega 10 min antes», and inside it **Cambiar fecha** and
+   revisión · llega 10 min antes», and inside it **Cambiar evaluación** and
    **Cancelar** (finding 64: both while the transfer is in review); under
    the block «El estudio revisa tu comprobante de Bs 70 y te avisa por la
    app.». Below: «¿OTRA EVALUACIÓN?» with the next three turnos and the plan
    line. Once Ana confirms the transfer the block reads «Bs 70 · Pagada», the
-   line «Puedes reprogramarla hasta 2 h 30 antes. El pago sigue con ella.»
-   and only **Cambiar fecha** remains. An included one reads «Gratis ·
+   line «Puedes cambiarla hasta 2 h 30 antes. El pago sigue con ella.»
+   and only **Cambiar evaluación** remains. An included one reads «Gratis ·
    primera del trimestre», «Puedes cancelarla hasta 2 h 30 antes.» and
    **Cancelar**.
-D. **Reschedule in place.** **Cambiar fecha** hides the block's buttons and
+D. **Reschedule in place.** **Cambiar evaluación** hides the block's buttons and
    turns the section into «Elige el nuevo horario» with the band «Cambias tu
    cita del …. Elige el nuevo horario.» and **Volver** (back to the booking
    section, nothing sent). Her current turno is not listed. A turno opens
-   «¿Mover tu evaluación?»; **Sí, mover evaluación** stays on the screen with
-   «Evaluación reprogramada» and the new time on top.
+   «¿Cambiar tu evaluación?»; **Sí, cambiar evaluación** stays on the screen with
+   «Evaluación cambiada» and the new time on top.
 E. **Cancel.** **Cancelar** asks «¿Cancelar esta evaluación?»;
    confirming brings back «Reserva tu evaluación».
 F. **Released slot (n.º 68).** When Gabriela cancels a paid one (Test 149
    C), the hero turns Lino with the time struck through, the chip «El
-   estudio liberó tu turno», «Tu pago de Bs 70 sigue vigente: elige otro
-   turno y no pagas de nuevo.» and **Elegir turno**, which opens the same
+   estudio liberó tu horario», «Tu pago de Bs 70 sigue vigente: elige otro
+   turno y no pagas de nuevo.» and **Elegir horario**, which opens the same
    «Elige el nuevo horario».
 
 ## Test 155: every active Client is a promotions contact (FIX-060)
@@ -10361,7 +10360,7 @@ database copy with the migration applied.
    kept.
 4. As Lucía (or another client), **Evaluación nutricional** no longer offers
    the released time after the block's end. Lucía's card still reads «El
-   estudio liberó este turno · el pago sigue vigente» with **Elegir turno**.
+   estudio liberó este turno · el pago sigue vigente» with **Elegir horario**.
 
 ## Test 157: «Hace un momento», «Celular incompleto» and who sent a comment (FIX-063, walkthrough 59, 74, 88)
 
@@ -10553,9 +10552,9 @@ API, the worker, both apps and the admin web on your own ports
    comment scrolls inside the field once it is 240 pt tall.
 6. **Released Evaluation (n.º 97).** As Valeria with a paid Evaluation whose
    slot the Nutritionist released (Test 149): **Evaluación nutricional**
-   shows «El estudio liberó tu turno» with **Elegir turno** and no «Reserva
+   shows «El estudio liberó tu horario» with **Elegir horario** and no «Reserva
    otra evaluación» section, so no turno there charges Bs 70 again.
-   **Elegir turno** still lists the turnos to move it.
+   **Elegir horario** still lists the turnos to move it.
 7. **Mi plan with the next Plan paid (n.º 98).** As a founder with a next
    Plan already bought (Test 88), **Mi plan** shows «Tu próximo plan
    empieza el … · ya está pagado.» and no «Renueva antes del …» notice.
@@ -11276,21 +11275,21 @@ D. **Horario (pick A, cancellations at the end).** As Camila (and as Ana),
    **Horario** on today: «1 clase hoy» (another day reads «Jueves 19 de
    noviembre · 6 clases»), one plain Lino card per class for every role: the
    start in Lora, «N de M lugares» or «M de M · lleno» in grey, «class ·
-   Trainer» (no face, pick C), «50 min» (plus «· N en espera» when any). The
+   Trainer» (no face, pick C) (plus «· N en espera» when any). The
    cancelled classes fold into one line at the end, «3 canceladas por
    mínimo» with **Ver ▾**; it opens the dashed cancelled rows with their
    cause. Mixed causes read «3 canceladas». A day where every class was
    cancelled reads «Hoy todas las clases están canceladas» over the fold.
 E. **Pagos (Ronda 2 pick A, one line a day).** As Ana with nothing to
    review: one small Lino card with a green check, «Todo al día» and «No hay
-   pagos por confirmar» (no big disc, no «Ver el horario»). With pending
+   pagos por revisar» (no big disc, no «Ver el horario»). With pending
    payments the list shows there as before. «Accesos» is a plain list with no
    icon discs: **Facturas por subir** (count), **Cancelar una clase**,
    **Pausas**, **Cerrar caja**, each with ›.
 F. **Buscar cliente (Ronda 2 pick A, new as a link).** As Camila (or the
    Coordinator), **Clientes**: no big «Nuevo cliente» button. Since Test 192
    the field sits in the band, there is no hint, and under the results the
-   outlined **Crear clienta nueva** button opens **Nueva clienta** (it stays under «No pudimos
+   outlined **Nueva clienta** button opens **Nueva clienta** (it stays under «No pudimos
    buscar clientes.» when the search fails). No match still reads «No
    encontramos a nadie» with **Nuevo cliente** as the next step.
 G. Check on the iPhone 16 Pro and the Android emulator.
@@ -11447,7 +11446,7 @@ D. **No discs, pills only for exceptions.** Perfil, the class facts, empty
 E. **Header (Encabezado A).** Every pushed screen in both apps has the back
    arrow on its own row and the screen's own large Lora title under it: a class
    opened from Reservar is titled with the class («Reformer Pilates»), a plan
-   with its name, the evaluation booking «Confirma tu cita». «Recuperar
+   with its name, the evaluation booking «Confirma tu evaluación». «Recuperar
    contraseña» keeps a 16 pt inset on Android.
 F. **Class card (Clase E).** As daniela@, **Mi agenda** opens on the next class
    as a Palo de rosa block («PRÓXIMA», «0 de 8», «16:00 · Reformer Pilates»,
@@ -11741,15 +11740,15 @@ G. **C5 · The evaluation appointment block.** As Lucía, **Perfil ›
    receipt. On top, a Palo de rosa block: «TU CITA · EN N DÍAS» («HOY»,
    «MAÑANA»), «Lun 23 nov · 09:45» in Lora, a Crema circle with Gabriela's
    initials and «Gabriela Flores · Centro · 45 min», «Bs 70 · Pago en
-   revisión · llega 10 min antes», and inside it **Cambiar fecha** and
+   revisión · llega 10 min antes», and inside it **Cambiar evaluación** and
    **Cancelar** as Crema-outlined buttons; under the block «El estudio
    revisa tu comprobante de Bs 70 y te avisa por la app.». Below,
    «¿OTRA EVALUACIÓN?» with **Ver más días**, «Próximos horarios con
    Gabriela · Bs 70», the next three turnos as Crema boxes with an Arcilla
-   border (weekday, day, time; each opens **Confirma tu cita**), the plan
+   border (weekday, day, time; each opens **Confirma tu evaluación**), the plan
    line and «Puedes reservar hasta 2 h 30 antes.». **Ver más días** opens
    the day chips and the grid in place. Once Paola confirms it the block
-   reads «Bs 70 · Pagada» and only **Cambiar fecha** remains. An included
+   reads «Bs 70 · Pagada» and only **Cambiar evaluación** remains. An included
    evaluation (a quarterly Plan, such as Carla's) reads «Gratis · primera
    del trimestre · llega 10 min antes» with **Cancelar** only.
 H. **C6 · Registration in one form.** Log out and tap **Regístrate**: the
@@ -11897,10 +11896,10 @@ G. **E5 · The Nutritionist's next appointment.** As Lucía book an
 H. **E7 · The Assistant's «Hoy».** As Camila the tabs are **Hoy · Clientas
    · Horario · Caja · Perfil** and she opens on **Hoy**: «Hoy en Centro»
    under the eyebrow «Asistente · Jueves 19 de noviembre», the bell, the
-   search («Nombre, teléfono o correo») and the outlined **Crear clienta nueva**
+   search («Nombre, teléfono o correo») and the outlined **Nueva clienta**
    button (Test 192).
    Today's next class at the Branch is a Palo de rosa block with «N de M»
-   («Completa» when full), «Trainer · 50 min» and the booked Clients'
+   («Completa» when full), «Trainer» and the booked Clients'
    initials (five, then «+N»). Under it, Crema rows with an Arcilla border:
    **Facturas por subir** («N facturas pendientes» or «Nada pendiente») and
    **Cerrar caja** «Al final del día» (once closed, **Caja de hoy** «Ya está
@@ -12150,7 +12149,7 @@ B. **One card before searching.** Under the band a single white card holds
    600 pill when invoices wait. Each row ends in ›. **Nueva clienta** opens
    the new-client form; **Facturas por subir** opens Facturas.
 C. **Results.** Type «luc»: the card goes away, the results show in one white
-   card, and under them an outlined button **+ Crear clienta nueva** opens the
+   card, and under them an outlined button **Nueva clienta** opens the
    form. It also shows under «No pudimos buscar clientas.» when the search
    fails. No match still reads «No encontramos a nadie» with **Nueva
    clienta**.
@@ -12300,7 +12299,7 @@ B. **Tab bar.** On a tablet the white bar shows the four tabs centred in one
    row, each 48 pt tall with the icon beside the label; the open tab is the
    600 pill with white icon and label. Tapping a tab opens it on its root
    screen, as on the phone. The bar hides on the same task screens as on the
-   phone (plans, payment, Pausar plan, booking an Evaluation, Reprogramar,
+   phone (plans, payment, Pausar plan, booking an Evaluation, Cambiar clase,
    Editar perfil, Cambiar contraseña, Envíanos tu opinión, Cerrar mi cuenta).
 C. **Page and header.** Content keeps 40 pt from both sides. The Rubor band
    pads 40 pt and its title is Lora 36; on a pushed screen the white back
@@ -12332,7 +12331,7 @@ G. **Mis reservas and Historial (05T, 07T).** The Próximas · Historial
    switch sits in the band beside the title, 340 pt wide. The next-class
    hero is full width and the other bookings go two per row; the history
    groups each month over its classes two per row.
-H. **Reprogramar (06T).** Your current booking in a 300 pt column, the other
+H. **Cambiar clase (06T).** Your current booking in a 300 pt column, the other
    classes of the day beside it; «Confirmar cambio» ends that column, as wide
    as it.
 I. **Planes y pagos (08T–12T).** Elige tu plan: the plans as cards two per
@@ -12345,7 +12344,7 @@ I. **Planes y pagos (08T–12T).** Elige tu plan: the plans as cards two per
 J. **Evaluación nutricional (13T–15T).** With nothing booked: the offer and
    the nutritionist in a 300 pt column, the booking card with days and times
    beside it. With a booked Evaluation: the coming ones on the left, «¿Otra
-   evaluación?» and «Anteriores» on the right. Confirma tu cita: a centred
+   evaluación?» and «Anteriores» on the right. Confirma tu evaluación: a centred
    520 pt column with its button at the same width.
 K. **Invita a una amiga (16T).** The code in a centred 460 pt column under the
    gift box (Test 284 I); «Tus invitadas» is its own screen, 640 pt wide.
@@ -13109,7 +13108,7 @@ A. **The week's classes used (C04r).** Retired with the Weekly Cap by
    week either (no «Ya usaste tus clases de esa semana»).
 B. **No lock without a plan (C02b, C04c, C13b, C13b2).** As
    `mariana@example.com` (never bought) on Inicio: **Reservar una clase**
-   («Mira los horarios») and **Evaluación nutricional** («Agenda tu cita»)
+   («Mira los horarios») and **Evaluación nutricional** («Reserva tu evaluación»)
    are white rows with a chevron, no lock. **Reservar una clase** opens
    Reservar with every class; a class shows its facts and, in the footer,
    «Necesitas un plan activo» with a lock and **Ver planes** (Elige tu
@@ -13156,7 +13155,7 @@ E. **The receipt while it uploads (C10u in the Staff app).** As the
    same holds for «Mi QR de cobro» (first upload and **Cambiar QR**, the
    thumbnail from 0 %) and the Client's C10u; the two source
    buttons are gone, so a second tap starts nothing, and **Confirmar … por QR** stays off with «Espera a que
-   termine de subir» until «Comprobante listo» appears. On a slow network
+   termine de subir» until «Tu comprobante» appears. On a slow network
    (Network Link Conditioner, 3G) the progress is easy to see.
 F. **«Pide factura» on QR (Staff).** In **Registrar pago › QR** the same
    «Pide factura» switch as cash shows, prefilled from her last sale. On,
@@ -13360,7 +13359,7 @@ E. **Notices (C02b–C02f).** Without a plan, with a payment in review, with a
    amount or price as a white label, and its action (Comprar un plan, Subir
    otro comprobante, Reservar mi clase gratis) is the solid button under it.
 F. **Inicio on the iPad (02T).** The next class beside the plan and the
-   button; below, «Tus próximas clases» beside the shortcuts.
+   button; below, «Después» (her classes after the one on top) beside the shortcuts.
 G. **Perfil (C18, 18T).** The identity on the ground with **Editar**, the
    plan card «Plan actual» with its ring, the groups, «N sin leer» as a dark
    label on Notificaciones, the plank drawing top right. Editar perfil,
@@ -13395,7 +13394,7 @@ C. **Mis reservas (C05).** The next booking is the main card with
    initials. Under «Después» the later bookings and her waitlist places are
    rows of one list, in date order (C05l2). A booking opens its detail; one
    inside the cancellation window says the time left and keeps
-   **Reprogramar** under it; a waitlist place says «En lista de espera»,
+   **Cambiar clase** under it; a waitlist place says «En lista de espera»,
    opens nothing and keeps **Salir de la lista de espera** under it.
    **Reservar otra clase** ends the list. History rows show the time. While
    a cancellation is sent, the sheet's button spins (E12).
@@ -13403,7 +13402,7 @@ D. **Mis reservas on the iPad (05T).** «Próximas» and «Historial» side by
    side, no selector. The Historial column shows her last three attended
    classes as compact rows with «Asististe», then **Ver todo el historial**,
    which opens the whole history (07T) with «Mis reservas» to go back.
-E. **Reprogramar (C06, 06T).** The list is titled with the booking's own day
+E. **Cambiar clase (C06, 06T).** The list is titled with the booking's own day
    (E7); the chosen class is a filled row; **Confirmar cambio** ends the list.
    On the iPad the booking sits in a 300 pt column beside the day's classes.
 
@@ -13418,7 +13417,7 @@ A. **Back control.** Mi plan, Elige tu plan, Pago, Mis facturas, Evaluación
    nutricional and Invita a una amiga name the screen she came from:
    «‹ Inicio» from Inicio, «‹ Perfil» from Perfil, «‹ Mi plan» from Mi plan.
    Detalle del plan says «‹ Elige tu plan»; Pausar plan «‹ Mi plan»;
-   Confirma tu cita «‹ Evaluación nutricional».
+   Confirma tu evaluación «‹ Evaluación nutricional».
 B. **Elige tu plan (C08, C08r).** Each plan row has the name with the price
    in Lora on its line (the list price struck beside it), «8 clases» and no
    «Válido por…» line (Test 238 E). The offer is a white line with a tag icon;
@@ -13451,7 +13450,7 @@ G. **Pausar plan (C12i, 12Ti).** The rules as a white line; the summary's
    inside the calendar card; **Enviar solicitud** ends the form.
 H. **Mis facturas (C17).** «Lista» and «En preparación» as outline labels,
    «Pago anulado» outlined in red; **Editar** is 44 pt high.
-I. **Confirma tu cita (C14).** The slot is the main card with the hour in
+I. **Confirma tu evaluación (C14).** The slot is the main card with the hour in
    large type and the plank drawing; a refusal is a red line.
 J. **Tus invitadas (C16s).** With friends invited, each row shows the
    friend's initial on a disc, her name and the invitation's status; a line
@@ -13664,7 +13663,7 @@ B. **Notices and toasts.** Notices are white strips with radius 14 and 10/12
    email are the soft rosa 50 notice with an ink check, not a solid block; the
    weekly classes notice sits under the day strip in Reservar; toasts set their
    title in 14/600 and «Deshacer» as a link.
-C. **Empty and result states.** Empty lists (Mi plan without a plan, Reprogramar
+C. **Empty and result states.** Empty lists (Mi plan without a plan, Cambiar clase
    with no options, Notificaciones, Comentarios, Para contactar, Pausas,
    Horario, Fallas, Mis pagos, Buscar clienta without results) show the side
    drawing; «Correo verificado», «Tu cuenta está activa» and
@@ -13881,7 +13880,7 @@ landscape, signed in as the Administrator (Paola). First approve one pending
 transfer and reject another, from two different Administrator accounts if you
 can, so «Revisados» has both kinds and two names.
 
-1. **Hoy › «Por confirmar» (`E-D01`).** Opens a screen titled «Pagos». Under
+1. **Hoy › «Por revisar» (`E-D01`).** Opens a screen titled «Pagos». Under
    the hero sits the selector «Por revisar | Revisados» on «Por revisar»; the
    list under it is unchanged («Por revisar · N pagos»).
 2. **Revisados (`E-D02b`).** Tap «Revisados». The payments are grouped by
@@ -14026,7 +14025,7 @@ ADR-0016 records the decisions.
    ahead reads «Cancela y vuelve a tu plan hasta …»; cancelling returns the
    class. Inside 2 h 30 the detail still offers **Cancelar reserva**; the
    sheet «¿Cancelar esta reserva?» says «Faltan menos de 2 h 30: se descuenta
-   de tu plan.», with «Cancelar y descontar la clase». Confirm: the
+   de tu plan.», with «Sí, cancelar y descontar la clase». Confirm: the
    plan keeps the class spent and the first client on the waitlist gets the
    spot with «Ya tienes lugar: …», whose text says «Si cancelas ahora, se
    descuenta la clase.» (Test 268). Once the class has started, the API answers
@@ -14224,13 +14223,13 @@ E. **Reportar una falla (E-I10e, I13b, I17, I12T).** From Perfil › Ayuda ›
    disponible.», and an empty «Abiertas» shows «No hay fallas abiertas» only.
 F. **Assistant Hoy (E-S01, S01T).** As Camila, with one Branch the title reads
    «Hoy en Achumani»; with two, «Hoy» and the Sucursal field under it. The hero
-   shows «3/8 reservas» and «Daniela Ortiz · 50 min». «Pendientes» shows
+   shows «3/8 reservas» and «Daniela Ortiz». «Pendientes» shows
    «Facturas por subir» with only its count pill and «Cerrar caja» with no line.
    The «Próxima» card or a «Más tarde» row opens «Clase»; «‹ Hoy» goes back. A
    failed load shows the red retry notice.
 G. **Clase from Hoy or Horario (E-H12 to E-H12d, H12T, H12T2).**
    - The header reads «‹ Horario» (or «‹ Hoy») and «Cadillac · 11:00»; the
-     card «Hoy · Achumani», «Daniela Ortiz · 50 min», «3/8 reservas». Under
+     card «Hoy · Achumani», «Daniela Ortiz», «3/8 reservas». Under
      «Reservadas» each row shows «9.ª clase» or «Primera clase» and an outline
      **Llegó**. Tap it: it fills with a check and the toast «Paola Méndez
      llegó · Deshacer» (one line on a tablet too); «Deshacer» or a tap on the
@@ -14281,7 +14280,7 @@ I. **Evaluaciones in Horario (E-H14, H15 to H15c and their T boards).** As
      evaluación**. A refusal stays in the sheet in red («No pudimos liberar el
      horario.» / «No pudimos cancelar la evaluación.»).
    - On a tablet the detail is a centred column and the sheet is centred 540.
-J. **Reservar una clase, Detalle, Reservas, Cambiar de clase (E-R01, R03,
+J. **Reservar una clase, Detalle, Reservas, Cambiar clase (E-R01, R03,
    R07, R08T, R12, R13).**
    - Reservar una clase has no «Reservando para» card; empty days show the
      drawing, one sentence and «Ver mañana» / «Ver todas las clases».
@@ -14294,14 +14293,14 @@ J. **Reservar una clase, Detalle, Reservas, Cambiar de clase (E-R01, R03,
      waitlist place reads «Ya tiene esta clase reservada.» / «Ya está en la
      lista de espera.». The toast after booking reads «Mat Pilates · vie 27
      nov, 18:00».
-   - In Reservas every booking has «Cambiar de clase» and «Cancelar»; inside
-     2 h 30 «Cambiar de clase» is greyed. «Cancelar» outside the window asks
+   - In Reservas every booking has «Cambiar clase» and «Cancelar»; inside
+     2 h 30 «Cambiar clase» is greyed. «Cancelar» outside the window asks
      «¿Cancelar esta reserva de Lucía Fernández?» with «La clase vuelve a su
      plan.» → toast «Reserva cancelada · La clase volvió a su plan». Inside
      the window it says «Faltan menos de 2 h 30 para la clase.» and «Mat
      Pilates · Hoy, 18:00» → **Sí, cancelar y descontar la clase**: the class
      stays spent and the waitlist moves up. A failed cancel is a red notice.
-   - «Cambiar de clase» reads «‹ Reservas de Sofía», has no banner or intro,
+   - «Cambiar clase» reads «‹ Reservas de Sofía», has no banner or intro,
      and lists options as «5/8 reservas»; a refused change is a red line.
 K. **Caja (E-S04 to E-S07, S07T).** As Camila the count form opens even on a
    day without cash sales: the question, the Bs field and «Nota (opcional)»,
@@ -14336,7 +14335,7 @@ L. **Buscar clienta, Nueva clienta and the file (E-C01 to E-C16).**
    - The file: «Vence el lun 1 feb» under the count; expired «Venció el …» and
      «clases sin usar» with no pill; Freeze «Aprobada» / «Por revisar»; no
      plan «Sin plan activo» with **Registrar pago** and no sentence; a QR in
-     review «Pago por confirmar».
+     review «Pago por revisar».
    - **Ventas (E-C15, C15T).** Under the actions, one row per sale with its
      amount and line. Under the seller's own live sale (any sale for the
      Administrator) «Avisar a administración» opens «¿Te equivocaste en esta
@@ -14354,7 +14353,7 @@ M. **Elige un plan and Registrar pago (E-P01, P02, P05, P09, P09a).** Each plan
    own Branches). QR: the hero tagged «Por confirmar», the QR card «QR del
    estudio · muéstraselo a la clienta», the button «Falta el comprobante»
    until the photo is up («Preparando foto…» / «Subiendo comprobante»), then
-   «Comprobante listo» with «Cambiar». A Client with a receipt in review: red
+   «Tu comprobante» with «Cambiar». A Client with a receipt in review: red
    «La clienta tiene un pago en revisión.», «Efectivo» dashed with the tag
    «Pago en revisión», and the cash button disabled.
 N. **Pago registrado (E-P06 to E-P09b, D42).** A cash sale: «¡Pago
@@ -14368,11 +14367,11 @@ N. **Pago registrado (E-P06 to E-P09b, D42).** A cash sale: «¡Pago
    administración», and «Avisaste a administración hoy, 10:15» with the
    reason replaces the row; the Administrator gets «Venta con error». As
    Paola, a QR sale shows «Comprobante guardado», «Confirma el pago para que
-   Fabiola pueda reservar.», Estado «Por confirmar» and **Confirmar ahora**,
+   Fabiola pueda reservar.», Estado «Por revisar» and **Confirmar ahora**,
    which opens Confirmar pago for it.
 O. **Administrator Inicio (E-D01, D01f, D01fT).** As Paola the first tab is
    «Inicio» with the house icon and the title «Inicio»; screens opened from it
-   go back with «‹ Inicio». The hero shows «Por confirmar · N», the amount and
+   go back with «‹ Inicio». The hero shows «Por revisar · N», the amount and
    «Confirmar ›». Six equal tiles: Sueldos, Caja de hoy, Fallas,
    Pausas, Asistencia por revisar, Días libres por aprobar (on a
    tablet on the right, with the hero and Facturas on the left). Caja reads
@@ -14381,14 +14380,14 @@ O. **Administrator Inicio (E-D01, D01f, D01fT).** As Paola the first tab is
    sucursal con diferencia»). The Asistencia tile opens its list; Días libres
    opens the soonest pending request.
 P. **Pagos and Confirmar pago (E-D02 to E-D06, D39, D39a, D40 and T boards).**
-   - Pagos: the hero «Por confirmar · 3» and the total (no «en total»), the
-     segment «Por confirmar | Revisados», rows «Plan · hace 34 min» on one
+   - Pagos: the hero «Por revisar · 3» and the total (no «en total»), the
+     segment «Por revisar | Revisados», rows «Plan · hace 34 min» on one
      line, a new receipt for an observed sale tagged «Nuevo comprobante»;
      empty «Todo al día ✓». VoiceOver and TalkBack read each pending row as
-     «Confirmar pago de <name>». Revisados: «Aprobado por Paola · 10:15»,
+     «Revisar pago de <name>». Revisados: «Aprobado por Paola · 10:15»,
      «Rechazado por Andrea · 09:40», a paused sale «Esperando nuevo
      comprobante», a voided one «Anulado por Emma» with the amount struck.
-   - Confirmar pago: eyebrow «2 de 3 por confirmar», title «Confirmar pago de
+   - Confirmar pago: eyebrow «2 de 3 por revisar», title «Revisar pago de
      Sofía», back «‹ Pagos pendientes»; the hero «Monto a verificar», the
      receipt under it, «Ver desglose» (discounted only) and the facts;
      **Confirmar pago** and «Rechazar» pinned at the foot on a phone, confirm
@@ -14534,7 +14533,7 @@ W. **Perfil, Notificaciones, QR and Comentarios (E-F01 to E-F25, F07T).**
      tienes notificaciones.». Gabriela: «Días libres aprobados · 14 al 16
      dic». The Administrator's «Por revisar» puts attendance, days off and
      sale-mistake notices on top (message as title, kind under it), then
-     «Comprobante por confirmar» and «Pausa · 14 al 20 dic»; decided
+     «Comprobante por revisar» and «Pausa · 14 al 20 dic»; decided
      rows «confirmado por Patricia». Carolina's two requests group as «2
      pedidos de días libres».
    - The notices open: «Asistencia por revisar», «Días libres por aprobar» and
@@ -14700,10 +14699,10 @@ C. **Reservar and the class detail (C03, C04 and their T boards).**
      esta reserva?» with **Sí, cancelar reserva**, inside 2 h 30 «Faltan menos
      de 2 h 30: se descuenta de tu plan.» with «Cancelar y descontar la
      clase». The tablet's empty pane shows only «Elige una clase».
-D. **Mis reservas and Reprogramar (C05, C06).** Empty: the title and the
+D. **Mis reservas and Cambiar clase (C05, C06).** Empty: the title and the
    button. Leaving the waitlist asks only with «Sí, salir de la lista». After
    booking the toast says «Te quedan N clases» / «Te queda 1 clase» (a guest
-   «Usaste tu clase de invitada.»). Reprogramar reads «<Instructora> · 50 min»,
+   «Usaste tu clase de invitada.»). Cambiar clase reads «<Instructora> · 50 min»,
    lists «Otras clases del sáb 28 nov», keeps **Confirmar cambio** disabled
    until a class is picked, with no line above it, and shows **Listo** when
    there is no other class.
@@ -14715,7 +14714,7 @@ E. **Plans and payment (C08 to C11).** Cards read «8 clases» / «24 clases»
    shows «Desglose», otherwise only the Total; renewing «Puedes empezar entre
    el … y el ….»; a booked guest class «Elige un inicio después de tu clase
    reservada.». Pago: Test 294. A failed QR load: red «No pudimos cargar el QR
-   del estudio.» with an outline «Reintentar». The invoice data button reads
+   del estudio.» with a filled «Reintentar». The invoice data button reads
    «Completa el NIT o CI» while the NIT is missing. Estado del pago: in review
    one line and **Listo**; confirmed «Tu plan ya está activo.» with «Reservar
    una clase» / «Ir al inicio»; rejected the reason with «Subir otro
@@ -14736,10 +14735,10 @@ G. **Evaluación nutricional (C13, C14).** Nothing booked: the offer line, the
    Nutritionist and the turnos, with no «Puedes reservar hasta…» («No hay
    horarios disponibles por ahora.» without slots). Booked free: «Gratis ·
    primera del trimestre» and «Puedes cancelarla hasta 2 h 30 antes.». Paid
-   and confirmed: «Puedes reprogramarla hasta 2 h 30 antes.», too late «Ya no
-   se puede reprogramar.». Released: «Tu pago de Bs 100 sigue vigente.» and
-   «Elegir turno». Cambiar fecha: «Cambias tu cita del …», a taken turno «Ese
-   horario ya no está disponible.». Confirma tu cita: the price and «Cancela
+   and confirmed: «Puedes cambiarla hasta 2 h 30 antes.», too late «Ya no
+   se puede cambiar.». Released: «Tu pago de Bs 100 sigue vigente.» and
+   «Elegir horario». Cambiar evaluación: «Cambias tu evaluación del …», a taken turno «Ese
+   horario ya no está disponible.». Confirma tu evaluación: the price and «Cancela
    hasta 2 h 30 antes» with no reminder row; a paid one keeps «Confirmar
    evaluación» disabled until the receipt is chosen. Change the cancellation
    window on the admin web (to 3 h) and reopen: every line follows.
@@ -14784,7 +14783,7 @@ A. **Pay (Staff, admin and trainer; admin web).**
    - Mis pagos: «1 turno», «no se paga todavía» in the singular.
 B. **Front desk (assistant and coordinator).**
    - After a cash or QR sale, «‹ Clientas» shows her ficha with the new plan or
-     «Pago por confirmar» and the Ventas card, without picking another client.
+     «Pago por revisar» and the Ventas card, without picking another client.
    - «Anotar contacto» fits the Contactos card header on phone and tablet.
    - An empty waitlist draws nothing (class panel and Horario).
    - Nueva clienta saved empty scrolls to the top so «Faltan 4 datos para
@@ -14793,8 +14792,8 @@ B. **Front desk (assistant and coordinator).**
    - Report a fault: the keyboard never covers «Enviar reporte» and dragging
      the form dismisses it. Pago registrado «¿Te equivocaste?» and ficha ›
      Ventas «Avisar a administración» open the same sheet.
-   - Pagos rows (VoiceOver/TalkBack): «Confirmar pago de <name>».
-   - Cambiar de clase outside the 2 h 30 window: «Cambiar de clase · desde
+   - Pagos rows (VoiceOver/TalkBack): «Revisar pago de <name>».
+   - Cambiar clase outside the 2 h 30 window: «Cambiar clase · desde
      2 h 30 antes», not underlined and announced as disabled.
 C. **Administrator.**
    - Rejecting days off keeps the request on screen with «Estado ·
@@ -14826,7 +14825,7 @@ E. **Client.**
    - Mi plan dates keep the month («Empezó jue 10 dic») on Android.
    - Mis facturas: a download error goes after a retry or on opening the
      viewer.
-   - Reprogramar doesn't offer a class she's booked in. After the studio
+   - Cambiar clase doesn't offer a class she's booked in. After the studio
      releases her evaluation, Inicio reads «Elige el nuevo horario»; Android
      back cancels a move first.
    - Revisa tu celular shows the error under the saved number from the start;
@@ -14835,7 +14834,7 @@ E. **Client.**
 F. **Branch filter (staff).** Tapping «Sucursal X» swaps the line for the
    chips alone; choosing one closes them back to «Sucursal <new>».
 G. **Last fixes (after the final recheck).**
-   - Reprogramar or «Cambiar de clase» on a booking cancelled meanwhile: «Esta
+   - Cambiar clase on a booking cancelled meanwhile: «Esta
      reserva ya no está activa.» and the list reloads (staff). Two Clients
      booking the last place at once: one gets it, the other «clase llena»,
      never an error.
@@ -14852,7 +14851,7 @@ G. **Last fixes (after the final recheck).**
    - The studio facts job runs with a Client moved into a class after its
      window closed.
    - Back labels: «‹ Pagar sueldo» on its Clases and QR de cobro; Confirmar
-     pago reads «‹ Pagos». «Cambiar de clase · desde 2 h 30 antes» and the
+     pago reads «‹ Pagos». «Cambiar clase · desde 2 h 30 antes» and the
      client's «Cancela y vuelve a tu plan hasta…» wrap inside their cards;
      «Esperando nuevo comprobante» wraps in full. Reportar una falla shows its
      header while the equipment loads. Quién viene refreshes on a pull.
@@ -14914,8 +14913,8 @@ B. **Late cancel from the card (Client).** Book a class that starts in less than
    2 h 30 (or wait until it does). Mis reservas › «Cancelar reserva» on the next
    class opens the class with the sheet «¿Cancelar esta reserva?» and «Faltan
    menos de 2 h 30: se descuenta de tu plan.» already up. «Cerrar» leaves the
-   class detail with its «Cancelar reserva»; «Cancelar y descontar la clase»
-   cancels it. «Después» rows keep only «Reprogramar» (AFT-017b).
+   class detail with its «Cancelar reserva»; «Sí, cancelar y descontar la clase»
+   cancels it. «Después» rows keep only «Cambiar clase» (AFT-017b).
 C. **Welcome (Client and API).** A Client who never booked reads «¡Bienvenida!
    Reserva tu primera clase» on Inicio's plan card. Book a class and cancel it
    with nothing else booked: Inicio now reads «Te quedan N clases» (or the plan's
@@ -14931,14 +14930,14 @@ E. **Payment words (Staff).** Administrator › Pagos › Revisados: confirmed r
    dinero no llegó»: the toast reads «Esperando nuevo comprobante», the ficha's
    row «El dinero no llegó · <name>», and its Revisados row «El dinero no llegó ·
    <name> · <hh:mm>» with the tag «Esperando nuevo comprobante». The Coordinator
-   and the Assistant see «Por confirmar» after a QR sale and no «Aprobado»,
+   and the Assistant see «Por revisar» after a QR sale and no «Aprobado»,
    «Observado» or «Regularización» anywhere on a payment. Freezes and days off
    keep «Aprobar» and «Aprobado».
 F. **Guest copy (Client, follow-ups 337c and 337e).** With a Guest Pass: «Cancelar
    reserva» on her booked class in Mis reservas shows «Podrás reservar otra
    clase» under the class (C05c3). Inside the last 2 h 30 the class detail's
    sheet reads «Faltan menos de 2 h 30: pierdes tu clase de invitada.» with
-   «Cancelar y perder mi clase» (C04z4). Perfil › El estudio › Cómo funciona el
+   «Sí, cancelar y perder mi clase» (C04z4). Perfil › El estudio › Cómo funciona el
    estudio reads «Así podrás reservar otra clase.», «Si cancelas
    después, la pierdes», «Si faltas, pierdes tu clase de invitada», and under «Tu
    plan» only «Cuando compres tu plan, verás aquí sus reglas» (C28b). Her welcome's
@@ -14974,7 +14973,7 @@ J. **Staff (follow-ups 337c, 337d, 337i).** Revisados' decision line wraps to tw
    clienta tiene un pago en revisión.». An Assistant's class detail for a Client
    with no classes left: «<Nombre> no tiene clases disponibles.» + outlined
    «Registrar pago», and no «· 0 clases disponibles» in the header. The
-   Assistant's class detail and «Cambiar de clase» actions sit 4 under the
+   Assistant's class detail and «Cambiar clase» actions sit 4 under the
    content and 8 apart (E-R boards).
 K. **Admin web (follow-ups 337i, 337j).** Each blocked state is the white «aviso»
    with its glyph: Sueldos waiting to be approved («Su bono espera las
@@ -15089,7 +15088,7 @@ A. **One state per observed payment (Staff, Administrator, AFT-042).** Mark a
    `GET /api/v1/administrator/payments/decided` answers
    `regularizationPending: true` for it while the receipt waits.
 B. **Solid outlines on Android (AFT-043).** As the Assistant: a class › a
-   Client › «Cambiar de clase». «Confirmar cambio» is rose at 40 % until a class is
+   Client › «Cambiar clase». «Confirmar cambio» is rose at 40 % until a class is
    chosen, then at full strength (Test 262 C). As the Administrator: Sueldos ›
    a Staff Member › «QR de cobro · Ver»: «Guardar en fotos» and «Compartir» are
    solid outlines on the Android phone and tablet (they were dashed). iOS looks
@@ -15676,7 +15675,7 @@ JavaScript only. Check on a phone and a tablet of each platform. To lose the ser
 
 A. **Mis reservas (client).** Open Mis reservas once, stop the API, go to another tab and come back.
    - The strip «Sin conexión. Mostrando lo último guardado.» shows over the saved bookings, with no «No pudimos cargar tus reservas». **Historial** does the same, and on a tablet both columns stay.
-   - **Cancelar reserva**, **Salir de la lista de espera** and **Reprogramar** fail with their sentence and «Revisa tu conexión e inténtalo otra vez.». Nothing changes in the list.
+   - **Cancelar reserva**, **Salir de la lista de espera** and **Cambiar clase** fail with their sentence and «Revisa tu conexión e inténtalo otra vez.». Nothing changes in the list.
    - Start the API: the strip goes within about 15 seconds, or at once with a pull.
    - Install the app fresh, sign in, and stop the API before the first visit to Mis reservas: the error and **Reintentar** show, because nothing is saved.
    - While the strip shows, the clock and the battery are white on it. They are dark again when it goes. Inicio shows the same strip, and no screen leaves a double gap under it.
@@ -15757,7 +15756,7 @@ D. **Her receipt came first (staff).** With the sheet of C open, send the receip
 E. **Without the server (staff).** With the sheet open stop the API and tap **Cerrar compra**: «No pudimos cerrar la compra. Inténtalo de nuevo.», and the sheet stays.
 F. **The list in the staff app (phone and tablet).** As the Administrator and as the Coordinator open **Para contactar** from Inicio: with someone who did not finish it opens on **Compras sin terminar**, with the same people, order and amounts as the web. Tap one: **WhatsApp**, **Contactada** (with **Deshacer**) and **Cerrar compra**. The count on Inicio adds both lists.
 G. **Inicio (Client, phone and tablet).** Choose a Plan and go back to Inicio: «Te falta enviar tu comprobante», the Plan, its amount and «Tienes hasta mañana a las …», with **Enviar comprobante** and **Elegir otro plan**; no «Comprar un plan», and booking is locked. With an active Plan (a renewal) the card has only the **Enviar comprobante** link and booking works as always.
-H. **The photo stays (Client).** On the payment choose a photo and do not send it: «Comprobante listo», «Falta enviarlo». Close the app and open it: Inicio says «Tu foto ya está lista.» and the payment has it ready to send. Remove it with the ×, or sign out and in again: it is gone.
+H. **The photo stays (Client).** On the payment choose a photo and do not send it: «Tu comprobante», «Falta enviarlo». Close the app and open it: Inicio says «Tu foto ya está lista.» and the payment has it ready to send. Remove it with the ×, or sign out and in again: it is gone.
 I. **Another Plan (Client).** **Elegir otro plan**, on Inicio or on the payment, asks first; with a photo it offers **Enviar comprobante** before. **Cerrar y elegir otro plan** opens «Elige tu plan» with «Compra cerrada». If she had the launch discount, every Plan still shows it, and the new purchase has its own 24 hours. Change again before the first purchase's hour: the discount stays. Change after it: the place is free, and she has the discount only if places are left. From another Plan's detail (a renewal, or from Perfil), **Pagar Bs …** shows «Tienes otra compra abierta».
 J. **Its time is over (Client).** Let the deadline pass with the payment open: «Se terminó el plazo para enviar tu comprobante.», with **Elegir un plan** and **Escríbenos por WhatsApp**. Inicio offers the Plans again.
 K. **The reminder (Client).** Four hours before the deadline, or at 20:00 the evening before when that is between 21:00 and 09:00, one notice «Te falta un paso» arrives and opens the payment. None arrives if the receipt was sent, she closed it, or the team marked her as contacted. Opened later, it shows the payment's result, or that the time is over.
@@ -15799,9 +15798,9 @@ Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`, `first
 
 The server goes first: an app on an older server cancels as before and lists nobody. No migration, no native change. A and E on a phone and a tablet of each platform (client); B and C the same (staff); D on the web. Both orientations on the tablets.
 
-A. **Cancelling late with another class today (client).** Book a class that starts in less than 2 h 30, with another class later today that has a place. **Cancelar reserva**: the sheet says «Faltan menos de 2 h 30: si cancelas, se descuenta de tu plan. Si la pasas a otra hora de hoy, no la pierdes.», with **Ver otras clases de hoy** solid on top and **Cancelar y descontar la clase** under it.
-   1. **Ver otras clases de hoy** opens **Reprogramar clase** with today's classes. Choose one and confirm: Mis reservas shows the new class, and the plan keeps its count. Do it from Mis reservas and from the class opened in Reservar.
-   2. With no other class today that has a place, the sheet is the old one: «Faltan menos de 2 h 30: se descuenta de tu plan.» with only **Cancelar y descontar la clase**. The same without a connection, and for a guest («pierdes tu clase de invitada.»).
+A. **Cancelling late with another class today (client).** Book a class that starts in less than 2 h 30, with another class later today that has a place. **Cancelar reserva**: the sheet says «Faltan menos de 2 h 30: si cancelas, se descuenta de tu plan. Si la pasas a otra hora de hoy, no la pierdes.», with **Ver otras clases de hoy** solid on top and **Sí, cancelar y descontar la clase** under it.
+   1. **Ver otras clases de hoy** opens **Cambiar clase** with today's classes. Choose one and confirm: Mis reservas shows the new class, and the plan keeps its count. Do it from Mis reservas and from the class opened in Reservar.
+   2. With no other class today that has a place, the sheet is the old one: «Faltan menos de 2 h 30: se descuenta de tu plan.» with only **Sí, cancelar y descontar la clase**. The same without a connection, and for a guest («pierdes tu clase de invitada.»).
    3. A class that overlaps the booked one, or another booking of hers, does not count as another class.
    4. A client who already bought her next plan can move a class of the current one (the server refused it before).
 B. **Clase cancelada (staff).** Book a class with four kinds of clients: one with the client app open and its notices allowed, one who never signed in, one who turned notices off in the phone's settings (and opened the app after), one who signed out. Horario › the class › **Cancelar esta clase**: the last line reads «A cada una le queda el aviso en su app». Cancel it.
@@ -15962,7 +15961,7 @@ Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-sp
 
 Deploy the server first. «Both apps» marks a shared part: check it in the Client and Staff apps. To fail the server, stop the API or put a small proxy in front that answers 500; to lose the connection, use airplane mode.
 
-A. **The server fails.** With the API answering 500, open a class, Inicio, Evaluación nutricional, a plan and Reprogramar. Each says what it could not load, with **Reintentar**; none offers to buy a plan or says there are no classes. With the API back, **Reintentar** recovers it.
+A. **The server fails.** With the API answering 500, open a class, Inicio, Evaluación nutricional, a plan and Cambiar clase. Each says what it could not load, with **Reintentar**; none offers to buy a plan or says there are no classes. With the API back, **Reintentar** recovers it.
    - Fail only `payments/current`, as a Client without a plan and with a payment in review: Inicio says «No pudimos cargar tu inicio.», never «Comprar un plan». Fail only the upcoming bookings: «No pudimos cargar tus reservas.» in the next class's place.
    - Reservar, a day not seen yet: «No pudimos cargar las clases.» with **Reintentar**. With the phone's network on and the API off, the saved classes stay under «Sin conexión. Mostrando lo último guardado.», and the screen updates by itself within 15 seconds of the API's return.
 B. **The saved data.** Open Reservar, make the API answer 500, pull to refresh, close the app, turn on airplane mode and open it: the last good answer still shows, and Inicio leaves no grey card at the top. An answer older than 24 hours is not shown.
@@ -15972,7 +15971,7 @@ C. **Email links, both apps.** With the API off or answering 500, open a passwor
 D. **Signed out from another phone, both apps.** With the app open, change the password on another phone. The next screen that reads from the server returns to sign-in, or to «Hola de nuevo» with biometrics on. Without a connection, or with the API failing, nobody is signed out.
 E. **Signing in and forms.** With the API off, «Iniciar sesión» says «No pudimos entrar. Revisa tu conexión.» and keeps the email (both apps). `gilian@ejemplo` is marked in its field in Crea tu cuenta, Cambiar correo and Recuperar contraseña, without calling the server. In Editar perfil without a connection, saving, removing the photo, resending the email and cancelling the change each say they failed, and their buttons work again.
 F. **Notificaciones, both apps.** With the API answering 500, **Marcar leídas** says «No pudimos marcarlas como leídas.» and leaves them unread; the line stays until none is unread; a removed notice comes back to the list and «Notificación borrada» does not stay.
-G. **Evaluations.** Without open times: «No hay horarios por ahora.», for everyone. The cancel sheet says «Podrás reservar otra.». Move an appointment and cancel it at once: «Evaluación reprogramada» goes away. On a free evaluation, «Cancelar ›» is inside the rose card.
+G. **Evaluations.** Without open times: «No hay horarios por ahora.», for everyone. The cancel sheet says «Podrás reservar otra». Move an appointment and cancel it at once: «Evaluación cambiada» goes away. On a free evaluation, «Cancelar ›» is inside the rose card.
 H. **Plans and payments.**
    - 4 classes of the plan and 1 extra: booking says «Te quedan 4 clases» and cancelling «Te quedan 5 clases», as Inicio does.
    - A rejected receipt and a plan whose price went up: **Subir otro comprobante** opens the plan with «El precio cambió» and the same first day.
@@ -15996,7 +15995,7 @@ M. **The look of the shared parts, both apps, phone and tablet.**
    - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
    - In the Staff app, «quedan 3 lugares» sits on the right, under «5/8 reservas».
    - Historial's summary takes two lines and does not touch its drawing. A guest's initial is Plomo on #EFE1DD.
-   - Cerrar mi cuenta has a rounded bottom panel; Confirma tu cita, a line above it. The PDF viewer glows at the top right.
+   - Cerrar mi cuenta has a rounded bottom panel; Confirma tu evaluación, a line above it. The PDF viewer glows at the top right.
    - Move a class from the cancel sheet: the back arrow says «Volver».
 
 ## Test 280: the corrections of the 1.7.0 audit, Staff app (2026-12-24)
@@ -16010,7 +16009,7 @@ B. **Payments and receipts.**
    - Two phones on the same payment, also with a newer receipt or after **El dinero no llegó**: the second one shows how the payment ended, without an error.
    - Rejecting a payment or a purchase: without a reason the button is solid and dimmed; with one it turns into a red outline.
    - On an iPhone, with the keyboard open: rejecting a payment, days off or a pause, writing the note of a health pause and answering a comment all keep their button in view over the keyboard.
-   - A client's file with a plan and a QR payment in review: «Pago por confirmar» under the plan and no **Registrar pago**, nor in a class she has no place for. **Reservar clase** stays. After the Administrator decides, **Registrar pago** returns. Check it as the Assistant and as the Coordinator.
+   - A client's file with a plan and a QR payment in review: «Pago por revisar» under the plan and no **Registrar pago**, nor in a class she has no place for. **Reservar clase** stays. After the Administrator decides, **Registrar pago** returns. Check it as the Assistant and as the Coordinator.
    - Registrar pago by QR: the two receipt buttons stack on a phone and stand side by side on a tablet.
    - Venta con error names the Branch of the sale.
 C. **Invoices.** **Reemplazar** shows the chosen file, an image and a PDF, and uploads it in place of the old one. If it fails, the card keeps its icon, pages and size. «Este pago fue anulado…» is Plomo with a red icon.
@@ -16040,7 +16039,7 @@ H. **Pauses for health.**
 I. **Notificaciones and Comentarios.** A paid salary or a resolved request moves to «Ya revisados». Two cancelled evaluations together say «2 evaluaciones canceladas». If **Marcar todo leído** fails: «No pudimos marcarlas como leídas.». A comment whose state someone else changed opens with the new one, and **Guardar** does not overwrite it.
 J. **Email links.** Open an email change without a connection, then tap the same link with one: it asks again and says «Correo confirmado».
 K. **Viewing the app as someone else.** The last minute says «Queda 1 min», never 0. If the Branches do not load, only the Role is shown.
-L. **Layout.** On a tablet: **Rechazar** has a way back; the class, Evaluaciones and Notificaciones stand in a centred column; Inicio draws the reformer in «Por confirmar» without covering the amount. In Reservar, the places stand at the foot of the next class's card with its arrow, and «Otra fecha» has four columns.
+L. **Layout.** On a tablet: **Rechazar** has a way back; the class, Evaluaciones and Notificaciones stand in a centred column; Inicio draws the reformer in «Por revisar» without covering the amount. In Reservar, the places stand at the foot of the next class's card with its arrow, and «Otra fecha» has four columns.
 
 ## Test 281: the corrections of the 1.7.0 audit, admin web (2026-12-24)
 
@@ -16167,7 +16166,7 @@ I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a 
    - On an Android tablet on its side (1280 × 800) with a code of up to seven letters and the usual type size, the gift box is a little smaller and **Tus invitadas** stands whole over the bar without scrolling.
 J. **Tus invitadas (C16s, C16b).** Its own screen. A friend who bought reads «Ganaste 1 clase» only once the API says the class is won (`inviteReward` `owed` or `granted`); a friend with no free class reads like the others. With nobody, the gift box, whole and small under the title, with «Aún no invitaste a nadie.» under it, and the row before it has no number.
 K. **The words around it.** The shared message is «Únete a Emma Pilates Studio con mi código CODE.» and the link. «¿Te invitó Lucía?» says «Usa su código al crear tu cuenta.» El estudio › Cómo funciona el estudio: «Con un plan, regalas 1 clase gratis por mes.», or «3 clases», up to a minute after it is saved.
-L. **VoiceOver on Inicio.** With nothing booked and nobody invited: «Evaluación nutricional», «Agenda tu cita»; «Invita a una amiga», «Comparte tu código».
+L. **VoiceOver on Inicio.** With nothing booked and nobody invited: «Evaluación nutricional», «Reserva tu evaluación»; «Invita a una amiga», «Comparte tu código».
    - With a Plan, Inicio's two «Accesos rápidos» stand one under the other at 320 points, and at 360 with the largest type; no word is broken.
 M. **Elige tu plan (Client app, C08, 08T).** On a phone, a phone of 360 points, one of 320, a tablet upright and on its side, and with the largest type. On the usual ground, with its blobs and a branch smaller than in Inicio, the Reformer (Test 300 A), the back control and the big title, then the offer, **Mensual**, **Bimestral** and **Trimestral**, and one layer for each Plan over the end of the one before.
    - The layers are white and cream in turn; a Plan with a badge is rose, and one right under it with a badge too is white and keeps its badge. Two layers of one colour never touch. Try one Plan, two and five, and badges on two and three in a row.
@@ -16227,7 +16226,7 @@ No native change, and only part D needs the server of 1.7.0. Walk each part on a
 
 A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them eight boxes that never change place: Sueldos, Caja de hoy, Fallas, Pausas, Asistencia, Días libres, Clientas, Facturas. Two in a row on a phone; on a tablet the payments go across and the boxes stand four in a row.
    - What waits carries its figure and a soft shadow: «Bs 4.200 · Sueldos · 2 por pagar», «Bs 850 · Caja de hoy · Esperado · sin cerrar», «6 · Clientas · Para contactar», «4 · Facturas · Por subir». What does not is low, with a fine line and «Al día» («Cuadra» for the cash once every Branch closed).
-   - With no payment waiting and all eight up to date: «Todo al día · No hay pagos por confirmar». With no payment but something else waiting, only «No hay pagos por confirmar». Both open Pagos, for «Revisados».
+   - With no payment waiting and all eight up to date: «Todo al día · No hay pagos por revisar». With no payment but something else waiting, only «No hay pagos por revisar». Both open Pagos, for «Revisados».
    - Close a cash box short of Bs 20: «Faltan Bs 20» in red; a tablet adds «· 1 sucursal».
    - A count that cannot be read shows «—», never «Al día», under «No pudimos cargar lo de hoy.» and **Reintentar**.
    - An amount too long for its box, or large letters: the icon goes, the amount stays whole. While it loads, the grey shapes are those of the boxes.
@@ -16235,7 +16234,7 @@ A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them
 
 B. **Titles over their column on a tablet (10A).** The title, its line above and the bell share the left and right edges of what is under them: Mis pagos, the Coordinator's Inicio and Mi agenda (560), Hoy (640), Cerrar caja and Caja cerrada (520, the title does not jump when it closes). The same while they load and when they could not. Beside an open class, evaluation or month the title stays at the screen's left, over the list. A phone is as before.
 
-C. **Cash or QR at the desk (15A).** As Assistant or Coordinator, open a Client, **Registrar pago** and a Plan. «Cómo paga» shows Efectivo and QR, each with its icon, and neither chosen; the button is off and reads «Elige cómo paga»; the Branch, with several, is «Sucursal de la venta» and the card on top has no «Por confirmar». Choose a day and **Pide factura** first: they stay when you choose. **Efectivo** gets a check, the Branch becomes «Sucursal donde recibes el efectivo» and the button **Confirmar Bs N en efectivo**. **QR** shows the QR and «Por confirmar». With the network off, tap QR: «No pudimos mostrar el QR. Inténtalo de nuevo.» stands over the button and neither way is chosen; the same after closing «El precio cambió» from QR. On a tablet and a landscape iPad the arrow and «Registrar pago» start where the card starts (520). On a phone of 320, or of 360 with large letters, the two ways stand one under the other.
+C. **Cash or QR at the desk (15A).** As Assistant or Coordinator, open a Client, **Registrar pago** and a Plan. «Cómo paga» shows Efectivo and QR, each with its icon, and neither chosen; the button is off and reads «Elige cómo paga»; the Branch, with several, is «Sucursal de la venta» and the card on top has no «Por revisar». Choose a day and **Pide factura** first: they stay when you choose. **Efectivo** gets a check, the Branch becomes «Sucursal donde recibes el efectivo» and the button **Confirmar Bs N en efectivo**. **QR** shows the QR and «Por revisar». With the network off, tap QR: «No pudimos mostrar el QR. Inténtalo de nuevo.» stands over the button and neither way is chosen; the same after closing «El precio cambió» from QR. On a tablet and a landscape iPad the arrow and «Registrar pago» start where the card starts (520). On a phone of 320, or of 360 with large letters, the two ways stand one under the other.
 
 D. **«¿Qué pasó?» with the cash (17B; the server's part is Test 76, step 11).** As Assistant, close Caja with less money than expected and no note. Once the confirmation goes, a sheet rises by itself: «Faltan Bs 10», «¿Qué pasó?» and Di mal el cambio, Pagué algo con la caja, No sé qué pasó, Otra cosa. One tap saves and Caja shows «Qué pasó» with the answer and **Corregir**. With money left over the first two are Cobré de más and Falta registrar un cobro. **Otra cosa** asks for words (**Guardar** stays off while empty, 500 letters at most; the arrow goes back). Close the sheet with the X: **Decir qué pasó** stays. **Corregir** opens on the answer it has, marked. With the network off, tap an answer: «No pudimos guardar tu respuesta. Inténtalo de nuevo.» over the answers. Answer from a second phone first: «Otra persona ya respondió.» and the answer that stayed. The next day a rose card over the count reads «Ayer faltaron Bs 10» («El mar 24 …» later), for seven days or until answered; what was typed in the count stays, also when a refresh fails and she erases it to type it again (with nothing typed, a server error says «No pudimos cargar la caja de hoy.»). Nothing is asked when the cash matches or there was a note. As Administrator, the same from Pagos. On a tablet and a landscape iPad the sheet is centred. On an iPhone, check that the question really opens after the confirmation.
 
@@ -16288,7 +16287,7 @@ C. **Tu dinero, Tus clases and the question.** The answer shows under the questi
 D. **Ver detalle para mi contador** comes closed, here and in both tabs of Dinero. It has the technical words.
 E. **A past month** speaks in the past («planes que terminaron»). So does **Planes ya pagados** in Dinero, for dates that end in one. A month without classes has no chart.
 F. **Coordinator.** No money, detail, **Descartar**, **Actualizar** nor question, and no Dinero.
-G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. The accountant's detail also has **Planes vendidos** and **Evaluaciones**. One Branch: the cards say what they count, and the change against the month before is in that detail, under **Entró**; **Caja**, **Devengado** and **Diferido** add there that they are the whole studio's. Dates without money: «No entró ni salió dinero en estas fechas.».
+G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. The accountant's detail also has **Planes vendidos** and **Evaluaciones**. One Branch: the cards say what they count, and the change against the month before is in that detail, under **Entró**; **Caja**, **Devengado** and **Diferido** add there that they are the whole studio's. Dates without money: the cards say «Sin pagos en estas fechas.» and «Sin gastos en estas fechas.».
 H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the goal met, **Te queda**; with no expenses, «—» and what to do. **Ver cómo se calcula** opens the panel as before. **Simulador** says **Necesitas** too, where it said «Punto de equilibrio».
 I. **Phone.** A row with several figures says them in a line under its name. A chosen filter is always seen whole: **Elegir fechas** slides the row of periods to its end, and it stays whole when the counts load or change; a row slid by hand stays where it was left.
 
@@ -16398,7 +16397,7 @@ Boards C03s, C03s2, 03Ts, 03Ts2, C05w, C05w2, 05Tw, 05Tw2, C16 and 16T with thei
 A. **Without an opening date nobody buys.** In **Reglas del estudio** take the opening date away, with the Plans visible. (The field itself: with a date saved, click anywhere on it and type another, change only its month, and delete it backwards. What you type is what stays.) In the Client app Inicio, **Elige tu plan** and **Mi plan** look as with every Plan hidden (Test 245). In the Staff app a Client's file has no **Registrar pago**: «Podrás vender planes cuando haya fecha de apertura.» stands in its place, under «Sin plan activo» or under her plan. With the sale's form already open, take the date away and confirm: the same sentence, and no sale. Set the date again: all comes back. With a date and every Plan hidden, the Client still sees «Muy pronto», and **Reservar** follows the date. A store reviewer's account sees and buys as always.
    - **A purchase already started is still finished.** Start one, leave it without its receipt, and take the date away. Inicio still says «Te falta enviar tu comprobante»; it, the reminder «Te falta un paso» and **Comprar un plan** in Mi plan open the payment, with its QR. Send the receipt: «Tu pago está en revisión», and the Administrator can confirm or reject it. The plan starts on the day it was sold for, or today if that day has passed. When its time ends, or she closes it with **Elegir otro plan**, Inicio, Elige tu plan and Mi plan say «Muy pronto».
 B. **Reservar without an opening date.** «Tu camino a la primera clase», three layers with a number and a drawing, and **Avísame cuando empiece la preventa** in the last one. No days, branch or classes. Tap it: «Te avisaremos cuando empiece la preventa.», the same on Inicio and Elige tu plan. The last layer stands over the tab bar, or does at the end of the scroll.
-C. **Booking stays calm.** Open a class and tap **Reservar esta clase**: the page does not change (its places, its text and its button's place) while the button is busy, and then Mis reservas comes. The same for **Reprogramar**, and for the waitlist, which stays on the class. With a slow connection, the same.
+C. **Booking stays calm.** Open a class and tap **Reservar esta clase**: the page does not change (its places, its text and its button's place) while the button is busy, and then Mis reservas comes. The same for **Cambiar clase**, and for the waitlist, which stays on the class. With a slow connection, the same.
 D. **Her first class.** With a Client who has no booking or class yet, book one: over Mis reservas a sheet says «¡Tu primera clase está reservada!», with the class, what to bring, **Entendido** and «Cómo funciona el estudio». The question about notifications comes only after the sheet has gone; with «Cómo funciona el estudio», on coming back. Mis reservas keeps the card «Tu primera clase» under the next class until she has come once; on a tablet, in Próximas. Her second booking shows «Reserva confirmada» as always.
 E. **Invita a una amiga.** One white layer from the code to the foot, with no boxes inside it; the tab bar's fade is white here. **Editar** is the code's only action. A long code, or large type, puts **Editar** under it. Without a plan, «Se activa cuando compres un plan.» and **Comprar un plan**. In the Staff app «Tu código de referido» looks as before.
 F. **A sheet is never shifted.** On an iPhone, open an invoice as a PDF from **Mis pagos**, close it, go to Mis reservas and tap **Cancelar reserva**: the sheet's words and button have the same margin on both sides. Repeat it ten times, on an iPad too, and with the sheet of part D. The invoice is centred when it opens, zoomed in and out, and opened again.
@@ -16419,7 +16418,7 @@ A. **Payments and plans.**
    - Web, **Devolver una clase** with the connection cut while saving: save again and one class is returned.
 B. **Pay.** Change a trainer with classes this month to Asistente: Sueldos keeps her classes until that day and they can be paid from the next day. A Coordinator hired in January has no December salary. Correct a paid salary to another person: the first one is «Por pagar» again; correct it back and it is paid, never twice.
 C. **Evaluations.**
-   - With a plan that ends on the 10th, no time after the 10th is offered; **Cambiar fecha** of a paid one still shows them.
+   - With a plan that ends on the 10th, no time after the 10th is offered; **Cambiar evaluación** of a paid one still shows them.
    - Once it starts, its detail in Horario has no **Liberar horario** or **Cancelar evaluación**.
    - Mark «Asistió» with the receipt in review and reject it: only the Payment is rejected.
    - Gabriela ends a block and keeps one appointment. The client moves it: that time is offered to nobody.
@@ -16613,3 +16612,20 @@ D. **Notices.** What failed shows the alert, never the check (073). Without the 
 E. **Payment.** With the QR big, «QR guardado en tus fotos» or its failure shows over **Guardar QR** without scrolling (058, 070, CRU-023). No thin line crosses behind the button (077). With one duration on sale there is no duration tab (055).
 F. **Codes and pictures.** A code that was refused loses its check (049). The chosen country shows its whole fill (048). An enlarged promotion fills the viewer, not a strip, and stops at its own edges (068). The invite page's code is in the title's letter (029).
 G. **Shared pieces, seen in the Staff app.** On a lying tablet, «Revisar pausa» reads on the same line as «Pausas», and Comentarios the same (STB-005). Open Revisar pausa on its own from a notification and turn the tablet both ways: the title and the way back stay in place (STB-029). With a notice open, scroll to the end: no card or button stays under it, and on a narrow phone «Deshacer» takes its own line (STA-036). Caja cerrada with a voided sale and Pago registrado draw no line between a label and its value (STA-002). In a field the caret is rose, and a tall field has the same air over and under its words (STB-050, 051).
+
+## Test 308: the 23 rules of the UI audit, both apps and the admin web (owner approved 2027-01-01)
+
+JavaScript and web only; the API changes one style of its link page. Where an older test says otherwise about these points, this one is right. Check on a narrow phone with large type, a phone, and an upright and a lying tablet.
+
+A. **Tablet columns (R01, R02).** A screen with one thing to do stands in a centred column, with its header in the same column: Notificaciones, Envíanos tu opinión, Cambiar contraseña, Editar perfil, Pausar plan, the class, Mi plan without a pause beside it. A lone button is at most 400 points wide.
+B. **Rows and dates (R03, R05, R18).** «Tipo», «Empieza» and «Días disponibles» take the same letter as the other titles. The Staff app no longer writes «50 min» in a class; the client app still does. «Reservas de …» in the Staff app shows the drawing, «sáb 2 ene · 09:00», the class and «trainer · branch», with its actions under it. «Cambiar clase» says the day and heads the list with «Otras clases del sáb 2 ene».
+C. **Drawings (R04, R06, CLI-039).** The branch of the ground is only on the main screens, smaller, and ends before the list. A class card's drawing is whole, never crosses the words, gets smaller where they leave less room and goes with large type. In an empty Reservar on a low or narrow phone, the sentence and its button show without scrolling. In Perfil the drawing moves up with the list and never touches the name.
+D. **Failures (R07, R08).** What fails looks the same everywhere, with no box: a pink circle with the red alert at the left and the red sentence beside it, over the button. Try it offline: save Editar perfil, change the photo, cancel a booking, pay again after a rejection, save the phone, sign in. A whole screen that does not load shows the circle and the red sentence, on the web too. **Reintentar** is always filled. In Envíanos tu opinión both missing fields take a red outline and a small red line.
+E. **Editar and notices (R09, R10, R11).** «Editar» is always a white pill with a pencil (Mis facturas, the invite code, Perfil). In Notificaciones the hour stands under the title, with the dot of a new one. In the Staff app, a name that opens something is in the rose of the links and has no arrow.
+F. **Words (R12).** In the client app: «Cambiar clase», «Cambiar evaluación», «Cancelar evaluación», «Elegir horario», «Tu evaluación · en 4 días», «Confirma tu evaluación». In the Staff app and the web: «Por revisar», «Revisar pago», «Nueva clienta», «Cambiar clase», «Evaluaciones». The texts the API sends (push, e-mail and the inbox) have not changed.
+G. **Confirm sheets (R13).** Every answer starts with «Sí, …»: «Sí, cerrar sesión», «Sí, retirar solicitud», «Sí, cancelar y descontar la clase», «Sí, salir de la lista», and in the Staff app closing the cash, closing a purchase, removing a time, applying a change, deleting a note, ending a pause, booking for someone and seeing the app as someone. Cancelling a class, an evaluation or a place in the waitlist shows its facts in rows with an icon. «Salir de la lista de espera» has a red outline.
+H. **Branch and empty lists (R14, R15).** The branch is always the same pill, «Sucursal **Centro**» with its arrow down. Empty lists show the same drawing and one sentence, on the web too, with no woman of the logo.
+I. **Payments (R16, R17).** An evaluation's QR is as large as a plan's, centred on its white card with the round button, and **Guardar QR** under it. A chosen receipt is «Tu comprobante». A rejected payment looks as before. Pictures open on a light ground with a short title and **Cerrar**, and still zoom with two fingers. In the Staff app, a finished sale writes the plan's whole name, at the same size, with no lines.
+J. **Mi plan and Inicio (R20, R21, R22).** The title of Mi plan is on the left in every state, while it loads too. On a tablet, Inicio's list is «Después» and starts at the class after the one on top; with a single class there is no list. «El estudio liberó tu horario» is a tag with a border, not a filled pill.
+K. **Admin web (R12, R15, R19, R23).** On an upright tablet the column is narrower, buttons keep their own width and windows stand centred. The month is always under the title with its arrows beside it. «Crea una contraseña nueva» keeps **Guardar** enabled. Clientas says «2 fundadoras» on the laptop and «5 con plan activo · 2 fundadoras» on a phone. Equipos shows no count when there is none. An empty week on a phone shows one **Nueva clase**.
+L. **Link page.** Open an activation link of the staff on a computer: between the two buttons there is no line.
