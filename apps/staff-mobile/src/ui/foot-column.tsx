@@ -1,5 +1,10 @@
-import { FormScrollView, useFootScroll, useScrollFade } from "@pilates/mobile-core";
-import { type ComponentProps, type Ref, useRef, useState } from "react";
+import {
+  FormScrollView,
+  useEndOverNotice,
+  useFootScroll,
+  useScrollFade,
+} from "@pilates/mobile-core";
+import { type ComponentProps, type Ref, useImperativeHandle, useRef, useState } from "react";
 import { ScrollView, type ScrollViewProps, View, type ViewProps } from "react-native";
 
 import { bodyScroll } from "./card-pieces";
@@ -18,20 +23,26 @@ export function FootColumn({ style, ...props }: ViewProps) {
 /**
  * A scroll view inside a `FootColumn`: its content ends with the bar's room so
  * its last row scrolls clear of the bar; the column reaches the foot for it.
+ * A notice over its end moves it up, as in `FootScrollView` (STA-036).
  */
 export function FootColumnScrollView({
   contentContainerStyle,
+  ref,
   ...props
 }: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const foot = useFootScroll({ contentContainerStyle });
+  const scroller = useRef<ScrollView>(null);
+  useImperativeHandle(ref, () => scroller.current as ScrollView, []);
   const { fade, handlers } = useScrollFade(props);
+  const end = useEndOverNotice(scroller, { ...props, ...handlers });
   return (
     <>
       <ScrollView
         showsVerticalScrollIndicator={false}
         {...props}
-        {...handlers}
+        {...end}
         contentContainerStyle={foot.contentContainerStyle}
+        ref={scroller}
       />
       {fade}
     </>

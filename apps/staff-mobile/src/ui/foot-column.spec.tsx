@@ -1,13 +1,7 @@
-import { InsideTabBar, Screen } from "@pilates/mobile-core";
+import { BrandToast, InsideTabBar, Screen } from "@pilates/mobile-core";
 import { fireEvent, render } from "@testing-library/react-native";
 import { createRef } from "react";
-import {
-  KeyboardAvoidingView,
-  type ScrollView,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { CenteredCard } from "../assistant/assistant-layout";
 import { ClippedFormScrollView, FootColumn, FootColumnScrollView } from "./foot-column";
@@ -167,6 +161,45 @@ describe("A clipped form", () => {
 
     expect(offsets.at(-1)).toBe(172);
     jest.restoreAllMocks();
+  });
+});
+
+// STA-036 (device round): a notice stayed over the last button of the screen.
+describe("A notice over the column's end", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  const page = (notice: boolean) => (
+    <Screen>
+      <FootColumn style={{ flex: 1 }}>
+        <FootColumnScrollView testID="scroll" />
+      </FootColumn>
+      {notice ? <BrandToast onClose={() => undefined} testID="toast" title="Nota borrada" /> : null}
+    </Screen>
+  );
+
+  it.each([
+    { moves: 1, where: "at its end", y: 300 },
+    { moves: 0, where: "further up", y: 100 },
+  ])("moves $moves times someone $where", async ({ moves, y }) => {
+    const toEnd = jest
+      .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    toEnd.mockClear();
+    const screen = await render(page(false));
+    const layout = (height: number) => ({
+      nativeEvent: { layout: { height, width: 358, x: 0, y: 0 } },
+    });
+    await fireEvent(screen.getByTestId("scroll"), "layout", layout(600));
+    await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 358, 900);
+    await fireEvent.scroll(screen.getByTestId("scroll"), {
+      nativeEvent: { contentOffset: { x: 0, y } },
+    });
+
+    await screen.rerender(page(true));
+    await fireEvent(screen.getByTestId("toast"), "layout", layout(52));
+    await fireEvent(screen.getByTestId("scroll"), "contentSizeChange", 358, 900 + 52 + 16);
+
+    expect(toEnd).toHaveBeenCalledTimes(moves);
   });
 });
 
