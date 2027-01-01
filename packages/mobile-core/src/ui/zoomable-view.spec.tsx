@@ -12,9 +12,12 @@ const transformValue = (screen: Awaited<ReturnType<typeof render>>, key: string)
       .transform as unknown as readonly Record<string, number>[]
   ).find((part) => key in part)?.[key];
 
-async function renderZoom(onZoomChange = jest.fn()) {
+async function renderZoom(
+  onZoomChange = jest.fn(),
+  content: { contentHeight?: number; gutter?: number } = {},
+) {
   const screen = await render(
-    <ZoomableView onZoomChange={onZoomChange} testID="photo-zoom">
+    <ZoomableView {...content} onZoomChange={onZoomChange} testID="photo-zoom">
       <View testID="photo" />
     </ZoomableView>,
   );
@@ -130,6 +133,18 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
     await drag(-900, -900);
     expect(transformValue(screen, "translateX")).toBe(-150);
     expect(transformValue(screen, "translateY")).toBe(-200);
+  });
+
+  // UI audit, CLI-068: the promotion grows into the viewer's whole body, and
+  // its picture, shorter than that, still stops at its own edges.
+  it("pans content shorter than its view only as far as the content's edges", async () => {
+    const { screen } = await renderZoom(jest.fn(), { contentHeight: 300, gutter: 25 });
+    await doubleTap();
+
+    // At 2× the 250 × 300 picture hides 100 pt past each side of a 300 × 400 view.
+    await drag(500, 500);
+    expect(transformValue(screen, "translateX")).toBe(100);
+    expect(transformValue(screen, "translateY")).toBe(100);
   });
 
   // At rest one finger belongs to what is under the image: the promotion

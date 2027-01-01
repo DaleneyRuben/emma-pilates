@@ -1,5 +1,5 @@
 import { ZoomableView } from "@pilates/mobile-core";
-import { Image } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 type ZoomableImageProps = {
   height: number;
@@ -8,6 +8,8 @@ type ZoomableImageProps = {
   label: string;
   onError?: () => void;
   onZoomChange: (zoomed: boolean) => void;
+  /** Enlarged, it grows into the viewer's whole body; null at its own size. */
+  room: { height: number; width: number } | null;
   uri: string;
   width: number;
 };
@@ -25,25 +27,37 @@ export function ZoomableImage({
   label,
   onError,
   onZoomChange,
+  room,
   uri,
   width,
 }: ZoomableImageProps) {
+  const frame = room === null ? { height, width } : room;
   return (
     <ZoomableView
+      contentHeight={height}
+      gutter={(frame.width - width) / 2}
       gestureID={`promotion-viewer-zoom-${id}`}
       onZoomChange={onZoomChange}
-      style={{ height, width }}
+      // While the fingers are still down it already shows past its own frame.
+      style={[styles.frame, frame]}
       testID="promotion-viewer-image-frame"
     >
-      <Image
-        accessibilityIgnoresInvertColors
-        accessibilityLabel={label}
-        onError={onError}
-        resizeMode="contain"
-        source={{ uri }}
-        style={{ height, width }}
-        testID="promotion-viewer-image"
-      />
+      <View style={styles.middle}>
+        <Image
+          accessibilityIgnoresInvertColors
+          accessibilityLabel={label}
+          onError={onError}
+          resizeMode="contain"
+          source={{ uri }}
+          style={{ height, width }}
+          testID="promotion-viewer-image"
+        />
+      </View>
     </ZoomableView>
   );
 }
+
+const styles = StyleSheet.create({
+  frame: { overflow: "visible" },
+  middle: { alignItems: "center", flex: 1, justifyContent: "center" },
+});

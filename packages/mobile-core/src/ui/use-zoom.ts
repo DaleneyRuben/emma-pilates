@@ -20,6 +20,8 @@ type ZoomOptions = {
   testID: string;
   /** The content is narrower than the view by this on each side (the PDF column's gutter). */
   gutter?: number;
+  /** The content's own height, where the view is taller than it. */
+  contentHeight?: number;
   /** A gesture inside the view that runs beside the pinch (the pages' own scroll). */
   simultaneousWith?: GestureType;
   /** Told when the zoom leaves 1× or comes back to it. */
@@ -41,6 +43,7 @@ type ZoomOptions = {
  * Reanimated only: no native change.
  */
 export function useZoom({
+  contentHeight = 0,
   gutter = 0,
   onMove,
   onOverflowY,
@@ -64,9 +67,11 @@ export function useZoom({
   const pinchingNow = useSharedValue(false);
   // Final round 2, 11.5: the content stops at its own edges, not the gutter's.
   const side = useSharedValue(gutter);
+  const tall = useSharedValue(contentHeight);
   useEffect(() => {
     side.value = gutter;
-  }, [gutter, side]);
+    tall.value = contentHeight;
+  }, [contentHeight, gutter, side, tall]);
 
   const setZoomed = (next: boolean) => {
     setZoomedState(next);
@@ -76,6 +81,11 @@ export function useZoom({
   const contentWidth = () => {
     "worklet";
     return Math.max(0, size.value.width - 2 * side.value);
+  };
+
+  const shownHeight = () => {
+    "worklet";
+    return tall.value > 0 ? Math.min(tall.value, size.value.height) : size.value.height;
   };
 
   const state = (): ZoomState => {
@@ -121,6 +131,7 @@ export function useZoom({
       zoomAround(from.y, from.scale, from.focalY, target) + fy - from.focalY,
       target,
       size.value.height,
+      shownHeight(),
     );
     scale.value = target;
   };
@@ -173,7 +184,7 @@ export function useZoom({
         contentWidth(),
       );
       const wanted = y.value + step;
-      y.value = clampShift(wanted, scale.value, size.value.height);
+      y.value = clampShift(wanted, scale.value, size.value.height, shownHeight());
       // 1.A: past the edge the drag goes on at the zoom's pace.
       if (onOverflowY && y.value !== wanted) onOverflowY((y.value - wanted) / scale.value, state());
       moved();
