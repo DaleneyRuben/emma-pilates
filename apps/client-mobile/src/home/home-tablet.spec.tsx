@@ -139,7 +139,7 @@ describe("Client Inicio on a tablet (02T)", () => {
   });
 
   // Redesign 02T: the next class beside the Plan and the button, then the
-  // promotion, then «Tus próximas clases» beside the shortcuts.
+  // promotion, then «Después» beside the shortcuts.
   it("puts the next class beside the Plan and the button, and the next classes beside the shortcuts", async () => {
     useWidth(834);
     const screen = await openHome([booking, laterBooking]);
@@ -162,7 +162,9 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(
       within(topRight!).getByRole("button", { name: "Reservar otra clase" }),
     ).toBeOnTheScreen();
-    expect(within(bottomLeft!).getByText("Tus próximas clases")).toBeOnTheScreen();
+    expect(within(bottomLeft!).getByText("Después")).toBeOnTheScreen();
+    // Rule R21: the page already leads with the first one.
+    expect(within(bottomLeft!).getAllByRole("button")).toHaveLength(1);
     expect(within(bottomRight!).getByText("Accesos rápidos")).toBeOnTheScreen();
     expect(within(bottomRight!).getByTestId("shortcut-tiles")).toHaveStyle({
       flexDirection: "column",
@@ -185,7 +187,7 @@ describe("Client Inicio on a tablet (02T)", () => {
     const screen = await openHome([booking]);
 
     await waitFor(() => expect(screen.getByTestId("home-next-class")).toBeOnTheScreen());
-    expect(screen.queryByText("Tus próximas clases")).toBeNull();
+    expect(screen.queryByText("Después")).toBeNull();
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row" });
   });
 

@@ -18,22 +18,27 @@ import { formatCivilDate } from "./home-format";
 const shown = 3;
 
 /**
- * 02T's «Tus próximas clases» (redesign, tablet Inicio): her next booked
- * classes, each with its drawing, the day and hour first, the class, then the
+ * 02T's «Después» (redesign, tablet Inicio; rule R21): her booked classes
+ * after the one the page leads with, each with its drawing, the day and hour first, the class, then the
  * branch and the trainer; each row opens Mis reservas.
  */
 export function HomeUpcomingList({
   bookings,
+  nextSessionId,
   onOpen,
 }: {
   bookings: readonly UpcomingBookingDto[];
+  /** The class the page already leads with. */
+  nextSessionId: string | undefined;
   onOpen: () => void;
 }) {
-  const booked = bookings.filter((item) => item.kind === "booking").slice(0, shown);
+  const booked = bookings
+    .filter((item) => item.kind === "booking" && item.sessionId !== nextSessionId)
+    .slice(0, shown);
   if (booked.length === 0) return null;
   return (
     <View testID="home-upcoming">
-      <SectionTitle>Tus próximas clases</SectionTitle>
+      <SectionTitle>Después</SectionTitle>
       <View style={styles.card}>
         <RowLines inset={48 + spacing.smLg}>
           {booked.map((item) => {
