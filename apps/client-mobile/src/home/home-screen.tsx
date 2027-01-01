@@ -30,7 +30,6 @@ import { HomeBlocks } from "./home-blocks";
 import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
 import type { HomeNavigation } from "./home-navigation";
-import { HomeOfflineNotice } from "./home-offline-notice";
 import { HomeOpenPurchase } from "./home-open-purchase";
 import { firstBookingDay } from "./home-booking-day";
 import { LoadingHome } from "./home-loading";
@@ -81,8 +80,10 @@ export function HomeScreen() {
   const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
   const { fontScale, width: windowWidth } = useWindowDimensions();
-  const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
-    useHomeRefresh(profile, subscription);
+  const { loadedProfile, loadedSubscription, refetchHome, refreshControl } = useHomeRefresh(
+    profile,
+    subscription,
+  );
   const packagesFromPriceCentavos = usePackagesFromPrice(loadedSubscription?.data);
   const passClass = useGuestClassState(
     loadedSubscription?.data,
@@ -344,15 +345,12 @@ export function HomeScreen() {
     </ShortcutSection>
   );
 
-  const offline = offlineNotice ? <HomeOfflineNotice /> : null;
-
   if (stage !== null) {
     return (
       <HomeStagePage
         closed={closed}
         first={view.previousPlan === undefined}
         inviteHost={stage.kind === "buy" ? view.inactiveInvite?.hostFirstName : undefined}
-        offline={offline}
         packagesFromPriceCentavos={packagesFromPriceCentavos}
         profile={loadedProfile.data}
         promotions={promotionsShown ? promotionsBlock : null}
@@ -383,7 +381,6 @@ export function HomeScreen() {
           phoneGap={promotionsShown ? spacing.smLg : spacing.md}
           width={iPadPairs ? "full" : 720}
         >
-          {offline}
           <HomeFullWidth.Provider value={iPadPairs}>
             <HomeStandingNotice
               closed={closed}

@@ -19,11 +19,18 @@ export type RowLineProps = {
 /** What a row component may carry: `SomeRow.rowLine = 50`. */
 type RowType = { rowLine?: RowLine | ((props: never) => RowLine) };
 
-type RowElement = ReactElement<{ selected?: boolean }>;
+type RowElement = ReactElement<{ children?: ReactNode; selected?: boolean }>;
 
 function lineOf(row: RowElement): RowLine {
   const { rowLine } = typeof row.type === "string" ? {} : (row.type as RowType);
-  if (rowLine === undefined) return 0;
+  if (rowLine === undefined) {
+    // A plain `View` around one row, such as its spoken label, is that row.
+    const inside = Children.toArray(row.props.children);
+    const [only] = inside;
+    return row.type === View && inside.length === 1 && isValidElement(only)
+      ? lineOf(only as RowElement)
+      : 0;
+  }
   return typeof rowLine === "function" ? rowLine(row.props as never) : rowLine;
 }
 
@@ -35,18 +42,18 @@ export function SoftLine({ inset = 0, testID }: { inset?: number; testID?: strin
 /**
  * The rows of one list (follow-up 370, owner 2026-12-25): a soft line between
  * two of them, from where the words start; none over the first, under the
- * last, beside the chosen one, or in a list of labels and values.
+ * last, beside the chosen one, or between two facts.
  */
 export function RowLines({ children, inset, testID }: RowLineProps) {
   const rows = Children.toArray(children).filter((row): row is RowElement => isValidElement(row));
   const lines = rows.map((row) => inset ?? lineOf(row));
-  const facts = lines.every((line) => line === "fact");
+  const facts = (index: number) => lines[index] === "fact" && lines[index - 1] === "fact";
   const chosen = (index: number) => rows[index]?.props.selected === true;
   return (
     <>
       {rows.map((row, index) => {
         const line = lines[index];
-        const drawn = index > 0 && !facts && !chosen(index) && !chosen(index - 1);
+        const drawn = index > 0 && !facts(index) && !chosen(index) && !chosen(index - 1);
         return (
           <Fragment key={row.key ?? index}>
             {drawn ? (

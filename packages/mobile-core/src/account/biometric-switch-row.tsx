@@ -91,6 +91,10 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
   );
 }
 
+/** The line over it starts with its words, as over every row of Perfil. */
+BiometricSwitchRow.rowLine = ({ appearance = "disc" }: BiometricSwitchRowProps) =>
+  (appearance === "disc" ? 40 : 24) + spacing.smLg;
+
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",

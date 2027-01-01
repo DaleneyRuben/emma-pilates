@@ -12,7 +12,7 @@ import {
 
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
-import { HistoryLoading } from "./booking-loading";
+import { HistoryLoading, RecentHistoryLoading } from "./booking-loading";
 import { RecentClassHistory } from "./recent-class-history";
 
 const historyParams = { includeAbsences: true };
@@ -36,7 +36,8 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   const loadFailed = useLoadFailed(history);
   useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
-  if (history.isPending && !loadFailed) return <HistoryLoading />;
+  if (history.isPending && !loadFailed)
+    return onSeeAll === undefined ? <HistoryLoading /> : <RecentHistoryLoading />;
   if (loadFailed || history.data?.status !== 200) {
     return (
       <QueryFailure

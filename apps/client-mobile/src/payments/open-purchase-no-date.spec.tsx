@@ -160,10 +160,10 @@ describe("a purchase started before the opening date was taken away", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Elegir otro plan" }));
     const sheet = await sheetOf(screen);
     await fireEvent.press(sheet.getByRole("button", { name: "Cerrar y elegir otro plan" }));
-    expect(await screen.findByText("Compra cerrada.")).toBeOnTheScreen();
+    expect(await screen.findByText("Compra cerrada")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
 
-    await waitFor(() => expect(screen.queryByText("Compra cerrada.")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Compra cerrada")).toBeNull());
     expect(screen.getByRole("header", { name: soonTitle })).toBeOnTheScreen();
     expect(screen.queryByText("Monto exacto")).toBeNull();
   });

@@ -1,4 +1,4 @@
-import { type ReactNode, useContext, useRef, useState } from "react";
+import { type ReactNode, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Polyline } from "react-native-svg";
 
@@ -14,6 +14,7 @@ import {
 } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
+import { useTitleLine } from "./title-line";
 import type { TextVariant } from "./type-scale";
 
 type Bleed = { left: number; top: number };
@@ -34,7 +35,7 @@ function useBandBleed() {
     top: Math.max(frame?.top ?? 0, measured.top),
   };
 
-  const onLayout = () => {
+  const measure = () => {
     const screen = frame?.ref.current;
     if (!screen || !band.current) return;
     band.current.measureLayout(
@@ -53,7 +54,14 @@ function useBandBleed() {
     );
   };
 
-  return { band, bleed: frame === null ? null : bleed, onLayout };
+  // A turned screen moves a centred column without changing the band's size.
+  const turns = frame?.turns ?? 0;
+  const remeasure = useEffectEvent(measure);
+  useEffect(() => {
+    if (turns > 0) remeasure();
+  }, [turns]);
+
+  return { band, bleed: frame === null ? null : bleed, onLayout: measure };
 }
 
 /**
@@ -120,6 +128,7 @@ export function ScreenHeader({
   const { band, bleed, onLayout } = useBandBleed();
   // Beside its list (decision 7) a detail has no way back: the list is right there.
   const onBack = useInDetailPanel() ? undefined : givenBack;
+  const { down, onLayout: onTitleLayout, ref: titleRow } = useTitleLine();
   const wide = useWideScreen();
   const tablet = useIsTablet();
   // Follow-up 289: a tablet's root screen keeps its action (the filters of
@@ -191,7 +200,13 @@ export function ScreenHeader({
       )}
       {title === undefined && titleAccessory === undefined ? null : (
         <View
-          style={[styles.titleRow, actionInTitle && actionBesideTitle && styles.titleRowEnd]}
+          onLayout={onTitleLayout}
+          ref={titleRow}
+          style={[
+            styles.titleRow,
+            down > 0 && { marginTop: down },
+            actionInTitle && actionBesideTitle && styles.titleRowEnd,
+          ]}
           testID={`${testID}-title-row`}
         >
           {title === undefined ? null : (
@@ -283,7 +298,14 @@ const styles = StyleSheet.create({
   // Inicio's date shares its row with the 44 pt bell and avatar.
   eyebrowRowPlain: { minHeight: 44 },
   pressed: { opacity: 0.6 },
-  row: { alignItems: "center", flexDirection: "row", minHeight: 44 },
+  // With large type the action takes its own line, under the back control.
+  row: {
+    alignItems: "center",
+    columnGap: spacing.sm,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    minHeight: 44,
+  },
   tag: { backgroundColor: colors.secondaryTint, borderColor: colors.hairline },
   title: { flex: 1 },
   titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },

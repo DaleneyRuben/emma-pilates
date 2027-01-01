@@ -42,6 +42,7 @@ export function NextClassCard({
 }) {
   const today = useBoliviaDay();
   const day = classDayWord(booking.startsAt, today);
+  const away = daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today);
   const lead = "Tu próxima clase";
   const eyebrow = `${lead} · ${day}`;
   // 19A: at 320 pt and with large type the day takes its own line, without the dot.
@@ -68,7 +69,8 @@ export function NextClassCard({
         }
         lines={[{ icon: "pin", text: place }]}
         link={{ label: "Ver mi reserva", onPress, testID: "home-next-class-link" }}
-        pill={daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today)}
+        // «Hoy» and «Mañana» are already over the hour.
+        pill={away === day ? undefined : away}
         testID="home-next-class"
         title={title}
         titleIsHour

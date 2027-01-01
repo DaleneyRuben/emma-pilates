@@ -41,7 +41,7 @@ describe("«Crea tu cuenta» with a code it was given", () => {
     expect(await screen.findByText("Código de Lucía")).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Recomendación de una amiga" })).toBeChecked();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Inicia sesión" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Iniciar sesión" }));
     expect(onIntentHandled).toHaveBeenCalledWith(intent);
   });
 

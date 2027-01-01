@@ -165,11 +165,7 @@ export function ReferralCodeSheet({
               <TextButton label="Reintentar" onPress={() => void availability.refetch()} />
             ) : null}
           </View>
-          {rule === null ? null : (
-            <Text style={styles.note} variant="secundario">
-              {rule}
-            </Text>
-          )}
+          {rule === null ? null : <Text variant="secundario">{rule}</Text>}
           <View style={styles.actions}>
             <PrimaryButton
               disabled={status !== "available" && status !== "failed"}
@@ -209,6 +205,5 @@ function AvailableLine() {
 const styles = StyleSheet.create({
   actions: { marginTop: spacing.md },
   field: { gap: spacing.sm },
-  note: { textAlign: "center" },
   status: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
 });

@@ -44,7 +44,7 @@ describe("SegmentedTabs", () => {
       backgroundColor: "#93615D",
       borderRadius: 999,
       flex: 1,
-      height: 44,
+      minHeight: 44,
     });
     const other = screen.getByRole("tab", { name: "Historial" });
     expect(other).toHaveProp("accessibilityState", { selected: false });
@@ -86,5 +86,26 @@ describe("SegmentedTabs", () => {
     await fireEvent.press(off);
     expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByText("Historial")).toHaveStyle({ color: "#4A4A4A" });
+  });
+
+  // UI audit, STB-031: «Resueltos · 64» filled its third of a narrow phone.
+  it("gives each segment the width its words ask, with air beside them", async () => {
+    const screen = await render(
+      <SegmentedTabs
+        fit
+        onSelect={jest.fn()}
+        options={[
+          { key: "new", label: "Nuevos" },
+          { key: "done", label: "Resueltos · 64" },
+        ]}
+        selected="done"
+      />,
+    );
+
+    expect(screen.getByRole("tab", { name: "Resueltos · 64" })).toHaveStyle({
+      flexBasis: "auto",
+      flexGrow: 1,
+      paddingHorizontal: 6,
+    });
   });
 });

@@ -56,10 +56,8 @@ describe("Client registration (01)", () => {
     expect(screen.getByLabelText("Confirmar contraseña")).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Mostrar contraseña" })).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeOnTheScreen();
-    // C01b: the footer is the link alone, with no loose question before it.
-    expect(screen.queryByText("¿Ya tienes una cuenta?")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Inicia sesión" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Iniciar sesión" }));
 
     expect(screen.getByRole("button", { name: "Regístrate" })).toBeOnTheScreen();
   });

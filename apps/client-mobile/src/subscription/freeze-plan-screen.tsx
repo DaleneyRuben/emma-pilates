@@ -255,7 +255,7 @@ export function FreezePlanScreen() {
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
               <Text variant="titulo-seccion">{summary.range}</Text>
-              <View style={styles.summaryRows}>
+              <View>
                 <SummaryRow label="Días en pausa" value={summary.days} />
                 <SummaryRow label="Tu plan vencerá el" value={summary.newEnd} />
               </View>
@@ -371,11 +371,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
     paddingVertical: spacing.smLg,
-  },
-  summaryRows: {
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radii.cell,
-    overflow: "hidden",
   },
   was: { textAlign: "right" },
 });

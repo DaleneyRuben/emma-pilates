@@ -168,9 +168,9 @@ describe("Client Inicio on a tablet (02T)", () => {
       flexDirection: "column",
     });
     // Stacked, a tile keeps its own height (40 pt disc and 12 pt padding).
-    expect(
-      within(bottomRight!).getByRole("button", { name: "Evaluación nutricional" }),
-    ).toHaveStyle({ flexBasis: "auto", flexGrow: 0 });
+    const tile = within(bottomRight!).getByRole("button", { name: "Evaluación nutricional" });
+    expect(tile).toHaveStyle({ minHeight: 64, padding: 12 });
+    expect(tile).not.toHaveStyle({ flex: 1 });
     await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
     expect(order(screen, ["home-next-class", "promotions-carousel", "home-upcoming"])).toEqual([
       "home-next-class",

@@ -67,10 +67,13 @@ export function NoticeRow({
       : strong
         ? "compacto-600"
         : "compacto";
+  const alone = action === undefined && title === undefined;
   const words = (
     <Text
       accessibilityRole={danger ? "alert" : undefined}
-      style={centred ? styles.centredMessage : styles.message}
+      // Under a title or over a link it takes its own height: `flex` there is
+      // the column's, and left it none.
+      style={centred ? styles.centredMessage : alone ? styles.message : undefined}
       tone={danger && !inkWords ? "destructivo" : undefined}
       variant={wordsVariant}
     >
@@ -95,7 +98,7 @@ export function NoticeRow({
         size={bordered && icon === "alert" ? 20 : 18}
         strokeWidth={1.7}
       />
-      {action === undefined && title === undefined ? (
+      {alone ? (
         words
       ) : (
         <View style={styles.words}>

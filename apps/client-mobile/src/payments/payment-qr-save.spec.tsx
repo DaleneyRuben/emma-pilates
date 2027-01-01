@@ -9,7 +9,7 @@ import { baseRoutes, intent, openPlanDetail, pngHeader } from "./purchase-test-s
 jest.setTimeout(30_000);
 
 const qrBytes = pngHeader(400, 200);
-const saved = "QR guardado en tus fotos.";
+const saved = "QR guardado en tus fotos";
 // E10 (redesign-coverage): the studio is always «Emma Pilates Studio».
 const refused =
   "No pudimos guardar el QR. Permite que Emma Pilates Studio agregue fotos en Ajustes.";
@@ -110,7 +110,8 @@ describe("Client payment QR saving", () => {
     });
     finish();
     await waitFor(() => {
-      expect(view.getByText(saved)).toBeOnTheScreen();
+      // UI audit, CLI-058: over the button, in the same words as the payment's own notice.
+      expect(within(view.getByTestId("qr-saved-notice")).getByText(saved)).toBeOnTheScreen();
     });
     expect(view.getByRole("button", { name: "Guardar QR" })).not.toBeBusy();
     // Closed, the payment goes on from the receipt.

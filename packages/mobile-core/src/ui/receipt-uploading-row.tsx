@@ -106,9 +106,12 @@ const styles = StyleSheet.create({
   },
   softIcon: { backgroundColor: colors.surfaceSubtle },
   thumbnail: { borderRadius: radii.control, height: 48, width: 44 },
+  // C10u: 6 pt, rosa 50 with its hairline, the same in every upload.
   track: {
-    backgroundColor: colors.secondaryTint,
+    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.hairline,
     borderRadius: 3,
+    borderWidth: 1,
     height: 6,
     overflow: "hidden",
   },

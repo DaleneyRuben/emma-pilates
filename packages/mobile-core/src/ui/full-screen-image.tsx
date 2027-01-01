@@ -25,7 +25,7 @@ import { ZoomableView } from "./zoomable-view";
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
  * `centred` (follow-up 361) is the client's payment: «Cerrar» as the back
  * control, and the title, `lead` and the note in the middle over the image, on
- * the app's own ground; `under` says an action's outcome under it.
+ * the app's own ground.
  */
 export function FullScreenImage({
   aspectRatio = 1,
@@ -40,7 +40,6 @@ export function FullScreenImage({
   onRatio,
   title,
   tone = "dark",
-  under,
   uri,
   visible,
 }: {
@@ -58,8 +57,6 @@ export function FullScreenImage({
   onRatio?: (ratio: number) => void;
   title?: string;
   tone?: "dark" | "light";
-  /** With `centred`, under the image. */
-  under?: ReactNode;
   uri: string | null;
   visible: boolean;
 }) {
@@ -248,7 +245,6 @@ export function FullScreenImage({
               {centred ? noteLine : null}
               {framedImage}
               {centred ? null : noteLine}
-              {under === undefined ? null : <View style={styles.under}>{under}</View>}
             </ZoomableView>
             {footer === undefined ? null : (
               <View style={[styles.footer, centred && styles.centredFooter]}>{footer}</View>
@@ -315,7 +311,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     width: "100%",
   },
-  centredText: { textAlign: "center" },
+  // As wide as the page: measured on its own words, Android broke it in two and cut the second line.
+  centredText: { alignSelf: "stretch", textAlign: "center" },
   closeDisc: {
     alignItems: "center",
     backgroundColor: colors.card,
@@ -389,7 +386,6 @@ const styles = StyleSheet.create({
   photoCard: { borderRadius: spacing.mdLg, maxWidth: photoWidth, width: "100%" },
   noteOver: { marginTop: noteTop },
   titleOverLead: { marginTop: 14 },
-  under: { marginTop: 20 },
   note: { alignSelf: "center", maxWidth: 300, textAlign: "center" },
   title: { flex: 1 },
   topRow: {

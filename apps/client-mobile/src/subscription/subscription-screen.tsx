@@ -9,6 +9,7 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
+  FootScrollView,
   illustrations,
   QueryFailure,
   Screen,
@@ -39,7 +40,7 @@ import { freezeCardState } from "./freeze-card-state";
 import { miPlanCase } from "./mi-plan-case";
 import { MiPlanHead, MiPlanPage } from "./mi-plan-page";
 import { planInForce } from "./plan-in-force";
-import { SubscriptionLoading } from "./subscription-loading";
+import { SubscriptionLoading, SubscriptionRowsLoading } from "./subscription-loading";
 
 type SubscriptionNavigation = {
   goBack: () => void;
@@ -112,7 +113,9 @@ export function SubscriptionScreen() {
     guestClass === "loading" ||
     (withoutPlan && nothingOnSale && purchaseRead.isLoading)
   ) {
-    return <MiPlanPage main={<SubscriptionLoading />} onBack={back} />;
+    return (
+      <MiPlanPage main={<SubscriptionLoading />} more={<SubscriptionRowsLoading />} onBack={back} />
+    );
   }
 
   if (loadFailed || view.data?.status !== 200) {
@@ -139,32 +142,36 @@ export function SubscriptionScreen() {
         {/* C12a/12Ta (344s): on the ground, its button as wide as the cards. */}
         {/* Follow-up 338b (C12v, 12Tv): no Plan is on sale yet. */}
         {comingSoon ? (
-          <TabletColumn width={720}>
+          <FootScrollView testID="subscription-none-scroll">
+            <TabletColumn width={720}>
+              <StateScreen
+                flush
+                illustration={illustrations.empty}
+                layout="ground"
+                outlinedAction={{
+                  label: seeWhatsComing,
+                  onPress: () => navigation.navigate("Plans"),
+                }}
+                testID="subscription-none"
+                title="Los planes llegan muy pronto."
+              />
+            </TabletColumn>
+          </FootScrollView>
+        ) : (
+          <FootScrollView testID="subscription-none-scroll">
             <StateScreen
               flush
+              icon="card"
               illustration={illustrations.empty}
               layout="ground"
-              outlinedAction={{
-                label: seeWhatsComing,
+              primaryAction={{
+                label: "Comprar un plan",
                 onPress: () => navigation.navigate("Plans"),
               }}
               testID="subscription-none"
-              title="Los planes llegan muy pronto."
+              title="Aún no tienes un plan."
             />
-          </TabletColumn>
-        ) : (
-          <StateScreen
-            flush
-            icon="card"
-            illustration={illustrations.empty}
-            layout="ground"
-            primaryAction={{
-              label: "Comprar un plan",
-              onPress: () => navigation.navigate("Plans"),
-            }}
-            testID="subscription-none"
-            title="Aún no tienes un plan."
-          />
+          </FootScrollView>
         )}
       </Screen>
     );
@@ -211,7 +218,7 @@ export function SubscriptionScreen() {
             ) : null}
             {freezeNotice === null ||
             (freeze != null && freezeCardState(freeze, today) !== null) ? null : (
-              <BrandToast onClose={() => setFreezeNotice(null)} title={freezeNotice} />
+              <BrandToast failed onClose={() => setFreezeNotice(null)} title={freezeNotice} />
             )}
           </>
         }

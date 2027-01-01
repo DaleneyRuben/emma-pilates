@@ -7,7 +7,6 @@ import { SessionDetailScreen } from "../booking/session-detail-screen";
 import { ClientFetcherContext } from "../client-fetcher";
 import { BookEvaluationScreen } from "../evaluations/book-evaluation-screen";
 import { EvaluationAvailabilityScreen } from "../evaluations/evaluation-availability-screen";
-import { PaymentScreen } from "../payments/payment-screen";
 import { PaymentStatusScreen } from "../payments/payment-status-screen";
 import { PlanDetailScreen } from "../plans/plan-detail-screen";
 import { CloseAccountScreen } from "../profile/close-account-screen";
@@ -54,13 +53,12 @@ const slot = {
   startsAt: "2026-10-05T13:00:00.000Z",
 };
 
-// 12 «Mi plan» draws its own header (follow-up 361). EncabezadoA (FIX-089): each screen's own name, never the parent's, in the
+// 10 «Pago» and 12 «Mi plan» draw their own header (follow-up 361). EncabezadoA (FIX-089): each screen's own name, never the parent's, in the
 // shared 30 pt Lora title under the back arrow.
 const screens: [string, ComponentType<never>, object, string][] = [
   ["04", SessionDetailScreen as ComponentType<never>, { sessionId: "session-1" }, "Clase"],
   ["06", RescheduleScreen as ComponentType<never>, { booking }, "Reprogramar clase"],
   ["09", PlanDetailScreen as ComponentType<never>, { planId: "plan-1" }, "Detalle del plan"],
-  ["10", PaymentScreen as ComponentType<never>, {}, "Pago por transferencia"],
   ["13", EvaluationAvailabilityScreen as ComponentType<never>, {}, "Evaluación nutricional"],
   ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu cita"],
   ["22", EditProfileScreen as ComponentType<never>, {}, "Editar perfil"],

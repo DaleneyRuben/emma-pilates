@@ -73,7 +73,7 @@ describe("a purchase the Client did not finish", () => {
     expect(closed()).toBe(0);
     await fireEvent.press(sheet.getByRole("button", { name: "Cerrar y elegir otro plan" }));
 
-    expect(await screen.findByText("Compra cerrada.")).toBeOnTheScreen();
+    expect(await screen.findByText("Compra cerrada")).toBeOnTheScreen();
     expect(screen.getByText("Elige tu plan")).toBeOnTheScreen();
     expect(closed()).toBe(1);
     expect(screen.queryByText(ended, { includeHiddenElements: true })).toBeNull();

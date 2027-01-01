@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { colors } from "./tokens";
+import { brand, colors } from "./tokens";
 
 const ringWidth = 3;
 const ringGap = 6;
@@ -42,7 +42,7 @@ export function PhotoUploadRing({
 
 const styles = StyleSheet.create({
   ring: {
-    borderColor: colors.band,
+    borderColor: brand.rosaEmpolvado,
     borderRightColor: colors.text,
     borderTopColor: colors.text,
     borderWidth: ringWidth,

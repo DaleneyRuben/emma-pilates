@@ -70,8 +70,8 @@ export const glyphShapes = {
   ),
   card: (
     <>
-      <Rect height={15} rx={2.5} width={17} x={3.5} y={5.5} />
-      <Line x1={3.5} x2={20.5} y1={10} y2={10} />
+      <Rect height={13} rx={2.5} width={18} x={3} y={5.5} />
+      <Path d="M3 10h18M7 14.5h4" />
     </>
   ),
   // 11's confirmed payment (follow-up 111), the check the icon row draws.

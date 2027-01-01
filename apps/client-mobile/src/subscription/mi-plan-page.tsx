@@ -77,7 +77,8 @@ export function MiPlanPage({
   const { height, width } = useWindowDimensions();
   const wide = useWideScreen();
   const backLabel = useBackLabel();
-  const lying = wide && width > height;
+  // One thing alone, as an error, stands in the middle and not in half the page.
+  const lying = wide && width > height && more !== undefined;
   const placed =
     top === undefined
       ? undefined

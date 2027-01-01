@@ -147,12 +147,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   );
 
   if (current === null && (intent.isPending || alreadySent || (over && payment.isLoading))) {
-    return (
-      <Screen style={styles.screen}>
-        {header}
-        <PaymentLoading />
-      </Screen>
-    );
+    return <PaymentLoading onBack={() => navigation.goBack()} />;
   }
   if (current === null && over) {
     return (

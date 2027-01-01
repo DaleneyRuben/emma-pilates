@@ -5,6 +5,8 @@ import { colors, radii, shadows, spacing } from "./tokens";
 
 export type SegmentedTabsProps<Key extends string> = {
   accessibilityLabel?: string;
+  /** Each segment as wide as its words ask, where one carries a count (E-F18). */
+  fit?: boolean;
   onSelect: (key: Key) => void;
   /** `disabled` marks a segment that cannot be chosen now (S10 after a payment is sent):
    * it ignores taps and says so to a screen reader; its label stays ink.
@@ -28,6 +30,7 @@ export type SegmentedTabsProps<Key extends string> = {
  */
 export function SegmentedTabs<Key extends string>({
   accessibilityLabel,
+  fit = false,
   onSelect,
   options,
   selected,
@@ -57,12 +60,13 @@ export function SegmentedTabs<Key extends string>({
             }}
             style={[
               styles.segment,
+              fit && styles.fit,
               option.weight !== undefined && { flex: option.weight },
               isSelected && styles.selected,
             ]}
             testID={option.testID}
           >
-            <Text tone={isSelected ? "onDark" : "ink"} variant="boton-chico">
+            <Text style={styles.label} tone={isSelected ? "onDark" : "ink"} variant="boton-chico">
               {option.label}
             </Text>
           </Pressable>
@@ -73,11 +77,13 @@ export function SegmentedTabs<Key extends string>({
 }
 
 const styles = StyleSheet.create({
+  fit: { flexBasis: "auto", flexGrow: 1, flexShrink: 1, paddingHorizontal: spacing.smd },
+  label: { textAlign: "center" },
   segment: {
     alignItems: "center",
     borderRadius: radii.pill,
     flex: 1,
-    height: 44,
+    minHeight: 44,
     justifyContent: "center",
   },
   // Rosa Emma: the chosen segment is 600 with a white label on a white track.

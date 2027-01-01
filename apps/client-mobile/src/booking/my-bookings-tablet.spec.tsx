@@ -181,14 +181,10 @@ describe("Mis reservas on a tablet", () => {
     expect(
       within(screen.getByTestId("tablet-columns-right")).getByText("Otras clases de hoy"),
     ).toBeOnTheScreen();
-    // Audit CD-10 (06T): the note and the button sit under both columns, in
-    // their own centred 480 pt column.
+    // UI audit, CLI-008: the button ends the classes' column, as wide as it.
     expect(
-      within(screen.getByTestId("tablet-columns")).queryByTestId("reschedule-confirm"),
-    ).toBeNull();
-    const footer = screen.getByTestId("reschedule-footer-column");
-    expect(footer).toHaveStyle({ alignSelf: "center", maxWidth: 480 });
-    expect(within(footer).getByTestId("reschedule-confirm")).toBeOnTheScreen();
+      within(screen.getByTestId("tablet-columns-right")).getByTestId("reschedule-confirm"),
+    ).toBeOnTheScreen();
   });
 
   it("keeps the phone's band, list and Reprogramar under 768 pt", async () => {

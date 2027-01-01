@@ -84,7 +84,7 @@ export function MiPlanRingView({ ring }: { ring: MiPlanRing }) {
         <Text maxFontSizeMultiplier={1} variant={wide ? "anillo-tableta" : "anillo"}>
           {day === undefined ? String(left) : day.number}
         </Text>
-        <Text maxFontSizeMultiplier={1.12} variant={said}>
+        <Text maxFontSizeMultiplier={1.12} style={styles.words} variant={said}>
           {day === undefined ? words : day.hour}
         </Text>
         {day !== undefined || words === "clase gratis" ? null : (
@@ -106,5 +106,7 @@ const styles = StyleSheet.create({
   },
   ring: { alignSelf: "center", marginBottom: 14, marginTop: 12 },
   ringWide: { marginBottom: 20, marginTop: 22 },
+  // Two lines before they reach the stroke.
+  words: { maxWidth: "70%", textAlign: "center" },
   turned: { transform: [{ rotate: "-90deg" }] },
 });

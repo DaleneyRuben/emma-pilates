@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { emailAutofill, newPasswordAutofill } from "./autofill-fields";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, type View } from "react-native";
 
 import { AcquisitionChannelField } from "../acquisition/acquisition-channel-field";
 import { bolivia, phoneProblem, storedPhone } from "../account/phone-number";
@@ -8,8 +8,7 @@ import { FormErrorSummary } from "../ui/form-error-summary";
 import { FormField } from "../ui/form-field";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { Text } from "../ui/text";
-import { colors, spacing } from "../ui/tokens";
+import { colors } from "../ui/tokens";
 import { isEmailAddress } from "./email-address";
 import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
@@ -169,25 +168,7 @@ export function RegistrationScreen({
     <AuthenticationScreen
       // n.º 6 (C01b3, C01b4): the button ends the form and scrolls with it.
       actions={
-        <>
-          <PrimaryButton
-            busy={submitting}
-            disabled={waiting}
-            label="Crear cuenta"
-            onPress={submit}
-          />
-          {/* C01b: the way back is the link alone, a plain 44 pt row. */}
-          <View style={styles.loginLink} testID="registration-login-link">
-            <Pressable
-              accessibilityLabel="Inicia sesión"
-              accessibilityRole="button"
-              hitSlop={spacing.md}
-              onPress={onBack}
-            >
-              <Text variant="enlace">Inicia sesión</Text>
-            </Pressable>
-          </View>
-        </>
+        <PrimaryButton busy={submitting} disabled={waiting} label="Crear cuenta" onPress={submit} />
       }
       // C01b3: the code field ends the form, so the form scrolls to its end.
       revealEndWithKeyboard={code.open && code.focused}
@@ -262,7 +243,6 @@ export function RegistrationScreen({
 }
 
 const styles = StyleSheet.create({
-  loginLink: { alignItems: "center", justifyContent: "center", minHeight: 44 },
   // The field's 2 pt Destructivo error border, with no sentence under it.
   markedField: { borderColor: colors.destructivo, borderWidth: 2 },
 });

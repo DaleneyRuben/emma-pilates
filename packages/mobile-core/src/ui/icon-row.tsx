@@ -20,7 +20,7 @@ export type IconRowProps = {
   /** «error» for «Cerrar sesión», the Error last row (follow-up 256 § 2): the
    * same ink and weight, without a chevron; its words say what it does. */
   tone?: "default" | "error";
-  /** A shorter row with no padding of its own (C14: 40; 14T: 44). */
+  /** A shorter row, which grows with a label of two lines (C14: 40; 14T: 44). */
   height?: number;
   /** A `compacto` value on the right, such as «Activadas». */
   value?: string;
@@ -66,10 +66,7 @@ export function IconRow({
   );
   if (onPress === undefined) {
     return (
-      <View
-        style={[styles.row, height !== undefined && { minHeight: height, paddingVertical: 0 }]}
-        testID={testID}
-      >
+      <View style={[styles.row, height !== undefined && { minHeight: height }]} testID={testID}>
         {content}
       </View>
     );

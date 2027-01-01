@@ -52,9 +52,13 @@ export function PhonePromptSheet({
       visible={visible}
     >
       <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
-      <SheetHeading>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetHeading>
+      <SheetHeading centred>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetHeading>
       {/* C02h2: «Revisa tu celular» says it in the field's error, no paragraph. */}
-      {missing ? <Text variant="cuerpo">{reason}</Text> : null}
+      {missing ? (
+        <Text style={styles.reason} variant="cuerpo">
+          {reason}
+        </Text>
+      ) : null}
       <PhoneField
         error={error ?? undefined}
         onChange={onChange}
@@ -73,4 +77,5 @@ export function PhonePromptSheet({
 
 const styles = StyleSheet.create({
   actions: { marginTop: spacing.smd },
+  reason: { textAlign: "center" },
 });

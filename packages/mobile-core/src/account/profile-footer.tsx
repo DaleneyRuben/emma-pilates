@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { useIsTablet } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
@@ -33,15 +33,18 @@ export function ProfileFooter({
   version: string;
 }) {
   const tablet = useIsTablet();
+  const { fontScale } = useWindowDimensions();
+  // With large type the links wrap, and the dot would end the first line.
+  const apart = tablet || fontScale > 1.15;
   return (
     <View style={[styles.footer, { marginTop: spacing.lg - screenGap }]} testID="profile-footer">
       <Text style={styles.centered} variant="secundario">
         {`Emma Pilates Studio · versión ${version}`}
       </Text>
-      <View style={[styles.links, tablet && styles.linksTablet]} testID="profile-footer-links">
+      <View style={[styles.links, apart && styles.linksApart]} testID="profile-footer-links">
         {links.map((link, index) => (
           <Fragment key={link.testID}>
-            {index === 0 || tablet ? null : (
+            {index === 0 || apart ? null : (
               <Text testID="profile-footer-dot" variant="secundario">
                 {" · "}
               </Text>
@@ -74,5 +77,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: -linkReach,
   },
-  linksTablet: { columnGap: 14 },
+  linksApart: { columnGap: 14 },
 });

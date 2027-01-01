@@ -93,7 +93,7 @@ export function usePresaleRequest() {
           open={phoneOpen}
         />
       )}
-      {failure === null ? null : <BrandToast brief title={failure} />}
+      {failure === null ? null : <BrandToast brief failed title={failure} />}
     </>
   );
 

@@ -108,6 +108,8 @@ const styles = StyleSheet.create({
     // Said here too: Android keeps a style that no style resets (AFT-043).
     opacity: 1,
     paddingHorizontal: spacing.lg,
+    // Room over and under a label of two lines.
+    paddingVertical: spacing.sm,
   },
   compact: {
     minHeight: 48,

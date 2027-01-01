@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { dehydrate, onlineManager, QueryClient } from "@tanstack/react-query";
 import {
   clearMobileQueryCache,
@@ -243,14 +243,11 @@ describe("Client Home", () => {
       expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
     });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
-    // FIX-090: one offline notice. C02i3: on Inicio it is the white aviso strip
-    // under the greeting, with the wifi glyph, instead of the top banner.
+    // FIX-090: one offline notice, the same strip over Inicio as over every
+    // other screen (UI audit, CLI-032).
     expect(screen.getAllByText("Sin conexión. Mostrando lo último guardado.")).toHaveLength(1);
-    const notice = screen.getByTestId("home-offline-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFDFA", borderRadius: 14 });
-    expect(within(notice).getByTestId("glyph-wifi", { includeHiddenElements: true })).toBeTruthy();
-    expect(within(notice).getByText("Sin conexión. Mostrando lo último guardado.")).toHaveStyle({
-      fontSize: 14,
+    expect(screen.getByText("Sin conexión. Mostrando lo último guardado.")).toHaveStyle({
+      color: "#FFFDFA",
     });
     expect(screen.queryByText(/Mostrando tus datos/)).toBeNull();
     expect(screen.queryByText("No pudimos cargar tu inicio.")).not.toBeOnTheScreen();

@@ -28,6 +28,16 @@ function fakeNavigation() {
 // Follow-up 225 §7 and C05's «Reserva confirmada»: a Rosa profundo toast 16
 // above the tab bar that stays until closed or the screen changes.
 describe("BrandToast", () => {
+  // UI audit, CLI-073.
+  it("draws the alert, not the check, over what could not be done", async () => {
+    const screen = await render(
+      <BrandToast failed onClose={jest.fn()} title="No pudimos retirar tu solicitud." />,
+    );
+
+    expect(screen.getByTestId("glyph-alert", hidden)).toBeTruthy();
+    expect(screen.queryByTestId("glyph-check", hidden)).toBeNull();
+  });
+
   it("draws Crema text and a check on Rosa profundo, 16 above the tab bar", async () => {
     const screen = await render(
       <BrandToast
