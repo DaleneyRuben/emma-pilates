@@ -30,10 +30,7 @@ export function TrainerNextClass({
         compact
         eyebrow={eyebrow}
         figure={{
-          bottom: 50,
-          right: 0,
           source: classFigureWhite(session.classTypeName),
-          width: 118,
         }}
         lines={[
           {

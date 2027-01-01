@@ -36,10 +36,7 @@ export function PendingAttendanceCard({
     <MainCard
       compact
       figure={{
-        bottom: 50,
-        right: more === 0 ? 0 : -14,
         source: classFigureWhite(session.classTypeName),
-        width: 118,
       }}
       lines={[{ text: detail }, { icon: "person", text: places }]}
       link={{

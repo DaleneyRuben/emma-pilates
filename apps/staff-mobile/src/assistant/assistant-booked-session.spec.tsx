@@ -2,6 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
+import { measureCard } from "../card-drawing-test-support";
 import { assistantRoutes, farBooking, openLucia, waitlistEntry } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
@@ -50,9 +51,11 @@ describe("Assistant booked Session", () => {
     expect(card.queryByText("6/12 reservas")).toBeNull();
     // Rule 13: with the class's drawing, the state reads as the hero's plain label.
     expect(card.getByText("Ya reservada")).toHaveStyle({ color: "#6A4643" });
+    const restore = await measureCard(card.getByText(/ · Reformer Pilates$/));
     expect(
       screen.getByTestId(/^session-card-.*-figure$/, { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    await restore();
   });
 
   it("keeps the seat count on a Session she only waits for", async () => {

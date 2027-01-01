@@ -13,6 +13,7 @@ import {
   until,
 } from "../assistant/assistant-fixtures";
 import { roster, rosterPath } from "./class-roster-fixtures";
+import { measureCard } from "../card-drawing-test-support";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -60,9 +61,11 @@ describe("Horario (v2 HOR boards)", () => {
     expect(hero.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(hero.getByTestId("schedule-session-session-1")).toBeOnTheScreen();
     // Audit E31 (E-H01, rule 13): «Próxima» draws the class on its right.
+    const restore = await measureCard(hero.getByText(/ · Reformer Pilates$/));
     expect(
       hero.getByTestId("schedule-session-session-1-figure", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    await restore();
     expect(screen.queryByText("6 lugares libres")).toBeNull();
     // E-H01: no «Clases · Evaluaciones» for the Assistant.
     expect(screen.queryByRole("tab", { name: "Evaluaciones" })).toBeNull();
