@@ -16602,7 +16602,7 @@ Use a copy of the fixtures. Start the API slowed down, as production is, or a la
 4. Seven wrong passwords in a row still say «Demasiados intentos.» (Test 5 F), on the same screen.
 5. An installed app older than this text shows the one it has for any wait, with the same countdown: «Demasiados intentos.» at sign-in and «Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.» at sign-up.
 
-## Test 307: the clear errors of the UI audit in the client app (owner approved 2027-01-01)
+## Test 307: the clear errors of the UI audit, client app and shared pieces (owner approved 2027-01-01)
 
 JavaScript only. Check on a narrow phone with large type, a phone, and an upright and a lying tablet, on both platforms. Each line names the audit's finding.
 
@@ -16612,3 +16612,4 @@ C. **Tablet.** «Pagar Bs …» and «Confirmar cambio» end the right column (0
 D. **Notices.** What failed shows the alert, never the check (073). Without the tab bar a notice stays over the phone's own bar (CRU-024). «Se liberó un lugar: ya puedes reservar.» and «No tienes un pago por regularizar.» are ordinary notices (031). «Compra cerrada» has no full stop (CRU-021).
 E. **Payment.** With the QR big, «QR guardado en tus fotos» or its failure shows over **Guardar QR** without scrolling (058, 070, CRU-023). No thin line crosses behind the button (077). With one duration on sale there is no duration tab (055).
 F. **Codes and pictures.** A code that was refused loses its check (049). The chosen country shows its whole fill (048). An enlarged promotion fills the viewer, not a strip, and stops at its own edges (068). The invite page's code is in the title's letter (029).
+G. **Shared pieces, seen in the Staff app.** On a lying tablet, «Revisar pausa» reads on the same line as «Pausas», and Comentarios the same (STB-005). Open Revisar pausa on its own from a notification and turn the tablet both ways: the title and the way back stay in place (STB-029). With a notice open, scroll to the end: no card or button stays under it, and on a narrow phone «Deshacer» takes its own line (STA-036). Caja cerrada with a voided sale and Pago registrado draw no line between a label and its value (STA-002). In a field the caret is rose, and a tall field has the same air over and under its words (STB-050, 051).
