@@ -104,6 +104,12 @@ export function planInForce({
   const subscription = data.subscription!;
   const plansFrom = fromPrice(packagesFromPriceCentavos);
   const cardState = freeze == null ? null : freezeCardState(freeze, today);
+  // An approved pause already moved the next plan: its row says both days, once.
+  const movedFrom =
+    (cardState === "approved" || cardState === "running") &&
+    freeze?.nextPlanStartsOnAfter === nextSubscription?.startsOn
+      ? freeze?.nextPlanStartsOn
+      : undefined;
   const row: Record<MiPlanRow, ReactNode> = {
     book: (
       <ActionRow
@@ -128,6 +134,7 @@ export function planInForce({
         <FreezeCard
           freeze={freeze}
           key="freeze"
+          nextPlanSaid={movedFrom !== undefined}
           onWithdrawn={onWithdrawn}
           planEndsOn={subscription.endsOn}
           state={cardState}
@@ -138,7 +145,7 @@ export function planInForce({
         <InfoRow
           icon="calendar"
           key="next"
-          note={`${nextSubscription.planName} · ya está pagado.`}
+          note={`${nextSubscription.planName} · ya está pagado.${movedFrom === undefined ? "" : ` Antes, el ${formatCivilDate(movedFrom)}.`}`}
           text={`Tu próximo plan empieza el ${formatCivilDate(nextSubscription.startsOn)}.`}
         />
       ),

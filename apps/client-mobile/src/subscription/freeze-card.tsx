@@ -42,11 +42,14 @@ function nextPlanOf({
  */
 export function FreezeCard({
   freeze,
+  nextPlanSaid = false,
   onWithdrawn,
   planEndsOn,
   state,
 }: {
   freeze: ClientFreezeDto;
+  /** The next plan's own row already says the day it moved to, and the one before. */
+  nextPlanSaid?: boolean;
   /** After a withdrawal (`true`), or when the request was decided first. */
   /** E14: a 409's sentence goes up with it, since the card may go away on reload. */
   onWithdrawn: (withdrawn: boolean, notice?: string) => void;
@@ -62,7 +65,7 @@ export function FreezeCard({
   const summary = freezeSummary(planEndsOn, freeze.startsOn, freeze.endsOn);
   const range = freezeRange(freeze.startsOn, freeze.endsOn);
   const tag = tags[state];
-  const nextPlan = nextPlanOf(freeze);
+  const nextPlan = nextPlanSaid ? null : nextPlanOf(freeze);
 
   const withdraw = async () => {
     setBusy(true);
