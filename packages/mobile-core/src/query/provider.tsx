@@ -1,8 +1,20 @@
 import NetInfo from "@react-native-community/netinfo";
 import { QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { createContext, type PropsWithChildren, useContext, useEffect, useMemo } from "react";
-import { AppState } from "react-native";
+import {
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { AppState, StyleSheet } from "react-native";
+import {
+  SafeAreaFrameContext,
+  SafeAreaInsetsContext,
+  SafeAreaProvider,
+} from "react-native-safe-area-context";
 
 import { OfflineBanner } from "../ui/offline-banner";
 import { createMobileQueryClient } from "./client";
@@ -22,6 +34,23 @@ const OfflineBannerShown = createContext(false);
 
 export function clearMobileQueryCache(): void {
   queryClient.clear();
+}
+
+/**
+ * What stands under the strip measures its own safe areas: with the strip over
+ * it, the phone's top bar is already taken, and the app's room for it doubled.
+ */
+function UnderBanner({ children }: PropsWithChildren) {
+  const insets = useContext(SafeAreaInsetsContext);
+  const frame = useContext(SafeAreaFrameContext);
+  // Kept from the first render: the provider only reads it once.
+  const [metrics] = useState(insets === null || frame === null ? null : { frame, insets });
+  if (metrics === null) return children;
+  return (
+    <SafeAreaProvider initialMetrics={metrics} style={styles.underBanner}>
+      {children}
+    </SafeAreaProvider>
+  );
 }
 
 type MobileQueryProviderProps = PropsWithChildren<{
@@ -79,7 +108,7 @@ export function MobileQueryProvider({ accountId, children }: MobileQueryProvider
   const content = (
     <OfflineBannerShown.Provider value>
       {bannerShown ? null : <OfflineBanner />}
-      {children}
+      {bannerShown ? children : <UnderBanner>{children}</UnderBanner>}
     </OfflineBannerShown.Provider>
   );
 
@@ -97,3 +126,5 @@ export function MobileQueryProvider({ accountId, children }: MobileQueryProvider
     </PersistQueryClientProvider>
   );
 }
+
+const styles = StyleSheet.create({ underBanner: { flex: 1 } });
