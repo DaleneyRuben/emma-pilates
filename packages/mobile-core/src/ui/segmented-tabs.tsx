@@ -5,7 +5,7 @@ import { colors, radii, shadows, spacing } from "./tokens";
 
 export type SegmentedTabsProps<Key extends string> = {
   accessibilityLabel?: string;
-  /** Each segment as wide as its words ask, where one carries a count (E-F18). */
+  /** Air beside the words, where a segment carries a count and `weight` shares the width (E-F18). */
   fit?: boolean;
   onSelect: (key: Key) => void;
   /** `disabled` marks a segment that cannot be chosen now (S10 after a payment is sent):
@@ -77,7 +77,8 @@ export function SegmentedTabs<Key extends string>({
 }
 
 const styles = StyleSheet.create({
-  fit: { flexBasis: "auto", flexGrow: 1, flexShrink: 1, paddingHorizontal: spacing.smd },
+  // No `flexGrow` here: it would win over the weight and keep equal widths.
+  fit: { paddingHorizontal: spacing.smd },
   label: { textAlign: "center" },
   segment: {
     alignItems: "center",

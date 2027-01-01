@@ -95,17 +95,18 @@ describe("SegmentedTabs", () => {
         fit
         onSelect={jest.fn()}
         options={[
-          { key: "new", label: "Nuevos" },
-          { key: "done", label: "Resueltos · 64" },
+          { key: "new", label: "Nuevos", weight: 9 },
+          { key: "done", label: "Resueltos · 64", weight: 17 },
         ]}
         selected="done"
       />,
     );
 
-    expect(screen.getByRole("tab", { name: "Resueltos · 64" })).toHaveStyle({
-      flexBasis: "auto",
-      flexGrow: 1,
-      paddingHorizontal: 6,
-    });
+    const widest = screen.getByRole("tab", { name: "Resueltos · 64" });
+    expect(widest).toHaveStyle({ flex: 17, paddingHorizontal: 6 });
+    expect(screen.getByRole("tab", { name: "Nuevos" })).toHaveStyle({ flex: 9 });
+    // Either one wins over `flex` on a phone, and the widths came out equal.
+    expect(StyleSheet.flatten(widest.props.style)).not.toHaveProperty("flexGrow");
+    expect(StyleSheet.flatten(widest.props.style)).not.toHaveProperty("flexBasis");
   });
 });
