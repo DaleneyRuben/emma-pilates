@@ -10,6 +10,7 @@ import {
   PrimaryButton,
   QueryFailure,
   ReceiptUploadingRow,
+  radii,
   Screen,
   spacing,
   surfaces,
@@ -158,6 +159,7 @@ const styles = StyleSheet.create({
   empty: {
     alignItems: "center",
     borderColor: colors.borderStrong,
+    borderRadius: radii.cell,
     borderStyle: "dashed",
     borderWidth: 1.5,
     gap: spacing.sm,
