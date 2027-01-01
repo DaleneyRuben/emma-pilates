@@ -133,7 +133,7 @@ describe('paid Evaluation: another receipt after a rejection', () => {
       select: { message: true },
     });
     expect(notice.message).toBe(
-      'Motivo: Es una imagen de un gato. Sube uno nuevo para mantener tu cita.',
+      'Motivo: Es una imagen de un gato. Sube uno nuevo para mantener tu evaluación.',
     );
 
     const page = await evaluations().listClientEvaluations(

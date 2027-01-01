@@ -36,7 +36,7 @@ describe('evaluationRescheduledNotice', () => {
         occurredAt: new Date('2026-11-25T15:00:00.000Z'),
       }),
     ).toMatchObject({
-      title: 'Evaluación reprogramada',
+      title: 'Evaluación cambiada',
       message:
         'Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.',
     });
@@ -51,9 +51,11 @@ describe('evaluationRescheduleRequiredNotice (BG-2)', () => {
         evaluationId: 'evaluation-1',
         startsAt: new Date('2026-12-14T14:30:00.000Z'),
         occurredAt: new Date('2026-12-10T15:00:00.000Z'),
-      }).message,
-    ).toBe(
-      'Se liberó tu evaluación del lun 14 dic, 10:30: elige otro horario.',
-    );
+      }),
+    ).toMatchObject({
+      title: 'Elige otro horario',
+      message:
+        'Se liberó tu evaluación del lun 14 dic, 10:30: elige otro horario.',
+    });
   });
 });
