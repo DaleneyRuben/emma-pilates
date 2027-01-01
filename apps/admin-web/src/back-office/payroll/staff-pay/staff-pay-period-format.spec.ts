@@ -39,7 +39,7 @@ describe("staff pay wording by period", () => {
     expect(roleLine(monicaDay, undefined)).toBe(
       "Instructora · Miércoles 16 dic",
     );
-    expect(roleLine(paulaDecember, undefined)).toBe("Coordinadora · Diciembre");
+    expect(roleLine(paulaDecember, undefined)).toBe("Coordinadora · diciembre");
     expect(roleLine(valeriaEvaluation, undefined)).toBe("Nutricionista");
     expect(roleLine(daniela, undefined)).toBe("Instructora");
 
@@ -94,7 +94,7 @@ describe("staff pay wording by period", () => {
       "Instructora · Semana 7–13 dic",
     );
     expect(panelLine(daniela, undefined)).toBe(
-      "Instructora · Noviembre de 2026",
+      "Instructora · noviembre de 2026",
     );
   });
 

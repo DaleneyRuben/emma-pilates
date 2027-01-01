@@ -20,6 +20,7 @@ import {
   roleLine,
   rowSummary,
   standingText,
+  periodLabelOf,
 } from "./staff-pay-format";
 
 const columns = createColumnHelper<StaffPayRowDto>();
@@ -35,7 +36,7 @@ const amountOf = (row: StaffPayRowDto) =>
 const payLabel = ({ statement }: StaffPayRowDto) =>
   statement.periodLabel === undefined
     ? `Pagar a ${statement.staffMemberName}`
-    : `Pagar a ${statement.staffMemberName} · ${statement.periodLabel}`;
+    : `Pagar a ${statement.staffMemberName} · ${periodLabelOf({ statement })}`;
 
 const hasReceipt = (row: StaffPayRowDto) =>
   row.hasReceipt && row.statement.salaryPaymentId !== null;
