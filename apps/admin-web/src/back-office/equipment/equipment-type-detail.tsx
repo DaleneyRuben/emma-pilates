@@ -26,7 +26,7 @@ function UnitRow({
 }) {
   const fault = unitFaults[piece.status];
   return (
-    <li className="flex flex-wrap items-center gap-x-3.5 min-h-[60px] border-t border-borde px-3 py-1">
+    <li className="flex min-h-[60px] flex-wrap items-center gap-x-3.5 px-3 py-1">
       <p className="min-w-[84px] flex-1 tipo-compacto-500 whitespace-nowrap">
         {pieceName(piece)}
       </p>
@@ -58,7 +58,7 @@ function StockFigures({
     [stock.damaged, stock.damaged === 1 ? "dañado" : "dañados"],
   ] as const;
   return (
-    <div className="flex flex-col gap-2.5 border-t border-borde p-3">
+    <div className="flex flex-col gap-2.5 p-3">
       <ul className="grid grid-cols-3 gap-2">
         {figures.map(([count, label]) => (
           <li key={label} className="flex flex-col">
@@ -133,11 +133,11 @@ export function TypeDetail({
       {holding.tracking === "quantity" ? (
         <StockFigures stock={holding.stock} onAction={onAction} />
       ) : holding.units.length === 0 ? (
-        <p className="border-t border-borde px-3 py-2.5 tipo-compacto">
+        <p className="px-3 py-2.5 tipo-compacto">
           Sin unidades en esta sucursal.
         </p>
       ) : (
-        <ul>
+        <ul className="lineas-suaves [--linea-desde:12px]">
           {holding.units.map((piece) => (
             <UnitRow key={piece.id} piece={piece} onAction={onAction} />
           ))}

@@ -93,7 +93,20 @@ function BranchEquipment({ branch }: { branch: Branch }) {
   const subtitle =
     holdings === undefined || openIssues.data === undefined
       ? `Sucursal ${branch.name}`
-      : `Sucursal ${branch.name} · ${plural(holdings.length, "tipo de equipo", "tipos de equipo")} · ${plural(openIssues.data.length, "falla abierta", "fallas abiertas")}`;
+      : [
+          `Sucursal ${branch.name}`,
+          plural(holdings.length, "tipo de equipo", "tipos de equipo"),
+          // None is said once, by the faults' own notice.
+          ...(openIssues.data.length === 0
+            ? []
+            : [
+                plural(
+                  openIssues.data.length,
+                  "falla abierta",
+                  "fallas abiertas",
+                ),
+              ]),
+        ].join(" · ");
   const sidePanel = panel.mode !== "closed" && panel.mode !== "archive";
   const title = panelTitle(panel);
   const content =
@@ -132,7 +145,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
         actions={
           administrator ? (
             <Button
-              variant={panel.mode === "create-type" ? "secondary" : "primary"}
+              variant={sidePanel ? "secondary" : "primary"}
               onClick={() => open({ mode: "create-type" })}
             >
               <Plus size={16} aria-hidden="true" />
