@@ -159,10 +159,7 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
     expect(transformValue(screen, "translateY")).toBeGreaterThan(100);
 
     await growTo(screen, 800);
-    await waitFor(() => expect(transformValue(screen, "translateY")).toBeCloseTo(0), {
-      // The reaction waits for Reanimated's own frame, late on a busy machine.
-      timeout: 4000,
-    });
+    await waitFor(() => expect(transformValue(screen, "translateY")).toBeCloseTo(0));
   });
 
   // At rest one finger belongs to what is under the image: the promotion

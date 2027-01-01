@@ -3,7 +3,7 @@ import type { LayoutChangeEvent } from "react-native";
 import { Gesture, type GestureType } from "react-native-gesture-handler";
 import {
   runOnJS,
-  useAnimatedReaction,
+  runOnUI,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -224,18 +224,18 @@ export function useZoom({
   }));
 
   // The view may grow with the zoom (a promotion): the shift keeps to its new edges.
-  useAnimatedReaction(
-    () => size.value,
-    ({ height, width }) => {
-      if (scale.value <= minZoom) return;
-      x.set(clampShift(x.get(), scale.value, width, contentWidth()));
-      y.set(clampShift(y.get(), scale.value, height, shownHeight()));
-    },
-  );
+  const keepToEdges = (height: number, width: number) => {
+    "worklet";
+    // Under this it is at rest or on its way back to 1×, which must not be cut short.
+    if (scale.value < snapBelow) return;
+    x.set(clampShift(x.get(), scale.value, width, contentWidth()));
+    y.set(clampShift(y.get(), scale.value, height, shownHeight()));
+  };
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { height, width } = event.nativeEvent.layout;
     size.set({ height, width });
+    runOnUI(keepToEdges)(height, width);
   };
 
   return {
