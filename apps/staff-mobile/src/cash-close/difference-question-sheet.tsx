@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     width: 40,
   },
   discChosen: { backgroundColor: colors.primary },
-  failure: { borderColor: colors.destructivo, marginBottom: spacing.sm },
+  failure: { marginBottom: spacing.sm },
   label: { flex: 1 },
   question: { marginBottom: spacing.sm, marginTop: spacing.smLg },
   row: {

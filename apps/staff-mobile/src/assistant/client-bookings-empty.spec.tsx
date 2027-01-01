@@ -42,7 +42,7 @@ describe("Assistant Client Bookings empty state", () => {
       within(screen.getByTestId("bookings-empty")).getByText("No tiene reservas próximas"),
     ).toBeOnTheScreen();
     const action = screen.getByTestId("empty-state-action");
-    expect(action).toHaveStyle({ marginTop: 8, minWidth: 220 });
+    expect(action).toHaveStyle({ marginTop: 8, width: "100%" });
 
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
     // Redesign E-R01: no banner, the header names her; the Branch line follows.

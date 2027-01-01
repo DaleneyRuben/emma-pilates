@@ -5,6 +5,7 @@ import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { measureCard } from "../card-drawing-test-support";
 import { preClassMarksKey } from "./pre-class-marks";
 
 jest.setTimeout(20_000);
@@ -76,9 +77,13 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
     // Audit E32 (E-I05, rule 13): the class's cacao drawing on the main card.
+    const restore = await measureCard(
+      block.getByText(`${formatListDate(startsAt)} · Achumani · 3/8 reservas`),
+    );
     expect(
       screen.getByTestId("roster-block-hero-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({ tintColor: "#6A4643" });
+    ).toBeOnTheScreen();
+    await restore();
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();

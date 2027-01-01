@@ -1,6 +1,6 @@
-import { Chevron, colors, Glyph, radii, spacing, Text } from "@pilates/mobile-core";
+import { BranchPickerPill, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { FilterChips } from "./filter-chips";
 
@@ -29,18 +29,13 @@ export function BranchField({
   selectedName: string;
 }) {
   const [open, setOpen] = useState(false);
-  const words = (
-    <>
-      <Glyph color={colors.text} name="pin" size={16} strokeWidth={1.7} />
-      <Text style={styles.label} variant="compacto">
-        Sucursal <Text variant="compacto-600">{selectedName}</Text>
-      </Text>
-    </>
-  );
   if (options.length < 2) {
     return (
       <View style={styles.line} testID="branch-field-fixed">
-        {words}
+        <Glyph color={colors.text} name="pin" size={16} strokeWidth={1.7} />
+        <Text style={styles.label} variant="compacto">
+          Sucursal <Text variant="compacto-600">{selectedName}</Text>
+        </Text>
       </View>
     );
   }
@@ -63,27 +58,16 @@ export function BranchField({
     );
   }
   return (
-    <Pressable
-      accessibilityLabel={`Sucursal: ${selectedName}`}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: false }}
+    <BranchPickerPill
+      name={selectedName}
       onPress={() => setOpen(true)}
-      style={[styles.line, styles.capsule]}
+      open={false}
       testID="branch-field"
-    >
-      {words}
-      <Chevron direction="down" flush size={16} tone="primary" />
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  capsule: {
-    backgroundColor: colors.card,
-    borderRadius: radii.pill,
-    minHeight: 44,
-    paddingHorizontal: 14,
-  },
   label: { flexShrink: 1 },
   line: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: spacing.sm },
 });
