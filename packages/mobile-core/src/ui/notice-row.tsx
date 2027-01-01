@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
   failure: {
     alignItems: "center",
     backgroundColor: "transparent",
+    borderWidth: 0,
     gap: spacing.smLg,
     justifyContent: "flex-start",
     paddingHorizontal: 0,
