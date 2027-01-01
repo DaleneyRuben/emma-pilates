@@ -11,6 +11,7 @@ export type FilterOption = { id: string; label: string };
  */
 export function FilterChips({
   cardInset,
+  edgeToEdge = false,
   label,
   onSelect,
   options,
@@ -22,6 +23,8 @@ export function FilterChips({
 }: {
   /** The side padding of the closed card the strip sits in, where it fades (344u). */
   cardInset?: number;
+  /** The strip slides to the screen's sides, so the next chip shows past the margin. */
+  edgeToEdge?: boolean;
   /** What the row chooses, for a screen reader. */
   label?: string;
   onSelect: (id: string) => void;
@@ -70,9 +73,13 @@ export function FilterChips({
       accessibilityLabel={label}
       accessibilityRole={role === "tab" ? "tablist" : undefined}
       horizontal
-      contentContainerStyle={[styles.chips, roomy && styles.roomy]}
+      contentContainerStyle={[
+        styles.chips,
+        roomy && styles.roomy,
+        edgeToEdge && styles.edgeContent,
+      ]}
       showsHorizontalScrollIndicator={false}
-      style={styles.strip}
+      style={[styles.strip, edgeToEdge && styles.edge]}
       testID={testID}
     >
       {chips}
@@ -83,6 +90,8 @@ export function FilterChips({
 const styles = StyleSheet.create({
   // The chips' hit slop reaches past the strip's edge.
   chips: { gap: spacing.sm, paddingVertical: 3 },
+  edge: { marginHorizontal: -spacing.lg },
+  edgeContent: { paddingHorizontal: spacing.lg },
   roomy: { gap: spacing.md },
   wrapped: { flexDirection: "row", flexWrap: "wrap" },
   strip: { flexGrow: 0, flexShrink: 0 },

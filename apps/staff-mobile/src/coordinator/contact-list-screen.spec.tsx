@@ -124,6 +124,13 @@ describe("E-K01 Para contactar", () => {
   });
 
   // E-K02: her name › opens the ficha; WhatsApp and the phone button.
+  // STA-040: on a narrow phone the third list shows past the margin.
+  it("slides the three lists to the screen's sides", async () => {
+    const { screen } = await openContactList();
+
+    expect(screen.getByLabelText("Qué lista ver")).toHaveStyle({ marginHorizontal: -16 });
+  });
+
   it("opens her sheet with WhatsApp and «Llamar», and her name opens the ficha", async () => {
     const { screen } = await openContactList(
       coordinatorRoutes({
