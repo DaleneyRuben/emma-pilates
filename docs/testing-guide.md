@@ -11345,7 +11345,7 @@ F. **Sueldos.** **Dinero › Sueldos › Personal** on the current month.
    «Noviembre cierra el 30. Para pagarle antes a una instructora, elige
    «Otro período».» (on the 1st only «Noviembre cierra el 30.»; **Otro
    período** then opens the whole month). Each person still to approve has a white card: name,
-   «Entrenadora · Noviembre de 2026» (her Role in her gender), the total
+   «Entrenadora · noviembre de 2026» (her Role in her gender), the total
    large, one line per concept, **Ver las N líneas**, and a solid **Aprobar
    Bs …**. Until it can be approved the button is grey: «Se aprueba desde el
    1 de diciembre», and the Coordinator's card («Coordinadora · …») adds
