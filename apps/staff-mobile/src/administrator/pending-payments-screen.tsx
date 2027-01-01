@@ -37,6 +37,7 @@ import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { ReviewColumn } from "../ui/review-column";
 import { ReviewPaymentScreen } from "./review-payment-screen";
 import {
   reviewedItems,
@@ -105,7 +106,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
       : [getListPendingPaymentsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const header = <BackBar onBack={() => navigation.goBack()} title="Pagos" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Pagos" />;
   // Audit E1 (decision 7, D02T/D04T): on a tablet the chosen payment's review stands beside the list.
   const tablet = useIsTablet();
   const listed = pending.data?.status === 200 ? pending.data.data : [];
@@ -289,7 +290,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
   return (
     <Screen style={styles.screen}>
       {header}
-      {list}
+      <ReviewColumn>{list}</ReviewColumn>
       {toastView}
     </Screen>
   );

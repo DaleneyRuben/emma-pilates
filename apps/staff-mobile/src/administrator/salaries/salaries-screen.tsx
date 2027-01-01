@@ -28,6 +28,7 @@ import { BackBar } from "../../ui/back-bar";
 import { totalCard, bodyScroll, RowCard } from "../../ui/card-pieces";
 import { PersonRow, personRowLine } from "../../ui/person-row";
 import { useIsTablet } from "../../ui/use-is-tablet";
+import { ReviewColumn } from "../../ui/review-column";
 import { PaySalaryScreen } from "./pay-salary-screen";
 import { SalariesReviewNotice, useOpenAttendanceReviews } from "./salaries-review-notice";
 import { salaryAmount, salarySubtitle } from "./salary-format";
@@ -98,7 +99,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
   const refreshControl = usePullToRefresh(queryKeys);
   const dismiss = () => navigation.setParams({ paid: undefined });
   const notice = useStickyNotice(route.params?.paid, dismiss);
-  const header = <BackBar onBack={() => navigation.goBack()} title="Sueldos" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Sueldos" />;
   // Audit E1 (decision 7, D32T): on a tablet the chosen payment stands beside Sueldos.
   const tablet = useIsTablet();
   const toPayRows =
@@ -222,7 +223,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
   return (
     <Screen style={styles.screen}>
       {header}
-      {list}
+      <ReviewColumn>{list}</ReviewColumn>
       {toast}
     </Screen>
   );

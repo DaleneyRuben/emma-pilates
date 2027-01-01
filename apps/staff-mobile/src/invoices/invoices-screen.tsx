@@ -23,6 +23,7 @@ import { unknownFigure } from "../ui/home-tile";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { ReviewColumn } from "../ui/review-column";
 import { InvoiceScreen } from "./invoice-screen";
 
 type InvoicesNavigation = {
@@ -126,7 +127,7 @@ export function InvoicesScreen() {
     );
   }
 
-  const header = <BackBar onBack={() => navigation.goBack()} title="Facturas" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Facturas" />;
   const scroll = (
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       {tabs}
@@ -158,7 +159,7 @@ export function InvoicesScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      {scroll}
+      <ReviewColumn>{scroll}</ReviewColumn>
     </Screen>
   );
 }

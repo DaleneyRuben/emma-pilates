@@ -194,7 +194,7 @@ export function AvailabilityScreen() {
     );
     if (tablet) {
       return (
-        <Screen style={styles.screen}>
+        <Screen decoration="none" style={styles.screen}>
           <ListDetail
             detail={detail}
             list={
@@ -260,7 +260,7 @@ export function AvailabilityScreen() {
     return (
       // Audit SF-09 (N05T, N07T): the shared 377 pt list with its hairline,
       // the page's header heading the list column.
-      <Screen style={styles.screen}>
+      <Screen decoration="none" style={styles.screen}>
         <ListDetail
           detail={detail}
           list={

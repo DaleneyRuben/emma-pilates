@@ -31,6 +31,7 @@ import { freezeDecidedDetail } from "./freeze-format";
 import { FreezeRow } from "./freeze-row";
 import { ReviewFreezeScreen } from "./review-freeze-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { ReviewColumn } from "../ui/review-column";
 
 type FreezesNavigation = {
   goBack: () => void;
@@ -62,7 +63,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   const fetcher = useStaffFetcher();
   const requested = useListRequestedFreezes({ fetcher, query: { refetchOnMount: "always" } });
   const decided = useListDecidedFreezes({ fetcher, query: { refetchOnMount: "always" } });
-  const header = <BackBar onBack={() => navigation.goBack()} title="Pausas" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Pausas" />;
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands beside the list.
   const tablet = useIsTablet();
   const toDecide = requested.data?.status === 200 ? requested.data.data : [];
@@ -200,7 +201,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   return (
     <Screen style={styles.screen}>
       {header}
-      {list}
+      <ReviewColumn>{list}</ReviewColumn>
       {toast}
     </Screen>
   );

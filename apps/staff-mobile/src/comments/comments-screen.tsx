@@ -39,6 +39,7 @@ import { CommentsList, FilterButton } from "./comments-list";
 import { CommentScreen } from "./comment-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { ReviewColumn } from "../ui/review-column";
 
 // One more page each time «Ver más comentarios» is tapped.
 const pageStep = 50;
@@ -90,6 +91,7 @@ export function CommentsScreen() {
   const split = tablet && panel.chosenId !== null;
   const header = (
     <ScreenTopBar
+      tabletWidth={560}
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
@@ -235,7 +237,7 @@ export function CommentsScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      {list}
+      <ReviewColumn>{list}</ReviewColumn>
       {sheet}
     </Screen>
   );
