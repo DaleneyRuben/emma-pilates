@@ -23,6 +23,7 @@ numbered tests.
 | Email verification           | Confirm that an unknown token returns `invalid`; complete a real verification with the token from `.data/email-capture` (Test 34) | On the iOS Simulator the link opens nothing until gate 9; on Android it opens the app (Test 57)                                                                                                    |
 | Login and logout             | Log in from the mobile app, restore the protected credential at startup, inspect identity in Swagger, and revoke it             | Log out from Perfil with a confirmation in both apps (Test 9)                                                                                                  |
 | Login throttling             | Confirm repeated failures temporarily stop password checks and return `Retry-After`                                             | Use a made-up email so you do not throttle an Account you need                                                                                                |
+| A full password line | Send more sign-ins at once than the server can check: sign-in and sign-up say «Danos unos segundos.» with the countdown, and «Demasiados intentos.» stays for failed tries (Test 306) | The line is hard to fill on a fast laptop: slow the API down as the test says |
 | Email request limits         | Fill the device or network budget for registration, resend, email correction, and recovery: the API answers `429` `authentication_email_throttled` with `Retry-After`, and the apps and admin web show «Demasiadas solicitudes…» with the wait (Test 5 G) | Every admitted request counts, even one for an unknown address or a suppressed email; reset by marking your local `email_requested` rows deleted |
 | Account security             | Request recovery from mobile, reject expired links before password entry, and complete activation and recovery with the token captured under `.data/email-capture` (Test 34) | On Android the links open the app's screens (Test 57); on the iOS Simulator only the automated tests reach them until gate 9                                                        |
 | Mobile development builds    | Install the EAS development builds of both apps on the iPhone 16 Pro and iPad Simulators and the Android emulator, run them against Metro, and run the Maestro journeys on them (Test 45) | Each new native build spends one of the free plan's monthly builds; push notifications are Test 46 |
@@ -16569,3 +16570,34 @@ E. **A trainer with attendance to save (V03-05).**
 F. **Horario in the Staff app (V13-9).**
    - With «Días adelante que una clienta puede reservar» in 8, the last button of the days is **Otra** and opens the days left. With 7 or fewer there is no **Otra**. **Evaluaciones** reaches 30 days ahead.
    - Choose a day in **Evaluaciones** that **Clases** does not reach and change to **Clases**: it is today.
+
+## Test 306: the password line is full (2026-12-31)
+
+The server checks one password at a time and a request waits 15 seconds at most ([ADR-0120](./adr/0120-check-one-password-at-a-time.md)). The server goes out before the web and the apps. There is no migration.
+
+Use a copy of the fixtures. Start the API slowed down, as production is, or a laptop empties the line too soon (macOS): from `apps/backend`, `taskpolicy -b node --env-file=.env dist/src/main.js`.
+
+1. Save this as `fill.mjs` in a scratch folder. It sends 1,000 correct sign-ins in about 20 seconds, under the general limit of 1,200 a minute:
+
+   ```js
+   const url = `${process.env.API_URL ?? "http://127.0.0.1:3100"}/api/v1/authentication-sessions`;
+   const body = JSON.stringify({ email: "lucia@example.com", password: "emma-local-2026" });
+   const answers = {};
+   const signIn = async () => {
+     const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+     const { code = "signed in" } = await response.json();
+     answers[code] = (answers[code] ?? 0) + 1;
+   };
+   const sent = [];
+   for (let n = 0; n < 1_000; n += 1) {
+     sent.push(signIn());
+     await new Promise((resolve) => setTimeout(resolve, 20));
+   }
+   await Promise.allSettled(sent);
+   console.log(answers);
+   ```
+
+2. Write the address and the password of a fixture Account on the sign-in screen. Run `node fill.mjs`, wait 6 seconds and press **Iniciar sesión** before 15. The button stays busy for 15 seconds. Then a box with the clock says «Danos unos segundos.» and «Podrás intentarlo en 0:05.», counting down, with the button off. If it signs you in instead, the request reached its turn just in time: wait a minute and repeat. At zero the box goes and the button works. The same in the Client app, the Staff app and the admin web.
+3. Wait a minute. In the Client app fill **Crea tu cuenta** and do the same with **Crear cuenta**: the same two lines above the form, what was typed stays, and no email is captured. It never says «Demasiadas solicitudes…» nor promises a link. Once the script ends, **Crear cuenta** works with the same address at once.
+4. Seven wrong passwords in a row still say «Demasiados intentos.» (Test 5 F), on the same screen.
+5. An installed app older than this text shows the one it has for any wait, with the same countdown: «Demasiados intentos.» at sign-in and «Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.» at sign-up.

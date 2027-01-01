@@ -100,7 +100,9 @@ describe('Administrator Client directory «Por vencer» and «Sin reservar» (Po
             ...(shape.cancelled
               ? {
                   state: 'CANCELLED',
-                  cancelledAt: new Date('2027-01-01T00:00:00.000Z'),
+                  // Both fixed: a cancellation never comes before its booking.
+                  createdAt: new Date('2026-09-20T12:00:00.000Z'),
+                  cancelledAt: new Date('2026-09-20T13:00:00.000Z'),
                   cancelledByAccountId: created.account!.id,
                   cancellationCause: 'CLIENT_REQUEST',
                 }

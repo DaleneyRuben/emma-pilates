@@ -87,7 +87,7 @@ Each of these has its own skill:
 
 The machine is shared with her, so:
 
-- run at most **two devices** at once;
+- run **one device** at a time;
 - shut down everything you started after each round (emulators, Simulators, Gradle, Metro, servers);
 - never create new Simulators or AVDs;
 - leave the iPhone 17 Pro Max to her.

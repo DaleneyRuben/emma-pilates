@@ -18,6 +18,7 @@ import {
   LoginThrottledError,
 } from '../src/system-identity/authentication/login';
 import type { AuthenticatedPrincipal } from '../src/system-identity/authentication/resolve-authenticated-principal';
+import { PasswordChecksBusyError } from '../src/system-identity/security/password-check-queue';
 
 describe('authentication (e2e)', () => {
   let app: INestApplication<App>;
@@ -109,6 +110,24 @@ describe('authentication (e2e)', () => {
           expect.objectContaining({
             code: 'login_throttled',
             detail: 'Login is temporarily unavailable. Try again later',
+          }),
+        );
+      });
+  });
+
+  it('tells a Login that waited too long from a throttled one', async () => {
+    executeLogin.mockRejectedValue(new PasswordChecksBusyError(5));
+
+    await request(app.getHttpServer())
+      .post('/api/v1/authentication-sessions')
+      .send({ email: 'ana@example.com', password: 'correct password' })
+      .expect('Retry-After', '5')
+      .expect(429)
+      .expect(({ body }) => {
+        expect(body).toEqual(
+          expect.objectContaining({
+            code: 'password_checks_busy',
+            detail: 'Too many password checks at once. Try again later',
           }),
         );
       });

@@ -21,7 +21,7 @@ import { useIsTablet, useWideScreen } from "../ui/tablet-layout";
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
-import { limitLogin } from "./request-limit-copy";
+import { limitLogin, passwordLineFull } from "./request-limit-copy";
 
 const loginSchema = z.object({
   // The keyboard adds a space after a suggested address (V03-35).
@@ -47,7 +47,7 @@ export type BiometricLock = {
 };
 
 export type LoginSubmissionResult =
-  { status: "rejected" } | { retryAfterSeconds: number; status: "throttled" };
+  { status: "rejected" } | { busy?: true; retryAfterSeconds: number; status: "throttled" };
 
 type LoginScreenProps = {
   /** A one-time message, such as the one left by closing the Account. */
@@ -118,6 +118,7 @@ export function LoginScreen({
       : logoWidths.tabletAlone;
   const submitRow = useRef<View>(null);
   const [retryAfterSeconds, startRetryWait] = useCountdown();
+  const [waitMessage, setWaitMessage] = useState(limitLogin);
   const {
     control,
     formState: { errors, isSubmitting },
@@ -145,6 +146,7 @@ export function LoginScreen({
     }
 
     if (result?.status === "throttled") {
+      setWaitMessage(result.busy ? passwordLineFull : limitLogin);
       startRetryWait(result.retryAfterSeconds);
     }
   });
@@ -207,7 +209,7 @@ export function LoginScreen({
                 ) : null}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
-                    message={limitLogin}
+                    message={waitMessage}
                     remainingSeconds={retryAfterSeconds}
                     surface="sheet"
                     waitLabel="Podrás intentarlo en"

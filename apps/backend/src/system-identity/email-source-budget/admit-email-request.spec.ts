@@ -12,10 +12,16 @@ const dependencies = (wait: number) => {
     Promise.resolve(wait),
   );
 
+  const giveBack = jest.fn<EmailSourceBudgetGateway['giveBack']>(() =>
+    Promise.resolve(),
+  );
+
   return {
     admit,
+    giveBack,
     dependencies: {
-      gateway: { admit },
+      gateway: { admit, giveBack },
+      newId: () => 'event-id',
       digestSignal: (value: string) => Buffer.from(`digest:${value}`),
       now: () => now,
     },
@@ -36,6 +42,7 @@ describe('admitEmailRequest (BE-012)', () => {
     );
 
     expect(admit).toHaveBeenCalledWith({
+      eventId: 'event-id',
       group: 'verification',
       clientDigest: Buffer.from('digest:client:installation-identifier-1'),
       networkDigest: Buffer.from('digest:network:198.51.100.7'),
@@ -43,6 +50,23 @@ describe('admitEmailRequest (BE-012)', () => {
       expiresAt: new Date('2026-10-02T15:00:00.000Z'),
       waitSeconds: expect.any(Function) as unknown,
     });
+  });
+
+  it('answers how to give the admitted request back', async () => {
+    const { giveBack, dependencies: deps } = dependencies(0);
+
+    const undo = await admitEmailRequest(
+      {
+        group: 'verification',
+        clientIdentifier: null,
+        networkAddress: '198.51.100.7',
+      },
+      deps,
+    );
+    expect(giveBack).not.toHaveBeenCalled();
+    await undo();
+
+    expect(giveBack).toHaveBeenCalledWith({ eventId: 'event-id', now });
   });
 
   it('decides with the budget of the request’s group', async () => {

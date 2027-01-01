@@ -83,6 +83,28 @@ describe("createSessionApi", () => {
     });
   });
 
+  // ADR-0120: the server has too many passwords to check at once, so the wait
+  // says nothing about this person's own attempts.
+  it("tells a full password line from too many attempts", async () => {
+    const api = createSessionApi({
+      baseUrl: "https://api.example.com/api/v1",
+      fetch: jest.fn().mockResolvedValue(
+        new Response(JSON.stringify({ code: "password_checks_busy", status: 429 }), {
+          headers: { "Retry-After": "5" },
+          status: 429,
+        }),
+      ),
+    });
+
+    await expect(
+      api.login({
+        clientIdentifier: "installation-1",
+        email: "ana@example.com",
+        password: "correct",
+      }),
+    ).resolves.toEqual({ busy: true, retryAfterSeconds: 5, status: "throttled" });
+  });
+
   it("resolves the current Account through the generated API client", async () => {
     const fetchMock = jest.fn().mockResolvedValue(
       new Response(

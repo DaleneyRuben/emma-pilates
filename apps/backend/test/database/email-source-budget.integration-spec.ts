@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { jest } from '@jest/globals';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import {
@@ -71,6 +71,7 @@ describe('Email source budget persistence (BE-012)', () => {
 
     await expect(
       gateway.admit({
+        eventId: randomUUID(),
         group: 'password_recovery',
         clientDigest,
         networkDigest,
@@ -93,6 +94,32 @@ describe('Email source budget persistence (BE-012)', () => {
         expiresAt: new Date(now.getTime() + day),
       }),
     ]);
+  });
+
+  it('gives back only the named request, keeping its row', async () => {
+    const networkDigest = digest();
+    const admit = async (eventId: string) =>
+      gateway.admit({
+        eventId,
+        group: 'verification',
+        clientDigest: null,
+        networkDigest,
+        now,
+        expiresAt: new Date(now.getTime() + day),
+        waitSeconds: () => 0,
+      });
+    const [kept, undone] = [randomUUID(), randomUUID()];
+    await admit(kept);
+    await admit(undone);
+
+    await gateway.giveBack({ eventId: undone, now });
+
+    expect((await eventsFor(networkDigest)).map(({ id }) => id)).toEqual([
+      kept,
+    ]);
+    await expect(
+      prisma.authenticationThrottleEvent.findUnique({ where: { id: undone } }),
+    ).resolves.toMatchObject({ deletedAt: now });
   });
 
   it('counts only the live request events of the group in the last day', async () => {
@@ -150,6 +177,7 @@ describe('Email source budget persistence (BE-012)', () => {
     });
 
     await gateway.admit({
+      eventId: randomUUID(),
       group: 'verification',
       clientDigest,
       networkDigest,
@@ -173,6 +201,7 @@ describe('Email source budget persistence (BE-012)', () => {
 
     await expect(
       gateway.admit({
+        eventId: randomUUID(),
         group: 'verification',
         clientDigest: digest(),
         networkDigest,
@@ -193,6 +222,7 @@ describe('Email source budget persistence (BE-012)', () => {
     });
 
     await gateway.admit({
+      eventId: randomUUID(),
       group: 'verification',
       clientDigest: null,
       networkDigest,
@@ -211,6 +241,7 @@ describe('Email source budget persistence (BE-012)', () => {
     const networkDigest = digest();
     const admit = () =>
       gateway.admit({
+        eventId: randomUUID(),
         group: 'verification',
         clientDigest: digest(),
         networkDigest,
@@ -235,6 +266,7 @@ describe('Email source budget persistence (BE-012)', () => {
 
     await expect(
       gateway.admit({
+        eventId: randomUUID(),
         group: 'verification',
         clientDigest: null,
         networkDigest,

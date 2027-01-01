@@ -1,5 +1,6 @@
 import { AuthenticationFailedError } from './authenticate-credentials';
 import { login, LoginThrottledError } from './login';
+import { PasswordChecksBusyError } from '../security/password-check-queue';
 
 describe('login', () => {
   const now = new Date('2026-08-31T12:00:00.000Z');
@@ -71,6 +72,20 @@ describe('login', () => {
       occurredAt: now,
       expiresAt: new Date('2026-08-31T13:00:00.000Z'),
     });
+    expect(dependencies.completeLogin).not.toHaveBeenCalled();
+  });
+
+  it('does not count a password that was never checked as a failed one', async () => {
+    const dependencies = createDependencies();
+    dependencies.verifyPassword.mockRejectedValue(
+      new PasswordChecksBusyError(5),
+    );
+
+    await expect(login(command, dependencies)).rejects.toBeInstanceOf(
+      PasswordChecksBusyError,
+    );
+
+    expect(dependencies.recordFailedCredentialCheck).not.toHaveBeenCalled();
     expect(dependencies.completeLogin).not.toHaveBeenCalled();
   });
 

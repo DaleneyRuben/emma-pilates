@@ -26,12 +26,13 @@ import {
 import { CorrectPendingClientEmail } from '../src/system-identity/registration/correct-pending-client-email';
 import { RegisterClient } from '../src/system-identity/registration/register-client';
 import { ResendPendingClientVerification } from '../src/system-identity/registration/resend-pending-client-verification';
+import { PasswordChecksBusyError } from '../src/system-identity/security/password-check-queue';
 
 type Admission = (command: {
   group: 'verification' | 'password_recovery';
   clientIdentifier: string | null;
   networkAddress: string;
-}) => Promise<void>;
+}) => Promise<() => Promise<void>>;
 
 const installation = 'installation-identifier-0001';
 const adminClientCookie = `__Host-emma-admin-client=${'c'.repeat(43)}`;
@@ -65,7 +66,8 @@ const endpoints = [
 describe('client and network email budgets (e2e)', () => {
   let app: INestApplication<App>;
   let document: OpenAPIObject;
-  const admit = jest.fn<Admission>(() => Promise.resolve());
+  const giveBack = jest.fn(() => Promise.resolve());
+  const admit = jest.fn<Admission>(() => Promise.resolve(giveBack));
   const register = jest.fn<RegisterClient['execute']>(() =>
     Promise.resolve({
       email: 'ana@example.com',
@@ -167,6 +169,44 @@ describe('client and network email budgets (e2e)', () => {
       }
     },
   );
+
+  // Everyone on the studio's Wi-Fi shares one budget (ADR-0120).
+  it('gives the request back when the sign-up waited too long to be hashed', async () => {
+    register.mockRejectedValueOnce(new PasswordChecksBusyError(5));
+
+    await request(app.getHttpServer())
+      .post('/api/v1/client-registrations')
+      .send(endpoints[0].body)
+      .expect('Retry-After', '5')
+      .expect(429)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({ code: 'password_checks_busy' }),
+      );
+
+    expect(giveBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('still says when to try again if the request cannot be given back', async () => {
+    register.mockRejectedValueOnce(new PasswordChecksBusyError(5));
+    giveBack.mockRejectedValueOnce(new Error('database unavailable'));
+
+    await request(app.getHttpServer())
+      .post('/api/v1/client-registrations')
+      .send(endpoints[0].body)
+      .expect('Retry-After', '5')
+      .expect(429);
+  });
+
+  it('keeps counting a request that failed in any other way', async () => {
+    register.mockRejectedValueOnce(new Error('database unavailable'));
+
+    await request(app.getHttpServer())
+      .post('/api/v1/client-registrations')
+      .send(endpoints[0].body)
+      .expect(500);
+
+    expect(giveBack).not.toHaveBeenCalled();
+  });
 
   it('falls back to the network lane without a valid client identifier', async () => {
     await request(app.getHttpServer())

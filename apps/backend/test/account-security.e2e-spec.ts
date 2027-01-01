@@ -18,6 +18,7 @@ import {
 import { CurrentPasswordIncorrectError } from '../src/system-identity/account-security/change-password';
 import { authenticatedPrincipalResolver } from '../src/system-identity/authentication/authentication.controller';
 import type { AuthenticatedPrincipal } from '../src/system-identity/authentication/resolve-authenticated-principal';
+import { PasswordChecksBusyError } from '../src/system-identity/security/password-check-queue';
 
 describe('Account security (e2e)', () => {
   let app: INestApplication<App>;
@@ -87,6 +88,21 @@ describe('Account security (e2e)', () => {
       .send({ token: 'one-time-secret', password: 'new password' })
       .expect(200)
       .expect({ status: 'activated' });
+  });
+
+  // A 429 and not a 503: the apps read a server failure as «it may have been
+  // saved all the same», and this password certainly was not.
+  it('says when to try again if saving a password waited too long', async () => {
+    activate.mockRejectedValueOnce(new PasswordChecksBusyError(5));
+
+    await request(app.getHttpServer())
+      .post('/api/v1/account-activations')
+      .send({ token: 'one-time-secret', password: 'new password' })
+      .expect('Retry-After', '5')
+      .expect(429)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({ code: 'password_checks_busy' }),
+      );
   });
 
   it('accepts every well-formed password-recovery request neutrally', async () => {

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Provider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Environment } from '../../config/environment';
@@ -19,6 +20,7 @@ export const emailSourceBudgetProviders = (prisma: symbol): Provider[] => [
         gateway: new PrismaEmailSourceBudgetGateway(client),
         digestSignal: authenticationDigest(config),
         now: () => new Date(),
+        newId: randomUUID,
       };
 
       return (command: Parameters<typeof admitEmailRequest>[0]) =>

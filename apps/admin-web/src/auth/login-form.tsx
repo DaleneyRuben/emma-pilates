@@ -35,6 +35,14 @@ const loginSchema = z.object({
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
+
+// The first is for this person's or network's own failed attempts; the second
+// for a server with too many passwords to check at once (ADR-0120).
+const waitMessages: Partial<Record<string, string>> = {
+  login_throttled: "Demasiados intentos. Intenta de nuevo en un momento.",
+  password_checks_busy: "Danos unos segundos.",
+};
+
 type Failure = "rejected" | "untrusted" | "unavailable" | null;
 
 // ADR-0029: one neutral message for every rejected Login; the throttled
@@ -43,6 +51,7 @@ export function LoginForm({ redirect }: { redirect: string | undefined }) {
   const startSession = useStartSession();
   const [failure, setFailure] = useState<Failure>(null);
   const [waitSeconds, startWait] = useCountdown();
+  const [waitMessage, setWaitMessage] = useState("");
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -61,7 +70,9 @@ export function LoginForm({ redirect }: { redirect: string | undefined }) {
         redirect,
       );
     } catch (error) {
-      if (isApiError(error) && error.code === "login_throttled") {
+      const wait = isApiError(error) ? waitMessages[error.code] : undefined;
+      if (isApiError(error) && wait !== undefined) {
+        setWaitMessage(wait);
         startWait(error.problem.retryAfterSeconds ?? 30);
       } else if (isApiError(error) && error.code === "authentication_failed") {
         setFailure("rejected");
@@ -116,7 +127,7 @@ export function LoginForm({ redirect }: { redirect: string | undefined }) {
         />
         {throttled ? (
           <WaitNotice
-            message="Demasiados intentos. Intenta de nuevo en un momento."
+            message={waitMessage}
             seconds={waitSeconds}
             waitLabel="Podrás intentarlo en"
           />

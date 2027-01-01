@@ -198,17 +198,12 @@ describe("Client registration (01) acquisition channel", () => {
 });
 
 describe("Client registration (01) under the device or network limit", () => {
-  const limited = (seconds: number) =>
+  const limited = (seconds: number, code = "authentication_email_throttled") =>
     createApiMock({
       register: jest
         .fn()
         .mockRejectedValue(
-          new AuthenticationApiError(
-            "Client registration failed with 429",
-            429,
-            "authentication_email_throttled",
-            seconds,
-          ),
+          new AuthenticationApiError("Client registration failed with 429", 429, code, seconds),
         ),
     });
 
@@ -236,6 +231,20 @@ describe("Client registration (01) under the device or network limit", () => {
     expect(
       screen.queryByText("No pudimos crear la cuenta. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled();
+    expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("Lucía Mendoza");
+  });
+
+  // ADR-0120: no email was asked for, so it promises no link.
+  it("asks for a few seconds when the server's password line is full", async () => {
+    const screen = await openRegistration(limited(5, "password_checks_busy"));
+
+    await fillForm(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(screen.getByRole("alert", { name: "Danos unos segundos." })).toBeOnTheScreen();
+    expect(screen.getByText("Podrás intentarlo en 0:05.")).toBeOnTheScreen();
+    expect(screen.queryByText(/Demasiadas solicitudes/)).toBeNull();
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled();
     expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("Lucía Mendoza");
   });

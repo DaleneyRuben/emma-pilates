@@ -154,6 +154,28 @@ describe("AW01 Login", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  // Nobody is told they tried too often when the server is only busy.
+  it("asks for a few seconds when the line for password checks is full", async () => {
+    server.use(
+      http.post(apiUrl(loginPath), () =>
+        problemResponse(429, "password_checks_busy", {
+          headers: { "Retry-After": "5" },
+        }),
+      ),
+    );
+    const { user } = renderAdmin("/iniciar-sesion");
+
+    await fillLogin(user);
+
+    const wait = await screen.findByRole("status");
+    expect(wait).toHaveTextContent("Danos unos segundos.");
+    expect(wait).toHaveTextContent("Podrás intentarlo en 0:05.");
+    expect(wait).not.toHaveTextContent("Demasiados intentos");
+    expect(
+      screen.getByRole("button", { name: "Iniciar sesión" }),
+    ).toBeDisabled();
+  });
+
   it("asks for a valid email and a password before calling the backend", async () => {
     const { user } = renderAdmin("/iniciar-sesion");
 

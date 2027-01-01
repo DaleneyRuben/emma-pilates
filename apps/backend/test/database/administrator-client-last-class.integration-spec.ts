@@ -102,7 +102,9 @@ describe('Administrator Client directory «Última clase» (PostgreSQL)', () => 
           ...(shape.bookingCancelled
             ? {
                 state: 'CANCELLED',
-                cancelledAt: new Date('2027-01-01T00:00:00.000Z'),
+                // Both fixed: a cancellation never comes before its booking.
+                createdAt: new Date('2026-09-19T12:00:00.000Z'),
+                cancelledAt: new Date('2026-09-19T13:00:00.000Z'),
                 cancelledByAccountId: wendyAccount.id,
                 cancellationCause: 'CLIENT_REQUEST',
               }

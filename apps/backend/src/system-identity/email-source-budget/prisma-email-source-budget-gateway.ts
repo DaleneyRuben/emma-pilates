@@ -60,6 +60,7 @@ export class PrismaEmailSourceBudgetGateway implements EmailSourceBudgetGateway 
 
       await transaction.authenticationThrottleEvent.create({
         data: {
+          id: input.eventId,
           purpose,
           eventKind: AuthenticationThrottleEventKind.EMAIL_REQUESTED,
           clientDigest,
@@ -70,6 +71,15 @@ export class PrismaEmailSourceBudgetGateway implements EmailSourceBudgetGateway 
       });
 
       return 0;
+    });
+  }
+
+  async giveBack(
+    input: Parameters<EmailSourceBudgetGateway['giveBack']>[0],
+  ): Promise<void> {
+    await this.prisma.authenticationThrottleEvent.updateMany({
+      where: { id: input.eventId, deletedAt: null },
+      data: { deletedAt: input.now },
     });
   }
 }
