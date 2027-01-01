@@ -56,7 +56,7 @@ export function NextClassCard({
         lines={[{ icon: "pin", text: place }]}
         link={{ label: "Ver mi reserva", onPress, testID: "home-next-class-link" }}
         // «Hoy» and «Mañana» are already over the hour.
-        pill={away === day ? undefined : away}
+        pill={away.toLowerCase() === day ? undefined : away}
         testID="home-next-class"
         title={title}
         titleIsHour

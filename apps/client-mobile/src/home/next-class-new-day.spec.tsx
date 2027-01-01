@@ -82,11 +82,13 @@ describe("the next class when the app comes back on another day", () => {
   it("says today on Inicio once the day of the class arrives", async () => {
     await openAt(mondayNight);
     expect(screen.getByText("Tu próxima clase · mañana")).toBeOnTheScreen();
+    expect(screen.queryByText("Mañana")).toBeNull();
 
     await returnAt(tuesdayMorning);
 
     expect(screen.getByText("Tu próxima clase · hoy")).toBeOnTheScreen();
-    expect(screen.getByText("Hoy")).toBeOnTheScreen();
+    // CLI-035: the day is over the hour, and nowhere else on the card.
+    expect(screen.queryByText("Hoy")).toBeNull();
     expect(screen.queryByText("Mañana")).toBeNull();
   });
 
