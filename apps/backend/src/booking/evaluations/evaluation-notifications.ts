@@ -163,7 +163,7 @@ export const evaluationRescheduledNotice = (
   category: 'booking_schedule',
   type: 'evaluation_rescheduled',
   businessEventKey: `evaluation-rescheduled:${facts.evaluationId}:${facts.startsAt.toISOString()}`,
-  title: 'Evaluación reprogramada',
+  title: 'Evaluación cambiada',
   message: `${facts.clientName}: ahora es el ${listMoment(facts.startsAt)}. Antes era el ${listMoment(facts.previousStartsAt)}.`,
   destination: { type: 'nutritionist_agenda', id: null },
   occurredAt: facts.occurredAt,
@@ -176,7 +176,7 @@ export const evaluationRescheduleRequiredNotice = (
   category: 'booking_schedule',
   type: 'evaluation_reschedule_required',
   businessEventKey: `evaluation-reschedule-required:${facts.evaluationId}:${facts.startsAt.toISOString()}`,
-  title: 'Elige otro turno',
+  title: 'Elige otro horario',
   // BG-2/BG-16: one short line; a released paid Evaluation is never «cancelada».
   message: `Se liberó tu evaluación del ${listMoment(facts.startsAt)}: elige otro horario.`,
   destination: { type: 'evaluation', id: facts.evaluationId },
