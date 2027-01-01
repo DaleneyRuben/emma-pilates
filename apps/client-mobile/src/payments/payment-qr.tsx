@@ -15,6 +15,7 @@ import { formatBolivianos } from "../plans/plan-format";
 import type { PaymentLayout } from "./payment-layout";
 import { QrBone } from "./payment-loading";
 import { PaymentNote } from "./payment-note";
+import { QrSavedNotice } from "./qr-save-outcome";
 import { useSaveQr } from "./save-qr";
 import { useSavedQr } from "./saved-qr";
 import { useQrImage } from "./use-qr-image";
@@ -112,15 +113,23 @@ export function PaymentQrLayer({
       <FullScreenImage
         aspectRatio={ratio}
         centred
+        // Over its button, where a narrow phone shows it without scrolling.
         footer={
-          <PrimaryButton
-            busy={qr.saving}
-            icon="save"
-            label="Guardar QR"
-            largeIcon
-            onPress={() => void qr.save("view")}
-            size="large"
-          />
+          <View style={styles.footer}>
+            {qr.savedAt === "view" ? (
+              <QrSavedNotice />
+            ) : qr.failedAt === "view" ? (
+              <PaymentNote danger message={saveFailure} />
+            ) : null}
+            <PrimaryButton
+              busy={qr.saving}
+              icon="save"
+              label="Guardar QR"
+              largeIcon
+              onPress={() => void qr.save("view")}
+              size="large"
+            />
+          </View>
         }
         framed
         label="Código QR ampliado"
@@ -135,13 +144,6 @@ export function PaymentQrLayer({
         onClose={() => setEnlarged(false)}
         title="QR del estudio"
         tone="light"
-        under={
-          qr.savedAt === "view" ? (
-            <PaymentNote icon="check" message="QR guardado en tus fotos." />
-          ) : qr.failedAt === "view" ? (
-            <PaymentNote danger message={saveFailure} />
-          ) : undefined
-        }
         uri={uri}
         visible={enlarged}
       />
@@ -178,6 +180,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     width: "100%",
   },
+  footer: { gap: spacing.mdLg },
   lead: { alignItems: "center", gap: 2 },
   loading: { opacity: 0.75 },
   note: { marginTop: 4 },
