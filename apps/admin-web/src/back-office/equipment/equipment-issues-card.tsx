@@ -154,8 +154,11 @@ export function EquipmentIssuesCard({
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-        <h2 id={titleId} className="md:flex-1 tipo-titulo-seccion text-texto">
+      <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:items-center">
+        <h2
+          id={titleId}
+          className="min-[700px]:flex-1 tipo-titulo-seccion text-texto"
+        >
           Fallas{" "}
           <span className="whitespace-nowrap">
             {status === "resolved"
@@ -165,7 +168,7 @@ export function EquipmentIssuesCard({
                 : `abiertas · ${issues.data.length}`}
           </span>
         </h2>
-        <div className="md:w-[240px] md:shrink-0">
+        <div className="min-[700px]:w-[240px] min-[700px]:shrink-0">
           <SegmentedChoice
             legend="Qué fallas mostrar"
             name="issue-status"

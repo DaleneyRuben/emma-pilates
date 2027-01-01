@@ -233,7 +233,6 @@ function BranchExpenses({
         <div className="flex flex-col gap-3 md:gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <MonthStepper
-              inline
               month={month}
               // One ahead: next month's rent can be paid today.
               latest={addMonths(current, 1)}

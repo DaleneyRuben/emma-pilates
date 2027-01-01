@@ -6,7 +6,7 @@ import { chipClass, selectedClass } from "./chip";
 export type FilterChipOption<Value extends string> = {
   readonly value: Value | undefined;
   readonly label: string;
-  /** Shown after a dot («Sin leer · 19») when known. */
+  /** Shown after a dot («Nuevos · 19») when known. */
   readonly count?: number;
 };
 

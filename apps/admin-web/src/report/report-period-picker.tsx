@@ -125,7 +125,7 @@ export function ReportPeriodPicker({
   };
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+      <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:items-center">
         <FilterChips<Chip>
           label="Período"
           value={chosen}

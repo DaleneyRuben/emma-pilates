@@ -180,7 +180,11 @@ export function ClientProfileForm({
             No pudimos guardar los cambios. Inténtalo de nuevo.
           </InlineError>
         ) : null}
-        <Button type="submit" busy={save.isPending} className="md:self-start">
+        <Button
+          type="submit"
+          busy={save.isPending}
+          className="min-[700px]:self-start"
+        >
           Guardar cambios
         </Button>
       </form>

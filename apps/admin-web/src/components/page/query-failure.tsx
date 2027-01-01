@@ -48,7 +48,9 @@ export function FailureMessage({
       )}
       <p className="max-w-[480px] tipo-cuerpo">{children}</p>
       {action === undefined ? null : (
-        <div className="mt-2 max-md:w-full max-md:[&>*]:w-full">{action}</div>
+        <div className="mt-2 max-[699.98px]:w-full max-[699.98px]:[&>*]:w-full">
+          {action}
+        </div>
       )}
     </div>
   );

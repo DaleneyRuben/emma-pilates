@@ -133,7 +133,7 @@ function BranchEvaluations({
 
   return (
     <CatalogPage
-      title="Nutrición"
+      title="Evaluaciones"
       subtitle={
         query.data === undefined || (weekEmpty && next.isLoading)
           ? `Sucursal ${branch.name}`
@@ -197,7 +197,7 @@ export function EvaluationsPage({
   if (selectedBranch === undefined) {
     return (
       <NoBranchPage
-        title="Nutrición"
+        title="Evaluaciones"
         pending={status === "pending"}
         loadingMessage="Cargando evaluaciones…"
         emptyTitle="Sin sucursal"

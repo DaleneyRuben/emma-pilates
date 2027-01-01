@@ -274,7 +274,7 @@ export function EditTypeForm({
           <Button type="submit" size="lg" busy={change.isPending}>
             Guardar
           </Button>
-          <div className="mt-2 flex flex-col items-start gap-1.5">
+          <div className="mt-2 flex flex-col gap-1.5 min-[700px]:items-start">
             <Button
               variant="destructive"
               disabled={!removable}

@@ -146,7 +146,7 @@ export function CancelSessionAction({
       )}
       <Button
         variant="destructive"
-        className="md:self-start"
+        className="min-[700px]:self-start"
         onClick={() => setConfirming(true)}
       >
         Cancelar esta clase

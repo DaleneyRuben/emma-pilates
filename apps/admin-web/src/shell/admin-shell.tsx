@@ -76,7 +76,7 @@ export function AdminShell({
         <div className="relative flex min-h-svh overflow-x-clip fondo-marca text-texto md:gap-7 md:pt-4 md:pr-10 md:pb-4 md:pl-4">
           {pathname === "/" ? <Leaf /> : null}
           {narrow ? null : <Sidebar />}
-          <div className="relative flex min-w-0 flex-1 flex-col gap-3 px-4 pt-[22px] pb-[132px] md:gap-5 md:px-0 md:pt-1.5 md:pb-4">
+          <div className="relative flex min-w-0 flex-1 flex-col gap-3 max-md:px-columna pt-[22px] pb-[132px] md:gap-5 md:px-0 md:pt-1.5 md:pb-4">
             <TopBar />
             <main
               id="contenido"

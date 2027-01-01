@@ -60,17 +60,15 @@ export function ConfirmDialog({
           {...focus}
           className={cn(
             "fixed z-50 flex flex-col gap-3 bg-superficie text-texto",
-            "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[90svh] max-md:overflow-y-auto max-md:rounded-t-[28px] max-md:px-5 max-md:pt-2.5 max-md:pb-[34px]",
-            "md:top-1/2 md:left-1/2 md:max-h-[calc(100vh-32px)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-y-auto md:rounded-hero md:p-6",
+            "max-[699.98px]:inset-x-0 max-[699.98px]:bottom-0 max-[699.98px]:max-h-[90svh] max-[699.98px]:overflow-y-auto max-[699.98px]:rounded-t-[28px] max-[699.98px]:px-5 max-[699.98px]:pt-2.5 max-[699.98px]:pb-[34px]",
+            "min-[700px]:top-1/2 min-[700px]:left-1/2 min-[700px]:max-h-[calc(100svh-32px)] min-[700px]:-translate-x-1/2 min-[700px]:-translate-y-1/2 min-[700px]:overflow-y-auto min-[700px]:rounded-hero min-[700px]:p-6",
             wide
-              ? "md:w-[min(560px,calc(100vw-32px))]"
-              : "md:w-[min(480px,calc(100vw-32px))]",
+              ? "min-[700px]:w-[min(560px,calc(100vw-32px))]"
+              : "min-[700px]:w-[min(480px,calc(100vw-32px))]",
           )}
         >
           <BodyScrollLock />
-          <span className="contents md:hidden">
-            <SheetHandle />
-          </span>
+          <SheetHandle />
           <AlertDialog.Title className="pr-10 tipo-titulo-seccion">
             {title}
           </AlertDialog.Title>
@@ -78,7 +76,7 @@ export function ConfirmDialog({
             <div className="flex flex-col gap-3 tipo-cuerpo">{children}</div>
           </AlertDialog.Description>
           {blockedAction === null ? null : (
-            <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+            <div className="mt-2 flex flex-col gap-2 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:items-center min-[700px]:gap-2.5">
               {blockedAction ?? (
                 <Button
                   variant={tone}
@@ -99,7 +97,7 @@ export function ConfirmDialog({
             aria-label="Cerrar"
             className={cn(
               closeButtonClass,
-              "absolute top-1.5 right-2 md:top-3 md:right-3",
+              "absolute top-1.5 right-2 min-[700px]:top-3 min-[700px]:right-3",
             )}
           >
             <X size={22} aria-hidden="true" />

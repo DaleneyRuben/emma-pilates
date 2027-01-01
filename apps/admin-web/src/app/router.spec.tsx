@@ -25,7 +25,7 @@ describe("admin navigation", () => {
       })),
     ).toEqual([
       { label: "Inicio", tabs: ["Inicio"] },
-      { label: "Horario", tabs: ["Clases", "Nutrición"] },
+      { label: "Horario", tabs: ["Clases", "Evaluaciones"] },
       {
         label: "Clientas",
         tabs: ["Todas", "Para contactar", "Pausas"],
@@ -116,7 +116,7 @@ describe("admin navigation", () => {
       })),
     ).toEqual([
       { label: "Inicio", tabs: ["Inicio"] },
-      { label: "Horario", tabs: ["Clases", "Nutrición"] },
+      { label: "Horario", tabs: ["Clases", "Evaluaciones"] },
       {
         label: "Clientas",
         tabs: ["Todas", "Para contactar", "Pausas"],

@@ -30,8 +30,8 @@ export function EmptyState({
     >
       {bare ? null : (
         <img
-          src="/ilustraciones/vacia-general.png"
-          srcSet="/ilustraciones/vacia-general@2x.png 2x, /ilustraciones/vacia-general@3x.png 3x"
+          src="/ilustraciones/vacia-pelota.png"
+          srcSet="/ilustraciones/vacia-pelota@2x.png 2x, /ilustraciones/vacia-pelota@3x.png 3x"
           alt=""
           width={240}
           height={168}
@@ -49,7 +49,9 @@ export function EmptyState({
         </div>
       )}
       {action === undefined ? null : (
-        <div className="mt-2 max-md:w-full max-md:[&>*]:w-full">{action}</div>
+        <div className="mt-2 max-[699.98px]:w-full max-[699.98px]:[&>*]:w-full">
+          {action}
+        </div>
       )}
     </div>
   );

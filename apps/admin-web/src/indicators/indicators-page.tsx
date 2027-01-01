@@ -91,12 +91,8 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
 
   return (
     <article className="flex flex-col gap-3.5">
-      <PageHeader
-        title="El mes"
-        actions={
-          <MonthStepper month={month} latest={latest} onChange={setMonth} />
-        }
-      />
+      <PageHeader title="El mes" />
+      <MonthStepper month={month} latest={latest} onChange={setMonth} />
       {failed !== undefined ? (
         <QueryFailure
           error={failed.error}

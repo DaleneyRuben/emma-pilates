@@ -83,7 +83,7 @@ export const renderLinkFallbackPage = (
       : 'crear-contrasena';
   const browser =
     input.identityKind === 'staff' && input.token !== null
-      ? '<div style="margin-top:54px">' +
+      ? '<div style="margin-top:28px">' +
         paragraph('¿Estás en la computadora? También puedes seguir aquí:', 16) +
         button(
           `${input.adminWebOrigin}/${browserPage}?token=${encodeURIComponent(input.token)}`,

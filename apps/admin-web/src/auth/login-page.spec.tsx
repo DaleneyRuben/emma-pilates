@@ -50,7 +50,7 @@ describe("AW01 Login", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Nutrición",
+        name: "Evaluaciones",
       }),
     ).toBeInTheDocument();
     expect(router.state.location.href).toBe(

@@ -13,7 +13,7 @@ export function MonthQuestion({ month }: { month: string }) {
   return (
     <div className="mt-3.5 flex flex-col gap-3.5">
       <form
-        className="flex flex-col gap-3 md:flex-row md:items-end"
+        className="flex flex-col gap-3 min-[700px]:flex-row min-[700px]:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           if (trimmed.length === 0) return;

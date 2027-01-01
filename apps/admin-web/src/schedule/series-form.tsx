@@ -261,7 +261,11 @@ export function SeriesForm({
           render={({ field }) => <EffectiveUntilItem {...field} />}
         />
         {failure === null ? null : <InlineError>{failure}</InlineError>}
-        <Button type="submit" className="md:self-start" busy={change.isPending}>
+        <Button
+          type="submit"
+          className="min-[700px]:self-start"
+          busy={change.isPending}
+        >
           Guardar
         </Button>
       </form>
