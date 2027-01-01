@@ -66,7 +66,14 @@ describe("AW32 Crear contraseña", () => {
   });
 
   it("sends nothing and says why while the two passwords differ or are short", async () => {
-    server.use(inspected({ status: "current", purpose: "password_recovery" }));
+    let sent = 0;
+    server.use(
+      inspected({ status: "current", purpose: "password_recovery" }),
+      http.post(apiUrl(recoveryPath), () => {
+        sent += 1;
+        return jsonResponse({ status: "recovered", signedIn: false });
+      }),
+    );
     const { user } = renderAdmin("/crear-contrasena?token=recovery-secret");
 
     await choosePassword(user, "nueva-clave-2026", "nueva-clave-2025");
@@ -81,15 +88,16 @@ describe("AW32 Crear contraseña", () => {
     await user.click(
       screen.getByRole("button", { name: "Guardar contraseña" }),
     );
-    expect(
-      screen.getByRole("heading", { name: "Crea una contraseña nueva" }),
-    ).toBeVisible();
 
     await user.clear(screen.getByLabelText("Contraseña nueva"));
     await user.type(screen.getByLabelText("Contraseña nueva"), "corta");
     expect(
       screen.getByLabelText("Contraseña nueva"),
     ).toHaveAccessibleDescription("Mínimo 8 caracteres.");
+    await user.click(
+      screen.getByRole("button", { name: "Guardar contraseña" }),
+    );
+    expect(sent).toBe(0);
   });
 
   it("says what is missing when saving with nothing written", async () => {
