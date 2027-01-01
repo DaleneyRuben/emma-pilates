@@ -18,8 +18,9 @@ import {
   SidePanelBody,
   SidePanelFooter,
 } from "../components/panel/side-panel";
+import { SummaryRow } from "../components/panel/summary-rows";
+import { countFormat } from "../components/table/pagination";
 import { Button } from "../components/ui/button";
-import { FilterChips } from "../components/ui/filter-chips";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import {
@@ -32,10 +33,6 @@ import {
   type LostGrant,
 } from "./campaign-copy";
 import { classesEach, type CampaignForm } from "./campaign-form";
-
-// Only the audience that exists today (FIX-064): every active Client, the
-// ones without a current Plan collecting the classes with their next one.
-const everyActiveClient = "active";
 
 function Summary({
   preview,
@@ -166,21 +163,14 @@ export function CampaignPanel({
                 </FormItem>
               )}
             />
-            <div className="flex flex-col items-start gap-1.5">
-              <p className="tipo-compacto-500 text-texto">Quiénes la reciben</p>
-              <FilterChips
-                label="Quiénes la reciben"
-                value={everyActiveClient}
-                options={[
-                  {
-                    value: everyActiveClient,
-                    label: "Clientas activas",
-                    count: preview.recipientCount,
-                  },
-                ]}
-                onChange={() => undefined}
-              />
-            </div>
+            {/* Only the audience that exists today (FIX-064): every active
+                Client, the ones without a current Plan collecting the classes
+                with their next one. */}
+            <dl>
+              <SummaryRow label="Quiénes la reciben" figure>
+                {`Clientas activas · ${countFormat.format(preview.recipientCount)}`}
+              </SummaryRow>
+            </dl>
             <Summary preview={preview} total={total} />
           </SidePanelBody>
           <SidePanelFooter>
