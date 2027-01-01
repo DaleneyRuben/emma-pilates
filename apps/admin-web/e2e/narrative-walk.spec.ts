@@ -43,7 +43,17 @@ test("reads the month and asks a question at 1440 and 420", async ({
   await report.getByLabel("Pregunta sobre el mes").fill("Ana Mendoza");
   await report.getByRole("button", { name: "Preguntar" }).click();
   await expect(report).toContainText("Solo puedo responder sobre el mes.");
-  await expect(report).not.toContainText("Ana");
+  // The name stays in the field, where it was typed, and nowhere else.
+  await expect(report.getByLabel("Pregunta sobre el mes")).toHaveValue(
+    "Ana Mendoza",
+  );
+  const told = await report.evaluate((region) => {
+    const copy = region.cloneNode(true) as HTMLElement;
+    for (const field of copy.querySelectorAll("textarea")) field.remove();
+    return copy.textContent;
+  });
+  expect(told).toContain("Solo puedo responder sobre el mes.");
+  expect(told).not.toContain("Ana");
 
   await page.setViewportSize({ width: 420, height: 860 });
   await openFromMore(page, "El mes");
