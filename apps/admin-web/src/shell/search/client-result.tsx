@@ -1,4 +1,4 @@
-import type { AdminClientDto } from "@pilates/api-contracts";
+import { classCountLabel, type AdminClientDto } from "@pilates/api-contracts";
 import { ChevronRight } from "../../components/ui/icons";
 import { ClientPhoto } from "../../components/client-photo";
 
@@ -11,10 +11,15 @@ const planLine = (client: AdminClientDto): string => {
   if (client.planStartsOn != null) return `${client.planName} · por empezar`;
   if (client.remainingClassAllowance === null) return client.planName;
   const left = client.remainingClassAllowance + (client.extraClasses ?? 0);
-  return `${client.planName} · ${left} ${left === 1 ? "restante" : "restantes"}`;
+  // Its classes name the plan in short, so what is left always shows.
+  const plan =
+    client.originalClassAllowance === null
+      ? client.planName
+      : classCountLabel(client.originalClassAllowance);
+  return `${plan} · ${left} ${left === 1 ? "restante" : "restantes"}`;
 };
 
-/** «+591 70011001 · Mensual · 7 restantes», under her name. */
+/** «+591 70011001 · 8 clases · 7 restantes», under her name. */
 const clientLine = (client: AdminClientDto): string =>
   `${client.phone === null || client.phone.trim() === "" ? "Sin teléfono" : client.phone} · ${planLine(client)}`;
 
@@ -27,7 +32,7 @@ export function ClientResult({ client }: { client: AdminClientDto }) {
         <span className="truncate tipo-titulo-fila text-texto">
           {client.name}
         </span>
-        <span className="truncate tipo-secundario text-texto tabular">
+        <span className="tipo-secundario text-texto tabular min-[375px]:truncate">
           {clientLine(client)}
         </span>
       </span>

@@ -173,7 +173,10 @@ export function GlobalSearch({
             id={listId}
             role="listbox"
             aria-label="Clientas"
-            className="flex flex-col"
+            className={cn(
+              "flex flex-col",
+              screen && "lineas-suaves [--linea-desde:50px]",
+            )}
           >
             {results.map((result, index) => (
               <li
@@ -189,11 +192,14 @@ export function GlobalSearch({
                   "flex cursor-pointer items-center gap-2.5",
                   result.kind === "client"
                     ? screen
-                      ? "border-t border-borde py-2.5"
+                      ? "py-2.5"
                       : "min-h-12 rounded-control px-2 py-1"
                     : cn(
-                        "min-h-11 border-t border-borde tipo-enlace text-primario",
-                        screen ? "mt-3" : "mx-2 mt-1.5",
+                        "min-h-11 tipo-enlace text-primario",
+                        // Not one more Clienta: no line over it on the phone.
+                        screen
+                          ? "bg-none!"
+                          : "mx-2 mt-1.5 border-t border-borde",
                       ),
                   index === current && !screen && "bg-superficie-hundida",
                 )}

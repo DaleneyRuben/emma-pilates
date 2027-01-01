@@ -94,7 +94,7 @@ describe("the global search", () => {
 
       await screen.findByRole("option", { name: /^Valeria Quiroga/ });
       expect(optionNames()).toEqual([
-        "Valeria Quiroga+591 70011001 · Mensual · 7 restantes",
+        "Valeria Quiroga+591 70011001 · 8 clases · 7 restantes",
         "Valentina RíosSin teléfono · Sin plan",
         "Ver todas las clientas con «val»",
       ]);
