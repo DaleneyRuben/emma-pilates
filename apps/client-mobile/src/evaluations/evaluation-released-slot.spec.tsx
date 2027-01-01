@@ -62,43 +62,41 @@ describe("A paid Evaluation whose slot the studio released", () => {
     clearMobileQueryCache();
   });
 
-  it("says the studio released her slot and moves it through Elegir turno", async () => {
+  it("says the studio released her slot and moves it through Elegir horario", async () => {
     const screen = await openProfileRow(releasedRoutes(), "Evaluación nutricional");
 
-    expect(await screen.findByText("El estudio liberó tu turno")).toBeOnTheScreen();
-    // C13g (audit CG-13): the exception is the solid 24 pt state label, radius 8.
+    expect(await screen.findByText("El estudio liberó tu horario")).toBeOnTheScreen();
+    // C13g (audit CG-13): the exception is an outlined state label (rule R22), radius 8.
     expect(screen.getByTestId("exception-pill")).toHaveStyle({
-      backgroundColor: "#93615D",
+      backgroundColor: "#FFFDFA",
       borderRadius: 8,
-      minHeight: 24,
-      paddingHorizontal: 8,
     });
     expect(screen.getByText("Tu pago de Bs 70 sigue vigente.")).toBeOnTheScreen();
     expect(screen.queryByText(/Ya no se puede/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Elegir turno" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Elegir horario" }));
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 15:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
 
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Elegir turno" })).toBeNull();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Elegir horario" })).toBeNull();
   });
 
   // Walkthrough finding 97: while her paid slot waits for a new time, the
-  // screen offers no new Evaluation to pay for; Elegir turno is the way.
+  // screen offers no new Evaluation to pay for; Elegir horario is the way.
   it("offers no other Evaluation to pay for while the released one waits", async () => {
     const screen = await openProfileRow(releasedRoutes(), "Evaluación nutricional");
 
-    expect(await screen.findByText("El estudio liberó tu turno")).toBeOnTheScreen();
+    expect(await screen.findByText("El estudio liberó tu horario")).toBeOnTheScreen();
     expect(screen.queryByText("¿Otra evaluación?")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Turno 15:00" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Horario 15:00" })).toBeNull();
     expect(screen.queryByText(/Cuesta Bs 70/)).toBeNull();
   });
 
-  it("opens Evaluación nutricional with Elegir turno from the studio's notice", async () => {
+  it("opens Evaluación nutricional with Elegir horario from the studio's notice", async () => {
     const device = createMemoryPushPlatform();
     const screen = await render(
       <App
@@ -125,6 +123,6 @@ describe("A paid Evaluation whose slot the studio released", () => {
       }),
     );
 
-    expect(await screen.findByRole("button", { name: "Elegir turno" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Elegir horario" })).toBeOnTheScreen();
   });
 });

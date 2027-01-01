@@ -9,10 +9,9 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { type RefreshControlProps, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { balancedText } from "../home/balanced-text";
 import { useBackLabel } from "../ui/back-label";
 
-/** «MI PLAN · ACTIVO», the Plan's name and its day, in the middle (follow-up 361). */
+/** «MI PLAN · ACTIVO», the Plan's name and its day, on the left in every state (rule R20). */
 export function MiPlanHead({
   eyebrow = false,
   lines = [],
@@ -27,23 +26,18 @@ export function MiPlanHead({
   return (
     <View style={styles.head} testID="subscription-hero">
       {eyebrow ? (
-        <Text style={styles.centred} tone="onRose" variant="etiqueta">
+        <Text tone="onRose" variant="etiqueta">
           {state === null ? "Mi plan" : `Mi plan · ${state}`}
         </Text>
       ) : null}
       {title === undefined ? null : (
-        <Text
-          accessibilityLabel={title}
-          accessibilityRole="header"
-          style={styles.centred}
-          variant="titulo-pagina"
-        >
-          {balancedText(title)}
+        <Text accessibilityRole="header" variant="titulo-pagina">
+          {title}
         </Text>
       )}
       {lines.map((line) => (
-        <Text accessibilityLabel={line} key={line} style={styles.centred} variant="cuerpo">
-          {balancedText(line)}
+        <Text key={line} variant="cuerpo">
+          {line}
         </Text>
       ))}
     </View>
@@ -89,7 +83,12 @@ export function MiPlanPage({
         };
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar backLabel={backLabel} onBack={onBack} />
+      <ScreenTopBar
+        backLabel={backLabel}
+        onBack={onBack}
+        // R01: the way back starts where the one column does.
+        tabletWidth={lying ? undefined : 520}
+      />
       <FootScrollView
         testID="mi-plan-scroll"
         contentContainerStyle={[styles.content, lying && top === undefined && styles.contentLying]}
@@ -122,12 +121,11 @@ export function MiPlanPage({
 }
 
 const styles = StyleSheet.create({
-  centred: { textAlign: "center" },
   column: { flex: 1, gap: spacing.md, minWidth: 0 },
   columns: { alignItems: "center", flexDirection: "row", gap: 72, paddingHorizontal: 40 },
   content: { paddingBottom: spacing.xl },
   contentLying: { flexGrow: 1, justifyContent: "center" },
-  head: { alignItems: "center", gap: 5 },
+  head: { gap: 5 },
   screen: { gap: spacing.xs },
   single: {
     alignSelf: "center",

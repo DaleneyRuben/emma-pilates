@@ -42,7 +42,7 @@ describe("The studio QR on a paid Evaluation", () => {
     jest.mocked(FileSystem.readAsStringAsync).mockReset();
   });
 
-  it("shows the QR before the receipt on a paid Confirma tu cita", async () => {
+  it("shows the QR before the receipt on a paid Confirma tu evaluación", async () => {
     chooseReceipt();
     const fetcher = routeFetcher(
       baseRoutes({
@@ -52,7 +52,7 @@ describe("The studio QR on a paid Evaluation", () => {
       }),
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:45" }));
 
     expect(await screen.findByText("Cuesta Bs 70 · se paga por transferencia")).toBeOnTheScreen();
     expect(screen.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
@@ -75,12 +75,12 @@ describe("The studio QR on a paid Evaluation", () => {
     expect(screen.queryByText(/El estudio revisa tu pago/)).toBeNull();
   });
 
-  it("keeps the free Confirma tu cita without a QR", async () => {
+  it("keeps the free Confirma tu evaluación without a QR", async () => {
     const screen = await openProfileRow(
       routeFetcher(baseRoutes({ ...qrRoute })),
       "Evaluación nutricional",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:45" }));
 
     expect(await screen.findByText("Es gratis: no usa clases de tu plan")).toBeOnTheScreen();
     expect(screen.queryByText("1 · Paga con el QR del estudio")).toBeNull();

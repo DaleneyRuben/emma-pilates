@@ -124,7 +124,10 @@ export function StateScreen({
         </View>
       )}
       {icon === undefined || illustration !== undefined ? null : (
-        <View style={discStyle(layout, discSize)} testID={`${testIDPrefix}-disc`}>
+        <View
+          style={[discStyle(layout, discSize), iconTone === "destructivo" && styles.failureDisc]}
+          testID={`${testIDPrefix}-disc`}
+        >
           <Glyph
             color={iconTone === "destructivo" ? colors.destructivo : colors.text}
             name={icon}
@@ -208,6 +211,13 @@ const styles = StyleSheet.create({
   controls: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
   centredText: { textAlign: "center" },
   disc: { ...shadows.card, backgroundColor: colors.card },
+  // CLI-041: every failure's glyph stands on the same rose disc.
+  failureDisc: {
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    boxShadow: "none",
+  },
   discBox: { alignItems: "center", justifyContent: "center" },
   // C05b: 16 from the drawing to the title, 10 of them the block's gap.
   drawing: { marginBottom: spacing.smd },

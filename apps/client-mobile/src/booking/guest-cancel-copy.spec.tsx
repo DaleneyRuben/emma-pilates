@@ -99,7 +99,7 @@ describe("Cancelling her guest class", () => {
     expect(
       sheet.getByText("Faltan menos de 2 h 30: pierdes tu clase de invitada."),
     ).toBeOnTheScreen();
-    expect(sheet.getByRole("button", { name: "Cancelar y perder mi clase" })).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Sí, cancelar y perder mi clase" })).toBeOnTheScreen();
     expect(sheet.queryByText(/descuenta/)).toBeNull();
   });
 
@@ -147,6 +147,8 @@ describe("Cancelling her guest class", () => {
 
     const sheet = within(await screen.findByTestId("session-late-cancel-sheet"));
     expect(sheet.getByText("Faltan menos de 2 h 30: se descuenta de tu plan.")).toBeOnTheScreen();
-    expect(sheet.getByRole("button", { name: "Cancelar y descontar la clase" })).toBeOnTheScreen();
+    expect(
+      sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }),
+    ).toBeOnTheScreen();
   });
 });

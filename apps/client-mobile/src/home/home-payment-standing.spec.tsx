@@ -70,8 +70,8 @@ describe("Client Home with a payment in review or rejected", () => {
     expect(screen.getByText("Paquete de 8 clases · Bs 560")).toBeOnTheScreen();
     expect(screen.queryByText("Tu pago no se confirmó")).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
-    // C02d keeps «Agenda tu cita» under the evaluation row.
-    expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
+    // C02d keeps «Reserva tu evaluación» under the evaluation row.
+    expect(screen.getByText("Reserva tu evaluación")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
   });
 
@@ -148,7 +148,7 @@ describe("Client Home with a payment in review or rejected", () => {
     });
   });
 
-  it("says a failed new payment on the flat Destructivo aviso strip (C02d3)", async () => {
+  it("says a failed new payment in the one failure notice (C02d3)", async () => {
     const screen = await openHome({
       "/api/v1/payments/current": () => jsonResponse(rejectedPayment),
       "POST /api/v1/purchase-intents": () => jsonResponse({ code: "boom", status: 500 }, 500),
@@ -159,12 +159,9 @@ describe("Client Home with a payment in review or rejected", () => {
     const sentence = await screen.findByText(
       "No pudimos iniciar un nuevo pago. Inténtalo de nuevo.",
     );
-    expect(sentence).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    expect(sentence).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(screen.getByTestId("home-payment-error")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderRadius: 14,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
+      backgroundColor: "transparent",
     });
   });
 

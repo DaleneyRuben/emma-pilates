@@ -91,9 +91,9 @@ describe("Client reschedule option card", () => {
     );
     await fireEvent.press(screen.getByRole("tab", { name: /^Mis reservas$/ }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Cambiar clase" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar clase" }));
     return screen;
   }
 
@@ -116,7 +116,7 @@ describe("Client reschedule option card", () => {
 
     expect(
       await screen.findByText(
-        "No pudimos reprogramar la reserva. Revisa tu conexión e inténtalo otra vez.",
+        "No pudimos cambiar la clase. Revisa tu conexión e inténtalo otra vez.",
       ),
     ).toBeOnTheScreen();
   });

@@ -17,7 +17,7 @@ describe("QueryFailure", () => {
     const block = screen.getByTestId("query-failure");
     expect(StyleSheet.flatten(block.props.style)).not.toHaveProperty("backgroundColor");
     expect(screen.getByTestId("query-failure-disc")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
+      backgroundColor: "#EFE1DD",
       height: 64,
       width: 64,
     });

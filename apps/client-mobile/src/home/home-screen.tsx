@@ -184,7 +184,7 @@ export function HomeScreen() {
   // Audit 5-03: offline the first read is paused, so nothing is on its way.
   const promotionsShown = promotions.isLoading || promotionCount > 0;
   // 02T: on a tablet the next class sits beside the Plan and the button, then
-  // the promotion, then «Tus próximas clases» beside the shortcuts.
+  // the promotion, then «Después» beside the shortcuts.
   const pairedOnTablet =
     wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
   // Board 02T Android (800 pt, audit row 31): one 720 column where only the
@@ -221,7 +221,6 @@ export function HomeScreen() {
           // C02p: beside the promotions strip the phone's card is the compact one;
           // 02T Android draws it always.
           compact={wide ? !iPadPairs : promotionCount > 0}
-          wide={iPadPairs}
           onPress={() => navigation.navigate("Bookings")}
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
@@ -331,7 +330,7 @@ export function HomeScreen() {
                 ? evaluationTile.hint
                 : pause === undefined && standing.kind === "none"
                   ? undefined
-                  : "Agenda tu cita",
+                  : "Reserva tu evaluación",
           }}
           locked={pause !== undefined || !nothingBought}
           lockedNote={
@@ -422,6 +421,7 @@ export function HomeScreen() {
               listed ? (
                 <HomeUpcomingList
                   bookings={booked}
+                  nextSessionId={nextClass?.sessionId}
                   onOpen={() => navigation.navigate("Bookings")}
                 />
               ) : null

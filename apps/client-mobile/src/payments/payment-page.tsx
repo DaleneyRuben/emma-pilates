@@ -196,9 +196,8 @@ export function PaymentPage({
   );
   return (
     <Screen
-      branch={layout.branch}
-      // Held sideways, the layers stand where the branch would.
-      decoration={beside ? undefined : "rama"}
+      // R04: the branch stays on the main screens.
+      decoration="none"
       edges={[]}
       style={styles.screen}
     >

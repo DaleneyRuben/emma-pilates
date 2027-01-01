@@ -70,7 +70,7 @@ describe("Evaluation appointment block", () => {
 
     const block = await screen.findByTestId("next-evaluation");
     expect(block).toHaveStyle({ backgroundColor: "#DABDB8" });
-    expect(within(block).getByText("Tu cita · en 4 días")).toBeOnTheScreen();
+    expect(within(block).getByText("Tu evaluación · en 4 días")).toBeOnTheScreen();
     expect(within(block).getByText("09:45")).toBeOnTheScreen();
     expect(within(block).getByText("GR")).toBeOnTheScreen();
     expect(within(block).getByText("Gabriela Rojas · Centro · 45 min")).toBeOnTheScreen();
@@ -79,23 +79,23 @@ describe("Evaluation appointment block", () => {
     // C13d (audit 1-81): a free one cancels from inside the card.
     expect(within(block).getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
     expect(within(block).getByText("Cancelar")).toBeOnTheScreen();
-    expect(screen.queryByText("Cancelar cita")).toBeNull();
-    // An included one is cancelled, not moved: no Cambiar fecha.
-    expect(screen.queryByRole("button", { name: "Cambiar fecha" })).toBeNull();
+    expect(screen.queryByText("Cancelar evaluación")).toBeNull();
+    // An included one is cancelled, not moved: no Cambiar evaluación.
+    expect(screen.queryByRole("button", { name: "Cambiar evaluación" })).toBeNull();
   });
 
   it("says hoy and mañana when they apply", async () => {
     const screen = await open([included(1)]);
 
-    expect(await screen.findByText("Tu cita · mañana")).toBeOnTheScreen();
+    expect(await screen.findByText("Tu evaluación · mañana")).toBeOnTheScreen();
   });
 
-  it("offers the next three slots in white boxes, each opening Confirma tu cita", async () => {
+  it("offers the next three slots in white boxes, each opening Confirma tu evaluación", async () => {
     const screen = await open([included(4)]);
 
     expect(await screen.findByText("¿Otra evaluación?")).toBeOnTheScreen();
     expect(screen.getByText("Con Gabriela · Gratis")).toBeOnTheScreen();
-    const first = screen.getByRole("button", { name: /^Turno .+ 09:00$/ });
+    const first = screen.getByRole("button", { name: /^Horario .+ 09:00$/ });
     // C15 (audit CF-13): white boxes with the Arcilla outline, 56 high.
     expect(first).toHaveStyle({
       backgroundColor: "#FFFDFA",
@@ -109,14 +109,14 @@ describe("Evaluation appointment block", () => {
       alignSelf: "stretch",
       textAlign: "center",
     });
-    expect(screen.getByRole("button", { name: /^Turno .+ 09:45$/ })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /^Turno .+ 15:00$/ })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Horario .+ 09:45$/ })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Horario .+ 15:00$/ })).toBeOnTheScreen();
     // The full calendar waits behind Ver más días.
     expect(screen.queryByText("Días disponibles")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Turno .+ 09:45$/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Horario .+ 09:45$/ }));
     await waitFor(() => {
-      expect(screen.getByText("Confirma tu cita")).toBeOnTheScreen();
+      expect(screen.getByText("Confirma tu evaluación")).toBeOnTheScreen();
     });
   });
 
@@ -126,11 +126,11 @@ describe("Evaluation appointment block", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Ver más días" }));
 
     expect(screen.getByText("Días disponibles")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Ver más días" })).toBeNull();
   });
 
-  it("gives a paid one its price and state and moves it with Cambiar fecha", async () => {
+  it("gives a paid one its price and state and moves it with Cambiar evaluación", async () => {
     const screen = await open([paid], {
       "/api/v1/evaluation-slots": () => jsonResponse(paidAvailability),
     });
@@ -139,9 +139,9 @@ describe("Evaluation appointment block", () => {
     expect(within(block).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
     expect(screen.getByText("Con Gabriela · Bs 100")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar evaluación" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
   });
 });

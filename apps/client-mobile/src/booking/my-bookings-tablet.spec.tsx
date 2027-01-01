@@ -40,7 +40,7 @@ const booking = (id: string, startsIn: number) => ({
   branchName: "Urubó",
   ...facts(new Date(Date.now() + startsIn)),
 });
-// Inside the Cancellation Window, so it offers «Reprogramar».
+// Inside the Cancellation Window, so it offers «Cambiar clase».
 const soon = booking("booking-soon", hour);
 const alternative = {
   id: "session-alt",
@@ -96,7 +96,7 @@ async function openMyBookings() {
 
 // Follow-up 289 (05T, 06T, 07T): on a tablet the Próximas/Historial switch
 // sits at the end of the title's row, the bookings and the past classes go
-// two to a row, and Reprogramar puts the booking beside today's classes.
+// two to a row, and Cambiar clase puts the booking beside today's classes.
 describe("Mis reservas on a tablet", () => {
   afterEach(async () => {
     await cleanup();
@@ -168,11 +168,11 @@ describe("Mis reservas on a tablet", () => {
     await waitFor(() => expect(screen.getByTestId("bookings-next-class")).toBeOnTheScreen());
   });
 
-  it("puts the booking beside today's other classes in Reprogramar", async () => {
+  it("puts the booking beside today's other classes in Cambiar clase", async () => {
     windowWidth(834);
     const screen = await openMyBookings();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar clase" }));
     await waitFor(() => expect(screen.getByText("Otras clases de hoy")).toBeOnTheScreen());
     expect(screen.getByTestId("tablet-columns-left")).toHaveStyle({ width: 300 });
     expect(
@@ -187,13 +187,13 @@ describe("Mis reservas on a tablet", () => {
     ).toBeOnTheScreen();
   });
 
-  it("keeps the phone's band, list and Reprogramar under 768 pt", async () => {
+  it("keeps the phone's band, list and Cambiar clase under 768 pt", async () => {
     windowWidth(390);
     const screen = await openMyBookings();
 
     expect(screen.queryByTestId("bookings-band-tabs")).toBeNull();
     expect(screen.queryByTestId("recent-class-history")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar clase" }));
     await waitFor(() => expect(screen.getByText("Otras clases de hoy")).toBeOnTheScreen());
     expect(screen.queryByTestId("tablet-columns")).toBeNull();
     expect(screen.queryByTestId("tablet-column")).toBeNull();

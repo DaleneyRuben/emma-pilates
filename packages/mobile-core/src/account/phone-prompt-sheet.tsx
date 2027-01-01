@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { FormSheet } from "../ui/form-sheet";
-import { InlineError } from "../ui/inline-error";
+import { NoticeRow } from "../ui/notice-row";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { SheetHeading } from "../ui/sheet-header";
@@ -66,7 +66,7 @@ export function PhonePromptSheet({
         value={value}
       />
       {failed ? (
-        <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
+        <NoticeRow danger message="No pudimos guardar tu celular. Inténtalo de nuevo." />
       ) : null}
       <View style={styles.actions}>
         <PrimaryButton busy={busy} label="Guardar" onPress={onSave} testID="phone-prompt-save" />

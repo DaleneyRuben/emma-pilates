@@ -79,7 +79,7 @@ describe("Evaluación nutricional on a tablet", () => {
     expect(within(left).getByText("Gabriela Rojas")).toBeOnTheScreen();
     const right = screen.getByTestId("tablet-columns-right");
     expect(within(right).getByText("Reserva tu evaluación")).toBeOnTheScreen();
-    expect(within(right).getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(within(right).getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
     expect(within(right).queryByText("Gabriela Rojas")).toBeNull();
     expect(within(right).getByText("Anteriores")).toBeOnTheScreen();
   });
@@ -88,8 +88,8 @@ describe("Evaluación nutricional on a tablet", () => {
     windowWidth(834);
     const screen = await openEvaluations(fetcherWith([]));
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:00" }));
-    expect(await screen.findByText("Confirma tu cita")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:00" }));
+    expect(await screen.findByText("Confirma tu evaluación")).toBeOnTheScreen();
     const columns = screen.getAllByTestId("tablet-column");
     expect(columns).toHaveLength(2);
     for (const column of columns) expect(column).toHaveStyle({ maxWidth: 520 });

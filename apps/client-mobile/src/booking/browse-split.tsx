@@ -1,5 +1,11 @@
 import { getListSessionAvailabilityQueryKey } from "@pilates/api-contracts";
-import { FootScrollView, ScreenHeader, spacing, SplitPanels } from "@pilates/mobile-core";
+import {
+  FootScrollView,
+  ScreenHeader,
+  spacing,
+  SplitPanels,
+  tabletPageMargin,
+} from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -86,6 +92,12 @@ export function BrowseSplit({
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 1, gap: spacing.mdLg, padding: spacing.xl },
+  // R01: the days and the classes start where the title does.
+  list: {
+    flexGrow: 1,
+    gap: spacing.mdLg,
+    padding: spacing.xl,
+    paddingLeft: tabletPageMargin,
+  },
   pills: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
 });

@@ -1,4 +1,5 @@
 import {
+  CardDrawing,
   classFigureWhite,
   colors,
   formatSessionDate,
@@ -8,10 +9,9 @@ import {
   spacing,
   surfaces,
   Text,
+  useCardWords,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
-
-import { ClassCardFigure } from "./class-card-figure";
 
 type HeroDetail = {
   classType: { name: string };
@@ -43,43 +43,59 @@ export function SessionHero({
   const hour = formatStartTime(detail.startsAt);
   const day = capitalized(formatSessionDate(detail.startsAt));
   const note = `${formatSessionMinutes(detail.startsAt, detail.endsAt)} · termina ${formatStartTime(detail.endsAt)}`;
+  const { card, onCard, onText, onWords, words } = useCardWords();
   return (
-    <View style={styles.hero} testID="session-hero">
-      <ClassCardFigure
-        panel={!showDay}
+    <View onLayout={onCard} style={styles.hero} testID="session-hero">
+      <CardDrawing
+        card={card}
+        foot={spacing.mdLg}
         source={classFigureWhite(detail.classType.name)}
         testID="session-hero-figure"
+        words={words}
       />
-      {showDay || waitlisted ? (
-        <View style={styles.tags}>
-          {showDay ? (
-            <Text testID="session-hero-day" tone="onRose" variant="etiqueta">
-              {day}
-            </Text>
-          ) : null}
-          {waitlisted ? (
-            <Text testID="session-hero-waitlist" tone="onRose" variant="etiqueta">
-              En lista de espera
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-      <Text style={styles.hour} tone="onRose" variant="hora-grande">
-        {hour}
-      </Text>
-      <Text
-        accessibilityLabel={`${hour} · ${detail.classType.name}`}
-        accessibilityRole="header"
-        tone="onRose"
-        variant="titulo-seccion"
-      >
-        {detail.classType.name}
-      </Text>
-      <View style={styles.line}>
-        <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
-        <Text tone="onRose" variant="compacto">
-          {note}
+      <View onLayout={onWords} style={styles.words} testID="session-hero-words">
+        {showDay || waitlisted ? (
+          <View style={styles.tags}>
+            {showDay ? (
+              <Text
+                onTextLayout={onText("day")}
+                testID="session-hero-day"
+                tone="onRose"
+                variant="etiqueta"
+              >
+                {day}
+              </Text>
+            ) : null}
+            {waitlisted ? (
+              <Text
+                onTextLayout={onText("waitlist")}
+                testID="session-hero-waitlist"
+                tone="onRose"
+                variant="etiqueta"
+              >
+                En lista de espera
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+        <Text onTextLayout={onText("hour")} style={styles.hour} tone="onRose" variant="hora-grande">
+          {hour}
         </Text>
+        <Text
+          accessibilityLabel={`${hour} · ${detail.classType.name}`}
+          accessibilityRole="header"
+          onTextLayout={onText("class")}
+          tone="onRose"
+          variant="titulo-seccion"
+        >
+          {detail.classType.name}
+        </Text>
+        <View style={styles.line}>
+          <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
+          <Text onTextLayout={onText("note", 16 + spacing.smd)} tone="onRose" variant="compacto">
+            {note}
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -88,7 +104,6 @@ export function SessionHero({
 const styles = StyleSheet.create({
   hero: {
     ...surfaces.emphasis,
-    gap: 5,
     overflow: "hidden",
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.mdLg,
@@ -99,4 +114,5 @@ const styles = StyleSheet.create({
   // wider metrics never cut «Jueves 3 de diciembre».
   // C04g: the day and the waitlist tag stacked 6 pt apart, each as wide as its words.
   tags: { alignItems: "flex-start", gap: 6 },
+  words: { gap: 5 },
 });

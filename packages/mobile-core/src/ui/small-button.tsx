@@ -10,6 +10,7 @@ import { colors, radii, spacing } from "./tokens";
  * screen's one header action, such as «Marcar leídas» (C19).
  */
 export function SmallButton({
+  accessibilityLabel,
   disabled = false,
   icon,
   label,
@@ -17,6 +18,8 @@ export function SmallButton({
   style,
   testID,
 }: {
+  /** What a screen reader says when the word needs more («Editar código»). */
+  accessibilityLabel?: string;
   disabled?: boolean;
   icon?: GlyphName;
   label: string;
@@ -26,7 +29,7 @@ export function SmallButton({
 }) {
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

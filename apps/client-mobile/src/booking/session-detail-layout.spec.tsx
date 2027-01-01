@@ -43,9 +43,7 @@ describe("Client Session detail layout", () => {
   it("keeps the blocks 8 pt apart on the phone", async () => {
     const { screen } = await openDetail({});
 
-    expect(
-      StyleSheet.flatten(screen.getByTestId("session-detail-scroll").props.contentContainerStyle),
-    ).toMatchObject({ gap: 8 });
+    expect(screen.getByTestId("session-detail-column-stack")).toHaveStyle({ gap: 8 });
     // C04's 7 pt gap also stands between the back control and the hero: the
     // screen's 6 and the scroll's 2 pt top room make 8, not 12 + 2.
     expect(screen.getByTestId("session-detail-screen")).toHaveStyle({ gap: 6 });

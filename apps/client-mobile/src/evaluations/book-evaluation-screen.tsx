@@ -185,7 +185,8 @@ export function BookEvaluationScreen({
         backLabel="Evaluación nutricional"
         fullBleed
         onBack={() => navigation.goBack()}
-        title="Confirma tu cita"
+        tabletWidth={520}
+        title="Confirma tu evaluación"
       />
       <FadeScrollView contentContainerStyle={styles.content}>
         {/* 14T: the appointment in a centred 520 pt column. */}

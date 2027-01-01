@@ -12,8 +12,8 @@ export const placeIsHersLine = "Ya tienes una reserva en esta clase.";
 // session_already_started (ADR-0016: a late one is allowed and deducts it).
 const bookingRejections: Record<string, string> = {
   session_already_started: "La clase ya empezó: ya no se puede cancelar.",
-  reschedule_outside_window: "Solo puedes reprogramar dentro de la ventana de cancelación.",
-  reschedule_target_ineligible: "Esa clase no está disponible para reprogramar.",
+  reschedule_outside_window: "Solo puedes cambiar la clase dentro de la ventana de cancelación.",
+  reschedule_target_ineligible: "Esa clase no está disponible para el cambio.",
   // OBS19: the booking was cancelled meanwhile.
   booking_not_reschedulable: "Esta reserva ya no está activa.",
   session_full: "La clase ya no tiene lugares.",

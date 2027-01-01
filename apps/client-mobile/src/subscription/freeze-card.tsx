@@ -4,7 +4,7 @@ import {
   Chevron,
   colors,
   ConfirmationSheet,
-  InlineError,
+  NoticeRow,
   radii,
   spacing,
   Text,
@@ -185,12 +185,12 @@ export function FreezeCard({
       ) : null}
       {error === null ? null : (
         <View style={styles.error}>
-          <InlineError row>{error}</InlineError>
+          <NoticeRow danger message={error} />
         </View>
       )}
       <ConfirmationSheet
         busy={busy}
-        confirmLabel="Retirar solicitud"
+        confirmLabel="Sí, retirar solicitud"
         note={`Vence el ${dayMonth(planEndsOn)}. Podrás pedir otra después.`}
         onConfirm={() => void withdraw()}
         onDismiss={() => setConfirming(false)}

@@ -1,4 +1,4 @@
-import { InlineError, PrimaryButton } from "@pilates/mobile-core";
+import { NoticeRow, PrimaryButton } from "@pilates/mobile-core";
 
 import type { PaymentStanding } from "../payments/payment-standing";
 import { BlockedFooter } from "./blocked-footer";
@@ -45,6 +45,8 @@ export function BookingOffFooter({
   if (reason === "no_plan") return <PrimaryButton label="Ver planes" onPress={onAction} />;
   return (
     <>
+      {/* C04f3: over the action, as every failure (rule R07). */}
+      {error === null ? null : <NoticeRow danger message={error} />}
       <BlockedFooter
         // C04f2: the label stays while the new payment is prepared, with the spinner.
         action={{ busy, label: copy[reason].action, onPress: onAction }}
@@ -56,12 +58,6 @@ export function BookingOffFooter({
               : copy[reason].reason
         }
       />
-      {/* C04f3: a centred group, a 16 pt alert and a 13 pt sentence. */}
-      {error === null ? null : (
-        <InlineError centered field>
-          {error}
-        </InlineError>
-      )}
     </>
   );
 }

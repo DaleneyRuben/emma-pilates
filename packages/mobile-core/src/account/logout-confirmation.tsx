@@ -25,7 +25,7 @@ export function LogoutConfirmationSheet({
   return (
     <ConfirmationSheet
       busy={busy}
-      confirmLabel="Cerrar sesión"
+      confirmLabel="Sí, cerrar sesión"
       confirmTestID="logout-confirm"
       onConfirm={() => void confirm()}
       onDismiss={onDismiss}

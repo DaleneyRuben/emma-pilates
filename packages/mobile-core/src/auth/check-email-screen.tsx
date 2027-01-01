@@ -4,6 +4,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { useMountedAt } from "../time/mounted-at";
 import { PlacedHeader } from "../ui/drawn-top";
+import { FailureBox } from "../ui/failure-box";
 import { Glyph } from "../ui/glyph";
 import { OutlinedButton } from "../ui/outlined-button";
 import { PrimaryButton } from "../ui/primary-button";
@@ -174,16 +175,8 @@ export function CheckEmailScreen({
                 </Text>
               </View>
             ) : failure === null ? null : (
-              <View style={styles.notice} testID="check-email-failure">
-                <Glyph color={colors.destructivo} name="alert" size={18} strokeWidth={1.7} />
-                <Text
-                  accessibilityRole="alert"
-                  style={styles.noticeWords}
-                  tone="destructivo"
-                  variant="cuerpo"
-                >
-                  {failure}
-                </Text>
+              <View style={styles.failure}>
+                <FailureBox message={failure} testID="check-email-failure" />
               </View>
             )}
             <OutlinedButton
@@ -199,7 +192,7 @@ export function CheckEmailScreen({
   );
 
   return (
-    <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
+    <Screen decoration="none" edges={[]} style={styles.screen}>
       <BandScrollView
         contentContainerStyle={[
           styles.page,
@@ -237,6 +230,7 @@ const styles = StyleSheet.create({
   beside: { alignItems: "center", flexDirection: "row", gap: 40 },
   centred: { textAlign: "center" },
   drawing: { alignItems: "center" },
+  failure: { marginBottom: 16 },
   fill: { flexGrow: 1 },
   half: { alignItems: "center", flex: 1 },
   line: { marginTop: 10 },

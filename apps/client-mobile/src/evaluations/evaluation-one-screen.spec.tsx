@@ -66,14 +66,14 @@ describe("One Evaluación nutricional screen", () => {
   });
 
   // It absorbed Mis evaluaciones, a browsing screen (follow-up 254 § 3): the
-  // bar stays, and hides only inside Confirma tu cita.
-  it("keeps the tab bar here and hides it on Confirma tu cita", async () => {
+  // bar stays, and hides only inside Confirma tu evaluación.
+  it("keeps the tab bar here and hides it on Confirma tu evaluación", async () => {
     const screen = await openProfileRow(fetcherWith([]), "Evaluación nutricional");
 
     expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: /^Reservar$/ })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 09:00" }));
-    expect(await screen.findByText("Confirma tu cita")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 09:00" }));
+    expect(await screen.findByText("Confirma tu evaluación")).toBeOnTheScreen();
     await waitFor(() => {
       expect(screen.queryByRole("tab", { name: /^Reservar$/ })).toBeNull();
     });
@@ -84,7 +84,7 @@ describe("One Evaluación nutricional screen", () => {
 
     expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
     expect(screen.queryByTestId("next-evaluation")).toBeNull();
-    expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
     expect(await screen.findByText("Anteriores")).toBeOnTheScreen();
   });
 
@@ -166,23 +166,23 @@ describe("One Evaluación nutricional screen", () => {
       }),
       "Evaluación nutricional",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
-    expect(screen.getByText(/^Cambias tu cita del /)).toBeOnTheScreen();
+    expect(screen.getByText(/^Cambias tu evaluación del /)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 15:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
 
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar evaluación" }));
 
-    await waitFor(() => expect(screen.queryByText("Evaluación reprogramada")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Evaluación cambiada")).toBeNull());
   });
 
-  it("reads Pago en revisión and still offers Cambiar fecha", async () => {
+  it("reads Pago en revisión and still offers Cambiar evaluación", async () => {
     const screen = await openProfileRow(
       fetcherWith([paid({ paymentState: "pending" })]),
       "Evaluación nutricional",
@@ -191,7 +191,7 @@ describe("One Evaluación nutricional screen", () => {
     const card = await screen.findByTestId("next-evaluation");
     expect(within(card).getByText("Bs 70 · Pago en revisión")).toBeOnTheScreen();
     expect(screen.queryByText(/El estudio revisa tu comprobante/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar evaluación" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
   });
 
@@ -212,15 +212,15 @@ describe("One Evaluación nutricional screen", () => {
 
     const card = await screen.findByTestId("next-evaluation");
     expect(within(card).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar evaluación" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
-    expect(screen.getByText(/^Cambias tu cita del /)).toBeOnTheScreen();
+    expect(screen.getByText(/^Cambias tu evaluación del /)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 15:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
 
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
     await waitFor(() => expect(within(card).getByText("15:00")).toBeOnTheScreen());
     expect(screen.queryByText("Elige el nuevo horario")).toBeNull();
   });
@@ -261,7 +261,7 @@ describe("One Evaluación nutricional screen", () => {
   it("leaves the reschedule through the header back and stays on the screen", async () => {
     const screen = await openProfileRow(fetcherWith([paid()]), "Evaluación nutricional");
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Volver a tu cita" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
@@ -279,12 +279,12 @@ describe("One Evaluación nutricional screen", () => {
     const card = await screen.findByTestId("next-evaluation");
     // A released slot is the exception: the one Rubor pill (FIX-089).
     expect(
-      within(within(card).getByTestId("exception-pill")).getByText("El estudio liberó tu turno"),
+      within(within(card).getByTestId("exception-pill")).getByText("El estudio liberó tu horario"),
     ).toBeOnTheScreen();
     expect(screen.getByText("Tu pago de Bs 70 sigue vigente.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Elegir turno" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Elegir horario" }));
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
     // C13g2: the released turno's move carries no window line.
-    expect(screen.queryByText(/^Puedes reprogramarla/)).toBeNull();
+    expect(screen.queryByText(/^Puedes cambiarla/)).toBeNull();
   });
 });

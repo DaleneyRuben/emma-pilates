@@ -51,13 +51,13 @@ describe("Client Evaluations", () => {
     expect(screen.getByRole("button", { name: dayName(firstDay) })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: dayName(secondDay) })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: dayName(fullDay) })).toBeNull();
-    expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
     // C13 (round 2): no «Puedes reservar hasta…» line under the turnos.
     expect(screen.queryByText(/^Puedes reservar hasta/)).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 09:45" }));
     await waitFor(() => {
-      expect(screen.getByText("Confirma tu cita")).toBeOnTheScreen();
+      expect(screen.getByText("Confirma tu evaluación")).toBeOnTheScreen();
     });
     // C14: the appointment on the hero card, its terms as icon rows.
     expect(screen.getByTestId("evaluation-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
@@ -84,7 +84,7 @@ describe("Client Evaluations", () => {
     expect(screen.getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
   });
 
-  it("offers Cambiar fecha on a confirmed paid evaluation", async () => {
+  it("offers Cambiar evaluación on a confirmed paid evaluation", async () => {
     const paid = upcomingEvaluation("evaluation-paid", boliviaInstant(firstDay, "09:45"), {
       included: false,
       priceCentavos: 7_000,
@@ -100,7 +100,7 @@ describe("Client Evaluations", () => {
       "Evaluación nutricional",
     );
 
-    expect(await screen.findByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Cambiar evaluación" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
   });
 
@@ -130,7 +130,7 @@ describe("Client Evaluations", () => {
       }),
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:45" }));
     expect(await screen.findByText("Cuesta Bs 70 · se paga por transferencia")).toBeOnTheScreen();
     expect(
       screen.getByRole("button", { name: "Sube tu comprobante de transferencia" }),
@@ -157,7 +157,7 @@ describe("Client Evaluations", () => {
       pushPlatform: platform,
     });
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:45" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Confirmar evaluación" }));
 
     await waitFor(() => {
@@ -189,9 +189,9 @@ describe("Client Evaluations", () => {
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Turno 09:00 · Centro" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Horario 09:00 · Centro" })).toBeOnTheScreen();
     });
-    expect(screen.getByRole("button", { name: "Turno 16:00 · Urubó" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 16:00 · Urubó" })).toBeOnTheScreen();
   });
 
   it("shows the calm used-month state naming the next unused month", async () => {
@@ -228,7 +228,7 @@ describe("Client Evaluations", () => {
     expect(screen.queryByText(/Podrás agendar/)).toBeNull();
     // C13u (round 2): no «Tu última evaluación» card.
     expect(screen.queryByText("Tu última evaluación")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Turno/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Horario/ })).toBeNull();
   });
 
   // Follow-up 294 §2 (C13b): the times show, under the notice card.
@@ -249,7 +249,7 @@ describe("Client Evaluations", () => {
       screen.getByText("Con el plan trimestral, la primera evaluación del trimestre es gratis."),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Ver planes" })).toBeOnTheScreen();
-    expect((await screen.findAllByRole("button", { name: /^Turno/ })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("button", { name: /^Horario/ })).length).toBeGreaterThan(0);
   });
 
   it("explains a rejected booking on the confirmation screen", async () => {
@@ -261,9 +261,9 @@ describe("Client Evaluations", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 09:00" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 09:00" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Confirmar evaluación" })).toBeOnTheScreen();
     });
@@ -315,7 +315,7 @@ describe("Client Evaluations", () => {
     expect(sheet.getByText("¿Cancelar esta evaluación?")).toBeOnTheScreen();
     // C13x (round 2): no note about the freed turno.
     expect(sheet.queryByText(/queda libre/)).toBeNull();
-    expect(sheet.getByText("Podrás reservar otra.")).toBeOnTheScreen();
+    expect(sheet.getByText("Podrás reservar otra")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));
 
     await waitFor(() => {
@@ -333,7 +333,7 @@ describe("Client Evaluations", () => {
 
     expect(await screen.findByText("Reserva tu evaluación")).toBeOnTheScreen();
     expect(screen.getByText("Tu primera evaluación del trimestre es gratis.")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
     expect(screen.queryByText("No tienes evaluaciones próximas")).toBeNull();
   });
 });

@@ -106,7 +106,7 @@ export function ReceiptRow({
       {/* On a narrow phone or a large text size the title takes a second line:
           Android shrinks a text set to fit even when it has room (1.7.0). */}
       <View style={styles.body}>
-        <Text variant="compacto-600">Comprobante listo</Text>
+        <Text variant="compacto-600">Tu comprobante</Text>
         {note === undefined ? null : <Text variant="compacto">{note}</Text>}
       </View>
       <View style={styles.readyActions} testID="receipt-ready-actions">

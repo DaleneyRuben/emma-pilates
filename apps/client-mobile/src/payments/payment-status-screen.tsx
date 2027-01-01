@@ -107,6 +107,7 @@ export function PaymentStatusScreen() {
           backLabel={backLabel}
           fullBleed
           onBack={() => navigation.goBack()}
+          tabletWidth={480}
           title="Tu pago"
         />
         <TabletColumn width={480}>

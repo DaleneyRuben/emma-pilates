@@ -94,7 +94,7 @@ describe("Client class list rows", () => {
     });
     await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
     await waitFor(() => {
-      expect(screen.getByText("Sucursal: Centro")).toBeOnTheScreen();
+      expect(screen.getByText("Sucursal Centro")).toBeOnTheScreen();
     });
     await waitFor(() => {
       expect(screen.getAllByRole("button", { name: /^Reformer Pilates \d/ })).toHaveLength(2);

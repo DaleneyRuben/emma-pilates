@@ -5,7 +5,6 @@ import { Keyboard, Pressable, type ScrollView, StyleSheet, View } from "react-na
 import { FailureBox } from "../ui/failure-box";
 import { FormField } from "../ui/form-field";
 import { FormScrollView } from "../ui/form-scroll-view";
-import { Glyph } from "../ui/glyph";
 import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
 import { StateScreen } from "../ui/state-screen";
@@ -68,19 +67,8 @@ function TypeChips({
         })}
       </View>
       {error === undefined ? null : (
-        // C25c: the missing type stands out, with its icon, in titulo-fila.
-        <View accessibilityRole="alert" style={styles.missing}>
-          <Glyph
-            color={colors.destructivo}
-            name="alert"
-            size={16}
-            strokeWidth={1.7}
-            testID="feedback-type-error-icon"
-          />
-          <Text tone="destructivo" variant="titulo-fila">
-            {error}
-          </Text>
-        </View>
+        // C25c: as every field that needs a look (STB-033).
+        <InlineError field>{error}</InlineError>
       )}
     </View>
   );
@@ -130,7 +118,13 @@ export function FeedbackScreen({
 
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar backLabel={backLabel} fullBleed onBack={onBack} title="Envíanos tu opinión" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={onBack}
+        tabletWidth={560}
+        title="Envíanos tu opinión"
+      />
       {feedback.sent ? (
         <Thanks onBack={onBack} />
       ) : (
@@ -148,6 +142,7 @@ export function FeedbackScreen({
             />
             <View style={styles.field}>
               <FormField
+                error={textShort ? "Escribe al menos 10 caracteres." : undefined}
                 label="Comentario"
                 maxLength={textLength.max}
                 multiline
@@ -160,14 +155,13 @@ export function FeedbackScreen({
               <View style={styles.counterRow}>
                 <Text variant="secundario">{`${text.length} / ${textLength.max}`}</Text>
               </View>
-              {textShort ? <InlineError field>Escribe al menos 10 caracteres.</InlineError> : null}
             </View>
           </View>
           {/* n.º 6 and 15 (C25d): the button ends the form and scrolls with it;
               the day's limit (walkthrough n.º 76) sits right above it. */}
           <View style={styles.end} testID="feedback-form">
             {feedback.failure === null ? null : (
-              // C25e, C25g: one ink alert and the sentence in ink, never red.
+              // C25e, C25g: the one failure notice, over the button (rule R07).
               <FailureBox message={feedback.failure} testID="feedback-failure" />
             )}
             <PrimaryButton
@@ -202,10 +196,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
-  chipMissing: { borderColor: colors.text, borderWidth: 2 },
+  chipMissing: { borderColor: colors.destructivo, borderWidth: 2 },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  missing: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   counterRow: { flexDirection: "row", justifyContent: "space-between" },
   end: { gap: spacing.sm, marginTop: spacing.md },
   field: { gap: spacing.sm },

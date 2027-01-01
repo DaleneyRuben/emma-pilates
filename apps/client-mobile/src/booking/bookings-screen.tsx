@@ -45,7 +45,7 @@ import { useRetryCachedHome } from "../home/retry-cached-home";
 import { actionFailure } from "./action-failure";
 import { alreadyCancelled, bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { BookedNotice } from "./booked-notice";
-import { BookingRow, CancelBookingFacts } from "./booking-card";
+import { BookingRow, CancelBookingFacts, LeaveWaitlistSheet } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
 import { ClassHistoryTab } from "./class-history-tab";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
@@ -392,18 +392,13 @@ export function BookingsScreen({
       >
         {cancelling !== null ? <CancelBookingFacts booking={cancelling} view={view} /> : null}
       </ConfirmationSheet>
-      <ConfirmationSheet
-        confirmLabel="Sí, salir de la lista"
-        confirmTestID="booking-leave-confirm"
-        onConfirm={() => {
-          const entry = leaving;
+      <LeaveWaitlistSheet
+        onConfirm={(entry) => {
           setLeaving(null);
-          if (entry !== null) void leave(entry);
+          void leave(entry);
         }}
         onDismiss={() => setLeaving(null)}
-        testID="booking-leave-sheet"
-        title="¿Salir de la lista de espera?"
-        visible={leaving !== null}
+        place={leaving}
       />
       <BookedNotice
         booked={booked}

@@ -64,10 +64,10 @@ describe("The payment state of a paid Evaluation", () => {
     expect(screen.queryByText(/^Pagada/)).toBeNull();
   });
 
-  it("offers both Cambiar fecha and Cancelar evaluación while the transfer is pending", async () => {
+  it("offers both Cambiar evaluación and Cancelar evaluación while the transfer is pending", async () => {
     const screen = await openWith([paid("pending", { reschedulable: true })]);
 
-    expect(await screen.findByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Cambiar evaluación" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancelar evaluación" })).toBeOnTheScreen();
   });
 
@@ -88,7 +88,7 @@ describe("The payment state of a paid Evaluation", () => {
     const card = await screen.findByTestId("next-evaluation");
     expect(within(card).getByText("Bs 70 · Pagada")).toBeOnTheScreen();
     // C13f: the studio's Cancellation Window (BG-1), «2 h 30» in the fixture.
-    expect(screen.getByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeOnTheScreen();
+    expect(screen.getByText("Puedes cambiarla hasta 2 h 30 antes.")).toBeOnTheScreen();
     expectLine(screen, "clock");
     expect(screen.queryByRole("button", { name: "Cancelar evaluación" })).toBeNull();
   });

@@ -1,36 +1,17 @@
 import { render } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
 
-import { colors } from "../ui/tokens";
 import { FormAlert } from "./auth-parts";
 
-// Redesign audit (client row 10): «Iniciar sesión»'s failure reads in
-// destructivo, the same tone as the corrected form error summary.
+// Rule R07: a form's failure is the one failure notice of both apps, with no box on any ground.
 describe("FormAlert", () => {
-  it("draws a white box ruled in destructivo with its icon and words in destructivo", async () => {
-    const screen = await render(<FormAlert>Correo o contraseña incorrectos.</FormAlert>);
+  it("draws the red glyph and words with no box", async () => {
+    const screen = await render(<FormAlert>No pudimos entrar. Revisa tu conexión.</FormAlert>);
 
-    expect(StyleSheet.flatten(screen.getByTestId("form-alert").props.style)).toMatchObject({
-      backgroundColor: colors.card,
-      borderColor: colors.destructivo,
-      borderWidth: 1,
-    });
-    expect(
-      screen.getByTestId("form-alert-icon", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
-    expect(
-      StyleSheet.flatten(screen.getByText("Correo o contraseña incorrectos.").props.style),
-    ).toMatchObject({ color: colors.destructivo });
-  });
-
-  it("fills rosa 50 on the white access sheet (C01e, C01w3, E-A02)", async () => {
-    const screen = await render(
-      <FormAlert surface="sheet">Correo o contraseña incorrectos.</FormAlert>,
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "transparent" });
+    expect(screen.getByRole("alert")).toHaveStyle({ color: "#A04640" });
+    expect(screen.getByTestId("glyph-alert", { includeHiddenElements: true })).toHaveProp(
+      "stroke",
+      "#A04640",
     );
-
-    expect(StyleSheet.flatten(screen.getByTestId("form-alert").props.style)).toMatchObject({
-      backgroundColor: colors.background,
-      borderColor: colors.destructivo,
-    });
   });
 });

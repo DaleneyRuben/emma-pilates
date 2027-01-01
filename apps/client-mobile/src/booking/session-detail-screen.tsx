@@ -16,6 +16,7 @@ import {
   ScreenTopBar,
   spacing,
   surfaces,
+  TabletColumn,
   Text,
   useLoadFailed,
   useStudioRules,
@@ -128,6 +129,7 @@ export function SessionDetailScreen({
       fullBleed
       inset
       onBack={() => navigation.goBack()}
+      tabletWidth={520}
       testID="screen-top-bar"
     />
   ) : (
@@ -135,6 +137,7 @@ export function SessionDetailScreen({
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
+      tabletWidth={520}
       title="Clase"
     />
   );
@@ -213,138 +216,151 @@ export function SessionDetailScreen({
     <Screen {...screenProps}>
       {header}
       <FootScrollView
-        contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
+        contentContainerStyle={styles.content}
         ref={scroller}
         testID="session-detail-scroll"
       >
-        <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
-        <SessionFacts
-          booked={ownBooking?.relation === "this_class"}
-          canBook={hasAllowance}
-          // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
-          cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
-          detail={detail}
-          full={full}
-          guest={guestClass}
-          hideBranch={inPanel}
-          // AFT-016: the class returns to a paid Plan, the one in force or the next one.
-          paidPlan={cover.paidPlan}
-        />
-        {pause === undefined ? null : (
-          // C6: the aviso strip with the calendar, in bold.
-          <NoticeRow
-            icon="calendar"
-            message="Tienes un pago por regularizar"
-            strong
-            testID="session-pause-notice"
+        {/* R02: on a tablet the class and its button in one centred column. */}
+        <TabletColumn
+          gap={spacing.md}
+          phoneGap={spacing.sm}
+          testID="session-detail-column"
+          width={520}
+        >
+          <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
+          <SessionFacts
+            booked={ownBooking?.relation === "this_class"}
+            canBook={hasAllowance}
+            // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
+            cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
+            detail={detail}
+            full={full}
+            guest={guestClass}
+            hideBranch={inPanel}
+            // AFT-016: the class returns to a paid Plan, the one in force or the next one.
+            paidPlan={cover.paidPlan}
           />
-        )}
-        {firstBooking ? (
-          <FirstClassCard
-            onOpenGuide={() =>
-              navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false })
-            }
-          />
-        ) : null}
-        {detail.classType.description.length === 0 ? null : (
-          <View style={styles.aboutCard} testID="session-about">
-            <Text accessibilityRole="header" variant="titulo-fila">
-              Sobre la clase
-            </Text>
-            <Text variant="cuerpo">{detail.classType.description}</Text>
-          </View>
-        )}
-        {/* Redesign C04 (rule 27): the action and its line end the content. */}
-        <View style={styles.actions} testID="session-footer">
-          {message !== null ? <FooterNotice>{message}</FooterNotice> : null}
-          {actions.notice !== null && ownBooking !== null ? (
-            <NoticeRow icon="info" message={actions.notice} testID="session-place-notice" />
-          ) : null}
-          {detail.yourBooking != null ? (
-            <OwnBookingFooter
-              booking={detail.yourBooking}
-              cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
-              // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
-              guest={guestClass}
-              move={move}
-              onLateHandled={() => setLateAsked(false)}
-              openLateCancel={lateAsked}
-              onCancelled={() => {
-                actions.startOver();
-                return Promise.all([
-                  session.refetch(),
-                  queryClient.invalidateQueries({
-                    queryKey: getGetCurrentClientSubscriptionQueryKey(),
-                  }),
-                  queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
-                ]);
-              }}
-              // C04p7: her failed cancellation ends the class, under the bar until it scrolls.
-              onFailureShown={() => scroller.current?.scrollToEnd({ animated: true })}
-              onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
-            />
-          ) : refusal !== null ? (
-            <BlockedFooter
-              action={refusalAction(refusal.code, {
-                anotherClass: () => navigation.goBack(),
-                myBookings: () => navigation.navigate("Bookings", { screen: "MyBookings" }),
-                plans: () => navigation.navigate("Plans"),
-              })}
-              reason={refusal.reason}
-            />
-          ) : pause !== undefined ? (
-            <PausedBookingFooter
-              onRegularize={() => navigation.navigate("RegularizePayment")}
-              pause={pause}
-            />
-          ) : beforePlan ? (
-            <BlockedFooter reason={planStartsLine(startsOn)} />
-          ) : pausedUntil !== null ? (
-            <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
-          ) : forWaitlist ? (
-            <WaitlistFooter
-              canLeave={actions.canLeaveWaitlist}
-              onJoin={() => void joinWaitlist(detail)}
-              onLeave={() => void actions.leaveWaitlist()}
-              open={waitlistOpen}
-              submitting={submitting}
-              waitlisted={waitlisted}
-            />
-          ) : hasAllowance ? (
-            <>
-              <PrimaryButton
-                busy={submitting}
-                label="Reservar esta clase"
-                onPress={() => void book(detail)}
-                testID="session-book"
-              />
-              {usesNote === null ? null : (
-                <Text style={styles.centered} variant="secundario">
-                  {usesNote}
-                </Text>
-              )}
-            </>
-          ) : planFailed || (!hasPlan && payment.failed) ? (
-            <QueryFailure label="No pudimos cargar tu plan." onRetry={retryPlan} variant="flush" />
-          ) : paymentPending || view === null ? (
-            // The reason waits for the Plan and the Payment, so «Necesitas un plan» never
-            // flashes for a Client whose receipt is in review.
-            <PrimaryButton disabled label="Reservar esta clase" />
-          ) : (
-            <BookingOffFooter
-              busy={resendReceipt.busy}
-              error={resendReceipt.error}
-              onAction={() => {
-                if (standing.kind === "in_review") navigation.navigate("PaymentStatus");
-                else if (standing.kind === "rejected") void resendReceipt.resend(standing.payment);
-                else navigation.navigate("Plans");
-              }}
-              guestPassUsed={guestClass}
-              planEndsOn={planEnd?.endsOn}
-              reason={bookingOffReason(standing, hasPlan)}
+          {pause === undefined ? null : (
+            // C6: the aviso strip with the calendar, in bold.
+            <NoticeRow
+              icon="calendar"
+              message="Tienes un pago por regularizar"
+              strong
+              testID="session-pause-notice"
             />
           )}
-        </View>
+          {firstBooking ? (
+            <FirstClassCard
+              onOpenGuide={() =>
+                navigation.navigate("ProfileTab", { screen: "StudioRules", initial: false })
+              }
+            />
+          ) : null}
+          {detail.classType.description.length === 0 ? null : (
+            <View style={styles.aboutCard} testID="session-about">
+              <Text accessibilityRole="header" variant="titulo-fila">
+                Sobre la clase
+              </Text>
+              <Text variant="cuerpo">{detail.classType.description}</Text>
+            </View>
+          )}
+          {/* Redesign C04 (rule 27): the action and its line end the content. */}
+          <View style={styles.actions} testID="session-footer">
+            {message !== null ? <FooterNotice>{message}</FooterNotice> : null}
+            {actions.notice !== null && ownBooking !== null ? (
+              <NoticeRow icon="info" message={actions.notice} testID="session-place-notice" />
+            ) : null}
+            {detail.yourBooking != null ? (
+              <OwnBookingFooter
+                booking={detail.yourBooking}
+                cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+                // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
+                guest={guestClass}
+                move={move}
+                onLateHandled={() => setLateAsked(false)}
+                openLateCancel={lateAsked}
+                onCancelled={() => {
+                  actions.startOver();
+                  return Promise.all([
+                    session.refetch(),
+                    queryClient.invalidateQueries({
+                      queryKey: getGetCurrentClientSubscriptionQueryKey(),
+                    }),
+                    queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
+                  ]);
+                }}
+                // C04p7: her failed cancellation ends the class, under the bar until it scrolls.
+                onFailureShown={() => scroller.current?.scrollToEnd({ animated: true })}
+                onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
+              />
+            ) : refusal !== null ? (
+              <BlockedFooter
+                action={refusalAction(refusal.code, {
+                  anotherClass: () => navigation.goBack(),
+                  myBookings: () => navigation.navigate("Bookings", { screen: "MyBookings" }),
+                  plans: () => navigation.navigate("Plans"),
+                })}
+                reason={refusal.reason}
+              />
+            ) : pause !== undefined ? (
+              <PausedBookingFooter
+                onRegularize={() => navigation.navigate("RegularizePayment")}
+                pause={pause}
+              />
+            ) : beforePlan ? (
+              <BlockedFooter reason={planStartsLine(startsOn)} />
+            ) : pausedUntil !== null ? (
+              <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
+            ) : forWaitlist ? (
+              <WaitlistFooter
+                canLeave={actions.canLeaveWaitlist}
+                onJoin={() => void joinWaitlist(detail)}
+                onLeave={() => void actions.leaveWaitlist()}
+                open={waitlistOpen}
+                submitting={submitting}
+                waitlisted={waitlisted}
+              />
+            ) : hasAllowance ? (
+              <>
+                <PrimaryButton
+                  busy={submitting}
+                  label="Reservar esta clase"
+                  onPress={() => void book(detail)}
+                  testID="session-book"
+                />
+                {usesNote === null ? null : (
+                  <Text style={styles.centered} variant="secundario">
+                    {usesNote}
+                  </Text>
+                )}
+              </>
+            ) : planFailed || (!hasPlan && payment.failed) ? (
+              <QueryFailure
+                label="No pudimos cargar tu plan."
+                onRetry={retryPlan}
+                variant="flush"
+              />
+            ) : paymentPending || view === null ? (
+              // The reason waits for the Plan and the Payment, so «Necesitas un plan» never
+              // flashes for a Client whose receipt is in review.
+              <PrimaryButton disabled label="Reservar esta clase" />
+            ) : (
+              <BookingOffFooter
+                busy={resendReceipt.busy}
+                error={resendReceipt.error}
+                onAction={() => {
+                  if (standing.kind === "in_review") navigation.navigate("PaymentStatus");
+                  else if (standing.kind === "rejected")
+                    void resendReceipt.resend(standing.payment);
+                  else navigation.navigate("Plans");
+                }}
+                guestPassUsed={guestClass}
+                planEndsOn={planEnd?.endsOn}
+                reason={bookingOffReason(standing, hasPlan)}
+              />
+            )}
+          </View>
+        </TabletColumn>
       </FootScrollView>
     </Screen>
   );
@@ -360,8 +376,7 @@ const styles = StyleSheet.create({
   },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },
-  content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
-  contentWide: { gap: spacing.md },
+  content: { paddingBottom: spacing.lg, paddingTop: spacing.xxs },
   panelScreen: { gap: spacing.md, padding: spacing.xl, paddingBottom: 0 },
   screen: { gap: spacing.md, paddingBottom: 0 },
   screenPhone: { gap: spacing.smd },

@@ -105,7 +105,9 @@ export function EvaluationSlotPicker({
 
   return (
     <View style={plain ? styles.plain : styles.card} testID="evaluation-slot-card">
-      <Text variant="etiqueta">Días disponibles</Text>
+      <Text accessibilityRole="header" variant="titulo-seccion">
+        Días disponibles
+      </Text>
       <CardStrip
         contentContainerStyle={styles.days}
         inset={spacing.lg}
@@ -147,7 +149,7 @@ export function EvaluationSlotPicker({
             {selected.slots.map((slot) => (
               <View key={slot.id} style={styles.third}>
                 <Pressable
-                  accessibilityLabel={`Turno ${slotLabel(slot)}`}
+                  accessibilityLabel={`Horario ${slotLabel(slot)}`}
                   accessibilityRole="button"
                   onPress={() => onPick(slot)}
                   style={styles.slot}

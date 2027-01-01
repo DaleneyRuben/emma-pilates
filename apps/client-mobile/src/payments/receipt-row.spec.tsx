@@ -5,7 +5,7 @@ import { ReceiptRow } from "./receipt-row";
 const handlers = () => ({ onAttach: jest.fn(), onOpen: jest.fn(), onRemove: jest.fn() });
 
 // Walkthrough n.º 7 and 23 (C10u, C10b): the receipt uploads with its
-// progress, then reads «Comprobante listo» with a visible «Cambiar», the ×,
+// progress, then reads «Tu comprobante» with a visible «Cambiar», the ×,
 // and a thumbnail that opens it big; the row itself is no longer a button.
 describe("ReceiptRow", () => {
   it("offers to choose a receipt", async () => {
@@ -41,9 +41,9 @@ describe("ReceiptRow", () => {
       <ReceiptRow {...actions} receipt={{ localUri: "file:///r.jpg", status: "ready" }} />,
     );
 
-    expect(screen.getByText("Comprobante listo")).toBeOnTheScreen();
+    expect(screen.getByText("Tu comprobante")).toBeOnTheScreen();
     expect(screen.queryByText(/toca para cambiarlo/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Comprobante listo/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Tu comprobante/ })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar" }));
     await fireEvent.press(screen.getByRole("button", { name: "Quitar comprobante" }));
@@ -77,7 +77,7 @@ describe("ReceiptRow", () => {
       height: 44,
       width: 44,
     });
-    const title = screen.getByText("Comprobante listo");
+    const title = screen.getByText("Tu comprobante");
     // It wraps when it does not fit: Android shrank it under its own note.
     expect(title.props.adjustsFontSizeToFit).toBeUndefined();
     expect(title.props.numberOfLines).toBeUndefined();

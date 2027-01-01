@@ -88,17 +88,12 @@ function NotificationRow({
           />
         </View>
         <View style={styles.body}>
-          <View style={styles.headline}>
-            {/* The same weight read or not: the dot and the 600 disc say it's new. */}
-            <Text style={styles.title} variant="titulo-fila">
-              {notification.title}
-            </Text>
-            <View style={styles.when}>
-              <Text variant="secundario">
-                {formatNotificationTime(notification.createdAt, now)}
-              </Text>
-              {unread ? <View style={styles.dot} testID="notification-new-dot" /> : null}
-            </View>
+          {/* The same weight read or not: the dot and the 600 disc say it's new. */}
+          <Text variant="titulo-fila">{notification.title}</Text>
+          {/* Rule R10: the hour under the title, which keeps the whole width. */}
+          <View style={styles.when}>
+            <Text variant="secundario">{formatNotificationTime(notification.createdAt, now)}</Text>
+            {unread ? <View style={styles.dot} testID="notification-new-dot" /> : null}
           </View>
           {/* 339b: a notice may be its title alone. */}
           {message === "" ? null : <Text variant="secundario">{message}</Text>}
@@ -179,12 +174,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
     height: 8,
-    // Room for Android's rounding: the swipe clips the row at this very edge.
-    marginRight: StyleSheet.hairlineWidth,
     width: 8,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  headline: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   icon: {
     alignItems: "center",
     borderRadius: iconSize / 2,
@@ -198,6 +190,5 @@ const styles = StyleSheet.create({
   iconRead: { backgroundColor: colors.secondaryTint },
   main: { flexDirection: "row", gap: spacing.md },
   row: { gap: spacing.sm, minHeight: 60, paddingVertical: spacing.md },
-  title: { flex: 1 },
-  when: { alignItems: "center", flexDirection: "row", flexShrink: 0, gap: spacing.smd },
+  when: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
 });

@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   month: { alignItems: "center", paddingBottom: spacing.smd, paddingTop: spacing.md },
   week: { flexDirection: "row" },
   weeks: { gap: spacing.lg, paddingVertical: spacing.sm },
-  head: { alignItems: "center", gap: 7 },
+  head: { gap: 7 },
   ringWords: { marginTop: spacing.md },
   rows: { gap: spacing.xl, paddingVertical: spacing.md },
 });

@@ -36,7 +36,7 @@ describe("Client My Bookings", () => {
     expect(screen.getByText(/ · faltan menos de 2 h 30$/)).toBeOnTheScreen();
     // M13 (ADR-0016): inside the window she may reschedule or still cancel.
     const hero = within(screen.getByTestId("bookings-next-class"));
-    expect(hero.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+    expect(hero.getByRole("button", { name: "Cambiar clase" })).toBeOnTheScreen();
     expect(hero.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: "Cancelar reserva" })).toHaveLength(1);
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
@@ -49,7 +49,7 @@ describe("Client My Bookings", () => {
   });
 
   // C05l2: a waitlist place is a row of «Después», in date order with the
-  // bookings; a following booking inside the window keeps «Reprogramar».
+  // bookings; a following booking inside the window keeps «Cambiar clase».
   it("lists the waitlist place among the following bookings by date", async () => {
     const late = {
       ...cancellable,
@@ -322,12 +322,12 @@ describe("Client My Bookings", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Cambiar clase" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar clase" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Reprogramar clase")).toBeOnTheScreen();
+      expect(screen.getByText("Cambiar clase")).toBeOnTheScreen();
     });
     // Audit CD-08 (C06): the back control names Mis reservas.
     expect(
@@ -429,9 +429,9 @@ describe("Client My Bookings", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Cambiar clase" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar clase" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });

@@ -99,10 +99,10 @@ describe("Client booking rejection messages", () => {
     });
     // C05i: one white aviso strip, one Destructivo alert, compacto words.
     const notice = screen.getByTestId("bookings-failure");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFDFA", borderRadius: 14 });
+    expect(notice).toHaveStyle({ backgroundColor: "transparent" });
     expect(notice).not.toHaveStyle({ borderWidth: 1.5 });
     expect(within(notice).getAllByTestId(/^glyph-|^inline-error-icon/, hidden)).toHaveLength(1);
-    expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(
       screen.queryByText("No pudimos cancelar la reserva. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
@@ -131,8 +131,11 @@ describe("Client booking rejection messages", () => {
   });
 
   it.each([
-    ["reschedule_outside_window", "Solo puedes reprogramar dentro de la ventana de cancelación."],
-    ["reschedule_target_ineligible", "Esa clase no está disponible para reprogramar."],
+    [
+      "reschedule_outside_window",
+      "Solo puedes cambiar la clase dentro de la ventana de cancelación.",
+    ],
+    ["reschedule_target_ineligible", "Esa clase no está disponible para el cambio."],
     // OBS19: the booking was cancelled meanwhile.
     ["booking_not_reschedulable", "Esta reserva ya no está activa."],
     ["session_full", "La clase ya no tiene lugares."],
@@ -167,9 +170,9 @@ describe("Client booking rejection messages", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Cambiar clase" })).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar clase" }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
@@ -179,17 +182,16 @@ describe("Client booking rejection messages", () => {
     await waitFor(() => {
       expect(screen.getByText(message)).toBeOnTheScreen();
     });
-    // C06f–C06j: the Destructivo aviso strip sits between the options and the footer.
+    // C06f–C06j: the failure notice (rule R07) sits between the options and the footer.
     expect(screen.getByTestId("reschedule-failure")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderRadius: 14,
+      backgroundColor: "transparent",
     });
-    expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 14 });
+    expect(screen.getByText(message)).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(
       screen.getAllByTestId(/^reschedule-(failure|footer)$/).map((node) => node.props.testID),
     ).toEqual(["reschedule-failure", "reschedule-footer"]);
     expect(
-      screen.queryByText("No pudimos reprogramar la reserva. Inténtalo de nuevo."),
+      screen.queryByText("No pudimos cambiar la clase. Inténtalo de nuevo."),
     ).not.toBeOnTheScreen();
   });
 });

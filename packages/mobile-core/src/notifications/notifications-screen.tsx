@@ -112,6 +112,7 @@ export function NotificationsScreen({
       backLabel={backLabel}
       fullBleed
       onBack={onBack}
+      tabletWidth={640}
       title="Notificaciones"
     />
   );

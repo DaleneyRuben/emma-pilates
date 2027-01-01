@@ -77,7 +77,7 @@ export function InviteesScreen() {
   return (
     <Screen>
       <BandScrollView refreshControl={refreshControl}>
-        <ScreenHeader backLabel={backLabel} onBack={() => navigation.goBack()} />
+        <ScreenHeader backLabel={backLabel} onBack={() => navigation.goBack()} tabletWidth={640} />
         <View style={[styles.page, wide && styles.column]} testID="invitees-column">
           <Text accessibilityRole="header" variant="titulo-pagina">
             Tus invitadas
