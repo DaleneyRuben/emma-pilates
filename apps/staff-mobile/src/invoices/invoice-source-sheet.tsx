@@ -68,7 +68,7 @@ export function InvoiceSourceSheet({
       transparent
       visible={visible}
     >
-      {/* The × below closes for a screen reader. */}
+      {/* «Cancelar» closes for a screen reader. */}
       <Pressable accessible={false} onPress={onDismiss} style={styles.backdrop} />
       <View style={styles.sheet}>
         <View style={styles.group}>
@@ -92,14 +92,6 @@ export function InvoiceSourceSheet({
             ))}
           </RowLines>
         </View>
-        <Pressable
-          accessibilityLabel="Cerrar"
-          accessibilityRole="button"
-          onPress={onDismiss}
-          style={({ pressed }) => [styles.close, pressed && styles.closePressed]}
-        >
-          <Glyph color={colors.text} name="cross" size={20} strokeWidth={1.8} />
-        </Pressable>
         <View style={styles.group}>
           <Pressable
             accessibilityRole="button"
@@ -123,17 +115,6 @@ const styles = StyleSheet.create({
     height: 56,
     justifyContent: "center",
   },
-  close: {
-    alignItems: "center",
-    height: 44,
-    justifyContent: "center",
-    opacity: 0.7,
-    position: "absolute",
-    right: spacing.sm,
-    top: spacing.smd,
-    width: 44,
-  },
-  closePressed: { opacity: 0.4 },
   // 344q: a card in a floating sheet keeps its opaque #FFFDFA box, radius 20.
   group: { ...surfaces.outlined, overflow: "hidden" },
   pressed: { backgroundColor: colors.primaryTint },

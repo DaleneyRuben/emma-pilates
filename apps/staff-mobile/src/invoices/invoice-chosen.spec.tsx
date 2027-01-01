@@ -135,6 +135,9 @@ describe("Factura del pago before uploading", () => {
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Cambiar" })).toBeDisabled());
     expect(screen.getByRole("button", { name: "Quitar archivo" })).toBeDisabled();
+    // STB-041: and they look it.
+    expect(screen.getByRole("button", { name: "Cambiar" })).toHaveStyle({ opacity: 0.45 });
+    expect(screen.getByRole("button", { name: "Quitar archivo" })).toHaveStyle({ opacity: 0.45 });
   });
 
   it("shows a chosen photo, opens it big, and changes it from there", async () => {
