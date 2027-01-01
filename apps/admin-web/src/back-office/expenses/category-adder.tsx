@@ -11,7 +11,7 @@ import {
   FormMessage,
 } from "../../components/form/form";
 import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
 import { backOfficeProblem } from "../back-office-problems";
 import { useCategoryChange } from "./expense-queries";
 
@@ -62,10 +62,16 @@ export function CategoryAdder({
             <FormLabel>Nombre de la categoría</FormLabel>
             <div className="flex items-center gap-2.5">
               <FormControl>
-                <Input
+                {/* One line that grows with a long name; never two. */}
+                <Textarea
+                  rows={1}
                   autoFocus={autoFocus}
                   placeholder="Ej.: Limpieza"
+                  className="min-h-[52px]"
                   {...field}
+                  onChange={(event) =>
+                    field.onChange(event.target.value.replace(/\s*\n\s*/g, " "))
+                  }
                   onKeyDown={(event) => {
                     if (event.key !== "Enter") return;
                     event.preventDefault();
