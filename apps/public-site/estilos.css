@@ -199,13 +199,6 @@ ol li::before {
   text-wrap: balance;
 }
 
-.pagina-privacidad h2,
-.pagina-cerrar h2 {
-  margin-top: 30px;
-  padding-top: 26px;
-  border-top: 1px solid var(--rosa-empolvado);
-}
-
 .pagina-error {
   text-align: center;
 }
@@ -219,6 +212,10 @@ ol li::before {
   display: flex;
   gap: 14px;
   padding: 16px 0;
+}
+
+/* A line only between two rows of the same list. */
+.pregunta + .pregunta {
   border-top: 1px solid var(--rosa-empolvado);
 }
 
@@ -238,7 +235,6 @@ ol li::before {
 
 .pregunta + p {
   padding-top: 16px;
-  border-top: 1px solid var(--rosa-empolvado);
 }
 
 .icono {
@@ -277,13 +273,15 @@ ol li::before {
 .enlaces {
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--rosa-empolvado);
   list-style: none;
   text-align: left;
 }
 
 .enlaces li {
   margin: 0;
+}
+
+.enlaces li + li {
   border-top: 1px solid var(--rosa-empolvado);
 }
 
