@@ -121,6 +121,12 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       <PhotoUploadRing size={avatarSize} uploading={uploading}>
         <ClientAvatar name={client.name} photoUri={shownUri} size={avatarSize} />
       </PhotoUploadRing>
+      {state.status === "removal-failed" ? (
+        // C22f: left-aligned across the card, over the links (rule R07).
+        <View style={styles.stretch} testID="photo-removal-failed">
+          <NoticeRow danger message={removalFailed} />
+        </View>
+      ) : null}
       <View style={styles.actions}>
         <TextButton
           disabled={busy}
@@ -156,12 +162,6 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
             size="compact"
           />
         </>
-      ) : null}
-      {state.status === "removal-failed" ? (
-        // C22f: left-aligned across the card, never centred under the links.
-        <View style={styles.stretch} testID="photo-removal-failed">
-          <NoticeRow danger message={removalFailed} />
-        </View>
       ) : null}
     </View>
   );

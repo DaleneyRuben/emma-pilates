@@ -62,6 +62,7 @@ export function InvoiceProfileCard() {
 
   return (
     <View style={styles.card} testID="invoice-profile-card">
+      {failure === null ? null : <NoticeRow danger message={failure} />}
       <View style={styles.row}>
         <View style={styles.disc}>
           <Glyph color={colors.text} name="document" size={18} strokeWidth={1.7} />
@@ -75,7 +76,6 @@ export function InvoiceProfileCard() {
         </View>
         <SmallButton icon="pen" label="Editar" onPress={() => setEditing(true)} />
       </View>
-      {failure === null ? null : <NoticeRow danger message={failure} />}
       {editing ? (
         <InvoiceDataSheet
           busy={saving}

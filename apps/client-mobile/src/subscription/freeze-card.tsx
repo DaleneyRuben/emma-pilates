@@ -171,6 +171,11 @@ export function FreezeCard({
           )}
         </View>
       ) : null}
+      {error === null ? null : (
+        <View style={styles.error}>
+          <NoticeRow danger message={error} />
+        </View>
+      )}
       {/* Owner 2026-11-08: a discreet link on a white capsule, not a button;
           C12c3 keeps it with the row closed. */}
       {state === "requested" ? (
@@ -183,11 +188,6 @@ export function FreezeCard({
           <Text variant="enlace">Retirar solicitud</Text>
         </Pressable>
       ) : null}
-      {error === null ? null : (
-        <View style={styles.error}>
-          <NoticeRow danger message={error} />
-        </View>
-      )}
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, retirar solicitud"

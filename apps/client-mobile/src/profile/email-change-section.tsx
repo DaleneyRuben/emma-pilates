@@ -59,6 +59,8 @@ export function EmailChangeSection() {
       <Text variant="titulo-fila">Revisa tu correo nuevo</Text>
       {/* Round 2 (C22p): the link and when it expires, nothing more. */}
       <Text variant="cuerpo">{`Te enviamos un enlace a ${pending.email}. Vence en 24 horas.`}</Text>
+      {/* C22p3: over the actions, as every failure (rule R07). */}
+      {notice?.failed === true ? <NoticeRow danger message={notice.text} /> : null}
       <View style={styles.actions}>
         <TextButton
           disabled={busy}
@@ -73,13 +75,8 @@ export function EmailChangeSection() {
           style={styles.link}
         />
       </View>
-      {/* E21, C22p3: a failure is the one failure notice (rule R07); a success
-          stays a quiet line. */}
-      {notice === null ? null : notice.failed ? (
-        <NoticeRow danger message={notice.text} />
-      ) : (
-        <Text variant="secundario">{notice.text}</Text>
-      )}
+      {/* E21: a success is a quiet line under them. */}
+      {notice === null || notice.failed ? null : <Text variant="secundario">{notice.text}</Text>}
     </View>
   );
 }
