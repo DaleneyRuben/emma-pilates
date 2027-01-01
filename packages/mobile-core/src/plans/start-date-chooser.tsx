@@ -61,9 +61,9 @@ export function StartDateStrip({
   // share the width: the last one in view is whole, and it scrolls by whole days.
   const [width, setWidth] = useState(0);
   const tile = wide && !inCard && width > 0 ? wholeDayWidth(width) : undefined;
-  // E-P02, E-P04: on its closed card the title is in small capitals.
+  // R03: over one question, a field's label in ordinary letters.
   const heading = inCard ? (
-    <Text accessibilityRole="header" style={styles.cardTitle} variant="etiqueta">
+    <Text accessibilityRole="header" style={styles.cardTitle} variant="compacto-600">
       {title}
     </Text>
   ) : (

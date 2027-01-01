@@ -70,7 +70,7 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(
       screen.getByTestId("feedback-type-error-icon", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
-    expect(screen.getByText("TIPO")).toBeOnTheScreen();
+    expect(screen.getByText("Tipo")).toBeOnTheScreen();
     for (const name of ["Problema", "Sugerencia", "Otro"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({
         borderColor: colors.text,

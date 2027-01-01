@@ -43,7 +43,7 @@ function TypeChips({
 }) {
   return (
     <View style={styles.field}>
-      <Text variant="etiqueta">TIPO</Text>
+      <Text variant="compacto-600">Tipo</Text>
       <View style={styles.chips}>
         {types.map(([type, label]) => {
           const selected = type === value;
