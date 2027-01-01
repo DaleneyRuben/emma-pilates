@@ -55,7 +55,9 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
 
 const styles = StyleSheet.create({
   action: { alignSelf: "stretch", marginTop: spacing.sm },
-  area: { flex: 1 },
+  // From its content's own height: `flex: 1` starts at 0, and in a tablet's
+  // column Android then left the sentence without room.
+  area: { flexGrow: 1 },
   block: {
     alignItems: "center",
     gap: spacing.smLg,

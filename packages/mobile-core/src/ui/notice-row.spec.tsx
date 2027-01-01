@@ -104,6 +104,13 @@ describe("NoticeRow", () => {
     expect(screen.getByTestId("glyph-tag", hidden)).toBeTruthy();
   });
 
+  // UI audit, CLI-075: a share of the column's height left the sentence none.
+  it("gives the sentence its own height under a title", async () => {
+    const screen = await render(<NoticeRow message="Actívalas en Ajustes." title="Apagadas" />);
+
+    expect(screen.getByText("Actívalas en Ajustes.")).not.toHaveStyle({ flex: 1 });
+  });
+
   it("fills rosa 50 on a white card when soft (C10q3)", async () => {
     const screen = await render(<NoticeRow icon="check" message="Listo." soft testID="notice" />);
 
