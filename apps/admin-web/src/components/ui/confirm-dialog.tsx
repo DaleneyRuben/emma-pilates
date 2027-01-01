@@ -61,7 +61,7 @@ export function ConfirmDialog({
           className={cn(
             "fixed z-50 flex flex-col gap-3 bg-superficie text-texto",
             "max-[699.98px]:inset-x-0 max-[699.98px]:bottom-0 max-[699.98px]:max-h-[90svh] max-[699.98px]:overflow-y-auto max-[699.98px]:rounded-t-[28px] max-[699.98px]:px-5 max-[699.98px]:pt-2.5 max-[699.98px]:pb-[34px]",
-            "min-[700px]:top-1/2 min-[700px]:left-1/2 min-[700px]:max-h-[calc(100vh-32px)] min-[700px]:-translate-x-1/2 min-[700px]:-translate-y-1/2 min-[700px]:overflow-y-auto min-[700px]:rounded-hero min-[700px]:p-6",
+            "min-[700px]:top-1/2 min-[700px]:left-1/2 min-[700px]:max-h-[calc(100svh-32px)] min-[700px]:-translate-x-1/2 min-[700px]:-translate-y-1/2 min-[700px]:overflow-y-auto min-[700px]:rounded-hero min-[700px]:p-6",
             wide
               ? "min-[700px]:w-[min(560px,calc(100vw-32px))]"
               : "min-[700px]:w-[min(480px,calc(100vw-32px))]",
