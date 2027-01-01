@@ -86,7 +86,11 @@ export function PersonHero({
 
 /** A row's tag: filled for «Asistió», outlined for «Faltó» / «Pagada» / «Incluida». */
 export function RowTag({ filled = false, label }: { filled?: boolean; label: string }) {
-  return <StatePill tone={filled ? "soft" : "outline"}>{label}</StatePill>;
+  return (
+    <StatePill style={styles.tag} tone={filled ? "soft" : "outline"}>
+      {label}
+    </StatePill>
+  );
 }
 
 /** §7b: a failed decision, in red. */
@@ -126,5 +130,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   tablet: { maxWidth: 560 },
+  // R05: level with the name beside it.
+  tag: { alignSelf: "center" },
   value: { flexShrink: 1, textAlign: "right" },
 });

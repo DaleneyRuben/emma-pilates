@@ -19,7 +19,7 @@ import { ScheduleClassRow } from "../schedule/schedule-class-card";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { splitNextClass } from "../trainer/next-class";
-import { minutesLabel, startTime } from "../ui/session-time";
+import { startTime } from "../ui/session-time";
 import { TodayHero } from "../ui/today-hero";
 import { useMinuteClock } from "../ui/use-minute-clock";
 
@@ -38,14 +38,13 @@ function NextClass({
 }) {
   // Redesign E-S01: «3/8 reservas», «Llena» when full.
   const places = isFull(session) ? fullLabel : capacityLine(session);
-  const minutes = minutesLabel(session.startsAt, session.endsAt);
   const time = startTime(session.startsAt, session.endsAt);
   return (
     <TodayHero
-      accessibilityLabel={`${time}, ${session.classTypeName} con ${session.trainerName}, ${places}, ${minutes}`}
+      accessibilityLabel={`${time}, ${session.classTypeName} con ${session.trainerName}, ${places}`}
       attendees={session.attendeeInitials ?? []}
       classType={session.classTypeName}
-      detail={`${session.trainerName} · ${minutes}`}
+      detail={session.trainerName}
       now={now}
       onPress={onPress}
       places={places}

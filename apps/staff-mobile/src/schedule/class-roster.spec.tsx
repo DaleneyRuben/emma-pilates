@@ -74,7 +74,7 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.getByText(/^Reformer Pilates · \d{2}:\d{2}$/)).toBeOnTheScreen();
     const hero = within(screen.getByTestId("class-roster-hero"));
     expect(hero.getByText("Hoy · Centro")).toBeOnTheScreen();
-    expect(hero.getByText("Emma Vargas · 50 min")).toBeOnTheScreen();
+    expect(hero.getByText("Emma Vargas")).toBeOnTheScreen();
     expect(hero.getByText("6/12")).toBeOnTheScreen();
     expect(hero.getByText("reservas")).toBeOnTheScreen();
     expect(

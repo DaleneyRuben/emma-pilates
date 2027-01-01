@@ -1,4 +1,5 @@
 import { ClassRow, ExceptionPill, type StatePillTone } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import { fullLabel, sessionCapacity, type SessionSeats } from "./capacity-text";
 
@@ -51,9 +52,14 @@ export function SessionRow({
     <ClassRow
       accessibilityLabel={accessibilityLabel}
       detail={subtitle}
-      detailLines={1}
+      // R05: «Emma Vargas · 1 en espera» takes a second line before it is cut.
+      detailLines={2}
       end={
-        pill === undefined ? undefined : <ExceptionPill tone={exceptionTone}>{pill}</ExceptionPill>
+        pill === undefined ? undefined : (
+          <ExceptionPill style={styles.pill} tone={exceptionTone}>
+            {pill}
+          </ExceptionPill>
+        )
       }
       note={note ?? (pill === undefined ? capacity?.note : undefined)}
       onPress={onPress}
@@ -67,3 +73,8 @@ export function SessionRow({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  // R05: «Llena» stands level with the class, as the arrow.
+  pill: { alignSelf: "center" },
+});

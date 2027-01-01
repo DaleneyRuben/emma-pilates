@@ -29,7 +29,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
-import { minutesLabel, startTime } from "../ui/session-time";
+import { startTime } from "../ui/session-time";
 import { useMinuteClock } from "../ui/use-minute-clock";
 import { AddClientSheets } from "./add-client-sheet";
 import { BookedRows, ClassRosterHero, ClassSummaryHero, WaitlistRows } from "./class-roster-rows";
@@ -274,14 +274,13 @@ function Hero({
   time: string;
 }) {
   const booked = Math.max(0, session.capacity - Math.max(0, session.availableSeats));
-  const minutes = minutesLabel(session.startsAt, session.endsAt);
   if (!drawn && !panel) {
     // E-H13, E-H13T: the Administrator's compact card, the count beside the day.
     const ends = startTime(session.endsAt, session.endsAt);
     return (
       <ClassSummaryHero
         count={`${booked}/${session.capacity} reservas`}
-        detail={`${session.trainerName} · ${tablet ? session.branch.name : minutes}`}
+        detail={tablet ? `${session.trainerName} · ${session.branch.name}` : session.trainerName}
         eyebrow={`${day.eyebrow} · ${tablet ? `${time} – ${ends}` : session.branch.name}`}
         title={tablet ? session.classType.name : undefined}
       />
@@ -291,7 +290,7 @@ function Hero({
     <ClassRosterHero
       booked={booked}
       capacity={session.capacity}
-      detail={`${session.trainerName} · ${minutes}`}
+      detail={session.trainerName}
       // Phone (E-H12): «Hoy · Achumani», the class in the header. Beside Horario
       // (H12T): «Hoy · 18:00» and the class on the card; alone on a tablet, all three (H12aT).
       eyebrow={

@@ -175,7 +175,9 @@ export function BookedRows({
                 onPress={() => onArrival(booking)}
               />
             ) : arrived ? (
-              <StatePill tone="soft">Llegó</StatePill>
+              <StatePill style={styles.arrived} tone="soft">
+                Llegó
+              </StatePill>
             ) : (
               <Text variant="secundario">Sin llegar</Text>
             )}
@@ -293,6 +295,8 @@ function ArrivalToggle({
 }
 
 const styles = StyleSheet.create({
+  // R05: level with the name beside it.
+  arrived: { alignSelf: "center" },
   summary: {
     alignItems: "center",
     flexDirection: "row",

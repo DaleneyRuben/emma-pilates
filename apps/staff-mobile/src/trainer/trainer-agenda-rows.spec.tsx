@@ -73,8 +73,8 @@ describe("Trainer agenda rows", () => {
     expect(hero.getByText("Próxima · en 40 min")).toBeOnTheScreen();
     expect(hero.getByText("10:40 · Reformer Pilates")).toBeOnTheScreen();
     expect(hero.getByText("2/8 reservas")).toBeOnTheScreen();
-    // E1 B: the branch and the length, «Sopocachi · 50 min».
-    expect(hero.getByText("Sopocachi · 50 min")).toBeOnTheScreen();
+    // E1 B: the branch; every class lasts the same (R05).
+    expect(hero.getByText("Sopocachi")).toBeOnTheScreen();
 
     const list = within(screen.getByTestId("class-list"));
     expect(list.getByText("08:30")).toBeOnTheScreen();

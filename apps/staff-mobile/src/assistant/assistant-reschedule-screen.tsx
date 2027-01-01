@@ -223,7 +223,7 @@ function RescheduleOption({
         detail={session.trainerName}
         end={
           // Owner answer 13: «5/8 reservas», as everywhere in the staff app.
-          <ExceptionPill tone={selected ? "white" : "outline"}>
+          <ExceptionPill style={styles.places} tone={selected ? "white" : "outline"}>
             {reservationsLabel(session)}
           </ExceptionPill>
         }
@@ -248,5 +248,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   failure: { textAlign: "center" },
+  // R05: level with the class beside it.
+  places: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });
