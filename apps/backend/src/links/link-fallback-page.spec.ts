@@ -56,6 +56,8 @@ describe('renderLinkFallbackPage', () => {
         'href="https://emma-pilates-admin.vercel.app/crear-contrasena?token=secret%2F1%26x"',
       );
       expect(page).toContain('Continuar en el navegador');
+      // WEA-015: no line over the browser's option.
+      expect(page).not.toContain('border-top');
     },
   );
 
