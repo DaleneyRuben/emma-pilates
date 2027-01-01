@@ -23,7 +23,7 @@ export function FailureMessage({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-2.5 px-2 py-8 text-center text-texto"
+      className="flex flex-col items-center gap-2.5 py-8 md:px-2 text-center text-texto"
     >
       <span className="flex size-16 items-center justify-center rounded-full bg-superficie">
         <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
