@@ -24,7 +24,6 @@ import {
   spacing,
   StartDateChooser,
   surfaces,
-  TabletColumn,
   TabletColumns,
   Text,
   usePriceChange,
@@ -302,20 +301,19 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
               )}
               <PlanBreakdown plan={detail} />
               {error === null ? null : <NoticeRow danger message={error} />}
+              {/* Redesign C09 (rule 27): «Pagar» ends the page; on a tablet it is as
+                  wide as the column it ends. */}
+              <View style={styles.footer} testID="plan-detail-footer">
+                <PrimaryButton
+                  busy={busy}
+                  label={`Pagar ${formatBolivianos(detail.priceCentavos)}`}
+                  onPress={() => void continueToPayment(detail.priceCentavos)}
+                  testID="plan-continue-to-payment"
+                />
+              </View>
             </>
           }
         />
-        {/* Redesign C09 and 09T (rule 27): «Pagar» ends the page, in a 480 column. */}
-        <View style={styles.footer} testID="plan-detail-footer">
-          <TabletColumn gap={spacing.smd} width={480}>
-            <PrimaryButton
-              busy={busy}
-              label={`Pagar ${formatBolivianos(detail.priceCentavos)}`}
-              onPress={() => void continueToPayment(detail.priceCentavos)}
-              testID="plan-continue-to-payment"
-            />
-          </TabletColumn>
-        </View>
       </FootScrollView>
       <PriceChangedSheet
         busy={busy}
