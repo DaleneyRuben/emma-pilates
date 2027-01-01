@@ -37,7 +37,7 @@ export function ReferralCodeBlock({
         optional
         value={code.typed}
       />
-      {check.status === "valid" ? (
+      {check.status === "valid" && !code.refused ? (
         <View style={styles.holder}>
           <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
           <Text
