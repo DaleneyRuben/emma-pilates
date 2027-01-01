@@ -9,6 +9,8 @@ import { Text } from "./text";
 import { colors, shadows, spacing } from "./tokens";
 
 export type BrandToastProps = {
+  /** What could not be done: the alert in place of the check. */
+  failed?: boolean;
   /** In its place among the content, such as under a title (E-D39), instead of over the foot. */
   inline?: boolean;
   /** One line under the title, such as «Te quedan 9 clases en tu plan». */
@@ -59,6 +61,7 @@ type ToastCardProps = Omit<BrandToastProps, "brief" | "inline" | "large" | "onCl
 
 function ToastCard({
   brief = false,
+  failed = false,
   large = false,
   note,
   onClose,
@@ -76,7 +79,7 @@ function ToastCard({
     >
       <Glyph
         color={colors.white}
-        name="check"
+        name={failed ? "alert" : "check"}
         size={small ? 18 : 20}
         strokeWidth={brief ? 1.7 : 1.8}
       />
