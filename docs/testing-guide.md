@@ -39,7 +39,7 @@ numbered tests.
 | Founder membership           | The first 40 Clients get 15 % off from the first Plan except the single class, rounded to the nearest whole boliviano (Test 123 A), a renewal deadline on Mi plan, and a Fundadoras list (Test 88) | The nightly loss needs the worker; a gap of exactly 7 uncovered days keeps the membership |
 | Launch screen                | Cold-start either app on a Release build made locally and see the logo on its rosa halo over crema until Login is drawn (Test 65) | Native: Expo Go cannot show it, and the store builds carry it only from REL-009's next round |
 | Promotion Contacts           | Every active Client is a promotions contact (Clientas lists her; AW35 did until FIX-065) whether or not she agreed, except who has the mark «No quiere promociones» (Test 282), Perfil has no «Recibir promociones» switch, and closing the Account with the box ticked keeps a «Cuenta cerrada» contact (Test 155, FIX-060; Test 60 for app builds before it) | The owner's decision on walkthrough finding 85; the closure part is permanent, so use a copy of the fixtures |
-| Coordinator                  | Sign in as the fixture Coordinator on the admin web (Horario with Nutrición and a class's bookings and waitlist, where she books a Client, Clientes with «Editar perfil» and Congelamientos, Promociones › Carrusel, Referidos and Contactos, Comentarios, Insumos with withdrawals and restocks only, Equipos, Personal where she assigns a Trainer's Branches and reads everyone else, Reglas del estudio read-only, no amount anywhere) and in the Staff app (Client search, «Nuevo cliente» with the invitation card since FIX-040, Bookings, «Cancelar una clase», no sale; client file with WhatsApp, Llamar and Anotar contacto (Test 177); her own «Mis pagos» tab (Test 95)); correct a Client's name and phone as the Administrator too; read the authorization matrix of every endpoint (Test 77) | The counts-only statistics come with STU-003 and «Para contactar» with BKM-013 |
+| Coordinator                  | Sign in as the fixture Coordinator on the admin web (Horario with Evaluaciones and a class's bookings and waitlist, where she books a Client, Clientes with «Editar perfil» and Congelamientos, Promociones › Carrusel, Referidos and Contactos, Comentarios, Insumos with withdrawals and restocks only, Equipos, Personal where she assigns a Trainer's Branches and reads everyone else, Reglas del estudio read-only, no amount anywhere) and in the Staff app (Client search, «Nuevo cliente» with the invitation card since FIX-040, Bookings, «Cancelar una clase», no sale; client file with WhatsApp, Llamar and Anotar contacto (Test 177); her own «Mis pagos» tab (Test 95)); correct a Client's name and phone as the Administrator too; read the authorization matrix of every endpoint (Test 77) | The counts-only statistics come with STU-003 and «Para contactar» with BKM-013 |
 | Impersonation                | As the Administrator, see and act in the Staff app as a Trainer, Assistant, Nutritionist, or the Coordinator for 30 minutes from Perfil → «Ver la app como…», under the banner with «Salir», and the same through the API with its audit records and refused commands (Test 67) | Nothing is sent to the Staff Member |
 | Feedback                     | Send «Envíanos tu opinión» from Perfil in both apps, see it arrive on the admin web's «Comentarios» with its version, build, system, and Role, triage it to Resuelto with «Qué cambiamos», and export the CSV (Test 80) | Ten per Account in 24 hours; the Administrators' push needs the worker and a development build (Test 46) |
 | Worker and background jobs   | Watch the hourly Session and slot extension (Test 5 A), the Minimum Bookings cancellation, the window-close snapshot, and the Waitlist closures (Test 13), the retention sweep (Test 16), the pending-Account, image, and Purchase-Intent sweeps (Test 68), the Evaluation, class, and Plan reminders (Tests 7 and 105), the push receipts (Test 46 E), the email delivery and capture (Test 34), the notifications a studio change sends (Test 69), and the nightly studio facts recompute (Test 98) | Each sweep runs on its own interval; back-date a row to see it sooner, never on a database you keep |
@@ -2833,7 +2833,7 @@ tools (Network) you can see one small `*-route-*.js` file per page.
    statement of the month, the Coordinator's included, then the payments
    made), Gastos has **Editar categorías** opening the categories in a
    panel, and Estudio › **Insumos** has **Stock · Movimientos**.
-   The other destinations: Horario (Clases · Nutrición), Clientas (Todas ·
+   The other destinations: Horario (Clases · Evaluaciones), Clientas (Todas ·
    Para contactar · Congelamientos), Promociones (Carrusel ·
    Clases de campaña · Referidos · Contactos), Estudio (Personal · Insumos
    · Equipos), Informes (El mes · Dinero · Simulador; El mes ends with
@@ -5266,7 +5266,7 @@ To see it, put the same kind of proxy on port 3111 in front of the API on
    button spins in Error until the Login page opens.
 2. Log in as `paola.mendoza@example.com`: «Iniciar sesión» spins white
    until Horario opens.
-3. Planes → a Plan → «Ocultar en la app»: the link spins and «Guardar» is
+3. Planes → a Plan → «Ocultar en la app»: the outlined button spins and «Guardar» is
    grey; click «Mostrar en la app» afterwards to put it back.
 4. «Nueva sesión» at an hour another Session already takes: «Guardar» spins,
    ignores a second click, then shows "Se cruza con otra sesión…".
@@ -6095,7 +6095,7 @@ Start the API and the Staff app as Test 1 and Test 2 describe and log in as
 3. Tap Emma Vargas. A bottom sheet (S24's, UX-002) names her («¿Ver la app
    como Emma Vargas?» in Lora) and states the 30 minutes and that everything
    is recorded in your name; the quiet «Cancelar» link leaves everything as
-   it is, the solid Palo de rosa «Ver como Emma» spins while the start runs.
+   it is, the solid «Sí, ver como Emma» spins while the start runs.
 4. The app re-draws as Emma: her tabs (**Agenda · Mis pagos · Perfil**) on
    her Agenda under a fixed Palo de rosa profundo strip reading «Viendo como
    Emma Vargas» over «Entrenadora · Quedan 29 min», with «Salir» at its
@@ -7413,7 +7413,7 @@ password, holding every Branch.
 
 1. Start the API and the admin web (Test 24) and sign in as
    `carolina.rivas@example.com`. The rail shows **Inicio**, **Horario**
-   (Clases · Nutrición), **Clientas** (Todas · Para contactar ·
+   (Clases · Evaluaciones), **Clientas** (Todas · Para contactar ·
    Congelamientos), **Promociones** (Carrusel · Referidos · Contactos),
    **Comentarios**, **Estudio** (Personal · Insumos · Equipos), **Informes**
    (El mes) and **Ajustes** (Reglas del estudio), never Dinero; Estudio
@@ -7454,7 +7454,7 @@ password, holding every Branch.
    triages. In **Estudio › Insumos** there is no «Nuevo insumo» and a row's
    name does not open it, but **Registrar retiro** and **Registrar
    reposición** work and «Movimientos» lists the month; **Equipos**
-   works as for the Administrator. **Horario › Nutrición** lists the
+   works as for the Administrator. **Horario › Evaluaciones** lists the
    Evaluations. **Ajustes › Reglas del estudio** shows «Reglas
    configurables» as text with «Solo administración las cambia.», no
    field and no **Guardar cambios**, and «Reglas fijas» without the paid
@@ -7977,7 +7977,7 @@ on day 90, and she appears on **Para contactar** when she stops booking.
    **Para contactar** after **Clientes**, with a count.
 2. Open it. Each row names the Client, her phone, the reason («7 días sin
    reservar», «Menos de 2 clases a los 15 días», «Menos de 4 clases en su
-   primer mes»), and the day she started. **Abrir WhatsApp** opens
+   primer mes»), and the day she started. **WhatsApp** opens
    `wa.me` with her number, and **Contactada** removes her with «Marcaste a
    {nombre} como contactada.».
 3. At 420 px the same rows become cards behind **Abrir menú**.
@@ -9010,7 +9010,7 @@ G. **Coordinación.** Buscar cliente has «¿No está? Crear cliente nuevo» lik
    (FIX-040), with no cash sale on the Client's file; Horario has a
    **Cancelar una clase** row and «Solo lectura. Para reservar, abre la ficha
    de una clienta.»; Para contactar (S28) shows each Client with her reasons
-   as pills and **Abrir WhatsApp** / **Marcar contactada** as text actions,
+   as pills and **WhatsApp** / **Marcar contactada** as text actions,
    then the toast «Valeria, contactada · Sale de la lista y queda registrado a
    tu nombre»; empty, «Nadie para contactar» with **Buscar una clienta**.
 
@@ -9403,7 +9403,7 @@ D. **Nuevo cliente (S05), Staff app.** The phone row of the grouped card is
    the prefix, a hairline, and «Celular» over the digits, without
    «(opcional)». It is required and sends `+<code> <digits>`. The client's
    overview, the search rows and «Para contactar» show the number with its
-   flag; **Abrir WhatsApp** opens `wa.me/51912345678` for a Peruvian number,
+   flag; **WhatsApp** opens `wa.me/51912345678` for a Peruvian number,
    not `wa.me/59151…`.
 E. **Admin web.** At 1440 px and at 420 px: **Estudio › Personal › Nuevo
    miembro** asks for «Celular» (required, helper «La recepción lo usa para
@@ -9635,7 +9635,7 @@ A. **First load.** Open [http://localhost:5173](http://localhost:5173)
    signed in. The whole window is cream (Crema) with only the logo in the
    middle, from the first instant; then the shell appears.
 B. **Pages at 1440 px.** With the network slowed, open each page from the
-   rail: Inicio, Horario (Clases, Nutrición), Clientas (the list, Para
+   rail: Inicio, Horario (Clases, Evaluaciones), Clientas (the list, Para
    contactar, Congelamientos), Promociones (Carrusel, Clases de campaña,
    Referidos, Contactos), Comentarios, Dinero (Pagos, Caja, Sueldos and
    Pagados, Gastos), Estudio (Personal, Insumos and Retiros, Equipos),
@@ -10159,7 +10159,7 @@ A. **The plan's offer (n.º 69).** As Lucía, **Perfil › Evaluación
    nutricional** says «Cuesta Bs 70 con tu plan.». A client with a confirmed
    trimestral sees «Tu primera evaluación del trimestre es gratis.»; once she
    booked it, «Ya usaste la gratis de este trimestre · Bs 70.».
-B. **The web names the next one (n.º 66).** As Ana, **Horario › Nutrición**
+B. **The web names the next one (n.º 66).** As Ana, **Horario › Evaluaciones**
    on a week without evaluations: the subtitle reads «Sucursal … · ninguna
    en la semana · próxima: lun 16/11 · 09:00». With nothing ahead it still
    reads «ninguna evaluación agendada». **Horario › Clases** already counts
@@ -10170,10 +10170,10 @@ C. **Gabriela cancels the paid one (n.º 67, 72).** In the staff app,
    libre» (an included or unpaid one shows only the latter). **Sí, cancelar
    evaluación**: the toast «Evaluación
    cancelada» shows and the card leaves the Agenda; **Disponibilidad** no
-   longer counts it as reserved. The web's **Horario › Nutrición** drops it
+   longer counts it as reserved. The web's **Horario › Evaluaciones** drops it
    too. Lucía's client file still lists it. No reminder arrives for that time.
-D. **Lucía picks another turno (n.º 68).** The notice «El estudio canceló el
-   turno de tu evaluación del …. El pago sigue vigente. Elige otro turno.»
+D. **Lucía picks another turno (n.º 68).** The notice «Elige otro horario» («Se liberó tu
+   evaluación del …: elige otro horario.»)
    opens **Evaluación nutricional**, where the card's chip says «El estudio
    liberó tu horario», the line «Tu pago de Bs 70 sigue vigente: elige otro
    turno y no pagas de nuevo.», with **Elegir horario** (no «Ya no se puede
@@ -10544,7 +10544,7 @@ API, the worker, both apps and the admin web on your own ports
    **Clientes** search results read «Celular incompleto · her email» too,
    instead of the raw digits (a Client with no phone shows only her email),
    and the coordinator's **Para contactar** card reads «Celular incompleto ·
-   empezó el …» with no **Abrir WhatsApp** button («Sin teléfono» when there
+   empezó el …» with no **WhatsApp** button («Sin teléfono» when there
    is none).
 5. **Envíanos tu opinión (n.º 96).** In the Client app, **Perfil › Envíanos tu
    opinión**, tap the field: with the keyboard up the form scrolls so
@@ -11020,7 +11020,7 @@ No migration; no API change.
 1. Admin web, **Clientas › Para contactar** (`/clientas/para-contactar`), with
    a Client in the list whose stored phone fits no mobile (Sofía, «7000004»).
    Expected: her **Teléfono** reads «Celular incompleto» (amber), not the
-   digits, and **Abrir WhatsApp** is a disabled button whose tooltip says
+   digits, and **WhatsApp** is a disabled button whose tooltip says
    «Celular incompleto». A Client without a phone reads «Sin teléfono» with
    the tooltip «Sin teléfono»; a complete phone keeps its flag and its
    `wa.me` link.
@@ -11393,7 +11393,7 @@ E. **Titles match the menu.** **Clientas › Todas** is titled «Clientas»,
    **Dinero › Caja** «Caja», **Dinero › Sueldos › Pagados** «Sueldos
    pagados», **Informes › El mes** «Informes» (was «Indicadores»),
    **Informes › Dinero** «Dinero» (was «Reporte de ingresos y gastos»),
-   **Horario › Nutrición** «Nutrición» (was «Evaluaciones nutricionales») and
+   **Horario › Evaluaciones** (was «Evaluaciones nutricionales», then «Nutrición») and
    **Promociones › Clases de campaña** «Clases de campaña» (was «Campaña»).
    Every other page's title is its menu or tab name; the boards' names
    (AW16, AW25, AW39) in older tests are the design references.
@@ -11408,7 +11408,7 @@ G. **Informes.** At 420 px **El mes** with classes draws «Clases dictadas»
 H. **Simulador.** Under the two figures: «(costos fijos Bs 21.175,00 + pago a
    instructoras Bs 9.295,00) ÷ (1 − 16 % de impuesto) = Bs 36.273,81».
 I. **Para contactar.** A Client without a usable phone shows a grey, flat
-   **Abrir WhatsApp** (no filled block) that says «Sin teléfono» or «Celular
+   **WhatsApp** (no filled block) that says «Sin teléfono» or «Celular
    incompleto» on hover; an enabled one keeps its Lino button.
 
 ## Test 183: the common base, palette B and the shared pieces (FIX-089)
@@ -11541,7 +11541,7 @@ as ana@, and check every step at 1440 px and at 420 px (open the menu with
    and **Serie semanal** (this and the following classes, **Pausar la serie**,
    **Terminar la serie**). A one-off class has no Serie semanal tab; a past
    class shows only the read-only list.
-3. **W3 Comentarios.** Three counters on top: **Sin leer**, **Revisados**,
+3. **W3 Comentarios.** Three counters on top: **Nuevos**, **Revisados**,
    **Resueltos** (studio-wide, whatever the filters). Estado and App are
    chips. Each row shows the sender's initials circle, the comment with
    «App de clientas · 1.1.0 (1) · iOS 26.2» under it, Tipo, Estado as a plain
@@ -15490,7 +15490,7 @@ G. **Horario.** The week is one card: today's number is in a solid circle, the o
    - From 1360 px a class opens in a column beside the week and its block is marked; under that it is a panel over the week, and on a phone its own screen. **×** or Esc closes it and the focus returns to its block. **Reservas**, **Editar** and **Serie semanal** work as before; there is no second **Cerrar** below the bookings.
    - **Reservar a una clienta** opens in the same place; closing it returns to the class. An absence reads «Faltó».
    - On a phone the week is a strip of days with their class counts and one list per day; **Hoy** shows only while another week is open.
-   - **Nutrición** lists the week's evaluations as rows: who, «Primera evaluación · Gabriela Rojas» and when. **Nutricionista** is a pill, as every list filter now is.
+   - **Evaluaciones** lists the week's evaluations as rows: who, «Primera evaluación · Gabriela Rojas» and when. **Nutricionista** is a pill, as every list filter now is.
 H. **Pagos.** One row of chips, one choice at a time: **Por revisar**, **Todos**, **Confirmados**, **Rechazados**, **Anulados**, **Factura por subir**, the first and last with their count. What waits is a list of rows; the rest is a table on a laptop, whose **⋯** has **Subir factura** or **Ver factura** and **Anular venta** in red.
    - From 1280 px a payment opens beside the list; under that, over it. **Revisar pago** leads with a rose card with the amount to verify, then the receipt, then the invoice data. **Rechazar** puts the reason in the invoice's place; **Confirmar rechazo** without a reason says «Falta 1 dato para guardar». There is no **Cancelar**: the × goes back to the payment.
    - **Ver en grande** shows the receipt over a dark veil on a laptop and on a light full screen on a phone.
@@ -15522,8 +15522,8 @@ O. **Promociones.** On a phone three tabs lead to **Carrusel**, **Clases de camp
    - **Publicar** is always on: without a date or an image it says what is missing. An image that is not 16:9 shows in grey what the carousel cuts. **Eliminar promoción** is red and asks first.
    - **Clases de campaña** lists each campaign with its date (and the year when it is another one). **Nueva campaña** opens over the page; **Una menos** and **Una más** change the classes and the total follows. With 5 classes the button is off until the number is from 1 to 4.
    - **Referidos** is a list of rows: who invited, who came, when she registered and bought, and a tag for the extra class. Nothing opens.
-P. **Comentarios.** Three figures (**Sin leer**, **Revisados**, **Resueltos**), two rows of chips and one row per comment; what nobody read has a solid **Nuevo**. From 1280 px a comment opens beside the list; under that, over it. A Client's name opens her file, in the row and in the comment.
-Q. **Para contactar.** One row per Client with her reasons, when she started and her phone, with **Abrir WhatsApp** and **Contactada**. Without a usable phone there is no **Abrir WhatsApp**; the row says «Sin teléfono» or «Celular incompleto».
+P. **Comentarios.** Three figures (**Nuevos**, **Revisados**, **Resueltos**), two rows of chips and one row per comment; what nobody read has a solid **Nuevo**. From 1280 px a comment opens beside the list; under that, over it. A Client's name opens her file, in the row and in the comment.
+Q. **Para contactar.** One row per Client with her reasons, when she started and her phone, with **WhatsApp** and **Contactada**. Without a usable phone there is no **WhatsApp**; the row says «Sin teléfono» or «Celular incompleto».
 R. **Informes.** On a phone three tabs lead to **El mes**, **Dinero** and **Simulador**; on a laptop the side menu has them. The Coordinator sees **El mes** only, without the money, **Recalcular**, **Descartar** or the month's report.
    - **El mes** has four figures, then the recommendations as cards in two columns (one on a phone), a chart over the whole width and the month's report. If the figures fail to load, the recommendations stay.
    - **Dinero** has the range as one selector (chips that slide on a phone) with **Sucursal** beside it. **Elegir fechas** opens **Desde** and **Hasta**; a start after the end says so and keeps the last report. **Reporte** and **Finanzas** are under them.
@@ -15779,8 +15779,8 @@ Nine more notices got shorter. On the locked screen the private ones keep their 
 
 G. **First 90 days (Test 84).** «Tu primer mes» / «¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.»; «Tres meses con nosotras» / «Gracias por acompañarnos. ¡Nos alegra tenerte aquí!» They go out by days since the plan started, so none says she came. Locked screen: «Emma Pilates» / «Tienes una notificación nueva.» The first of the four is M. With a link for reviews saved, «Tu primer mes» is the one of Test 272.
 H. **Evaluation cancelled by the studio.** «Evaluación cancelada» / «El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra.» Locked screen: the private text, without the date.
-I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coincide. Sube uno nuevo para activar tu plan.» For an evaluation it ends «Sube uno nuevo para mantener tu cita.» or, when the place was lost, «Puedes reservar la evaluación de nuevo.»; for an observed payment, «Sube uno nuevo para regularizar tu pago.» Locked screen: no reason.
-J. **Staff.** The staff inbox row shows the message alone; the title is on the locked screen. Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
+I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coincide. Sube uno nuevo para activar tu plan.» For an evaluation it ends «Sube uno nuevo para mantener tu evaluación.» or, when the place was lost, «Puedes reservar la evaluación de nuevo.»; for an observed payment, «Sube uno nuevo para regularizar tu pago.» Locked screen: no reason.
+J. **Staff.** The staff inbox row shows the message alone; the title is on the locked screen. Nutritionist: «Evaluación cambiada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
 K. **Pause approved.** With bookings cancelled: «Tu plan ahora vence el 8 ene. Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); locked screen: only «Tu plan ahora vence el 8 ene.» With nothing cancelled: «Del 1 al 10 nov: tu plan ahora vence el 9 feb.», as before.
 L. **A guest on the waitlist.** Fill a class, then join its waitlist with a guest first and a Client with a Plan second. Free one place: the Client with a Plan gets it, and the guest stays first in the list with no notice. With only guests waiting, the place stays free for a direct booking. Raise the capacity by two, so two places open at once: the guest gets one and her pass shows as used. (Freed one by one, each place is the last one and goes to a Client with a Plan.) She cancels in time: the pass comes back, and she can book another class. A skipped guest who buys a Plan and taps **Reservar esta clase** gets the place that stayed free, not «Llena».
 M. **Her first class.** As a new Client, book a class for tomorrow more than 24 hours ahead. 24 hours before it: «¡Mañana es tu primera clase!» / «A las 19:00. Trae medias antideslizantes.», the same on the locked screen. Any other class says «Nos vemos mañana a las 19:00» / «Mat Pilates.» A Guest Pass gets it too. As the trainer, mark her «Asistió». From 09:00 the next day (the job runs every hour): «¿Cómo te fue en tu primera clase?» / «Elige tu próxima clase cuando quieras.», whole on the locked screen too, with **Reservar una clase**. She gets it once in her life.
@@ -16272,7 +16272,7 @@ Admin web, Horario. 16B of the owner's review. No contract change.
 
 A. **Cancel a class.** Editar › **Cancelar esta clase**: the dialog has the day large, the class, its hours and who teaches it. Under them one row each: the bookings and the classes given back, the notice, and «No se puede deshacer.». A class with no bookings has one row, «No tiene reservas. Se cancela y desaparece de la app.».
 B. **End a series.** Serie semanal › **Terminar la serie**: «Cada lun» with the hours and the teacher of the series, also when someone stands in for her in the open class. Two rows say which classes are cancelled and which stay, then the date.
-C. **Sizes.** 480 px in the middle from 1024 px wide; on a phone and an upright tablet it comes from the bottom.
+C. **Sizes.** 480 px in the middle from 1024 px wide; in the middle on an upright tablet too; under 700 px it comes from the bottom.
 D. **Too late.** Let the class start with the dialog open and confirm: it closes and the panel says why, as before.
 
 Specs: `class-to-end.spec.tsx`, `cancel-session-window.spec.tsx`, `cancel-session-unreached.spec.tsx`, `session-edit.spec.tsx`.
@@ -16622,10 +16622,10 @@ B. **Rows and dates (R03, R05, R18).** «Tipo», «Empieza» and «Días disponi
 C. **Drawings (R04, R06, CLI-039).** The branch of the ground is only on the main screens, smaller, and ends before the list. A class card's drawing is whole, never crosses the words, gets smaller where they leave less room and goes with large type. In an empty Reservar on a low or narrow phone, the sentence and its button show without scrolling. In Perfil the drawing moves up with the list and never touches the name.
 D. **Failures (R07, R08).** What fails looks the same everywhere, with no box: a pink circle with the red alert at the left and the red sentence beside it, over the button. Try it offline: save Editar perfil, change the photo, cancel a booking, pay again after a rejection, save the phone, sign in. A whole screen that does not load shows the circle and the red sentence, on the web too. **Reintentar** is always filled. In Envíanos tu opinión both missing fields take a red outline and a small red line.
 E. **Editar and notices (R09, R10, R11).** «Editar» is always a white pill with a pencil (Mis facturas, the invite code, Perfil). In Notificaciones the hour stands under the title, with the dot of a new one. In the Staff app, a name that opens something is in the rose of the links and has no arrow.
-F. **Words (R12).** In the client app: «Cambiar clase», «Cambiar evaluación», «Cancelar evaluación», «Elegir horario», «Tu evaluación · en 4 días», «Confirma tu evaluación». In the Staff app and the web: «Por revisar», «Revisar pago», «Nueva clienta», «Cambiar clase», «Evaluaciones». The texts the API sends (push, e-mail and the inbox) have not changed.
+F. **Words (R12).** In the client app: «Cambiar clase», «Cambiar evaluación», «Cancelar evaluación», «Elegir horario», «Tu evaluación · en 4 días», «Confirma tu evaluación». In the Staff app and the web: «Por revisar», «Revisar pago», «Nueva clienta», «Cambiar clase», «Evaluaciones». The API says the same: «Evaluación cambiada», «Elige otro horario», «Sube uno nuevo para mantener tu evaluación.», «Puedes cambiarla.» The locked-screen texts have not changed.
 G. **Confirm sheets (R13).** Every answer starts with «Sí, …»: «Sí, cerrar sesión», «Sí, retirar solicitud», «Sí, cancelar y descontar la clase», «Sí, salir de la lista», and in the Staff app closing the cash, closing a purchase, removing a time, applying a change, deleting a note, ending a pause, booking for someone and seeing the app as someone. Cancelling a class, an evaluation or a place in the waitlist shows its facts in rows with an icon. «Salir de la lista de espera» has a red outline.
 H. **Branch and empty lists (R14, R15).** The branch is always the same pill, «Sucursal **Centro**» with its arrow down. Empty lists show the same drawing and one sentence, on the web too, with no woman of the logo.
 I. **Payments (R16, R17).** An evaluation's QR is as large as a plan's, centred on its white card with the round button, and **Guardar QR** under it. A chosen receipt is «Tu comprobante». A rejected payment looks as before. Pictures open on a light ground with a short title and **Cerrar**, and still zoom with two fingers. In the Staff app, a finished sale writes the plan's whole name, at the same size, with no lines.
 J. **Mi plan and Inicio (R20, R21, R22).** The title of Mi plan is on the left in every state, while it loads too. On a tablet, Inicio's list is «Después» and starts at the class after the one on top; with a single class there is no list. «El estudio liberó tu horario» is a tag with a border, not a filled pill.
-K. **Admin web (R12, R15, R19, R23).** On an upright tablet the column is narrower, buttons keep their own width and windows stand centred. The month is always under the title with its arrows beside it. «Crea una contraseña nueva» keeps **Guardar** enabled. Clientas says «2 fundadoras» on the laptop and «5 con plan activo · 2 fundadoras» on a phone. Equipos shows no count when there is none. An empty week on a phone shows one **Nueva clase**.
+K. **Admin web (R12, R15, R19, R23).** On an upright tablet the column is narrower, buttons keep their own width and windows stand centred. The month is always under the title with its arrows beside it. «Crea una contraseña nueva» keeps **Guardar** enabled. Clientas says «2 fundadoras» on the laptop and «5 con plan activo · 2 fundadoras» on a phone. Equipos shows no count when there is none. An empty week on a phone shows one **Nueva clase**. «Archivar sucursal», «Archivar tipo de clase», «Ocultar en la app» and «No, es otro gasto» are outlined buttons, as wide as the phone there. In Para contactar a failed undo shows the small filled **Reintentar**.
 L. **Link page.** Open an activation link of the staff on a computer: between the two buttons there is no line.
