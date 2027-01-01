@@ -171,7 +171,8 @@ export function NutritionistAgendaScreen() {
 
   if (opened !== undefined && !tablet) {
     return (
-      <Screen style={styles.screen}>
+      // R04: it opens in the tab's own root, yet it is an inner screen.
+      <Screen decoration="none" style={styles.screen}>
         <BackBar tabletWidth={560} back="Agenda" onBack={close} title="Evaluación" />
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {openedCard}
