@@ -143,7 +143,7 @@ export function RequestDaysOffScreen({
         testID="days-off-form"
       >
         <View style={styles.card} testID="days-off-days">
-          <CardLabel>Días</CardLabel>
+          <CardLabel title>Días</CardLabel>
           <View style={styles.days}>
             <DayBox label="Desde" onPress={() => setPicking("from")} value={startsOn} />
             <DayBox label="Hasta" onPress={() => setPicking("until")} value={endsOn} />

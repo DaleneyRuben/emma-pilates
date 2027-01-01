@@ -98,7 +98,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
       <ClippedFormScrollView revealAboveKeyboard={actions} testID="comment-form">
         {children}
         <View style={styles.status} testID="comment-status">
-          <Text variant="etiqueta">Estado</Text>
+          <Text variant="compacto-600">Estado</Text>
           <SegmentedTabs
             onSelect={(next) => {
               setSaved(false);
