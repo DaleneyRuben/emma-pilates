@@ -138,6 +138,14 @@ describe("Staff Perfil ground", () => {
     const screen = await openProfile();
 
     expect(screen.getByTestId("ground-decoration-plank")).toBeOnTheScreen();
+
+    // CLI-039: it goes up with the list, never behind the rows.
+    await fireEvent.scroll(screen.getByTestId("staff-profile-scroll"), {
+      nativeEvent: { contentOffset: { x: 0, y: 120 } },
+    });
+    expect(screen.getByTestId("ground-decoration-plank")).toHaveStyle({
+      transform: [{ translateY: -120 }],
+    });
   });
 
   it("keeps the plank when her profile fails to load", async () => {

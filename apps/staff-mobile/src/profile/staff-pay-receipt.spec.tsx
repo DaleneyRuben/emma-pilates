@@ -100,7 +100,10 @@ describe("Staff Mis pagos receipts", () => {
     });
     await fireEvent.press(strip);
 
-    expect(await screen.findByText("No pudimos mostrar el comprobante.")).toBeOnTheScreen();
+    // R07: the one error notice, with no card around it.
+    expect(
+      within(await screen.findByTestId("receipt-failure")).getByRole("alert"),
+    ).toHaveTextContent("No pudimos mostrar el comprobante.");
     await fireEvent.press(strip);
     await waitFor(() => expect(readable).toBe(2));
     expect(await screen.findByText("Comprobante", { includeHiddenElements: true })).toBeTruthy();
