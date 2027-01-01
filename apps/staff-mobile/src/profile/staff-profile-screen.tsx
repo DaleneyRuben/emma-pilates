@@ -23,7 +23,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Animated, StyleSheet, View } from "react-native";
 
 import { useImpersonation } from "../impersonation/impersonation-context";
 import { readFailed } from "../query-reads";
@@ -73,6 +73,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
   const viewingAs = impersonation?.staffMemberName.split(" ")[0] ?? null;
   const fetcher = useStaffFetcher();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [scrollY] = useState(() => new Animated.Value(0));
   const profile = useGetCurrentStaffMemberProfile({
     fetcher,
     query: { refetchOnMount: "always" },
@@ -122,10 +123,16 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
   const roleLine = branches === "" ? role : `${role} · ${branches}`;
 
   return (
-    <Screen decoration="plank" style={styles.screen}>
+    <Screen decoration="plank" scrollY={scrollY} style={styles.screen}>
       {header}
       <ReviewColumn>
-        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <FootScrollView
+          contentContainerStyle={bodyScroll.content}
+          // CLI-039: the plank goes up with the list.
+          onScroll={({ nativeEvent }) => scrollY.setValue(nativeEvent.contentOffset.y)}
+          style={bodyScroll.scroll}
+          testID="staff-profile-scroll"
+        >
           {/* E-F01, E-D26: her identity alone, no note under it. */}
           <StaffPhotoSummary editable={viewingAs === null} member={member} roleLine={roleLine} />
           {/* Follow-up 293: no group holds a single row. Her work group first:
