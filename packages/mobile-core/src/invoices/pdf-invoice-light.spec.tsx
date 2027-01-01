@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { PrimaryButton } from "../ui/primary-button";
 import { colors } from "../ui/tokens";
+import { textVariants } from "../ui/type-scale";
 import { PdfInvoice } from "./pdf-invoice";
 
 /** A PNG header for an A4 page 1400 × 1980 (only the IHDR size is read). */
@@ -75,9 +76,11 @@ describe("the light invoice viewer", () => {
       borderWidth: 1,
     });
     expect(styleOf(screen.getByText("Factura · 1 de 2"))).toMatchObject({ color: colors.text });
-    expect(
-      screen.getByTestId("pdf-invoice-close-icon", { includeHiddenElements: true }),
-    ).toHaveProp("stroke", colors.text);
+    // R17: the same title and «Cerrar» as a picture in full screen.
+    expect(screen.getByRole("header", { name: "Factura · 1 de 2" })).toHaveStyle(
+      textVariants["titulo-pagina"],
+    );
+    expect(screen.getByText("Cerrar")).toBeOnTheScreen();
   });
 
   it("keeps the phone's pages 16 pt from each edge", async () => {

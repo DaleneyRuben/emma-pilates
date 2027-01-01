@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Modal, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   type EdgeInsets,
@@ -7,11 +7,10 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { Line } from "react-native-svg";
 
 import { Ground } from "../ui/ground";
-import { LineIcon } from "../ui/line-icon";
 import { CoveringClock } from "../ui/offline-banner";
+import { SmallButton } from "../ui/small-button";
 import { useIsTablet } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, spacing } from "../ui/tokens";
@@ -72,7 +71,7 @@ export const useViewerGutter = () => useContext(ViewerSides).gutter;
 /** The column's width, for pages laid out at it (undefined outside a frame). */
 export const useViewerColumn = () => useContext(ViewerSides).column;
 
-/** The full-screen frame: the X, the title, the pages and the app's footer. */
+/** The full-screen frame: the title, «Cerrar» (R17, as a picture's), the pages and the app's footer. */
 export function ViewerFrame({
   children,
   footer,
@@ -126,27 +125,15 @@ export function ViewerFrame({
               testID="pdf-invoice-column"
             >
               <View style={styles.topRow}>
-                <Pressable
-                  accessibilityLabel="Cerrar"
-                  accessibilityRole="button"
-                  hitSlop={spacing.md}
-                  onPress={onClose}
-                  style={styles.close}
+                <Text
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  style={styles.title}
+                  variant="titulo-pagina"
                 >
-                  <LineIcon
-                    color={colors.text}
-                    size={22}
-                    strokeWidth={1.3}
-                    testID="pdf-invoice-close-icon"
-                  >
-                    <Line x1="6" x2="18" y1="6" y2="18" />
-                    <Line x1="18" x2="6" y1="6" y2="18" />
-                  </LineIcon>
-                </Pressable>
-                <Text numberOfLines={1} style={styles.title} variant="titulo-fila">
                   {title}
                 </Text>
-                <View style={styles.close} />
+                <SmallButton icon="cross" label="Cerrar" onPress={onClose} style={styles.close} />
               </View>
               <View
                 style={[styles.pagesArea, { marginHorizontal: -gutter }]}
@@ -171,16 +158,16 @@ function ModalInsets({ onRead }: { onRead: (insets: EdgeInsets) => void }) {
 }
 
 const styles = StyleSheet.create({
-  close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  close: { alignSelf: "center", flexShrink: 0 },
   column: { alignSelf: "center", flex: 1, gap: viewerGap },
   pagesArea: { flex: 1 },
   root: { flex: 1 },
-  title: { flex: 1, textAlign: "center" },
+  title: { flex: 1 },
   topRow: {
     alignItems: "center",
     flexDirection: "row",
-    height: headerHeight,
-    marginHorizontal: -spacing.sm,
+    gap: spacing.md,
+    minHeight: headerHeight,
   },
   viewer: { backgroundColor: colors.background, flex: 1 },
 });
