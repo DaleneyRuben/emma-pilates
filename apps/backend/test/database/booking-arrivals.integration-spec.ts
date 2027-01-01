@@ -54,6 +54,9 @@ describe('booking arrivals on PostgreSQL', () => {
         sessionId: session.id,
         ...clients[0],
         createdByAccountId: assistant.accountId,
+        // Before the class whatever day the suite runs: a Booking cannot be
+        // cancelled before it was made.
+        createdAt: new Date(classDay.getTime() - 24 * hour),
       },
     });
     return { session, booking };
