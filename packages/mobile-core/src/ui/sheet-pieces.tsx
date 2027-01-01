@@ -24,7 +24,7 @@ export function SheetLeadDisc({ icon, testID }: { icon: GlyphName; testID?: stri
 /**
  * One fact of a confirmation sheet (kit `fact`), on the sheet and never in a
  * card: the icon on a rosa 100 disc beside the line and its note. `regular`
- * is a 40 pt disc and a 14/600 line (C05c, E-N02); `small` a 36 pt disc and
+ * is a 40 pt disc and a `titulo-fila` line (C05c, E-N02; 16 as every effect list, UI audit); `small` a 36 pt disc and
  * a cuerpo line (E-D24); `large` a 44 pt disc and a cuerpo line (C05w).
  */
 export function SheetFact({
@@ -52,7 +52,7 @@ export function SheetFact({
         <Glyph color={colors.text} name={icon} size={small ? 18 : 20} strokeWidth={1.7} />
       </View>
       <View style={styles.factTexts}>
-        <Text variant={size === "regular" ? "compacto-600" : "cuerpo"}>{text}</Text>
+        <Text variant={size === "regular" ? "titulo-fila" : "cuerpo"}>{text}</Text>
         {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
     </View>
