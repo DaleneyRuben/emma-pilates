@@ -495,8 +495,8 @@ Abre la app de clientas. La primera pantalla es el acceso, con **Regístrate**.
    confirmar contraseña, y el **Celular**, que es obligatorio: con **🇧🇴
    +591** ya elegido, escribe `70712345`. Todo está en una sola pantalla,
    con ejemplos «Ej.: …» debajo de los campos. Si dejas algo vacío,
-   **Crear cuenta** no crea nada: arriba aparece «Revisa N datos antes de
-   seguir» y cada campo dice su error corto («! Escribe tu número» para el
+   **Crear cuenta** no crea nada: el formulario va al primer campo
+   en rojo y cada campo dice su error corto («! Escribe tu número» para el
    celular). En **¿Cómo nos conociste?** toca la opción **Una instructora**. En el código de referido escribe
    el código de Daniela. **Crear cuenta**.
 2. La pantalla pasa a **Revisa tu correo**: el ícono del sobre, «Te

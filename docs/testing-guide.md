@@ -7597,9 +7597,8 @@ record `staff_member.referral_code_changed`.
 1. In the Client app tap **Regístrate**. Under **Confirmar contraseña** the
    form asks **¿Cómo nos conociste?** with the eight chips; one can be
    chosen at a time.
-2. Fill the form and tap **Crear cuenta** without choosing: the summary
-   reads «Revisa 1 dato antes de seguir» over «¿Cómo nos conociste?», the chips
-   say «! Elige una opción», and nothing is sent.
+2. Fill the form and tap **Crear cuenta** without choosing: the form
+   goes to the chips, which say «Elige una opción», and nothing is sent.
 3. Choose **Una instructora**, type `emma` in «Código de tu instructora
    (opcional)», and create the account. «Revisa tu correo» follows.
 4. A code nobody holds answers «! Revisa el código de referido» under the
@@ -11459,10 +11458,9 @@ G. **Forms (Form B).** On recovery the email example reads «Ej.:
    tu@correo.com» under the field (the staff app «Ej.: tu@emmapilates.bo»);
    Login shows no example since follow-up 288 (Test 193). No password field
    shows dots. On **Editar perfil**, clear Nombre and tap **Guardar
-   cambios**: a Rubor box reads «Falta 1 dato para guardar · Nombre», the field
-   has a 2 pt Rosa profundo border and «Escribe tu nombre.» in bold. On
-   Registro, **Crear cuenta** with nothing filled lists all six fields
-   (under «Revisa 6 datos antes de seguir» since C6, Test 186 H). On the
+   cambios**: the form goes to Nombre, which has
+   a red border and «Escribe tu nombre.» under it, with no box at the top. On
+   Registro, **Crear cuenta** with nothing filled marks all six fields. On the
    web, save **Nueva sesión** empty: «Faltan 5 datos para guardar», without
    the labels (Test 281 H).
 H. **Phone-width web lists (Lista C).** At 420 px, Clientas and Personal show
@@ -11756,13 +11754,11 @@ H. **C6 · Registration in one form.** Log out and tap **Regístrate**: the
    sit under the fields: «Ej.: Lucía Mendoza», «Ej.: tu@correo.com» and
    «Mínimo 8 caracteres» for the password; only Celular keeps «8 dígitos»
    inside the field. **¿Cómo nos conociste?** is a row of
-   chips. Tap **Crear cuenta** with nothing filled: the Rubor box reads
-   «Revisa 6 datos antes de seguir» over «Nombre · Correo electrónico ·
-   Celular · Contraseña · Confirmar contraseña · ¿Cómo nos conociste?», and
-   each field says «! Escribe tu nombre», «! Escribe un correo válido»,
+   chips. Tap **Crear cuenta** with nothing filled: the form goes to
+   Nombre, and each field says «! Escribe tu nombre», «! Escribe un correo válido»,
    «! Escribe tu número», «! Usa al menos 8 caracteres», «! Repite la
-   contraseña», «! Elige una opción». Fix all but one: «Revisa 1 dato antes
-   de seguir». Two different passwords: «! Las contraseñas no coinciden»; a
+   contraseña», «! Elige una opción». Fix all but one and the
+   form goes to that one. Two different passwords: «! Las contraseñas no coinciden»; a
    code nobody holds: «! Revisa el código de referido». In the Staff app,
    as `camila.rojas@`, **Nuevo cliente**'s «¿Cómo nos conoció?» label is in
    normal case (not small capitals) and the chosen chip's label is
@@ -14321,8 +14317,8 @@ L. **Buscar clienta, Nueva clienta and the file (E-C01 to E-C16).**
      «Nueva clienta». No results: drawing, «No encontramos a nadie» and
      «Nueva clienta». A tablet with nothing picked: «Selecciona una clienta
      para ver sus detalles».
-   - Save Nueva clienta empty: four red fields and the red «Faltan 4 datos
-     para guardar»; with one or two wrong fields only the fields. A used email
+   - Save Nueva clienta empty: four red fields, the cursor in Nombre and
+     no box at the top. A used email takes you to its field:
      «Este correo ya pertenece a otra cuenta.»; a wrong code «No encontramos
      ese código.»; limits «Enviaste muchos correos en poco tiempo.» or «Ya
      enviamos un correo a esa dirección hace poco.» with «Podrás intentarlo en
@@ -14644,8 +14640,8 @@ y de novedades de tu plan.».
 A. **Access (C01, C20, C21, C26).**
    - Crea tu cuenta: no «Ej.:» hints, no line under the code field or «La
      marcamos…»; nothing stands under the button. **Crear cuenta** empty:
-     the red box «Revisa 6 datos antes de seguir» and the confirm field red
-     without a sentence; with one or two wrong fields, no box. «Mínimo 8
+     every field red with its sentence, the confirm one too («Repite la
+     contraseña»), and no box at the top. «Mínimo 8
      caracteres» goes while «Usa al menos 8 caracteres» shows. A copied code
      offers a friend sheet with the free-class line, or an instructor sheet
      with only the title and «Usar código DANIELA».
@@ -14746,8 +14742,8 @@ H. **Perfil and the rest (C16 to C25).** El estudio › Cómo funciona el
    estudio has the short rows («Reserva y cancela hasta 2 h 30 antes.», «Con un
    plan, regalas 1 clase gratis por mes.»…). The welcome (since 2026-12-24, Test 293 C) reads «Tres cosas para tu
    primera clase:» (not on the iPad). Invita a una amiga: «Aún no invitaste a
-   nadie.»; a friend who bought «Ganaste 1 clase». Editar perfil: two cleared
-   fields show only their messages; three show «Faltan 3 datos para guardar».
+   nadie.»; a friend who bought «Ganaste 1 clase». Editar perfil: cleared
+   fields show their messages, with no box at the top, and the form goes to the first.
    Notificaciones with push denied «Las notificaciones están desactivadas.»
    with «Abrir Ajustes»; empty «No tienes notificaciones.»; new notices read
    «¡Ya puedes reservar clases!», «Compra anulada» or «Del 7 al 13 dic: tu plan
@@ -14786,8 +14782,7 @@ B. **Front desk (assistant and coordinator).**
      «Pago por revisar» and the Ventas card, without picking another client.
    - «Anotar contacto» fits the Contactos card header on phone and tablet.
    - An empty waitlist draws nothing (class panel and Horario).
-   - Nueva clienta saved empty scrolls to the top so «Faltan 4 datos para
-     guardar» shows; on the tablet a client created from an empty search
+   - Nueva clienta saved empty goes to Nombre; on the tablet a client created from an empty search
      clears «No encontramos a nadie».
    - Report a fault: the keyboard never covers «Enviar reporte» and dragging
      the form dismisses it. Pago registrado «¿Te equivocaste?» and ficha ›
@@ -16620,7 +16615,7 @@ JavaScript and web only; the API changes one style of its link page. Where an ol
 A. **Tablet columns (R01, R02).** A screen with one thing to do stands in a centred column, with its header in the same column: Notificaciones, Envíanos tu opinión, Cambiar contraseña, Editar perfil, Pausar plan, the class, Mi plan without a pause beside it. A lone button is at most 400 points wide.
 B. **Rows and dates (R03, R05, R18).** «Tipo», «Empieza» and «Días disponibles» take the same letter as the other titles. The Staff app no longer writes «50 min» in a class; the client app still does. «Reservas de …» in the Staff app shows the drawing, «sáb 2 ene · 09:00», the class and «trainer · branch», with its actions under it. «Cambiar clase» says the day and heads the list with «Otras clases del sáb 2 ene».
 C. **Drawings (R04, R06, CLI-039).** The branch of the ground is only on the main screens, smaller, and ends before the list; an enlarged picture has none. A class card's drawing is whole, never crosses the words, gets smaller where they leave less room, and goes under 88 points wide and with large type. In an empty Reservar on a low or narrow phone, the sentence and its button show without scrolling. In Perfil the drawing moves up with the list and never touches the name.
-D. **Failures (R07, R08).** What fails looks the same everywhere, with no box: a pink circle with the red alert at the left and the red sentence beside it, over the button. In **Confirma tu evaluación** it stands in the fixed footer, in sight wherever the list is; a QR that is not saved says so over **Guardar QR**. Try it offline: save Editar perfil, change the photo, cancel a booking, pay again after a rejection, save the phone, sign in. A whole screen that does not load shows the circle and the red sentence, on the web too. **Reintentar** is always filled. In Envíanos tu opinión both missing fields take a red outline and a small red line.
+D. **Failures (R07, R08).** What fails looks the same everywhere, with no box: a pink circle with the red alert at the left and the red sentence beside it, over the button. In **Confirma tu evaluación** it stands in the fixed footer, in sight wherever the list is; a QR that is not saved says so over **Guardar QR**. Try it offline: save Editar perfil, change the photo, cancel a booking, pay again after a rejection, save the phone, sign in. A whole screen that does not load shows the circle and the red sentence, on the web too. **Reintentar** is always filled. In Envíanos tu opinión both missing fields take a red outline and a small red line. **Forms with something missing:** in Editar perfil, Crea tu cuenta, Pausar plan and the Staff app's Nueva clienta there is no box at the top. Save with fields missing from the end of the form: it goes to the first field in red and the cursor waits in it, never behind the keyboard; with VoiceOver or TalkBack its sentence is heard. Where the first one is not typed in (¿Cómo nos conociste?, the calendar of Pausar plan) no keyboard opens; without dates the calendar's border and «Toca el primer día.» are red. An email another account uses (Nueva clienta) and a friend's code the studio refuses (Crea tu cuenta) do the same.
 E. **Editar and notices (R09, R10, R11).** «Editar» is always a white pill with a pencil (Mis facturas, the invite code, Perfil). In Notificaciones the hour stands under the title, with the dot of a new one. In the Staff app, a name that opens something is in the rose of the links and has no arrow.
 F. **Words (R12).** In the client app: «Cambiar clase», «Cambiar evaluación», «Cancelar evaluación», «Elegir horario», «Tu evaluación · en 4 días», «Confirma tu evaluación». In the Staff app and the web: «Por revisar», «Revisar pago», «Nueva clienta», «Cambiar clase», «Evaluaciones». The API says the same: «Evaluación cambiada», «Elige otro horario», «Sube uno nuevo para mantener tu evaluación.», «Puedes cambiarla.» The locked-screen texts have not changed.
 G. **Confirm sheets (R13).** Every answer starts with «Sí, …»: «Sí, cerrar sesión», «Sí, retirar solicitud», «Sí, cancelar y descontar la clase», «Sí, salir de la lista», and in the Staff app closing the cash, closing a purchase, removing a time, applying a change, deleting a note, ending a pause, booking for someone and seeing the app as someone. Cancelling a class, an evaluation or a place in the waitlist shows its facts in rows with an icon. «Salir de la lista de espera» has a red outline.
