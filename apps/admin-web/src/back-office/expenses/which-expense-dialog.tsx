@@ -1,7 +1,6 @@
 import type { PendingExpenseDto } from "@pilates/api-contracts";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
-import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
 import { monthNameOf, pendingName, theExpense } from "./expense-words";
 
@@ -80,11 +79,13 @@ export function WhichExpenseDialog({
                 {names[index]}
               </Button>
             ))}
-            <span className="flex justify-center md:basis-full md:justify-start">
-              <TextLink disabled={busy} onClick={() => onAnswer(null)}>
-                {another}
-              </TextLink>
-            </span>
+            <Button
+              variant="neutral"
+              disabled={busy}
+              onClick={() => onAnswer(null)}
+            >
+              {another}
+            </Button>
           </>
         )
       }
