@@ -22,9 +22,13 @@ describe("Assistant search result contact", () => {
       expect(screen.getByText("🇧🇴 +591 70011001")).toBeOnTheScreen();
     });
 
-    for (const line of ["🇧🇴 +591 70011001", "lucia@example.com"]) {
+    // STA-031: the quiet line may wrap with large letters.
+    for (const [line, lines] of [
+      ["🇧🇴 +591 70011001", 2],
+      ["lucia@example.com", 1],
+    ] as const) {
       const contact = screen.getByText(line);
-      expect(contact).toHaveProp("numberOfLines", 1);
+      expect(contact).toHaveProp("numberOfLines", lines);
       expect(contact).toHaveProp("ellipsizeMode", "tail");
       expect(contact).toHaveStyle({ fontSize: 14 });
     }
