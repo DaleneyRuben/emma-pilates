@@ -93,9 +93,8 @@ export function ContactListScreen() {
   );
 
   return (
-    // E-K01, E-K01T: an inner screen whose board keeps the branch.
-    <Screen decoration="rama" style={styles.screen}>
-      <BackBar onBack={() => navigation.goBack()} title="Para contactar" />
+    <Screen style={styles.screen}>
+      <BackBar tabletWidth={560} onBack={() => navigation.goBack()} title="Para contactar" />
       <View style={tablet && styles.tablet} testID="contact-list-column">
         <FilterChips
           // STA-040: on a narrow phone the third list shows at the edge.

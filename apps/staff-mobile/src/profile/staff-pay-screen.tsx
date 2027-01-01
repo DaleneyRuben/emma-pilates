@@ -203,7 +203,8 @@ export function StaffPayScreen() {
   );
   if (split && panel.chosenId !== null) {
     return (
-      <Screen style={styles.screen}>
+      // R04: no branch behind the statement.
+      <Screen decoration="none" style={styles.screen}>
         <ListDetail
           detail={
             <DetailPanel

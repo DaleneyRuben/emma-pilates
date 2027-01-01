@@ -50,7 +50,12 @@ export function ViewAsScreen() {
     ]),
   );
   const header = (
-    <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Ver la app como…" />
+    <BackBar
+      tabletWidth={560}
+      back="Perfil"
+      onBack={() => navigation.goBack()}
+      title="Ver la app como…"
+    />
   );
 
   if (members.isPending) {
@@ -168,8 +173,8 @@ const styles = StyleSheet.create({
   // S24: a 560 pt column on the tablet, the full width on a phone.
   content: {
     alignSelf: "center",
-    // 560 pt of text inside the scroller's own padding.
-    maxWidth: 600,
+    maxWidth: 560,
+    paddingHorizontal: 0,
     width: "100%",
   },
   screen: { paddingHorizontal: spacing.lg },

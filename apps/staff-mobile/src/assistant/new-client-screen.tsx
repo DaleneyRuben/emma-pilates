@@ -217,7 +217,7 @@ export function NewClientScreen() {
   return (
     <Screen style={styles.screen}>
       {/* E-C05T: the header keeps the page margin; only the form is centred. */}
-      <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
+      <BackBar tabletWidth={560} onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
         <ClippedFormScrollView
           revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
@@ -239,7 +239,7 @@ export function NewClientScreen() {
               ) : null}
               {missing.length >= 3 ? <FormErrorSummary fields={missing} /> : null}
               <View style={styles.card}>
-                <CardLabel>Datos</CardLabel>
+                <CardLabel title>Datos</CardLabel>
                 <FormField
                   autoCapitalize="words"
                   error={nameError}

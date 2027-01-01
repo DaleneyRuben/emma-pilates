@@ -1,32 +1,12 @@
-import {
-  NoticeRow,
-  spacing,
-  StatePill,
-  surfaces,
-  Text,
-  useInDetailPanel,
-  useIsTablet,
-} from "@pilates/mobile-core";
+import { NoticeRow, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 /**
  * Pieces the Administrator's review boards share (E-D41a, D43, D44): the
- * tablet's 560 column, the 600 hero with a person, the `datos` between lines and
+ * 600 hero with a person, the `datos` between lines and
  * a row tag.
  */
-
-/** D41T/D43T/D44T: the body in a centred 560 column; the header stays at the gutter. */
-export function ReviewColumn({ children }: { children: ReactNode }) {
-  // Beside its list the body fills the panel.
-  const inPanel = useInDetailPanel();
-  const tablet = useIsTablet() && !inPanel;
-  return (
-    <View style={[styles.column, tablet && styles.tablet]} testID="review-column">
-      {children}
-    </View>
-  );
-}
 
 /** The boards' `datos`: keys in `compacto`, values in `compacto-600`, with no lines (follow-up 370). */
 export function DataCard({
@@ -110,7 +90,6 @@ export const reasonMaxLength = 300;
 export const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 const styles = StyleSheet.create({
-  column: { alignSelf: "center", flex: 1, width: "100%" },
   data: surfaces.card,
   hero: {
     ...surfaces.emphasis,
@@ -129,7 +108,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: spacing.md,
   },
-  tablet: { maxWidth: 560 },
   // R05: level with the name beside it.
   tag: { alignSelf: "center" },
   value: { flexShrink: 1, textAlign: "right" },

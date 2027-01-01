@@ -22,7 +22,8 @@ import type { SaleMistakeParams } from "../navigation/staff-route-params";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
-import { DataCard, PersonHero, ReviewColumn } from "./review-pieces";
+import { ReviewColumn } from "../ui/review-column";
+import { DataCard, PersonHero } from "./review-pieces";
 
 /** «Cobrado en efectivo» (E-D43), or how else the sale was charged. */
 const chargedLabel = (method: PaymentReviewDto["method"]) =>
@@ -46,7 +47,7 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
 
   const frame = (body: ReactNode) => (
     <Screen style={styles.screen} testID="sale-mistake">
-      <BackBar onBack={() => navigation.goBack()} title="Venta con error" />
+      <BackBar column onBack={() => navigation.goBack()} title="Venta con error" />
       <ReviewColumn>{body}</ReviewColumn>
     </Screen>
   );

@@ -64,20 +64,20 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
   const { back, branchName } = source;
   const header = (
     <BackBar
+      tabletWidth={560}
       back={back}
       onBack={() => navigation.goBack()}
       subtitle={branchName === undefined ? undefined : `Equipos de la sucursal ${branchName}`}
       title="Reportar una falla"
     />
   );
-  // Audit SF-18 (E-I10T): the header keeps the screen's margin on a tablet;
-  // only the body sits in the centred 560 pt column.
+  // E-I10T: on a tablet the title and the body share the centred 560 pt column (rule R01).
   const column = tablet && styles.tablet;
 
   if (sent !== null)
     return (
       <Screen style={styles.screen} testID="report-fault-done">
-        <BackBar back={back} onBack={() => navigation.goBack()} />
+        <BackBar tabletWidth={560} back={back} onBack={() => navigation.goBack()} />
         <View style={[styles.grow, column]}>
           <View style={styles.balance} />
           <StateScreen
@@ -274,6 +274,6 @@ const styles = StyleSheet.create({
   emptyGap: { paddingTop: spacing.md },
   grow: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
   textArea: { minHeight: 112, textAlignVertical: "top" },
 });

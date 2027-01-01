@@ -35,7 +35,12 @@ export function FaultBranchPickerScreen() {
   // Her Branches carry no address; the studio's list does.
   const directory = useListBranches({ fetcher });
   const header = (
-    <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Reportar una falla" />
+    <BackBar
+      tabletWidth={560}
+      back="Perfil"
+      onBack={() => navigation.goBack()}
+      title="Reportar una falla"
+    />
   );
 
   if (profile.isPending)
@@ -89,5 +94,5 @@ const styles = StyleSheet.create({
   block: { gap: spacing.smLg },
   screen: { paddingHorizontal: spacing.lg },
   // E-I17T: the list sits in the centred 560 pt column, as the form does.
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

@@ -20,7 +20,6 @@ import { useNavigation } from "@react-navigation/native";
 import { Fragment, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { ReviewColumn } from "../administrator/review-pieces";
 import type { ClassRosterParams } from "../navigation/staff-route-params";
 import { AssistantApiError } from "../assistant/assistant-api";
 import { waitlistClosedLine } from "../assistant/booking-refusals";
@@ -31,6 +30,7 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { startTime } from "../ui/session-time";
 import { useMinuteClock } from "../ui/use-minute-clock";
+import { ReviewColumn } from "../ui/review-column";
 import { AddClientSheets } from "./add-client-sheet";
 import { BookedRows, ClassRosterHero, ClassSummaryHero, WaitlistRows } from "./class-roster-rows";
 import { useClassRoster } from "./use-class-roster";
@@ -68,10 +68,8 @@ function classDay(startsAt: string, now: Date): Day {
  * back to Horario or Hoy. Opened from a class row or the «Próxima» card.
  */
 export function ClassRosterScreen({ route }: { route: { params: ClassRosterParams } }) {
-  // The front desk's boards (E-H12 to E-H12dT) draw the branch; the others' do not.
-  const decoration = useStaffRole() === "assistant" ? "rama" : "none";
   return (
-    <Screen decoration={decoration} style={styles.screen} testID="class-roster">
+    <Screen style={styles.screen} testID="class-roster">
       <ClassRoster sessionId={route.params.sessionId} />
     </Screen>
   );
@@ -104,6 +102,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   const session = roster.session.data?.status === 200 ? roster.session.data.data : undefined;
   const header = panel ? null : (
     <BackBar
+      column
       onBack={() => navigation.goBack()}
       title={
         // A tablet names the class on its card (E-H12aT, E-H13T).

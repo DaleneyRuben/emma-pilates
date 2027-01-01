@@ -172,10 +172,10 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
   });
 
-  // E-H12 to E-H12d and their tablet twins draw the branch; E-H13T does not.
-  it("keeps the ground's branch on the front desk's class only", async () => {
+  // R04: the branch stands on the main screens alone.
+  it("draws no branch behind a class", async () => {
     const { screen } = await openClass("assistant", assistant);
-    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
     await cleanup();
     clearMobileQueryCache();
 

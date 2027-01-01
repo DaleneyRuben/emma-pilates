@@ -99,7 +99,7 @@ export function ReviewFreezeScreen({
       setNotice(null);
     } else navigation.goBack();
   };
-  const header = <BackBar onBack={back} title="Revisar pausa" />;
+  const header = <BackBar column onBack={back} title="Revisar pausa" />;
   if (review.isPending) {
     return (
       <Screen style={styles.screen}>

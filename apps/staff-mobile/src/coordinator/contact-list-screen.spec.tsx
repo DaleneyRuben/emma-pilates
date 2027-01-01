@@ -107,8 +107,8 @@ describe("E-K01 Para contactar", () => {
 
     expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Seguimiento · 3" })).toBeOnTheScreen();
-    // E-K01, E-K01T: an inner screen that keeps the ground's branch.
-    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
+    // R04: an inner screen, with no branch.
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
     expect(screen.getAllByTestId(/^contact-row-/).map((row) => row.props.testID as string)).toEqual(
       ["contact-row-client-gabriela", "contact-row-client-carla", "contact-row-client-paola"],
     );

@@ -33,6 +33,7 @@ import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PlainRow } from "../ui/plain-rows";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { ReviewColumn } from "../ui/review-column";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
 import type { PaymentsNotice } from "./pending-payments-screen";
@@ -40,7 +41,6 @@ import { PaymentBreakdown } from "./payment-breakdown";
 import type { QueueDecision } from "./payment-queue";
 import { PaymentReceiptCard, usePaymentReceipt } from "./payment-receipt-card";
 import { decisionRows } from "./review-decision-rows";
-import { ReviewColumn } from "./review-pieces";
 import { ReviewObserveSheet } from "./review-observe-sheet";
 import { ReviewRejectStep } from "./review-reject-step";
 

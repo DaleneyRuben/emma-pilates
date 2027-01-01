@@ -172,7 +172,7 @@ export function NutritionistAgendaScreen() {
   if (opened !== undefined && !tablet) {
     return (
       <Screen style={styles.screen}>
-        <BackBar back="Agenda" onBack={close} title="Evaluación" />
+        <BackBar tabletWidth={560} back="Agenda" onBack={close} title="Evaluación" />
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {openedCard}
         </FootScrollView>
