@@ -29,7 +29,7 @@ export function OtherPayments({
 }) {
   const receipts = useReceiptViewer();
   return (
-    <View accessibilityLabel={title}>
+    <View accessibilityLabel={title} style={styles.block}>
       <RowCard label={title} inset={40 + spacing.md}>
         {payments.map((payment) => {
           const receiptUrl = payment.receiptUrl ?? null;
@@ -65,6 +65,7 @@ export function OtherPayments({
 }
 
 const styles = StyleSheet.create({
+  block: { gap: spacing.smLg },
   body: { flex: 1, gap: 2 },
   // FIX-089: the icon stands alone, with no tinted box behind it.
   icon: { alignItems: "center", height: 40, justifyContent: "center", width: 40 },
