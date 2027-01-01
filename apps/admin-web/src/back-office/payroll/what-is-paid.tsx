@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChoiceChips } from "../../components/form/choice-chips";
 import { bolivianosText } from "../../components/form/money-field";
 import { InlineError } from "../../components/ui/inline-error";
-import { TextLink } from "../../components/ui/text-link";
+import { Button } from "../../components/ui/button";
 import { boliviaMonth, monthName } from "../../lib/bolivia-time";
 import { formatBolivianos } from "../../lib/money";
 import { formatPayPeriod, isWholeMonthPeriod } from "./pay-period-search";
@@ -102,11 +102,13 @@ export function useWhatIsPaid({
     /** Whether she is owed a salary is not known yet. */
     unknown: asks && pay.data === undefined,
     question: !asks ? null : pay.isError && pay.data === undefined ? (
-      <div className="flex flex-col items-start gap-1">
+      <div className="flex flex-col items-start gap-2.5">
         <InlineError className="self-stretch">
           No pudimos cargar los sueldos.
         </InlineError>
-        <TextLink onClick={() => void pay.refetch()}>Reintentar</TextLink>
+        <Button size="sm" onClick={() => void pay.refetch()}>
+          Reintentar
+        </Button>
       </div>
     ) : owed.length === 0 ? null : (
       <ChoiceChips

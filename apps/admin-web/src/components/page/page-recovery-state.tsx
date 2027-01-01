@@ -20,11 +20,7 @@ export function PageRecoveryState({ reset }: { reset: () => void }) {
       icon={CircleAlert}
       title="Algo salió mal"
       nested={name !== undefined}
-      action={
-        <Button variant="outline" onClick={reset}>
-          Reintentar
-        </Button>
-      }
+      action={<Button onClick={reset}>Reintentar</Button>}
     >
       No pudimos mostrar esta página. Inténtalo de nuevo; si vuelve a pasar,
       recarga la página.

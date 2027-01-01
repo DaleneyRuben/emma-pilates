@@ -114,7 +114,7 @@ function WhatWillHappen({
         <InlineError className="w-full">
           No pudimos contar las clases de esos días.
         </InlineError>
-        <Button type="button" variant="neutral" onClick={preview.onRetry}>
+        <Button type="button" onClick={preview.onRetry}>
           Reintentar
         </Button>
       </div>

@@ -185,11 +185,7 @@ export function EquipmentIssuesCard({
       ) : issues.isError ? (
         <div className="flex flex-col items-start gap-2.5">
           <InlineError>No pudimos cargar las fallas.</InlineError>
-          <Button
-            variant="neutral"
-            size="sm"
-            onClick={() => void issues.refetch()}
-          >
+          <Button size="sm" onClick={() => void issues.refetch()}>
             <RefreshCw size={16} aria-hidden="true" />
             Reintentar
           </Button>
