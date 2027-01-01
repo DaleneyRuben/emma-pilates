@@ -42,7 +42,7 @@ const copy: Record<Outcome, { icon: Icon; title: string; line: string }> = {
   invalid: {
     icon: CircleAlert,
     title: "Enlace no válido",
-    line: "Este enlace no es válido.",
+    line: "Abre el enlace completo del correo más reciente que recibiste.",
   },
 };
 

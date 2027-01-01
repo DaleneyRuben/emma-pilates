@@ -51,7 +51,7 @@ describe("AW32 Crear contraseña", () => {
     ).toBeInTheDocument();
     expect(inspectedToken).toEqual({ token: "recovery-secret" });
     const save = screen.getByRole("button", { name: "Guardar contraseña" });
-    expect(save).toBeDisabled();
+    expect(save).toBeEnabled();
 
     await choosePassword(user);
     await user.click(save);
@@ -65,7 +65,7 @@ describe("AW32 Crear contraseña", () => {
     });
   });
 
-  it("keeps saving disabled and says why while the two passwords differ or are short", async () => {
+  it("sends nothing and says why while the two passwords differ or are short", async () => {
     server.use(inspected({ status: "current", purpose: "password_recovery" }));
     const { user } = renderAdmin("/crear-contrasena?token=recovery-secret");
 
@@ -78,15 +78,29 @@ describe("AW32 Crear contraseña", () => {
     expect(
       screen.getByLabelText("Confirmar contraseña"),
     ).toHaveAccessibleDescription("Las contraseñas no coinciden.");
-    expect(
+    await user.click(
       screen.getByRole("button", { name: "Guardar contraseña" }),
-    ).toBeDisabled();
+    );
+    expect(
+      screen.getByRole("heading", { name: "Crea una contraseña nueva" }),
+    ).toBeVisible();
 
     await user.clear(screen.getByLabelText("Contraseña nueva"));
     await user.type(screen.getByLabelText("Contraseña nueva"), "corta");
     expect(
       screen.getByLabelText("Contraseña nueva"),
     ).toHaveAccessibleDescription("Mínimo 8 caracteres.");
+  });
+
+  it("says what is missing when saving with nothing written", async () => {
+    server.use(inspected({ status: "current", purpose: "password_recovery" }));
+    const { user } = renderAdmin("/crear-contrasena?token=recovery-secret");
+
+    await user.click(
+      await screen.findByRole("button", { name: "Guardar contraseña" }),
+    );
+
+    expect(screen.getByLabelText("Contraseña nueva")).toBeInvalid();
   });
 
   it("returns to Login with a confirmation when the recovery opened no browser session", async () => {
