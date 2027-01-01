@@ -57,6 +57,7 @@ function textOf(node: RenderedNode): string {
   return (node.children ?? [])
     .map((child) => (typeof child === "string" ? child : textOf(child)))
     .join("")
+    .replaceAll("\u00a0", " ")
     .trim()
     .slice(0, 60);
 }
@@ -68,6 +69,8 @@ function sameList(left: readonly unknown[] | undefined, right: readonly unknown[
 function variantOf(style: TextStyle): TextVariant | undefined {
   const decoration =
     style.textDecorationLine === "line-through" ? undefined : style.textDecorationLine;
+  // «Bs» as written inside a line of capitals is that line's own style.
+  const transform = style.textTransform === "none" ? "uppercase" : style.textTransform;
   return (Object.keys(textVariants) as TextVariant[]).find((name) => {
     const variant: TextStyle = textVariants[name];
     return (
@@ -75,7 +78,7 @@ function variantOf(style: TextStyle): TextVariant | undefined {
       variant.fontSize === style.fontSize &&
       variant.lineHeight === style.lineHeight &&
       (variant.letterSpacing ?? 0) === (style.letterSpacing ?? 0) &&
-      variant.textTransform === style.textTransform &&
+      variant.textTransform === transform &&
       variant.textDecorationLine === decoration &&
       sameList(variant.fontVariant, style.fontVariant) &&
       style.fontWeight === undefined &&

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   PixelRatio,
   Platform,
@@ -6,6 +7,7 @@ import {
   type StyleProp,
   type TextProps as NativeTextProps,
   type TextStyle,
+  useWindowDimensions,
 } from "react-native";
 
 import {
@@ -16,6 +18,7 @@ import {
   type TextTone,
   type TextVariant,
 } from "./type-scale";
+import { breakAtDots, wholeFigures } from "./whole-text";
 
 const linkVariants: ReadonlySet<TextVariant> = new Set([
   "enlace",
@@ -23,6 +26,8 @@ const linkVariants: ReadonlySet<TextVariant> = new Set([
   "enlace-secundario",
   "enlace-pie",
 ]);
+
+const capitals: ReadonlySet<TextVariant> = new Set(["etiqueta", "etiqueta-chica"]);
 
 /** What a variant owns: a caller's style can never set these (follow-up 285). */
 const typographyKeys = [
@@ -86,13 +91,48 @@ export type TextProps = Omit<NativeTextProps, "style"> & {
   variant: TextVariant;
 };
 
+/** Children made of words and figures alone, as one string. */
+function plainWords(children: NativeTextProps["children"]): string | null {
+  const parts = Array.isArray(children) ? (children as unknown[]) : [children];
+  const plain = parts.every((part) => typeof part === "string" || typeof part === "number");
+  return plain ? parts.join("") : null;
+}
+
+/** Facts joined by « · »: where a line would end or start with the dot, the next fact takes its own line. */
+function FactsText({
+  children,
+  ...props
+}: Omit<NativeTextProps, "children"> & { children: string }) {
+  const { fontScale, width } = useWindowDimensions();
+  const room = `${width}/${fontScale}/${children}`;
+  const [broken, setBroken] = useState<{ room: string; text: string } | null>(null);
+  const text = broken?.room === room ? broken.text : children;
+  return (
+    <NativeText
+      accessibilityLabel={text === children ? undefined : children.replaceAll("\u00a0", " ")}
+      {...props}
+      onTextLayout={(event) => {
+        props.onTextLayout?.(event);
+        const next = breakAtDots(
+          text,
+          event.nativeEvent.lines.map((line) => line.text),
+        );
+        if (next !== text) setBroken({ room, text: next });
+      }}
+    >
+      {text}
+    </NativeText>
+  );
+}
+
 /**
  * Every text in both apps (follow-up 285). The variant sets the face, size,
  * line height and spacing; the tone sets the colour; the text grows with the
  * phone's text size up to 1.3 times. A caller may lower that cap, never raise
- * it.
+ * it. A figure never parts from its unit, nor a date in two lines (UI audit).
  */
 export function Text({
+  children,
   maxFontSizeMultiplier,
   strike = false,
   style,
@@ -103,19 +143,43 @@ export function Text({
   // A link on Marfil is Rosa profundo unless the caller names its surface (344j).
   const color = textTones[tone ?? (linkVariants.has(variant) ? "link" : "ink")];
   const layout = layoutOnly(style);
-  return (
-    <NativeText
-      {...props}
-      maxFontSizeMultiplier={Math.min(maxFontSizeMultiplier ?? maxTextScale, maxTextScale)}
-      // The caller's layout only: a loosely typed style can never set the
-      // face, size, colour or opacity.
-      style={[
-        layout,
-        roomUnderLastLine(variant, layout),
-        textVariants[variant],
-        { color },
-        strike && { textDecorationLine: "line-through" },
-      ]}
-    />
+  const words = plainWords(children);
+  const whole = words === null ? null : wholeFigures(words);
+  const shared: NativeTextProps = {
+    ...props,
+    maxFontSizeMultiplier: Math.min(maxFontSizeMultiplier ?? maxTextScale, maxTextScale),
+    // The caller's layout only: a loosely typed style can never set the
+    // face, size, colour or opacity.
+    style: [
+      layout,
+      roomUnderLastLine(variant, layout),
+      textVariants[variant],
+      { color },
+      strike && { textDecorationLine: "line-through" },
+    ],
+  };
+  // «Bs» is a symbol: in capitals it reads «BS 663» (UI audit, CLI-042).
+  const amount =
+    capitals.has(variant) && whole !== null ? /^(.*\b)?(Bs)(\u00a0.*)$/s.exec(whole) : null;
+  if (amount !== null) {
+    return (
+      <NativeText {...shared}>
+        {amount[1]}
+        <NativeText
+          maxFontSizeMultiplier={shared.maxFontSizeMultiplier}
+          style={[textVariants[variant], { color }, styles.asWritten]}
+        >
+          {amount[2]}
+        </NativeText>
+        {amount[3]}
+      </NativeText>
+    );
+  }
+  return whole?.includes(" · ") ? (
+    <FactsText {...shared}>{whole}</FactsText>
+  ) : (
+    <NativeText {...shared}>{whole ?? children}</NativeText>
   );
 }
+
+const styles = StyleSheet.create({ asWritten: { textTransform: "none" } });

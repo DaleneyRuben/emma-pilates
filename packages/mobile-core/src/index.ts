@@ -150,6 +150,7 @@ export * from "./ui/section-title";
 export * from "./ui/segmented-tabs";
 export * from "./ui/tokens";
 export * from "./ui/text";
+export { wholeFigures } from "./ui/whole-text";
 export * from "./ui/type-scale";
 export * from "./ui/field-text";
 export * from "./ui/sheet-header";
