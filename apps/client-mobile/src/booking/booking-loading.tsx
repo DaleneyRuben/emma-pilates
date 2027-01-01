@@ -6,6 +6,7 @@ import {
   BoneTitle,
   LoadingState,
   spacing,
+  TabletColumn,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -25,10 +26,12 @@ export function BrowseLoading() {
 /** C04a: the class's main card over its four facts, words alone. */
 export function SessionDetailLoading() {
   return (
-    <LoadingState label="Cargando clase">
-      <BoneMainCard height={176} />
-      <BoneFacts rows={4} />
-    </LoadingState>
+    <TabletColumn width={520}>
+      <LoadingState label="Cargando clase">
+        <BoneMainCard height={176} />
+        <BoneFacts rows={4} />
+      </LoadingState>
+    </TabletColumn>
   );
 }
 

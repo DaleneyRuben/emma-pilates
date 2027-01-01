@@ -141,6 +141,8 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
+        // The ended purchase is a centred column.
+        tabletWidth={current === null && over ? 480 : undefined}
         title="Pago por transferencia"
       />
     </>
