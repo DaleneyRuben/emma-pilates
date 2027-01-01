@@ -113,7 +113,7 @@ export function NextClassHero({
           )}
           {places === undefined || placesAtFoot ? null : placesPill ? (
             <View style={styles.heroPlaces}>
-              <Text tone="onRose" variant="etiqueta">
+              <Text style={styles.heroPlacesText} tone="onRose" variant="etiqueta">
                 {places}
               </Text>
               {placesChevron ? (
@@ -268,6 +268,8 @@ export function ClassRow({
   /** The class type that colours the bar, when the title is not its name. */
   typeName?: string;
 }) {
+  // R05: whether the places went under the words, where both did not fit.
+  const [stacked, setStacked] = useState(false);
   // The chosen row beside a tablet's detail is filled 600: its words turn white.
   const tone = selected ? "onDark" : "ink";
   // E-I01: «quedan 3 lugares» reads under «5/8 reservas», on the right.
@@ -281,30 +283,44 @@ export function ClassRow({
   const content = (
     <>
       <ClassThumb classType={typeName ?? title} />
-      <View style={styles.body}>
-        {/* No numberOfLines: at a large text size «08:00» grows, never «08:…». */}
-        <Text testID="class-row-time" tone={tone} variant="hora-lista">
-          {time}
-        </Text>
-        <Text tone={tone} variant="compacto-600">
-          {title}
-        </Text>
-        {detail === undefined ? null : (
-          <Text numberOfLines={detailLines} tone={tone} variant="secundario">
-            {detail}
+      <View style={styles.facts}>
+        <View style={styles.words}>
+          {/* No numberOfLines: at a large text size «08:00» grows, never «08:…». */}
+          <Text testID="class-row-time" tone={tone} variant="hora-lista">
+            {time}
           </Text>
-        )}
-        {noteUnderPlaces ? null : noteLine}
-      </View>
-      {end ??
-        (places === undefined ? null : (
-          <View style={styles.places} testID="class-row-places">
-            <Text tone={tone} variant="compacto-600">
-              {places}
+          <Text tone={tone} variant="compacto-600">
+            {title}
+          </Text>
+          {detail === undefined ? null : (
+            <Text
+              numberOfLines={detailLines}
+              style={end !== undefined && !stacked && styles.underEnd}
+              tone={tone}
+              variant="secundario"
+            >
+              {detail}
             </Text>
-            {noteLine}
+          )}
+          {noteUnderPlaces ? null : noteLine}
+        </View>
+        {end === undefined && places === undefined ? null : (
+          <View
+            onLayout={({ nativeEvent }) => setStacked(nativeEvent.layout.x === 0)}
+            style={[styles.places, stacked && styles.placesStacked]}
+            testID={end === undefined ? "class-row-places" : "class-row-end"}
+          >
+            {end ?? (
+              <>
+                <Text tone={tone} variant="compacto-600">
+                  {places}
+                </Text>
+                {noteLine}
+              </>
+            )}
           </View>
-        ))}
+        )}
+      </View>
       {/* The chosen row needs no way in: its panel already shows it (H01T). */}
       {onPress === undefined || selected ? null : <Chevron flush={!tile} size={16} tone="muted" />}
     </>
@@ -338,49 +354,16 @@ export function ClassRow({
   );
 }
 
-/** Cancelled classes, folded at the end: «N canceladas por mínimo · Ver». */
-export function CancelledFold({
-  children,
-  count,
-  reason = "por mínimo",
-  testID = "cancelled-fold",
-}: {
-  children: ReactNode;
-  count: number;
-  reason?: string;
-  testID?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  if (count === 0) return null;
-  const summary = [count, count === 1 ? "cancelada" : "canceladas", reason]
-    .filter((part) => part !== "")
-    .join(" ");
-  return (
-    <View style={styles.fold} testID={testID}>
-      <Pressable
-        accessibilityLabel={`${summary}, ${open ? "Ocultar" : "Ver"}`}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((current) => !current)}
-        style={styles.foldLine}
-      >
-        <Text variant="secundario">{summary}</Text>
-        <Text variant="enlace">{open ? "Ocultar" : "Ver"}</Text>
-      </Pressable>
-      {open ? children : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  fold: { gap: spacing.sm },
-  foldLine: {
+  // R05: the hour and the class keep their whole width; the places wrap under them.
+  facts: {
     alignItems: "center",
+    columnGap: spacing.smLg,
+    flex: 1,
     flexDirection: "row",
-    justifyContent: "space-between",
-    minHeight: 44,
-    paddingHorizontal: spacing.xs,
+    flexWrap: "wrap",
+    minWidth: 0,
+    rowGap: spacing.xxs,
   },
   hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
   // The hero is already rosa profundo, so the chosen one takes a rosa 300 ring.
@@ -427,10 +410,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: spacing.smLg,
   },
-  heroPlaces: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
-  heroTop: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
+  heroPlaces: { alignItems: "center", flexDirection: "row", flexShrink: 1, gap: spacing.smd },
+  heroPlacesText: { flexShrink: 1 },
+  // R05: where «Próxima» and the places do not fit together, the places go under it.
+  heroTop: {
+    columnGap: spacing.sm,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.xs,
+  },
   list: { ...surfaces.card, overflow: "hidden" },
-  places: { alignItems: "flex-end" },
+  places: { alignItems: "flex-end", flexShrink: 1 },
+  placesStacked: { alignItems: "flex-start" },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
@@ -441,4 +433,7 @@ const styles = StyleSheet.create({
   },
   standalone: { ...surfaces.card },
   tile: { ...surfaces.outlined, paddingHorizontal: spacing.md },
+  // «Emma Vargas · 1 en espera» may run under «Llena», which then keeps its place.
+  underEnd: { marginRight: -56 },
+  words: { flexGrow: 1, flexShrink: 1, gap: spacing.xxs },
 });
