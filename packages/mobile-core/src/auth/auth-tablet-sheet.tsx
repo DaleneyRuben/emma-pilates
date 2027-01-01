@@ -29,6 +29,7 @@ export function TabletAuthScreen({
   decoration,
   eyebrow,
   revealEndWithKeyboard = false,
+  revealErrorOn = 0,
   revealOpened,
   revealTopOn = null,
   title,
@@ -42,6 +43,8 @@ export function TabletAuthScreen({
   eyebrow?: string;
   /** Scroll to the end above the keyboard while the last field has it (C01b3, #6). */
   revealEndWithKeyboard?: boolean;
+  /** Counts the sends with a field in red: the form goes to the first one. */
+  revealErrorOn?: number;
   /** A block that just opened and must show (12A). */
   revealOpened?: RefObject<View | null>;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
@@ -62,6 +65,7 @@ export function TabletAuthScreen({
         contentContainerStyle={styles.content}
         fade={false}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealErrorOn={revealErrorOn}
         revealOpened={revealOpened}
         revealTopOn={revealTopOn}
       >

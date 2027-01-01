@@ -6,6 +6,7 @@ import {
   InlineError,
   spacing,
   Text,
+  useMarkedField,
 } from "@pilates/mobile-core";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 
@@ -31,8 +32,9 @@ export function ChannelGrid({
   onChange: (value: AcquisitionChannelChoice) => void;
   value: AcquisitionChannelChoice | null;
 }) {
+  const block = useMarkedField(error);
   return (
-    <View style={styles.field}>
+    <View collapsable={false} ref={block} style={styles.field}>
       <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.grid}>
         {pairs.map((pair) => (
           <View key={pair[0]?.value} style={styles.pair} testID="acquisition-channel-row">

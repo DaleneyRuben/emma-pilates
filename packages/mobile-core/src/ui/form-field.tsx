@@ -1,8 +1,9 @@
-import { type Ref, useState } from "react";
+import { type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 
 import { fieldTextProps } from "./field-text";
+import { useMarkedField } from "./first-error";
 import { Glyph, type GlyphName } from "./glyph";
 import { InlineError } from "./inline-error";
 import { useRevealFocusedField } from "./keyboard-sheet";
@@ -45,6 +46,9 @@ export function FormField({
   const [shown, setShown] = useState(false);
   // Inside a sheet, the field scrolls into view above the keyboard (item 4).
   const reveal = useRevealFocusedField();
+  const input = useRef<TextInput>(null);
+  useImperativeHandle(ref, () => input.current as TextInput, []);
+  const block = useMarkedField(error, input);
   const isPassword = secureTextEntry === true;
   const disabled = inputProps.editable === false;
   // An uncontrolled field keeps its own text: follow it so the example's
@@ -54,7 +58,7 @@ export function FormField({
   const fieldText = fieldTextProps(inputProps.value ?? typed);
 
   return (
-    <View style={styles.field}>
+    <View collapsable={false} ref={block} style={styles.field}>
       <Text variant="compacto-600">
         {label}
         {optional ? <Text variant="compacto"> (opcional)</Text> : null}
@@ -71,7 +75,7 @@ export function FormField({
             inputProps.onBlur?.(event);
             setFocused(false);
           }}
-          ref={ref}
+          ref={input}
           onChangeText={(text) => {
             setTyped(text);
             inputProps.onChangeText?.(text);
