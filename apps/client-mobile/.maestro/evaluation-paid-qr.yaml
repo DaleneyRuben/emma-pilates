@@ -23,7 +23,7 @@ env:
     visible: "Días disponibles"
     timeout: 15000
 - tapOn:
-    text: "Turno .*"
+    text: "Horario .*"
     index: 0
 - extendedWaitUntil:
     visible: "Cuesta Bs 70 · se paga por transferencia"
@@ -42,7 +42,7 @@ env:
 - tapOn: "Sube tu comprobante de transferencia"
 - runFlow: subflows/pick-first-photo.yaml
 - extendedWaitUntil:
-    visible: "Comprobante (adjunto|listo).*"
+    visible: "Tu comprobante.*"
     timeout: 60000
 - assertNotVisible: "El estudio revisa tu pago.*"
 - takeScreenshot: client-evaluation-qr-2-comprobante

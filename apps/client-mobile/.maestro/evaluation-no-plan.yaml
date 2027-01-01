@@ -25,11 +25,11 @@ env:
 - assertVisible: "Con el plan trimestral, la primera evaluación del trimestre es gratis."
 - takeScreenshot: evaluation-no-plan-1-c13b
 - scrollUntilVisible:
-    element: "Turno .*"
+    element: "Horario .*"
     direction: DOWN
     centerElement: true
 - tapOn:
-    text: "Turno .*"
+    text: "Horario .*"
     index: 0
 - extendedWaitUntil:
     visible:

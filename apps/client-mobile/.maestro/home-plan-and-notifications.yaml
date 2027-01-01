@@ -100,7 +100,7 @@ env:
 - tapOn:
     text: "Evaluación nutricional"
 - extendedWaitUntil:
-    visible: "Reserva tu evaluación|Tu cita · .*"
+    visible: "Reserva tu evaluación|Tu evaluación · .*"
     timeout: 15000
 - takeScreenshot: client-home-4-evaluacion
 - tapOn:
@@ -120,7 +120,7 @@ env:
     text: ".*El estudio canceló la del.*"
 # Finding 70: the evaluation notice opens the one «Evaluación nutricional».
 - extendedWaitUntil:
-    visible: "Reserva tu evaluación|Tu cita · .*"
+    visible: "Reserva tu evaluación|Tu evaluación · .*"
     timeout: 10000
 - takeScreenshot: client-home-6-evaluacion
 - tapOn: "Volver.*"
