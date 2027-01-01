@@ -256,4 +256,18 @@ describe("ClassHistoryList", () => {
       jest.restoreAllMocks();
     });
   });
+
+  // UI audit, STA-039: the team read the history as if it were the Client's.
+  it("speaks of the Client to the team", async () => {
+    const missed = { ...history[1]!, outcome: "absent" as const };
+    const screen = await render(
+      <ClassHistoryList entries={[history[0]!, missed]} lead="Asistió a" toStaff />,
+    );
+
+    expect(
+      screen.getByText("Las faltas también descuentan una clase de su plan."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("No asistió")).toBeOnTheScreen();
+    expect(screen.queryByText("No asististe")).toBeNull();
+  });
 });

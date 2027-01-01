@@ -26,6 +26,8 @@ type ClassHistoryListProps = {
   entries: ClassHistoryEntryDto[];
   /** «Has asistido a» on the Client's own history (07), «Ha asistido a» on S22. */
   lead: string;
+  /** The staff read a Client's history: «su plan», «No asistió». */
+  toStaff?: boolean;
   /** The pull-to-refresh control of the screen that owns the list (UX-004). */
   refreshControl?: ReactElement<RefreshControlProps>;
 };
@@ -33,10 +35,12 @@ type ClassHistoryListProps = {
 function HistoryRow({
   card = false,
   entry,
+  toStaff,
 }: {
   /** 07T: a tablet draws each class as its own card. */
   card?: boolean;
   entry: ClassHistoryEntryDto;
+  toStaff: boolean;
 }) {
   // Audit CD-02 (C05d, 07T, E-R10): «mié 25 nov · 09:00», the class, «trainer · branch».
   const when = formatDateTime(entry.startsAt);
@@ -45,7 +49,7 @@ function HistoryRow({
   const absent = isAbsence(entry);
   return (
     <View
-      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}${absent ? `, ${absentLabel}` : ""}`}
+      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}${absent ? `, ${absentLabel(toStaff)}` : ""}`}
       accessible
       style={[styles.row, card && styles.card]}
       testID="class-history-row"
@@ -56,7 +60,7 @@ function HistoryRow({
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
       </View>
-      {absent ? <AbsentPill /> : null}
+      {absent ? <AbsentPill toStaff={toStaff} /> : null}
     </View>
   );
 }
@@ -71,6 +75,7 @@ export function ClassHistoryList({
   lead,
   monthCards = true,
   refreshControl,
+  toStaff = false,
 }: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
@@ -96,7 +101,7 @@ export function ClassHistoryList({
       </View>
       {entries.some(isAbsence) ? (
         <Text style={styles.absenceNote} variant="secundario">
-          Las faltas también descuentan una clase de tu plan.
+          {`Las faltas también descuentan una clase de ${toStaff ? "su" : "tu"} plan.`}
         </Text>
       ) : null}
       {groupClassHistoryByMonth(entries).map((group) => {
@@ -110,7 +115,7 @@ export function ClassHistoryList({
               </View>
               <TabletGrid gap={spacing.md} testID="class-history-grid">
                 {group.entries.map((entry) => (
-                  <HistoryRow card entry={entry} key={entry.bookingId} />
+                  <HistoryRow card entry={entry} key={entry.bookingId} toStaff={toStaff} />
                 ))}
               </TabletGrid>
             </View>
@@ -123,7 +128,7 @@ export function ClassHistoryList({
             <View style={styles.group} testID="class-history-card">
               <RowLines inset={48 + spacing.smLg} testID="class-history-line">
                 {group.entries.map((entry) => (
-                  <HistoryRow entry={entry} key={entry.bookingId} />
+                  <HistoryRow entry={entry} key={entry.bookingId} toStaff={toStaff} />
                 ))}
               </RowLines>
             </View>

@@ -7,18 +7,18 @@ import { colors, spacing } from "../ui/tokens";
  * Item 11 (owner, option A, board A-etiqueta): the outline label on a class
  * she missed, a rosa 400 rule around «No asististe».
  */
-export function AbsentPill() {
+export function AbsentPill({ toStaff = false }: { toStaff?: boolean }) {
   return (
     <View style={styles.pill} testID="class-history-absent">
       <Text numberOfLines={1} variant="pastilla">
-        No asististe
+        {toStaff ? "No asistió" : "No asististe"}
       </Text>
     </View>
   );
 }
 
 /** What a screen reader adds to a missed class's row. */
-export const absentLabel = "no asististe";
+export const absentLabel = (toStaff: boolean) => (toStaff ? "no asistió" : "no asististe");
 
 const styles = StyleSheet.create({
   pill: {
