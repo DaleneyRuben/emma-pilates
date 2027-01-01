@@ -2,7 +2,7 @@ import { act, fireEvent, render, waitFor, within } from "@testing-library/react-
 import { DeviceEventEmitter, ScrollView } from "react-native";
 
 import { colors } from "../ui/tokens";
-import { textVariants } from "../ui/type-scale";
+
 import { FeedbackScreen } from "./feedback-screen";
 import { readFeedbackMetadata } from "./feedback-metadata";
 
@@ -60,20 +60,15 @@ describe("FeedbackScreen (REL-012)", () => {
     await fireEvent.press(sendButton(screen));
 
     expect(screen.getByText("Elige el tipo de comentario")).toBeOnTheScreen();
-    // C25c: the notice is titulo-fila with an alert icon, the three chips
-    // share the width and take the 2 pt dark outline under the «TIPO» eyebrow.
-    // C25c, E-F11b: the error is red (§7b).
-    expect(screen.getByText("Elige el tipo de comentario")).toHaveStyle({
-      ...textVariants["titulo-fila"],
-      color: colors.destructivo,
-    });
-    expect(
-      screen.getByTestId("feedback-type-error-icon", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    // STB-033: both errors look like any field's, and so do their red outlines.
+    for (const error of ["Elige el tipo de comentario", "Escribe al menos 10 caracteres."]) {
+      expect(screen.getByText(error)).toHaveStyle({ color: colors.destructivo, fontSize: 14 });
+    }
+    expect(screen.getByLabelText("Comentario")).toHaveStyle({ borderColor: colors.destructivo });
     expect(screen.getByText("Tipo")).toBeOnTheScreen();
     for (const name of ["Problema", "Sugerencia", "Otro"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({
-        borderColor: colors.text,
+        borderColor: colors.destructivo,
         borderWidth: 2,
         flexGrow: 1,
       });
@@ -229,14 +224,9 @@ describe("FeedbackScreen (REL-012)", () => {
         screen.getByText("No pudimos enviar tu comentario. Inténtalo de nuevo."),
       ).toBeOnTheScreen();
     });
-    // C25g, E-F11d, §7b: one Destructivo alert and the sentence in cuerpo
-    // Destructivo inside a white box with a Destructivo rule.
+    // C25g, E-F11d, rule R07: one Destructivo alert and the sentence beside it, with no box.
     const box = screen.getByTestId("feedback-failure");
-    expect(box).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#A04640",
-      borderWidth: 1.5,
-    });
+    expect(box).toHaveStyle({ backgroundColor: "transparent" });
     expect(
       within(box).getAllByTestId(/^glyph-|^inline-error-icon/, { includeHiddenElements: true }),
     ).toHaveLength(1);
