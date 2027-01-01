@@ -7,6 +7,7 @@ import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
+import { tabletButtonWidth } from "./tablet-layout";
 import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type Action = { label: string; onPress: () => void; testID?: string };
@@ -188,7 +189,13 @@ function figureStyle(size: 104 | 112 | 148) {
 // its glyph on a white disc (or an empty state's drawing), a title,
 // one sentence in `cuerpo` and the next step under it.
 const styles = StyleSheet.create({
-  actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.sm },
+  actions: {
+    alignSelf: "center",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    maxWidth: tabletButtonWidth,
+    width: "100%",
+  },
   block: {
     alignItems: "center",
     gap: spacing.smLg,

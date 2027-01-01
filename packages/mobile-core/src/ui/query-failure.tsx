@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { Glyph } from "./glyph";
 import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
+import { tabletButtonWidth } from "./tablet-layout";
 import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type QueryFailureProps = {
@@ -54,7 +55,12 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
 }
 
 const styles = StyleSheet.create({
-  action: { alignSelf: "stretch", marginTop: spacing.sm },
+  action: {
+    alignSelf: "center",
+    marginTop: spacing.sm,
+    maxWidth: tabletButtonWidth,
+    width: "100%",
+  },
   // From its content's own height: `flex: 1` starts at 0, and in a tablet's
   // column Android then left the sentence without room.
   area: { flexGrow: 1 },
@@ -75,7 +81,7 @@ const styles = StyleSheet.create({
   card: surfaces.controls,
   inCard: { paddingBottom: 2, paddingTop: 6 },
   label: { textAlign: "center" },
-  sectionAction: { alignSelf: "stretch" },
+  sectionAction: { alignSelf: "center", maxWidth: tabletButtonWidth, width: "100%" },
   sectionBlock: { alignItems: "center", gap: spacing.md },
   softDisc: {
     alignItems: "center",

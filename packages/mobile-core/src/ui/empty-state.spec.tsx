@@ -123,7 +123,7 @@ describe("EmptyState plain variant", () => {
     );
 
     const action = screen.getByTestId("empty-state-action");
-    expect(action).toHaveStyle({ marginTop: 8, minWidth: 220 });
+    expect(action).toHaveStyle({ marginTop: 8, maxWidth: 400, width: "100%" });
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeOnTheScreen();
     const block = screen.getByText("Esta clienta no tiene reservas próximas.").parent;
     expect(block?.children.indexOf(action)).toBe(block!.children.length - 1);

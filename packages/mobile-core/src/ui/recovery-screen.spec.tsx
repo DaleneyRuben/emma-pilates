@@ -31,8 +31,9 @@ describe("RecoveryScreen", () => {
     const screen = await render(<RecoveryScreen onRetry={onRetry} />);
 
     expect(screen.getByTestId("recovery-screen-actions")).toHaveStyle({
-      alignSelf: "stretch",
+      alignSelf: "center",
       marginTop: 8,
+      width: "100%",
     });
     const retry = screen.getByRole("button", { name: "Reintentar" });
     expect(retry).toHaveStyle({ backgroundColor: "#93615D" });

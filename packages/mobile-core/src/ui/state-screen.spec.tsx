@@ -78,7 +78,10 @@ describe("StateScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ver mis pagos" }));
     expect(book).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Detalles")).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
+    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({
+      maxWidth: 400,
+      width: "100%",
+    });
   });
 
   it("stands in a list as the same block, without filling the screen", async () => {
