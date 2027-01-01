@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, textVariants } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -37,6 +37,10 @@ describe("Assistant Client Bookings empty state", () => {
     expect(
       screen.queryByText("Puedes reservarle una clase desde el horario del estudio."),
     ).toBeNull();
+    // STA-035: on a short phone it scrolls, so the button clears the bar.
+    expect(
+      within(screen.getByTestId("bookings-empty")).getByText("No tiene reservas próximas"),
+    ).toBeOnTheScreen();
     const action = screen.getByTestId("empty-state-action");
     expect(action).toHaveStyle({ marginTop: 8, minWidth: 220 });
 

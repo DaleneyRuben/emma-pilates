@@ -218,34 +218,41 @@ export function CancelClassScreen() {
           onRetry={() => void sessions.refetch()}
         />
       ) : visible.length === 0 ? (
-        typeName === undefined ? (
-          <StateScreen
-            figureSize={104}
-            icon="calendar"
-            illustration={illustrations.empty}
-            layout="inList"
-            textAction={{ label: "Elegir otra fecha", onPress: () => setChoosingDate(true) }}
-            title={
-              allCancelled
-                ? allCancelledTitle(selectedDate, today)
-                : isToday
-                  ? "Hoy no hay clases para cancelar"
-                  : "Este día no hay clases"
-            }
-          />
-        ) : (
-          <StateScreen
-            figureSize={104}
-            icon="calendar"
-            illustration={illustrations.empty}
-            layout="inList"
-            primaryAction={{
-              label: "Ver todas las clases",
-              onPress: () => setClassTypeId(allClassTypes),
-            }}
-            title={noClassesOfType(selectedDate, today, typeName)}
-          />
-        )
+        // STA-035: on a short phone the button scrolls clear of the bar.
+        <FootScrollView
+          contentContainerStyle={styles.list}
+          style={bodyScroll.scroll}
+          testID="cancel-class-empty"
+        >
+          {typeName === undefined ? (
+            <StateScreen
+              figureSize={104}
+              icon="calendar"
+              illustration={illustrations.empty}
+              layout="inList"
+              textAction={{ label: "Elegir otra fecha", onPress: () => setChoosingDate(true) }}
+              title={
+                allCancelled
+                  ? allCancelledTitle(selectedDate, today)
+                  : isToday
+                    ? "Hoy no hay clases para cancelar"
+                    : "Este día no hay clases"
+              }
+            />
+          ) : (
+            <StateScreen
+              figureSize={104}
+              icon="calendar"
+              illustration={illustrations.empty}
+              layout="inList"
+              primaryAction={{
+                label: "Ver todas las clases",
+                onPress: () => setClassTypeId(allClassTypes),
+              }}
+              title={noClassesOfType(selectedDate, today, typeName)}
+            />
+          )}
+        </FootScrollView>
       ) : (
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
           {next === undefined ? null : (
