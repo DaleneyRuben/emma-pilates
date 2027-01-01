@@ -89,12 +89,15 @@ describe("Mi plan, round 2", () => {
     expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
     expect(screen.queryByText("Elige el paquete que mejor te acomode.")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
-    // Follow-up 344s: the button is as wide as a card.
+    // Follow-up 344s: the button is as wide as a card, 400 at most on a tablet (rule R02).
     expect(screen.getByTestId("subscription-none")).toHaveStyle({
       alignSelf: "stretch",
       paddingHorizontal: 0,
     });
-    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
+    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({
+      maxWidth: 400,
+      width: "100%",
+    });
   });
 
   // Follow-up 338b (C12v, 12Tv): while no Plan is visible there is nothing to
@@ -110,7 +113,7 @@ describe("Mi plan, round 2", () => {
       paddingHorizontal: 0,
     });
     expect(screen.getByRole("button", { name: "Ver lo que viene" }).parent).toHaveStyle({
-      alignSelf: "stretch",
+      maxWidth: 400,
       marginTop: 8,
     });
 

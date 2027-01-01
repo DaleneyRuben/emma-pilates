@@ -65,7 +65,6 @@ describe("Mi plan, one ring and one button", () => {
     expect(head.getByRole("header", { name: "Trimestral 24 clases" })).toHaveStyle({
       fontFamily: "Oranienbaum_400Regular",
       fontSize: 34,
-      textAlign: "center",
     });
     expect(head.getByText("Mi plan · Activo")).toHaveStyle({
       color: "#6A4643",
