@@ -22,7 +22,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { CardLabel } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { ClippedFormScrollView } from "../ui/foot-column";
@@ -182,7 +182,7 @@ export function NewClientScreen() {
   // them at the end of the form, scrolling with it, never pinned.
   const footer =
     selfRegistered !== null ? undefined : (
-      <View style={styles.end} testID="new-client-end">
+      <View style={bodyScroll.end} testID="new-client-end">
         {failure !== null ? (
           failure === limitedEmailMessage ? (
             <Text accessibilityRole="alert" style={styles.note} variant="secundario">
@@ -305,7 +305,6 @@ const styles = StyleSheet.create({
   // E-C05: each group of fields under its uppercase label, with no lines (344u).
   card: { ...surfaces.controls, gap: spacing.md },
   column: { gap: 0 },
-  end: { ...surfaces.outlined, gap: spacing.sm, padding: spacing.lg },
   note: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });
