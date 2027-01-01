@@ -1,5 +1,6 @@
 import { bookingNoticeLine } from "@pilates/mobile-core";
 
+import { placeFreedLine } from "./footer-notice";
 import { pausedBookingLine } from "../subscription/pause-copy";
 
 /** C04k7; also V02-08, when the waitlist place she leaves is already hers. */
@@ -35,7 +36,7 @@ const bookingRejections: Record<string, string> = {
   // V02-06: it closes with the Cancellation Window.
   waitlist_closed: "La lista de espera ya está cerrada.",
   // C04b3: a place freed up before she joined the waitlist.
-  session_has_capacity: "Se liberó un lugar: ya puedes reservar.",
+  session_has_capacity: placeFreedLine,
 };
 
 export function bookingRejectionMessage(code: string | undefined): string | null {
