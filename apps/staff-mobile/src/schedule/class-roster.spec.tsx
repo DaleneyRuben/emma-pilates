@@ -206,6 +206,8 @@ describe("Clase (E-H12/H13)", () => {
         }),
     });
 
+    // R11: the name that opens her file is in the links' rose.
+    expect(screen.getByText("Mariana Peña")).toHaveStyle({ color: "#93615D" });
     await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Mariana Peña" }));
 
     await waitFor(() => expect(screen.queryByTestId("class-roster")).toBeNull());
