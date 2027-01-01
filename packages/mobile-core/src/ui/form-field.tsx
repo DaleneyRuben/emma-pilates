@@ -81,6 +81,7 @@ export function FormField({
           // A password field never shows dots as its placeholder (FIX-089).
           placeholder={isPassword && dotsOnly.test(placeholder ?? "") ? undefined : placeholder}
           placeholderTextColor={fieldText.placeholderTextColor}
+          cursorColor={fieldText.cursorColor}
           selectionColor={fieldText.selectionColor}
           secureTextEntry={isPassword && !shown}
           // The field's text last: a caller's style places the box, never
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   // The same air over and under the words on both systems.
-  multiline: { paddingVertical: spacing.md },
+  multiline: { paddingVertical: spacing.md, textAlignVertical: "top" },
   passwordInput: {
     paddingRight: 52,
   },

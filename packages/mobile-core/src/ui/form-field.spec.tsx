@@ -95,5 +95,6 @@ describe("FormField text", () => {
 
     expect(screen.getByLabelText("Mensaje")).toHaveStyle({ paddingVertical: 12 });
     expect(screen.getByLabelText("Mensaje")).toHaveProp("selectionColor", "#93615D");
+    expect(screen.getByLabelText("Mensaje")).toHaveProp("cursorColor", "#93615D");
   });
 });

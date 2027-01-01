@@ -22,8 +22,10 @@ export function fieldTextProps(
   const common = {
     maxFontSizeMultiplier: maxTextScale,
     placeholderTextColor: textTones.ink,
-    // The caret in the app's rose, not the phone's blue or green.
+    // The caret in the app's rose, not the phone's blue or green: iOS reads the
+    // first, Android the second.
     selectionColor: colors.primary,
+    cursorColor: colors.primary,
   } as const;
   if (variant === "cifra-grande") {
     const { fontFamily, fontSize } = textVariants["cifra-grande"];
