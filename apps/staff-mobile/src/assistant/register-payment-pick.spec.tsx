@@ -132,10 +132,10 @@ describe("Registrar pago, pick E3 C", () => {
     // E-P05: the disabled button's label is the reason.
     expect(screen.getByText("Falta el comprobante")).toBeOnTheScreen();
     expect(screen.queryByText(/Queda pendiente hasta/)).toBeNull();
-    // D4 (E-P05): the QR sale is tagged «Por confirmar» in the hero.
-    expect(
-      within(screen.getByTestId("payment-charge-block")).getByText("Por confirmar"),
-    ).toBeOnTheScreen();
+    // D4 (E-P05): the QR sale is tagged «Por confirmar» in the hero, on a
+    // line of its own over her name (STA-033).
+    const [tag] = within(screen.getByTestId("payment-charge-block")).getAllByText(/./);
+    expect(tag).toHaveTextContent("Por confirmar");
   });
 
   it("sends the photographed receipt from the one «por QR» button", async () => {

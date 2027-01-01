@@ -34,7 +34,6 @@ import { ClippedFormScrollView } from "../ui/foot-column";
 import { CenteredCard } from "./assistant-layout";
 import { useAssistantWorkspace } from "./assistant-workspace";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
-import { describeClasses } from "./assistant-format";
 import type { ClientContext } from "./client-overview-screen";
 import { CloseOpenPurchase } from "./close-open-purchase";
 import { deskSaleKey, deskSaleRecorded, saleStanding } from "./desk-sale-keys";
@@ -302,7 +301,7 @@ export function ConfirmCashPaymentScreen({
       <Screen style={styles.screen}>
         <PaymentDone
           amount={result === null ? amount : formatMoney(result.payment.amountDueCentavos)}
-          classes={describeClasses(result?.payment.classAllowance ?? quote.classAllowance)}
+          planName={quote.name}
           client={{ clientId, clientName, clientPhoto }}
           endsOn={result?.subscription ? formatListDate(result.subscription.endsOn) : undefined}
           kind={sent.kind}

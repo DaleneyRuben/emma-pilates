@@ -12,8 +12,8 @@ describe("MistakeRow", () => {
     const onPress = jest.fn();
     const screen = await render(<MistakeRow onPress={onPress} testID="sale-mistake" />);
 
-    expect(screen.getByText("¿Te equivocaste?")).toHaveStyle({ fontSize: 14 });
-    expect(screen.getByText("Avisar a administración")).toHaveStyle({ fontSize: 14 });
+    expect(screen.getByText("¿Te equivocaste?")).toHaveStyle({ fontSize: 16 });
+    expect(screen.getByText("Avisar a administración")).toHaveStyle({ fontSize: 16 });
     expect(screen.getByTestId("chevron", { includeHiddenElements: true })).toBeOnTheScreen();
     const row = screen.getByRole("button", { name: "¿Te equivocaste? Avisar a administración" });
     expect(row).toHaveStyle({ minHeight: 44 });

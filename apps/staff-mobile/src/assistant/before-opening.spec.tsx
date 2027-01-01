@@ -90,7 +90,7 @@ describe("the team before booking opens", () => {
   });
 
   it("does not promise the class once the Administrator confirms a QR sale", async () => {
-    const sale = { amount: "Bs 560", classes: "8 clases", firstName: "Lucía" };
+    const sale = { amount: "Bs 560", planName: "Paquete de 8 clases", firstName: "Lucía" };
     const screen = await render(
       <NavigationContainer>
         <AdminQrSaleDone {...sale} closed onBack={jest.fn()} onConfirm={jest.fn()} />

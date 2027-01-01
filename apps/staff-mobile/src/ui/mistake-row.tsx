@@ -26,16 +26,19 @@ export function MistakeRow({ onPress, testID }: { onPress: () => void; testID?: 
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       testID={testID}
     >
-      <Text style={styles.question} variant="compacto">
+      <Text style={styles.question} variant="cuerpo">
         {question}
       </Text>
       <View style={styles.action}>
-        <Text variant="compacto-600">{action}</Text>
+        <Text variant="titulo-fila">{action}</Text>
         <Chevron flush size={18} strokeWidth={1.8} />
       </View>
     </Pressable>
   );
 }
+
+// A fact of the summary, as the rows over it: no line (R16).
+MistakeRow.rowLine = "fact" as const;
 
 /** «Avisaste a administración hoy, 10:15», or «… el 3 nov» on another day (E-P08a, E-C15). */
 export function mistakeReportedTitle(reportedAt: string, now: Date): string {

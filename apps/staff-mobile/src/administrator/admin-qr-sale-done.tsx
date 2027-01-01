@@ -6,11 +6,11 @@ import { ValueRow } from "../ui/value-row";
 /**
  * E-D42 «Comprobante guardado»: the Administrator's own QR sale waits for a
  * confirmation only she gives, so its one action, «Confirmar ahora», opens
- * Confirmar pago for it. No «¿Te equivocaste?»: the board draws none.
+ * Revisar pago for it. No «¿Te equivocaste?»: the board draws none.
  */
 export function AdminQrSaleDone({
   amount,
-  classes,
+  planName,
   closed,
   firstName,
   onBack,
@@ -18,7 +18,7 @@ export function AdminQrSaleDone({
   startsOn,
 }: {
   amount: string;
-  classes: string;
+  planName: string;
   /** Before the studio opens booking, confirming does not let her book. */
   closed: boolean;
   firstName: string;
@@ -28,12 +28,10 @@ export function AdminQrSaleDone({
   startsOn?: string;
 }) {
   const rows = [
-    <ValueRow compact key="plan" label="Plan" value={classes} />,
-    ...(startsOn === undefined
-      ? []
-      : [<ValueRow compact key="starts" label="Empieza" value={startsOn} />]),
-    <ValueRow compact key="amount" label="Transferencia por QR" value={amount} />,
-    <ValueRow compact key="state" label="Estado" value="Por confirmar" />,
+    <ValueRow key="plan" label="Plan" value={planName} />,
+    ...(startsOn === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={startsOn} />]),
+    <ValueRow key="amount" label="Transferencia por QR" value={amount} />,
+    <ValueRow key="state" label="Estado" value="Por revisar" />,
   ];
   return (
     <SaleResultFrame

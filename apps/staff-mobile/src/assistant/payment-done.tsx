@@ -34,7 +34,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
  */
 export function PaymentDone({
   amount,
-  classes,
+  planName,
   client,
   endsOn,
   kind,
@@ -44,7 +44,7 @@ export function PaymentDone({
   startsOn,
 }: {
   amount: string;
-  classes: string;
+  planName: string;
   client: ClientContext;
   endsOn?: string;
   kind: "cash" | "transfer";
@@ -83,7 +83,7 @@ export function PaymentDone({
     return (
       <AdminQrSaleDone
         amount={amount}
-        classes={classes}
+        planName={planName}
         closed={closed}
         firstName={name}
         onBack={onBack}
@@ -114,19 +114,14 @@ export function PaymentDone({
   };
 
   const rows = [
-    <ValueRow compact key="plan" label="Plan" value={classes} />,
-    ...(starts === undefined
-      ? []
-      : [<ValueRow compact key="starts" label="Empieza" value={starts} />]),
+    <ValueRow key="plan" label="Plan" value={planName} />,
+    ...(starts === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={starts} />]),
     <ValueRow
-      compact
       key="amount"
       label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
       value={amount}
     />,
-    ...(cash && endsOn !== undefined
-      ? [<ValueRow compact key="ends" label="Vence" value={endsOn} />]
-      : []),
+    ...(cash && endsOn !== undefined ? [<ValueRow key="ends" label="Vence" value={endsOn} />] : []),
   ];
   const note = cash
     ? scheduled
