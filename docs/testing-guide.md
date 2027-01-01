@@ -229,8 +229,8 @@ de tu instructora (opcional)» (Test 296). **Celular** has **🇧🇴 +591**
 preselected (FIX-037, Test 132) and keeps «8 dígitos» inside the field. Two different
 passwords show «! Las contraseñas no coinciden» under the second field and
 send nothing; fewer than 8 characters show «! Usa al menos 8 caracteres». The
-button reads **Crear cuenta** and
-"¿Ya tienes una cuenta? **Inicia sesión**" returns to Login. Tap **¿Olvidaste tu
+button reads **Crear cuenta**, and
+«Volver» at the top returns to Login. Tap **¿Olvidaste tu
 contraseña?** and confirm that recovery asks only for email, under a top bar
 with a back chevron and the title **Recuperar contraseña** (the chevron, read
 as "Volver", returns to Login; the bar stays after sending and on the limit
@@ -12498,8 +12498,8 @@ C. **The Face ID offer (n.º 5, C01q, C01r).** On a phone with Face ID
    the Staff app. The Simulator cannot show the system prompt reliably;
    check on real phones.
 D. **Buttons at the end of the form (n.º 6, C01b3, C01b4).** With the
-   keyboard open, «Crear cuenta» and «¿Ya tienes una cuenta? Inicia sesión»
-   sit after the last field and scroll with it; nothing is pinned over the
+   keyboard open, «Crear cuenta»
+   sits after the last field and scroll with it; nothing is pinned over the
    keyboard. The same in «Crea tu contraseña» / «Crea una contraseña nueva»
    (links), «Cambiar contraseña», «Envíanos tu opinión» and the Staff app's
    «Nueva clienta» (its note and «Crear cuenta» on a white card at the end).
@@ -14644,7 +14644,7 @@ y de novedades de tu plan.».
 
 A. **Access (C01, C20, C21, C26).**
    - Crea tu cuenta: no «Ej.:» hints, no line under the code field or «La
-     marcamos…»; the footer shows only «Inicia sesión». **Crear cuenta** empty:
+     marcamos…»; nothing stands under the button. **Crear cuenta** empty:
      the red box «Revisa 6 datos antes de seguir» and the confirm field red
      without a sentence; with one or two wrong fields, no box. «Mínimo 8
      caracteres» goes while «Usa al menos 8 caracteres» shows. A copied code
@@ -15665,7 +15665,7 @@ Set up: a Client on a Plan of 90 days with a next plan already paid that starts 
 A. **Asking (C12h3, C12i10, 12Ti2).** Mi plan offers **Pausar plan**. She can choose up to 15 days. The summary adds «Tu próximo plan empieza el …» with «Antes, el …», and the note ends with «También las de tu próximo plan, si caen antes de su nueva fecha.». Without a next plan neither line is there. A 16th day, a past day and a day after the end still say why.
 B. **In review (C12c4).** Open the pause row in Mi plan: «Tu próximo plan empezaría el …». The notice «Tu próximo plan empieza el …» still gives today's date.
 C. **Deciding (E-D09d, E-D09dT).** Administrator and Coordinator, **Revisar pausa**: under «Vencería», «Su próximo plan empieza el …» and «Se cancelan 2 reservas» with one line each. With no next plan and bookings inside the pause, only the second row (E-D09e). With nothing cancelled, no row about it.
-D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan empieza el …» with «Antes, el …» in the pause row, before and during the pause. The decided review keeps the next plan and no longer lists bookings.
+D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** the next plan's own row in Mi plan gives its new day and ends with «Antes, el …», before and during the pause; the pause row does not repeat it. The decided review keeps the next plan and no longer lists bookings.
 E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
 F. **Notice (C19s, 19Ts).** «Tu plan ahora vence el 8 ene. Se cancelaron 2 reservas y las clases volvieron a tu plan.», whole and not cut (Test 268 K).
 G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».
@@ -15758,7 +15758,7 @@ E. **Without the server (staff).** With the sheet open stop the API and tap **Ce
 F. **The list in the staff app (phone and tablet).** As the Administrator and as the Coordinator open **Para contactar** from Inicio: with someone who did not finish it opens on **Compras sin terminar**, with the same people, order and amounts as the web. Tap one: **WhatsApp**, **Contactada** (with **Deshacer**) and **Cerrar compra**. The count on Inicio adds both lists.
 G. **Inicio (Client, phone and tablet).** Choose a Plan and go back to Inicio: «Te falta enviar tu comprobante», the Plan, its amount and «Tienes hasta mañana a las …», with **Enviar comprobante** and **Elegir otro plan**; no «Comprar un plan», and booking is locked. With an active Plan (a renewal) the card has only the **Enviar comprobante** link and booking works as always.
 H. **The photo stays (Client).** On the payment choose a photo and do not send it: «Comprobante listo», «Falta enviarlo». Close the app and open it: Inicio says «Tu foto ya está lista.» and the payment has it ready to send. Remove it with the ×, or sign out and in again: it is gone.
-I. **Another Plan (Client).** **Elegir otro plan**, on Inicio or on the payment, asks first; with a photo it offers **Enviar comprobante** before. **Cerrar y elegir otro plan** opens «Elige tu plan» with «Compra cerrada.». If she had the launch discount, every Plan still shows it, and the new purchase has its own 24 hours. Change again before the first purchase's hour: the discount stays. Change after it: the place is free, and she has the discount only if places are left. From another Plan's detail (a renewal, or from Perfil), **Pagar Bs …** shows «Tienes otra compra abierta».
+I. **Another Plan (Client).** **Elegir otro plan**, on Inicio or on the payment, asks first; with a photo it offers **Enviar comprobante** before. **Cerrar y elegir otro plan** opens «Elige tu plan» with «Compra cerrada». If she had the launch discount, every Plan still shows it, and the new purchase has its own 24 hours. Change again before the first purchase's hour: the discount stays. Change after it: the place is free, and she has the discount only if places are left. From another Plan's detail (a renewal, or from Perfil), **Pagar Bs …** shows «Tienes otra compra abierta».
 J. **Its time is over (Client).** Let the deadline pass with the payment open: «Se terminó el plazo para enviar tu comprobante.», with **Elegir un plan** and **Escríbenos por WhatsApp**. Inicio offers the Plans again.
 K. **The reminder (Client).** Four hours before the deadline, or at 20:00 the evening before when that is between 21:00 and 09:00, one notice «Te falta un paso» arrives and opens the payment. None arrives if the receipt was sent, she closed it, or the team marked her as contacted. Opened later, it shows the payment's result, or that the time is over.
 L. **Nothing flashes (Client).** Send the receipt: from the payment straight to its result, with no other screen in between.
