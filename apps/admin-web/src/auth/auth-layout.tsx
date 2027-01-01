@@ -1,6 +1,7 @@
 import { type Icon } from "../components/ui/icons";
 import type { ReactNode } from "react";
 import { Leaf } from "../components/page/leaf";
+import { cn } from "../lib/cn";
 
 // Follow-up 345 (RW-acceso-*): the studio's logo over a closed card on the
 // laptop; on the phone the card is a sheet at the foot of the screen.
@@ -47,7 +48,14 @@ export function AuthMessage({
   role?: "alert";
 }) {
   return (
-    <div role={role} className="flex flex-col items-center gap-3.5 text-center">
+    <div
+      role={role}
+      className={cn(
+        "flex flex-col items-center gap-3.5 text-center",
+        // What did not load is red, as in the rest of the panel.
+        role === "alert" && "text-peligro",
+      )}
+    >
       <span className="flex size-16 items-center justify-center rounded-full bg-suave">
         <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
       </span>

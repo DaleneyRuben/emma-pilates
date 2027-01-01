@@ -17,6 +17,7 @@ import {
   mondayReformer,
   nextMonday,
   saturdayEmpty,
+  schedulesPath,
   sessionFormHandlers,
   sessionsPath,
 } from "../test/schedule-fixtures";
@@ -125,6 +126,15 @@ describe("W1 the class panel in tabs", () => {
     expect(
       within(panel).queryByRole("button", { name: "Pausar la serie" }),
     ).toBeNull();
+  });
+
+  it("says one thing when the series is over", async () => {
+    server.use(http.get(apiUrl(schedulesPath), () => jsonResponse([])));
+    const { user, panel } = await openSession(/Reformer Pilates, 07:00/);
+    const series = await openPanelTab(user, panel, "Serie semanal");
+
+    expect(await within(series).findByText(/ya no está vigente/)).toBeVisible();
+    expect(within(series).queryByText(/Los cambios valen/)).toBeNull();
   });
 
   it("changes, pauses and ends the series from Serie semanal", async () => {

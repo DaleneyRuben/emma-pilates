@@ -50,7 +50,6 @@ export function ExpenseMonthTotals({
         <>
           <InlineError>No pudimos cargar el total del mes.</InlineError>
           <Button
-            variant="neutral"
             size="sm"
             className="self-start"
             onClick={() => void report.refetch()}

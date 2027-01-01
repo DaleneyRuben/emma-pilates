@@ -38,12 +38,13 @@ export function WeeklyRowsField() {
             name={`rows.${index}.time`}
             render={({ field: time }) => (
               <FormItem className="px-2.5 py-2">
-                <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-start gap-2 max-md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_44px]">
+                <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-start gap-2 max-md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_44px] max-[374.98px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]!">
                   <FormField
                     control={control}
                     name={`rows.${index}.weekday`}
                     render={({ field: day, fieldState: dayState }) => (
-                      <FormItem>
+                      // On a small phone the day takes a line of its own.
+                      <FormItem className="max-[374.98px]:col-span-2">
                         <FormControl>
                           <Select
                             className="max-md:pr-8 max-md:pl-2.5"
@@ -58,7 +59,7 @@ export function WeeklyRowsField() {
                       </FormItem>
                     )}
                   />
-                  <div className="flex min-w-0 flex-col gap-1.5">
+                  <div className="min-w-0 max-[374.98px]:row-start-2">
                     <FormControl>
                       <CivilTimeInput
                         bare
@@ -67,13 +68,12 @@ export function WeeklyRowsField() {
                         {...time}
                       />
                     </FormControl>
-                    <FormMessage />
                   </div>
                   <FormField
                     control={control}
                     name={`rows.${index}.durationMinutes`}
                     render={({ field: minutes }) => (
-                      <FormItem>
+                      <FormItem className="max-[374.98px]:row-start-2">
                         <FormControl>
                           <MinutesInput
                             className="max-md:px-2.5"
@@ -88,7 +88,7 @@ export function WeeklyRowsField() {
                     <Button
                       type="button"
                       variant="ghost"
-                      className="h-[52px] w-11 p-0 text-peligro"
+                      className="h-[52px] w-11 p-0 text-peligro max-[374.98px]:col-start-3 max-[374.98px]:row-start-1"
                       aria-label={`Quitar ${rowLabel(rows[index] ?? { weekday: "", time: "", durationMinutes: "" }, index + 1)}`}
                       onClick={() => remove(index)}
                     >
@@ -98,6 +98,7 @@ export function WeeklyRowsField() {
                     <span />
                   )}
                 </div>
+                <FormMessage />
                 {formState.errors.rows?.[index]?.durationMinutes ? (
                   <p className={fieldMessageClass}>
                     {formState.errors.rows[index].durationMinutes.message}

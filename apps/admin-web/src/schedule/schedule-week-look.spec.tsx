@@ -135,7 +135,7 @@ describe("RW-horario: today, the classes and the cancelled ones", () => {
       ).toBeVisible();
     });
 
-    it("offers «Nueva clase» in a week with no class", async () => {
+    it("offers «Nueva clase» once in a week with no class", async () => {
       server.use(http.get(apiUrl(sessionsPath), () => jsonResponse([])));
       renderAdmin(`/horario?week=${nextMonday}`);
       expect(
@@ -143,7 +143,7 @@ describe("RW-horario: today, the classes and the cancelled ones", () => {
       ).toBeVisible();
       expect(
         screen.getAllByRole("button", { name: "Nueva clase" }),
-      ).toHaveLength(2);
+      ).toHaveLength(1);
     });
   });
 });

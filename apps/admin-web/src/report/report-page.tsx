@@ -4,7 +4,6 @@ import type { SearchChange } from "../catalog/catalog-search";
 import { PageHeader } from "../components/page/page-header";
 import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
-import { EmptyCard } from "../components/ui/empty-card";
 import { MapPin } from "../components/ui/icons";
 import { ListFilter } from "../components/table/list-filter";
 import { useKnownOption } from "../components/table/use-known-option";
@@ -188,9 +187,6 @@ export function ReportPage({
             branchName={branchName}
             change={comparison.change}
           />
-          {still ? (
-            <EmptyCard>No entró ni salió dinero en estas fechas.</EmptyCard>
-          ) : null}
           {months.length > 1 && !still ? (
             <ReportBlock title="Mes por mes">
               <MonthChart months={totals} />

@@ -60,7 +60,7 @@ function PurchaseActions({
   const mark = useMarkPurchaseContacted();
   const href = purchaseWhatsAppHref(purchase);
   return (
-    <span className="flex flex-wrap items-center gap-2 md:min-w-[392px] md:justify-end">
+    <span className="flex flex-wrap items-center gap-2 min-[1180px]:w-[25.5rem] md:justify-end">
       {href === null ? null : (
         <Button asChild variant="neutral" size="sm">
           <a href={href} target="_blank" rel="noreferrer">
@@ -291,7 +291,7 @@ function PurchaseGroups({
         envían su comprobante o pasan 3 días.
       </NeutralNotice>
       <PurchaseGroup
-        title="Subieron la foto y falta enviarla"
+        title="Falta enviar la foto"
         purchases={items.filter((item) => item.hasReceipt)}
         {...events}
       />

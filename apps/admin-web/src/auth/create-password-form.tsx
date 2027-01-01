@@ -37,7 +37,7 @@ export function CreatePasswordForm({
     defaultValues: { newPassword: "", confirmPassword: "" },
     mode: "onChange",
   });
-  const { isSubmitting, isValid } = form.formState;
+  const { isSubmitting } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
     await onSubmit(values.newPassword);
@@ -89,7 +89,7 @@ export function CreatePasswordForm({
             minutos.
           </WarningRow>
         ) : null}
-        <Button type="submit" size="lg" disabled={!isValid} busy={isSubmitting}>
+        <Button type="submit" size="lg" busy={isSubmitting}>
           Guardar contraseña
         </Button>
       </form>

@@ -1,14 +1,19 @@
 import { type Icon, CircleAlert, Lock } from "../ui/icons";
 import type { ReactNode } from "react";
+import { cn } from "../../lib/cn";
 import { Button } from "../ui/button";
 import { isForbidden } from "./is-forbidden";
 import { LoadingArea, LoadingRows } from "./loading-area";
 
-/** An error that takes a page's or a panel's place (345): no box, a glyph. */
+/**
+ * An error that takes a page's or a panel's place (345): no box, a glyph.
+ * What did not load is red on a pink disc, as in the apps (owner, 1 Jan 2027).
+ */
 export function FailureMessage({
   icon: Icon,
   title,
   nested = false,
+  failed = true,
   children,
   action,
 }: {
@@ -16,6 +21,8 @@ export function FailureMessage({
   title?: string;
   /** Under a page that already has its own first heading. */
   nested?: boolean;
+  /** False where nothing failed: she may not see it. */
+  failed?: boolean;
   children: ReactNode;
   action?: ReactNode;
 }) {
@@ -23,9 +30,17 @@ export function FailureMessage({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-2.5 px-2 py-8 text-center text-texto"
+      className={cn(
+        "flex flex-col items-center gap-2.5 py-8 text-center md:px-2",
+        failed ? "text-peligro" : "text-texto",
+      )}
     >
-      <span className="flex size-16 items-center justify-center rounded-full bg-superficie">
+      <span
+        className={cn(
+          "flex size-16 items-center justify-center rounded-full",
+          failed ? "border border-destacado bg-suave" : "bg-superficie",
+        )}
+      >
         <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
       </span>
       {title === undefined ? null : (
@@ -55,7 +70,7 @@ export function QueryFailure({
 }) {
   if (isForbidden(error)) {
     return (
-      <FailureMessage icon={Lock}>
+      <FailureMessage icon={Lock} failed={false}>
         No tienes permiso para ver esta sección.
       </FailureMessage>
     );
@@ -64,11 +79,7 @@ export function QueryFailure({
   return (
     <FailureMessage
       icon={CircleAlert}
-      action={
-        <Button variant="outline" onClick={onRetry}>
-          Reintentar
-        </Button>
-      }
+      action={<Button onClick={onRetry}>Reintentar</Button>}
     >
       No pudimos cargar {what}.
     </FailureMessage>

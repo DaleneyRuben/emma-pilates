@@ -239,7 +239,9 @@ export function PaymentsPage({
         search={search}
         onPageChange={(page) => onSearchChange({ page })}
         rangeLabel={({ shown, totalItems }) =>
-          `Mostrando ${countFormat.format(shown)} de ${countFormat.format(totalItems)} ${totalItems === 1 ? one : many}`
+          totalItems === 0
+            ? undefined
+            : `Mostrando ${countFormat.format(shown)} de ${countFormat.format(totalItems)} ${totalItems === 1 ? one : many}`
         }
         query={query}
         columns={paymentColumns}

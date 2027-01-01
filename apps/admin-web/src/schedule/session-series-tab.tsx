@@ -31,9 +31,6 @@ export function SessionSeriesTab({
   }
   return (
     <>
-      <NeutralNotice icon="info" still>
-        Los cambios valen para esta clase y las siguientes de la serie.
-      </NeutralNotice>
       {schedule === undefined ? (
         <NeutralNotice icon="alert">
           Esta serie semanal ya no está vigente. Cambia solo esta clase en
@@ -41,6 +38,9 @@ export function SessionSeriesTab({
         </NeutralNotice>
       ) : (
         <>
+          <NeutralNotice icon="info" still>
+            Los cambios valen para esta clase y las siguientes de la serie.
+          </NeutralNotice>
           <SeriesForm
             session={session}
             schedule={schedule}

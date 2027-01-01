@@ -48,7 +48,11 @@ describe("Confirmar correo", () => {
       "No pudimos cambiar el correo",
       "Ese correo ya lo usa otra cuenta, así que no lo cambiamos. Habla con el estudio.",
     ],
-    ["invalid", "Enlace no válido", "Este enlace no es válido."],
+    [
+      "invalid",
+      "Enlace no válido",
+      "Abre el enlace completo del correo más reciente que recibiste.",
+    ],
   ])(
     "says when the change cannot complete (%s)",
     async (status, title, line) => {

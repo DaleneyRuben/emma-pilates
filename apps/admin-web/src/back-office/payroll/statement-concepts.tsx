@@ -62,7 +62,7 @@ export function StatementLines({
     // A long account of money: no line between its amounts (follow-up 370).
     <ul
       id={id}
-      className="flex max-h-[420px] flex-col overflow-y-auto md:rounded-tarjeta md:border md:border-borde md:px-4"
+      className="flex flex-col md:rounded-tarjeta md:border md:border-borde md:px-4"
     >
       {conceptsOf(lines).flatMap((concept) =>
         concept.lines.map((line, index) => (

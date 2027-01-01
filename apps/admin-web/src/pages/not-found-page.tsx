@@ -38,9 +38,7 @@ export function NotFoundPage() {
   return (
     <AdminShell>
       <h1 className="tipo-titulo-pagina">{title}</h1>
-      <EmptyState title={title} action={homeLink}>
-        {line}
-      </EmptyState>
+      <EmptyState action={homeLink}>{line}</EmptyState>
     </AdminShell>
   );
 }

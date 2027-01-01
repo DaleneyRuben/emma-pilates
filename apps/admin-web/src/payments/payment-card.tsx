@@ -57,6 +57,9 @@ export const paymentCard = (
   // A laptop too narrow for the table keeps the row's «⋯».
   aside:
     menu && !narrowed ? (
-      <PaymentRowMenu payment={payment} onOpen={() => open(payment)} />
+      // Its place stays in the row that has none.
+      <span className="block min-w-11">
+        <PaymentRowMenu payment={payment} onOpen={() => open(payment)} />
+      </span>
     ) : undefined,
 });

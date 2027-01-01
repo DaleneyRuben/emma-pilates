@@ -73,7 +73,7 @@ export function BranchContactFields() {
         {numbers.fields.length === 0 ? null : (
           <div
             aria-hidden="true"
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 tipo-secundario text-texto"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 max-[374.98px]:hidden tipo-secundario text-texto"
           >
             <span>Número</span>
             <span>Etiqueta (opcional)</span>
@@ -83,14 +83,14 @@ export function BranchContactFields() {
         {numbers.fields.map((row, index) => (
           <div
             key={row.id}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2 max-[374.98px]:grid-cols-[minmax(0,1fr)_auto] max-[374.98px]:items-end"
           >
             <FormField
               control={form.control}
               name={`whatsappNumbers.${index}.phone`}
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="sr-only">{`Número ${index + 1}`}</FormLabel>
+                <FormItem className="max-[374.98px]:col-span-2">
+                  <FormLabel className="sr-only max-[374.98px]:not-sr-only">{`Número ${index + 1}`}</FormLabel>
                   <FormControl>
                     <Input
                       inputMode="tel"
@@ -107,7 +107,7 @@ export function BranchContactFields() {
               name={`whatsappNumbers.${index}.label`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="sr-only">{`Etiqueta del número ${index + 1}`}</FormLabel>
+                  <FormLabel className="sr-only max-[374.98px]:not-sr-only">{`Etiqueta del número ${index + 1}`}</FormLabel>
                   <FormControl>
                     <Input placeholder="Ej.: Recepción" {...field} />
                   </FormControl>

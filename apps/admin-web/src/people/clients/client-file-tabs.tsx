@@ -4,6 +4,7 @@ import {
   segmentCurrentClass,
   segmentedBarClass,
 } from "../../components/ui/segmented";
+import { useChosenInView } from "../../components/ui/use-chosen-in-view";
 import { cn } from "../../lib/cn";
 import type { AdminRole } from "../../session/admin-role";
 
@@ -41,6 +42,7 @@ export function ClientFileTabs({
 }) {
   const tabs = clientFileTabsFor(role);
   const idBase = useId();
+  const bar = useChosenInView(value);
   const move = (event: KeyboardEvent, index: number) => {
     const step =
       event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -54,6 +56,7 @@ export function ClientFileTabs({
 
   return (
     <div
+      ref={bar}
       role="tablist"
       aria-label="Ficha de la clienta"
       className={segmentedBarClass}
@@ -73,7 +76,7 @@ export function ClientFileTabs({
             onKeyDown={(event) => move(event, index)}
             className={cn(
               segmentClass,
-              "px-1",
+              "px-2",
               selected && segmentCurrentClass,
             )}
           >

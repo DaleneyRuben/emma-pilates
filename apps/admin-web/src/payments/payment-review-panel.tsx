@@ -27,10 +27,7 @@ function AmountCard({ review }: { review: PaymentReviewDto }) {
       aria-labelledby="monto-a-verificar"
       className="flex items-center justify-between gap-2.5 rounded-[22px] bg-destacado px-[18px] py-3.5 text-sobre-destacado min-[700px]:flex-col min-[700px]:items-start min-[700px]:gap-2 min-[700px]:p-5"
     >
-      <h3
-        id="monto-a-verificar"
-        className="max-w-[90px] tipo-etiqueta min-[700px]:max-w-none"
-      >
+      <h3 id="monto-a-verificar" className="tipo-etiqueta">
         Monto a verificar
       </h3>
       <p className="tipo-cifra-grande whitespace-nowrap">
@@ -191,6 +188,8 @@ export function PaymentReviewPanel({
   if (review.isError) {
     return (
       <SidePanelBody>
+        {/* No receipt to keep a place for. */}
+        <span data-no-receipt="" hidden />
         {isApiError(review.error) &&
         review.error.code === "payment_not_found" ? (
           <InlineError>

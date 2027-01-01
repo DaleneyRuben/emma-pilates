@@ -69,7 +69,6 @@ export function ReceiptViewer({
       <EmptyPlace alert className={cn("h-[220px]", place)}>
         <p>No pudimos mostrar el comprobante.</p>
         <Button
-          variant="neutral"
           size="sm"
           onClick={() =>
             void onRetry().then(() => {

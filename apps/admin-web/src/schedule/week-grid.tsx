@@ -9,19 +9,14 @@ import { cancellationOf } from "./session-cancellation";
 import { namesFor, type NameRoom } from "./block-names";
 import { GridBlock } from "./grid-block";
 import { EmptySlot } from "./empty-slot";
-import { hasFolds, weekAxis, weekSegments } from "./week-folds";
+import { useLetterScale } from "./use-letter-scale";
+import { foldHeight, hasFolds, weekAxis, weekSegments } from "./week-folds";
 import { dayItems, hourLabel, sessionSpan } from "./week-slots";
 
 type Session = AdministratorSessionAvailabilityDto;
 
 /** An hour at the usual letter size; it grows with a larger one (4A). */
 const usualHour = 90;
-const letterScale = () => {
-  const size = Number.parseFloat(
-    getComputedStyle(document.documentElement).fontSize,
-  );
-  return Math.max(1, (size || 16) / 16);
-};
 /** The air between a block and the lines around it. */
 const inset = 3;
 // A class of 45 minutes or more always has room for all its lines, which
@@ -96,7 +91,7 @@ export function WeekGrid({
   onOpen: (session: Session) => void;
   onCreate: (start: SessionStart) => void;
 }) {
-  const [scale] = useState(letterScale);
+  const scale = useLetterScale();
   const hourHeight = usualHour * scale;
   const narrow = room !== "whole";
   const nameOf = namesFor(
@@ -127,7 +122,7 @@ export function WeekGrid({
   }, [folded]);
   const segments = weekSegments(hours, sessions, folded);
   const firstFold = segments.findIndex((segment) => segment.kind === "fold");
-  const axis = weekAxis(segments, hourHeight);
+  const axis = weekAxis(segments, hourHeight, foldHeight * scale);
   const { height } = axis;
   // Where the open week folds again: at the first stretch it would fold.
   const foldStart = weekSegments(hours, sessions, true).find(

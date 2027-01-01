@@ -256,7 +256,7 @@ function BranchWithdrawals({
               aria-labelledby={totalsId}
               className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-4 text-texto"
             >
-              <h2 id={totalsId} className="tipo-etiqueta">
+              <h2 id={totalsId} className="tipo-titulo-seccion">
                 Consumo del mes
               </h2>
               <dl className="flex flex-col">

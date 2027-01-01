@@ -63,7 +63,7 @@ describe("the pay period picker", () => {
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await waitFor(() => expect(months).toEqual(["2026-09"]));
     expect(asked).toHaveLength(0);
-    expect(screen.getByText("Septiembre de 2026")).toBeInTheDocument();
+    expect(screen.getByText("septiembre de 2026")).toBeInTheDocument();
   });
 
   it("steps one day at a time and keeps the day in the address", async () => {

@@ -1,7 +1,11 @@
 import { ChevronRight } from "../ui/icons";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { useIsNarrowViewport } from "../../shell/use-media-query";
+import {
+  smallPhoneQuery,
+  useIsNarrowViewport,
+  useMediaQuery,
+} from "../../shell/use-media-query";
 
 export type RowCard = {
   /** The 40 px circle the row leads with. */
@@ -54,6 +58,7 @@ export function ListRow({
   actions,
   foot,
   selected = false,
+  keepsChevron = false,
   onClick,
   className,
   ...props
@@ -63,10 +68,13 @@ export function ListRow({
     /** One line that joins several cells, instead of `lines`. */
     detail?: ReactNode;
     selected?: boolean;
+    /** Opens nothing among rows that do: the chevron's place stays. */
+    keepsChevron?: boolean;
     onClick?: () => void;
   }) {
   const narrow = useIsNarrowViewport();
-  const phone = tagBelow || (narrow && !tagBeside);
+  const small = useMediaQuery(smallPhoneQuery);
+  const phone = small || tagBelow || (narrow && !tagBeside);
   const tag =
     status === undefined || status === null ? null : (
       <span data-part="status" className="shrink-0 tipo-secundario">
@@ -118,6 +126,7 @@ export function ListRow({
             </span>
           )}
           {phone && tag !== null ? <span className="mt-1">{tag}</span> : null}
+          {small && aside !== undefined ? <span>{aside}</span> : null}
           {actions === undefined ? null : (
             <span
               data-part="actions"
@@ -139,14 +148,14 @@ export function ListRow({
       {!phone && tag !== null ? (
         <td className={cn(cell, "shrink-0")}>{tag}</td>
       ) : null}
-      {aside === undefined ? null : (
+      {aside === undefined || small ? null : (
         <td className={cn(cell, "shrink-0")}>{aside}</td>
       )}
-      {onClick === undefined || !chevron ? null : (
+      {!chevron || (onClick === undefined && !keepsChevron) ? null : (
         <td
           aria-hidden="true"
           data-part="chevron"
-          className={cn(cell, "shrink-0")}
+          className={cn(cell, "shrink-0", onClick === undefined && "invisible")}
         >
           <ChevronRight size={16} />
         </td>

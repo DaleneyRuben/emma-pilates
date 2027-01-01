@@ -103,11 +103,12 @@ export function SummaryRow({
         {label}
       </dt>
       <dd
-        className={
-          figure
-            ? "min-w-0 text-right tipo-compacto-500 text-pretty break-words text-texto tabular"
-            : "min-w-0 text-right tipo-compacto-500 text-pretty break-words text-texto"
-        }
+        className={cn(
+          "text-right tipo-compacto-500 text-pretty break-words text-texto",
+          // The long label wraps; its value keeps its room.
+          wideLabel ? "shrink-0" : "min-w-0",
+          figure && "tabular",
+        )}
       >
         {children}
       </dd>

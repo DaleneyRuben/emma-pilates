@@ -304,9 +304,7 @@ describe("AW37 Equipos on a desktop browser", () => {
     server.use(...equipmentHandlers({ items: [], stocks: [], open: [] }));
     const { user } = renderAdmin("/estudio/equipos");
     expect(
-      await screen.findByText(
-        "Sucursal Centro · 5 tipos de equipo · 0 fallas abiertas",
-      ),
+      await screen.findByText("Sucursal Centro · 5 tipos de equipo"),
     ).toBeVisible();
     for (const name of ["Reformer", "Cadillac", "Mat"]) {
       expect(

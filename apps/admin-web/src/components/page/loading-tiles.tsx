@@ -15,16 +15,26 @@ export function LoadingTiles({
   children,
   count,
   rows = 0,
+  stacked = false,
 }: {
   /** The Spanish status, e.g. «Cargando el reporte…». */
   children: string;
   count: number;
   /** The rows of the list under the figures, where there is one. */
   rows?: number;
+  /** One under the other on the upright tablet too (Sueldos). */
+  stacked?: boolean;
 }) {
   return (
     <LoadingArea label={children} delayed>
-      <div className="grid grid-cols-2 gap-2.5 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:gap-4">
+      <div
+        className={cn(
+          "grid gap-2.5 md:gap-4",
+          stacked
+            ? "md:auto-cols-fr md:grid-flow-col"
+            : "min-[700px]:auto-cols-fr min-[700px]:grid-flow-col",
+        )}
+      >
         {Array.from({ length: count }, (_, tile) => (
           <Card key={tile}>
             <span className="block size-10 rounded-full bg-suave" />

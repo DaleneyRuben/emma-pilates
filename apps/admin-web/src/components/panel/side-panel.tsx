@@ -54,7 +54,9 @@ export function SidePanel({
           hideClose={narrow}
           className={cn(
             "overflow-y-auto",
-            receipt && !narrow && "w-[720px] pl-[378px]",
+            receipt &&
+              !narrow &&
+              "w-[720px] pl-[378px] has-data-no-receipt:w-[480px] has-data-no-receipt:pl-0",
           )}
           {...(stays ? { onEscapeKeyDown: keep, onInteractOutside: keep } : {})}
           onOpenAutoFocus={(event) => {

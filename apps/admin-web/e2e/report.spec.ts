@@ -91,9 +91,7 @@ test("reports the studio's money and narrows it to one Branch", async ({
   await expect(income.getByText("Bs 780")).toBeVisible();
   await page.getByLabel("Desde").fill("2020-01-01");
   await page.getByLabel("Hasta").fill("2020-01-31");
-  await expect(
-    page.getByText("No entró ni salió dinero en estas fechas."),
-  ).toBeVisible();
+  await expect(page.getByText("Sin pagos en estas fechas.")).toBeVisible();
   await expect(page).toHaveURL(/from=2020-01-01&to=2020-01-31/);
 });
 

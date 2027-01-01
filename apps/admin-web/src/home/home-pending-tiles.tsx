@@ -34,6 +34,13 @@ const columns: Record<number, string> = {
   4: "md:grid-cols-4",
 };
 
+/** The last tile takes what is left of its row. */
+const lastTile = (count: number) =>
+  cn(
+    count % 2 === 1 && "last:col-span-2",
+    count === 5 ? "md:last:col-span-2" : "md:last:col-span-1",
+  );
+
 /**
  * «Por resolver»: one tile for each waiting thing; the whole tile opens it.
  * What could not be read is said under them, never as «Todo al día».
@@ -66,7 +73,7 @@ export function PendingTiles({
           {rows.map(({ kind, count, title, note, to }) => {
             const Glyph = icons[kind];
             return (
-              <li key={kind} className="flex">
+              <li key={kind} className={cn("flex", lastTile(rows.length))}>
                 <Link
                   to={to}
                   className="flex min-w-0 flex-1 flex-col gap-1 rounded-tarjeta border border-borde bg-superficie p-4 focus-visible:shadow-foco"

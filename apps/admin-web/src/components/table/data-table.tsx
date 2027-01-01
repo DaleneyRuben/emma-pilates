@@ -171,6 +171,7 @@ export function DataTable<Row>({
                 selected,
                 onClick: clickOf(row.original),
               };
+              const keepsChevron = onRowClick !== undefined;
               return shown === undefined ? (
                 <CompactRow
                   key={row.id}
@@ -185,6 +186,7 @@ export function DataTable<Row>({
                   {...extra}
                   {...shown}
                   {...shared}
+                  keepsChevron={keepsChevron}
                   status={shown.status?.(selected)}
                 />
               );

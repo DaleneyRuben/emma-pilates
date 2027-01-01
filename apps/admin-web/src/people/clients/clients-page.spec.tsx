@@ -65,9 +65,8 @@ describe("AW21 Clientes on a desktop browser", () => {
       within(row).getByRole("cell", { name: "Paquete de 8 clases" }),
     ).toBeInTheDocument();
     expect(within(row).getByText("Activa")).toBeInTheDocument();
-    expect(
-      screen.getByText("148 clientas · 96 con plan activo · 12 fundadoras"),
-    ).toBeVisible();
+    // The figures under it say the rest.
+    expect(screen.getByText("12 fundadoras")).toBeVisible();
     expect(screen.getByText("Mostrando 3 de 148 clientas")).toBeVisible();
     expect(
       screen.queryByRole("button", { name: /Nuevo/ }),
@@ -158,7 +157,7 @@ describe("AW21 Clientes on a desktop browser", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.getByText("Mostrando 0 de 148 clientas")).toBeVisible();
+    expect(screen.queryByText(/^Mostrando/)).not.toBeInTheDocument();
     // FIX-090: an empty list draws no page count or page buttons.
     expect(
       screen.queryByRole("button", { name: "Anterior" }),
@@ -191,7 +190,7 @@ describe("AW21 Clientes on a desktop browser", () => {
     expect(
       await screen.findByText("Todavía no hay clientas."),
     ).toBeInTheDocument();
-    expect(screen.getByText("0 clientas")).toBeVisible();
+    expect(screen.queryByText(/^Mostrando/)).not.toBeInTheDocument();
   });
 
   it("offers a retry when the directory cannot load", async () => {
@@ -265,7 +264,7 @@ describe("AW21 Clientes on a narrow browser", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.getByText("148 clientas · 96 con plan activo · 12 fundadoras"),
+      screen.getByText("96 con plan activo · 12 fundadoras"),
     ).toBeVisible();
   });
 });
