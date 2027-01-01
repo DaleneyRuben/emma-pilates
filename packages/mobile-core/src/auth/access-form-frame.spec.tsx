@@ -126,7 +126,9 @@ describe("the team's capsule on Recuperar contraseña", () => {
       await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@emma.bo");
       await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
 
-      expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+      expect(await screen.findByTestId("form-alert")).toHaveStyle({
+        backgroundColor: "transparent",
+      });
     },
   );
 

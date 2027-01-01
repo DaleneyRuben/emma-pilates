@@ -1,40 +1,15 @@
-import type { PropsWithChildren } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Glyph } from "../ui/glyph";
+import { NoticeRow } from "../ui/notice-row";
 import { OutlinedButton } from "../ui/outlined-button";
 import { Text } from "../ui/text";
 import { colors, radii, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
 
-/**
- * A form-level failure above the fields: never says which field failed. White
- * on the 50 ground; «sheet» fills it rosa 50 on the white access sheet
- * (C01e, C01w3, E-A02, E-A15c, a tablet's password form).
- */
-export function FormAlert({
-  children,
-  surface = "ground",
-}: PropsWithChildren<{ surface?: "ground" | "sheet" }>) {
-  return (
-    <View
-      accessibilityRole="alert"
-      accessible
-      style={[styles.alert, surface === "sheet" && styles.alertOnSheet]}
-      testID="form-alert"
-    >
-      <Glyph
-        color={colors.destructivo}
-        name="alert"
-        size={18}
-        strokeWidth={1.7}
-        testID="form-alert-icon"
-      />
-      <Text style={styles.alertText} tone="destructivo" variant="cuerpo">
-        {children}
-      </Text>
-    </View>
-  );
+/** A form-level failure: the one failure notice (rule R07). It never says which field failed. */
+export function FormAlert({ children }: { children: string }) {
+  return <NoticeRow danger message={children} testID="form-alert" />;
 }
 
 /** A server wait with its remaining time, in Plomo: waiting is not an error (P20). */
@@ -188,19 +163,6 @@ const styles = StyleSheet.create({
     minHeight: 24,
   },
   // Redesign audit (row 10): white, ruled and said in destructivo like the form summary.
-  alert: {
-    alignItems: "flex-start",
-    backgroundColor: colors.card,
-    borderColor: colors.destructivo,
-    borderRadius: radii.cell,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
-  alertOnSheet: { backgroundColor: colors.background },
-  alertText: { flex: 1 },
   // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
     alignItems: "flex-start",

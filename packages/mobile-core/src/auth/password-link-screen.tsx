@@ -11,7 +11,6 @@ import { Bone } from "../ui/skeleton";
 import { BoneButton } from "../ui/skeleton-pieces";
 import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
-import { useIsTablet } from "../ui/tablet-layout";
 import { radii, spacing } from "../ui/tokens";
 import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert } from "./auth-parts";
@@ -102,7 +101,6 @@ export function PasswordLinkScreen({
     setLostSave(false);
   }
   const [failed, setFailed] = useState(false);
-  const onSheet = useIsTablet();
   const [attempt, setAttempt] = useState(0);
   const {
     control,
@@ -277,11 +275,7 @@ export function PasswordLinkScreen({
       form
       title={activation ? "Crea tu contraseña" : "Crea una contraseña nueva"}
     >
-      {failed ? (
-        <FormAlert surface={onSheet ? "sheet" : "ground"}>
-          No pudimos guardar la contraseña. Inténtalo de nuevo.
-        </FormAlert>
-      ) : null}
+      {failed ? <FormAlert>No pudimos guardar la contraseña. Inténtalo de nuevo.</FormAlert> : null}
       <Controller
         control={control}
         name="password"

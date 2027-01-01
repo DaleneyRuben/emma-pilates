@@ -15,7 +15,6 @@ export function checkEmailLayout({ height, insetTop, width }: Window) {
     const lying = width > height;
     return {
       backTop,
-      branch: { right: -20, top: backTop + 60, width: 128 },
       contentTop: lying ? 60 : backTop + 140,
       drawing: 480,
       footBottom: 36,
@@ -29,7 +28,6 @@ export function checkEmailLayout({ height, insetTop, width }: Window) {
   const narrow = width < 360;
   return {
     backTop,
-    branch: narrow ? { right: -20, top: 10, width: 96 } : undefined,
     contentTop: backTop + (narrow ? 50 : 48),
     drawing: narrow ? 264 : 342,
     footBottom: narrow ? 20 : 36,

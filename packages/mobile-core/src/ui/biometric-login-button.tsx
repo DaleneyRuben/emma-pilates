@@ -42,7 +42,7 @@ export function BiometricWelcome({ error, onUnlock, onUseAnotherAccount }: Biome
       <Text accessibilityRole="header" style={styles.centered} variant="titulo-seccion">
         Hola de nuevo
       </Text>
-      {error === null ? null : <FormAlert surface="sheet">{error}</FormAlert>}
+      {error === null ? null : <FormAlert>{error}</FormAlert>}
       <View style={styles.beforeButton} />
       <BiometricLoginButton
         busy={busy === "unlock"}

@@ -23,6 +23,7 @@ export function UnreachableScreen({ onRetry }: { onRetry: () => void }) {
           testID="unreachable-screen"
           testIDPrefix="unreachable-screen"
           title="No pudimos conectarnos"
+          titleTone="destructivo"
         />
       </View>
     </Screen>

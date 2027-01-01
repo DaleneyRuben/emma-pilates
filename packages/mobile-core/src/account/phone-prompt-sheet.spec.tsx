@@ -41,12 +41,12 @@ describe("PhonePromptSheet", () => {
     expect(inSheet.getByTestId("glyph-phone", hidden)).toHaveProp("width", 28);
   });
 
-  it("says a failed save in the field's 13 pt error", async () => {
+  it("says a failed save in the one failure notice", async () => {
     const screen = await renderSheet(true);
 
     expect(
       screen.getByRole("alert", { name: "No pudimos guardar tu celular. Inténtalo de nuevo." }),
-    ).toHaveStyle({ fontSize: 14 });
+    ).toHaveStyle({ fontSize: 16 });
   });
 
   // C02h2: «Revisa tu celular» says it with the field's error, no paragraph.

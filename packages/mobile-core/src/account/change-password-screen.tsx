@@ -12,7 +12,7 @@ import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
 import { ScreenTopBar } from "../ui/screen-top-bar";
 import { TabletColumn } from "../ui/tablet-layout";
-import { InlineError } from "../ui/inline-error";
+import { NoticeRow } from "../ui/notice-row";
 import { spacing, surfaces } from "../ui/tokens";
 
 const passwordSchema = z
@@ -88,7 +88,13 @@ export function ChangePasswordScreen({
 
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar backLabel={backLabel} fullBleed onBack={onBack} title="Cambiar contraseña" />
+      <ScreenTopBar
+        backLabel={backLabel}
+        fullBleed
+        onBack={onBack}
+        tabletWidth={480}
+        title="Cambiar contraseña"
+      />
       <FormScrollView contentContainerStyle={styles.form} keyboardVerticalOffset={spacing.xxl}>
         {/* 23T: a centred 480 pt column on a Client tablet page. */}
         <TabletColumn width={480}>
@@ -142,7 +148,7 @@ export function ChangePasswordScreen({
               )}
             />
             {failed ? (
-              <InlineError>No pudimos cambiar la contraseña. Inténtalo de nuevo.</InlineError>
+              <NoticeRow danger message="No pudimos cambiar la contraseña. Inténtalo de nuevo." />
             ) : null}
           </View>
           {/* Walkthrough n.º 6 and 15: the button ends the form, always on. */}

@@ -119,7 +119,7 @@ describe("Crear contraseña (21, S19)", () => {
     );
     await fireEvent.press(screen.getByRole("button", { name: "Guardar contraseña" }));
 
-    expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: "transparent" });
   });
 
   it.each([
