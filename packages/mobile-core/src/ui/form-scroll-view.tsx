@@ -143,6 +143,10 @@ export function FormScrollView({
 
   const errors = useRevealFirstError(scroller, revealErrorOn, {
     bottom: spacing.lg + (footer === undefined ? (frame?.taskBottom ?? 0) : 0),
+    // The errors grow the content before the last field loses the focus.
+    onLeave: () => {
+      reveal.current = false;
+    },
     // Clear of the fixed title, or of the status bar a band scrolls under.
     top: spacing.xxl + (band ? bleed.refreshOffset : 0),
   });

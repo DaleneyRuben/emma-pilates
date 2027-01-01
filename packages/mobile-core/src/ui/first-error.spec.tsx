@@ -67,9 +67,17 @@ afterEach(() => {
 
 type Errors = { days?: string; name?: string; phone?: string };
 
-function Form({ attempt, errors }: { attempt: number; errors: Errors }) {
+function Form({
+  attempt,
+  errors,
+  last = false,
+}: {
+  attempt: number;
+  errors: Errors;
+  last?: boolean;
+}) {
   return (
-    <FormScrollView revealErrorOn={attempt} testID="form">
+    <FormScrollView revealEndWithKeyboard={last} revealErrorOn={attempt} testID="form">
       <MarkedFieldBlock error={errors.days} testID="days" />
       <FormField error={errors.name} label="Nombre" />
       <PhoneField error={errors.phone} onChange={none} value={{ country: bolivia, digits: "" }} />
@@ -164,6 +172,39 @@ describe("The first field in red", () => {
 
     await screen.rerender(<Form attempt={2} errors={{ phone: "Escribe tu celular." }} />);
     await waitFor(() => expect(focused).toEqual(["Nombre", "Celular"]));
+  });
+
+  it("takes the highest on the screen, not the first one marked", async () => {
+    const { screen } = await save({ phone: "Escribe tu celular." });
+
+    await screen.rerender(
+      <Form attempt={2} errors={{ name: "Escribe tu nombre.", phone: "Escribe tu celular." }} />,
+    );
+    await waitFor(() => expect(focused).toEqual(["Celular", "Nombre"]));
+  });
+
+  // «Crea tu cuenta» with the friend's code still focused (C01b3).
+  it("is not pulled back to the end by the field she was typing in", async () => {
+    const screen = await render(<Form attempt={0} errors={{}} last />);
+    const form = screen.getByTestId("form-scroll");
+    await fireEvent(form, "layout", layout(300));
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } });
+    });
+    await fireEvent(form, "contentSizeChange", 390, 1100);
+    await fireEvent.scroll(form, scrolled(800));
+    const toEnd = jest.spyOn(
+      ScrollView.prototype as unknown as { scrollToEnd: () => void },
+      "scrollToEnd",
+    );
+    toEnd.mockClear();
+
+    await screen.rerender(<Form attempt={1} errors={{ name: "Escribe tu nombre." }} last />);
+    await waitFor(() => expect(focused).toEqual(["Nombre"]));
+    await fireEvent(form, "contentSizeChange", 390, 1200);
+
+    expect(toEnd).not.toHaveBeenCalled();
+    expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 368 });
   });
 
   it("does nothing when a save has no field in red", async () => {

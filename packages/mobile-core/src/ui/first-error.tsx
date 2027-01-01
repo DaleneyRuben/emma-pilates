@@ -86,12 +86,13 @@ function measure(block: View, frame: Parameters<View["measureLayout"]>[0]): Prom
  * enough to show that field whole, focuses it when it is typed in, and a
  * screen reader hears its sentence. Once the keyboard is up it looks again,
  * so the keyboard never covers the field. First is the highest on the screen,
- * whatever the order the fields were marked in.
+ * whatever the order the fields were marked in. `onLeave` says it is leaving
+ * the field she was typing in, whose own scrolling must not pull her back.
  */
 export function useRevealFirstError(
   scrollerRef: RefObject<ScrollView | null>,
   attempt: number,
-  room: { bottom: number; top: number },
+  { bottom, onLeave, top }: { bottom: number; onLeave: () => void; top: number },
 ) {
   const fields = useMemo(() => new Set<MarkedField>(), []);
   const offset = useRef(0);
@@ -99,7 +100,10 @@ export function useRevealFirstError(
   const seen = useRef(attempt);
   /** The field it focused, until the keyboard goes. */
   const typing = useRef<MarkedField | null>(null);
-  const { bottom, top } = room;
+  const leave = useRef(onLeave);
+  useEffect(() => {
+    leave.current = onLeave;
+  });
 
   const show = useCallback(
     ({ height, y }: Box) => {
@@ -128,6 +132,7 @@ export function useRevealFirstError(
       if (first === undefined) return;
       const input = first.field.input?.current;
       typing.current = input ? first.field : null;
+      if (input?.isFocused() !== true) leave.current();
       show(first.box);
       if (input) input.focus();
       else Keyboard.dismiss();
