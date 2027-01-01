@@ -75,7 +75,7 @@ describe("FeedbackScreen (REL-012)", () => {
       expect(screen.getByRole("button", { name })).toHaveStyle({
         borderColor: colors.text,
         borderWidth: 2,
-        flex: 1,
+        flexGrow: 1,
       });
     }
     expect(screen.getByText("Escribe al menos 10 caracteres.")).toBeOnTheScreen();

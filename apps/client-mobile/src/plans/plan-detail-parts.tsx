@@ -124,7 +124,14 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
 }
 
 const styles = StyleSheet.create({
-  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 32 },
+  // The same air over and under it once the words take two lines.
+  fact: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    minHeight: 32,
+    paddingVertical: spacing.xs,
+  },
   factText: { flex: 1 },
   group: { ...surfaces.card, overflow: "hidden" },
   includes: { ...surfaces.card, paddingVertical: spacing.smd },
