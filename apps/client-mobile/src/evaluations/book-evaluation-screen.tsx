@@ -189,7 +189,7 @@ export function BookEvaluationScreen({
         tabletWidth={520}
         title="Confirma tu evaluación"
       />
-      <FadeScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 14T: the appointment in a centred 520 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={520}>
           {/* Redesign C14: the slot as the main card, the hour first, the white plank where the words leave room (rule R06). */}
@@ -268,12 +268,13 @@ export function BookEvaluationScreen({
               {booking === null ? <PaymentInvoice invoice={invoice} /> : null}
             </>
           )}
-          {shownMessage !== null ? <NoticeRow danger message={shownMessage} /> : null}
         </TabletColumn>
       </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
       <FooterPanel look="ruled" testID="evaluation-footer">
-        <TabletColumn gap={spacing.smd} width={520}>
+        <TabletColumn gap={spacing.md} width={520}>
+          {/* R07: over its button, in sight however far she has scrolled. */}
+          {shownMessage !== null ? <NoticeRow danger message={shownMessage} /> : null}
           <PrimaryButton
             busy={submitting}
             disabled={!slot.included && (receipt === null || uploading || invoice.loading)}
@@ -303,4 +304,6 @@ const styles = StyleSheet.create({
   heroWide: { paddingHorizontal: 22, paddingVertical: spacing.lg },
   hour: { marginTop: spacing.xxs },
   screen: { gap: spacing.md, paddingBottom: 0 },
+  // Down to the footer's line: the screen's gap would cut the content short of it.
+  scroll: { marginBottom: -spacing.md },
 });
