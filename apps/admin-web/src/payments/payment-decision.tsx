@@ -206,26 +206,29 @@ export function PaymentDecision({
           </form>
         </Form>
       ) : (
-        <div className="mt-auto flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap">
-          <Button
-            disabled={mutation.isPending}
-            onClick={() => setConfirming(true)}
-          >
-            <Check aria-hidden="true" />
-            Confirmar pago
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={mutation.isPending}
-            // Back from the reason, focus returns to the button it left.
-            autoFocus={cancelled}
-            onClick={() => {
-              setFailure(null);
-              setRejecting(true);
-            }}
-          >
-            Rechazar
-          </Button>
+        // One under the other, as wide, where a row has no room for both.
+        <div className="@container mt-auto">
+          <div className="flex flex-col gap-2.5 min-[700px]:@xs:flex-row">
+            <Button
+              disabled={mutation.isPending}
+              onClick={() => setConfirming(true)}
+            >
+              <Check aria-hidden="true" />
+              Confirmar pago
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={mutation.isPending}
+              // Back from the reason, focus returns to the button it left.
+              autoFocus={cancelled}
+              onClick={() => {
+                setFailure(null);
+                setRejecting(true);
+              }}
+            >
+              Rechazar
+            </Button>
+          </div>
         </div>
       )}
       <ConfirmDialog
