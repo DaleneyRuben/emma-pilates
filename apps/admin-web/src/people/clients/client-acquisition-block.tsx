@@ -27,6 +27,7 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Select } from "../../components/ui/select";
 import { closeButtonClass } from "../../components/ui/sheet";
+import { TextLink } from "../../components/ui/text-link";
 import {
   channelLabels,
   declaredChannels,
@@ -210,13 +211,7 @@ export function ClientAcquisitionBlock({ clientId }: { clientId: string }) {
             <X size={22} aria-hidden="true" />
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="inline-flex min-h-11 items-center rounded-[6px] tipo-compacto-500 focus-visible:shadow-foco"
-          >
-            Corregir
-          </button>
+          <TextLink onClick={() => setEditing(true)}>Corregir</TextLink>
         )
       }
     >

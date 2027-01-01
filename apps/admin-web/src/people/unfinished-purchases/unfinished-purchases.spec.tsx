@@ -99,7 +99,7 @@ describe("«Compras sin terminar» in Para contactar", () => {
     expect(screen.getByText("3 compras")).toBeVisible();
     expect(
       screen.getByRole("heading", {
-        name: "Subieron la foto y falta enviarla · 1",
+        name: "Falta enviar la foto · 1",
       }),
     ).toBeVisible();
     expect(
