@@ -59,7 +59,7 @@ export function TodayHero({
           // inside it: 12 px of rose over it, whatever the card's height.
           first === undefined
             ? "right-0 bottom-[52px] h-[calc(100%-64px)] mask-[linear-gradient(90deg,transparent_0,#000_40%)] md:h-[calc(100%-78px)] md:max-h-[208px]"
-            : "-right-[18px] bottom-14 w-[180px] mask-[linear-gradient(90deg,transparent_0,#000_40%),linear-gradient(#000_78%,transparent_98%)] mask-intersect md:w-[330px]",
+            : "-right-[18px] bottom-14 w-[180px] max-[23.43rem]:right-0 max-[23.43rem]:bottom-[52px] max-[23.43rem]:w-[104px] max-[19.99rem]:hidden mask-[linear-gradient(90deg,transparent_0,#000_40%),linear-gradient(#000_78%,transparent_98%)] mask-intersect md:w-[330px]",
         )}
       />
       <div className="relative flex max-w-[220px] flex-col gap-1.5 md:max-w-[420px]">
