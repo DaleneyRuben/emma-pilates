@@ -45,7 +45,7 @@ export function RecentClassHistory({
         testID="class-history-see-all"
       >
         <Text variant="enlace">Ver todo el historial</Text>
-        <Chevron size={14} />
+        <Chevron size={14} tone="link" />
       </Pressable>
     </View>
   );
