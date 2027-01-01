@@ -30,7 +30,7 @@ import { PlansLoading } from "./plans-loading";
 
 /** Set when «Subir otro comprobante» found the rejected Plan no longer sold. */
 export type PlansParams = {
-  /** She closed her open purchase to choose again: «Compra cerrada.» (I2-elige). */
+  /** She closed her open purchase to choose again: «Compra cerrada» (I2-elige). */
   purchaseClosed?: true;
   rejectedPlanGone?: true;
 };
@@ -117,7 +117,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
     layout,
     notice:
       purchaseClosed === null ? null : (
-        <BrandToast onClose={dismissClosed} title="Compra cerrada." />
+        <BrandToast onClose={dismissClosed} title="Compra cerrada" />
       ),
     onBack: () => navigation.goBack(),
   };
@@ -241,7 +241,8 @@ function PlanList({
         {plans.some((plan) => plan.listPriceCentavos !== undefined) ? (
           <LaunchOffer layout={layout} placesLeft={launchPlacesLeft(plans)} />
         ) : null}
-        {selected === null ? null : (
+        {/* One duration is no choice: the strip alone looked like a button. */}
+        {selected === null || tabs.length < 2 ? null : (
           <PlanDurationTabs layout={layout} onSelect={setChosen} selected={selected} tabs={tabs} />
         )}
       </LayerHead>
