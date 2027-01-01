@@ -70,6 +70,8 @@ export function useCardWords() {
   const [block, setBlock] = useState<{ bottom: number; left: number; top: number } | null>(null);
   const [reach, setReach] = useState<Record<string, number>>({});
   const right = Math.max(0, ...Object.values(reach));
+  const reaches = (key: string, widest: number) =>
+    setReach((current) => (current[key] === widest ? current : { ...current, [key]: widest }));
   return {
     card,
     onCard: ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
@@ -80,9 +82,13 @@ export function useCardWords() {
     onText:
       (key: string, inset = 0) =>
       ({ nativeEvent }: NativeSyntheticEvent<TextLayoutEventData>) => {
-        const widest = Math.max(0, ...nativeEvent.lines.map((line) => line.width)) + inset;
-        setReach((current) => (current[key] === widest ? current : { ...current, [key]: widest }));
+        reaches(key, Math.max(0, ...nativeEvent.lines.map((line) => line.width)) + inset);
       },
+    /** A row that is only as wide as its words, such as the hour with its day beside it. */
+    onRow:
+      (key: string) =>
+      ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
+        reaches(key, layout.width),
     words:
       block === null || right === 0
         ? null

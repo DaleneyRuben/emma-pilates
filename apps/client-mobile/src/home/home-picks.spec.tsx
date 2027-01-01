@@ -10,8 +10,6 @@ import { dayMonth } from "../subscription/freeze-window";
 
 jest.setTimeout(20_000);
 
-const hidden = { includeHiddenElements: true };
-
 const today = boliviaCivilDate(new Date());
 const profile = {
   id: "client-1",
@@ -116,7 +114,7 @@ describe("Client Inicio with a booked class (C7 A)", () => {
   });
 
   // Audit CB-17 (C02p vs C02): with promotions on screen the next class is
-  // the compact card, its drawing 170 pt and its foot row 4 pt under the line.
+  // the compact card, its foot row 4 pt under the line.
   it("draws the compact next-class card beside promotions", async () => {
     const withPromotions = await openHome({ "/api/v1/bookings": () => jsonResponse([booking]) });
     await waitFor(() =>
@@ -127,11 +125,6 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     expect(
       StyleSheet.flatten(withPromotions.getByTestId("home-scroll").props.contentContainerStyle),
     ).toMatchObject({ gap: 10 });
-    expect(withPromotions.getByTestId("home-next-class-figure", hidden)).toHaveStyle({
-      bottom: 50,
-      right: -30,
-      width: 170,
-    });
     await cleanup();
     clearMobileQueryCache();
 
@@ -141,7 +134,6 @@ describe("Client Inicio with a booked class (C7 A)", () => {
     });
     await waitFor(() => expect(without.getByTestId("home-next-class")).toBeOnTheScreen());
     expect(without.getByTestId("home-next-class-footer")).toHaveStyle({ marginTop: 30 });
-    expect(without.getByTestId("home-next-class-figure", hidden)).toHaveStyle({ width: 200 });
     expect(
       StyleSheet.flatten(without.getByTestId("home-scroll").props.contentContainerStyle),
     ).toMatchObject({ gap: 12 });

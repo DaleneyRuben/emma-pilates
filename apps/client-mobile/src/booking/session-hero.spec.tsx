@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react-native";
-import { Dimensions } from "react-native";
 
+import { measureCard, normalType, restoreType } from "../ui/measure-card-test-support";
 import { SessionHero } from "./session-hero";
 
 const detail = {
@@ -8,22 +8,27 @@ const detail = {
   endsAt: "2026-12-28T13:50:00.000Z",
   startsAt: "2026-12-28T13:00:00.000Z",
 };
+const hidden = { includeHiddenElements: true } as const;
 
-// 03T upright: only the panel beside Reservar's list, which has no day, takes the small drawing.
+// Rule R06: the class drawing stands whole beside the words, or is not there.
 describe("SessionHero", () => {
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(restoreType);
 
-  it.each([
-    ["its own screen", true, 127],
-    ["the panel beside the list", false, 110],
-  ])("sizes the class drawing for %s on an upright tablet", async (_, showDay, width) => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
-    const screen = await render(<SessionHero detail={detail} showDay={showDay} />);
+  it("draws the class beside short words", async () => {
+    await normalType();
+    const screen = await render(<SessionHero detail={detail} showDay />);
+    await measureCard("session-hero", "Barre", 120);
 
-    expect(screen.getByTestId("session-hero-figure", { includeHiddenElements: true })).toHaveStyle({
-      width,
+    expect(screen.getByTestId("session-hero-figure", hidden)).toHaveStyle({
+      position: "absolute",
     });
+  });
+
+  it("draws nothing where the words leave no room", async () => {
+    await normalType();
+    const screen = await render(<SessionHero detail={detail} showDay />);
+    await measureCard("session-hero", "Barre", 300, 140);
+
+    expect(screen.queryByTestId("session-hero-figure", hidden)).toBeNull();
   });
 });
