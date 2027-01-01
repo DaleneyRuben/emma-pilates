@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   personText: { flex: 1 },
   pressed: { opacity: 0.85 },
   releasedCard: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
-  // 344s: «Elegir turno» as wide as the cards; without it, the line between flush lines (C13g2).
+  // 344s: «Elegir horario» as wide as the cards; without it, the line between flush lines (C13g2).
   releasedAction: { gap: spacing.md },
   releasedLine: { ...surfaces.card, paddingVertical: spacing.mdLg },
   when: {

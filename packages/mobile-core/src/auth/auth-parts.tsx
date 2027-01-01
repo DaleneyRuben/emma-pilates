@@ -162,7 +162,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 24,
   },
-  // Redesign audit (row 10): white, ruled and said in destructivo like the form summary.
   // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
     alignItems: "flex-start",

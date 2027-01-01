@@ -23,7 +23,7 @@ import { actionFailure } from "./action-failure";
 import { alreadyCancelled, bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { type MovingBooking, useSameDayAlternatives } from "./same-day-alternatives";
 
-/** Idea 14: her class as Reprogramar moves it, and what the server lets move. */
+/** Idea 14: her class as Cambiar clase moves it, and what the server lets move. */
 export type MoveOffer = {
   booking: MovingBooking;
   /** Whether the Subscription that holds the class lets it move (never a Guest Pass). */

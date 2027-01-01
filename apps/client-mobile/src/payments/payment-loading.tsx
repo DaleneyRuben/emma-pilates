@@ -18,7 +18,7 @@ import { PaymentPage, usePaymentLayout } from "./payment-page";
 import { reviewLayout } from "./review-layout";
 
 /** The QR's place while it loads (C10l, C10q): a square of its size, 108 on a card. */
-export function QrBone({ size = 108, testID }: { size?: number; testID?: string }) {
+export function QrBone({ size, testID }: { size: number; testID?: string }) {
   return <Bone height={size} radius={radii.cell} testID={testID} width={size} />;
 }
 

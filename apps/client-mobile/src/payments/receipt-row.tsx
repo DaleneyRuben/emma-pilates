@@ -30,7 +30,7 @@ export const receiptStateOf = (
 
 /**
  * C10's «Elegir comprobante» row; C10u's upload with its progress
- * (walkthrough n.º 7); C10b's «Comprobante listo» with a visible «Cambiar»,
+ * (walkthrough n.º 7); C10b's «Tu comprobante» with a visible «Cambiar»,
  * the ×, and a thumbnail that opens it big (n.º 23). Only those controls are
  * buttons: the row itself no longer is.
  */
@@ -42,7 +42,7 @@ export function ReceiptRow({
   receipt,
   testID = "payment-receipt",
 }: {
-  /** Under «Comprobante listo»: «Falta enviarlo» (I2-pago-foto). */
+  /** Under «Tu comprobante»: «Falta enviarlo» (I2-pago-foto). */
   note?: string;
   onAttach: () => void;
   /** Opens the receipt big (C10v); without it the thumbnail is only a picture. */
