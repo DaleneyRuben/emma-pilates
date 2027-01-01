@@ -106,11 +106,10 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     const screen = await openEmptySession(() => jsonResponse({ code }, 409));
 
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
-    // Redesign round 2 (E-D14d): the refusal in a red notice box (§7b).
+    // R07 (E-D14d): the refusal in the one error notice, with no box.
     expect(await screen.findByText(message)).toHaveStyle({ color: "#A04640" });
     expect(screen.getByTestId("cancel-session-failure")).toHaveStyle({
-      borderColor: "#A04640",
-      borderWidth: 1,
+      backgroundColor: "transparent",
     });
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
   });

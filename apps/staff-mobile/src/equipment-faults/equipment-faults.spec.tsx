@@ -178,11 +178,9 @@ describe("Fallas de equipos for the Coordinator", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
 
     const notice = await screen.findByTestId("fault-resolve-failure");
-    expect(notice).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#DABDB8",
-      borderWidth: 1,
-    });
+    // R07: no box.
+    expect(notice).toHaveStyle({ backgroundColor: "transparent" });
+    expect(notice).not.toHaveStyle({ borderWidth: 1 });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
     ).toHaveStyle({ color: "#A04640", fontSize: 16 });

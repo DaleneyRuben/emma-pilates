@@ -216,8 +216,8 @@ describe("Registrar pago, pick E3 C", () => {
         jsonResponse({ cancellationWindowHours: 2.5, openingDate: null, startDateLimitDays: 14 }),
     });
 
-    // E-P02, E-P04: small capitals on the closed card.
-    expect(screen.getByText("Empieza")).toHaveStyle({ textTransform: "uppercase" });
+    // R03 (E-P02, E-P04): ordinary letters, as every group title.
+    expect(screen.getByText("Empieza")).not.toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByText("el actual vence el lun 12 oct")).toBeOnTheScreen();
     // E-P04: plain text at the card's edge, no capsule.
     expect(screen.getByTestId("start-date-aside")).toHaveStyle({

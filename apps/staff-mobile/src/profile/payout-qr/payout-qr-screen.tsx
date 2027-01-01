@@ -124,14 +124,8 @@ export function PayoutQrScreen() {
             <PayoutQrCard qr={qr} />
           )}
           {flow.failure === null ? null : (
-            // E-M10a: the white aviso ruled in 200, its words in Destructivo 14/600.
-            <NoticeRow
-              danger
-              message={flow.failure}
-              strong
-              style={styles.failure}
-              testID="payout-qr-failure"
-            />
+            // E-M10a: the one error notice, with no box (R07).
+            <NoticeRow danger message={flow.failure} strong testID="payout-qr-failure" />
           )}
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end}>
@@ -172,12 +166,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.xlSm,
     paddingVertical: 28,
-  },
-  failure: {
-    borderColor: colors.borderSoft,
-    borderWidth: 1,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
   },
   pressed: { opacity: 0.85 },
   problem: {

@@ -319,18 +319,13 @@ describe("Mi QR de cobro", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Tu QR de cobro, Sin subir" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Subir mi QR" }));
 
-    // E-M10a: a white aviso, radius 14, the 200 rule, words in Destructivo 14/600.
+    // R07: the one error notice, with no box, its words in Destructivo.
     expect(await screen.findByText("No pudimos guardar tu QR.")).toHaveStyle({
       color: "#A04640",
-      fontSize: 14,
+      fontSize: 16,
     });
-    expect(screen.getByTestId("payout-qr-failure")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#DABDB8",
-      borderRadius: 14,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-    });
+    expect(screen.getByTestId("payout-qr-failure")).toHaveStyle({ backgroundColor: "transparent" });
+    expect(screen.getByTestId("payout-qr-failure")).not.toHaveStyle({ borderWidth: 1 });
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Subir mi QR" })).toBeEnabled();
   });

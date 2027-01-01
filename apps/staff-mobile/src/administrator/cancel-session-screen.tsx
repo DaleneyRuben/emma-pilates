@@ -5,7 +5,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  colors,
   FootScrollView,
   formatTimeRange,
   IconRow,
@@ -246,14 +245,8 @@ function CancelSession({
           <NoticeRow bordered message="No se puede deshacer." testID="cancel-session-notice" />
           {failure === null ? null : (
             <View accessibilityLabel={failure} accessibilityRole="alert">
-              {/* E-D14d: the refusal in a red notice box (§7b). */}
-              <NoticeRow
-                bordered
-                danger
-                message={failure}
-                style={styles.failure}
-                testID="cancel-session-failure"
-              />
+              {/* E-D14d: the refusal in the one error notice (R07). */}
+              <NoticeRow bordered danger message={failure} testID="cancel-session-failure" />
             </View>
           )}
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
@@ -274,6 +267,5 @@ function CancelSession({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.lg },
-  failure: { borderColor: colors.destructivo },
   screen: { paddingHorizontal: spacing.lg },
 });
