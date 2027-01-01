@@ -254,7 +254,7 @@ export function BranchSelector({ compact = false }: { compact?: boolean }) {
       >
         <BranchRows
           title={
-            <p id={labelId} className="px-2 pt-2.5 pb-1.5 tipo-etiqueta">
+            <p id={labelId} className="px-2 pt-2.5 pb-1.5 tipo-titulo-seccion">
               Sucursal
             </p>
           }

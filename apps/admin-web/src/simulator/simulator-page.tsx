@@ -196,7 +196,7 @@ export function SimulatorPage() {
       />
       <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby={assumptionsId} className={cardClass}>
-          <h2 id={assumptionsId} className="tipo-etiqueta text-texto">
+          <h2 id={assumptionsId} className="tipo-titulo-seccion text-texto">
             Tus supuestos
           </h2>
           <div className="grid gap-3.5 md:grid-cols-2">

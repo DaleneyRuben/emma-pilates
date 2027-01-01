@@ -166,7 +166,9 @@ export function GlobalSearch({
         </p>
       ) : open ? (
         <>
-          <p className={cn("tipo-etiqueta", !screen && "px-2 pt-2.5 pb-1")}>
+          <p
+            className={cn("tipo-titulo-seccion", !screen && "px-2 pt-2.5 pb-1")}
+          >
             Clientas
           </p>
           <ul
