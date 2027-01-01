@@ -7,7 +7,7 @@ import {
 } from "./payment-queue";
 import { rejectMessage, rejectReasons } from "./reject-reasons";
 
-// Decision 5.1 (E-D04, E-D39, E-D39a): «Confirmar pago» walks the pending
+// Decision 5.1 (E-D04, E-D39, E-D39a): «Revisar pago» walks the pending
 // payments in Pagos' order, «N de M por revisar», and opens the next one.
 describe("the confirm payment queue", () => {
   it("keeps the order it first saw and adds new payments at the end", () => {

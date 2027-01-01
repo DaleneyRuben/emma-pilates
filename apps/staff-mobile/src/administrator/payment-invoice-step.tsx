@@ -20,7 +20,7 @@ type InvoicedPayment = Pick<
 >;
 
 /**
- * E-D40 / E-D40T «Pago confirmado · pidió factura»: a step of Confirmar pago,
+ * E-D40 / E-D40T «Pago confirmado · pidió factura»: a step of Revisar pago,
  * shown once a payment whose client asked for an invoice is confirmed.
  * «Subir factura ahora» opens the invoice upload; «Después» leaves it in
  * Facturas por subir. Either way the queue moves on.
