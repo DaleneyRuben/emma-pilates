@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import {
+  type Animated,
   Platform,
   ScrollView,
   type ScrollViewProps,
@@ -130,6 +131,8 @@ export type ScreenProps = SafeAreaViewProps & {
   branch?: GroundBranch;
   /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
+  /** The list's scroll, for a drawing that moves up with it (CLI-039). */
+  scrollY?: Animated.Value;
 };
 
 export function Screen({
@@ -138,6 +141,7 @@ export function Screen({
   decoration,
   edges,
   onLayout,
+  scrollY,
   style,
   ...props
 }: ScreenProps) {
@@ -217,7 +221,11 @@ export function Screen({
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
         {parent === null ? (
-          <Ground branch={branch} decoration={decoration ?? (tabRoot ? "rama" : "none")} />
+          <Ground
+            branch={branch}
+            decoration={decoration ?? (tabRoot ? "rama" : "none")}
+            scrollY={scrollY}
+          />
         ) : null}
         <NoticeRoom>
           <NoticesContext.Provider value={notices}>

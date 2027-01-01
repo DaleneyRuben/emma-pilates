@@ -1,9 +1,17 @@
-import { Image, StyleSheet, View } from "react-native";
+import { useContext } from "react";
+import { Animated, Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { illustrationAspect, illustrations } from "./illustrations";
 import { useIsTablet } from "./tablet-layout";
 import { brand } from "./tokens";
+
+/** Perfil's plank at its full size, and how far it stands from the top edge. */
+const plankWidth = 128;
+const plankTop = 12;
+/** Under the top safe area, where Perfil's title ends and her name starts. */
+const underTitle = 64;
 
 export type GroundDecoration = "none" | "plank" | "rama";
 
@@ -34,12 +42,21 @@ const cornerBranch: GroundBranch = { right: -11, top: 26, width: 62 };
 export function Ground({
   branch,
   decoration = "rama",
+  scrollY,
 }: {
   branch?: GroundBranch;
   decoration?: GroundDecoration;
+  /** The screen's scroll, for a plank that moves up with the list (CLI-039). */
+  scrollY?: Animated.Value;
 }) {
   const tablet = useIsTablet();
+  const narrow = useWindowDimensions().width < 360;
   const scale = tablet ? 1.3 : 1;
+  const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  // CLI-039: on a narrow phone, smaller where it would reach the name under the title.
+  const plankScale = narrow
+    ? Math.min(scale, (insetTop + underTitle) / (plankTop + plankWidth / illustrationAspect.plank))
+    : scale;
   const { right, top, width } = branch ?? {
     right: cornerBranch.right * scale,
     top: cornerBranch.top * scale,
@@ -82,16 +99,20 @@ export function Ground({
         />
       ) : null}
       {decoration === "plank" ? (
-        <Image
+        <Animated.Image
           source={illustrations.plank}
           style={[
             styles.decoration,
             styles.faint,
             {
-              height: (128 * scale) / illustrationAspect.plank,
-              right: -34 * scale,
-              top: 12 * scale,
-              width: 128 * scale,
+              height: (plankWidth * plankScale) / illustrationAspect.plank,
+              right: -34 * plankScale,
+              top: plankTop * plankScale,
+              transform:
+                scrollY === undefined
+                  ? undefined
+                  : [{ translateY: Animated.multiply(scrollY, -1) }],
+              width: plankWidth * plankScale,
             },
           ]}
           testID="ground-decoration-plank"
