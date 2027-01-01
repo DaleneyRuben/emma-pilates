@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /**
- * An error about a page, a list or an action (follow-up 345): a box with a
- * red line, its glyph and its words. A field's own error is FormMessage.
+ * An error about a page, a list or an action (R07): no box, its glyph on a
+ * pink circle and its words in red. A field's own error is FormMessage.
  */
 export function InlineError({
   children,
@@ -23,11 +23,13 @@ export function InlineError({
       role={still ? undefined : "alert"}
       id={id}
       className={cn(
-        "flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-peligro inset-ring inset-ring-peligro",
+        "flex items-center gap-2.5 tipo-cuerpo text-peligro",
         className,
       )}
     >
-      <CircleAlert size={18} aria-hidden="true" className="mt-px shrink-0" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-suave">
+        <CircleAlert size={18} aria-hidden="true" />
+      </span>
       <span className="min-w-0 flex-1">{children}</span>
     </div>
   );
