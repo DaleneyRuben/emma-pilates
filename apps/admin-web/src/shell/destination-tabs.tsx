@@ -62,7 +62,10 @@ export function DestinationTabs() {
               className={
                 phonePages === "chips"
                   ? chipClass
-                  : cn(segmentClass, "max-md:flex-auto max-md:px-2")
+                  : cn(
+                      segmentClass,
+                      "max-md:flex-auto max-md:px-2 max-md:max-[374.98px]:px-1.5",
+                    )
               }
               currentClassName={
                 phonePages === "chips" ? selectedClass : segmentCurrentClass

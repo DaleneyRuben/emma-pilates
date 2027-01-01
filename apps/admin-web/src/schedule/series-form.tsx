@@ -195,7 +195,7 @@ export function SeriesForm({
             </FormItem>
           )}
         />
-        <div className="fila-de-campos [--campos:3] max-[374.98px]:grid-cols-2 max-[374.98px]:*:first:col-span-2">
+        <div className="fila-de-campos fila-uno-y-dos [--campos:3]">
           <FormField
             control={form.control}
             name="weekday"

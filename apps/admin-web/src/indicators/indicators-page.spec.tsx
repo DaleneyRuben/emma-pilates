@@ -239,9 +239,9 @@ describe("Informes › El mes (9F)", () => {
     const { user } = renderAdmin("/informes");
     await user.type(
       await screen.findByLabelText("Pregunta sobre el mes"),
-      "¿Cuántas se cancelaron?",
+      // The field grows with a long question, and Enter still asks it.
+      "¿Cuántas se cancelaron?{Enter}",
     );
-    await user.click(screen.getByRole("button", { name: "Preguntar" }));
     await screen.findByText("Se cancelaron 10.");
     expect(asked).toEqual({
       month: boliviaMonth(),

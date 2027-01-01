@@ -40,7 +40,9 @@ export function StatTile({
     <section
       aria-label={label}
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-tarjeta p-4 max-[374.98px]:px-2",
+        "flex min-w-0 flex-col gap-1 rounded-tarjeta p-4",
+        // Three across a narrow phone; the larger capitals have the full row.
+        !bigLabel && "max-[374.98px]:px-2",
         tones[tone],
       )}
     >

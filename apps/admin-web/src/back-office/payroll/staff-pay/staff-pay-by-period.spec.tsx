@@ -66,7 +66,7 @@ describe("Sueldos by each person's period", () => {
 
     const paula = screen.getByRole("row", { name: /^Paula Rivas/ });
     expect(
-      within(paula).getByText("Coordinadora · Diciembre"),
+      within(paula).getByText("Coordinadora · diciembre"),
     ).toBeInTheDocument();
     expect(
       within(paula).getByText(

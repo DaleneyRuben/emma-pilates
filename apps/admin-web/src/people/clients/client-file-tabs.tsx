@@ -42,7 +42,10 @@ export function ClientFileTabs({
 }) {
   const tabs = clientFileTabsFor(role);
   const idBase = useId();
-  const bar = useChosenInView(value);
+  const { fadeClass, ...bar } = useChosenInView(
+    value,
+    tabs.map((tab) => tab.label).join(),
+  );
   const move = (event: KeyboardEvent, index: number) => {
     const step =
       event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -56,10 +59,10 @@ export function ClientFileTabs({
 
   return (
     <div
-      ref={bar}
+      {...bar}
       role="tablist"
       aria-label="Ficha de la clienta"
-      className={segmentedBarClass}
+      className={cn(segmentedBarClass, fadeClass)}
     >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;

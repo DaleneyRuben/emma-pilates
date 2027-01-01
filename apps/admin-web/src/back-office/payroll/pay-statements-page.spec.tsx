@@ -104,7 +104,7 @@ describe("Sueldos por aprobar", () => {
 
     const card = await screen.findByRole("article", { name: "Emma Vargas" });
     expect(
-      await within(card).findByText("Instructora · Septiembre de 2026"),
+      await within(card).findByText("Instructora · septiembre de 2026"),
     ).toBeInTheDocument();
     expect(within(card).getByText("Bs 297")).toBeInTheDocument();
     const minimumRow = within(card).getByText(
@@ -307,7 +307,7 @@ describe("Sueldos por aprobar", () => {
 
     const card = await screen.findByRole("article", { name: "Carolina Rivas" });
     expect(
-      await within(card).findByText("Coordinadora · Septiembre de 2026"),
+      await within(card).findByText("Coordinadora · septiembre de 2026"),
     ).toBeInTheDocument();
     expect(
       within(card)

@@ -26,7 +26,10 @@ export function SessionTabs({
   onChange: (tab: SessionTab) => void;
   idBase: string;
 }) {
-  const bar = useChosenInView(value);
+  const { fadeClass, ...bar } = useChosenInView(
+    value,
+    tabs.map((tab) => tab.label).join(),
+  );
   const move = (event: KeyboardEvent, index: number) => {
     const step =
       event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -40,10 +43,10 @@ export function SessionTabs({
 
   return (
     <div
-      ref={bar}
+      {...bar}
       role="tablist"
       aria-label="Clase"
-      className={cn(segmentedBarClass, "gap-0")}
+      className={cn(segmentedBarClass, "gap-0", fadeClass)}
     >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;
