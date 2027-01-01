@@ -148,7 +148,7 @@ function AcquisitionForm({
       <Button
         busy={correction.isPending}
         onClick={save}
-        className="md:self-start"
+        className="min-[700px]:self-start"
       >
         Guardar
       </Button>

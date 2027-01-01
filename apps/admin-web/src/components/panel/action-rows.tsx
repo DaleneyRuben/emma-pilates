@@ -16,7 +16,7 @@ export function ActionList({
 }) {
   return (
     <PanelBlock title={title}>
-      <div className="flex flex-col gap-2 md:gap-2.5 md:flex-row md:flex-wrap md:items-center">
+      <div className="flex flex-col gap-2 min-[700px]:gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:items-center">
         {children}
       </div>
     </PanelBlock>

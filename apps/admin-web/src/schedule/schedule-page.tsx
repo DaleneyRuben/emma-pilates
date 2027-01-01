@@ -196,7 +196,7 @@ function BranchSchedule({
   const closeDaysButton = mayCloseDays ? (
     <Button
       variant="secondary"
-      className="border border-primario text-primario max-md:w-full"
+      className="border border-primario text-primario max-[699.98px]:w-full"
       onClick={() => {
         close();
         setNotice(null);

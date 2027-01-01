@@ -162,7 +162,7 @@ function Strip({
       strong={waiting}
       text={firstWeekLine(firstWeekClasses)}
       action={
-        <Button className="max-md:w-full" onClick={onAnnounce}>
+        <Button className="max-[699.98px]:w-full" onClick={onAnnounce}>
           Avisar que ya pueden reservar
         </Button>
       }
@@ -186,7 +186,7 @@ function StripBox({
   return (
     <section
       aria-label="Aviso de apertura"
-      className="flex flex-col gap-2.5 rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto md:flex-row md:items-center"
+      className="flex flex-col gap-2.5 rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto min-[700px]:flex-row min-[700px]:items-center"
     >
       <p className="flex min-w-0 flex-1 items-start gap-2">
         <Glyph

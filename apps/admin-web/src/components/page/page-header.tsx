@@ -38,7 +38,7 @@ export function PageHeader({
           )}
         </div>
         {actions === undefined ? null : (
-          <div className="flex flex-wrap items-center gap-2.5 max-md:[&>.bg-primario]:w-full">
+          <div className="flex flex-wrap items-center gap-2.5 max-[699.98px]:[&>.bg-primario]:w-full">
             {actions}
           </div>
         )}

@@ -23,8 +23,9 @@ const sheetVariants = cva("fixed z-50 flex flex-col text-texto outline-none", {
       right:
         "inset-y-4 right-4 w-[480px] max-w-full rounded-tarjeta bg-superficie",
       bottom:
-        "inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto bg-superficie rounded-t-[28px] px-5 pt-2.5 pb-[34px]",
-      full: "inset-0 *:shrink-0 fondo-marca px-4 pt-[22px] pb-[34px]",
+        // Upright, a tablet has the computer's centred window (R19).
+        "max-h-[85svh] overflow-y-auto bg-superficie max-[699.98px]:inset-x-0 max-[699.98px]:bottom-0 max-[699.98px]:rounded-t-[28px] max-[699.98px]:px-5 max-[699.98px]:pt-2.5 max-[699.98px]:pb-[34px] min-[700px]:top-1/2 min-[700px]:left-1/2 min-[700px]:w-[480px] min-[700px]:-translate-x-1/2 min-[700px]:-translate-y-1/2 min-[700px]:rounded-hero min-[700px]:p-6",
+      full: "inset-0 *:shrink-0 fondo-marca px-columna pt-[22px] pb-[34px]",
     },
   },
   defaultVariants: {
@@ -83,7 +84,9 @@ export function SheetContent({
           <SheetPrimitive.Close
             className={cn(
               "absolute",
-              side === "bottom" ? "top-1.5 right-2" : "top-4 right-4",
+              side === "bottom"
+                ? "top-1.5 right-2 min-[700px]:top-3 min-[700px]:right-3"
+                : "top-4 right-4",
               closeButtonClass,
             )}
             aria-label={closeLabel}
@@ -101,7 +104,7 @@ export function SheetHandle() {
   return (
     <span
       aria-hidden="true"
-      className="mb-1.5 h-1 w-10 shrink-0 self-center rounded-full bg-arena"
+      className="mb-1.5 h-1 w-10 shrink-0 self-center rounded-full bg-arena min-[700px]:hidden"
     />
   );
 }

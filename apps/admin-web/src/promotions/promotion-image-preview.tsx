@@ -37,14 +37,22 @@ export function PromotionImagePreview({
   const band = `${((1 - keptFraction(image.width, image.height)) / 2) * 100}%`;
   const box: CSSProperties = {
     aspectRatio: `${image.width} / ${image.height}`,
-    width: `min(100%, ${(previewHeight * image.width) / image.height}px)`,
-  };
+    "--ancho": `min(100%, ${(previewHeight * image.width) / image.height}px)`,
+  } as CSSProperties;
+  const wide = image.width > image.height;
   const bandClass = "absolute bg-scrim";
 
   return (
     <figure data-crop={crop} className="flex flex-col gap-3.5">
       <div className="flex justify-center overflow-hidden rounded-control bg-superficie">
-        <div style={box} className="relative max-w-full">
+        <div
+          style={box}
+          className={cn(
+            "relative w-(--ancho) max-w-full",
+            // The whole column of an upright tablet, as on the phone (R19).
+            wide && "min-[700px]:max-md:w-full",
+          )}
+        >
           <img
             src={image.previewUrl}
             alt="Vista previa de la imagen"

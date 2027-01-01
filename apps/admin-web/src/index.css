@@ -22,6 +22,11 @@
   }
 }
 
+/* The phone's margins, and a 640 px column where the phone's design is wider. */
+@utility px-columna {
+  padding-inline: max(1rem, calc((100% - 40rem) / 2));
+}
+
 @theme {
   --color-*: initial;
 

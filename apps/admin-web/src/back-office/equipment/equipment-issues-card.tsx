@@ -154,7 +154,7 @@ export function EquipmentIssuesCard({
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+      <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:items-center">
         <h2 id={titleId} className="md:flex-1 tipo-titulo-seccion text-texto">
           Fallas{" "}
           <span className="whitespace-nowrap">
