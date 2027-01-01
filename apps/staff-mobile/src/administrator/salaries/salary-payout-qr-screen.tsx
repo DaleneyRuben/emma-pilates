@@ -4,6 +4,7 @@ import {
   useGetStaffMemberPayoutQr,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   colors,
   ConfirmationSheet,
   FootScrollView,
@@ -161,15 +162,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                 )}
               </View>
               {keep.saved ? (
-                <NoticeRow
-                  bordered
-                  compact
-                  icon="check"
-                  message="Guardado en Fotos."
-                  soft
-                  strong
-                  testID="salary-qr-saved"
-                />
+                <BrandToast brief inline testID="salary-qr-saved" title="Guardado en Fotos" />
               ) : null}
               {keep.failure === null ? null : <NoticeRow danger message={keep.failure} />}
               <View style={styles.actions}>

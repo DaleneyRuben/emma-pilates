@@ -134,6 +134,7 @@ export function CommentsScreen() {
       style={bodyScroll.scroll}
     >
       <SegmentedTabs
+        fit
         onSelect={(next) => {
           setStatus(next);
         }}
