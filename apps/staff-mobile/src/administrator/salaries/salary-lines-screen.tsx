@@ -54,7 +54,6 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
         )
       ) : (
         <ReviewColumn>
-          {" "}
           <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
             <RowCard inset={"fact"} testID="salary-lines">
               {shownSalaryLines(row).map((line, index) => (

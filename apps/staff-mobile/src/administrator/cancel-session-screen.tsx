@@ -177,7 +177,6 @@ function CancelSession({
       <Screen style={styles.screen}>
         <BackBar column onBack={() => navigation.goBack()} />
         <ReviewColumn>
-          {" "}
           <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
             <StateScreen
               discSize={56}
@@ -214,7 +213,6 @@ function CancelSession({
     <Screen style={styles.screen}>
       {header}
       <ReviewColumn>
-        {" "}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <View style={styles.card}>
             <Text variant="titulo-seccion">{session.classTypeName}</Text>

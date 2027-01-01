@@ -167,7 +167,6 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   );
   const body = (
     <ReviewColumn>
-      {" "}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <PaySalaryHero amount={amount} onOpenQr={() => openSide("qr")} row={row} />
         <PaySalaryChanges>

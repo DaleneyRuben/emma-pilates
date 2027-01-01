@@ -76,7 +76,6 @@ export function PayoutQrScreen() {
     <Screen style={styles.screen}>
       {header}
       <ReviewColumn>
-        {" "}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {flagged ? (
             // E-M08: what Administration reported, between two lines.

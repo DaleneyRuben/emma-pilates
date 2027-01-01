@@ -148,7 +148,6 @@ export function AssistantRescheduleScreen({
         title="Cambiar de clase"
       />
       <ReviewColumn>
-        {" "}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <View style={styles.current}>
             <CardLabel>Reserva actual</CardLabel>

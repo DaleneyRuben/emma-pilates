@@ -76,7 +76,6 @@ export function StaffReferralCodeScreen() {
     <Screen style={styles.screen}>
       {header}
       <ReviewColumn>
-        {" "}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <ShareableReferralCodeCard
             code={code}

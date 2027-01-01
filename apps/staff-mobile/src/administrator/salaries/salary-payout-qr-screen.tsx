@@ -123,7 +123,6 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
     <Screen style={styles.screen}>
       {header}
       <ReviewColumn>
-        {" "}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {qr === null ? (
             <SoftNote message={`${firstName(name)} todavía no subió su QR de cobro.`} />

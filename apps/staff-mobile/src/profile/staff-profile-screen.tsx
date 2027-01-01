@@ -125,7 +125,6 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
     <Screen decoration="plank" style={styles.screen}>
       {header}
       <ReviewColumn>
-        {" "}
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {/* E-F01, E-D26: her identity alone, no note under it. */}
           <StaffPhotoSummary editable={viewingAs === null} member={member} roleLine={roleLine} />
