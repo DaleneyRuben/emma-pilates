@@ -88,7 +88,12 @@ export function EmailChangeSection() {
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", gap: spacing.xlSm, marginTop: -spacing.xs },
+  actions: {
+    columnGap: spacing.xlSm,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginTop: -spacing.xs,
+  },
   // C22b: the pending change on the Marfil inset inside the fields' card.
   card: {
     backgroundColor: colors.background,

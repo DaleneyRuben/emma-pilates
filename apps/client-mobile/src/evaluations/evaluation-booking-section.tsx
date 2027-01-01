@@ -148,9 +148,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
   },
+  // With large type the link takes its own line.
   header: {
     alignItems: "center",
+    columnGap: spacing.md,
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
   },
   inCard: { gap: spacing.xxs },

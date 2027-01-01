@@ -145,20 +145,27 @@ export function EvaluationSlotPicker({
           </View>
           <View style={styles.grid}>
             {selected.slots.map((slot) => (
-              <Pressable
-                accessibilityLabel={`Turno ${slotLabel(slot)}`}
-                accessibilityRole="button"
-                key={slot.id}
-                onPress={() => onPick(slot)}
-                style={styles.slot}
-              >
-                <Text variant="cifra">{clockTime(slot.startsAt)}</Text>
-                {branches.size > 1 ? <Text variant="pastilla">{slot.branchName}</Text> : null}
-                {nutritionists.size > 1 ? (
-                  <Text variant="pastilla">{slot.nutritionistName}</Text>
-                ) : null}
-                {mixedPrices ? <Text variant="pastilla">{priceLabel(slot)}</Text> : null}
-              </Pressable>
+              <View key={slot.id} style={styles.third}>
+                <Pressable
+                  accessibilityLabel={`Turno ${slotLabel(slot)}`}
+                  accessibilityRole="button"
+                  onPress={() => onPick(slot)}
+                  style={styles.slot}
+                >
+                  <Text variant="cifra">{clockTime(slot.startsAt)}</Text>
+                  {branches.size > 1 ? (
+                    <Text style={styles.centred} variant="pastilla">
+                      {slot.branchName}
+                    </Text>
+                  ) : null}
+                  {nutritionists.size > 1 ? (
+                    <Text style={styles.centred} variant="pastilla">
+                      {slot.nutritionistName}
+                    </Text>
+                  ) : null}
+                  {mixedPrices ? <Text variant="pastilla">{priceLabel(slot)}</Text> : null}
+                </Pressable>
+              </View>
             ))}
           </View>
         </>
@@ -177,6 +184,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
+  centred: { textAlign: "center" },
   plain: { gap: spacing.smLg },
   // C13's day chips: 48 × 60, white with a 400 outline, the chosen one 600.
   day: {
@@ -195,7 +203,9 @@ const styles = StyleSheet.create({
   },
   dayTitle: { flexShrink: 1 },
   days: { gap: spacing.sm },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  // Thirds with their gap inside them: a gap beside percentages sent the third down.
+  grid: { flexDirection: "row", flexWrap: "wrap", margin: -spacing.xs },
+  third: { padding: spacing.xs, width: "33.33%" },
   nutritionist: {
     ...surfaces.card,
     alignItems: "center",
@@ -213,10 +223,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     justifyContent: "center",
     minHeight: 56,
+    paddingHorizontal: spacing.smd,
     paddingVertical: spacing.xs,
-    // Three fill the row.
-    flexBasis: "30%",
-    flexGrow: 1,
-    maxWidth: "32%",
+    width: "100%",
   },
 });
