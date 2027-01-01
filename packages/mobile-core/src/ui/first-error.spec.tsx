@@ -163,6 +163,28 @@ describe("The first field in red", () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 220 });
   });
 
+  // Device round, iPhone: the form's foot was still moving with the keyboard.
+  it("scrolls again once all is still when the first scroll was lost", async () => {
+    const { form } = await save({ name: "Escribe tu nombre." }, 0);
+    jest.useFakeTimers();
+    await fireEvent(form, "layout", layout(300));
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } });
+    });
+    scrollTo.mockClear();
+
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 220 });
+
+    // In view now: nothing more to do.
+    await fireEvent.scroll(form, scrolled(220));
+    scrollTo.mockClear();
+    await fireEvent(form, "layout", layout(300));
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(scrollTo).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
   it("goes back to it on each save, and stays put while she fixes it", async () => {
     const { screen } = await save({ name: "Escribe tu nombre." });
     scrollTo.mockClear();

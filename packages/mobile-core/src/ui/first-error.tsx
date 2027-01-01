@@ -67,6 +67,9 @@ export function MarkedFieldBlock({
   );
 }
 
+/** Longer than the keyboard's own animation, which moves the form's foot. */
+const settled = 400;
+
 type Box = { height: number; x: number; y: number };
 
 /** Where a block stands in the scroll's content; null when it cannot be told. */
@@ -141,8 +144,7 @@ export function useRevealFirstError(
   }, [attempt, fields, scrollerRef, show]);
 
   // A frame later: Android moves the form on its own as it shrinks.
-  const lookAgain = useCallback(() => {
-    if (typing.current === null) return;
+  const look = useCallback(() => {
     requestAnimationFrame(() => {
       const block = typing.current?.block.current;
       const frame = scrollerRef.current?.getNativeScrollRef();
@@ -152,6 +154,16 @@ export function useRevealFirstError(
       });
     });
   }, [scrollerRef, show]);
+  // And once all is still: on the iPhone the form's foot moves with the
+  // keyboard, and a scroll that starts meanwhile can be lost (device round).
+  const still = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lookAgain = useCallback(() => {
+    if (typing.current === null) return;
+    look();
+    clearTimeout(still.current);
+    still.current = setTimeout(look, settled);
+  }, [look]);
+  useEffect(() => () => clearTimeout(still.current), []);
 
   useEffect(() => {
     const shown = Keyboard.addListener("keyboardDidShow", lookAgain);
