@@ -79,7 +79,7 @@ describe("Staff selected states", () => {
     expectSelected(screen.getByTestId("branch-a"), screen.getByText("Achumani"));
     expectUnselected(screen.getByTestId("branch-c"));
     expectTouchTarget(screen.getByTestId("branch-c"));
-    expect(screen.getByText("Sucursal")).toHaveStyle({ fontFamily: "FiraSans_600SemiBold" });
+    expect(screen.getByText("Sucursal")).toHaveStyle({ fontFamily: "FiraSans_500Medium" });
   });
 
   it("draws the chosen day and the «Otra» chip the same way", async () => {

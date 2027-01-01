@@ -268,7 +268,9 @@ describe("freeze review", () => {
     );
 
     const data = within(screen.getByTestId("freeze-review-data"));
-    expect(data.getAllByLabelText(/./).map((row) => row.props.accessibilityLabel)).toEqual([
+    // The rows, not the figures inside them that carry words of their own.
+    const rows = data.getAllByLabelText(/./).filter((row) => row.type === "View");
+    expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
       "Plan: Trimestral 36 clases",
       "Vencería: vie 12 feb (antes vie 5 feb)",
       "Su próximo plan empieza el sáb 13 feb. Antes, el sáb 6 feb",
