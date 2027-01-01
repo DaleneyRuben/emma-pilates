@@ -76,4 +76,18 @@ describe("Text", () => {
 
     expect(screen.getByText("Ana · Sur")).toBeOnTheScreen();
   });
+
+  it("is said with its plain spaces, and keeps the caller's own label", async () => {
+    const screen = await render(
+      <>
+        <Text variant="compacto">Cuesta Bs 70</Text>
+        <Text accessibilityLabel="Setenta" variant="compacto">
+          Bs 70
+        </Text>
+      </>,
+    );
+
+    expect(screen.getByText("Cuesta Bs 70").props.accessibilityLabel).toBe("Cuesta Bs 70");
+    expect(screen.getByText("Bs 70").props.accessibilityLabel).toBe("Setenta");
+  });
 });

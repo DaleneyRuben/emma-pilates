@@ -109,8 +109,11 @@ function FactsText({
   const text = broken?.room === room ? broken.text : children;
   return (
     <NativeText
-      accessibilityLabel={text === children ? undefined : children.replaceAll("\u00a0", " ")}
       {...props}
+      accessibilityLabel={
+        props.accessibilityLabel ??
+        (text === children ? undefined : children.replaceAll("\u00a0", " "))
+      }
       onTextLayout={(event) => {
         props.onTextLayout?.(event);
         const next = breakAtDots(
@@ -146,6 +149,8 @@ export function Text({
   const words = plainWords(children);
   const whole = words === null ? null : wholeFigures(words);
   const shared: NativeTextProps = {
+    // Said, and found by a test, with its plain spaces.
+    accessibilityLabel: words === whole ? undefined : (words ?? undefined),
     ...props,
     maxFontSizeMultiplier: Math.min(maxFontSizeMultiplier ?? maxTextScale, maxTextScale),
     // The caller's layout only: a loosely typed style can never set the
