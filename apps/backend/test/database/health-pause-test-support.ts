@@ -237,7 +237,8 @@ export const startHealthPauseWorld = async () => {
     (
       await prisma.subscription.findMany({
         where: { clientId },
-        orderBy: { createdAt: 'asc' },
+        // Two plans sold in the same millisecond keep their order too.
+        orderBy: [{ createdAt: 'asc' }, { startsOn: 'asc' }],
       })
     ).map(
       (plan) =>
