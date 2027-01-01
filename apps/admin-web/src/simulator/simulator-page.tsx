@@ -56,7 +56,8 @@ function Field({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    // A longer name beside it leaves the boxes level.
+    <div className="flex flex-col justify-end gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
