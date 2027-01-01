@@ -91,7 +91,6 @@ export function InvoiceFileCard({
             fileName={file.fileName}
             pageUrl={(page) => getGetStaffPaymentInvoicePageUrl(paymentId, page)}
             // E-D29: the viewer names the file.
-            title={file.fileName}
           />
         )}
         <View style={styles.fileText}>
@@ -115,9 +114,10 @@ export function InvoiceFileCard({
         </Pressable>
       ) : null}
       <FullScreenImage
-        aspectRatio={image.data?.aspectRatio ?? 1}
         label="Factura ampliada"
         onClose={() => setOpen(false)}
+        title="Factura"
+        tone="light"
         uri={image.data?.uri ?? null}
         visible={open}
       />

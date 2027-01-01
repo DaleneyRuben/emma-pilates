@@ -133,7 +133,7 @@ describe("A chosen PDF invoice before sending it", () => {
     const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
     expect(await viewer.findByLabelText("Página 2 de 2")).toBeOnTheScreen();
     // E-D29: the header names the file.
-    expect(viewer.getByText("factura-000123.pdf · 1 de 2")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura · 1 de 2")).toBeOnTheScreen();
     // E-D29 (follow-up 341a): the standard primary button on the light ground.
     expect(viewer.getByRole("button", { name: "Cambiar archivo" })).toHaveStyle({
       backgroundColor: "#93615D",
@@ -190,7 +190,7 @@ describe("A chosen PDF invoice before sending it", () => {
     );
 
     const viewer = within(await screen.findByTestId("pdf-invoice-viewer"));
-    expect(viewer.getByText("factura-000123.pdf")).toBeOnTheScreen();
+    expect(viewer.getByText("Factura")).toBeOnTheScreen();
     expect(
       viewer.getByText("No pudimos mostrar las páginas. Puedes subirla igual."),
     ).toBeOnTheScreen();

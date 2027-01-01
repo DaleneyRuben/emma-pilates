@@ -155,7 +155,7 @@ describe("Factura del pago before uploading", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver factura en grande" }));
 
-    expect(await screen.findByText("Tu factura")).toBeOnTheScreen();
+    expect(await screen.findByText("Factura")).toBeOnTheScreen();
     // E-D30 (round 2): no note under the image.
     expect(screen.queryByText(/Pellizca/)).toBeNull();
     await fireEvent.press(
