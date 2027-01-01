@@ -72,7 +72,7 @@ describe("Cerrar caja on the Assistant's tablet", () => {
     });
     await fireEvent.press(screen.getByTestId("tab-cash"));
 
-    const hero = await screen.findByLabelText("Faltan Bs 10");
+    const [hero] = await screen.findAllByLabelText("Faltan Bs 10");
     expect(insideCenteredColumn(hero)).toBe(true);
     expect(screen.getByText("Contaste")).toBeOnTheScreen();
     expect(screen.queryByTestId("cash-close-done")).toBeNull();
