@@ -42,6 +42,22 @@ describe("CardFigure", () => {
     expect(screen.getByTestId("figure", hidden)).toBeOnTheScreen();
   });
 
+  // Device round, E-H12: a height worked out from «100%» stretched the whole card.
+  it("has its size in points, smaller in a narrow room", async () => {
+    const screen = await open(illustrations.reformerWhite);
+    const room = async (width: number) =>
+      fireEvent(screen.getByTestId("figure-room"), "layout", {
+        nativeEvent: { layout: { width, height: 56, x: 0, y: 0 } },
+      });
+    const figure = () => screen.getByTestId("figure", hidden);
+
+    expect(figure()).toHaveStyle({ height: 52, opacity: 0, width: 150 });
+    await room(200);
+    expect(figure()).toHaveStyle({ height: 52, opacity: 0.9, width: 150 });
+    await room(76);
+    expect(figure()).toHaveStyle({ height: 26, width: 76 });
+  });
+
   it("leaves with large type", async () => {
     const screen = await open(illustrations.reformerWhite, 1.3);
 
