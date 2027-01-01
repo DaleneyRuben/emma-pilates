@@ -106,7 +106,7 @@ export function Calendar({
           disabled={!canGoBack}
           hitSlop={4}
           onPress={() => setMonth(shiftMonth(month, -1))}
-          style={styles.arrow}
+          style={[styles.arrow, !canGoBack && styles.arrowOff]}
         >
           <View style={styles.flip}>
             <Chevron size={20} testID="calendar-previous" tone="link" />
@@ -122,7 +122,7 @@ export function Calendar({
           disabled={!canGoForward}
           hitSlop={4}
           onPress={() => setMonth(shiftMonth(month, 1))}
-          style={styles.arrow}
+          style={[styles.arrow, !canGoForward && styles.arrowOff]}
         >
           <Chevron size={20} testID="calendar-next" tone="link" />
         </Pressable>
@@ -215,8 +215,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: 44,
     justifyContent: "center",
+    // Said here too: Android keeps a style that no style resets (AFT-043).
+    opacity: 1,
     width: 44,
   },
+  // As every button that cannot be pressed.
+  arrowOff: { opacity: 0.4 },
   // C12i, 12Ti: Marfil between two thin lines, from the middle of the first
   // circle to the middle of the last; the circles stand 1 pt past it.
   band: {
