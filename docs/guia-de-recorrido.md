@@ -1036,7 +1036,8 @@ En la app de Lucía:
    **Cancelar evaluación** abre «¿Cancelar esta evaluación?», con «Le
    avisamos y el horario queda libre», y al confirmar aparece «Evaluación
    cancelada». La tarjeta sale de la Agenda. Si la consulta ya estaba pagada,
-   la hoja agrega «El pago de Lucía sigue vigente; ella elige otro turno.»: el
+   la hoja pregunta «¿Liberar este horario?» y dice «Le avisamos y elige otro
+   horario»: el
    pago sigue, y Lucía recibe «Elige otro horario»; el aviso abre
    **Evaluación nutricional**, donde la tarjeta dice «El estudio liberó tu
    horario» y «Tu pago de Bs 70 sigue vigente: elige otro turno y no pagas de
