@@ -8,7 +8,6 @@ import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
 import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
-import { TextButton } from "../ui/text-button";
 import { colors, spacing } from "../ui/tokens";
 
 // The API's rule (BKM-017): 3 to 20 letters, digits or hyphens.
@@ -162,7 +161,11 @@ export function ReferralCodeSheet({
             />
             {status === "available" ? <AvailableLine /> : null}
             {checkFailed ? (
-              <TextButton label="Reintentar" onPress={() => void availability.refetch()} />
+              <PrimaryButton
+                label="Reintentar"
+                onPress={() => void availability.refetch()}
+                size="compact"
+              />
             ) : null}
           </View>
           {rule === null ? null : <Text variant="secundario">{rule}</Text>}

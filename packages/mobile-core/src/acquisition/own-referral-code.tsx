@@ -6,9 +6,10 @@ import {
 } from "@pilates/api-contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { useMountedAt } from "../time/mounted-at";
+import { SmallButton } from "../ui/small-button";
 import { Text, type TextLayoutStyle } from "../ui/text";
 import { TextButton } from "../ui/text-button";
 import { spacing } from "../ui/tokens";
@@ -120,17 +121,8 @@ export function EditReferralCode({
     // E-F13: each app sets «Editar código» on its own white card.
     <>
       {look === "word" ? (
-        <Pressable
-          accessibilityLabel="Editar código"
-          accessibilityRole="button"
-          hitSlop={spacing.sm}
-          onPress={open}
-          style={({ pressed }) => [styles.word, pressed && styles.pressed]}
-        >
-          <Text tone="link" variant="boton-contorno">
-            Editar
-          </Text>
-        </Pressable>
+        // Rule R09: «Editar» is always this pill with its pencil.
+        <SmallButton accessibilityLabel="Editar código" icon="pen" label="Editar" onPress={open} />
       ) : (
         <TextButton
           label="Editar código"
@@ -169,7 +161,5 @@ export function EditReferralCode({
 
 const styles = StyleSheet.create({
   edit: { minHeight: 44, paddingHorizontal: 0 },
-  pressed: { opacity: 0.7 },
   waitLine: { paddingVertical: spacing.sm, width: "100%" },
-  word: { justifyContent: "center", minHeight: 44 },
 });
