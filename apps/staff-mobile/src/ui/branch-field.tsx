@@ -21,7 +21,7 @@ export function BranchField({
   selectedName,
 }: {
   allLabel?: string;
-  /** The side padding of the closed card it sits in, where its open choices fade (344u). */
+  /** The side padding of the closed card it sits in, where its open choices fade (344u) and its capsule starts. */
   cardInset?: number;
   onSelect: (branchId: string) => void;
   options: readonly Branch[];
@@ -58,12 +58,16 @@ export function BranchField({
     );
   }
   return (
-    <BranchPickerPill
-      name={selectedName}
-      onPress={() => setOpen(true)}
-      open={false}
-      testID="branch-field"
-    />
+    // In a card the capsule is white on white, so its side padding goes into
+    // the card's and the pin starts where the days under it do (R14).
+    <View style={cardInset === undefined ? undefined : { marginLeft: -cardInset }}>
+      <BranchPickerPill
+        name={selectedName}
+        onPress={() => setOpen(true)}
+        open={false}
+        testID="branch-field"
+      />
+    </View>
   );
 }
 

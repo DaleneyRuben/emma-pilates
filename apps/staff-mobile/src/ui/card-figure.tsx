@@ -25,7 +25,10 @@ export function CardFigure({ source, testID }: { source: number; testID: string 
   const { fontScale } = useWindowDimensions();
   const [room, setRoom] = useState<number | null>(null);
   if (fontScale > largestTextScale) return null;
-  const width = Math.min(mostWidth, height * aspectOf(source));
+  const aspect = aspectOf(source);
+  // Both sides in points: from a percentage, iOS takes the height of the whole
+  // card's width and stretches the card with it (device round, E-H12).
+  const width = Math.min(mostWidth, height * aspect, room ?? mostWidth);
   return (
     <View
       onLayout={(event) => setRoom(event.nativeEvent.layout.width)}
@@ -38,7 +41,11 @@ export function CardFigure({ source, testID }: { source: number; testID: string 
           importantForAccessibility="no-hide-descendants"
           resizeMode="contain"
           source={source}
-          style={[styles.figure, { aspectRatio: aspectOf(source), maxWidth: width }]}
+          style={[
+            figureOnRose,
+            { height: Math.round(width / aspect), width },
+            room === null && styles.unmeasured,
+          ]}
           testID={testID}
         />
       )}
@@ -47,7 +54,8 @@ export function CardFigure({ source, testID }: { source: number; testID: string 
 }
 
 const styles = StyleSheet.create({
-  figure: { ...figureOnRose, width: "100%" },
   room: { alignItems: "flex-end", flex: 1, justifyContent: "flex-end", minWidth: 0 },
   toEdge: { marginRight: -spacing.xlSm },
+  // It holds its height until the room is known, so nothing moves when it shows.
+  unmeasured: { opacity: 0 },
 });
