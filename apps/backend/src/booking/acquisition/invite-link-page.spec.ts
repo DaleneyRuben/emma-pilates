@@ -155,7 +155,7 @@ describe('the invite link', () => {
     );
 
     expect(html).toContain(
-      'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap',
+      'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap',
     );
     expect(html).toMatch(/<body[^>]*min-height:100vh[^>]*align-items:center/);
     expect(html).toContain('max-width:552px;padding:40px 16px;');
@@ -164,9 +164,9 @@ describe('the invite link', () => {
       'font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400',
     );
     expect(html).toContain(
-      "font-family:'Crimson Pro',Georgia,serif;font-size:34px;font-weight:600",
+      'id="invite-code" style="font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400;',
     );
-    expect(html).not.toMatch(/box-shadow|Lora|Work Sans/);
+    expect(html).not.toMatch(/box-shadow|Crimson|Lora|Work Sans/);
   });
 
   // CW01, CW01c: the page stands on lino with its two soft circles and no band, the
