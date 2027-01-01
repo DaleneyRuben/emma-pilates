@@ -31,6 +31,11 @@ async function renderZoom(
   return { onZoomChange, screen };
 }
 
+const growTo = (screen: Awaited<ReturnType<typeof render>>, height: number) =>
+  fireEvent(screen.getByTestId("photo-zoom"), "layout", {
+    nativeEvent: { layout: { height, width: 300, x: 0, y: 0 } },
+  });
+
 const pinch = (scale: number, focalX = 150, focalY = 200) =>
   act(() =>
     fireGestureHandler(getByGestureTestId("photo-zoom-pinch"), [
@@ -145,6 +150,16 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
     await drag(500, 500);
     expect(transformValue(screen, "translateX")).toBe(100);
     expect(transformValue(screen, "translateY")).toBe(100);
+  });
+
+  // UI audit: an enlarged promotion's view grows, and the picture jumped at the first drag.
+  it("keeps to its new edges when the view grows under the zoom", async () => {
+    const { screen } = await renderZoom(jest.fn(), { contentHeight: 400 });
+    await doubleTap(150, 10);
+    expect(transformValue(screen, "translateY")).toBeGreaterThan(100);
+
+    await growTo(screen, 800);
+    await waitFor(() => expect(transformValue(screen, "translateY")).toBeCloseTo(0));
   });
 
   // At rest one finger belongs to what is under the image: the promotion

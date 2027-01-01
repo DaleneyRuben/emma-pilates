@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture, type GestureType } from "react-native-gesture-handler";
-import { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import {
+  runOnJS,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { clampShift, clampZoom, minZoom, zoomAround } from "./zoom-math";
 
@@ -217,9 +223,19 @@ export function useZoom({
     transform: [{ translateX: x.value }, { translateY: y.value }, { scale: scale.value }],
   }));
 
+  // The view may grow with the zoom (a promotion): the shift keeps to its new edges.
+  useAnimatedReaction(
+    () => size.value,
+    ({ height, width }) => {
+      if (scale.value <= minZoom) return;
+      x.set(clampShift(x.get(), scale.value, width, contentWidth()));
+      y.set(clampShift(y.get(), scale.value, height, shownHeight()));
+    },
+  );
+
   const onLayout = (event: LayoutChangeEvent) => {
     const { height, width } = event.nativeEvent.layout;
-    size.value = { height, width };
+    size.set({ height, width });
   };
 
   return {
