@@ -78,6 +78,7 @@ export function PhoneField({
           }}
           placeholder={phonePlaceholder(country)}
           placeholderTextColor={fieldText.placeholderTextColor}
+          selectionColor={fieldText.selectionColor}
           style={[fieldText.style, styles.input]}
           testID={testID}
           textContentType="telephoneNumber"

@@ -1,3 +1,4 @@
+import { colors } from "./tokens";
 import { maxTextScale, textTones, textVariants, typeFaces } from "./type-scale";
 
 /**
@@ -21,6 +22,8 @@ export function fieldTextProps(
   const common = {
     maxFontSizeMultiplier: maxTextScale,
     placeholderTextColor: textTones.ink,
+    // The caret in the app's rose, not the phone's blue or green.
+    selectionColor: colors.primary,
   } as const;
   if (variant === "cifra-grande") {
     const { fontFamily, fontSize } = textVariants["cifra-grande"];

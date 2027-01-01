@@ -88,4 +88,12 @@ describe("FormField text", () => {
       marginTop: 4,
     });
   });
+
+  // UI audit, STB-050 and STB-051.
+  it("keeps the same air over a tall field's words, and its caret in the app's rose", async () => {
+    const screen = await render(<FormField label="Mensaje" multiline />);
+
+    expect(screen.getByLabelText("Mensaje")).toHaveStyle({ paddingVertical: 12 });
+    expect(screen.getByLabelText("Mensaje")).toHaveProp("selectionColor", "#93615D");
+  });
 });
