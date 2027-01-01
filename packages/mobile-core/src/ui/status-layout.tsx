@@ -36,7 +36,7 @@ export function StatusLayout({
 }) {
   return (
     <>
-      <ScreenHeader>
+      <ScreenHeader tabletWidth={480}>
         <View style={styles.disc} testID={`${testID}-disc`}>
           <Glyph
             color={colors.text}
