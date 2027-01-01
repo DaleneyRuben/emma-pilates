@@ -15,7 +15,7 @@ import { figureOnRose, spacing } from "./tokens";
 /** Larger type than this needs the whole card: the drawing leaves it. */
 const largestTextScale = 1.15;
 /** Under this width a drawing is a smudge, so none is drawn. */
-const leastWidth = 64;
+const leastWidth = 88;
 const mostWidth = 230;
 /** The room between the words and the drawing. */
 const gap = spacing.md;
@@ -34,7 +34,7 @@ const aspects = new Map<number, number>([
 /**
  * The drawing's own place on a rose card (rule R06, owner 2027-01-01): beside
  * the words, or in the gap under them where that holds it larger. Null where
- * neither holds it whole at 64 points.
+ * neither holds it whole at 88 points.
  */
 export function drawingBox({
   aspect,

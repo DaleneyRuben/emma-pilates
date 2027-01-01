@@ -58,7 +58,7 @@ describe("a class card's drawing", () => {
     expect(at(300)).toEqual({ bottom: 44, height: 46, right: 0, width: 133 });
   });
 
-  it("is not drawn under 64 points", () => {
+  it("is not drawn under 88 points", () => {
     expect(
       drawingBox({
         aspect: reformer,
