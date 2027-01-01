@@ -1,4 +1,5 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { BranchField } from "./branch-field";
 
@@ -28,6 +29,24 @@ describe("BranchField", () => {
     expect(capsule).toHaveTextContent("Sucursal Centro");
     await fireEvent.press(capsule);
     expect(screen.getByTestId("branch-field-options")).toBeOnTheScreen();
+  });
+
+  // R14, «Administración: Horario»: in a card the pin lines up with the days.
+  it.each([
+    [undefined, undefined],
+    [12, -12],
+  ])("starts with the days under it (card inset %s)", async (cardInset, marginLeft) => {
+    const screen = await render(
+      <BranchField
+        cardInset={cardInset}
+        onSelect={() => undefined}
+        options={branches}
+        selectedId="centro"
+        selectedName="Centro"
+      />,
+    );
+    const holder = screen.getByTestId("branch-field").parent;
+    expect(StyleSheet.flatten(holder?.props.style)?.marginLeft).toBe(marginLeft);
   });
 
   // E-D12c, E-D37a: open, the chips take the line's place; a choice closes them.
