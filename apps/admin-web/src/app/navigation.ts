@@ -107,7 +107,7 @@ export const destinations: readonly Destination[] = [
         coordinator: true,
       },
       {
-        label: "Nutrición",
+        label: "Evaluaciones",
         to: "/horario/nutricion",
         list: true,
         coordinator: true,

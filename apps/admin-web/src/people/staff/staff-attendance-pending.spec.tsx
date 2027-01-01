@@ -99,7 +99,7 @@ describe("a Trainer with a class whose Attendance is not saved", () => {
 
     expect(
       await within(panel).findByText(
-        "Falta guardar la asistencia de Mat Pilates, vie 20 nov, 18:00. La guarda Daniela, o tú en la app de Staff: Perfil, «Ver la app como…».",
+        "Falta guardar la asistencia de Mat Pilates, vie 20 nov, 18:00. La guarda Daniela, o tú en la app Emma Pilates Staff: Perfil, «Ver la app como…».",
       ),
     ).toBeVisible();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
@@ -111,7 +111,7 @@ describe("a Trainer with a class whose Attendance is not saved", () => {
 
     expect(
       await within(panel).findByText(
-        "Falta guardar la asistencia de Mat Pilates, vie 20 nov, 18:00. La guarda Daniela, o tú en la app de Staff: Perfil, «Ver la app como…».",
+        "Falta guardar la asistencia de Mat Pilates, vie 20 nov, 18:00. La guarda Daniela, o tú en la app Emma Pilates Staff: Perfil, «Ver la app como…».",
       ),
     ).toBeVisible();
     expect(sent.map(({ path }) => path)).toEqual([
@@ -128,7 +128,7 @@ describe("a Trainer with a class whose Attendance is not saved", () => {
 
     expect(
       await within(panel).findByText(
-        `Falta guardar la asistencia de Mat Pilates, vie 20 nov, 18:00, ${words}. La guarda Daniela, o tú en la app de Staff: Perfil, «Ver la app como…».`,
+        `Falta guardar la asistencia de Mat Pilates, vie 20 nov, 18:00, ${words}. La guarda Daniela, o tú en la app Emma Pilates Staff: Perfil, «Ver la app como…».`,
       ),
     ).toBeVisible();
   });
@@ -150,7 +150,7 @@ describe("a Trainer with a class whose Attendance is not saved", () => {
 
     expect(
       await within(panel).findByText(
-        "Falta guardar la asistencia de una de sus clases. La guarda Daniela, o tú en la app de Staff: Perfil, «Ver la app como…».",
+        "Falta guardar la asistencia de una de sus clases. La guarda Daniela, o tú en la app Emma Pilates Staff: Perfil, «Ver la app como…».",
       ),
     ).toBeVisible();
   });

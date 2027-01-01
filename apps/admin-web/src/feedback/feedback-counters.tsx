@@ -8,7 +8,7 @@ export function FeedbackCounters({ page }: { page: AdminFeedbackPageDto }) {
   return (
     <StatTiles className="grid-cols-3 gap-2">
       <StatTile
-        label="Sin leer"
+        label="Nuevos"
         icon={MessageSquare}
         figure={countFormat.format(page.newCount)}
       />

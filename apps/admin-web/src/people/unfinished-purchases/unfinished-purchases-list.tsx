@@ -65,7 +65,7 @@ function PurchaseActions({
         <Button asChild variant="neutral" size="sm">
           <a href={href} target="_blank" rel="noreferrer">
             <MessageSquare size={16} aria-hidden="true" />
-            Abrir WhatsApp
+            WhatsApp
           </a>
         </Button>
       )}
