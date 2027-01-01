@@ -57,10 +57,10 @@ const slot = {
 // shared 30 pt Lora title under the back arrow.
 const screens: [string, ComponentType<never>, object, string][] = [
   ["04", SessionDetailScreen as ComponentType<never>, { sessionId: "session-1" }, "Clase"],
-  ["06", RescheduleScreen as ComponentType<never>, { booking }, "Reprogramar clase"],
+  ["06", RescheduleScreen as ComponentType<never>, { booking }, "Cambiar clase"],
   ["09", PlanDetailScreen as ComponentType<never>, { planId: "plan-1" }, "Detalle del plan"],
   ["13", EvaluationAvailabilityScreen as ComponentType<never>, {}, "Evaluación nutricional"],
-  ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu cita"],
+  ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu evaluación"],
   ["22", EditProfileScreen as ComponentType<never>, {}, "Editar perfil"],
   ["24", CloseAccountScreen as ComponentType<never>, {}, "Cerrar mi cuenta"],
 ];

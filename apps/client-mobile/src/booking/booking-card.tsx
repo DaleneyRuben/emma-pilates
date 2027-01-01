@@ -4,6 +4,7 @@ import {
   Chevron,
   ClassThumb,
   colors,
+  ConfirmationSheet,
   formatCancellationWindow,
   formatStartTime,
   formatTimeRange,
@@ -68,7 +69,7 @@ export function useBookingAction({
           ? closed
             ? null
             : {
-                label: "Reprogramar",
+                label: "Cambiar clase",
                 onPress: onReschedule,
                 testID: `booking-reschedule-${item.bookingId}`,
               }
@@ -92,7 +93,7 @@ export function useBookingAction({
  * A row of Mis reservas' «Después» list (redesign C05, owner decision 6; kit
  * 25-mis-reservas): the class drawing, the day and hour first, the class and
  * «trainer · branch». A booking opens its class detail, where she cancels it;
- * inside the window it says the time left and keeps «Reprogramar» under it. A
+ * inside the window it says the time left and keeps «Cambiar clase» under it. A
  * waitlist place (C05l2) is a state label that opens nothing, with «Salir de
  * la lista de espera» under it.
  */
@@ -173,7 +174,10 @@ export function BookingRow({
           style={styles.rowLink}
           testID={link.testID}
         >
-          <Text variant="enlace-secundario">{link.label}</Text>
+          {/* CLI-023: what ends something is red; changing her class is not. */}
+          <Text tone={waitlist ? "destructivo" : undefined} variant="enlace-secundario">
+            {link.label}
+          </Text>
         </Pressable>
       )}
     </View>
@@ -206,6 +210,39 @@ export function CancelBookingFacts({
         text={guest ? "Podrás reservar otra clase" : "La clase vuelve a tu plan"}
       />
     </View>
+  );
+}
+
+/** Which place she gives up: she may hold several (rule R13). */
+export function LeaveWaitlistSheet({
+  onConfirm,
+  onDismiss,
+  place,
+}: {
+  onConfirm: (place: UpcomingBookingDto) => void;
+  onDismiss: () => void;
+  place: UpcomingBookingDto | null;
+}) {
+  return (
+    <ConfirmationSheet
+      confirmLabel="Sí, salir de la lista"
+      confirmTestID="booking-leave-confirm"
+      onConfirm={() => (place === null ? undefined : onConfirm(place))}
+      onDismiss={onDismiss}
+      testID="booking-leave-sheet"
+      title="¿Salir de la lista de espera?"
+      visible={place !== null}
+    >
+      {place === null ? null : (
+        <View style={styles.facts} testID="leave-waitlist-facts">
+          <SheetFact
+            icon="calendar"
+            note={`${place.trainerName} · ${place.branchName}`}
+            text={`${place.classTypeName} · ${formatDateTime(place.startsAt)}`}
+          />
+        </View>
+      )}
+    </ConfirmationSheet>
   );
 }
 

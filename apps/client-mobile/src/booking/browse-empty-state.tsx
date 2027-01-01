@@ -7,6 +7,8 @@ import {
   StateScreen,
 } from "@pilates/mobile-core";
 
+import { useWindowDimensions } from "react-native";
+
 import { useClientFetcher } from "../client-fetcher";
 
 const weekdayFormatter = new Intl.DateTimeFormat("es-BO", { timeZone: "UTC", weekday: "long" });
@@ -82,6 +84,9 @@ export function BrowseEmptyState({
   today: string;
 }) {
   const filtered = classTypeName !== undefined;
+  // CLI-051: a low or narrow phone keeps the sentence and its button in sight.
+  const { height, width } = useWindowDimensions();
+  const figureSize = width < 360 || height < 700 ? 104 : 148;
   const nextWithType = useNextDayWithClassType({
     branchId,
     classTypeId,
@@ -94,6 +99,7 @@ export function BrowseEmptyState({
     const day = selectedDate === today ? "Hoy" : `El ${dayName(selectedDate).split(" ")[0]}`;
     return (
       <StateScreen
+        figureSize={figureSize}
         // Boards C03b, C03c, 03Tc (audit row 20): the side drawing, not a disc.
         illustration={illustrations.empty}
         primaryAction={{ label: "Ver todas las clases", onPress: onShowAll }}
@@ -114,6 +120,7 @@ export function BrowseEmptyState({
   const next = dates[dates.indexOf(selectedDate) + 1];
   return (
     <StateScreen
+      figureSize={figureSize}
       illustration={illustrations.empty}
       primaryAction={
         next === undefined

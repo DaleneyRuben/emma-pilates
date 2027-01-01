@@ -40,7 +40,9 @@ export function BranchLine({
       testID="branch-fixed"
     >
       <Glyph color={colors.textMuted} name="pin" size={16} strokeWidth={1.5} />
-      <Text variant="compacto-600">{`Sucursal: ${name}`}</Text>
+      <Text variant="compacto">
+        Sucursal <Text variant="compacto-600">{name}</Text>
+      </Text>
     </View>
   );
 }

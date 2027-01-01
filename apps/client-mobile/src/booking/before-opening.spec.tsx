@@ -159,7 +159,7 @@ describe("before the studio opens booking", () => {
     await fireEvent.press(screen.getByTestId("tab-bookings"));
 
     expect(await screen.findByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Reprogramar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cambiar clase" })).toBeNull();
   });
 
   it("leaves an empty Mis reservas without a button", async () => {

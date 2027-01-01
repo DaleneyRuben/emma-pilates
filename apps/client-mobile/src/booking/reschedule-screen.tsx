@@ -127,10 +127,10 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
       }
       setFailure(
         bookingRejectionMessage(problemCode(response.data)) ??
-          "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
+          "No pudimos cambiar la clase. Inténtalo de nuevo.",
       );
     } catch (error) {
-      setFailure(actionFailure("No pudimos reprogramar la reserva.", error));
+      setFailure(actionFailure("No pudimos cambiar la clase.", error));
     } finally {
       setSubmitting(false);
     }
@@ -155,7 +155,7 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
-        title="Reprogramar clase"
+        title="Cambiar clase"
       />
       <FootScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
