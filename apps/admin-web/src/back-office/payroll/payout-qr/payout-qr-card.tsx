@@ -67,7 +67,7 @@ export function PayoutQrCard({
         : `: «${qr.reason}»${/[.!?…]$/.test(qr.reason) ? "" : "."}`;
     return (
       <InlineError still>
-        <strong className="tipo-compacto-500">
+        <strong className="tipo-titulo-fila">
           Le avisaste que su QR tiene un problema.
         </strong>{" "}
         {`Se lo avisaste a ${name} el ${formatListDate(qr.reportedAt)}${said} No mostramos este QR hasta que suba uno nuevo; cuando lo suba, aparece aquí.`}
