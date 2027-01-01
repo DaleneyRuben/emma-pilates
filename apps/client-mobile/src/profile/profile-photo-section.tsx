@@ -147,7 +147,6 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
               bordered
               compact
               danger
-              inkWords
               message={uploadFailed}
               soft
               style={styles.stretch}

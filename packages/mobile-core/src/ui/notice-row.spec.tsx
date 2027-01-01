@@ -139,4 +139,26 @@ describe("NoticeRow centred", () => {
       flexShrink: 1,
     });
   });
+
+  // Rule R07, option C (owner, 2027-01-01): no box, whatever else is asked for.
+  it.each([
+    {},
+    { bordered: true },
+    { bordered: true, compact: true, soft: true },
+    { strong: true },
+  ])("draws a failure with no box, on a rose disc and in red (%p)", async (asked) => {
+    const screen = await render(
+      <NoticeRow {...asked} danger message="La clase ya no tiene lugares." testID="failure" />,
+    );
+
+    expect(screen.getByTestId("failure")).toHaveStyle({
+      backgroundColor: "transparent",
+      paddingHorizontal: 0,
+    });
+    expect(screen.getByRole("alert")).toHaveStyle({ color: "#A04640", fontSize: 16 });
+    expect(screen.getByTestId("glyph-alert", { includeHiddenElements: true }).parent).toHaveStyle({
+      backgroundColor: "#EFE1DD",
+      width: 36,
+    });
+  });
 });
