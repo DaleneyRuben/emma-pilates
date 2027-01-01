@@ -77,7 +77,6 @@ function SalaryRow({
       name={name}
       onPress={onPay}
       selected={selected}
-      squareSelected
       testID={`salary-row-${row.statement.id}`}
     />
   );

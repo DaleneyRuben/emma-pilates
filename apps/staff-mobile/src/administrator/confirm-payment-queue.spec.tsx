@@ -142,9 +142,9 @@ describe("Confirmar pago, one payment after another", () => {
       fontFamily: "Oranienbaum_400Regular",
       fontSize: 38,
     });
-    // §4 and S10: one detail line, the short time.
+    // §4 and S10: one detail, the short time; large letters take a second line (STA-031).
     const detail = screen.getByText("Paquete de 8 clases · ayer, 19:40");
-    expect(detail.props.numberOfLines).toBe(1);
+    expect(detail.props.numberOfLines).toBe(2);
     expect(screen.getByText("Bs 560")).toBeOnTheScreen();
     expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     expect(screen.getByText("Paquete de 12 clases · hace 20 min")).toBeOnTheScreen();

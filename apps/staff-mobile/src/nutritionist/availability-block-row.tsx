@@ -1,5 +1,5 @@
 import { type AvailabilityBlockDto, formatListDate } from "@pilates/api-contracts";
-import { Chevron, colors, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { addCivilDays, displayTime, weekdayName, weekdayTag } from "./nutritionist-format";
@@ -88,7 +88,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   // Filled, the row keeps its words 16 pt inside.
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   // FIX-089: the weekday is a word in weight, with no tinted disc behind it.
   tag: { justifyContent: "center", width: 40 },
 });

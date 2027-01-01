@@ -25,7 +25,7 @@ export function PersonRow({
   amount,
   detail,
   detailIcon,
-  detailLines = 1,
+  detailLines = 2,
   detailSecond,
   detailSecondIcon,
   detailSecondLines = 1,
@@ -36,7 +36,6 @@ export function PersonRow({
   name,
   onPress,
   selected = false,
-  squareSelected = false,
   testID,
   trailing,
 }: {
@@ -45,7 +44,7 @@ export function PersonRow({
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
-  /** How many lines the quiet line may take: Facturas' NIT and plan need two (E-D16). */
+  /** How many lines the quiet line may take (STA-031): Facturas' NIT and plan need three with large letters. */
   detailLines?: number;
   /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
   detailSecond?: string;
@@ -63,8 +62,6 @@ export function PersonRow({
   name: string;
   onPress?: () => void;
   selected?: boolean;
-  /** Sueldos' open row is square, its words 12 inside (E-D31T, E-D32T). */
-  squareSelected?: boolean;
   testID?: string;
   trailing?: ReactNode;
 }) {
@@ -155,7 +152,7 @@ export function PersonRow({
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        selected && [chipStyles.boxSelected, styles.selected, squareSelected && styles.square],
+        selected && [chipStyles.boxSelected, styles.selected],
         pressed && styles.pressed,
       ]}
       testID={testID}
@@ -214,5 +211,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   selected: { borderRadius: radii.chosenRow, paddingHorizontal: spacing.lg },
-  square: { borderRadius: 0, paddingHorizontal: spacing.md },
 });
