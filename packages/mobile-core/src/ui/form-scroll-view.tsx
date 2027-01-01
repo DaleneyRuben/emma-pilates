@@ -22,6 +22,7 @@ import {
 import { MarkedFieldsContext, useRevealFirstError } from "./first-error";
 import { useFootFade } from "./foot-fade";
 import { useRevealAboveKeyboard } from "./keyboard-reveal";
+import { useEndOverNotice } from "./notice-room";
 import { useRevealOpened } from "./reveal-opened";
 import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
@@ -185,6 +186,8 @@ export function FormScrollView({
     { enabled: footFade },
   );
 
+  const overNotice = useEndOverNotice(scroller, end.handlers, footer === undefined);
+
   useEffect(() => {
     if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
   }, [revealTopOn, scroller]);
@@ -227,7 +230,7 @@ export function FormScrollView({
         }
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
-        {...end.handlers}
+        {...overNotice}
         onFocus={keepsAbove ? above.onFocus : undefined}
         ref={scroller}
         showsVerticalScrollIndicator={false}

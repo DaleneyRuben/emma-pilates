@@ -1,13 +1,21 @@
 import {
   createContext,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
-import type { LayoutChangeEvent } from "react-native";
+import type {
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollView,
+  ScrollViewProps,
+} from "react-native";
 
 import { spacing } from "./tokens";
 
@@ -38,4 +46,51 @@ export function useTakeNoticeRoom(): (event: LayoutChangeEvent) => void {
     (event: LayoutChangeEvent) => setHeight?.(event.nativeEvent.layout.height),
     [setHeight],
   );
+}
+
+/**
+ * For a scroll view that ends with the notice's room (`useNoticeRoom`): when a
+ * notice comes up over its last row or button, it scrolls to its new end, so
+ * they stand clear (UI audit, STA-036). Someone reading further up is not
+ * moved. Spread the returned handlers on the scroll view, over its own.
+ * `enabled` is false where the scroll does not take the room.
+ */
+export function useEndOverNotice(
+  scrollerRef: RefObject<ScrollView | null>,
+  { onContentSizeChange, onLayout, onScroll, scrollEventThrottle }: ScrollViewProps = {},
+  enabled = true,
+) {
+  const room = useNoticeRoom();
+  const content = useRef(0);
+  const offset = useRef(0);
+  const viewport = useRef(0);
+  /** The content's height before the notice, while its end waits for the new room. */
+  const covered = useRef<number | null>(null);
+
+  useEffect(() => {
+    const atEnd = offset.current + viewport.current >= content.current - room;
+    covered.current = enabled && room > 0 && viewport.current > 0 && atEnd ? content.current : null;
+  }, [enabled, room]);
+
+  return {
+    onContentSizeChange: (width: number, height: number) => {
+      const before = covered.current;
+      covered.current = null;
+      content.current = height;
+      // More than the room is something else that came in, such as new rows.
+      if (before !== null && height <= before + room + 1) {
+        scrollerRef.current?.scrollToEnd({ animated: true });
+      }
+      onContentSizeChange?.(width, height);
+    },
+    onLayout: (event: LayoutChangeEvent) => {
+      viewport.current = event.nativeEvent.layout.height;
+      onLayout?.(event);
+    },
+    onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      offset.current = event.nativeEvent.contentOffset.y;
+      onScroll?.(event);
+    },
+    scrollEventThrottle: scrollEventThrottle ?? 16,
+  };
 }

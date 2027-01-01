@@ -1,8 +1,10 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import type { PropsWithChildren } from "react";
+import { ScrollView, StyleSheet } from "react-native";
 
 import { FootScrollView } from "./foot-scroll";
-import { Screen } from "./screen";
+import { FormScrollView } from "./form-scroll-view";
+import { BandScrollView, Screen } from "./screen";
 import { UndoToast } from "./undo-toast";
 
 function Page({ notice }: { notice: boolean }) {
@@ -31,5 +33,81 @@ describe("a notice over the foot", () => {
 
     await screen.rerender(<Page notice={false} />);
     expect(endOf(screen)).toBe(before);
+  });
+});
+
+const scrolls = {
+  BandScrollView: (notice: boolean) => (
+    <Shown notice={notice}>
+      <BandScrollView testID="list">{null}</BandScrollView>
+    </Shown>
+  ),
+  FootScrollView: (notice: boolean) => (
+    <Shown notice={notice}>
+      <FootScrollView testID="list">{null}</FootScrollView>
+    </Shown>
+  ),
+  FormScrollView: (notice: boolean) => (
+    <Shown notice={notice}>
+      <FormScrollView testID="list">{null}</FormScrollView>
+    </Shown>
+  ),
+};
+
+function Shown({ children, notice }: PropsWithChildren<{ notice: boolean }>) {
+  return (
+    <Screen>
+      {children}
+      {notice ? <UndoToast onAction={jest.fn()} onExpire={jest.fn()} title="Guardado" /> : null}
+    </Screen>
+  );
+}
+
+// Device round, E-F19a: «Guardar» stayed under the notice that said it was saved.
+describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s", (kind) => {
+  afterEach(() => jest.restoreAllMocks());
+
+  /** A notice 52 pt high over a scroll 600 high with `content` in it, moved to `y`. */
+  async function notify(content: number, y: number, grown = content + 68) {
+    const toEnd = jest
+      .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    toEnd.mockClear();
+    const screen = await render(scrolls[kind](false));
+    const list = () => screen.getByTestId(kind === "FormScrollView" ? "list-scroll" : "list");
+    await fireEvent(list(), "layout", {
+      nativeEvent: { layout: { height: 600, width: 358, x: 0, y: 0 } },
+      persist: () => undefined,
+    });
+    await fireEvent(list(), "contentSizeChange", 358, content);
+    await fireEvent.scroll(list(), {
+      nativeEvent: {
+        contentOffset: { x: 0, y },
+        contentSize: { height: content, width: 358 },
+        layoutMeasurement: { height: 600, width: 358 },
+      },
+    });
+    await screen.rerender(scrolls[kind](true));
+    await fireEvent(screen.getByTestId("undo-toast"), "layout", {
+      nativeEvent: { layout: { height: 52, width: 358, x: 16, y: 700 } },
+    });
+    await fireEvent(list(), "contentSizeChange", 358, grown);
+    return toEnd;
+  }
+
+  it("moves up over a notice that covers it", async () => {
+    expect(await notify(900, 300)).toHaveBeenCalledWith({ animated: true });
+  });
+
+  it("moves up where all of it fitted without scrolling", async () => {
+    expect(await notify(600, 0)).toHaveBeenCalledWith({ animated: true });
+  });
+
+  it("does not move someone reading further up", async () => {
+    expect(await notify(900, 100)).not.toHaveBeenCalled();
+  });
+
+  it("does not follow rows that come in with the notice", async () => {
+    expect(await notify(900, 300, 1400)).not.toHaveBeenCalled();
   });
 });

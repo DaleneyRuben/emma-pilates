@@ -2,8 +2,10 @@ import {
   cloneElement,
   createContext,
   type ReactNode,
+  type Ref,
   type RefObject,
   useContext,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -38,7 +40,7 @@ import {
   type NoticeStore,
   OuterNoticesContext,
 } from "./notice-layer";
-import { NoticeRoom, useNoticeRoom } from "./notice-room";
+import { NoticeRoom, useEndOverNotice, useNoticeRoom } from "./notice-room";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
@@ -352,22 +354,32 @@ export function useFootScroll({
 export function BandScrollView({
   contentContainerStyle,
   onScroll,
+  ref,
   refreshControl,
   style,
   ...props
-}: ScrollViewProps) {
+}: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const [scrolled, setScrolled] = useState(false);
   const bleed = useBandScroll();
   const foot = useFootScroll({
     contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
     style: [bleed.style, style],
   });
+  const scroller = useRef<ScrollView>(null);
+  useImperativeHandle(ref, () => scroller.current as ScrollView, []);
+  const end = useEndOverNotice(scroller, {
+    ...props,
+    onScroll: (event) => {
+      setScrolled(event.nativeEvent.contentOffset.y > 0);
+      onScroll?.(event);
+    },
+  });
   return (
     <>
       <ScrollView
-        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         {...props}
+        {...end}
         contentContainerStyle={foot.contentContainerStyle}
         refreshControl={
           // The pull spinner starts under the status bar, not behind it.
@@ -375,10 +387,7 @@ export function BandScrollView({
             ? refreshControl
             : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
         }
-        onScroll={(event) => {
-          setScrolled(event.nativeEvent.contentOffset.y > 0);
-          onScroll?.(event);
-        }}
+        ref={scroller}
         style={foot.style}
       />
       <StatusVeil onScreen visible={scrolled} />
