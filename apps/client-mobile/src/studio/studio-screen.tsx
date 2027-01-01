@@ -1,6 +1,5 @@
 import { useListBranches } from "@pilates/api-contracts";
 import {
-  LoadingState,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -17,6 +16,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { ProfileRow, ProfileRowCard } from "../profile/profile-rows";
 import { BranchCard } from "./branch-card";
 import { RuleRow } from "./rule-row";
+import { StudioLoading } from "./studio-loading";
 import { firstClassTips } from "./studio-rules";
 
 type StudioNavigation = { goBack: () => void; navigate: (route: "StudioRules") => void };
@@ -56,7 +56,7 @@ export function StudioScreen() {
       />
       {list === null ? (
         branches.isPending ? (
-          <LoadingState label="Cargando el estudio" shape="detail" />
+          <StudioLoading />
         ) : (
           <QueryFailure
             label="No pudimos cargar el estudio."
