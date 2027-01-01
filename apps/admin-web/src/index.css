@@ -236,6 +236,43 @@
   }
 }
 
+/*
+ * Short fields side by side: names, boxes and, under the whole row, their
+ * errors. On a phone narrower than 375 px each goes on its own line, with
+ * its error right under it. `--campos` sets how many (2), `--campo` how wide.
+ */
+@utility fila-de-campos {
+  display: grid;
+  gap: 14px 10px;
+
+  @media (width >= 375px) {
+    grid-template-columns: repeat(
+      var(--campos, 2),
+      var(--campo, minmax(0, 1fr))
+    );
+    row-gap: 6px;
+
+    & > * {
+      /* Over the column each field is on its own. */
+      display: contents !important;
+    }
+
+    & > * > * {
+      grid-row: 2;
+    }
+
+    & > * > label {
+      grid-row: 1;
+      align-self: end;
+    }
+
+    & > * > :is([data-slot="form-message"], [role="alert"]) {
+      grid-row: auto;
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

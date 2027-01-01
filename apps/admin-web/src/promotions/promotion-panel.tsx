@@ -267,7 +267,7 @@ export function PromotionPanelForm({
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2.5">
+          <div className="fila-de-campos">
             <FormField
               control={form.control}
               name="displayStartsOn"
