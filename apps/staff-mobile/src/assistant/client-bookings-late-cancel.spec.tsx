@@ -33,7 +33,7 @@ describe("Assistant late cancellation (E-R13)", () => {
     await fireEvent.press(await screen.findByTestId("booking-cancel-booking-soon"));
     const sheet = within(await screen.findByTestId("assistant-cancel-booking-sheet"));
     expect(sheet.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
-    expect(sheet.getByText("Faltan menos de 2 h 30 para la clase.")).toBeOnTheScreen();
+    expect(sheet.getByText("Faltan menos de 2 h 30 para la clase")).toBeOnTheScreen();
     expect(sheet.getByText(/^Mat Pilates · Hoy, \d\d:\d\d$/)).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }));
     await waitFor(() => expect(late).toHaveBeenCalledTimes(1));

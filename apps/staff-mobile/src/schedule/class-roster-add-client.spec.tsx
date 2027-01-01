@@ -264,7 +264,7 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     expect(
       confirm.getByText(/^¿Reservar a Lucía Fernández en Reformer Pilates, hoy \d{2}:\d{2}\?$/),
     ).toBeOnTheScreen();
-    await fireEvent.press(confirm.getByRole("button", { name: "Reservar a Lucía" }));
+    await fireEvent.press(confirm.getByRole("button", { name: "Sí, reservar a Lucía" }));
 
     await waitFor(() => expect(book).toHaveBeenCalledTimes(1));
     const [init] = book.mock.calls[0] as unknown as [RequestInit];
@@ -282,7 +282,7 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     const sheet = await search(screen, "Agregar una clienta");
     await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
     const confirm = within(await screen.findByTestId("add-client-confirm"));
-    await fireEvent.press(confirm.getByRole("button", { name: "Reservar a Lucía" }));
+    await fireEvent.press(confirm.getByRole("button", { name: "Sí, reservar a Lucía" }));
 
     expect(await confirm.findByText("Ya tiene esta clase reservada.")).toBeOnTheScreen();
   });
@@ -301,7 +301,7 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     const confirm = within(await screen.findByTestId("add-client-confirm"));
     expect(confirm.getByText("¿Anotar a Lucía Fernández en la lista de espera?")).toBeOnTheScreen();
     expect(confirm.getByText("Queda 2.ª en la lista.")).toBeOnTheScreen();
-    await fireEvent.press(confirm.getByRole("button", { name: "Anotar en lista de espera" }));
+    await fireEvent.press(confirm.getByRole("button", { name: "Sí, anotar en lista de espera" }));
 
     await waitFor(() => expect(join).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByTestId("add-client-confirm")).toBeNull());

@@ -67,7 +67,7 @@ export function ErasePauseNote({
       <OutlinedButton label="Borrar nota" onPress={() => setAsking(true)} tone="error" />
       <ConfirmationSheet
         busy={busy}
-        confirmLabel="Borrar nota"
+        confirmLabel="Sí, borrar nota"
         onConfirm={() => void erase()}
         onDismiss={() => {
           setAsking(false);

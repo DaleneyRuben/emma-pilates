@@ -107,7 +107,7 @@ export function AddClientSheets({
       />
       <ConfirmationSheet
         busy={busy}
-        confirmLabel={klass.full ? "Anotar en lista de espera" : `Reservar a ${first}`}
+        confirmLabel={klass.full ? "Sí, anotar en lista de espera" : `Sí, reservar a ${first}`}
         confirmTestID="add-client-confirm-action"
         note={klass.full ? `Queda ${klass.nextPosition}.ª en la lista.` : undefined}
         onConfirm={() => void confirm()}

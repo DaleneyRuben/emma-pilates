@@ -155,7 +155,7 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     const sheet = within(await screen.findByTestId("release-evaluation-sheet"));
     expect(sheet.getByText("¿Liberar este horario?")).toBeOnTheScreen();
     expect(sheet.getByText("Hoy, 10:30 · Isabel Arce")).toBeOnTheScreen();
-    expect(sheet.getByText("Le avisamos y elige otro turno")).toBeOnTheScreen();
+    expect(sheet.getByText("Le avisamos y elige otro horario")).toBeOnTheScreen();
     expect(sheet.getByText("No se puede deshacer.")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, liberar horario" }));
 
@@ -210,7 +210,7 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(sheet.getByText("Hoy, 16:00 · Sofía Guzmán")).toBeOnTheScreen();
     expect(sheet.getByText("Le avisamos y el horario queda libre")).toBeOnTheScreen();
     expect(
-      sheet.getByText("Puede reservar otra dentro de las fechas de su plan."),
+      sheet.getByText("Puede reservar otra dentro de las fechas de su plan"),
     ).toBeOnTheScreen();
     expect(sheet.getByText("No se puede deshacer.")).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar evaluación" }));

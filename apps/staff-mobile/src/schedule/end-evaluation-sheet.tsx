@@ -41,7 +41,7 @@ export function EndEvaluationSheet({
         <SheetFact icon="calendar" text={sheetWhen(evaluation)} />
         <SheetFact
           icon="bell"
-          text={paid ? "Le avisamos y elige otro turno" : "Le avisamos y el horario queda libre"}
+          text={paid ? "Le avisamos y elige otro horario" : "Le avisamos y el horario queda libre"}
         />
         {paid ? null : (
           <SheetFact
@@ -49,7 +49,7 @@ export function EndEvaluationSheet({
             text={
               awaitsPayment(evaluation)
                 ? "Su pago aún no está aprobado: queda rechazado"
-                : "Puede reservar otra dentro de las fechas de su plan."
+                : "Puede reservar otra dentro de las fechas de su plan"
             }
           />
         )}

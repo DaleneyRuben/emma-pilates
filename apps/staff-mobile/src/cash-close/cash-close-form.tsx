@@ -288,7 +288,7 @@ export function CashCloseForm({
       )}
       <ConfirmationSheet
         busy={submitting}
-        confirmLabel="Cerrar caja"
+        confirmLabel="Sí, cerrar caja"
         confirmTestID="cash-close-confirm"
         note={
           countedCentavos === null

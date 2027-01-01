@@ -109,7 +109,7 @@ describe("closing the purchase that stops a sale", () => {
     expect(sheet.queryByText(/Subió una foto/)).toBeNull();
     expect(closed).not.toHaveBeenCalled();
 
-    await fireEvent.press(sheet.getByRole("button", { name: "Cerrar compra" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cerrar compra" }));
 
     expect(await screen.findByText("Compra cerrada. Ya puedes cobrarle.")).toBeOnTheScreen();
     expect(closed).toHaveBeenCalledTimes(1);
@@ -134,7 +134,7 @@ describe("closing the purchase that stops a sale", () => {
     await fireEvent.press(await screen.findByRole("radio", { name: /^QR/ }));
     await screen.findByText(inTheWay);
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar su compra" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar compra" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cerrar compra" }));
 
     expect(await screen.findByText("Compra cerrada. Ya puedes cobrarle.")).toBeOnTheScreen();
     expect(closed).toHaveBeenCalledTimes(1);
@@ -178,19 +178,19 @@ describe("closing the purchase that stops a sale", () => {
     const { screen } = await askToClose({
       close: () => jsonResponse({ code: "service_unavailable" }, 503),
     });
-    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar compra" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cerrar compra" }));
 
     expect(
       await screen.findByText("No pudimos cerrar la compra. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Cerrar compra" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Sí, cerrar compra" })).toBeEnabled();
   });
 
   it("leaves it to the Administrator when the receipt came first", async () => {
     const { screen } = await askToClose({
       close: () => jsonResponse({ code: "purchase_intent_not_open" }, 409),
     });
-    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar compra" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cerrar compra" }));
 
     expect(await screen.findByText("Valentina ya envió su comprobante")).toBeOnTheScreen();
     expect(

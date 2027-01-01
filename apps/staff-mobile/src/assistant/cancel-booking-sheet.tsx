@@ -5,7 +5,6 @@ import {
   formatCancellationWindow,
   formatSessionDate,
   formatTimeRange,
-  Text,
   SheetFact,
 } from "@pilates/mobile-core";
 
@@ -46,7 +45,7 @@ export function CancelBookingSheet({
   return (
     <ConfirmationSheet
       busy={busy}
-      confirmLabel={late ? "Sí, cancelar y descontar la clase" : "Sí, cancelar la reserva"}
+      confirmLabel={late ? "Sí, cancelar y descontar la clase" : "Sí, cancelar reserva"}
       onConfirm={onConfirm}
       onDismiss={onDismiss}
       testID="assistant-cancel-booking-sheet"
@@ -55,13 +54,16 @@ export function CancelBookingSheet({
     >
       {choice === null ? null : (
         <>
-          {/* The board's order: the line that adds a fact, then the class. */}
-          <Text variant="cuerpo">
-            {late
-              ? `Faltan menos de ${formatCancellationWindow(choice.windowMinutes)} para la clase.`
-              : "La clase vuelve a su plan."}
-          </Text>
+          {/* R13: which class it is, then what happens, each on its row. */}
           <SheetFact icon="calendar" text={classLine(choice.item)} />
+          <SheetFact
+            icon={late ? "clock" : "undo"}
+            text={
+              late
+                ? `Faltan menos de ${formatCancellationWindow(choice.windowMinutes)} para la clase`
+                : "La clase vuelve a su plan"
+            }
+          />
         </>
       )}
     </ConfirmationSheet>

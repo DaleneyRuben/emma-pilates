@@ -148,7 +148,7 @@ export function ViewAsScreen() {
       {/* S24's sheet (UX-002): the solid action, since starting is not destructive. */}
       <ConfirmationSheet
         busy={busy}
-        confirmLabel={`Ver como ${firstName}`}
+        confirmLabel={`Sí, ver como ${firstName}`}
         confirmTestID="view-as-confirm"
         onConfirm={() => void start()}
         onDismiss={() => setConfirming(null)}
