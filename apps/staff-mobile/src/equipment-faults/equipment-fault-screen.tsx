@@ -134,10 +134,11 @@ export function EquipmentFaultScreen({
             {/* Redesign E-H07, E-D38: the Branch is in the subtitle, not a fact. */}
           </View>
           {failed ? (
-            // E-D38b: the ruled kit aviso, a Destructivo glyph and ink words.
+            // E-D38b: the one error notice, all in Destructivo (R07).
             <View accessibilityRole="alert">
               <NoticeRow
                 bordered
+                danger
                 message="No pudimos marcar resuelta la falla. Inténtalo de nuevo."
                 testID="fault-resolve-failure"
               />

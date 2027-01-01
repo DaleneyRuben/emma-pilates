@@ -7,10 +7,10 @@ import {
   type TriageFeedbackDtoStatus,
 } from "@pilates/api-contracts";
 import {
+  NoticeRow,
   BrandToast,
   colors,
   FormField,
-  InlineError,
   LoadingState,
   PersonAvatar,
   PrimaryButton,
@@ -118,7 +118,9 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
             }}
             value={note}
           />
-          {failed ? <InlineError>No pudimos guardar. Inténtalo de nuevo.</InlineError> : null}
+          {failed ? (
+            <NoticeRow bordered danger message="No pudimos guardar. Inténtalo de nuevo." />
+          ) : null}
         </View>
         {footer}
       </ClippedFormScrollView>

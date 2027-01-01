@@ -20,7 +20,6 @@ import {
   Screen,
   spacing,
   StaffFace,
-  Text,
   useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -257,9 +256,7 @@ export function AssistantSessionDetailScreen({
             ) : null}
             {/* Redesign E-R03–R05: the state or the button alone, no loose lines. */}
             {booked ? (
-              <Text style={styles.note} variant="secundario">
-                {alreadyBooked}
-              </Text>
+              <NoticeRow icon="info" message={alreadyBooked ?? ""} />
             ) : planStartsOn !== null && !waitlisted ? (
               <NoticeRow
                 icon="info"
@@ -272,9 +269,7 @@ export function AssistantSessionDetailScreen({
               </>
             ) : full ? (
               waitlisted ? (
-                <Text style={styles.note} variant="secundario">
-                  {alreadyWaiting}
-                </Text>
+                <NoticeRow icon="info" message={alreadyWaiting ?? ""} />
               ) : waitlistClosed ? (
                 <NoticeRow icon="info" message={waitlistClosedLine} />
               ) : (
@@ -320,6 +315,5 @@ export function AssistantSessionDetailScreen({
 const styles = StyleSheet.create({
   column: { gap: 0 },
   gapped: { gap: spacing.md },
-  note: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

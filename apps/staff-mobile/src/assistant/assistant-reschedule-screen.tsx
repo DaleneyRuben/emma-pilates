@@ -6,6 +6,7 @@ import {
   type SessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import {
+  NoticeRow,
   colors,
   radii,
   boliviaCivilDate,
@@ -15,7 +16,6 @@ import {
   FootScrollView,
   formatTimeRange,
   hasStarted,
-  InlineError,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -179,17 +179,11 @@ export function AssistantRescheduleScreen({
               ))}
             </RowCard>
           )}
-          {failure !== null && !offered ? (
-            <View style={styles.card}>
-              <InlineError>{failure}</InlineError>
-            </View>
-          ) : null}
+          {failure !== null && !offered ? <NoticeRow bordered danger message={failure} /> : null}
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           {offered ? (
             <View style={bodyScroll.end} testID="reschedule-actions">
-              {failure !== null ? (
-                <InlineError style={styles.failure}>{failure}</InlineError>
-              ) : null}
+              {failure !== null ? <NoticeRow bordered danger message={failure} /> : null}
               <PrimaryButton
                 busy={submitting}
                 disabled={selectedId === null}
@@ -253,7 +247,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
-  failure: { textAlign: "center" },
   // R05: level with the class beside it.
   places: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },

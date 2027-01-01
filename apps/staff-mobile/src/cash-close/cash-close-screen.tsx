@@ -173,6 +173,7 @@ export function CashCloseScreen() {
         <NoticeRow
           bordered={notice.plain !== true}
           compact={notice.info}
+          danger={!notice.info}
           icon={notice.info ? "info" : "alert"}
           message={notice.message}
           testID="cash-close-notice"

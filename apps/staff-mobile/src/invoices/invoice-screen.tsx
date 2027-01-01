@@ -53,10 +53,6 @@ const pickerFailure = "No pudimos abrir tus archivos. Inténtalo de nuevo.";
 // FIX-049: a build made before expo-document-picker has no file picker.
 const pdfNeedsUpdate = "Para subir un PDF, actualiza la app. Mientras tanto puedes subir una foto.";
 
-// Audit 2-109: these say how the payment stands, not that something failed, so
-// only their icon is red (E-D19e, E-D22b, E-D22b2, E-D22b3).
-const plainRefusals = new Set<string>([pdfNeedsUpdate, ...Object.values(conflicts)]);
-
 const isConflict = (code: string | null): boolean => code !== null && conflicts[code] !== undefined;
 
 const failureOf = (error: unknown): string =>
@@ -224,7 +220,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow bordered danger={!plainRefusals.has(shownFailure)} message={shownFailure} />
+        <NoticeRow bordered danger message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the

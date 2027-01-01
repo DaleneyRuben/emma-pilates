@@ -230,9 +230,9 @@ describe("Cerrar caja (S25)", () => {
       ).toBeOnTheScreen(),
     );
     expect(screen.queryByTestId("cash-close-confirm")).toBeNull();
-    // E-S07a: the ruled kit aviso, its words in cuerpo ink.
+    // R07: the one error notice, its words in Destructivo.
     expect(screen.getByText("No pudimos cerrar la caja. Inténtalo de nuevo.")).toHaveStyle({
-      color: "#4A4A4A",
+      color: "#A04640",
       fontSize: 16,
     });
     expect(screen.queryByLabelText("Caja cerrada")).toBeNull();
