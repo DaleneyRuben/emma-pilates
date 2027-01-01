@@ -149,7 +149,7 @@ function StaffPayMonth({
   }
   if (query.data === undefined) {
     return (
-      <LoadingTiles count={3} rows={5}>
+      <LoadingTiles count={3} rows={5} stacked>
         Cargando los sueldos…
       </LoadingTiles>
     );
