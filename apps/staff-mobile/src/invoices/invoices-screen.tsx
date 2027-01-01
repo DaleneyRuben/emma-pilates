@@ -111,7 +111,7 @@ export function InvoicesScreen() {
             accessibilityLabel={`${invoice.clientName}, ${detailOf(invoice, filter)}`}
             amount={formatMoney(invoice.amountDueCentavos)}
             detail={detailOf(invoice, filter)}
-            detailLines={2}
+            detailLines={3}
             key={invoice.paymentId}
             name={invoice.clientName}
             onPress={() =>

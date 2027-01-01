@@ -1,5 +1,5 @@
 import type { NutritionistAgendaEntryDto } from "@pilates/api-contracts";
-import { Chevron, colors, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -107,7 +107,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   // Filled, the row keeps its words 16 pt inside.
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   timeColumn: { flexShrink: 0, gap: spacing.xxs, minWidth: 60 },
   title: {
     alignItems: "center",

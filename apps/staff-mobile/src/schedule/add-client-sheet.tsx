@@ -26,7 +26,12 @@ import {
   planStartsAfter,
 } from "../assistant/bookable-classes";
 import { bookingRefusalOf } from "../assistant/booking-refusals";
-import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
+import {
+  ClientSearchField,
+  SearchHint,
+  SearchingClients,
+  useClientSearch,
+} from "../assistant/client-search-parts";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow, personRowLine } from "../ui/person-row";
@@ -150,7 +155,7 @@ function SearchSheet({
         <ClientSearchField search={search} />
       </View>
       {!searching ? null : results.isPending ? (
-        <SearchHint accessibilityLabel="Buscando clientas">Buscando…</SearchHint>
+        <SearchingClients />
       ) : results.isError || results.data.status !== 200 ? (
         <QueryFailure label="No pudimos buscar clientas." onRetry={() => void results.refetch()} />
       ) : results.data.data.length === 0 ? (

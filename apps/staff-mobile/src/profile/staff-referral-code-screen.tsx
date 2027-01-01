@@ -19,6 +19,7 @@ import { Share, StyleSheet, View } from "react-native";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { ReviewColumn } from "../ui/review-column";
 
 const noticeMilliseconds = 3000;
 
@@ -45,7 +46,12 @@ export function StaffReferralCodeScreen() {
   const [notice, setNotice] = useState<string | undefined>();
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
   const header = (
-    <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Tu código de referido" />
+    <BackBar
+      column
+      back="Perfil"
+      onBack={() => navigation.goBack()}
+      title="Tu código de referido"
+    />
   );
 
   if (own.isPending) {
@@ -69,28 +75,31 @@ export function StaffReferralCodeScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <ShareableReferralCodeCard
-          code={code}
-          fetcher={fetcher}
-          invitees="clientas"
-          onChanged={() => setNotice("Código actualizado")}
-          onCopied={() => setNotice("Código copiado")}
-          onShare={() => void Share.share({ message: shareMessage(code) })}
-        />
-        <RowCard heading="Cómo funciona" inset="fact" headingRoom={spacing.xxs}>
-          {steps.map((step, index) => (
-            <View key={step} style={styles.row}>
-              <Text style={styles.number} variant="cifra">
-                {String(index + 1)}
-              </Text>
-              <Text style={styles.label} variant="cuerpo">
-                {step}
-              </Text>
-            </View>
-          ))}
-        </RowCard>
-      </FootScrollView>
+      <ReviewColumn>
+        {" "}
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          <ShareableReferralCodeCard
+            code={code}
+            fetcher={fetcher}
+            invitees="clientas"
+            onChanged={() => setNotice("Código actualizado")}
+            onCopied={() => setNotice("Código copiado")}
+            onShare={() => void Share.share({ message: shareMessage(code) })}
+          />
+          <RowCard heading="Cómo funciona" inset="fact" headingRoom={spacing.xxs}>
+            {steps.map((step, index) => (
+              <View key={step} style={styles.row}>
+                <Text style={styles.number} variant="cifra">
+                  {String(index + 1)}
+                </Text>
+                <Text style={styles.label} variant="cuerpo">
+                  {step}
+                </Text>
+              </View>
+            ))}
+          </RowCard>
+        </FootScrollView>
+      </ReviewColumn>
       {toast === null ? null : <BrandToast onClose={() => setNotice(undefined)} title={toast} />}
     </Screen>
   );
@@ -105,6 +114,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
+    paddingVertical: spacing.sm,
   },
   screen: { paddingHorizontal: spacing.lg },
 });

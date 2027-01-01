@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -83,7 +83,10 @@ describe("Cancelar una clase (S13)", () => {
       "accessibilityState",
       { selected: true },
     );
-    expect(screen.getByText("Este día no hay clases")).toBeOnTheScreen();
+    // STA-035: on a short phone it scrolls, so the button clears the bar.
+    expect(
+      within(screen.getByTestId("cancel-class-empty")).getByText("Este día no hay clases"),
+    ).toBeOnTheScreen();
     // Boards E-D13*: the side drawing in a 104 pt disc.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
       width: (240 * 104) / 148,

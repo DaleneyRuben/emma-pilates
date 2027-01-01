@@ -49,7 +49,7 @@ export function PaidEvaluationsScreen({ route }: { route: { params: PaidPeriod }
 
   return (
     <WideScreens>
-      <Screen decoration={tablet ? "rama" : "none"} style={styles.screen}>
+      <Screen style={styles.screen}>
         <FootColumn style={styles.body}>
           <ScreenHeader
             backLabel={backLabel}

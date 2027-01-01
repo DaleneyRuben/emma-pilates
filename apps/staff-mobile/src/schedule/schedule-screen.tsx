@@ -28,7 +28,6 @@ import { StyleSheet, View } from "react-native";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { ClassRosterPanel } from "./class-roster-screen";
-import { ReviewColumn } from "../administrator/review-pieces";
 import { EvaluationsDayList } from "./evaluations-day-list";
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { readFailed } from "../query-reads";
@@ -44,6 +43,7 @@ import { ClassDayCards } from "../ui/class-day-cards";
 import { useMinuteClock } from "../ui/use-minute-clock";
 import { scheduleCancelledRows, ScheduleClassRow, ScheduleNextClass } from "./schedule-class-card";
 import { EquipmentFaultsRow } from "../equipment-faults/equipment-faults-row";
+import { ReviewColumn } from "../ui/review-column";
 import { ScheduleWeek } from "./schedule-week";
 import { useScheduleDays } from "./use-schedule-days";
 
@@ -118,7 +118,10 @@ export function ScheduleScreen() {
   const evaluations = !selling && view === "evaluations";
   const split = !evaluations && tablet && (panel.chosenId !== null || loadingDay);
 
-  const header = <RootHeader eyebrow={eyebrow} title="Horario" />;
+  // The evaluations stand in the 560 column, and the title with them (rule R01).
+  const header = (
+    <RootHeader eyebrow={eyebrow} tabletWidth={evaluations ? 560 : undefined} title="Horario" />
+  );
   if (branches.isPending) {
     return (
       <Screen style={styles.screen}>
@@ -275,7 +278,8 @@ export function ScheduleScreen() {
   );
   if (split) {
     return (
-      <Screen style={styles.screen}>
+      // R04: no branch behind the class's list.
+      <Screen decoration="none" style={styles.screen}>
         <ListDetail
           detail={
             chosen === undefined ? (

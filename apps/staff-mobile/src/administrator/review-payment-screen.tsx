@@ -15,6 +15,7 @@ import type { ReviewPaymentParams } from "../navigation/staff-route-params";
 import { useStaffFetcher } from "../staff-fetcher";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { ReviewColumn, useColumnWidth } from "../ui/review-column";
 import { PaymentInvoiceStep } from "./payment-invoice-step";
 import {
   decidedToast,
@@ -26,7 +27,6 @@ import {
 } from "./payment-queue";
 import { type PaymentDecided, PaymentReview } from "./payment-review";
 import type { PaymentsNotice } from "./pending-payments-screen";
-import { ReviewColumn } from "./review-pieces";
 
 type ReviewNavigation = {
   getState: () => { routes: readonly { name: string }[] } | undefined;
@@ -63,6 +63,7 @@ export function ReviewPaymentScreen({
   route: { params: ReviewPaymentParams };
 }) {
   const navigation = useNavigation<ReviewNavigation>();
+  const columnWidth = useColumnWidth();
   const inPanel = useInDetailPanel() && onQueueMove !== undefined;
   const back = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
@@ -117,7 +118,12 @@ export function ReviewPaymentScreen({
     const { go, payment } = invoiceFor;
     return (
       <Screen style={styles.screen}>
-        <ScreenHeader backLabel={back} onBack={go} testID="back-bar-block" />
+        <ScreenHeader
+          backLabel={back}
+          onBack={go}
+          tabletWidth={columnWidth}
+          testID="back-bar-block"
+        />
         <ReviewColumn>
           <ClippedFormScrollView>
             <PaymentInvoiceStep

@@ -124,6 +124,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 backLabel={previous === undefined ? undefined : payPeriodHeading(statement).label}
                 onBack={() => navigation.goBack()}
                 subtitle={view.subtitle}
+                tabletWidth={tablet ? 560 : undefined}
                 title={view.title}
               />
               <FootColumnScrollView
@@ -138,7 +139,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 {days.map((day) => (
                   <View key={day.title}>
                     <View style={styles.dayStrip} testID="pay-day-strip">
-                      <CardLabel end={`${day.lines.length} · ${formatMoney(day.centavos)}`}>
+                      <CardLabel end={`${day.lines.length} · ${formatMoney(day.centavos)}`} title>
                         {day.title}
                       </CardLabel>
                     </View>
@@ -173,5 +174,5 @@ const styles = StyleSheet.create({
   },
   rowBody: { flex: 1, gap: 2 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

@@ -82,12 +82,9 @@ export function commentTime(createdAt: string, now: Date): string {
 export const commentSentAt = (createdAt: string) =>
   `${commentDay(createdAt)} · ${clock(new Date(createdAt))}`;
 
-/** «Clienta · ana@example.com» under the sender's name (E-F19), a Role in the person's gender. */
-export const senderLine = (comment: AdminFeedbackDto) => {
-  const role =
-    comment.role === "client" ? "Clienta" : staffRoleLabel(comment.role, comment.senderGender);
-  return `${role} · ${comment.senderEmail}`;
-};
+/** «Clienta» under the sender's name (E-F19), a Role in the person's gender. */
+export const senderRole = (comment: AdminFeedbackDto) =>
+  comment.role === "client" ? "Clienta" : staffRoleLabel(comment.role, comment.senderGender);
 
 /** «App de clientas · 1.1.0 · iOS 26.2» (E-F19). */
 export const appLine = (comment: AdminFeedbackDto) =>

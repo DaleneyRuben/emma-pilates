@@ -75,12 +75,12 @@ export function PaymentChargeBlock({
         </View>
         <View style={styles.detail}>
           {amountOnly ? null : (
-            <Text style={styles.detailLine} tone="onRose" variant="compacto">
+            <Text tone="onRose" variant="compacto">
               {staffPlanPrice(quote)}
             </Text>
           )}
           {discount > 0 ? (
-            <Text style={styles.detailLine} tone="onRose" variant="compacto">
+            <Text tone="onRose" variant="compacto">
               {`Descuento · −${formatMoney(discount)}`}
             </Text>
           ) : null}
@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.xxs },
-  detailLine: { textAlign: "right" },
+  // STA-041: one left edge for both lines, beside the amount or under it.
+  detail: { flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.xxs },
   name: { flex: 1 },
   tag: { alignSelf: "center" },
   who: { alignItems: "center", flexDirection: "row", gap: spacing.md },

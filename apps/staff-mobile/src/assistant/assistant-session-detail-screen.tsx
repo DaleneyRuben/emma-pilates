@@ -106,7 +106,9 @@ export function AssistantSessionDetailScreen({
     (canBookClass(plans, startsAt) || planEndsBefore(plans, startsAt) !== null)
       ? classesLeftFor(plans, startsAt)
       : undefined;
-  const back = <BackBar back="Reservar una clase" onBack={() => navigation.goBack()} />;
+  const back = (
+    <BackBar tabletWidth={640} back="Reservar una clase" onBack={() => navigation.goBack()} />
+  );
   const banner = (
     <ClientBanner
       action="Reservando para"

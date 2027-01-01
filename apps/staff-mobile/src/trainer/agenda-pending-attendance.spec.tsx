@@ -113,7 +113,7 @@ describe("Mi agenda with classes without attendance", () => {
     expect(sheet.getByText(/^Márcalas antes del \S+ 8 \S+$/)).toBeOnTheScreen();
     expect(sheet.getByText(`${formatListDate(second.startsAt)} · Achumani`)).toBeOnTheScreen();
     expect(sheet.getByText(`${formatListDate(endedToday.startsAt)} · Achumani`)).toBeOnTheScreen();
-    expect(sheet.getAllByText("50 min")).toHaveLength(3);
+    expect(sheet.queryByText("50 min")).toBeNull();
 
     await fireEvent.press(sheet.getByTestId("pending-attendance-row-old-2"));
     expect(await screen.findByRole("button", { name: "Guardar asistencia" })).toBeOnTheScreen();

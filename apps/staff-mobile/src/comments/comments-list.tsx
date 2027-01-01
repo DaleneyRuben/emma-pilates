@@ -56,7 +56,11 @@ function CommentRow({
           {comment.text}
         </Text>
       </View>
-      {selected ? null : <Chevron flush size={18} />}
+      {selected ? null : (
+        <View style={styles.chevron}>
+          <Chevron flush size={18} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -115,6 +119,7 @@ export function FilterButton({ count, onPress }: { count: number; onPress: () =>
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
+  chevron: { alignSelf: "center" },
   filterOn: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -137,6 +142,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: 3, minWidth: 0 },
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.mdLg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.mdLg,
+  },
   rowHead: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
 });

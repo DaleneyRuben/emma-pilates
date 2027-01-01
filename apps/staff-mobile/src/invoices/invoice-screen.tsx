@@ -26,7 +26,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 
-import { ReviewColumn } from "../administrator/review-pieces";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -40,6 +39,7 @@ import { InvoiceSourceSheet, type InvoiceSource } from "./invoice-source-sheet";
 import type { PickedImage } from "../uploads/image-upload";
 import { loadDocumentUpload } from "../uploads/load-document-upload";
 import { loadImageUpload } from "../uploads/load-image-upload";
+import { ReviewColumn } from "../ui/review-column";
 
 const conflicts: Record<string, string> = {
   payment_voided: "Este pago fue anulado y ya no recibe factura.",
@@ -95,7 +95,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   // E-D29: a chosen PDF goes up at once so its pages show before it is sent.
   const pdfUpload = usePickedPdfUpload(fetcher);
 
-  const header = <BackBar onBack={() => navigation.goBack()} title="Factura del pago" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Factura del pago" />;
   if (invoice.isPending) {
     return (
       <Screen style={styles.screen}>

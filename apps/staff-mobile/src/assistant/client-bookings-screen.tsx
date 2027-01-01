@@ -250,20 +250,27 @@ export function ClientBookingsScreen({
           onRetry={() => void upcoming.refetch()}
         />
       ) : items.length === 0 ? (
-        <EmptyState
-          action={
-            closed ? undefined : (
-              <PrimaryButton
-                label="Reservar una clase"
-                onPress={() => navigation.navigate("BrowseSessions", context)}
-              />
-            )
-          }
-          icon="calendar"
-          illustration={illustrations.empty}
-          title="No tiene reservas próximas"
-          variant="plain"
-        />
+        // STA-035: on a short phone the button scrolls clear of the bar.
+        <FootScrollView
+          contentContainerStyle={styles.list}
+          style={bodyScroll.scroll}
+          testID="bookings-empty"
+        >
+          <EmptyState
+            action={
+              closed ? undefined : (
+                <PrimaryButton
+                  label="Reservar una clase"
+                  onPress={() => navigation.navigate("BrowseSessions", context)}
+                />
+              )
+            }
+            icon="calendar"
+            illustration={illustrations.empty}
+            title="No tiene reservas próximas"
+            variant="plain"
+          />
+        </FootScrollView>
       ) : (
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
           {items.map((item) => (

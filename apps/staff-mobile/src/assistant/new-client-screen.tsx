@@ -22,7 +22,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { CardLabel } from "../ui/card-pieces";
+import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { ClippedFormScrollView } from "../ui/foot-column";
@@ -182,7 +182,7 @@ export function NewClientScreen() {
   // them at the end of the form, scrolling with it, never pinned.
   const footer =
     selfRegistered !== null ? undefined : (
-      <View style={styles.end} testID="new-client-end">
+      <View style={bodyScroll.end} testID="new-client-end">
         {failure !== null ? (
           failure === limitedEmailMessage ? (
             <Text accessibilityRole="alert" style={styles.note} variant="secundario">
@@ -217,7 +217,7 @@ export function NewClientScreen() {
   return (
     <Screen style={styles.screen}>
       {/* E-C05T: the header keeps the page margin; only the form is centred. */}
-      <BackBar onBack={() => navigation.goBack()} title="Nueva clienta" />
+      <BackBar tabletWidth={560} onBack={() => navigation.goBack()} title="Nueva clienta" />
       <CenteredCard maxWidth={560} style={styles.column}>
         <ClippedFormScrollView
           revealTopOn={incompleteSaves === 0 ? null : `incomplete-${incompleteSaves}`}
@@ -239,7 +239,7 @@ export function NewClientScreen() {
               ) : null}
               {missing.length >= 3 ? <FormErrorSummary fields={missing} /> : null}
               <View style={styles.card}>
-                <CardLabel>Datos</CardLabel>
+                <CardLabel title>Datos</CardLabel>
                 <FormField
                   autoCapitalize="words"
                   error={nameError}
@@ -305,7 +305,6 @@ const styles = StyleSheet.create({
   // E-C05: each group of fields under its uppercase label, with no lines (344u).
   card: { ...surfaces.controls, gap: spacing.md },
   column: { gap: 0 },
-  end: { ...surfaces.outlined, gap: spacing.sm, padding: spacing.lg },
   note: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

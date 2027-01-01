@@ -74,8 +74,8 @@ describe("Pausa por salud on a tablet", () => {
     expect(
       within(screen.getByTestId("notice-layer")).getByText("Le avisamos a Andrea."),
     ).toBeOnTheScreen();
-    // The file keeps the search screen's branch (E-C14T).
-    expect(branches()).toBe(elsewhere + 1);
+    // R04: nor behind the file it returns to.
+    expect(branches()).toBe(elsewhere);
   });
 
   it("stays on another Client's file when a pause is saved after leaving", async () => {

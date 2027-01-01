@@ -33,8 +33,9 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard, SoftNote } from "../ui/card-pieces";
 import { reservationsLabel } from "../ui/capacity-text";
 import { PersonRow, personRowLine } from "../ui/person-row";
+import { ReviewColumn } from "../ui/review-column";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
-import { FailureNotice, firstNameOf, ReviewColumn, RowTag } from "./review-pieces";
+import { FailureNotice, firstNameOf, RowTag } from "./review-pieces";
 
 const answerRefusals: Readonly<Record<string, string>> = {
   attendance_review_answered: "Esta asistencia ya fue respondida.",
@@ -82,7 +83,7 @@ export function AttendanceReviewScreen({ route }: { route: { params: AttendanceR
   const [answering, setAnswering] = useState<AnswerAttendanceReviewDtoAnswer | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  const header = <BackBar onBack={() => navigation.goBack()} title="Clase" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Clase" />;
   const frame = (body: ReactNode) => (
     <Screen style={styles.screen}>
       {header}

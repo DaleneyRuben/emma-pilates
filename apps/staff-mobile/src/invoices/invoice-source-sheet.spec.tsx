@@ -34,6 +34,15 @@ describe("InvoiceSourceSheet", () => {
     expect(screen.queryByTestId("glyph-image", { includeHiddenElements: true })).toBeNull();
   });
 
+  // STB-012: one way to close it.
+  it("closes with «Cancelar» alone, with no X over the first choice", async () => {
+    const screen = await render(<Harness onChoose={jest.fn()} />);
+
+    expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("button", { name: "Elegir un PDF" })).toBeNull();
+  });
+
   it("on iOS opens the picker only once the sheet has finished closing", async () => {
     setOs("ios");
     const onChoose = jest.fn();

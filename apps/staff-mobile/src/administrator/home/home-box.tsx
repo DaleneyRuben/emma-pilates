@@ -18,6 +18,7 @@ import {
 } from "react-native";
 
 import { unknownFigure } from "../../ui/home-tile";
+import { useNarrowPhone } from "../../ui/narrow-phone";
 
 /** What a box says: what waits, that nothing does, or that it could not be read. */
 export type BoxState =
@@ -25,16 +26,15 @@ export type BoxState =
   | { figure: string; kind: "waiting"; sub: string; urgent?: boolean }
   | { kind: "unknown" };
 
-/** Under it, the 320 board: smaller figures, discs and sides. */
-const smallPhoneWidth = 360;
 /** The phone's larger letters: a waiting box leaves its icon out. */
 const largeLetters = 1.2;
 
 /** The boards' three sizes: a phone of 320, a phone and a tablet (8D). */
 export function useBoxSize() {
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const small = useNarrowPhone();
   const tablet = useIsTablet();
-  return { large: fontScale >= largeLetters, small: !tablet && width < smallPhoneWidth, tablet };
+  return { large: fontScale >= largeLetters, small, tablet };
 }
 
 /**
@@ -62,6 +62,7 @@ export function HomeBox({
   const { large, small, tablet } = useBoxSize();
   const [boxWidth, setBoxWidth] = useState<number>();
   const [figureWidth, setFigureWidth] = useState<number>();
+  const [shrunk, setShrunk] = useState<string>();
 
   if (state.kind !== "waiting") {
     const words = state.kind === "calm" ? state.words : unknownFigure;
@@ -103,6 +104,12 @@ export function HomeBox({
     boxWidth === undefined ||
     figureWidth === undefined ||
     figureWidth + spacing.xs + disc <= boxWidth - side - (tablet ? 14 : 11);
+  // STB-034: a figure shrinks only once it fills its box; asked to fit from the
+  // start, iOS drew some amounts smaller than the other boxes' figures.
+  const room = `${state.figure} ${boxWidth}`;
+  const full =
+    boxWidth !== undefined && figureWidth !== undefined && figureWidth >= boxWidth - 2 * side - 3;
+  if (full && shrunk !== room) setShrunk(room);
   return (
     <Pressable
       accessibilityLabel={`${label}, ${state.figure}, ${state.sub}`}
@@ -124,7 +131,7 @@ export function HomeBox({
         </View>
       )}
       <Text
-        adjustsFontSizeToFit
+        adjustsFontSizeToFit={shrunk === room}
         minimumFontScale={0.6}
         numberOfLines={1}
         onLayout={(event) => setFigureWidth(event.nativeEvent.layout.width)}

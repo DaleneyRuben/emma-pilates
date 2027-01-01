@@ -93,7 +93,7 @@ describe("E-F18 comments list", () => {
     );
 
     const row = screen.getByRole("button", { name: /^Lucía Fernández/ });
-    expect(row).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(row).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 16 });
     expect(within(row).queryByTestId("chevron", { includeHiddenElements: true })).toBeNull();
   });
 });

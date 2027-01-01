@@ -30,8 +30,8 @@ import { useStaffFetcher } from "../staff-fetcher";
 import type { AttendanceOutcome } from "../ui/attendance-choice";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
+import { useRoleDayEyebrow } from "../ui/role-day-eyebrow";
 import { RootHeader } from "../ui/root-header";
-import { dayHeading } from "../ui/session-time";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { useMinuteClock } from "../ui/use-minute-clock";
 import { LaterAppointmentCard } from "./agenda-later-card";
@@ -92,11 +92,12 @@ export function NutritionistAgendaScreen() {
   }, [openId, tablet]);
 
   const firstName = profile.data?.status === 200 ? profile.data.data.name.split(" ")[0] : undefined;
+  const eyebrow = useRoleDayEyebrow("Nutricionista", today);
   // 10A: over her one column the greeting keeps its edges; over the list beside an evaluation, the screen's.
   const header = (beside: boolean) => (
     <RootHeader
       bell
-      eyebrow={`Nutricionista · ${dayHeading(today)}`}
+      eyebrow={eyebrow}
       label="Mi agenda"
       tabletWidth={beside ? undefined : 560}
       title={firstName === undefined ? "Hola" : `Hola, ${firstName}`}
@@ -171,7 +172,7 @@ export function NutritionistAgendaScreen() {
   if (opened !== undefined && !tablet) {
     return (
       <Screen style={styles.screen}>
-        <BackBar back="Agenda" onBack={close} title="Evaluación" />
+        <BackBar tabletWidth={560} back="Agenda" onBack={close} title="Evaluación" />
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           {openedCard}
         </FootScrollView>

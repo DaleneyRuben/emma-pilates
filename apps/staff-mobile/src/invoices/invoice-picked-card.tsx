@@ -87,7 +87,7 @@ export function PickedInvoiceCard({
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={onChange}
-        style={({ pressed }) => [styles.change, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.change, pressed && styles.pressed, busy && styles.off]}
       >
         <Text variant="boton-chico">Cambiar</Text>
       </Pressable>
@@ -98,7 +98,7 @@ export function PickedInvoiceCard({
         disabled={busy}
         hitSlop={spacing.xs}
         onPress={onRemove}
-        style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.remove, pressed && styles.pressed, busy && styles.off]}
       >
         <Glyph color={colors.text} name="cross" size={16} strokeWidth={1.6} />
       </Pressable>
@@ -137,9 +137,7 @@ function PickedPdf({
       <View accessibilityState={{ busy: true }} style={styles.file}>
         {icon}
         <View style={styles.uploading}>
-          <Text numberOfLines={1} variant="titulo-fila">
-            Subiendo factura
-          </Text>
+          <Text variant="titulo-fila">Subiendo factura</Text>
           <View style={styles.progress}>
             <View
               accessible
@@ -239,6 +237,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
+  // They cannot be pressed while it goes up (STB-041).
+  off: { opacity: 0.45 },
   pressed: { opacity: 0.7 },
   remove: {
     alignItems: "center",

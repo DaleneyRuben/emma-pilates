@@ -96,7 +96,7 @@ export function SelfRegisteredNotice({
           surface="card"
         />
       ) : null}
-      {/* E-C12a: inside the pending card the offer is a 44 pt outline, as
+      {/* E-C12a: inside the pending card the offer is an outline, as
           «Registrar pago» below is the screen's solid action; S05 keeps it solid. */}
       {surface === "card" ? (
         <OutlinedButton
@@ -104,7 +104,6 @@ export function SelfRegisteredNotice({
           disabled={waitSeconds > 0}
           label="Enviar enlace de verificación"
           onPress={() => void send()}
-          size="compact"
         />
       ) : (
         <PrimaryButton

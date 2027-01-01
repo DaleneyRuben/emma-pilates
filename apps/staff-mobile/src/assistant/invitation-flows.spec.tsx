@@ -226,7 +226,11 @@ describe("Assistant invitations (S05, S06)", () => {
     // E-C13a: only the blocked menu keeps its two detail lines.
     expect(screen.getByText("Ya tiene pagos o reservas")).toBeOnTheScreen();
     expect(screen.getByText("Anula los enlaces al correo anterior")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /^Cancelar invitación/ })).toBeDisabled();
+    const off = screen.getByRole("button", { name: /^Cancelar invitación/ });
+    expect(off).toBeDisabled();
+    // STA-020: it keeps the edge of the row over it, with no box of its own.
+    expect(off).not.toHaveStyle({ paddingHorizontal: 12 });
+    expect(off).toHaveStyle({ opacity: 0.45 });
     // Audit CD-17: the boards' 40×4 rosa 300 grabber, as on every sheet.
     expect(within(screen.getByTestId("invitation-menu")).getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#D8C9BB",

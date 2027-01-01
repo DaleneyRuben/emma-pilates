@@ -99,5 +99,9 @@ const styles = StyleSheet.create({
   },
   section: { gap: spacing.smLg },
   // Filled, the row keeps its words 16 pt inside.
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
 });

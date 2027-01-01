@@ -17,10 +17,11 @@ function discOf(node: Element) {
 // Audit E6 (E-D02a): Pagos pendientes' quiet line keeps its time on a second
 // line instead of losing it to «…».
 describe("PersonRow", () => {
-  it("keeps the quiet line to one line", async () => {
+  // STA-031: with large letters the quiet line wraps before it is cut.
+  it("gives the quiet line a second line", async () => {
     const screen = await render(<PersonRow detail="70011001 · lucia@example.com" name="Lucía" />);
 
-    expect(screen.getByText("70011001 · lucia@example.com")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("70011001 · lucia@example.com")).toHaveProp("numberOfLines", 2);
   });
 
   // Board `elegida` (rule 32): on the chosen row the initials sit on a white disc.

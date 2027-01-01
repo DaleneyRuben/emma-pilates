@@ -90,6 +90,7 @@ export function ClientContactsScreen({ route }: { route: { params: ClientContact
   return (
     <Screen style={styles.screen}>
       <BackBar
+        tabletWidth={560}
         back={name === "" ? undefined : name}
         onBack={() => navigation.goBack()}
         title="Contactos"

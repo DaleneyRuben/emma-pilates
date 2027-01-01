@@ -87,12 +87,11 @@ export function ReviewRejectStep({
           ))}
         </View>
         <TextInput
+          {...field}
           accessibilityLabel="Mensaje para la clienta"
-          maxFontSizeMultiplier={field.maxFontSizeMultiplier}
           maxLength={reasonMaxLength}
           multiline
           onChangeText={setMessage}
-          placeholderTextColor={field.placeholderTextColor}
           style={[styles.message, trimmed !== "" && styles.messageFilled, field.style]}
           testID="review-reject-reason"
           value={message}

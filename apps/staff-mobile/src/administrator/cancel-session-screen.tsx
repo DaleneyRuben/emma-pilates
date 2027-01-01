@@ -36,6 +36,7 @@ import { capacityLine } from "../ui/capacity-text";
 import type { CancelSessionParams } from "../navigation/staff-route-params";
 import { dayHeading } from "../ui/session-time";
 import { ValueRow } from "../ui/value-row";
+import { ReviewColumn } from "../ui/review-column";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import type { CancellableSession } from "./cancel-class-screen";
 import { UnreachedClientRow } from "./unreached-client-row";
@@ -112,7 +113,7 @@ function CancelSessionById({ sessionId }: { sessionId: string }) {
   if (shown !== null) return <CancelSession session={targetOf(shown)} />;
   return (
     <Screen style={styles.screen}>
-      <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />
+      <BackBar column onBack={() => navigation.goBack()} title="Cancelar clase" />
       {detail.isPending ? (
         <LoadingState label="Cargando la clase" />
       ) : (
@@ -166,7 +167,7 @@ function CancelSession({
 
   const day = dayHeading(boliviaCivilDate(new Date(session.startsAt)));
   const time = formatTimeRange(session.startsAt, session.endsAt);
-  const header = <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Cancelar clase" />;
 
   // E-D15: the state card, whom to write to (idea 7), what was cancelled, and
   // one solid «Listo».
@@ -174,33 +175,36 @@ function CancelSession({
     const unreached = cancelled.unreachedClients;
     return (
       <Screen style={styles.screen}>
-        <BackBar onBack={() => navigation.goBack()} />
-        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <StateScreen
-            discSize={56}
-            icon="check"
-            layout="result"
-            note={cancelledNote(cancelled.affectedBookings, unreached)}
-            testID="cancel-session-done"
-            tightResult
-            title="Clase cancelada"
-          />
-          <RowCard>
-            {unreached?.map((client) => (
-              <UnreachedClientRow
-                client={client}
-                key={client.clientId}
-                startsAt={session.startsAt}
-              />
-            ))}
-            <ValueRow compact label="Clase" value={session.classTypeName} />
-            <ValueRow compact label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
-          </RowCard>
-          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-          <View style={bodyScroll.end}>
-            <PrimaryButton label="Listo" onPress={() => navigation.goBack()} />
-          </View>
-        </FootScrollView>
+        <BackBar column onBack={() => navigation.goBack()} />
+        <ReviewColumn>
+          {" "}
+          <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+            <StateScreen
+              discSize={56}
+              icon="check"
+              layout="result"
+              note={cancelledNote(cancelled.affectedBookings, unreached)}
+              testID="cancel-session-done"
+              tightResult
+              title="Clase cancelada"
+            />
+            <RowCard>
+              {unreached?.map((client) => (
+                <UnreachedClientRow
+                  client={client}
+                  key={client.clientId}
+                  startsAt={session.startsAt}
+                />
+              ))}
+              <ValueRow compact label="Clase" value={session.classTypeName} />
+              <ValueRow compact label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
+            </RowCard>
+            {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+            <View style={bodyScroll.end}>
+              <PrimaryButton label="Listo" onPress={() => navigation.goBack()} />
+            </View>
+          </FootScrollView>
+        </ReviewColumn>
       </Screen>
     );
   }
@@ -209,58 +213,63 @@ function CancelSession({
   return (
     <Screen style={styles.screen}>
       {header}
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <View style={styles.card}>
-          <Text variant="titulo-seccion">{session.classTypeName}</Text>
-          <Text variant="cuerpo">{`${day} · ${time}`}</Text>
-          <Text variant="cuerpo">
-            {/* E-D14T: the list beside it names the Branch in its filter and says the places. */}
-            {besideList === "one-branch"
-              ? session.trainerName
-              : `${session.trainerName} · ${session.branchName}`}
-          </Text>
-          {besideList === undefined ? <Text variant="cuerpo">{capacityLine(session)}</Text> : null}
-        </View>
-        {empty ? null : (
-          <RowCard label="Qué va a pasar">
-            <IconRow
-              disc
-              icon="cross"
-              label={
-                session.bookedCount === 1
-                  ? "Se cancela la reserva"
-                  : `Se cancelan las ${session.bookedCount} reservas`
-              }
-            />
-            <IconRow disc icon="check" label="Cada clienta recupera su clase" />
-            <IconRow disc icon="bell" label="A cada una le queda el aviso en su app" />
-          </RowCard>
-        )}
-        {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule (kept, OQ-24). */}
-        <NoticeRow bordered message="No se puede deshacer." testID="cancel-session-notice" />
-        {failure === null ? null : (
-          <View accessibilityLabel={failure} accessibilityRole="alert">
-            {/* E-D14d: the refusal in a red notice box (§7b). */}
-            <NoticeRow
-              bordered
-              danger
-              message={failure}
-              style={styles.failure}
-              testID="cancel-session-failure"
+      <ReviewColumn>
+        {" "}
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          <View style={styles.card}>
+            <Text variant="titulo-seccion">{session.classTypeName}</Text>
+            <Text variant="cuerpo">{`${day} · ${time}`}</Text>
+            <Text variant="cuerpo">
+              {/* E-D14T: the list beside it names the Branch in its filter and says the places. */}
+              {besideList === "one-branch"
+                ? session.trainerName
+                : `${session.trainerName} · ${session.branchName}`}
+            </Text>
+            {besideList === undefined ? (
+              <Text variant="cuerpo">{capacityLine(session)}</Text>
+            ) : null}
+          </View>
+          {empty ? null : (
+            <RowCard label="Qué va a pasar">
+              <IconRow
+                disc
+                icon="cross"
+                label={
+                  session.bookedCount === 1
+                    ? "Se cancela la reserva"
+                    : `Se cancelan las ${session.bookedCount} reservas`
+                }
+              />
+              <IconRow disc icon="check" label="Cada clienta recupera su clase" />
+              <IconRow disc icon="bell" label="A cada una le queda el aviso en su app" />
+            </RowCard>
+          )}
+          {/* E-D14, E-D14a: the kit aviso with its rosa 200 rule (kept, OQ-24). */}
+          <NoticeRow bordered message="No se puede deshacer." testID="cancel-session-notice" />
+          {failure === null ? null : (
+            <View accessibilityLabel={failure} accessibilityRole="alert">
+              {/* E-D14d: the refusal in a red notice box (§7b). */}
+              <NoticeRow
+                bordered
+                danger
+                message={failure}
+                style={styles.failure}
+                testID="cancel-session-failure"
+              />
+            </View>
+          )}
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          <View style={bodyScroll.end}>
+            <PrimaryButton
+              busy={submitting}
+              label="Sí, cancelar clase"
+              onPress={() => void cancel()}
+              testID="cancel-session-confirm"
+              tone="error"
             />
           </View>
-        )}
-        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        <View style={bodyScroll.end}>
-          <PrimaryButton
-            busy={submitting}
-            label="Sí, cancelar clase"
-            onPress={() => void cancel()}
-            testID="cancel-session-confirm"
-            tone="error"
-          />
-        </View>
-      </FootScrollView>
+        </FootScrollView>
+      </ReviewColumn>
     </Screen>
   );
 }

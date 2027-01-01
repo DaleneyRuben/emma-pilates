@@ -3,6 +3,7 @@ import {
   useSearchAssistantClients,
 } from "@pilates/api-contracts";
 import {
+  BoneList,
   Chevron,
   ClientFace,
   colors,
@@ -27,7 +28,7 @@ import {
 } from "@pilates/mobile-core";
 import { useEffect, useState, type ReactElement } from "react";
 import { Circle, Path } from "react-native-svg";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow, personRowLine } from "../ui/person-row";
@@ -174,6 +175,9 @@ export function ClientSearchShortcuts({
 export function ClientSearchField({ search }: { search: ClientSearch }) {
   const { setText, text } = search;
   const [focused, setFocused] = useState(false);
+  // STA-031: with large letters the whole example is cut on a narrow phone.
+  const { fontScale, width } = useWindowDimensions();
+  const cramped = width / fontScale < 300;
   // The white field with the card shadow and a soft 400 rule at rest; typing or
   // focus rings it in 600 (E-S03). Its example stands upright (audit E12, kit `field`).
   return (
@@ -190,7 +194,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
         onBlur={() => setFocused(false)}
         onChangeText={setText}
         onFocus={() => setFocused(true)}
-        placeholder="Nombre, teléfono o correo"
+        placeholder={cramped ? "Nombre o teléfono" : "Nombre, teléfono o correo"}
         // «Buscar» closes the keyboard, so the results under it can be reached (item 4).
         returnKeyType="search"
         style={[fieldTextProps(text, "search").style, styles.input]}
@@ -233,7 +237,7 @@ export function ClientSearchResults({
   const Scroll = wrapperReachesFoot ? FootColumnScrollView : FootScrollView;
   const { refreshControl, results } = search;
   if (results.isPending) {
-    return <SearchHint accessibilityLabel="Buscando clientas">Buscando…</SearchHint>;
+    return <SearchingClients />;
   }
   if (results.isError || results.data.status !== 200) {
     return (
@@ -314,16 +318,24 @@ export function ClientSearchResults({
 }
 
 /** A quiet line of the search: a `cuerpo` sentence on a white card, never on the 100 screen. */
-export function SearchHint({
-  accessibilityLabel,
-  children,
-}: {
-  accessibilityLabel?: string;
-  children: string;
-}) {
+/** STA-014: the shape of the list while the search runs, as every other list. */
+export function SearchingClients() {
+  return (
+    <View
+      accessibilityLabel="Buscando clientas"
+      accessibilityRole="progressbar"
+      accessible
+      testID="client-search-loading"
+    >
+      <BoneList inset={personRowLine} rows={4} />
+    </View>
+  );
+}
+
+export function SearchHint({ children }: { children: string }) {
   return (
     <View style={styles.hintCard}>
-      <Text accessibilityLabel={accessibilityLabel} style={styles.hint} variant="cuerpo">
+      <Text style={styles.hint} variant="cuerpo">
         {children}
       </Text>
     </View>

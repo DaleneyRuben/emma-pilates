@@ -82,6 +82,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
               eyebrow="Tu pago"
               backLabel={backLabel}
               onBack={() => navigation.goBack()}
+              tabletWidth={split && chosen === null ? 560 : undefined}
               title={heading}
             />
             <FootColumnScrollView
@@ -146,5 +147,5 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
 const styles = StyleSheet.create({
   body: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

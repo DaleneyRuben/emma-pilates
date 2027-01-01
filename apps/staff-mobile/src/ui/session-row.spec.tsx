@@ -46,7 +46,7 @@ describe("Staff SessionRow", () => {
     const few = await render(
       <SessionRow
         seats={{ bookedCount: 5, capacity: 8 }}
-        subtitle="Daniela Ortiz · 50 min"
+        subtitle="Daniela Ortiz"
         time="18:00"
         title="Mat Pilates"
       />,
@@ -58,7 +58,7 @@ describe("Staff SessionRow", () => {
     const many = await render(
       <SessionRow
         seats={{ bookedCount: 4, capacity: 8 }}
-        subtitle="Daniela Ortiz · 50 min"
+        subtitle="Daniela Ortiz"
         time="08:00"
         title="Mat Pilates"
       />,
@@ -69,12 +69,14 @@ describe("Staff SessionRow", () => {
     const full = await render(
       <SessionRow
         seats={{ availableSeats: 0, bookedCount: 8, capacity: 8 }}
-        subtitle="Daniela Ortiz · 50 min"
+        subtitle="Daniela Ortiz"
         time="09:00"
         title="Reformer Pilates"
       />,
     );
     expect(full.getByTestId("exception-pill")).toHaveTextContent("Llena");
+    // R05: level with the class and the arrow, not at the top of the row.
+    expect(full.getByTestId("exception-pill")).toHaveStyle({ alignSelf: "center" });
     expect(full.queryByText("8/8 reservas")).toBeNull();
     expect(full.queryByTestId("class-row-note")).toBeNull();
   });

@@ -132,17 +132,21 @@ export function TrainerRosterScreen({
   const refreshControl = usePullToRefresh(refreshKeys);
   const trainerApi = useMemo(() => createTrainerApi(fetcher), [fetcher]);
 
+  // Redesign I01T: beside Mi agenda the list has no screen of its own, so it
+  // adds no margin to the column's (STB-035).
+  const Frame = embedded ? View : Screen;
   if (roster.isPending)
     return (
-      <Screen style={styles.centered}>
+      <Frame style={styles.centered}>
         <LoadingState label="Cargando lista" />
-      </Screen>
+      </Frame>
     );
   if (roster.isError || roster.data === undefined || roster.data.status !== 200)
     return (
-      <Screen style={styles.screen}>
+      <Frame style={embedded ? styles.panel : styles.screen} testID="roster-failure">
         {/* E30 (redesign E-I05a): the failure keeps the header and the way back. */}
         <BackBar
+          tabletWidth={560}
           back={embedded ? undefined : "Agenda"}
           onBack={embedded ? undefined : () => navigation.goBack()}
           title="Quién viene"
@@ -151,7 +155,7 @@ export function TrainerRosterScreen({
           label="No pudimos cargar la lista de asistencia."
           onRetry={() => void roster.refetch()}
         />
-      </Screen>
+      </Frame>
     );
 
   const session = roster.data.data;
@@ -231,9 +235,8 @@ export function TrainerRosterScreen({
 
   // Redesign E-I05: «Quién viene» with no count.
   const title = attendance ? "Asistencia" : "Quién viene";
-  // Redesign I01T: beside Mi agenda the list has no screen of its own and no
-  // title bar; the class block leads and the rows take the title.
-  const Frame = embedded ? View : Screen;
+  // Beside Mi agenda there is no title bar: the class block leads and the rows
+  // take the title.
   const Scroll = embedded ? FootColumnScrollView : FootScrollView;
   return (
     <Frame
@@ -241,7 +244,9 @@ export function TrainerRosterScreen({
       testID={embedded ? "roster-panel" : undefined}
     >
       {/* Redesign E-I05, E-I06: the page is titled by what it holds, back to «Agenda». */}
-      {embedded ? null : <BackBar back="Agenda" onBack={() => navigation.goBack()} title={title} />}
+      {embedded ? null : (
+        <BackBar tabletWidth={560} back="Agenda" onBack={() => navigation.goBack()} title={title} />
+      )}
       <Scroll
         contentContainerStyle={[bodyScroll.content, tablet && !embedded && styles.tablet]}
         refreshControl={refreshControl}
@@ -352,5 +357,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   // On a tablet the roster keeps a phone's column, so the block never stretches.
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

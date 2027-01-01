@@ -36,6 +36,7 @@ import { bookingRefusalOf } from "./booking-refusals";
 import { BackBar } from "../ui/back-bar";
 import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
+import { ReviewColumn } from "../ui/review-column";
 import { useShowClientBookings } from "./show-client-bookings";
 import type { ClientContext } from "./client-overview-screen";
 
@@ -141,59 +142,65 @@ export function AssistantRescheduleScreen({
     <Screen style={styles.screen}>
       {/* Redesign E-R12 (rule 1): back to her bookings, «Reservas de …». */}
       <BackBar
+        column
         back={clientName.trim() === "" ? undefined : `Reservas de ${clientName.split(" ")[0]}`}
         onBack={() => navigation.goBack()}
         title="Cambiar de clase"
       />
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <View style={styles.current}>
-          <CardLabel>Reserva actual</CardLabel>
-          <Text variant="titulo-fila">{booking.classTypeName}</Text>
-          <Text variant="secundario">
-            {`${booking.trainerName} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`}
-          </Text>
-        </View>
-        {alternatives.isPending ? (
-          <LoadingState label="Cargando alternativas" />
-        ) : alternatives.isError ? (
-          <QueryFailure
-            label="No pudimos cargar las clases del día."
-            onRetry={() => void alternatives.refetch()}
-          />
-        ) : options.length === 0 ? (
-          <View style={styles.card}>
-            <Text variant="cuerpo">No hay otras clases disponibles ese día.</Text>
+      <ReviewColumn>
+        {" "}
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          <View style={styles.current}>
+            <CardLabel>Reserva actual</CardLabel>
+            <Text variant="titulo-fila">{booking.classTypeName}</Text>
+            <Text variant="secundario">
+              {`${booking.trainerName} · ${formatTimeRange(booking.startsAt, booking.endsAt)}`}
+            </Text>
           </View>
-        ) : (
-          <RowCard testID="reschedule-options">
-            {options.map((session) => (
-              <RescheduleOption
-                key={session.id}
-                onPress={() => setSelectedId(session.id)}
-                selected={session.id === selectedId}
-                session={session}
-              />
-            ))}
-          </RowCard>
-        )}
-        {failure !== null && !offered ? (
-          <View style={styles.card}>
-            <InlineError>{failure}</InlineError>
-          </View>
-        ) : null}
-        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        {offered ? (
-          <View style={bodyScroll.end} testID="reschedule-actions">
-            {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
-            <PrimaryButton
-              busy={submitting}
-              disabled={selectedId === null}
-              label="Confirmar cambio"
-              onPress={() => void confirm()}
+          {alternatives.isPending ? (
+            <LoadingState label="Cargando alternativas" />
+          ) : alternatives.isError ? (
+            <QueryFailure
+              label="No pudimos cargar las clases del día."
+              onRetry={() => void alternatives.refetch()}
             />
-          </View>
-        ) : null}
-      </FootScrollView>
+          ) : options.length === 0 ? (
+            <View style={styles.card}>
+              <Text variant="cuerpo">No hay otras clases disponibles ese día.</Text>
+            </View>
+          ) : (
+            <RowCard testID="reschedule-options">
+              {options.map((session) => (
+                <RescheduleOption
+                  key={session.id}
+                  onPress={() => setSelectedId(session.id)}
+                  selected={session.id === selectedId}
+                  session={session}
+                />
+              ))}
+            </RowCard>
+          )}
+          {failure !== null && !offered ? (
+            <View style={styles.card}>
+              <InlineError>{failure}</InlineError>
+            </View>
+          ) : null}
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          {offered ? (
+            <View style={bodyScroll.end} testID="reschedule-actions">
+              {failure !== null ? (
+                <InlineError style={styles.failure}>{failure}</InlineError>
+              ) : null}
+              <PrimaryButton
+                busy={submitting}
+                disabled={selectedId === null}
+                label="Confirmar cambio"
+                onPress={() => void confirm()}
+              />
+            </View>
+          ) : null}
+        </FootScrollView>
+      </ReviewColumn>
     </Screen>
   );
 }
@@ -223,7 +230,7 @@ function RescheduleOption({
         detail={session.trainerName}
         end={
           // Owner answer 13: «5/8 reservas», as everywhere in the staff app.
-          <ExceptionPill tone={selected ? "white" : "outline"}>
+          <ExceptionPill style={styles.places} tone={selected ? "white" : "outline"}>
             {reservationsLabel(session)}
           </ExceptionPill>
         }
@@ -248,5 +255,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   failure: { textAlign: "center" },
+  // R05: level with the class beside it.
+  places: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

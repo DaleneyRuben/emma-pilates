@@ -208,6 +208,17 @@ describe("Nutritionist days off", () => {
     );
   });
 
+  // STB-043: the list of days off brings its own link.
+  it("offers «Pedir días libres» once when days were already asked for (E-N06)", async () => {
+    const screen = await openAvailability(
+      routeFetcher(routes({ [daysOffPath]: () => jsonResponse(daysOffList([dayOff()])) })),
+    );
+
+    await waitFor(() => expect(screen.getByTestId("days-off-request")).toBeOnTheScreen());
+    expect(screen.getByText("Aún no publicaste horarios")).toBeOnTheScreen();
+    expect(screen.getAllByText("Pedir días libres")).toHaveLength(1);
+  });
+
   it("opens the request beside the list on a tablet (E-N11T)", async () => {
     jest
       .spyOn(Dimensions, "get")

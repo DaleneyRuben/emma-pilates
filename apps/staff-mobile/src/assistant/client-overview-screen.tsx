@@ -13,7 +13,6 @@ import {
   noOpeningDate,
   ClientFace,
   FootScrollView,
-  isCompletePhone,
   LoadingState,
   NoticeRow,
   planToStart,
@@ -50,7 +49,7 @@ import { ClientPlanCard } from "./client-plan-card";
 import { noPlanSaleLine } from "./plan-sale-line";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
-import { describeContact } from "./assistant-format";
+import { contactLines } from "./assistant-format";
 import { ClientSalesCard } from "./client-sales-card";
 
 /** Whose behalf the Assistant acts on, carried from her file to each step. */
@@ -228,20 +227,16 @@ export function ClientOverviewScreen({
               {client.name}
             </Text>
             <View style={styles.contactBox} testID="client-contact">
-              <Text variant="compacto">
-                {isCompletePhone(client.phone) ? (
-                  describeContact(client.phone, client.email)
-                ) : (
-                  // Walkthrough finding 95: as the admin web's file (finding 74);
-                  // audit E2 (E35): with no phone stored it says so.
-                  <>
-                    <Text variant="compacto">
-                      {(client.phone ?? "").trim() === "" ? "Sin teléfono" : "Celular incompleto"}
-                    </Text>
-                    {` · ${client.email}`}
-                  </>
-                )}
-              </Text>
+              {/* Audit E2 (E35): with no phone stored it says so. STA-026: the
+                  email goes whole on its own line. */}
+              {(client.phone ?? "").trim() === "" ? (
+                <Text variant="compacto">Sin teléfono</Text>
+              ) : null}
+              {contactLines(client.phone, client.email).map((line) => (
+                <Text key={line} variant="compacto">
+                  {line}
+                </Text>
+              ))}
             </View>
           </View>
         </View>

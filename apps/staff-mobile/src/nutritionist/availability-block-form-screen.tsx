@@ -262,7 +262,7 @@ export function AvailabilityBlockFormScreen({
           </View>
         )}
         <View style={styles.card}>
-          <CardLabel>Horario</CardLabel>
+          <CardLabel title>Horario</CardLabel>
           <View style={styles.times}>
             {timeField("start", startsAtLocal)}
             {timeField("end", endsAtLocal)}
