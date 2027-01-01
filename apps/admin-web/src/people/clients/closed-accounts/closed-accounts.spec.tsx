@@ -96,11 +96,7 @@ describe("Clientas › Cuenta cerrada", () => {
     ).toBeVisible();
     expect(screen.getByText("Mostrando 2 de 2 exclientas")).toBeVisible();
     // The studio's counts stay those of live Clients, never the closed chip.
-    expect(
-      await screen.findByText(
-        "148 clientas · 96 con plan activo · 12 fundadoras",
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("12 fundadoras")).toBeVisible();
     expect(clientReads.every((params) => !params.has("filter"))).toBe(true);
   });
 

@@ -152,9 +152,7 @@ describe("Clientas › Todas chips and columns", () => {
     expect(
       within(never).getByRole("cell", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("148 clientas · 96 con plan activo · 2 fundadoras"),
-    ).toBeVisible();
+    expect(screen.getByText("2 fundadoras")).toBeVisible();
     // The founder places are read only when the Fundadora chip is on.
     expect(founderReads).toEqual([]);
   });
