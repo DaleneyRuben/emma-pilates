@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import { colors } from "./tokens";
 import { maxTextScale, textTones, textVariants, typeFaces } from "./type-scale";
 
@@ -22,10 +24,12 @@ export function fieldTextProps(
   const common = {
     maxFontSizeMultiplier: maxTextScale,
     placeholderTextColor: textTones.ink,
-    // The caret in the app's rose, not the phone's blue or green: iOS reads the
-    // first, Android the second.
-    selectionColor: colors.primary,
+    // The caret in the app's rose, not the phone's blue or green. iOS reads the
+    // first for everything; Android paints it behind the selected words, so
+    // there it lets them show, and the caret and the handles have their own.
+    selectionColor: Platform.OS === "android" ? colors.selection : colors.primary,
     cursorColor: colors.primary,
+    selectionHandleColor: Platform.OS === "android" ? colors.primary : undefined,
   } as const;
   if (variant === "cifra-grande") {
     const { fontFamily, fontSize } = textVariants["cifra-grande"];

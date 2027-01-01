@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { Platform } from "react-native";
 
 import { FormField } from "./form-field";
 
@@ -96,5 +97,17 @@ describe("FormField text", () => {
     expect(screen.getByLabelText("Mensaje")).toHaveStyle({ paddingVertical: 12 });
     expect(screen.getByLabelText("Mensaje")).toHaveProp("selectionColor", "#93615D");
     expect(screen.getByLabelText("Mensaje")).toHaveProp("cursorColor", "#93615D");
+  });
+
+  // Review of PR #489: Android paints the selection colour opaque behind the words.
+  it("lets the selected words show on Android", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const screen = await render(<FormField label="Mensaje" value="Hola" />);
+
+    const field = screen.getByLabelText("Mensaje");
+    expect(field).toHaveProp("selectionColor", "rgba(147,97,93,0.3)");
+    expect(field).toHaveProp("cursorColor", "#93615D");
+    expect(field).toHaveProp("selectionHandleColor", "#93615D");
+    jest.restoreAllMocks();
   });
 });

@@ -83,6 +83,7 @@ export function FormField({
           placeholderTextColor={fieldText.placeholderTextColor}
           cursorColor={fieldText.cursorColor}
           selectionColor={fieldText.selectionColor}
+          selectionHandleColor={fieldText.selectionHandleColor}
           secureTextEntry={isPassword && !shown}
           // The field's text last: a caller's style places the box, never
           // its face, size or colour (follow-up 285).

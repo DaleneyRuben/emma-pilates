@@ -80,6 +80,7 @@ export function PhoneField({
           placeholderTextColor={fieldText.placeholderTextColor}
           cursorColor={fieldText.cursorColor}
           selectionColor={fieldText.selectionColor}
+          selectionHandleColor={fieldText.selectionHandleColor}
           style={[fieldText.style, styles.input]}
           testID={testID}
           textContentType="telephoneNumber"

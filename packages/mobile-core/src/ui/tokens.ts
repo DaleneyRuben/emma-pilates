@@ -125,6 +125,8 @@ export const colors = {
   typeOther: rosa[400],
   // The veil behind a sheet (open question 13).
   scrim: "rgba(74,74,74,0.5)",
+  /** `primary` behind selected text on Android, which paints it opaque (#93615D at 30 %). */
+  selection: "rgba(147,97,93,0.3)",
   destructivo: brand.destructivo,
   onDestructivo: white,
   textoPie: brand.textoPie,
