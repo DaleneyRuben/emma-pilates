@@ -305,13 +305,16 @@ export function ClientOverviewScreen({
         {inReview === null ? null : (
           // E-C10a: a QR payment waiting for administration, under her plan
           // when she has one; the API would refuse a second payment.
-          <StateCard
-            display
-            icon="document"
-            note={`${inReview.planName} · lo confirma administración`}
-            testID="client-payment-in-review"
-            title="Pago por revisar"
-          />
+          // R22: the same row as «En pausa».
+          <RowCard testID="client-payment-in-review">
+            <PlainRow
+              accessibilityLabel={`Pago por revisar. ${inReview.planName} · lo confirma administración`}
+              detail={`${inReview.planName} · lo confirma administración`}
+              detailWhole
+              icon="document"
+              label="Pago por revisar"
+            />
+          </RowCard>
         )}
         {coordinator ? (
           <>
