@@ -6,15 +6,16 @@ import {
 import {
   colors,
   Glyph,
-  InlineError,
+  NoticeRow,
   spacing,
   surfaces,
+  SmallButton,
   Text,
   type InvoiceData,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { InvoiceDataSheet } from "../payments/invoice-data-sheet";
@@ -72,16 +73,9 @@ export function InvoiceProfileCard() {
           )}
           {view.invoiceEveryPayment ? <Text variant="secundario">Factura en cada pago</Text> : null}
         </View>
-        <Pressable
-          accessibilityLabel="Editar"
-          accessibilityRole="button"
-          onPress={() => setEditing(true)}
-          style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
-        >
-          <Text variant="boton-chico">Editar</Text>
-        </Pressable>
+        <SmallButton icon="pen" label="Editar" onPress={() => setEditing(true)} />
       </View>
-      {failure === null ? null : <InlineError>{failure}</InlineError>}
+      {failure === null ? null : <NoticeRow danger message={failure} />}
       {editing ? (
         <InvoiceDataSheet
           busy={saving}
@@ -113,17 +107,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 36,
   },
-  // Redesign C17: «Editar» outlined in 600, 44 pt high, radius 12, 14 pt bold.
-  edit: {
-    alignItems: "center",
-    borderColor: colors.text,
-    borderRadius: spacing.md,
-    borderWidth: 1.5,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: spacing.lg,
-  },
-  pressed: { opacity: 0.7 },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   text: { flex: 1, gap: spacing.xxs },
 });

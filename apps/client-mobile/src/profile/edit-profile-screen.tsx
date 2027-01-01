@@ -11,7 +11,7 @@ import {
   FormErrorSummary,
   FormField,
   FormScrollView,
-  InlineError,
+  NoticeRow,
   parseStoredPhone,
   PhoneField,
   phoneProblem,
@@ -189,10 +189,10 @@ function EditProfileForm({
                 />
               )}
             />
-            {failed ? (
-              <InlineError>No pudimos guardar los cambios. Inténtalo de nuevo.</InlineError>
-            ) : null}
           </View>
+          {failed ? (
+            <NoticeRow danger message="No pudimos guardar los cambios. Inténtalo de nuevo." />
+          ) : null}
           {/* Walkthrough n.º 6: the button ends the form and scrolls with it. */}
           <PrimaryButton busy={isSubmitting} label="Guardar cambios" onPress={() => void save()} />
         </TabletColumn>
@@ -209,6 +209,7 @@ export function EditProfileScreen() {
   const header = (
     <>
       <ScreenTopBar
+        tabletWidth={560}
         backLabel="Perfil"
         fullBleed
         onBack={() => navigation.goBack()}

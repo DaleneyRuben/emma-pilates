@@ -4,7 +4,7 @@ import {
   resendCurrentAccountEmailChange,
   useGetCurrentAccountEmailChange,
 } from "@pilates/api-contracts";
-import { colors, InlineError, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
+import { colors, NoticeRow, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -73,10 +73,10 @@ export function EmailChangeSection() {
           style={styles.link}
         />
       </View>
-      {/* E21, C22p3: a failure is a request error in cuerpo with its icon; a success
+      {/* E21, C22p3: a failure is the one failure notice (rule R07); a success
           stays a quiet line. */}
       {notice === null ? null : notice.failed ? (
-        <InlineError>{notice.text}</InlineError>
+        <NoticeRow danger message={notice.text} />
       ) : (
         <Text variant="secundario">{notice.text}</Text>
       )}

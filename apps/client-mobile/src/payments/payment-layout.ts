@@ -20,7 +20,6 @@ export function paymentLayout({ fontScale, height, insetTop, width }: Window) {
   if (width >= tabletMinimumWidth) {
     const shared = {
       backTop,
-      branch: { right: -20, top: backTop + 56, width: 128 },
       stacked: false,
       type,
     } as const;
@@ -52,7 +51,6 @@ export function paymentLayout({ fontScale, height, insetTop, width }: Window) {
   const margin = narrow ? 20 : 24;
   return {
     backTop,
-    branch: narrow ? { right: -20, top: 10, width: 96 } : undefined,
     contentTop: backTop + 48,
     layer: { bottom: 60, first: 24, last: 14, margin, row: 88, top: 20 },
     margin,

@@ -107,7 +107,7 @@ describe("Mi plan with a Freeze", () => {
     ).toBeOnTheScreen();
     // The sheet closes from its X; only the top bar says «Volver a Inicio».
     expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(1);
-    const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
+    const confirm = screen.getAllByRole("button", { name: "Sí, retirar solicitud" });
     // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
     expect(confirm[confirm.length - 1]).toHaveStyle({
       backgroundColor: "#FFFDFA",
@@ -373,7 +373,7 @@ describe("Mi plan with a Freeze", () => {
 
     await openFreezeRow(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
-    const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
+    const confirm = await screen.findAllByRole("button", { name: "Sí, retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
@@ -408,7 +408,7 @@ describe("Mi plan with a Freeze", () => {
 
     await openFreezeRow(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
-    const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
+    const confirm = await screen.findAllByRole("button", { name: "Sí, retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {

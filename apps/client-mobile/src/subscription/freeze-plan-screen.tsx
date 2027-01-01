@@ -68,6 +68,7 @@ export function FreezePlanScreen() {
       backLabel="Mi plan"
       fullBleed
       onBack={() => navigation.goBack()}
+      tabletWidth={560}
       title="Pausar plan"
     />
   );
