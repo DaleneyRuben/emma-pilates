@@ -4,6 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AuthenticationFailedError } from '../src/system-identity/authentication/authenticate-credentials';
 import { LoginThrottledError } from '../src/system-identity/authentication/login';
+import { PasswordChecksBusyError } from '../src/system-identity/security/password-check-queue';
 import { AuthenticationRequiredError } from '../src/system-identity/authentication/resolve-authenticated-principal';
 import {
   administrator,
@@ -124,6 +125,22 @@ describe('admin-web Authentication Sessions (e2e)', () => {
         .expect(({ body }) => {
           expect(body).toEqual(
             expect.objectContaining({ code: 'login_throttled' }),
+          );
+        });
+    });
+
+    it('tells a full password line from too many attempts', async () => {
+      executeLogin.mockRejectedValue(new PasswordChecksBusyError(5));
+
+      await request(app.getHttpServer())
+        .post('/api/v1/admin-web/authentication-sessions')
+        .set('Origin', trustedOrigin)
+        .send({ email: 'paola@example.com', password: 'correct password' })
+        .expect(429)
+        .expect('Retry-After', '5')
+        .expect(({ body }) => {
+          expect(body).toEqual(
+            expect.objectContaining({ code: 'password_checks_busy' }),
           );
         });
     });
