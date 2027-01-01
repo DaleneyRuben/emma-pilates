@@ -173,18 +173,15 @@ function PurchaseNotice({
       return <InlineError>{words}</InlineError>;
     case "not-undone":
       return (
-        <InlineError>
-          <span className="flex items-center gap-2.5">
-            <span className="min-w-0 flex-1">{words}</span>
-            <TextLink
-              danger
-              className="-my-3 shrink-0 px-1.5"
-              onClick={() => onUndo(notice.name, notice.purchaseIntentId)}
-            >
-              Reintentar
-            </TextLink>
-          </span>
-        </InlineError>
+        <div className="flex flex-col items-start gap-2.5">
+          <InlineError className="self-stretch">{words}</InlineError>
+          <Button
+            size="sm"
+            onClick={() => onUndo(notice.name, notice.purchaseIntentId)}
+          >
+            Reintentar
+          </Button>
+        </div>
       );
     case "marked":
       return (
