@@ -358,11 +358,11 @@ export function BandScrollView({
 /**
  * Where a brief notice stands over the screen's foot: 16 pt above the floating
  * tab bar on a tab screen (C05g, C05g3, E-D01d), whose fade then steps under
- * it; 16 pt elsewhere. Call it from the notice while it shows.
+ * it; elsewhere 16 pt above the phone's own bottom bar. Call it from the notice while it shows.
  */
 export function useNoticeBottom(): number {
   const insideTabBar = useContext(InsideTabBarContext);
   const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   useNoticeOverTabBar(insideTabBar);
-  return insideTabBar ? floatingTabBarTop(insetBottom) + tabBarNoticeGap : spacing.lg;
+  return insideTabBar ? floatingTabBarTop(insetBottom) + tabBarNoticeGap : insetBottom + spacing.lg;
 }
