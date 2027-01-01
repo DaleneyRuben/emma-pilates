@@ -117,7 +117,6 @@ export function EquipmentFaultsScreen({
     >
       {branches.options.length > 1 ? (
         <BranchField
-          block={{ style: styles.branch }}
           onSelect={setPicked}
           options={branchChoices}
           selectedId={branch.id}
@@ -206,7 +205,6 @@ export function EquipmentFaultsScreen({
 }
 
 const styles = StyleSheet.create({
-  branch: { paddingVertical: spacing.xs },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
 });
