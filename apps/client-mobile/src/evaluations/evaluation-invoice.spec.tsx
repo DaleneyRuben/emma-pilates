@@ -62,7 +62,7 @@ describe("The invoice of a paid Evaluation", () => {
       }),
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: /^Turno (.+ )?09:45$/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Horario (.+ )?09:45$/ }));
     await screen.findByRole("button", { name: "Confirmar evaluación" });
     return { screen, sent };
   };

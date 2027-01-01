@@ -37,7 +37,7 @@ export function nextEvaluationState(
   if (evaluation.slotReleased === true) {
     return {
       ...base,
-      chip: "El estudio liberó tu turno",
+      chip: "El estudio liberó tu horario",
       line: `Tu pago de ${amount} sigue vigente.`,
       released: true,
     };
@@ -63,9 +63,9 @@ export function nextEvaluationState(
     needsReceipt || evaluation.paymentState === "pending" || evaluation.paymentState === "rejected"
       ? null
       : canMove
-        ? until("reprogramarla")
+        ? until("cambiarla")
         : canCancel
           ? until("cancelarla")
-          : "Ya no se puede reprogramar.";
+          : "Ya no se puede cambiar.";
   return { ...base, canCancel, canMove, chip, line, needsReceipt };
 }

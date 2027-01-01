@@ -146,7 +146,7 @@ describe("Client Home shortcut tiles", () => {
     // Follow-up 360 (C02b fila): gap 12, padding 8/0, min-height 58, a 16 pt chevron.
     expect(row).toHaveStyle({ gap: 12, minHeight: 58, paddingVertical: 8 });
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)[0]).toHaveProp("width", 16);
-    expect(screen.queryByText("Agenda tu cita")).toBeNull();
+    expect(screen.queryByText("Reserva tu evaluación")).toBeNull();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
     expect(screen.queryByRole("button", { name: "Invita a una amiga" })).toBeNull();
     expect(screen.queryByText("Su primera clase es gratis")).toBeNull();

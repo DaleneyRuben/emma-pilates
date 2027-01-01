@@ -56,7 +56,7 @@ export function NextSlots({
           const extra = captions(slot);
           return (
             <Pressable
-              accessibilityLabel={[`Turno ${dayLabel} ${time}`, ...extra].join(" · ")}
+              accessibilityLabel={[`Horario ${dayLabel} ${time}`, ...extra].join(" · ")}
               accessibilityRole="button"
               key={slot.id}
               onPress={() => onPick(slot)}

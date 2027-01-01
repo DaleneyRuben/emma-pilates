@@ -16,9 +16,9 @@ import {
   Screen,
   ScreenTopBar,
   SectionTitle,
+  SheetFact,
   spacing,
   TabletColumns,
-  Text,
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
@@ -34,7 +34,7 @@ import { useTitleGap } from "../ui/title-gap";
 import { useAndroidBack } from "../ui/use-android-back";
 import { useClientFetcher } from "../client-fetcher";
 import { PastEvaluations } from "./evaluation-card";
-import { clockTime, evaluationDate, evaluationHistoryLabel } from "./evaluation-format";
+import { evaluationDayAndTime, evaluationHistoryLabel } from "./evaluation-format";
 import { planOfferLine } from "./evaluation-offer-copy";
 import { EvaluationReceiptSheet } from "./evaluation-receipt-sheet";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
@@ -61,7 +61,7 @@ type EvaluationNavigation = {
 
 const toastTitle = (notice: Notice) =>
   notice.moved === true
-    ? "Evaluación reprogramada"
+    ? "Evaluación cambiada"
     : notice.evaluation.included
       ? "Evaluación confirmada"
       : "Comprobante enviado";
@@ -204,7 +204,7 @@ export function EvaluationAvailabilityScreen({
     movingNow?.slotReleased === true ||
     commandFailure === rescheduleClosedMessage(cancelWindow)
       ? null
-      : `Puedes reprogramarla hasta ${cancelWindow} antes.`;
+      : `Puedes cambiarla hasta ${cancelWindow} antes.`;
   const booking = awaitingNewSlot ? null : (
     <EvaluationBookingSection
       availability={availability}
@@ -256,7 +256,7 @@ export function EvaluationAvailabilityScreen({
               <>
                 {movingNow === null ? failure : null}
                 <View>
-                  {/* One appointment names itself in its block («Tu cita»). */}
+                  {/* One appointment names itself in its block («Tu evaluación»). */}
                   {items.length > 1 ? <SectionTitle>Tus próximas evaluaciones</SectionTitle> : null}
                   <View style={styles.cards}>
                     {items.map((evaluation, index) => (
@@ -352,7 +352,7 @@ export function EvaluationAvailabilityScreen({
           if (cancelling === null) return;
           const evaluation = cancelling;
           setCancelling(null);
-          // Audit 5-04: «Evaluación reprogramada» would read as if it still stood.
+          // Audit 5-04: «Evaluación cambiada» would read as if it still stood.
           setMovedNotice(null);
           dismissConfirmed();
           void commands.cancel(evaluation);
@@ -363,12 +363,15 @@ export function EvaluationAvailabilityScreen({
         visible={cancelling !== null}
       >
         {cancelling !== null ? (
-          <>
-            <Text variant="titulo-fila">
-              {`${evaluationDate(cancelling.startsAt)}, ${clockTime(cancelling.startsAt)} · ${cancelling.durationMinutes} min · ${cancelling.nutritionistName}`}
-            </Text>
-            <Text variant="cuerpo">Podrás reservar otra.</Text>
-          </>
+          // Rule R13: the same rows as a class's cancellation (C05c).
+          <View style={styles.facts} testID="cancel-evaluation-facts">
+            <SheetFact
+              icon="calendar"
+              note={`${cancelling.nutritionistName} · ${cancelling.branchName} · ${cancelling.durationMinutes} min`}
+              text={`Evaluación nutricional · ${evaluationDayAndTime(cancelling.startsAt)}`}
+            />
+            <SheetFact icon="undo" text="Podrás reservar otra" />
+          </View>
         ) : null}
       </ConfirmationSheet>
       {notice !== null ? (
@@ -388,4 +391,5 @@ export function EvaluationAvailabilityScreen({
 const styles = StyleSheet.create({
   cards: { gap: spacing.smLg },
   content: { gap: spacing.smLg, paddingBottom: spacing.xxl },
+  facts: { gap: spacing.smLg },
 });

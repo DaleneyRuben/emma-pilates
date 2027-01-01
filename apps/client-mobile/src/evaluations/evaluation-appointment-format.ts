@@ -7,14 +7,14 @@ import { paidEvaluationLabel } from "./evaluation-format";
 const dayMs = 24 * 60 * 60 * 1_000;
 const civilDay = (civilDate: string) => Date.parse(`${civilDate}T12:00:00.000Z`);
 
-// C5 pick C: «Tu cita · en 4 días», «hoy» and «mañana» when they apply.
+// C5 pick C: «Tu evaluación · en 4 días», «hoy» and «mañana» when they apply.
 export function appointmentLead(startsAt: string, today: string): string {
   const days = Math.round(
     (civilDay(boliviaCivilDate(new Date(startsAt))) - civilDay(today)) / dayMs,
   );
-  if (days <= 0) return "Tu cita · hoy";
-  if (days === 1) return "Tu cita · mañana";
-  return `Tu cita · en ${days} días`;
+  if (days <= 0) return "Tu evaluación · hoy";
+  if (days === 1) return "Tu evaluación · mañana";
+  return `Tu evaluación · en ${days} días`;
 }
 
 // «Lun 23 nov»: the short day beside the block's large hour (lote 5).

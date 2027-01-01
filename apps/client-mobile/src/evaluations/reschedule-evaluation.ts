@@ -4,7 +4,7 @@ import { rescheduleEvaluation, type EvaluationSlotDto } from "@pilates/api-contr
 export const rescheduleClosedMessage = (cancelWindow: string | null): string =>
   cancelWindow === null
     ? "Ese horario ya cerró."
-    : `Ese horario ya cerró: se puede reprogramar hasta ${cancelWindow} antes.`;
+    : `Ese horario ya cerró: se puede cambiar hasta ${cancelWindow} antes.`;
 
 export const rescheduleFailure = (body: unknown, cancelWindow: string | null): string => {
   const code =
@@ -12,11 +12,11 @@ export const rescheduleFailure = (body: unknown, cancelWindow: string | null): s
   const problems: Record<string, string> = {
     evaluation_slot_unavailable: "Ese horario ya no está disponible.",
     evaluation_reschedule_closed: rescheduleClosedMessage(cancelWindow),
-    evaluation_paid_not_cancellable: "Esta evaluación ya está pagada. Puedes reprogramarla.",
+    evaluation_paid_not_cancellable: "Esta evaluación ya está pagada. Puedes cambiarla.",
   };
   return (
     (typeof code === "string" ? problems[code] : undefined) ??
-    "No pudimos reprogramar la evaluación. Inténtalo de nuevo."
+    "No pudimos cambiar la evaluación. Inténtalo de nuevo."
   );
 };
 

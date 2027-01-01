@@ -1,24 +1,31 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { NoticeRow, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  illustrations,
+  NoticeRow,
+  spacing,
+  StateScreen,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { clockTime, evaluationDate } from "./evaluation-format";
 
 // "jueves 3 de septiembre, 16:00", read mid-sentence.
-const turno = (instant: string) => {
+const dayAndHour = (instant: string) => {
   const date = evaluationDate(instant);
   return `${date.charAt(0).toLowerCase()}${date.slice(1)}, ${clockTime(instant)}`;
 };
 
 /**
- * The note over the turnos while she moves an Evaluation (follow-up 264): a
+ * The note over the times while she moves an Evaluation (follow-up 264): a
  * block with the one sentence (C13v, round 2). The header's back leaves
  * the move, so the block has no «Volver».
  */
 export function MovingBand({ evaluation }: { evaluation: ClientEvaluationDto }) {
   return (
     <View style={styles.band}>
-      <Text variant="cuerpo">{`Cambias tu cita del ${turno(evaluation.startsAt)}.`}</Text>
+      <Text variant="cuerpo">{`Cambias tu evaluación del ${dayAndHour(evaluation.startsAt)}.`}</Text>
     </View>
   );
 }
@@ -36,9 +43,22 @@ export function NoSlots({
   /** Inside «¿Otra evaluación?», which is a card already (C13k4). */
   plain?: boolean;
 }) {
+  const title = "No hay horarios por ahora.";
+  // C13n: an empty screen's drawing and its sentence, centred (rule R15).
+  if (!plain) {
+    return (
+      <StateScreen
+        flush
+        illustration={illustrations.empty}
+        layout="ground"
+        testID="evaluation-no-slots"
+        title={title}
+      />
+    );
+  }
   return (
-    <View style={plain ? styles.plainNoSlots : styles.noSlots}>
-      <Text variant="titulo-fila">No hay horarios por ahora.</Text>
+    <View style={styles.plainNoSlots}>
+      <Text variant="titulo-fila">{title}</Text>
     </View>
   );
 }
@@ -50,8 +70,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.md,
   },
-  // C13n: between flush lines (344s), its line a row title.
-  noSlots: { ...surfaces.card, gap: spacing.sm, paddingVertical: spacing.lg },
   // C13k4 (`sinHorarios` inside): plain content, gap 4.
   plainNoSlots: { gap: spacing.xs },
   offer: {

@@ -62,10 +62,10 @@ describe("One Evaluación nutricional across commands", () => {
     });
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
     const moveTo = async (civilDate: string, time: string) => {
-      await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+      await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
       await fireEvent.press(await screen.findByRole("button", { name: dayName(civilDate) }));
-      await fireEvent.press(screen.getByRole("button", { name: `Turno ${time}` }));
-      await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+      await fireEvent.press(screen.getByRole("button", { name: `Horario ${time}` }));
+      await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
       await waitFor(() => expect(screen.queryByText("Elige el nuevo horario")).toBeNull());
     };
 
@@ -119,7 +119,7 @@ describe("One Evaluación nutricional across commands", () => {
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
     expect(await screen.findByTestId("next-evaluation")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar evaluación" })).toBeOnTheScreen();
     expect(screen.getByText("No pudimos cargar los horarios de evaluación.")).toBeOnTheScreen();
   });
 
@@ -166,7 +166,7 @@ describe("One Evaluación nutricional across commands", () => {
         jsonResponse(page(booked ? [at("slot-2", firstDay, "09:45")] : [])),
     });
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:45" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
     );
@@ -176,7 +176,7 @@ describe("One Evaluación nutricional across commands", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar evaluación" }));
     expect(await screen.findByText("Comprobante enviado")).toBeOnTheScreen();
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
 
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
     expect(screen.queryByText("Comprobante enviado")).toBeNull();

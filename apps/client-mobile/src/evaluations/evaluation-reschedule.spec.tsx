@@ -60,7 +60,7 @@ const rescheduleCalled = (fetcher: typeof globalThis.fetch) =>
 
 const openPicker = async (fetcher: typeof globalThis.fetch) => {
   const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-  await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
   expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
   return screen;
 };
@@ -116,20 +116,22 @@ describe("Rescheduling a paid Evaluation", () => {
     const { before, fetcher } = setUp();
     const screen = await openPicker(fetcher);
 
-    expect(screen.getByText(`Cambias tu cita del ${turno(before)}, 09:45.`)).toBeOnTheScreen();
+    expect(
+      screen.getByText(`Cambias tu evaluación del ${turno(before)}, 09:45.`),
+    ).toBeOnTheScreen();
     expect(screen.queryByText(/evaluación gratuita/)).toBeNull();
     expect(screen.queryByText("¿Otra evaluación?")).toBeNull();
-    expect(screen.getByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Turno 09:45" })).toBeNull();
+    expect(screen.getByText("Puedes cambiarla hasta 2 h 30 antes.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Horario 09:45" })).toBeNull();
   });
 
   it("asks before moving and the X moves nothing", async () => {
     const { after, before, fetcher } = setUp();
     const screen = await openPicker(fetcher);
     await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 15:00" }));
 
-    expect(await screen.findByText("¿Mover tu evaluación?")).toBeOnTheScreen();
+    expect(await screen.findByText("¿Cambiar tu evaluación?")).toBeOnTheScreen();
     expect(screen.getByText(`Antes: ${turno(before)}, 09:45`)).toBeOnTheScreen();
     expect(screen.getByText(`Ahora: ${turno(after)}, 15:00`)).toBeOnTheScreen();
     // C13w (round 2): one fact, no note about the freed turno.
@@ -143,7 +145,7 @@ describe("Rescheduling a paid Evaluation", () => {
       }),
     );
     await waitFor(() => {
-      expect(screen.queryByText("¿Mover tu evaluación?")).toBeNull();
+      expect(screen.queryByText("¿Cambiar tu evaluación?")).toBeNull();
     });
     expect(rescheduleCalled(fetcher)).toBe(false);
     expect(screen.getByText("Elige el nuevo horario")).toBeOnTheScreen();
@@ -153,8 +155,8 @@ describe("Rescheduling a paid Evaluation", () => {
     const { fetcher } = setUp();
     const screen = await openPicker(fetcher);
     await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 15:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
 
     await waitFor(() => {
       expect(rescheduleCalled(fetcher)).toBe(true);
@@ -163,7 +165,7 @@ describe("Rescheduling a paid Evaluation", () => {
       expect.stringMatching(/\/evaluation-slots\/.*\/evaluations/),
       expect.anything(),
     );
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
     // C13t3 (round 2): the toast drops its date line.
     expect(
       screen.queryByText(/^Miércoles|^Jueves|^Viernes|^Sábado|^Domingo|^Lunes|^Martes/),

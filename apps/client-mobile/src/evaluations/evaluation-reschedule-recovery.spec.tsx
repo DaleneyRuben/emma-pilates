@@ -38,15 +38,15 @@ type Sent = { slotId: string; key: string | null };
 
 const openPicker = async (fetcher: typeof globalThis.fetch) => {
   const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-  await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
   expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
   return screen;
 };
 
 const pick = async (screen: Awaited<ReturnType<typeof openPicker>>, day: string, time: string) => {
   await fireEvent.press(screen.getByRole("button", { name: dayName(day) }));
-  await fireEvent.press(screen.getByRole("button", { name: `Turno ${time}` }));
-  await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+  await fireEvent.press(screen.getByRole("button", { name: `Horario ${time}` }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
 };
 
 describe("Around a paid Evaluation move", () => {
@@ -72,12 +72,12 @@ describe("Around a paid Evaluation move", () => {
     await pick(screen, firstDay, "09:00");
 
     expect(await screen.findByText("Ese horario ya no está disponible.")).toBeOnTheScreen();
-    expect(screen.queryByText("¿Mover tu evaluación?")).toBeNull();
+    expect(screen.queryByText("¿Cambiar tu evaluación?")).toBeNull();
     // C13v2: the window line stays under the turnos.
-    expect(screen.getByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeOnTheScreen();
+    expect(screen.getByText("Puedes cambiarla hasta 2 h 30 antes.")).toBeOnTheScreen();
 
     await pick(screen, secondDay, "15:00");
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
     expect(sent.map((call) => call.slotId)).toEqual(["slot-1", "slot-3"]);
     expect(sent[0]?.key).not.toEqual(sent[1]?.key);
   });
@@ -90,7 +90,7 @@ describe("Around a paid Evaluation move", () => {
     });
     const screen = await openPicker(fetcher);
     await pick(screen, secondDay, "15:00");
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
     // The same screen leaves the slot choice and shows the booking section again.
     expect(screen.queryByText("Elige el nuevo horario")).toBeNull();
     expect(screen.getByText("¿Otra evaluación?")).toBeOnTheScreen();
@@ -112,15 +112,14 @@ describe("Around a paid Evaluation move", () => {
     await pick(screen, secondDay, "15:00");
     // C13v5: the white Destructivo aviso strip, no outline.
     expect(
-      await screen.findByText("No pudimos reprogramar la evaluación. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#A04640", fontSize: 14 });
+      await screen.findByText("No pudimos cambiar la evaluación. Inténtalo de nuevo."),
+    ).toHaveStyle({ color: "#A04640", fontSize: 16 });
     expect(screen.getByTestId("evaluation-failure")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderRadius: 14,
+      backgroundColor: "transparent",
     });
 
     await pick(screen, secondDay, "15:00");
-    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+    expect(await screen.findByText("Evaluación cambiada")).toBeOnTheScreen();
     expect(sent).toHaveLength(2);
     expect(sent[0]?.key).toEqual(sent[1]?.key);
   });
@@ -145,8 +144,8 @@ describe("Around a paid Evaluation move", () => {
       },
     });
     const screen = await openPicker(fetcher);
-    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Horario 15:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cambiar evaluación" }));
 
     expect(await screen.findByText("No hay horarios por ahora.")).toBeOnTheScreen();
     // C13n (round 2): one sentence, no «Vuelve a revisar en unos días.».
@@ -163,9 +162,9 @@ describe("Around a paid Evaluation move", () => {
     });
     const screen = await openPicker(fetcher);
 
-    expect(await screen.findByText(/^Cambias tu cita del /)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Cambias tu evaluación del /)).toBeOnTheScreen();
     expect(screen.queryByText(/Necesitas un plan activo/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Turno 09:00" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toBeOnTheScreen();
   });
 
   it("says no other turno is open instead of the used-month state", async () => {
@@ -203,8 +202,8 @@ describe("Around a paid Evaluation move", () => {
     await pick(screen, secondDay, "15:00");
 
     expect(
-      await screen.findByText("Ese horario ya cerró: se puede reprogramar hasta 2 h 30 antes."),
+      await screen.findByText("Ese horario ya cerró: se puede cambiar hasta 2 h 30 antes."),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Puedes reprogramarla hasta 2 h 30 antes.")).toBeNull();
+    expect(screen.queryByText("Puedes cambiarla hasta 2 h 30 antes.")).toBeNull();
   });
 });

@@ -51,7 +51,7 @@ describe("Inicio while the Plan is on hold", () => {
     // The booking row is locked without a note (C02n), and nothing else books.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
     expect(screen.queryByText("Tu pago no se confirmó")).toBeNull();
-    expect(screen.getByText("Agenda tu cita")).toBeOnTheScreen();
+    expect(screen.getByText("Reserva tu evaluación")).toBeOnTheScreen();
     expect(screen.queryByTestId("home-book")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Mi plan, / })).toBeNull();
   });
