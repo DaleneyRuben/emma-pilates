@@ -24,9 +24,8 @@ import {
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
-  RowLines,
 } from "@pilates/mobile-core";
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState } from "react";
 import { Circle, Path } from "react-native-svg";
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 
@@ -67,48 +66,41 @@ export function useClientSearch() {
 
 export type ClientSearch = ReturnType<typeof useClientSearch>;
 
-const newClientLabel = "Crear clienta nueva";
+const newClientLabel = "Nueva clienta";
 
-// The Buscar clienta redesign (option A, 2026-11-21): under the results «Crear
-// clienta nueva» is an outlined button with a plus, not another white row.
-// At rest Hoy draws it small (E-S01, E-S01T): 44 high in `boton-chico`.
+/** R12: the one way to create a Client, the same outlined button on Hoy and in Buscar clienta. */
 export function NewClientLink({
   onPress,
-  small = false,
+  testID = "client-search-new-client",
 }: {
   onPress: () => void;
-  small?: boolean;
+  testID?: string;
 }) {
   return (
     <Pressable
       accessibilityLabel={newClientLabel}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.newClient,
-        small && styles.newClientSmall,
-        pressed && styles.pressed,
-      ]}
-      testID="client-search-new-client"
+      style={({ pressed }) => [styles.newClient, pressed && styles.pressed]}
+      testID={testID}
     >
-      <PlusIcon size={18} />
-      <Text variant={small ? "boton-chico" : "boton-contorno"}>{newClientLabel}</Text>
+      <PlusIcon />
+      <Text variant="boton-contorno">{newClientLabel}</Text>
     </Pressable>
   );
 }
 
-function PlusIcon({ size = 20 }: { size?: number }) {
+function PlusIcon() {
   return (
-    <LineIcon color={colors.text} size={size} strokeWidth={1.7}>
+    <LineIcon color={colors.text} size={18} strokeWidth={1.7}>
       <Path d="M12 5v14M5 12h14" />
     </LineIcon>
   );
 }
 
 /**
- * Before a search (option A): one block of rows with «Nueva clienta» and
- * «Facturas por subir», each behind a 50 disc. No hint asks for two letters;
- * the results simply appear from the second one.
+ * Before a search: «Nueva clienta» and, on its row, «Facturas por subir». No
+ * hint asks for two letters; the results simply appear from the second one.
  */
 export function ClientSearchShortcuts({
   invoiceCount,
@@ -123,51 +115,34 @@ export function ClientSearchShortcuts({
 }) {
   return (
     <View style={styles.shortcuts}>
-      <RowLines inset={personRowLine}>
+      <NewClientLink onPress={onNewClient} />
+      {onInvoices === undefined ? null : (
         <Pressable
-          accessibilityLabel="Nueva clienta"
+          accessibilityLabel={
+            invoiceCount === undefined
+              ? "Facturas por subir"
+              : `Facturas por subir, ${invoiceCount}`
+          }
           accessibilityRole="button"
-          onPress={onNewClient}
-          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
-          testID="client-search-new-client"
+          onPress={onInvoices}
+          style={({ pressed }) => [surfaces.card, styles.shortcut, pressed && styles.pressed]}
+          testID="client-search-invoices"
         >
           <View style={styles.disc}>
-            <PlusIcon />
+            <Glyph color={colors.text} name="document" size={20} strokeWidth={1.6} />
           </View>
-          {/* E-C01: the title alone, no hint under it. */}
           <Text style={styles.shortcutBody} variant="titulo-fila">
-            Nueva clienta
+            Facturas por subir
           </Text>
+          {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
+          {invoiceCount === undefined ? null : (
+            <StatePill style={styles.count} testID="client-search-invoice-count">
+              {invoiceCount}
+            </StatePill>
+          )}
           <Chevron flush size={16} tone="muted" />
         </Pressable>
-        {onInvoices === undefined ? null : (
-          <Pressable
-            accessibilityLabel={
-              invoiceCount === undefined
-                ? "Facturas por subir"
-                : `Facturas por subir, ${invoiceCount}`
-            }
-            accessibilityRole="button"
-            onPress={onInvoices}
-            style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
-            testID="client-search-invoices"
-          >
-            <View style={styles.disc}>
-              <Glyph color={colors.text} name="document" size={20} strokeWidth={1.6} />
-            </View>
-            <Text style={styles.shortcutBody} variant="titulo-fila">
-              Facturas por subir
-            </Text>
-            {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
-            {invoiceCount === undefined ? null : (
-              <StatePill style={styles.count} testID="client-search-invoice-count">
-                {invoiceCount}
-              </StatePill>
-            )}
-            <Chevron flush size={16} tone="muted" />
-          </Pressable>
-        )}
-      </RowLines>
+      )}
     </View>
   );
 }
@@ -218,14 +193,12 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
 
 /** What a search of two letters or more shows: loading, failure, nobody, or the Clients. */
 export function ClientSearchResults({
-  newClientLink,
   onNewClient,
   onOpen,
   search,
   selectedId,
   wrapperReachesFoot = false,
 }: {
-  newClientLink: ReactElement;
   onNewClient: () => void;
   onOpen: (clientId: string) => void;
   search: ClientSearch;
@@ -249,24 +222,26 @@ export function ClientSearchResults({
         testID="client-search-failure"
       >
         <QueryFailure label="No pudimos buscar clientas." onRetry={() => void results.refetch()} />
-        {newClientLink}
+        <NewClientLink onPress={onNewClient} />
       </Scroll>
     );
   }
   const clients = results.data.data;
   if (clients.length === 0) {
     return (
-      <StateScreen
-        icon="person"
-        illustration={illustrations.empty}
-        layout="inList"
-        primaryAction={{
-          label: "Nueva clienta",
-          onPress: onNewClient,
-          testID: "client-search-empty-new-client",
-        }}
-        title="No encontramos a nadie"
-      />
+      <Scroll
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+      >
+        <StateScreen
+          icon="person"
+          illustration={illustrations.empty}
+          layout="inList"
+          title="No encontramos a nadie"
+        />
+        <NewClientLink onPress={onNewClient} testID="client-search-empty-new-client" />
+      </Scroll>
     );
   }
   return (
@@ -312,7 +287,7 @@ export function ClientSearchResults({
           );
         })}
       </IconRowGroup>
-      {newClientLink}
+      <NewClientLink onPress={onNewClient} />
     </Scroll>
   );
 }
@@ -394,7 +369,6 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.lg,
   },
-  newClientSmall: { minHeight: 44 },
   pressed: { opacity: 0.7 },
   // The list reaches the screen's sides so the cards' shadows show.
   scroll: { marginHorizontal: -spacing.lg },
@@ -406,5 +380,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   shortcutBody: { flex: 1, gap: spacing.xxs },
-  shortcuts: { ...surfaces.card, overflow: "hidden" },
+  shortcuts: { gap: spacing.md },
 });

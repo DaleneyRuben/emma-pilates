@@ -124,10 +124,10 @@ export function AssistantRescheduleScreen({
       }
       setFailure(
         code === "booking_access_denied"
-          ? "Solo puedes reprogramar entre tus sucursales."
+          ? "Solo puedes cambiar la clase entre tus sucursales."
           : code === "session_full"
             ? "La clase ya no tiene lugares."
-            : (bookingRefusalOf(error) ?? "No pudimos reprogramar la reserva. Inténtalo de nuevo."),
+            : (bookingRefusalOf(error) ?? "No pudimos cambiar la clase. Inténtalo de nuevo."),
       );
     } finally {
       setSubmitting(false);
@@ -145,7 +145,7 @@ export function AssistantRescheduleScreen({
         column
         back={clientName.trim() === "" ? undefined : `Reservas de ${clientName.split(" ")[0]}`}
         onBack={() => navigation.goBack()}
-        title="Cambiar de clase"
+        title="Cambiar clase"
       />
       <ReviewColumn>
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>

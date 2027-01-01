@@ -139,7 +139,7 @@ export function reviewLine(notification: NotificationDto, now: Date): NoticeLine
     const lapse = lapsesAt(notification, now);
     return payment
       ? {
-          title: "Comprobante por confirmar",
+          title: "Comprobante por revisar",
           detail: facts(review.planName, amount),
           time: lapse === null ? sent : `Vence ${formatCancellationDeadline(lapse, now)} · ${sent}`,
         }

@@ -61,7 +61,7 @@ const decidedCodes = new Set([
 const decidedMeanwhile = (code: string | null) => code !== null && decidedCodes.has(code);
 
 /** The title while the payment loads, and the queue's word for it. */
-export const reviewLoadingTitle = "Confirmar pago";
+export const reviewLoadingTitle = "Revisar pago";
 
 /**
  * One payment of Confirmar pago (E-D04, D06*): the header with its place in
@@ -108,7 +108,7 @@ export function PaymentReview({
         ? `Pago de ${name}`
         : rejecting
           ? `Rechazar pago de ${name}`
-          : `Confirmar pago de ${name}`;
+          : `Revisar pago de ${name}`;
   const header = (
     <>
       {/* Beside the list, «Rechazar» still goes back to the review; the review itself does not. */}

@@ -13,7 +13,6 @@ import {
   ClientSearchField,
   ClientSearchResults,
   ClientSearchShortcuts,
-  NewClientLink,
   useClientSearch,
 } from "./client-search-parts";
 import { FootColumn } from "../ui/foot-column";
@@ -67,7 +66,6 @@ function ClientSearchBody() {
       </RootHeader>
       {searching ? (
         <ClientSearchResults
-          newClientLink={<NewClientLink onPress={newClient} />}
           onNewClient={newClient}
           onOpen={open}
           search={search}

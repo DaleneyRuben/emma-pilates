@@ -102,7 +102,7 @@ async function openPendingPayments(routes: Parameters<typeof routeFetcher>[0]) {
   return screen;
 }
 
-describe("Confirmar pago, one payment after another", () => {
+describe("Revisar pago, one payment after another", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -131,12 +131,12 @@ describe("Confirmar pago, one payment after another", () => {
       expect(screen.getByText("Carla Mendoza")).toBeOnTheScreen();
     });
     // E-D02a: the count and the total are the screen's one hero, no «en total».
-    expect(screen.getByLabelText("Por confirmar · 2 · Bs 1.340")).toBeOnTheScreen();
-    expect(screen.getByText("Por confirmar · 2")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Por revisar · 2 · Bs 1.340")).toBeOnTheScreen();
+    expect(screen.getByText("Por revisar · 2")).toBeOnTheScreen();
     expect(screen.queryByText("en total")).toBeNull();
-    // Decision 5.3: the segment reads «Por confirmar»; the list has no title or count.
-    expect(screen.getByRole("tab", { name: "Por confirmar" })).toBeOnTheScreen();
-    expect(screen.queryByText("Por revisar")).toBeNull();
+    // Decision 5.3: the segment reads «Por revisar»; the list has no title or count.
+    expect(screen.getByRole("tab", { name: "Por revisar" })).toBeOnTheScreen();
+    expect(screen.queryByText("Por confirmar")).toBeNull();
     expect(screen.queryByText("2 pagos")).toBeNull();
     expect(screen.getByText("Bs 1.340")).toHaveStyle({
       fontFamily: "Oranienbaum_400Regular",
@@ -149,12 +149,10 @@ describe("Confirmar pago, one payment after another", () => {
     expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     expect(screen.getByText("Paquete de 12 clases · hace 20 min")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Revisar pago de Carla Mendoza/ }));
 
-    expect(
-      await screen.findByRole("header", { name: "Confirmar pago de Carla" }),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("1 de 2 por confirmar")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Revisar pago de Carla" })).toBeOnTheScreen();
+    expect(screen.getByText("1 de 2 por revisar")).toBeOnTheScreen();
     expect(screen.getByText("Monto a verificar")).toBeOnTheScreen();
     expect(screen.getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen();
     // Audit E7 (rule 1): the back control names the list it opened from.
@@ -190,9 +188,7 @@ describe("Confirmar pago, one payment after another", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago" }));
 
     // E-D39: Andrea's opens in place, with a brief notice about Carla's.
-    expect(
-      await screen.findByRole("header", { name: "Confirmar pago de Andrea" }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Revisar pago de Andrea" })).toBeOnTheScreen();
     expect(confirmed).toHaveBeenCalledWith("payment-1");
     expect(screen.getByText("Confirmaste el pago de Carla")).toBeOnTheScreen();
     // E-D39: under the header, never over «Rechazar» at the foot.
@@ -202,7 +198,7 @@ describe("Confirmar pago, one payment after another", () => {
       position: "relative",
       right: 0,
     });
-    expect(screen.getByText("2 de 2 por confirmar")).toBeOnTheScreen();
+    expect(screen.getByText("2 de 2 por revisar")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
@@ -244,7 +240,7 @@ describe("Confirmar pago, one payment after another", () => {
     await waitFor(() => {
       expect(screen.getByText("Andrea Roca")).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Andrea Roca/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Revisar pago de Andrea Roca/ }));
     await waitFor(() => {
       expect(screen.getByText("Monto a verificar")).toBeOnTheScreen();
     });
@@ -284,7 +280,7 @@ describe("Confirmar pago, one payment after another", () => {
     });
     // E-D01c: the only one of the queue returns to Inicio.
     await waitFor(() => {
-      expect(screen.getByText("No hay pagos por confirmar")).toBeOnTheScreen();
+      expect(screen.getByText("No hay pagos por revisar")).toBeOnTheScreen();
     });
   });
 
@@ -305,7 +301,7 @@ describe("Confirmar pago, one payment after another", () => {
     });
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }),
+      await screen.findByRole("button", { name: /^Revisar pago de Carla Mendoza/ }),
     );
     await waitFor(() => {
       expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen();
@@ -316,9 +312,7 @@ describe("Confirmar pago, one payment after another", () => {
     expect(screen.getByText("NIT 4512367 · Carla Mendoza")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Después" }));
 
-    expect(
-      await screen.findByRole("header", { name: "Confirmar pago de Andrea" }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Revisar pago de Andrea" })).toBeOnTheScreen();
     expect(screen.getByText("Confirmaste el pago de Carla")).toBeOnTheScreen();
   });
 });

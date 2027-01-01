@@ -148,18 +148,18 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
   });
 
-  it("keeps «Crear clienta nueva»", async () => {
+  it("keeps «Nueva clienta»", async () => {
     const screen = await openToday();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Crear clienta nueva" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Nueva clienta" }));
     await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
   });
 
-  // E-S01, E-S02: small on the day; E-S03 draws it full size under the results.
-  it("draws «Crear clienta nueva» small on the day and full size under a search", async () => {
+  // R12: one button to create a Client, the same on the day and under a search.
+  it("draws «Nueva clienta» the same on the day and under a search", async () => {
     const screen = await openToday();
     const link = () => screen.getByTestId("client-search-new-client");
-    expect(link()).toHaveStyle({ minHeight: 44 });
+    expect(link()).toHaveStyle({ minHeight: 52 });
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ });
@@ -227,7 +227,7 @@ describe("Hoy on the Assistant's tablet", () => {
       }),
     );
 
-    await fireEvent.press(screen.getByText("Crear clienta nueva"));
+    await fireEvent.press(screen.getByText("Nueva clienta"));
     await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
     await fireEvent.changeText(screen.getByLabelText("Nombre"), "Lucía Fernández");
     await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");

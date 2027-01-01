@@ -93,11 +93,11 @@ describe("Staff push notifications (NOT-002)", () => {
         }),
       );
 
-      await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen());
+      await waitFor(() => expect(screen.getByText("Revisar pago")).toBeOnTheScreen());
     },
   );
 
-  // E-D43: «Venta con error» names the sale; it opens the report, not Confirmar pago.
+  // E-D43: «Venta con error» names the sale; it opens the report, not Revisar pago.
   it("opens the sale mistake from a tapped push", async () => {
     const { device, screen } = await renderAdministrator();
 
@@ -111,7 +111,7 @@ describe("Staff push notifications (NOT-002)", () => {
     );
 
     expect(await screen.findByRole("header", { name: "Venta con error" })).toBeOnTheScreen();
-    expect(screen.queryByText("Confirmar pago")).toBeNull();
+    expect(screen.queryByText("Revisar pago")).toBeNull();
   });
 
   // ADR-0067: Staff see the explanation when their role's home first loads.
@@ -155,7 +155,7 @@ describe("Staff push notifications (NOT-002)", () => {
     await act(async () => {
       await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
     });
-    await waitFor(() => expect(screen.getByText("Confirmar pago")).toBeOnTheScreen(), {
+    await waitFor(() => expect(screen.getByText("Revisar pago")).toBeOnTheScreen(), {
       timeout: 10_000,
     });
   });

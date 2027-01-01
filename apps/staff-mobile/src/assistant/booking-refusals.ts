@@ -28,8 +28,8 @@ const refusals: Record<string, string> = {
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
   guest_pass_last_place: "Una clase de invitada no puede tomar el último lugar.",
   guest_pass_already_used: "Ya usó su clase de invitada.",
-  reschedule_outside_window: "Solo puedes reprogramar dentro de la ventana de cancelación.",
-  reschedule_target_ineligible: "Esa clase no está disponible para reprogramar.",
+  reschedule_outside_window: "Solo puedes cambiar la clase dentro de la ventana de cancelación.",
+  reschedule_target_ineligible: "Esa clase no está disponible para el cambio.",
 };
 
 /** The refusal for a known error code; undefined for any other. */

@@ -224,7 +224,7 @@ describe("the Administrator's home", () => {
     window(390);
     const screen = await openHome(busyRoutes, busyFaults);
 
-    const block = await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199" });
+    const block = await screen.findByRole("button", { name: "Por revisar · 2 · Bs 1.199" });
     expect(within(block).getByText("Confirmar")).toBeOnTheScreen();
     expect(within(block).getByText("Bs 1.199")).toHaveStyle({ fontSize: 38 });
     for (const name of [
@@ -280,7 +280,7 @@ describe("the Administrator's home", () => {
     const screen = await openHome({ ...closedRoutes(60_000, 25_000), ...nobodyToContact });
 
     expect(
-      await screen.findByRole("button", { name: "Todo al día. No hay pagos por confirmar" }),
+      await screen.findByRole("button", { name: "Todo al día. No hay pagos por revisar" }),
     ).toBeOnTheScreen();
     for (const label of [
       "Sueldos",
@@ -307,7 +307,7 @@ describe("the Administrator's home", () => {
     );
 
     await screen.findByRole("button", { name: "Fallas, 2, Abiertas" });
-    expect(screen.getByRole("button", { name: "No hay pagos por confirmar" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "No hay pagos por revisar" })).toBeOnTheScreen();
     expect(screen.queryByText("Todo al día")).toBeNull();
     // What is up to date stands low, on the ground.
     const calm = screen.getByRole("button", { name: "Pausas, Al día" });
@@ -400,7 +400,7 @@ describe("the Administrator's home", () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Por confirmar · 2 · Bs 1.199" }),
+      await screen.findByRole("button", { name: "Por revisar · 2 · Bs 1.199" }),
     );
 
     expect(await screen.findByTestId("pending-payment-payment-1")).toBeOnTheScreen();

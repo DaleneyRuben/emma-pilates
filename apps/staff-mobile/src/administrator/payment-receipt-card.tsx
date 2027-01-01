@@ -100,7 +100,7 @@ export function PaymentReceiptCard({
         label="Comprobante ampliado"
         onClose={() => setEnlarged(false)}
         // E-D04g
-        title={`Confirmar pago de ${firstName(clientName)} · comprobante`}
+        title={`Revisar pago de ${firstName(clientName)} · comprobante`}
         uri={uri}
         visible={enlarged}
       />

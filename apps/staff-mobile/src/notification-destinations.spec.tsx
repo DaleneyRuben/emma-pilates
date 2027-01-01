@@ -89,7 +89,7 @@ describe("Staff notification destinations", () => {
     await openNoticeAndTap(
       "administrator",
       "payment",
-      "Confirmar pago",
+      "Revisar pago",
       "22222222-2222-4222-8222-222222222222",
     );
   });
@@ -161,7 +161,7 @@ describe("Staff notification destinations", () => {
   });
 
   // E-D43: the inbox tells «Venta con error» from a payment to confirm by its type.
-  it("opens the sale mistake, not Confirmar pago, from an Administrator's notice", async () => {
+  it("opens the sale mistake, not Revisar pago, from an Administrator's notice", async () => {
     const paymentId = "22222222-2222-4222-8222-222222222222";
     const mistake = roundTwoNotice("sale_mistake_reported", { destinationId: paymentId });
     const fetcher = routeFetcher({

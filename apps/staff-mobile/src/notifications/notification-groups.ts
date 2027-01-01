@@ -20,7 +20,7 @@ const plurals: Record<string, string> = {
   evaluation_booked: "evaluaciones agendadas",
   // E-F06d: the nutritionist learns who cancelled.
   evaluation_cancelled: "evaluaciones canceladas",
-  evaluation_rescheduled: "evaluaciones reprogramadas",
+  evaluation_rescheduled: "evaluaciones cambiadas",
   equipment_issue_reported: "fallas de equipos",
   feedback_received: "comentarios",
   freeze_requested: "pedidos de pausa",

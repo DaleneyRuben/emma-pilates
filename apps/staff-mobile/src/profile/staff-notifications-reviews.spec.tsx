@@ -158,7 +158,7 @@ describe("Staff Notificaciones for the Administrator", () => {
     const { screen } = await openNotifications();
 
     expect(screen.getByText("Ana Pérez · Trimestral 36 clases · Bs 1.862")).toBeOnTheScreen();
-    expect(screen.getByText("Comprobante por confirmar")).toBeOnTheScreen();
+    expect(screen.getByText("Comprobante por revisar")).toBeOnTheScreen();
     expect(screen.getByText("Ya revisados")).toBeOnTheScreen();
     expect(screen.getByText("Pago confirmado por Gabriela")).toBeOnTheScreen();
     expect(screen.getByText("Hace 15 minutos")).toBeOnTheScreen();
@@ -202,7 +202,7 @@ describe("Staff Notificaciones for the Administrator", () => {
     const { screen } = await openNotifications();
 
     await fireEvent.press(
-      screen.getByRole("button", { name: /^Comprobante por confirmar. Ana Pérez/ }),
+      screen.getByRole("button", { name: /^Comprobante por revisar. Ana Pérez/ }),
     );
 
     await waitFor(() => expect(screen.queryByText("Por revisar")).not.toBeOnTheScreen());

@@ -110,7 +110,7 @@ describe("the Administrator's review and feedback notices", () => {
 
   it("says whose receipt waits, for which plan and how much", () => {
     expect(reviewLine(payment("b", "pending"), now)).toEqual({
-      title: "Comprobante por confirmar",
+      title: "Comprobante por revisar",
       detail: "Ana Pérez · Trimestral 36 clases · Bs 1.862",
       time: sent,
     });
@@ -165,7 +165,7 @@ describe("the Administrator's review and feedback notices", () => {
       ["2026-11-27T14:00:00.000Z", "Vence mañana a las 10:00"],
     ])("says when it lapses in La Paz (%s)", (expiresAt, lapse) => {
       expect(reviewLine(expiring("e", expiresAt), now)).toEqual({
-        title: "Comprobante por confirmar",
+        title: "Comprobante por revisar",
         detail: "Ana Pérez · Evaluación nutricional · Bs 1.862",
         time: `${lapse} · ${sent}`,
       });

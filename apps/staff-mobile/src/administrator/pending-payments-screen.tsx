@@ -49,7 +49,7 @@ import {
 type PaymentsTab = "pending" | "reviewed";
 
 const paymentTabs = [
-  { key: "pending", label: "Por confirmar", testID: "payments-tab-pending" },
+  { key: "pending", label: "Por revisar", testID: "payments-tab-pending" },
   { key: "reviewed", label: "Revisados", testID: "payments-tab-reviewed" },
 ] as const;
 
@@ -72,7 +72,7 @@ const briefMilliseconds = 4000;
 
 /**
  * The payments to confirm, opened from the block on the Administrator's home
- * (E-D01). Follow-up 329: «Pagos», with «Por confirmar | Revisados» under the
+ * (E-D01). Follow-up 329: «Pagos», with «Por revisar | Revisados» under the
  * total (decision 5.3); «Revisados» lists the decided ones and who decided
  * each. A row opens Confirmar pago's queue; its end comes back here with
  * `done` (E-D39a): a brief notice, «Todo al día» and «Listo» to Inicio.
@@ -190,11 +190,11 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
       ) : (
         // E-D02a: the pending total is the screen's one 600 hero.
         <View
-          accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)}`}
+          accessibilityLabel={`Por revisar · ${payments.length} · ${formatMoney(total)}`}
           accessible
           testID="pending-payments-total"
         >
-          <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
+          <EmphasisCard eyebrow={`Por revisar · ${payments.length}`}>
             <Text tone="onRose" variant="cifra-grande">
               {formatMoney(total)}
             </Text>
@@ -216,7 +216,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
             <PersonRow
               // A screen reader hears the plan, the time and the amount the row shows.
               accessibilityLabel={[
-                `Confirmar pago de ${payment.clientName}`,
+                `Revisar pago de ${payment.clientName}`,
                 describeSale(payment),
                 formatNotificationTime(payment.submittedAt, now, { short: true }),
                 formatMoney(payment.amountDueCentavos),

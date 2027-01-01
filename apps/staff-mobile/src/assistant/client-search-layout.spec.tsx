@@ -7,8 +7,7 @@ import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
 
-const shortcutLabel = "Nueva clienta";
-const buttonLabel = "Crear clienta nueva";
+const buttonLabel = "Nueva clienta";
 
 describe("Buscar clienta layout (redesign option A)", () => {
   afterEach(async () => {
@@ -52,15 +51,14 @@ describe("Buscar clienta layout (redesign option A)", () => {
     expect(input.parent).toHaveStyle({ borderColor: "#4A4A4A", borderWidth: 2 });
   });
 
-  it("opens Nueva clienta from the shortcuts card before a search", async () => {
+  it("opens Nueva clienta from its button before a search", async () => {
     const screen = await openClientSearch(assistantRoutes());
 
-    expect(screen.getByRole("button", { name: shortcutLabel })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: buttonLabel })).toBeNull();
+    expect(screen.getByRole("button", { name: buttonLabel })).toHaveStyle({ minHeight: 52 });
     // E-C01: the row has no hint under its title.
     expect(screen.queryByText("Crea su ficha si aún no está")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: shortcutLabel }));
+    await fireEvent.press(screen.getByRole("button", { name: buttonLabel }));
     await waitFor(() => expect(screen.getByTestId("new-client-submit")).toBeOnTheScreen());
   });
 
@@ -73,7 +71,6 @@ describe("Buscar clienta layout (redesign option A)", () => {
         screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
       ).toBeOnTheScreen(),
     );
-    expect(screen.queryByRole("button", { name: shortcutLabel })).toBeNull();
     const order = screen
       .getAllByRole("button")
       .map((button) => button.props.accessibilityLabel as string | undefined);

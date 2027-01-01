@@ -81,7 +81,7 @@ async function openPayments(pending: Record<string, unknown>, review: ReturnType
 }
 
 async function review(screen: Awaited<ReturnType<typeof openPayments>>) {
-  await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Lucia Fernandez/ }));
+  await fireEvent.press(screen.getByRole("button", { name: /^Revisar pago de Lucia Fernandez/ }));
   await waitFor(() =>
     expect(screen.getByLabelText("Comprobante de transferencia")).toBeOnTheScreen(),
   );
@@ -95,7 +95,7 @@ describe("Pagos pendientes names an Evaluation sale", () => {
     clearMobileQueryCache();
   });
 
-  it("names the Evaluation and its time in the queue and in Confirmar pago", async () => {
+  it("names the Evaluation and its time in the queue and in Revisar pago", async () => {
     const screen = await openPayments(lucia, reviewOf({ kind: "evaluation", evaluationStartsAt }));
 
     expect(
@@ -113,7 +113,7 @@ describe("Pagos pendientes names an Evaluation sale", () => {
 });
 
 // Walkthrough n.º 73: a discounted Plan shows the breakdown she saw paying.
-describe("Confirmar pago folds the breakdown of a discounted Plan", () => {
+describe("Revisar pago folds the breakdown of a discounted Plan", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();

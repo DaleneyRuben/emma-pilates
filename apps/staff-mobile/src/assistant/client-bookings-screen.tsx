@@ -83,10 +83,10 @@ function BookingCard({
   onLeave: () => void;
   onReschedule: () => void;
 }) {
-  // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» always
+  // Staff usability 3.2 (E-R07): «Cambiar clase» and «Cancelar» always
   // show. The window is a Studio Setting (BKM-004): until it is known both
   // stay off rather than guess; outside it the server refuses a change of
-  // class, so «Cambiar de clase» stays off there.
+  // class, so «Cambiar clase» stays off there.
   const windowKnown = cancellationWindowMinutes !== undefined;
   const insideWindow =
     windowKnown && isInsideCancellationWindow(item.startsAt, new Date(), cancellationWindowMinutes);
@@ -125,10 +125,10 @@ function BookingCard({
                 // Tester OBS18: off outside the window, it says from when it opens.
                 disabledReason={
                   windowKnown
-                    ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
+                    ? `Cambiar clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
                     : undefined
                 }
-                label="Cambiar de clase"
+                label="Cambiar clase"
                 onPress={onReschedule}
                 style={styles.secondAction}
                 testID={`booking-reschedule-${id}`}

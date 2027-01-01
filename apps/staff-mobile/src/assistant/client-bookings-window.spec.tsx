@@ -26,7 +26,7 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
     return screen;
   };
 
-  // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» on every
+  // Staff usability 3.2 (E-R07): «Cambiar clase» and «Cancelar» on every
   // booking, whatever the window; the card line keeps trainer and branch.
   it("offers both actions on both Bookings inside a 30-hour window", async () => {
     const screen = await openBookings(() =>
@@ -34,7 +34,7 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getAllByRole("button", { name: "Cambiar de clase" })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: "Cambiar clase" })).toHaveLength(2);
     });
     expect(screen.getAllByRole("button", { name: "Cancelar" })).toHaveLength(2);
     for (const id of ["booking-far", "booking-soon"]) {
@@ -47,7 +47,7 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
     expect(screen.getByTestId("booking-cancel-booking-soon")).toHaveStyle({ paddingRight: 0 });
   });
 
-  it("keeps «Cambiar de clase» visible but off outside the window", async () => {
+  it("keeps «Cambiar clase» visible but off outside the window", async () => {
     const screen = await openBookings(() => jsonResponse(studioRules));
 
     await waitFor(() => {
@@ -55,7 +55,7 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
     });
     expect(screen.getByTestId("booking-reschedule-booking-far")).toBeDisabled();
     // Tester OBS18: the off link says why, in the window the Studio set.
-    expect(screen.getByText("Cambiar de clase · desde 2 h 30 antes")).toBeOnTheScreen();
+    expect(screen.getByText("Cambiar clase · desde 2 h 30 antes")).toBeOnTheScreen();
     expect(screen.getByTestId("booking-cancel-booking-far")).toBeEnabled();
     expect(screen.getByTestId("booking-reschedule-booking-soon")).toBeEnabled();
     expect(screen.getByTestId("booking-cancel-booking-soon")).toBeEnabled();

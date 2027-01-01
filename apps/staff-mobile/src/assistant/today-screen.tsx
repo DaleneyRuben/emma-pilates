@@ -84,7 +84,6 @@ export function TodayScreen() {
   if (search.searching) {
     day = (
       <ClientSearchResults
-        newClientLink={<NewClientLink onPress={newClient} />}
         onNewClient={newClient}
         onOpen={open}
         search={search}
@@ -102,7 +101,7 @@ export function TodayScreen() {
         refreshControl={refreshControl}
         style={styles.scroll}
       >
-        <NewClientLink onPress={newClient} small />
+        <NewClientLink onPress={newClient} />
         <TodayAgenda
           branchId={branch.id}
           key={branch.id}
@@ -128,7 +127,6 @@ export function TodayScreen() {
         <View style={[styles.top, tablet && styles.spaced]}>
           {branch !== null && branches.options.length > 1 ? (
             <BranchField
-              block={{ style: styles.branchCard, testID: "today-branch-card" }}
               onSelect={branches.select}
               options={branches.options}
               selectedId={branch.id}
@@ -144,7 +142,6 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  branchCard: { paddingVertical: spacing.xs },
   header: { marginBottom: spacing.md },
   day: {
     gap: spacing.sm,

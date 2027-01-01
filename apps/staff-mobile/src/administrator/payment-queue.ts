@@ -14,7 +14,7 @@ export function mergeQueue(order: readonly string[], ids: readonly string[]): re
 /** «2 de 3 por confirmar»; nothing for a payment outside the queue. */
 export function queueEyebrow(order: readonly string[], id: string): string | undefined {
   const index = order.indexOf(id);
-  return index === -1 ? undefined : `${index + 1} de ${order.length} por confirmar`;
+  return index === -1 ? undefined : `${index + 1} de ${order.length} por revisar`;
 }
 
 /**

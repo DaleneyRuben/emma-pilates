@@ -65,11 +65,11 @@ describe("Assistant reschedule option card", () => {
     expect(card.queryByTestId("chevron", hidden)).toBeNull();
   });
 
-  // Redesign E-R12: «Cambiar de clase», with no banner and no intro line.
-  it("is titled «Cambiar de clase» with only the current booking above the options", async () => {
+  // Redesign E-R12: «Cambiar clase», with no banner and no intro line.
+  it("is titled «Cambiar clase» with only the current booking above the options", async () => {
     const { screen } = await openReschedule();
 
-    expect(screen.getByRole("header", { name: "Cambiar de clase" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Cambiar clase" })).toBeOnTheScreen();
     expect(screen.queryByText(/^Viendo reservas de/)).toBeNull();
     expect(
       screen.queryByText("Puedes cambiarla por otra clase disponible el mismo día."),
@@ -119,15 +119,18 @@ describe("Assistant reschedule option card", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar cambio" }));
 
     expect(await screen.findByText("Esta reserva ya no está activa.")).toBeOnTheScreen();
-    expect(screen.queryByText("Solo puedes reprogramar entre tus sucursales.")).toBeNull();
+    expect(screen.queryByText("Solo puedes cambiar la clase entre tus sucursales.")).toBeNull();
     await waitFor(() => {
       expect(bookingsRead.mock.calls.length).toBeGreaterThan(readsBefore);
     });
   });
 
   it.each([
-    ["reschedule_target_ineligible", "Esa clase no está disponible para reprogramar."],
-    ["reschedule_outside_window", "Solo puedes reprogramar dentro de la ventana de cancelación."],
+    ["reschedule_target_ineligible", "Esa clase no está disponible para el cambio."],
+    [
+      "reschedule_outside_window",
+      "Solo puedes cambiar la clase dentro de la ventana de cancelación.",
+    ],
     ["session_full", "La clase ya no tiene lugares."],
     ["guest_pass_last_place", "Una clase de invitada no puede tomar el último lugar."],
   ])("gives the reason of a refused change: %s", async (code, reason) => {

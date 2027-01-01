@@ -310,7 +310,7 @@ export function ClientOverviewScreen({
             icon="document"
             note={`${inReview.planName} · lo confirma administración`}
             testID="client-payment-in-review"
-            title="Pago por confirmar"
+            title="Pago por revisar"
           />
         )}
         {coordinator ? (
