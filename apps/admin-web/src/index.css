@@ -471,6 +471,11 @@
   line-height: var(--text-etiqueta-cifra--line-height);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+
+  /* On a small phone a whole word still fits its tile. */
+  @media (width < 375px) {
+    letter-spacing: 0.04em;
+  }
 }
 
 /* A name in the phone's tab bar. */
