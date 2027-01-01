@@ -42,9 +42,7 @@ export function PaymentQrLayer({
       <Text accessibilityRole="header" variant="titulo-seccion">
         1 · Paga con el QR del estudio
       </Text>
-      {qr.failedAt === "card" ? (
-        <PaymentNote danger message={qrSaveFailure} style={styles.note} />
-      ) : qr.saved ? (
+      {qr.saved ? (
         <PaymentNote
           icon="check"
           message="QR guardado en tus fotos"

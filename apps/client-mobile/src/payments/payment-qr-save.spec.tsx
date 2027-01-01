@@ -74,6 +74,8 @@ describe("Client payment QR saving", () => {
     await waitFor(() => {
       expect(screen.getByText(refused)).toBeOnTheScreen();
     });
+    // Rule R07: over the button she pressed, not over the QR.
+    expect(within(screen.getByTestId("payment-footer")).getByText(refused)).toBeOnTheScreen();
     // Round 2 (C10a3, C10e): an error, so red.
     expect(screen.getByText(refused)).toHaveStyle({ color: "#A04640" });
     expect(MediaLibrary.saveToLibraryAsync).not.toHaveBeenCalled();
