@@ -71,7 +71,6 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
   return frame(
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       <PersonHero
-        large
         line={`Avisó el ${formatDateTime(mistake.reportedAt)}`}
         name={seller === null ? undefined : seller}
         testID="sale-mistake-hero"

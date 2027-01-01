@@ -72,9 +72,7 @@ describe("Días libres (E-D44/D44a)", () => {
     expect(hero.getByText("GR")).toBeOnTheScreen();
     expect(hero.getByText("Pide días libres del lun 14 al mié 16 dic (3 días)")).toBeOnTheScreen();
     // OQ-23 (a): a paid evaluation is released, never cancelled.
-    expect(
-      screen.getByLabelText("Si apruebas: avisamos a cada clienta para que elija otro horario"),
-    ).toBeOnTheScreen();
+    expect(screen.getByLabelText("Si apruebas: avisamos a cada clienta")).toBeOnTheScreen();
     expect(screen.getByLabelText("Motivo: Congreso de nutrición")).toBeOnTheScreen();
     expect(screen.queryByText(/se cancelan/)).toBeNull();
 

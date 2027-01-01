@@ -361,7 +361,7 @@ function PaymentFacts({
           {pending ? "Monto a verificar" : "Monto pagado"}
         </Text>
         {tag === null ? null : (
-          <StatePill testID="review-state" tone={inPanel ? "soft" : "onRose"}>
+          <StatePill testID="review-state" tone={inPanel ? "soft" : "onRose"} wrap>
             {tag}
           </StatePill>
         )}

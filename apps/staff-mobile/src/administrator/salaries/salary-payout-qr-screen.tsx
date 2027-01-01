@@ -132,11 +132,13 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
           />
         ) : image.data === undefined && image.isError ? (
           <View style={styles.card} testID="salary-qr-block">
-            <QueryFailure
-              label="No pudimos cargar el QR."
-              onRetry={() => void image.refetch()}
-              variant="inCard"
-            />
+            <View style={styles.failure} testID="salary-qr-failure">
+              <QueryFailure
+                label="No pudimos cargar el QR."
+                onRetry={() => void image.refetch()}
+                variant="inCard"
+              />
+            </View>
           </View>
         ) : (
           <View style={styles.card} testID="salary-qr-block">
@@ -241,6 +243,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
+  // «Reintentar» as wide as «Avisar un problema» under it.
+  failure: { alignSelf: "stretch" },
   placeholder: { alignItems: "center", justifyContent: "center" },
   // FIX-072: the QR on white with a 1 pt 200 ring, so it scans.
   qrBox: {

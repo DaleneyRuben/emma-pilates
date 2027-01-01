@@ -220,9 +220,7 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
 /** «Si apruebas» only while evaluations would move; «Estado» once decided. */
 function dataRows(dayOff: DayOffDto, withEvaluations: boolean) {
   return [
-    ...(withEvaluations
-      ? [{ label: "Si apruebas", value: "avisamos a cada clienta para que elija otro horario" }]
-      : []),
+    ...(withEvaluations ? [{ label: "Si apruebas", value: "avisamos a cada clienta" }] : []),
     { label: "Motivo", value: dayOff.reason },
     ...(dayOff.state === "pending" ? [] : [{ label: "Estado", value: daysOffStateLabel(dayOff) }]),
     ...(dayOff.state === "rejected" && dayOff.rejectionReason
