@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -49,6 +50,7 @@ describe("Clase (E-H12/H13)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
   // Audit 2-125: the server takes an arrival on the day of the class only.
@@ -68,6 +70,10 @@ describe("Clase (E-H12/H13)", () => {
   });
 
   it("opens the class from Horario with who comes and «Llegó» for the Assistant", async () => {
+    // Jest's phone has type at 2, where the drawing leaves (R06).
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
     const { screen } = await openClass("assistant", assistant);
 
     expect(screen.getByRole("button", { name: /Horario/ })).toBeOnTheScreen();

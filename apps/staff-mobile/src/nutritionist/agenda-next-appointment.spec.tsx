@@ -18,9 +18,14 @@ describe("Nutritionist agenda: next appointment", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
   it("puts the next appointment in the Palo de rosa block", async () => {
+    // Jest's phone has type at 2, where the drawing leaves (R06).
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
     const screen = await openApp(
       agendaOf([
         {

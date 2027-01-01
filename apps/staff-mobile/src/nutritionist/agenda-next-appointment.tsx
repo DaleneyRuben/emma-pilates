@@ -1,16 +1,14 @@
 import type { NutritionistAgendaEntryDto } from "@pilates/api-contracts";
 import {
   colors,
-  illustrationAspect,
   illustrations,
   initials,
   PrimaryButton,
   spacing,
   surfaces,
   Text,
-  figureOnRose,
 } from "@pilates/mobile-core";
-import { Image, Linking, StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import type { AttendanceOutcome } from "../ui/attendance-choice";
 import {
@@ -21,6 +19,7 @@ import {
   nextAppointmentTitle,
   unmarkedEvaluationTitle,
 } from "./agenda-copy";
+import { CardFigure } from "../ui/card-figure";
 import { EvaluationAttendance } from "./evaluation-attendance";
 import { useIsTablet } from "../ui/use-is-tablet";
 
@@ -59,26 +58,23 @@ export function NextAppointment({
         style={[styles.block, tablet && styles.blockTablet]}
         testID={unmarked ? "unmarked-evaluation" : "next-appointment"}
       >
-        {/* Redesign E-N01: the white side drawing top right of the main card. */}
-        <Image
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          resizeMode="contain"
-          source={illustrations.sideWhite}
-          style={[styles.figure, tablet && styles.figureTablet]}
-          testID="next-appointment-figure"
-        />
         <View
           accessibilityLabel={`${eyebrow}, ${title}, ${entry.clientName}, ${nextAppointmentDetail(entry)}`}
           accessible
           style={styles.body}
         >
-          <Text tone="onRose" variant="etiqueta">
-            {eyebrow}
-          </Text>
-          <Text tone="onRose" variant="titulo-seccion">
-            {title}
-          </Text>
+          <View style={styles.top}>
+            <View style={styles.when}>
+              <Text tone="onRose" variant="etiqueta">
+                {eyebrow}
+              </Text>
+              <Text tone="onRose" variant="titulo-seccion">
+                {title}
+              </Text>
+            </View>
+            {/* Redesign E-N01: the side drawing top right, over nothing (R06). */}
+            <CardFigure source={illustrations.sideWhite} testID="next-appointment-figure" />
+          </View>
           <View style={styles.client}>
             <View style={styles.circle} testID="next-appointment-initials">
               <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
@@ -143,15 +139,8 @@ const styles = StyleSheet.create({
     width: 40,
   },
   client: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  figure: {
-    height: 132 / illustrationAspect.side,
-    ...figureOnRose,
-    position: "absolute",
-    right: -14,
-    top: spacing.xs,
-    width: 132,
-  },
-  figureTablet: { height: 150 / illustrationAspect.side, width: 150 },
+  top: { flexDirection: "row", gap: spacing.sm },
+  when: { flexShrink: 1, gap: spacing.sm },
   who: { flex: 1, gap: spacing.xxs },
   wrapper: { gap: spacing.md },
 });

@@ -8,7 +8,6 @@ import {
   ClientFace,
   colors,
   EmphasisCard,
-  figureOnRose,
   Glyph,
   radii,
   spacing,
@@ -16,8 +15,9 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
+import { CardFigure } from "../ui/card-figure";
 import { RowCard } from "../ui/card-pieces";
 import { fullLabel } from "../ui/capacity-text";
 import { personRowLine } from "../ui/person-row";
@@ -49,7 +49,7 @@ export function ClassRosterHero({
   capacity: number;
   detail: string;
   eyebrow: string;
-  /** The class whose drawing stands behind the bar (E-H12, E-H12T); the boards of E-H13 draw none. */
+  /** The class whose drawing stands beside the count (E-H12, E-H12T); the boards of E-H13 draw none. */
   figureOf?: string;
   full: boolean;
   title?: string;
@@ -58,26 +58,21 @@ export function ClassRosterHero({
   const share = Math.min(1, booked / Math.max(capacity, 1));
   return (
     <EmphasisCard eyebrow={eyebrow} note={detail} testID="class-roster-hero" title={title}>
-      {figureOf === undefined ? null : (
-        <Image
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          resizeMode="contain"
-          source={classFigureWhite(figureOf)}
-          style={styles.figure}
-          testID="class-roster-figure"
-        />
-      )}
       {full ? (
         <StatePill testID="class-roster-full" tone="onRose">
           {fullLabel}
         </StatePill>
       ) : null}
-      <View style={styles.count}>
-        <Text tone="onRose" variant="cifra-grande">{`${booked}/${capacity}`}</Text>
-        <Text style={styles.of} tone="onRose" variant="valor">
-          {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
-        </Text>
+      <View style={styles.share}>
+        <View style={styles.count}>
+          <Text tone="onRose" variant="cifra-grande">{`${booked}/${capacity}`}</Text>
+          <Text style={styles.of} tone="onRose" variant="valor">
+            {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
+          </Text>
+        </View>
+        {figureOf === undefined ? null : (
+          <CardFigure source={classFigureWhite(figureOf)} testID="class-roster-figure" />
+        )}
       </View>
       <View style={styles.track} testID="capacity-track">
         <View style={[styles.bar, { width: `${share * 100}%` }]} />
@@ -306,9 +301,14 @@ const styles = StyleSheet.create({
   summaryDay: { flex: 1, minWidth: 0 },
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   body: { flex: 1, gap: spacing.xxs },
-  count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
+  count: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    flexShrink: 1,
+    flexWrap: "wrap",
+    gap: spacing.smLg,
+  },
   emptyRow: { paddingVertical: spacing.mdLg },
-  figure: { ...figureOnRose, height: 96, position: "absolute", right: 4, top: 34, width: 104 },
   of: { flexShrink: 1 },
   person: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.7 },
@@ -319,6 +319,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
     paddingVertical: spacing.smd,
   },
+  share: { alignItems: "flex-end", flexDirection: "row", gap: spacing.sm },
   toggle: {
     alignItems: "center",
     borderRadius: radii.pill,
