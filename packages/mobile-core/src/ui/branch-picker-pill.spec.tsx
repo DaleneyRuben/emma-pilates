@@ -23,8 +23,9 @@ describe("BranchPickerPill", () => {
       minHeight: 44,
       paddingHorizontal: 14,
     });
-    // Board C03 (audit row 21): «Sucursal: Achumani» in `compacto-600` 14/600, one line.
-    expect(screen.getByText("Sucursal: Centro")).toHaveStyle({
+    // R14: «Sucursal Centro» in every screen of both apps, the name in bold.
+    expect(screen.getByText("Sucursal Centro")).toBeOnTheScreen();
+    expect(screen.getByText("Centro")).toHaveStyle({
       ...textVariants["compacto-600"],
       color: "#4A4A4A",
     });
