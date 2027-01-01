@@ -1,9 +1,17 @@
 import { NavigationContext } from "@react-navigation/native";
 import { useContext, useEffect, useEffectEvent } from "react";
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from "react-native";
 
 import { Glyph } from "./glyph";
 import { NoticeLayer } from "./notice-layer";
+import { useTakeNoticeRoom } from "./notice-room";
 import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, shadows, spacing } from "./tokens";
@@ -46,9 +54,10 @@ export function BrandToast({ inline = false, style, ...props }: BrandToastProps)
 
 function FloatingToast({ style, ...props }: ToastCardProps) {
   const bottom = useNoticeBottom();
+  const takeRoom = useTakeNoticeRoom();
   return (
     <NoticeLayer>
-      <ToastCard {...props} style={[{ bottom }, style]} />
+      <ToastCard {...props} onLayout={takeRoom} style={[{ bottom }, style]} />
     </NoticeLayer>
   );
 }
@@ -57,6 +66,7 @@ type ToastCardProps = Omit<BrandToastProps, "brief" | "inline" | "large" | "onCl
   brief?: boolean;
   large?: boolean;
   onClose?: () => void;
+  onLayout?: ViewProps["onLayout"];
 };
 
 function ToastCard({
@@ -65,6 +75,7 @@ function ToastCard({
   large = false,
   note,
   onClose,
+  onLayout,
   style,
   testID,
   title,
@@ -74,6 +85,7 @@ function ToastCard({
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
+      onLayout={onLayout}
       style={[styles.toast, brief && styles.brief, style]}
       testID={testID}
     >

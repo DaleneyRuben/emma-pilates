@@ -37,6 +37,7 @@ import {
   type NoticeStore,
   OuterNoticesContext,
 } from "./notice-layer";
+import { NoticeRoom, useNoticeRoom } from "./notice-room";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
@@ -88,6 +89,8 @@ export type ScreenFrame = {
    * panel owns the foot.
    */
   taskBottom: number;
+  /** How many times the screen changed its width (a turned tablet). */
+  turns?: number;
 };
 
 export const ScreenFrameContext = createContext<ScreenFrame | null>(null);
@@ -129,7 +132,15 @@ export type ScreenProps = SafeAreaViewProps & {
   decoration?: GroundDecoration;
 };
 
-export function Screen({ branch, children, decoration, edges, style, ...props }: ScreenProps) {
+export function Screen({
+  branch,
+  children,
+  decoration,
+  edges,
+  onLayout,
+  style,
+  ...props
+}: ScreenProps) {
   const insideTabBar = useContext(InsideTabBarContext);
   const tabRoot = useContext(TabRootContext);
   // A screen inside another one (the iPad's client file beside the search)
@@ -174,9 +185,11 @@ export function Screen({ branch, children, decoration, edges, style, ...props }:
       : parent.taskBottom > 0
         ? parent.taskBottom + padding
         : 0;
+  const lastWidth = useRef(0);
+  const [turns, setTurns] = useState(0);
   const frame = useMemo<ScreenFrame>(
-    () => ({ bottom, left, ref, taskBottom, top }),
-    [bottom, left, taskBottom, top],
+    () => ({ bottom, left, ref, taskBottom, top, turns }),
+    [bottom, left, taskBottom, top, turns],
   );
 
   return (
@@ -184,6 +197,12 @@ export function Screen({ branch, children, decoration, edges, style, ...props }:
       <SafeAreaView
         {...props}
         edges={chosen}
+        onLayout={(event) => {
+          onLayout?.(event);
+          const { width } = event.nativeEvent.layout;
+          if (lastWidth.current > 0 && lastWidth.current !== width) setTurns((count) => count + 1);
+          lastWidth.current = width;
+        }}
         ref={ref}
         style={[
           styles.screen,
@@ -200,12 +219,14 @@ export function Screen({ branch, children, decoration, edges, style, ...props }:
         {parent === null ? (
           <Ground branch={branch} decoration={decoration ?? (tabRoot ? "rama" : "none")} />
         ) : null}
-        <NoticesContext.Provider value={notices}>
-          <OuterNoticesContext.Provider value={nested ? notices : null}>
-            {children}
-          </OuterNoticesContext.Provider>
-        </NoticesContext.Provider>
-        {nested ? null : <LiftedNotices store={ownNotices} />}
+        <NoticeRoom>
+          <NoticesContext.Provider value={notices}>
+            <OuterNoticesContext.Provider value={nested ? notices : null}>
+              {children}
+            </OuterNoticesContext.Provider>
+          </NoticesContext.Provider>
+          {nested ? null : <LiftedNotices store={ownNotices} />}
+        </NoticeRoom>
       </SafeAreaView>
     </ScreenFrameContext.Provider>
   );
@@ -303,12 +324,14 @@ export function useFootScroll({
   style?: StyleProp<ViewStyle>;
 } = {}): FootScroll {
   const frame = useContext(ScreenFrameContext);
+  // While a notice stands over the foot, the last row scrolls clear of it too.
+  const notice = useNoticeRoom();
   const bottom = frame === null ? 0 : frame.bottom + frame.taskBottom;
   if (bottom === 0) return { contentContainerStyle, style };
   return {
     contentContainerStyle: [
       contentContainerStyle,
-      { paddingBottom: bottomPaddingOf(contentContainerStyle) + bottom },
+      { paddingBottom: bottomPaddingOf(contentContainerStyle) + bottom + notice },
     ],
     style: [style, { marginBottom: -bottom }],
   };
