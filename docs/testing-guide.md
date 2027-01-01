@@ -16597,7 +16597,7 @@ Use a copy of the fixtures. Start the API slowed down, as production is, or a la
    console.log(answers);
    ```
 
-2. Write the address and the password of a fixture Account on the sign-in screen. Run `node fill.mjs`, wait 6 seconds and press **Iniciar sesión** before 15. The button stays busy for 15 seconds. Then a box with the clock says «Danos unos segundos.» and «Podrás intentarlo en 0:05.», counting down, with the button off. At zero the box goes and the button works. The same in the Client app, the Staff app and the admin web.
+2. Write the address and the password of a fixture Account on the sign-in screen. Run `node fill.mjs`, wait 6 seconds and press **Iniciar sesión** before 15. The button stays busy for 15 seconds. Then a box with the clock says «Danos unos segundos.» and «Podrás intentarlo en 0:05.», counting down, with the button off. If it signs you in instead, the request reached its turn just in time: wait a minute and repeat. At zero the box goes and the button works. The same in the Client app, the Staff app and the admin web.
 3. Wait a minute. In the Client app fill **Crea tu cuenta** and do the same with **Crear cuenta**: the same two lines above the form, what was typed stays, and no email is captured. It never says «Demasiadas solicitudes…» nor promises a link. Once the script ends, **Crear cuenta** works with the same address at once.
 4. Seven wrong passwords in a row still say «Demasiados intentos.» (Test 5 F), on the same screen.
 5. An installed app older than this text shows the one it has for any wait, with the same countdown: «Demasiados intentos.» at sign-in and «Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.» at sign-up.
