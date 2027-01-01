@@ -15,7 +15,12 @@ import {
   salaryPaymentsPath,
   salaryRow,
 } from "../../test/payroll-fixtures";
-import { camila, emma, rita } from "../../test/people-fixtures";
+import {
+  camila,
+  emma,
+  rita,
+  staffMembersPath,
+} from "../../test/people-fixtures";
 import { renderAdmin } from "../../test/render-admin";
 import {
   attachSalaryReceipt,
@@ -69,6 +74,29 @@ describe("AW12 Salary Payment form on a desktop browser", () => {
     tableReads = 0;
     server.use(...signedInHandlers(), ...salaryReceiptHandlers());
     server.use(payrollStaffHandler());
+  });
+
+  it("offers the staff again beside the field when it cannot load", async () => {
+    server.use(
+      http.get(apiUrl(staffMembersPath), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+      payrollTable(),
+    );
+    const { user, panel } = await openCreate();
+    const retry = await within(panel).findByRole(
+      "button",
+      { name: "Reintentar" },
+      { timeout: 5_000 },
+    );
+    const person = within(panel).getByLabelText("Persona");
+    expect(person).toHaveDisplayValue("Elige a una persona");
+
+    server.use(payrollStaffHandler());
+    await user.click(retry);
+    expect(
+      await within(person).findByRole("option", { name: /Emma Vargas/ }),
+    ).toBeInTheDocument();
   });
 
   it("records a payment after validating it and refreshes the payroll", async () => {

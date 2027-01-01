@@ -30,6 +30,7 @@ import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Select } from "../../components/ui/select";
+import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
 import { backOfficeProblem } from "../back-office-problems";
 import { staffOptionLabel } from "./payroll-format";
@@ -187,7 +188,20 @@ export function SalaryPaymentPanelForm({
               <FormItem>
                 <FormLabel>Persona</FormLabel>
                 {staff.isError ? (
-                  <InlineError>No pudimos cargar al personal</InlineError>
+                  <InlineError>
+                    <span className="flex items-center gap-2.5">
+                      <span className="min-w-0 flex-1">
+                        No pudimos cargar al personal
+                      </span>
+                      <TextLink
+                        danger
+                        className="-my-3 shrink-0 px-1.5"
+                        onClick={() => void staff.refetch()}
+                      >
+                        Reintentar
+                      </TextLink>
+                    </span>
+                  </InlineError>
                 ) : null}
                 {staff.isPending ? (
                   <p role="status" className="tipo-secundario text-texto">
@@ -204,11 +218,7 @@ export function SalaryPaymentPanelForm({
                     }
                   >
                     <option value="">
-                      {staff.isPending
-                        ? ""
-                        : staff.isError
-                          ? "No pudimos cargar al personal"
-                          : "Elige a una persona"}
+                      {staff.isPending ? "" : "Elige a una persona"}
                     </option>
                     {(staff.data ?? []).map((member) => (
                       <option key={member.id} value={member.id}>
