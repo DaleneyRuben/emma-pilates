@@ -164,7 +164,8 @@ export function FullScreenImage({
           >
             {centred ? (
               <>
-                <Ground />
+                {/* R04: the branch stays on the main screens. */}
+                <Ground decoration="none" />
                 <Pressable
                   accessibilityLabel="Cerrar"
                   accessibilityRole="button"
