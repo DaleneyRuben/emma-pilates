@@ -421,6 +421,10 @@ describe("Paid Evaluation receipt", () => {
     expect(
       await screen.findByText("Reservamos la evaluación, pero no pudimos adjuntar el comprobante."),
     ).toBeOnTheScreen();
+    // Rule R07: in the fixed footer, in sight over the button.
+    expect(
+      within(screen.getByTestId("evaluation-footer")).getByText(/no pudimos adjuntar/),
+    ).toBeOnTheScreen();
     expect(screen.queryByText("No pudimos reservar la evaluación. Inténtalo de nuevo.")).toBeNull();
   });
 });

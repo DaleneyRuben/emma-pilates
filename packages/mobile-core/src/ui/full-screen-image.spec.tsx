@@ -270,6 +270,10 @@ describe("FullScreenImage", () => {
       textAlign: "center",
     });
     expect(page.getByText("Bs 1.862")).toBeOnTheScreen();
+    // Rule R04: no branch on an inner screen.
+    expect(
+      screen.queryByTestId("ground-decoration-rama", { includeHiddenElements: true }),
+    ).toBeNull();
     expect(screen.getByTestId("full-screen-image-card")).toHaveStyle({
       maxWidth: 320,
       padding: 20,
