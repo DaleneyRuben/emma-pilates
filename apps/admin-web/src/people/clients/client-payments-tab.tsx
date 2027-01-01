@@ -42,7 +42,7 @@ export function ClientPaymentsTab({
                 <span className="tipo-titulo-fila">{payment.planName}</span>
               }
               aside={
-                <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                <span className="flex shrink-0 items-center justify-end gap-x-2 gap-y-1 max-[374.98px]:flex-col max-[374.98px]:items-end">
                   <span className="tipo-valor whitespace-nowrap tabular">
                     {formatBolivianos(payment.amountDueCentavos)}
                   </span>

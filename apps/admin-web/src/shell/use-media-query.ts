@@ -7,6 +7,9 @@ import { useCallback, useSyncExternalStore } from "react";
 export const narrowViewportQuery =
   "(max-width: 1023.98px), (pointer: coarse) and (orientation: portrait)";
 
+/** A phone narrower than 375 px: what sits beside a text goes under it. */
+export const smallPhoneQuery = "(max-width: 374.98px)";
+
 const canMatch = (): boolean => typeof window.matchMedia === "function";
 
 export function useMediaQuery(query: string): boolean {
