@@ -1,15 +1,16 @@
 import { type ClassHistoryEntryDto, formatDateTime } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
-import { Image, type RefreshControlProps, StyleSheet, View } from "react-native";
+import { type RefreshControlProps, StyleSheet, View } from "react-native";
 
 import { formatSessionDate, formatStartTime } from "../time/session-format";
+import { CardDrawing, useCardWords } from "../ui/card-drawing";
 import { FootScrollView } from "../ui/foot-scroll";
 import { ClassThumb } from "../ui/redesign-pieces";
-import { illustrationAspect, illustrations } from "../ui/illustrations";
+import { illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
-import { brand, figureOnRose, spacing, surfaces } from "../ui/tokens";
+import { brand, spacing, surfaces } from "../ui/tokens";
 import { absentLabel, AbsentPill } from "./absent-pill";
 import { RowLines } from "../ui/row-lines";
 import {
@@ -80,24 +81,36 @@ export function ClassHistoryList({
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
+  const { card, onCard, onText, onWords, words } = useCardWords();
   return (
     <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
-      {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra on the hero's right. */}
-      <View style={[styles.summary, wide && styles.wideSummary]} testID="class-history-summary">
-        <Image
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          resizeMode="contain"
+      {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra beside the words, where it fits (rule R06). */}
+      <View
+        onLayout={onCard}
+        style={[styles.summary, wide && styles.wideSummary]}
+        testID="class-history-summary"
+      >
+        <CardDrawing
+          card={card}
+          foot={spacing.smLg}
           source={illustrations.cobraWhite}
-          style={[styles.figure, wide && styles.wideFigure]}
           testID="class-history-figure"
+          top={spacing.smLg}
+          words={words}
         />
-        <Text tone="onRose" variant="compacto">
-          {lead}
-        </Text>
-        <Text style={wide ? styles.wideCount : styles.count} tone="onRose" variant="titulo-seccion">
-          {summarizeClassHistory(entries)}
-        </Text>
+        <View onLayout={onWords} style={styles.summaryWords} testID="class-history-words">
+          <Text onTextLayout={onText("lead")} tone="onRose" variant="compacto">
+            {lead}
+          </Text>
+          <Text
+            onTextLayout={onText("count")}
+            style={wide ? styles.wideCount : styles.count}
+            tone="onRose"
+            variant="titulo-seccion"
+          >
+            {summarizeClassHistory(entries)}
+          </Text>
+        </View>
       </View>
       {entries.some(isAbsence) ? (
         <Text style={styles.absenceNote} variant="secundario">
@@ -156,20 +169,11 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: spacing.smLg,
   },
-  figure: {
-    height: 150 / illustrationAspect.cobra,
-    ...figureOnRose,
-    position: "absolute",
-    right: -34,
-    top: 2,
-    width: 150,
-  },
   // C05d, 07T: the count wraps before the drawing.
   count: { maxWidth: 210 },
   wideCount: { maxWidth: 420 },
   summary: {
     ...surfaces.emphasis,
-    gap: spacing.xs,
     justifyContent: "center",
     minHeight: 92,
     overflow: "hidden",
@@ -177,7 +181,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lgXl,
   },
-  wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
+  summaryWords: { gap: spacing.xs },
   wideGroup: { gap: spacing.md },
   // 07T: the month's title and count over the class cards (audit CD-21).
   wideHeader: {
