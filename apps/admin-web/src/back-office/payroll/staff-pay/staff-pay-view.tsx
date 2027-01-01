@@ -172,7 +172,8 @@ function StaffPayMonth({
         className={cn(
           "grid-cols-1 gap-2 md:grid-flow-row md:grid-cols-3",
           // Beside «Pagar» three figures need the full desk (3-A12-01).
-          payingId !== undefined && "max-[1439px]:md:grid-cols-1",
+          payingId !== undefined &&
+            "max-[1439px]:md:grid-cols-1 max-[1439px]:md:gap-y-4",
         )}
       >
         <StatTile

@@ -91,7 +91,7 @@ export function StatTiles({
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-3 md:*:row-span-3 md:*:grid md:*:grid-rows-subgrid md:*:gap-y-1 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:gap-4",
+        "grid grid-cols-2 gap-3 md:*:row-span-3 md:*:grid md:*:grid-rows-subgrid md:*:gap-y-1 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:gap-x-4 md:gap-y-1",
         className,
       )}
     >
