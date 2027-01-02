@@ -5,11 +5,26 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
+import {
+  centredAround,
+  columnWidth,
+  framedAround,
+  leadTop,
+  noteTop,
+  photoTop,
+  photoWidth,
+  qrPadding,
+  sizeInRoom,
+  tallWidth,
+  titleTop,
+  widthOverNote,
+} from "./full-screen-image-size";
 import { Glyph } from "./glyph";
 import { Ground } from "./ground";
 import { LineIcon } from "./line-icon";
 import { CoveringClock } from "./offline-banner";
 import { SmallButton } from "./small-button";
+import { useIsTablet } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, spacing, surfaces } from "./tokens";
 import { ZoomableView } from "./zoomable-view";
@@ -25,7 +40,8 @@ import { ZoomableView } from "./zoomable-view";
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
  * `centred` (follow-up 361) is the client's payment: «Cerrar» as the back
  * control, and the title, `lead` and the note in the middle over the image, on
- * the app's own ground.
+ * the app's own ground. On a tablet the light view's picture takes all the
+ * room the page has for it (STB-011).
  */
 export function FullScreenImage({
   aspectRatio = 1,
@@ -65,28 +81,56 @@ export function FullScreenImage({
   const [page, setPage] = useState({ height: 0, width: 0 });
   const [noteHeight, setNoteHeight] = useState(0);
   const [titleHeight, setTitleHeight] = useState(0);
-  const fitted =
-    onRatio === undefined
+  const [leadHeight, setLeadHeight] = useState(0);
+  // The picture's own proportions, for the frame that has no caller's.
+  const [natural, setNatural] = useState<number | null>(null);
+  const tablet = useIsTablet();
+  const noted = note !== undefined;
+  const cardPadding = framed && centred && !noted ? 2 * qrPadding : 0;
+  const roomy =
+    !tablet || !light || (noted && noteHeight === 0)
       ? null
-      : widthOverNote({
-          around: centred ? titleHeight + centredAround : framedAround,
-          aspectRatio,
-          column: centred
-            ? Math.min(photoWidth, page.width - 2 * spacing.xl)
-            : Math.min(columnWidth, page.width - 2 * spacing.lg),
-          noteHeight,
-          page,
-          tall,
+      : sizeInRoom({
+          height:
+            page.height -
+            cardPadding -
+            (noted ? noteHeight : 0) -
+            (centred
+              ? titleHeight +
+                photoTop +
+                spacing.lg +
+                (noted ? noteTop : leadTop + titleTop + leadHeight)
+              : (framed ? 4 : 2) * spacing.lg + 2 + (noted ? spacing.lg : 0)),
+          ratio: framed ? aspectRatio : natural,
+          width: page.width - 2 * (centred ? spacing.xl : spacing.lg) - 2 - cardPadding,
         });
+  const fitted =
+    roomy !== null
+      ? roomy.width
+      : onRatio === undefined
+        ? null
+        : widthOverNote({
+            around: centred ? titleHeight + centredAround : framedAround,
+            aspectRatio,
+            column: centred
+              ? Math.min(photoWidth, page.width - 2 * spacing.xl)
+              : Math.min(columnWidth, page.width - 2 * spacing.lg),
+            noteHeight,
+            page,
+            tall,
+          });
   const image =
     uri === null ? null : (
       <Image
         accessibilityLabel={label}
         onLoad={
-          onRatio === undefined
+          onRatio === undefined && (framed || !light)
             ? undefined
             : ({ nativeEvent: { source } }) => {
-                if (source.width > 0 && source.height > 0) onRatio(source.width / source.height);
+                if (!(source.width > 0 && source.height > 0)) return;
+                const ratio = source.width / source.height;
+                setNatural(ratio);
+                onRatio?.(ratio);
               }
         }
         resizeMode="contain"
@@ -112,17 +156,26 @@ export function FullScreenImage({
       image
     ) : framed ? (
       <View
-        style={
+        style={[
           centred
             ? [styles.centredCard, note === undefined ? styles.qrCard : styles.photoCard]
-            : styles.imageCard
-        }
+            : styles.imageCard,
+          roomy !== null && { maxWidth: "100%", width: roomy.width + cardPadding },
+        ]}
         testID="full-screen-image-card"
       >
         {image}
       </View>
     ) : (
-      <View style={styles.lightFrame} testID="full-screen-image-frame">
+      <View
+        style={[
+          styles.lightFrame,
+          // Its two lines are the frame's: no ground shows beside the picture.
+          roomy !== null && { height: roomy.height + 2, maxWidth: "100%", width: roomy.width + 2 },
+          roomy !== null && natural !== null && { backgroundColor: colors.card },
+        ]}
+        testID="full-screen-image-frame"
+      >
         {image}
       </View>
     );
@@ -242,7 +295,15 @@ export function FullScreenImage({
                   {title}
                 </Text>
               ) : null}
-              {lead === undefined ? null : <View style={styles.lead}>{lead}</View>}
+              {lead === undefined ? null : (
+                <View
+                  onLayout={({ nativeEvent }) => setLeadHeight(nativeEvent.layout.height)}
+                  style={styles.lead}
+                  testID="full-screen-image-lead"
+                >
+                  {lead}
+                </View>
+              )}
               {centred ? noteLine : null}
               {framedImage}
               {centred ? null : noteLine}
@@ -255,45 +316,6 @@ export function FullScreenImage({
       </GestureHandlerRootView>
     </Modal>
   );
-}
-
-/** The phone column a framed picture keeps on a tablet. */
-const columnWidth = 480;
-/** Her photo between the centred title and the page's end. */
-const photoWidth = 320;
-const photoTop = 22;
-const noteTop = 8;
-/** What stands over and under the picture besides its note: the page's own
- * padding, the card's padding and lines, and the gap over the note. */
-const framedAround = 5 * spacing.lg + 2;
-const centredAround = photoTop + noteTop + spacing.lg;
-/** C10v: 236 wide, so a phone screenshot shows whole over its note. */
-const tallWidth = 236;
-
-/**
- * 5-14: on a tablet held sideways a receipt pushed its note under the button,
- * so it narrows until both fit. Null where it already fits, and where fitting
- * it would take more than a quarter of its width: there the page scrolls.
- */
-function widthOverNote({
-  around,
-  aspectRatio,
-  column,
-  noteHeight,
-  page,
-  tall,
-}: {
-  around: number;
-  aspectRatio: number;
-  column: number;
-  noteHeight: number;
-  page: { height: number; width: number };
-  tall: boolean;
-}): number | null {
-  if (page.height === 0 || noteHeight === 0) return null;
-  const drawn = tall ? tallWidth : column;
-  const fits = (page.height - around - noteHeight) * aspectRatio;
-  return fits < drawn && fits >= drawn * 0.75 ? fits : null;
 }
 
 const styles = StyleSheet.create({
@@ -381,12 +403,12 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   lightViewer: { backgroundColor: colors.card },
-  lead: { marginTop: 12 },
+  lead: { marginTop: leadTop },
   // The QR at 280 in its white card; her photo has no frame of its own.
-  qrCard: { borderRadius: 24, maxWidth: 320, padding: 20, width: "100%" },
+  qrCard: { borderRadius: 24, maxWidth: 320, padding: qrPadding, width: "100%" },
   photoCard: { borderRadius: spacing.mdLg, maxWidth: photoWidth, width: "100%" },
   noteOver: { marginTop: noteTop },
-  titleOverLead: { marginTop: 14 },
+  titleOverLead: { marginTop: titleTop },
   note: { alignSelf: "center", maxWidth: 300, textAlign: "center" },
   title: { flex: 1 },
   topRow: {

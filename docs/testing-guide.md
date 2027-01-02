@@ -1882,7 +1882,7 @@ download fails the screen says «No pudimos mostrar el comprobante.» with
 **Reintentar**, and **Confirmar pago** stays disabled until the image is on
 screen (Test 81); **Rechazar** stays available. **Ampliar** (or tapping the
 image) opens it full screen
-with pinch zoom; close it with the ✕ in the top-right corner, below the status
+(on a tablet, as large as the room under the title allows) with pinch zoom; close it with the ✕ in the top-right corner, below the status
 bar. Scroll down: **Confirmar pago** returns to the list with a two-second
 "Pago confirmado" notice and the card gone (a Plan that starts later names
 its start instead, Test 145). **Rechazar**, under it, does not

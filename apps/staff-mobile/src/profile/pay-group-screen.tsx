@@ -15,7 +15,6 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
-import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import {
@@ -110,10 +109,9 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
   const previous = usePreviousScreenLabel();
   const tablet = useIsTablet() && !inPanel;
   const pay = useOwnPay();
-  const back = <BackBar back="Tu pago" onBack={() => navigation.goBack()} />;
 
   return (
-    <StatementGate header={back} pay={pay} statementId={route.params.statementId}>
+    <StatementGate back="Tu pago" pay={pay} statementId={route.params.statementId}>
       {(statement) => {
         const view = groupView(statement, route.params.group);
         const { days, undated } = linesByDay(view.lines);
