@@ -152,7 +152,8 @@ export function EquipmentFaultsScreen({
                 onPress={
                   status !== "open"
                     ? undefined
-                    : split
+                    : // Also where the chosen one is gone, as after another Branch.
+                      tablet
                       ? () => panel.choose(issue.id)
                       : () =>
                           navigation.navigate("EquipmentFault", {
