@@ -33,7 +33,7 @@ export function ClientResult({ client }: { client: AdminClientDto }) {
         <span className="truncate tipo-titulo-fila text-texto">
           {client.name}
         </span>
-        <span className="tipo-secundario text-texto tabular min-[375px]:truncate">
+        <span className="tipo-secundario text-texto tabular min-[375px]:truncate min-[375px]:*:truncate">
           <Facts>{clientLine(client)}</Facts>
         </span>
       </span>
