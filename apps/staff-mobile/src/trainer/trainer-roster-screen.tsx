@@ -19,6 +19,7 @@ import {
   SmallButton,
   StateScreen,
   spacing,
+  Text,
   TextButton,
   usePullToRefresh,
 } from "@pilates/mobile-core";
@@ -144,13 +145,21 @@ export function TrainerRosterScreen({
   if (roster.isError || roster.data === undefined || roster.data.status !== 200)
     return (
       <Frame style={embedded ? styles.panel : styles.screen} testID="roster-failure">
-        {/* E30 (redesign E-I05a): the failure keeps the header and the way back. */}
-        <BackBar
-          tabletWidth={560}
-          back={embedded ? undefined : "Agenda"}
-          onBack={embedded ? undefined : () => navigation.goBack()}
-          title="Quién viene"
-        />
+        {/* E30 (redesign E-I05a): the failure keeps the header and the way back. Beside
+            Mi agenda it is the title alone: a header reaches for the screen's own edge,
+            over the week (STB-035). */}
+        {embedded ? (
+          <Text accessibilityRole="header" style={styles.panelTitle} variant="titulo-pagina">
+            Quién viene
+          </Text>
+        ) : (
+          <BackBar
+            tabletWidth={560}
+            back="Agenda"
+            onBack={() => navigation.goBack()}
+            title="Quién viene"
+          />
+        )}
         <QueryFailure
           label="No pudimos cargar la lista de asistencia."
           onRetry={() => void roster.refetch()}
@@ -348,6 +357,7 @@ function PanelSheet({ children, on }: { children: ReactNode; on: boolean }) {
 const styles = StyleSheet.create({
   centered: { alignItems: "center", flex: 1, gap: spacing.lg, justifyContent: "center" },
   panel: { flex: 1, paddingTop: spacing.sm },
+  panelTitle: { marginBottom: spacing.sm },
   end: { gap: spacing.sm, marginTop: spacing.xs },
   // Redesign E-I05: the link is centred under the button, underlined.
   reportFault: { alignSelf: "center", paddingHorizontal: 0 },
