@@ -8,11 +8,12 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { createContext, type ReactNode, useContext } from "react";
+import { type ComponentProps, createContext, type ReactNode, useContext } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useInClientPanel } from "../assistant/assistant-workspace";
 import { useStaffFetcher } from "../staff-fetcher";
+import { BackBar } from "../ui/back-bar";
 import { RowCard } from "../ui/card-pieces";
 import { FootColumn } from "../ui/foot-column";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -101,13 +102,21 @@ const BesideListContext = createContext(false);
 export const BesideList = BesideListContext.Provider;
 export const useBesideList = () => useContext(BesideListContext);
 
+/** A step drawn beside the search or the list, which it shares the screen with. */
+const useBeside = () => [useInClientPanel(), useBesideList()].includes(true);
+
+/** A step's header: alone on a tablet it starts where the step's column does (R01). */
+export function PauseBackBar(props: Omit<ComponentProps<typeof BackBar>, "column">) {
+  return <BackBar {...props} column={!useBeside()} />;
+}
+
 /**
  * A step of the pause: it fills the panel beside the search or the list
  * (E-C18T, E-D45T); alone on a tablet it keeps a phone-like column.
  */
 export function PauseStep({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
   const tablet = useIsTablet();
-  const beside = [useInClientPanel(), useBesideList()].includes(true);
+  const beside = useBeside();
   return (
     <Screen style={styles.screen}>
       <FootColumn style={[styles.column, tablet && !beside && styles.alone]}>{children}</FootColumn>

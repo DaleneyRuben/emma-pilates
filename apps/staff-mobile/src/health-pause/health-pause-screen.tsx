@@ -12,9 +12,8 @@ import { StyleSheet, View } from "react-native";
 
 import type { ChangeHealthPauseParams, HealthPauseParams } from "../navigation/staff-route-params";
 import { useStaffRole } from "../staff-role";
-import { BackBar } from "../ui/back-bar";
 import { HealthPauseForm } from "./health-pause-form";
-import { PauseStep } from "./pause-parts";
+import { PauseBackBar, PauseStep } from "./pause-parts";
 import { pausedClientOf, type PauseNavigation, useClientHealthPauses } from "./use-health-pause";
 
 /** E-C17e: both dates, the note and the button while her classes load. */
@@ -81,7 +80,7 @@ export function HealthPauseScreen({ route }: { route: { params: HealthPauseParam
   const { list, query } = useClientHealthPauses(client.clientId);
   return (
     <PauseStep>
-      <BackBar
+      <PauseBackBar
         back={client.clientName}
         onBack={() => navigation.goBack()}
         title="Pausa por salud"
@@ -108,7 +107,11 @@ export function ChangeHealthPauseScreen({ route }: { route: { params: ChangeHeal
   const pause = list?.pauses.find(({ id }) => id === pauseId);
   return (
     <PauseStep>
-      <BackBar back="Pausa por salud" onBack={() => navigation.goBack()} title="Cambiar pausa" />
+      <PauseBackBar
+        back="Pausa por salud"
+        onBack={() => navigation.goBack()}
+        title="Cambiar pausa"
+      />
       {query.isPending ? (
         <FormBones />
       ) : list === null || pause === undefined ? (
