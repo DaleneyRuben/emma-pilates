@@ -115,6 +115,15 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     expect(await notify(900, 300, 968, 0)).not.toHaveBeenCalled();
   });
 
+  // iPhone 16 Pro: the client's page ran over by less than the notice's room, so its top counted as its end.
+  it("leaves it there too where the page barely scrolls", async () => {
+    expect(await notify(640, 40, 708, 0)).not.toHaveBeenCalled();
+  });
+
+  it("moves up where the page barely scrolls and nobody moved it", async () => {
+    expect(await notify(640, 0)).toHaveBeenCalledWith({ animated: true });
+  });
+
   it("does not follow rows that come in with the notice", async () => {
     expect(await notify(900, 300, 1400)).not.toHaveBeenCalled();
   });

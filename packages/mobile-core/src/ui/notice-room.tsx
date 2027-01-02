@@ -64,12 +64,17 @@ export function useEndOverNotice(
   const content = useRef(0);
   const offset = useRef(0);
   const viewport = useRef(0);
+  /** It went back up to its top: there it stays, even where the top is less than the room from the end. */
+  const backAtTop = useRef(false);
   /** The content's height before the notice, while its end waits for the new room. */
   const covered = useRef<number | null>(null);
 
   useEffect(() => {
     const atEnd = offset.current + viewport.current >= content.current - room;
-    covered.current = enabled && room > 0 && viewport.current > 0 && atEnd ? content.current : null;
+    covered.current =
+      enabled && room > 0 && viewport.current > 0 && atEnd && !backAtTop.current
+        ? content.current
+        : null;
   }, [enabled, room]);
 
   return {
@@ -88,9 +93,15 @@ export function useEndOverNotice(
       onLayout?.(event);
     },
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      offset.current = event.nativeEvent.contentOffset.y;
+      const { y } = event.nativeEvent.contentOffset;
+      // Where all of it fits there is no top to go back to: the iPhone's bounce ends at 0 too.
+      if (y > 0) backAtTop.current = false;
+      else if (offset.current > 0) backAtTop.current = content.current > viewport.current + 1;
+      offset.current = y;
       // The screen moved itself away, as to its top after saving: that wins.
-      if (offset.current + viewport.current < content.current - room) covered.current = null;
+      if (backAtTop.current || y + viewport.current < content.current - room) {
+        covered.current = null;
+      }
       onScroll?.(event);
     },
     scrollEventThrottle: scrollEventThrottle ?? 16,
