@@ -41,6 +41,15 @@ describe("a narrow phone", () => {
     expect(screen.getByTestId("acquisition-channel-instagram")).toHaveStyle({ flex: 1 });
   });
 
+  it("keeps «Recomendación» whole with large letters (STA-031)", async () => {
+    window(320);
+    const screen = await render(
+      <ChannelGrid label="¿Cómo nos conoció?" onChange={jest.fn()} value={null} />,
+    );
+
+    expect(screen.getByText("Recomendación de una amiga")).toHaveProp("maxFontSizeMultiplier", 1);
+  });
+
   it("holds the days' names inside their tiles (STA-044)", async () => {
     const screen = await render(
       <DayStrip

@@ -105,6 +105,8 @@ export function ClientFreezeRow({
         <PlainRow
           accessibilityLabel={[lines.title, note].filter(Boolean).join(". ")}
           detail={note}
+          // The day she can book again, whole on a narrow phone (STA-031).
+          detailWhole
           icon="circlePause"
           label={lines.title}
           testID="client-freeze-row"

@@ -10,6 +10,8 @@ import {
 } from "@pilates/mobile-core";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 
+import { useNarrowPhone } from "../ui/narrow-phone";
+
 /** STA-030: two columns at any width; «48 %» and the gap overflowed a narrow one. */
 const pairs = acquisitionChannelOptions.flatMap((_, index) =>
   index % 2 === 0 ? [acquisitionChannelOptions.slice(index, index + 2)] : [],
@@ -33,6 +35,7 @@ export function ChannelGrid({
   value: AcquisitionChannelChoice | null;
 }) {
   const block = useMarkedField(error);
+  const narrow = useNarrowPhone();
   return (
     <View collapsable={false} ref={block} style={styles.field}>
       <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.grid}>
@@ -61,7 +64,7 @@ export function ChannelGrid({
                 >
                   <Text
                     // «Recomendación» whole in half a narrow phone (STA-031).
-                    maxFontSizeMultiplier={1.15}
+                    maxFontSizeMultiplier={narrow ? 1 : 1.15}
                     tone={selected ? "onDark" : "ink"}
                     variant="compacto"
                   >
