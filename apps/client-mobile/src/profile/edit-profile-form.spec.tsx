@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { measureInOrder } from "@pilates/mobile-core/measure-test-support";
 
-import { measureInOrder } from "../measure-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { openProfile, profile, readRoutes } from "./profile-test-support";
 

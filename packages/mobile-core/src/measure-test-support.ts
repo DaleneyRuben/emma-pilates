@@ -1,6 +1,7 @@
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 
 /**
+ * For the forms' specs of both apps (`@pilates/mobile-core/measure-test-support`).
  * Every block can be measured, in the order the fields stand. Returns what the
  * form reads out: the sentence of the field in red it went to.
  */

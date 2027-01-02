@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo, ScrollView, View } from "react-native";
 
+import { measureInOrder } from "../measure-test-support";
 import type { AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 
@@ -10,20 +10,6 @@ async function openRegistration() {
   const screen = await render(<AuthenticationFlow api={api} />);
   await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
   return screen;
-}
-
-/** Every block can be measured, in the order the fields stand. */
-function measureInOrder() {
-  let y = 0;
-  jest
-    .spyOn(ScrollView.prototype, "getNativeScrollRef")
-    .mockReturnValue({} as ReturnType<ScrollView["getNativeScrollRef"]>);
-  jest.spyOn(View.prototype, "measureLayout").mockImplementation((_frame, onSuccess) => {
-    onSuccess(0, (y += 100), 358, 90);
-  });
-  return jest
-    .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
-    .mockImplementation(() => undefined);
 }
 
 async function fillAllButConfirmation(screen: Awaited<ReturnType<typeof openRegistration>>) {

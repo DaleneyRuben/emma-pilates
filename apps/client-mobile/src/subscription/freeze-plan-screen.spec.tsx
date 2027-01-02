@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { DeviceEventEmitter, Dimensions, ScrollView, StyleSheet, View } from "react-native";
+import { measureInOrder } from "@pilates/mobile-core/measure-test-support";
 
 import App from "../../App";
-import { measureInOrder } from "../measure-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { dayMonth } from "./freeze-window";
 

@@ -7,7 +7,8 @@
     "./optional-features-plugin": "./src/config/optional-features-plugin.js",
     "./text-width-plugin": "./src/ui/text-width-plugin.js",
     "./app-variant": "./src/config/app-variant.js",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./measure-test-support": "./src/measure-test-support.ts"
   },
   "dependencies": {
     "@expo-google-fonts/fira-sans": "^0.4.1",

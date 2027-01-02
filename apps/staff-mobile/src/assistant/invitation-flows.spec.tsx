@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { measureInOrder } from "@pilates/mobile-core/measure-test-support";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, invitation, newClient, openClientSearch } from "./assistant-fixtures";
-import { measureInOrder } from "../ui/keyboard-test-support";
 
 jest.setTimeout(20_000);
 
