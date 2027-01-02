@@ -138,11 +138,10 @@ export function CommentsScreen() {
         onSelect={(next) => {
           setStatus(next);
         }}
-        options={statusTabs.map((tab) => {
-          const label = tab.key === status ? `${tab.label} · ${counts[tab.key]}` : tab.label;
-          // STB-031: each tab as wide as its words ask, plus its own sides.
-          return { key: tab.key, label, weight: label.length + 3 };
-        })}
+        options={statusTabs.map((tab) => ({
+          key: tab.key,
+          label: tab.key === status ? `${tab.label} · ${counts[tab.key]}` : tab.label,
+        }))}
         selected={status}
       />
       <View style={styles.summary}>

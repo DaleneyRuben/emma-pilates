@@ -95,18 +95,19 @@ describe("SegmentedTabs", () => {
         fit
         onSelect={jest.fn()}
         options={[
-          { key: "new", label: "Nuevos", weight: 9 },
-          { key: "done", label: "Resueltos · 64", weight: 17 },
+          { key: "new", label: "Nuevos" },
+          { key: "done", label: "Resueltos · 64" },
         ]}
         selected="done"
       />,
     );
 
     const widest = screen.getByRole("tab", { name: "Resueltos · 64" });
-    expect(widest).toHaveStyle({ flex: 17, paddingHorizontal: 6 });
-    expect(screen.getByRole("tab", { name: "Nuevos" })).toHaveStyle({ flex: 9 });
-    // Either one wins over `flex` on a phone, and the widths came out equal.
-    expect(StyleSheet.flatten(widest.props.style)).not.toHaveProperty("flexGrow");
-    expect(StyleSheet.flatten(widest.props.style)).not.toHaveProperty("flexBasis");
+    expect(widest).toHaveStyle({ flexGrow: 1, flexShrink: 1, paddingHorizontal: 4 });
+    // Beside `flex` on a phone every segment came out as wide as the next.
+    expect(StyleSheet.flatten(widest.props.style)).not.toHaveProperty("flex");
+    // «Revisado / s»: the name stays on its one line with large letters.
+    expect(screen.getByText("Resueltos · 64")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("Resueltos · 64")).toHaveProp("adjustsFontSizeToFit", true);
   });
 });
