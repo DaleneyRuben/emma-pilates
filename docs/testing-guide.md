@@ -16627,3 +16627,13 @@ I. **Payments (R16, R17).** An evaluation's QR is as large as a plan's, centred 
 J. **Mi plan and Inicio (R20, R21, R22).** The title of Mi plan is on the left in every state, while it loads too. On a tablet, Inicio's list is «Después» and starts at the class after the one on top; with a single class there is no list. «El estudio liberó tu horario» is a tag with a border, not a filled pill. On a tablet the title of Mi plan starts right under the way back in every state: at the page's margin on its side, in the centred column upright. While Inicio loads on a tablet, today's date stands over the title, and at the foot one row waits at the left and two shortcuts, one over the other, at the right.
 K. **Admin web (R12, R15, R19, R23).** On an upright tablet the column is narrower, buttons keep their own width and windows stand centred. The month is always under the title with its arrows beside it. «Crea una contraseña nueva» keeps **Guardar** enabled. Clientas says «2 fundadoras» on the laptop and «5 con plan activo · 2 fundadoras» on a phone. Equipos shows no count when there is none. An empty week on a phone shows one **Nueva clase**. «Archivar sucursal», «Archivar tipo de clase», «Ocultar en la app» and «No, es otro gasto» are outlined buttons, as wide as the phone there. In Para contactar a failed undo shows the small filled **Reintentar**.
 L. **Link page.** Open an activation link of the staff on a computer: between the two buttons there is no line.
+
+## Test 311: lines joined with « · » on the admin web (owner approved 2027-01-02)
+
+Web only. Check in a browser 360 and 320 points wide, then on a laptop.
+
+A. **Lists.** In Caja, Planes, Comentarios, Referidos, Pagos, Sueldos, Pausas and a client's file, a line that does not fit parts between two facts: «Esperado Bs 1.340 · contado Bs 1.340», then «diferencia Bs 0» under it. No line ends or starts with « · », and «Android 14», «iOS 18.2» and a date stay whole.
+B. **Titles and panels.** The same under the titles of Horario, Equipos and Insumos, in a class's panel, in a file of an invoice, and in the faults of Equipos.
+C. **Values on the right.** In Reglas del estudio, «40 lugares», «15 % de descuento» and «se pierde con más de 7 días sin plan» stand one under the other, ending at the right edge.
+D. **Long facts.** A fact wider than the whole line wraps inside it, and nothing passes the edge of the page.
+E. **Laptop.** A line that fits reads as before, with its dots.
