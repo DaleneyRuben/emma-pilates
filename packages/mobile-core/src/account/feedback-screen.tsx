@@ -6,6 +6,7 @@ import { FailureBox } from "../ui/failure-box";
 import { FormField } from "../ui/form-field";
 import { FormScrollView } from "../ui/form-scroll-view";
 import { InlineError } from "../ui/inline-error";
+import { scrollToTop } from "../ui/notice-room";
 import { PrimaryButton } from "../ui/primary-button";
 import { StateScreen } from "../ui/state-screen";
 import { Screen } from "../ui/screen";
@@ -110,7 +111,7 @@ export function FeedbackScreen({
     if (type === null || length < textLength.min || length > textLength.max) {
       setTried(true);
       Keyboard.dismiss();
-      scroller.current?.scrollTo({ animated: true, y: 0 });
+      scrollToTop(scroller.current, { animated: true });
       return;
     }
     void feedback.send(type, text);

@@ -1,9 +1,10 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import type { PropsWithChildren } from "react";
+import { createRef, type PropsWithChildren } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { FootScrollView } from "./foot-scroll";
 import { FormScrollView } from "./form-scroll-view";
+import { scrollToTop } from "./notice-room";
 import { BandScrollView, Screen } from "./screen";
 import { UndoToast } from "./undo-toast";
 
@@ -36,20 +37,28 @@ describe("a notice over the foot", () => {
   });
 });
 
+const scroller = createRef<ScrollView>();
+
 const scrolls = {
   BandScrollView: (notice: boolean) => (
     <Shown notice={notice}>
-      <BandScrollView testID="list">{null}</BandScrollView>
+      <BandScrollView ref={scroller} testID="list">
+        {null}
+      </BandScrollView>
     </Shown>
   ),
   FootScrollView: (notice: boolean) => (
     <Shown notice={notice}>
-      <FootScrollView testID="list">{null}</FootScrollView>
+      <FootScrollView ref={scroller} testID="list">
+        {null}
+      </FootScrollView>
     </Shown>
   ),
   FormScrollView: (notice: boolean) => (
     <Shown notice={notice}>
-      <FormScrollView testID="list">{null}</FormScrollView>
+      <FormScrollView scrollRef={scroller} testID="list">
+        {null}
+      </FormScrollView>
     </Shown>
   ),
 };
@@ -68,7 +77,13 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
   afterEach(() => jest.restoreAllMocks());
 
   /** A notice 52 pt high over a scroll 600 high with `content` in it, moved to `y`. */
-  async function notify(content: number, y: number, grown = content + 68, movedTo?: number) {
+  async function notify(
+    content: number,
+    y: number,
+    grown = content + 68,
+    movedTo?: number,
+    asked = false,
+  ) {
     const toEnd = jest
       .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
       .mockImplementation(() => undefined);
@@ -89,6 +104,7 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
         },
       });
     await scrollTo(y);
+    if (asked) scrollToTop(scroller.current, { animated: false });
     await screen.rerender(scrolls[kind](true));
     await fireEvent(screen.getByTestId("undo-toast"), "layout", {
       nativeEvent: { layout: { height: 52, width: 358, x: 16, y: 700 } },
@@ -118,6 +134,18 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
   // iPhone 16 Pro: the client's page ran over by less than the notice's room, so its top counted as its end.
   it("leaves it there too where the page barely scrolls", async () => {
     expect(await notify(640, 40, 708, 0)).not.toHaveBeenCalled();
+  });
+
+  // Measured on the iPhone 16 Pro: the new height comes first, and only then the move to the top.
+  it.each([
+    { content: 704, found: "barely scrolls", y: 51 },
+    { content: 900, found: "is long", y: 300 },
+  ])("stays at the top it was asked to go to where the page $found", async ({ content, y }) => {
+    expect(await notify(content, y, content + 68, undefined, true)).not.toHaveBeenCalled();
+  });
+
+  it("moves up where all of it fits, asked to go to its top or not", async () => {
+    expect(await notify(600, 0, 668, undefined, true)).toHaveBeenCalledWith({ animated: true });
   });
 
   // «Comentario» (STB-017): «Guardar» ends the page, and the notice would cover it.

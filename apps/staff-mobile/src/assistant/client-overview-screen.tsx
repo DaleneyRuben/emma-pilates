@@ -20,6 +20,7 @@ import {
   QueryFailure,
   Screen,
   ScreenHeader,
+  scrollToTop,
   spacing,
   Text,
   OutlinedButton,
@@ -128,7 +129,7 @@ export function ClientOverviewScreen({
   // E-C20: «En pausa» stands at the top of the file, which kept its place below.
   const scroller = useRef<ScrollView>(null);
   useEffect(() => {
-    if (pauseSavedAt !== undefined) scroller.current?.scrollTo({ animated: false, y: 0 });
+    if (pauseSavedAt !== undefined) scrollToTop(scroller.current, { animated: false });
   }, [pauseSavedAt]);
 
   // Beside the search on a tablet there is nowhere to go back to.

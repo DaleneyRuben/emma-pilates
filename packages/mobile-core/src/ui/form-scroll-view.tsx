@@ -22,7 +22,7 @@ import {
 import { MarkedFieldsContext, useRevealFirstError } from "./first-error";
 import { useFootFade } from "./foot-fade";
 import { useRevealAboveKeyboard } from "./keyboard-reveal";
-import { useEndOverNotice } from "./notice-room";
+import { scrollToTop, useEndOverNotice } from "./notice-room";
 import { useRevealOpened } from "./reveal-opened";
 import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
@@ -192,7 +192,7 @@ export function FormScrollView({
   const overNotice = useEndOverNotice(scroller, end.handlers, noticeRoom && footer === undefined);
 
   useEffect(() => {
-    if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
+    if (revealTopOn !== null) scrollToTop(scroller.current, { animated: true });
   }, [revealTopOn, scroller]);
   // The flag may turn on while the keyboard is already up, as when «Crea tu
   // cuenta» moves from a field to its last one, the referral code (C01b3).

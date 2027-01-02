@@ -48,11 +48,26 @@ export function useTakeNoticeRoom(): (event: LayoutChangeEvent) => void {
   );
 }
 
+/** The scroll views asked to go to their top that have not said they are there yet. */
+const goingToTop = new WeakSet<ScrollView>();
+
+/**
+ * Takes a screen to its top, where it stays if a notice comes up with it. An
+ * iPhone tells the notice's room before the move, so the request counts, not
+ * the position (`useEndOverNotice`).
+ */
+export function scrollToTop(scroller: ScrollView | null, { animated }: { animated: boolean }) {
+  if (scroller === null) return;
+  goingToTop.add(scroller);
+  scroller.scrollTo({ animated, y: 0 });
+}
+
 /**
  * For a scroll view that ends with the notice's room (`useNoticeRoom`): when a
  * notice comes up over its last row or button, it scrolls to its new end, so
  * they stand clear (UI audit, STA-036). Someone reading further up is not
- * moved, nor is a screen that went back to its top as the notice came. Spread the returned handlers on the scroll view, over its own.
+ * moved, nor is a screen that went back to its top as the notice came
+ * (`scrollToTop`). Spread the returned handlers on the scroll view, over its own.
  * `enabled` is false where the scroll does not take the room.
  */
 export function useEndOverNotice(
@@ -69,6 +84,12 @@ export function useEndOverNotice(
   /** The content's height before the notice, while its end waits for the new room. */
   const covered = useRef<number | null>(null);
 
+  /** Asked to go up; where all of it fits there is no top to go to. */
+  const askedToTop = () =>
+    scrollerRef.current !== null &&
+    goingToTop.has(scrollerRef.current) &&
+    content.current > viewport.current + 1;
+
   useEffect(() => {
     const atEnd = offset.current + viewport.current >= content.current - room;
     covered.current =
@@ -79,7 +100,7 @@ export function useEndOverNotice(
 
   return {
     onContentSizeChange: (width: number, height: number) => {
-      const before = covered.current;
+      const before = askedToTop() ? null : covered.current;
       covered.current = null;
       content.current = height;
       // More than the room is something else that came in, such as new rows.
@@ -94,6 +115,10 @@ export function useEndOverNotice(
     },
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { y } = event.nativeEvent.contentOffset;
+      // There already, or moved down since.
+      if ((y <= 0 || y > offset.current) && scrollerRef.current !== null) {
+        goingToTop.delete(scrollerRef.current);
+      }
       // Where all of it fits there is no top to go back to: the iPhone's bounce ends at 0 too.
       if (y > 0) backAtTop.current = false;
       else if (offset.current > 0) backAtTop.current = content.current > viewport.current + 1;
