@@ -74,10 +74,6 @@ export function useZoom({
   // Final round 2, 11.5: the content stops at its own edges, not the gutter's.
   const side = useSharedValue(gutter);
   const tall = useSharedValue(contentHeight);
-  useEffect(() => {
-    side.value = gutter;
-    tall.value = contentHeight;
-  }, [contentHeight, gutter, side, tall]);
 
   const setZoomed = (next: boolean) => {
     setZoomedState(next);
@@ -237,6 +233,24 @@ export function useZoom({
     size.set({ height, width });
     runOnUI(keepToEdges)(height, width);
   };
+
+  useEffect(() => {
+    side.value = gutter;
+    tall.value = contentHeight;
+    // Turned, a tablet lays the view out before its new gutter comes.
+    runOnUI(() => {
+      "worklet";
+      if (scale.value < snapBelow) return;
+      const { height, width } = size.value;
+      x.value = clampShift(x.value, scale.value, width, Math.max(0, width - 2 * gutter));
+      y.value = clampShift(
+        y.value,
+        scale.value,
+        height,
+        contentHeight > 0 ? Math.min(contentHeight, height) : height,
+      );
+    })();
+  }, [contentHeight, gutter, scale, side, size, tall, x, y]);
 
   return {
     gesture: Gesture.Race(doubleTap, Gesture.Simultaneous(pinch, pan)),
