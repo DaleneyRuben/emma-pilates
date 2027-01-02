@@ -102,8 +102,8 @@ describe("Perfil on a tablet", () => {
 
     await waitFor(() => expect(screen.getByLabelText("Contraseña actual")).toBeOnTheScreen());
     // Walkthrough n.º 6: the button ends the form, inside the same column.
-    const column = screen.getByTestId("tablet-column");
-    expect(column).toHaveStyle({ maxWidth: 480 });
+    const column = screen.getByTestId("change-password-column");
+    expect(column).toHaveStyle({ alignSelf: "center", maxWidth: 480 });
     expect(within(column).getByLabelText("Contraseña actual")).toBeOnTheScreen();
     expect(within(column).getByRole("button", { name: "Guardar contraseña" })).toBeOnTheScreen();
   });
