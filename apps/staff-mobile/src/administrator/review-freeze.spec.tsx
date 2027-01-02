@@ -142,6 +142,26 @@ describe("freeze review", () => {
     expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toBeOnTheScreen();
   });
 
+  // An 11" iPad opens it beside Pausas either way it is held, and the step fills the panel.
+  it.each([
+    { height: 834, name: "sideways", width: 1194 },
+    { height: 1194, name: "upright", width: 834 },
+  ])(
+    "starts the refusing where its column does on an iPad held $name",
+    async ({ height, width }) => {
+      jest.spyOn(Dimensions, "get").mockReturnValue({ width, height, scale: 2, fontScale: 1 });
+      const screen = await openReview(requestedFreeze, "Pausas, 1, Por revisar");
+      await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
+      await waitFor(() => expect(screen.getByText("Rechazar pausa")).toBeOnTheScreen());
+
+      // A title in a column of its own starts to the right of «Motivo».
+      const panel = within(screen.getByTestId("list-detail-detail"));
+      expect(panel.getByTestId("back-bar-block")).toBeOnTheScreen();
+      expect(panel.queryByTestId("back-bar-block-content")).toBeNull();
+      expect(screen.getByRole("button", { name: "Volver a Revisar pausa" })).toBeOnTheScreen();
+    },
+  );
+
   it("tells the Coordinator who solves it", async () => {
     const screen = await openReview(
       { ...requestedFreeze, paymentHeld: true },

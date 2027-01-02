@@ -159,7 +159,13 @@ export function ReviewFreezeScreen({
             header={
               // Beside the list too: the list is not the way back to the review.
               <DetailPanelContext.Provider value={false}>
-                <BackBar back="Revisar pausa" column onBack={back} title="Rechazar pausa" />
+                <BackBar
+                  back="Revisar pausa"
+                  // The step fills the panel, so its title starts at the panel's edge.
+                  column={!inPanel}
+                  onBack={back}
+                  title="Rechazar pausa"
+                />
               </DetailPanelContext.Provider>
             }
             onRefuse={(refusalReason) => void decide("refused", refusalReason)}
