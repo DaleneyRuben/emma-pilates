@@ -12,21 +12,21 @@
  "boards": {
   "C05w2-mis-reservas-primera-clase.dc.html": {
    "x": 6580,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05w2 · Mis reservas · su primera clase"
   },
   "C05w-primera-clase-reservada.dc.html": {
    "x": 6110,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05w · Hoja «¡Tu primera clase está reservada!»"
   },
   "C03s2-reservar-te-avisaremos.dc.html": {
    "x": 4230,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C03s2 · Reservar sin fecha de apertura · te avisaremos"
@@ -49,35 +49,35 @@
    "x": 940,
    "y": 300,
    "w": 390,
-   "h": 844,
+   "h": 901,
    "title": "C02b · Inicio sin plan · accesos sin candado"
   },
   "C02c-inicio-pago-en-revision.dc.html": {
    "x": 1410,
    "y": 300,
    "w": 390,
-   "h": 844,
+   "h": 914,
    "title": "C02c · Inicio · pago en revisión (sin plan)"
   },
   "C02c2-inicio-renovacion-en-revision.dc.html": {
    "x": 1880,
    "y": 300,
    "w": 390,
-   "h": 844,
+   "h": 910,
    "title": "C02c2 · Inicio · renovación en revisión (con plan)"
   },
   "C02d-inicio-pago-rechazado.dc.html": {
    "x": 2350,
    "y": 300,
    "w": 390,
-   "h": 844,
+   "h": 889,
    "title": "C02d · Inicio · pago rechazado (sin plan)"
   },
   "C02d2-inicio-renovacion-rechazada.dc.html": {
    "x": 2820,
    "y": 300,
    "w": 390,
-   "h": 844,
+   "h": 1000,
    "title": "C02d2 · Inicio · renovación rechazada (con plan)"
   },
   "C02e-inicio-plan-por-vencer.dc.html": {
@@ -119,7 +119,7 @@
    "x": 5640,
    "y": 300,
    "w": 390,
-   "h": 844,
+   "h": 858,
    "title": "C19 · Notificaciones"
   },
   "C19b-notificaciones-vacio.dc.html": {
@@ -138,4630 +138,5029 @@
   },
   "C03-reservar.dc.html": {
    "x": 0,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
-   "h": 844,
+   "h": 1066,
    "title": "C03 · Reservar"
   },
   "C03a-reservar-cargando-error.dc.html": {
    "x": 470,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C03a · Reservar · cargando"
   },
   "C03b-reservar-filtro-vacio.dc.html": {
    "x": 940,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C03b · Reservar · filtro sin clases"
   },
   "C03c-reservar-dia-vacio.dc.html": {
    "x": 1410,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C03c · Reservar · día sin clases"
   },
   "C03d-reservar-otra-fecha.dc.html": {
    "x": 1880,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C03d · Reservar · hoja «Elige otra fecha»"
   },
   "C03e-reservar-sucursal.dc.html": {
    "x": 2350,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
-   "h": 844,
+   "h": 1027,
    "title": "C03e · Reservar · elegir sucursal"
   },
   "C03g-reservar-dia-congelado.dc.html": {
    "x": 3290,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C03g · Reservar · día con plan en pausa"
   },
   "C04-detalle-clase.dc.html": {
    "x": 3760,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04 · Detalle de clase · puede reservar"
   },
   "C04a-detalle-cargando-error.dc.html": {
    "x": 4230,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04a · Detalle · cargando"
   },
   "C04b-detalle-clase-llena.dc.html": {
    "x": 4700,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04b · Detalle · clase llena, lista de espera"
   },
   "C04g-detalle-en-lista-de-espera.dc.html": {
    "x": 5170,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04g · Detalle · ya en la lista de espera"
   },
   "C04h-detalle-lista-cerrada.dc.html": {
    "x": 5640,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04h · Detalle · lista de espera cerrada"
   },
   "C04c-detalle-sin-plan.dc.html": {
    "x": 6110,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04c · Detalle · sin plan"
   },
   "C04d-detalle-sin-clases.dc.html": {
    "x": 6580,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04d · Detalle · sin clases en el plan"
   },
   "C04e-detalle-pago-en-revision.dc.html": {
    "x": 7050,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04e · Detalle · pago en revisión"
   },
   "C04f-detalle-pago-rechazado.dc.html": {
    "x": 7520,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04f · Detalle · pago rechazado"
   },
   "C04i-detalle-comprobando-pago.dc.html": {
    "x": 7990,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04i · Detalle · comprobando el pago"
   },
   "C04j-detalle-dia-congelado.dc.html": {
    "x": 8460,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04j · Detalle · plan en pausa ese día"
   },
   "C04k-detalle-error-al-reservar.dc.html": {
    "x": 8930,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04k · Detalle · error al reservar"
   },
   "C04n-detalle-permiso-notificaciones.dc.html": {
    "x": 9400,
-   "y": 1844,
+   "y": 2000,
    "w": 390,
    "h": 844,
    "title": "C04n · Detalle · hoja de notificaciones tras unirse a la lista de espera"
   },
   "C05-mis-reservas.dc.html": {
    "x": 0,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
-   "h": 844,
+   "h": 953,
    "title": "C05 · Mis reservas"
   },
   "C05i-mis-reservas-dentro-de-la-ventana.dc.html": {
    "x": 470,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05i · Mis reservas · dentro de la ventana de cancelación y error · «Próxima · hoy»"
   },
   "C05a-mis-reservas-cargando-error.dc.html": {
    "x": 940,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05a · Mis reservas · cargando"
   },
   "C05b-mis-reservas-vacio.dc.html": {
    "x": 1410,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05b · Mis reservas · vacío"
   },
   "C05c-cancelar-reserva.dc.html": {
    "x": 1880,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05c · Hoja «¿Cancelar esta reserva?»"
   },
   "C05f-salir-de-la-lista.dc.html": {
    "x": 2350,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05f · Hoja «¿Salir de la lista de espera?»"
   },
   "C05g-mis-reservas-avisos.dc.html": {
    "x": 2820,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
-   "h": 844,
+   "h": 1037,
    "title": "C05g · Mis reservas · aviso «Reserva confirmada», con las clases que quedan"
   },
   "C05d-historial.dc.html": {
    "x": 3290,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
-   "h": 844,
+   "h": 1149,
    "title": "C05d · Historial"
   },
   "C05e-historial-vacio.dc.html": {
    "x": 3760,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05e · Historial vacío"
   },
   "C06-reprogramar.dc.html": {
    "x": 4230,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
-   "h": 844,
+   "h": 903,
    "title": "C06 · Reprogramar · clase elegida"
   },
   "C06n-reprogramar-sin-elegir.dc.html": {
    "x": 4700,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
-   "h": 844,
+   "h": 904,
    "title": "C06n · Reprogramar · sin elegir todavía"
   },
   "C06b-reprogramar-sin-opciones.dc.html": {
    "x": 5170,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C06b · Reprogramar · sin otras clases"
   },
   "C08-elige-tu-plan.dc.html": {
    "x": 0,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 851,
    "title": "C08 · Elige tu plan"
   },
   "C08b-elige-tu-plan-pocos-lugares.dc.html": {
    "x": 470,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 851,
    "title": "C08b · Elige tu plan · pocos lugares con descuento"
   },
   "C08r-elige-tu-plan-renovar.dc.html": {
    "x": 940,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 851,
    "title": "C08r · Elige tu plan · renovar"
   },
   "C08x-elige-tu-plan-cargando-vacio-error.dc.html": {
    "x": 1410,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C08x · Elige tu plan · cargando"
   },
   "C09-detalle-del-plan.dc.html": {
    "x": 1880,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C09 · Detalle del plan"
   },
   "C09r-detalle-del-plan-renovacion.dc.html": {
    "x": 2350,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C09r · Detalle del plan · renovación"
   },
   "C09g-detalle-del-plan-clase-reservada.dc.html": {
    "x": 2820,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C09g · Detalle del plan · inicio antes de una clase reservada"
   },
   "C10-pago.dc.html": {
    "x": 3290,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C10 · Pago · al entrar: el botón es «Guardar QR»"
   },
   "C10a-pago-qr-ampliado.dc.html": {
    "x": 3760,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C10a · Pago · QR ampliado"
   },
   "C10b-pago-con-factura.dc.html": {
    "x": 4230,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 857,
    "title": "C10b · Pago · comprobante listo y con factura"
   },
   "C10c-pago-factura-sin-completar.dc.html": {
    "x": 4700,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C10c · Pago · hoja «Datos de facturación», falta el nombre"
   },
   "C10e-pago-errores.dc.html": {
    "x": 5170,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 907,
    "title": "C10e · Pago · no se guardó el QR"
   },
   "C11-pago-en-revision.dc.html": {
    "x": 5640,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C11 · Tu pago está en revisión"
   },
   "C11b-pago-confirmado.dc.html": {
    "x": 6110,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C11b · Estado del pago · confirmado"
   },
   "C11c-pago-rechazado.dc.html": {
    "x": 6580,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C11c · Estado del pago · rechazado"
   },
   "C12-mi-plan.dc.html": {
    "x": 7050,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 934,
+   "h": 872,
    "title": "C12 · Mi plan · activo"
   },
   "C12n-mi-plan-siguiente-pagado.dc.html": {
    "x": 7520,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 916,
+   "h": 921,
    "title": "C12n · Mi plan · por vencer con el próximo ya pagado"
   },
   "C12a-mi-plan-sin-plan.dc.html": {
    "x": 7990,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C12a · Mi plan · sin plan"
   },
   "C12b-mi-plan-vencido.dc.html": {
    "x": 8460,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 891,
+   "h": 912,
    "title": "C12b · Mi plan · vencido, con el aviso del 15 %"
   },
   "C12k-mi-plan-clase-de-invitada.dc.html": {
    "x": 8930,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 877,
    "title": "C12k · Mi plan · clase gratis de invitada"
   },
   "C12c-mi-plan-congelamiento-en-revision.dc.html": {
    "x": 9870,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 1039,
+   "h": 1136,
    "title": "C12c · Mi plan · pausa en revisión, abierta"
   },
   "C12c2-retirar-solicitud.dc.html": {
    "x": 10340,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C12c2 · Mi plan · hoja «¿Retirar tu solicitud?»"
   },
   "C12d-mi-plan-congelamiento-aprobado.dc.html": {
    "x": 10810,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 1020,
+   "h": 986,
    "title": "C12d · Mi plan · pausa aprobada"
   },
   "C12e-mi-plan-congelado-ahora.dc.html": {
    "x": 11280,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 914,
+   "h": 919,
    "title": "C12e · Mi plan · en pausa ahora"
   },
   "C12f-mi-plan-congelamiento-no-aprobado.dc.html": {
    "x": 11750,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 958,
+   "h": 1056,
    "title": "C12f · Mi plan · pausa no aprobada"
   },
   "C12i-congelar-plan.dc.html": {
    "x": 12220,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
-   "h": 844,
+   "h": 904,
    "title": "C12i · Pausar plan · fechas elegidas (hasta el final)"
   },
   "C12i2-congelar-plan-errores.dc.html": {
    "x": 12690,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C12i2 · Pausar plan · faltan 2 datos"
   },
   "C12j-congelar-plan-bloqueado.dc.html": {
    "x": 13160,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C12j · Pausar plan · bloqueado: ya pidió una pausa"
   },
   "C17-mis-facturas.dc.html": {
    "x": 13630,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C17 · Mis facturas · datos de facturación y lista"
   },
   "C17b-mis-facturas-vacio.dc.html": {
    "x": 14100,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C17b · Mis facturas · vacío, con la tarjeta de datos encima"
   },
   "C17c-factura.dc.html": {
    "x": 14570,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C17c · Factura lista (PDF de 2 páginas)"
   },
   "C17d-factura-en-preparacion.dc.html": {
    "x": 15040,
-   "y": 4932,
+   "y": 5615,
    "w": 390,
    "h": 844,
    "title": "C17d · Factura en preparación"
   },
   "C13-evaluacion-reserva.dc.html": {
    "x": 0,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13 · Evaluación · reserva tu evaluación"
   },
   "C13a-evaluacion-cargando-error.dc.html": {
    "x": 470,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13a · Evaluación · cargando"
   },
   "C13b-evaluacion-sin-plan.dc.html": {
    "x": 940,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
-   "h": 844,
+   "h": 886,
    "title": "C13b · Evaluación · sin plan · con horarios"
   },
   "C13n-evaluacion-sin-horarios.dc.html": {
    "x": 1410,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13n · Evaluación · sin horarios"
   },
   "C13u-evaluacion-mes-usado.dc.html": {
    "x": 1880,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13u · Evaluación · sin horarios, con la gratis ya usada"
   },
   "C13d-evaluacion-gratis-reservada.dc.html": {
    "x": 2350,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13d · Evaluación · cita gratis y «¿Otra evaluación?»"
   },
   "C13c-evaluacion-pagada-sin-comprobante.dc.html": {
    "x": 2820,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13c · Evaluación · pago en revisión, falta el comprobante"
   },
   "C13e-evaluacion-pago-en-revision.dc.html": {
    "x": 3290,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13e · Evaluación · pago en revisión"
   },
   "C13h-evaluacion-pago-rechazado.dc.html": {
    "x": 3760,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13h · Evaluación · pago rechazado"
   },
   "C13f-evaluacion-pagada.dc.html": {
    "x": 4230,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13f · Evaluación · pagada"
   },
   "C13g-evaluacion-turno-liberado.dc.html": {
    "x": 4700,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13g · Evaluación · el estudio liberó tu turno"
   },
   "C15-evaluaciones-varias-y-anteriores.dc.html": {
    "x": 5170,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
-   "h": 844,
+   "h": 1514,
    "title": "C15 · Evaluación · varias citas"
   },
   "C13v-evaluacion-mover.dc.html": {
    "x": 5640,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
-   "h": 844,
+   "h": 973,
    "title": "C13v · Evaluación · elegir el nuevo horario"
   },
   "C13w-evaluacion-hoja-mover.dc.html": {
    "x": 6110,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13w · Hoja «¿Mover tu evaluación?»"
   },
   "C13x-evaluacion-hoja-cancelar.dc.html": {
    "x": 6580,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C13x · Hoja «¿Cancelar esta evaluación?»"
   },
   "C15c-evaluacion-hoja-comprobante.dc.html": {
    "x": 7050,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C15c · Hoja «Sube tu comprobante»"
   },
   "C14-confirma-tu-cita-gratis.dc.html": {
    "x": 7520,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
    "h": 844,
    "title": "C14 · Confirma tu cita · gratis"
   },
   "C14b-confirma-tu-cita-pagada.dc.html": {
    "x": 7990,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
-   "h": 844,
+   "h": 1014,
    "title": "C14b · Confirma tu cita · pagada, falta comprobante"
   },
   "C14c-confirma-tu-cita-comprobante-listo.dc.html": {
    "x": 8460,
-   "y": 6476,
+   "y": 7256,
    "w": 390,
-   "h": 844,
+   "h": 1014,
    "title": "C14c · Confirma tu cita · comprobante listo"
   },
   "C18-perfil.dc.html": {
    "x": 0,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
-   "h": 844,
+   "h": 1340,
    "title": "C18 · Perfil"
   },
   "C18s-perfil-abajo.dc.html": {
    "x": 470,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C18s · Perfil · desplazado hasta abajo"
   },
   "C18t-perfil-contrasena-actualizada.dc.html": {
    "x": 940,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
-   "h": 844,
+   "h": 1404,
    "title": "C18t · Perfil · contraseña actualizada"
   },
   "C18l-perfil-cerrar-sesion.dc.html": {
    "x": 1410,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C18l · Hoja «¿Cerrar sesión?»"
   },
   "C18a-perfil-cargando-error.dc.html": {
    "x": 1880,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C18a · Perfil · cargando"
   },
   "C22-editar-perfil.dc.html": {
    "x": 2350,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C22 · Editar perfil"
   },
   "C22b-editar-perfil-errores-y-correo.dc.html": {
    "x": 2820,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C22b · Editar perfil · faltan el nombre y el celular"
   },
   "C23-cambiar-contrasena.dc.html": {
    "x": 3290,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C23 · Cambiar contraseña · al llegar, «Guardar contraseña» siempre activo"
   },
   "C25-enviar-comentarios.dc.html": {
    "x": 3760,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C25 · Envíanos tu opinión"
   },
   "C25e-enviar-comentarios-limite.dc.html": {
    "x": 4230,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C25e · Envíanos tu opinión · límite del día"
   },
   "C25b-comentario-enviado.dc.html": {
    "x": 4700,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C25b · Comentario enviado"
   },
   "C24-cerrar-mi-cuenta.dc.html": {
    "x": 5170,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
-   "h": 844,
+   "h": 1068,
    "title": "C24 · Cerrar mi cuenta"
   },
   "C24b-cerrar-cuenta-pago-en-revision.dc.html": {
    "x": 5640,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C24b · Cerrar mi cuenta · pago en revisión"
   },
   "C16-invita-a-una-amiga.dc.html": {
    "x": 6110,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C16 · Invita a una amiga"
   },
   "C16b-invita-sin-invitadas.dc.html": {
    "x": 6580,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C16b · Invita a una amiga · sin invitadas"
   },
   "C16c-editar-codigo.dc.html": {
    "x": 7050,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C16c · Hoja «Editar tu código» · disponible"
   },
   "C16d-codigo-en-uso.dc.html": {
    "x": 7520,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C16d · Hoja «Editar tu código» · ya está en uso"
   },
   "C16e-confirmar-codigo.dc.html": {
    "x": 7990,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
    "h": 844,
    "title": "C16e · Hoja «¿Cambiar tu código?»"
   },
   "C16f-codigo-actualizado.dc.html": {
    "x": 8460,
-   "y": 8020,
+   "y": 9470,
    "w": 390,
-   "h": 844,
+   "h": 935,
    "title": "C16f · Invita a una amiga · código actualizado"
   },
   "C01-iniciar-sesion.dc.html": {
    "x": 0,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01 · Iniciar sesión · datos escritos"
   },
   "C01e-iniciar-sesion-error.dc.html": {
    "x": 470,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01e · Iniciar sesión · correo o contraseña incorrectos"
   },
   "C01t-iniciar-sesion-demasiados-intentos.dc.html": {
    "x": 940,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01t · Iniciar sesión · demasiados intentos"
   },
   "C01n-iniciar-sesion-cuenta-cerrada.dc.html": {
    "x": 1410,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01n · Iniciar sesión · aviso de cuenta cerrada"
   },
   "C01f-iniciar-sesion-face-id.dc.html": {
    "x": 1880,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01f · Iniciar sesión · apertura con Face ID (solo el logo y el aviso del sistema)"
   },
   "C01b-registrate.dc.html": {
    "x": 2350,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
-   "h": 960,
+   "h": 971,
    "title": "C01b · Crea tu cuenta"
   },
   "C01b2-registrate-errores.dc.html": {
    "x": 2820,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
-   "h": 844,
+   "h": 1108,
    "title": "C01b2 · Crea tu cuenta · datos por revisar"
   },
   "C01c-revisa-tu-correo.dc.html": {
    "x": 3290,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01c · Revisa tu correo (registro) · en reposo"
   },
   "C01o-revisa-tu-correo-opciones.dc.html": {
    "x": 3760,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01o · Revisa tu correo · hoja «¿No te llegó?»"
   },
   "C01x-cancelar-registro.dc.html": {
    "x": 4230,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01x · Hoja «¿Cancelar tu registro?»"
   },
   "C01m-cambiar-correo.dc.html": {
    "x": 4700,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01m · Cambiar correo (registro)"
   },
   "C01v-registro-vencio.dc.html": {
    "x": 5170,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01v · El registro venció"
   },
   "C01k-correo-verificado.dc.html": {
    "x": 5640,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C01k · Correo verificado (enlace)"
   },
   "C20-recuperar-contrasena.dc.html": {
    "x": 6110,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C20 · Recuperar contraseña"
   },
   "C20l-recuperar-limite.dc.html": {
    "x": 6580,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C20l · Recuperar contraseña · demasiadas solicitudes"
   },
   "C20b-recuperar-enviado.dc.html": {
    "x": 7050,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C20b · Recuperar contraseña · enviado"
   },
   "C21-crear-contrasena.dc.html": {
    "x": 7520,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C21 · Crea tu contraseña (activar cuenta)"
   },
   "C21r-crear-contrasena-nueva.dc.html": {
    "x": 7990,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C21r · Crea una contraseña nueva (restablecer)"
   },
   "C21b-cuenta-activada.dc.html": {
    "x": 8460,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C21b · Tu cuenta está activa"
   },
   "C21c-enlace-vencido.dc.html": {
    "x": 8930,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C21c · Este enlace ya no es válido"
   },
   "C21e-enlace-vencido-restablecer.dc.html": {
    "x": 9400,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C21e · Este enlace ya no es válido (restablecer)"
   },
   "C21d-invitacion-eliminada.dc.html": {
    "x": 9870,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C21d · Esta invitación ya no está activa"
   },
   "C26-cambio-de-correo-enlace.dc.html": {
    "x": 10340,
-   "y": 9564,
+   "y": 11574,
    "w": 390,
    "h": 844,
    "title": "C26 · Enlace de cambio de correo"
   },
   "C01b3-registrate-teclado.dc.html": {
    "x": 0,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 1093,
    "title": "C01b3 · Crea tu cuenta · teclado abierto en el código"
   },
   "C01b4-registrate-teclado-final.dc.html": {
    "x": 470,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 1093,
    "title": "C01b4 · Crea tu cuenta · teclado abierto, al final"
   },
   "C01b5-registrate-codigo-de-una-amiga.dc.html": {
    "x": 940,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 1119,
    "title": "C01b5 · Crea tu cuenta · código válido de una amiga"
   },
   "C01b6-registrate-codigo-no-existe.dc.html": {
    "x": 1410,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 1141,
    "title": "C01b6 · Crea tu cuenta · código que no existe"
   },
   "C01b8-codigo-copiado-de-una-amiga.dc.html": {
    "x": 1880,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01b8 · Crea tu cuenta · «¿Te invitó Lucía?»"
   },
   "C01c2-correo-ya-confirmado.dc.html": {
    "x": 2350,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01c2 · Iniciar sesión · el correo ya estaba confirmado"
   },
   "C01c3-revisa-tu-correo-rebotado.dc.html": {
    "x": 2820,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01c3 · Revisa tu correo · el correo no llegó"
   },
   "C01e2-iniciar-sesion-correo-sin-confirmar.dc.html": {
    "x": 3290,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01e2 · Iniciar sesión · correo sin confirmar"
   },
   "C01k2-no-pudimos-verificar-enlace.dc.html": {
    "x": 3760,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01k2 · Verificar enlace · falló la conexión"
   },
   "C01k3-enlace-ya-utilizado.dc.html": {
    "x": 4230,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01k3 · Verificar enlace · enlace ya utilizado"
   },
   "C01q-face-id-primer-inicio.dc.html": {
    "x": 4700,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01q · Antes de entrar por primera vez · «Entra con Face ID» · teléfono"
   },
   "C01r-guardar-contrasena-sin-biometria.dc.html": {
    "x": 5170,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01r · Excepción · Android sin huella: guardar contraseña"
   },
   "C02j-inicio-codigo-no-activo.dc.html": {
    "x": 5640,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 938,
    "title": "C02j · Inicio · el código de la amiga no está activo"
   },
   "C04p-detalle-ya-reservada.dc.html": {
    "x": 6110,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C04p · Detalle · ya reservaste esta clase"
   },
   "C04q-detalle-otra-reserva-a-esa-hora.dc.html": {
    "x": 6580,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C04q · Detalle · otra reserva a esa hora"
   },
   "C05j-mis-reservas-clase-gratis-usada.dc.html": {
    "x": 7050,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C05j · Mis reservas · clase gratis reservada"
   },
   "C10u-pago-subiendo-comprobante.dc.html": {
    "x": 7520,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C10u · Pago · subiendo el comprobante"
   },
   "C10v-pago-comprobante-ampliado.dc.html": {
    "x": 7990,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C10v · Pago · comprobante en grande"
   },
   "C11n-pago-en-revision-permiso.dc.html": {
    "x": 8460,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C11n · Tu pago está en revisión · permiso para avisar"
   },
   "C16g-compartir-enlace.dc.html": {
    "x": 8930,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C16g · Invita a una amiga · hoja del sistema para compartir (ilustrativa)"
   },
   "C16h-invita-sin-plan-activo.dc.html": {
    "x": 9400,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C16h · Invita a una amiga · sin plan pagado activo"
   },
   "C16s-invita-a-una-amiga-abajo.dc.html": {
    "x": 9870,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C16s · Tus invitadas · con amigas en cada estado"
   },
   "C19c-notificaciones-deslizar.dc.html": {
    "x": 10340,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 858,
    "title": "C19c · Notificaciones · deslizar para borrar"
   },
   "C19d-notificaciones-deshacer.dc.html": {
    "x": 10810,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C19d · Notificaciones · borrada, con Deshacer"
   },
   "C22c-editar-perfil-foto-nueva.dc.html": {
    "x": 11280,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C22c · Editar perfil · foto nueva al instante, subiendo"
   },
   "C22d-editar-perfil-foto-no-subio.dc.html": {
    "x": 11750,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C22d · Editar perfil · la foto no se subió"
   },
   "C25c-enviar-comentarios-falta-tipo.dc.html": {
    "x": 12220,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C25c · Envíanos tu opinión · falta el tipo"
   },
   "C25d-enviar-comentarios-teclado.dc.html": {
    "x": 12690,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C25d · Envíanos tu opinión · teclado abierto"
   },
   "CW01-invitacion-web.dc.html": {
    "x": 13160,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "CW01 · Enlace · iPhone sin la app: copiar y abrir App Store"
   },
   "CW01b-invitacion-android.dc.html": {
    "x": 13630,
-   "y": 11108,
+   "y": 13266,
    "w": 1280,
    "h": 760,
    "title": "CW01b · Enlace · Android sin página: directo a Google Play"
   },
   "CW01c-invitacion-computadora.dc.html": {
    "x": 14990,
-   "y": 11108,
+   "y": 13266,
    "w": 1280,
-   "h": 760,
+   "h": 800,
    "title": "CW01c · Enlace · computadora u otro equipo: las dos tiendas"
   },
   "C13b2-evaluacion-sin-plan-hoja.dc.html": {
    "x": 470,
-   "y": 12652,
+   "y": 15107,
    "w": 390,
    "h": 844,
    "title": "C13b2 · Evaluación · sin plan · tocó un horario"
   },
   "C17e-mis-facturas-editar-datos.dc.html": {
    "x": 940,
-   "y": 12652,
+   "y": 15107,
    "w": 390,
    "h": 844,
    "title": "C17e · Mis facturas · hoja «Datos de facturación», editar"
   },
   "C10w-pago-sin-factura-esta-vez.dc.html": {
    "x": 1410,
-   "y": 12652,
+   "y": 15107,
    "w": 390,
    "h": 844,
    "title": "C10w · Pago · sin factura esta vez"
   },
   "C10x-pago-sin-datos-de-factura.dc.html": {
    "x": 1880,
-   "y": 12652,
+   "y": 15107,
    "w": 390,
    "h": 844,
    "title": "C10x · Pago · sin datos de facturación"
   },
   "C10y-pago-cambiar-datos-de-factura.dc.html": {
    "x": 2350,
-   "y": 12652,
+   "y": 15107,
    "w": 390,
    "h": 844,
    "title": "C10y · Pago · hoja «Datos de facturación», cambiar los datos"
   },
   "C10z-pago-agregar-datos-de-factura.dc.html": {
    "x": 2820,
-   "y": 12652,
+   "y": 15107,
    "w": 390,
    "h": 844,
    "title": "C10z · Pago · hoja «Datos de facturación» vacía: falta el NIT o CI"
   },
   "C01h-iniciar-sesion-hoja-con-logo.dc.html": {
    "x": 0,
-   "y": 14196,
+   "y": 16651,
    "w": 390,
    "h": 844,
    "title": "C01h · Iniciar sesión"
   },
   "C02p-inicio-con-promociones.dc.html": {
    "x": 0,
-   "y": 15740,
+   "y": 18195,
    "w": 390,
-   "h": 844,
+   "h": 956,
    "title": "C02p · Inicio con promociones"
   },
   "C01w-bienvenida-biometrica.dc.html": {
    "x": 470,
-   "y": 15740,
+   "y": 18195,
    "w": 390,
    "h": 844,
    "title": "C01w · Bienvenida con Face ID"
   },
   "C01w2-bienvenida-biometrica-android.dc.html": {
    "x": 940,
-   "y": 15740,
+   "y": 18195,
    "w": 390,
    "h": 844,
    "title": "C01w2 · Bienvenida con huella (Android)"
   },
   "C01a-iniciar-sesion-campos-por-revisar.dc.html": {
    "x": 0,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01a · Iniciar sesión · campos por revisar"
   },
   "C01w3-bienvenida-biometrica-error.dc.html": {
    "x": 470,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01w3 · Bienvenida con Face ID · no pudimos entrar"
   },
   "C01b2a-registrate-todos-los-errores.dc.html": {
    "x": 940,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1108,
    "title": "C01b2a · Crea tu cuenta · todos los datos por revisar (inicio del formulario)"
   },
   "C01b2b-registrate-todos-los-errores-final.dc.html": {
    "x": 1410,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1108,
    "title": "C01b2b · Crea tu cuenta · todos los datos por revisar (final del formulario)"
   },
   "C01b2c-registrate-codigo-rechazado.dc.html": {
    "x": 1880,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1120,
    "title": "C01b2c · Crea tu cuenta · el servidor rechaza el código"
   },
   "C01b2d-registrate-contrasenas-no-coinciden.dc.html": {
    "x": 2350,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 998,
    "title": "C01b2d · Crea tu cuenta · las contraseñas no coinciden"
   },
   "C01b2e-registrate-celular-no-valido.dc.html": {
    "x": 2820,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 998,
    "title": "C01b2e · Crea tu cuenta · el celular no es de Bolivia"
   },
   "C01b2f-registrate-error-del-servidor.dc.html": {
    "x": 3290,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1027,
    "title": "C01b2f · Crea tu cuenta · no pudimos crear la cuenta"
   },
   "C01b2g-registrate-demasiadas-solicitudes.dc.html": {
    "x": 3760,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1077,
    "title": "C01b2g · Crea tu cuenta · demasiadas solicitudes (aviso de espera)"
   },
   "C01b2h-registrate-demasiadas-solicitudes-final.dc.html": {
    "x": 4230,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1077,
    "title": "C01b2h · Crea tu cuenta · demasiadas solicitudes («Crear cuenta» desactivado)"
   },
   "C01b5b-registrate-codigo-de-una-instructora.dc.html": {
    "x": 4700,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 1119,
    "title": "C01b5b · Crea tu cuenta · código válido de una instructora"
   },
   "C01b8b-codigo-copiado-de-una-instructora.dc.html": {
    "x": 5170,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01b8b · Crea tu cuenta · «¿Te invitó Daniela?» (código de una instructora)"
   },
   "C01b9-registrate-elige-el-pais.dc.html": {
    "x": 5640,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01b9 · Crea tu cuenta · hoja «Elige el país»"
   },
   "C01c4-revisa-tu-correo-reenviado.dc.html": {
    "x": 6110,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01c4 · Revisa tu correo · después de reenviar"
   },
   "C01c5-revisa-tu-correo-espera.dc.html": {
    "x": 6580,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01c5 · Revisa tu correo · espera para reenviar"
   },
   "C01c6-revisa-tu-correo-error-al-reenviar.dc.html": {
    "x": 7050,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01c6 · Revisa tu correo · no pudimos reenviar"
   },
   "C01c7-revisa-tu-correo-error-al-cancelar.dc.html": {
    "x": 7520,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01c7 · Revisa tu correo · no pudimos cancelar el registro"
   },
   "C01m2-cambiar-correo-no-valido.dc.html": {
    "x": 7990,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01m2 · Cambiar correo · correo no válido"
   },
   "C01m3-cambiar-correo-error-del-servidor.dc.html": {
    "x": 8460,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01m3 · Cambiar correo · no pudimos cambiarlo"
   },
   "C01m4-cambiar-correo-demasiadas-solicitudes.dc.html": {
    "x": 8930,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01m4 · Cambiar correo · demasiadas solicitudes"
   },
   "C01k0-verificando-correo.dc.html": {
    "x": 9400,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01k0 · Verificar enlace · cargando"
   },
   "C01k4-enlace-no-valido.dc.html": {
    "x": 9870,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C01k4 · Verificar enlace · enlace vencido en el primer uso"
   },
   "C02b2-inicio-sin-plan-evaluacion-reservada.dc.html": {
    "x": 10340,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 904,
    "title": "C02b2 · Inicio sin plan · evaluación ya reservada"
   },
   "C02d3-inicio-pago-rechazado-error.dc.html": {
    "x": 10810,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 945,
    "title": "C02d3 · Inicio · pago rechazado · no se pudo iniciar el nuevo pago"
   },
   "C02p2-inicio-promociones-cargando.dc.html": {
    "x": 11750,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 927,
    "title": "C02p2 · Inicio · promociones cargando"
   },
   "C02f2-inicio-clase-de-invitada-usada.dc.html": {
    "x": 12220,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02f2 · Inicio · clase de invitada usada, sin plan"
   },
   "C02f3-inicio-invitada-con-plan-por-empezar.dc.html": {
    "x": 12690,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02f3 · Inicio · clase de invitada usada y plan por empezar"
   },
   "C02i2-inicio-error.dc.html": {
    "x": 13160,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02i2 · Inicio · error al cargar"
   },
   "C02i3-inicio-sin-conexion.dc.html": {
    "x": 13630,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 869,
    "title": "C02i3 · Inicio · sin conexión, con lo último guardado"
   },
   "C02h2-inicio-revisa-tu-celular.dc.html": {
    "x": 14100,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02h2 · Inicio · hoja «Revisa tu celular» · el número guardado no es un celular"
   },
   "C02h3-inicio-celular-error-al-guardar.dc.html": {
    "x": 14570,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02h3 · Inicio · hoja «Agrega tu celular» · no se pudo guardar"
   },
   "C02h4-inicio-celular-guardado.dc.html": {
    "x": 15040,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 891,
    "title": "C02h4 · Inicio · aviso «Celular guardado»"
   },
   "C02k-inicio-oferta-de-huella.dc.html": {
    "x": 15510,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02k · Antes de entrar por primera vez · «Entra con tu huella» · teléfono Android"
   },
   "C02l-inicio-biometria-activada.dc.html": {
    "x": 15980,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02l · Inicio · aviso «entras con Face ID» (en Android dice «con tu huella»)"
   },
   "C02z-recuperacion-algo-salio-mal.dc.html": {
    "x": 16450,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C02z · Cualquier pestaña · «Algo salió mal»"
   },
   "C19h-notificaciones-lista-permiso-apagado.dc.html": {
    "x": 16920,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
-   "h": 844,
+   "h": 956,
    "title": "C19h · Notificaciones · lista con el permiso desactivado"
   },
   "C19i-notificaciones-solo-leidas.dc.html": {
    "x": 17390,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C19i · Notificaciones · solo leídas, una sin acción"
   },
   "C19g-notificaciones-vacio-con-permiso.dc.html": {
    "x": 17860,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C19g · Notificaciones vacío (permiso activado)"
   },
   "C19e-notificaciones-cargando.dc.html": {
    "x": 18330,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C19e · Notificaciones · cargando"
   },
   "C19f-notificaciones-error.dc.html": {
    "x": 18800,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C19f · Notificaciones · error al cargar"
   },
   "C20a-recuperar-correo-no-valido.dc.html": {
    "x": 19270,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C20a · Recuperar contraseña · correo no válido"
   },
   "C20c-recuperar-error-del-servidor.dc.html": {
    "x": 19740,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C20c · Recuperar contraseña · no pudimos enviar el enlace"
   },
   "C21a-comprobando-enlace.dc.html": {
    "x": 20210,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C21a · Enlace de contraseña · comprobando el enlace"
   },
   "C21f-crear-contrasena-campos-por-revisar.dc.html": {
    "x": 20680,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C21f · Crea tu contraseña · campos por revisar"
   },
   "C21g-crear-contrasena-nueva-no-coinciden.dc.html": {
    "x": 21150,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C21g · Crea una contraseña nueva · las contraseñas no coinciden"
   },
   "C21h-crear-contrasena-error-del-servidor.dc.html": {
    "x": 21620,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "C21h · Crea tu contraseña · no pudimos guardarla"
   },
   "CW01d-invitacion-web-sin-clase-gratis.dc.html": {
    "x": 22090,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "CW01d · Enlace · iPhone: código que no da clase gratis"
   },
   "CW01e-invitacion-web-codigo-desconocido.dc.html": {
    "x": 22560,
-   "y": 17284,
+   "y": 19851,
    "w": 390,
    "h": 844,
    "title": "CW01e · Enlace · iPhone: código desconocido"
   },
   "CW01f-invitacion-computadora-codigo-desconocido.dc.html": {
    "x": 23030,
-   "y": 17284,
+   "y": 19851,
    "w": 1280,
-   "h": 760,
+   "h": 800,
    "title": "CW01f · Enlace · computadora: código desconocido"
   },
   "C03a2-reservar-error.dc.html": {
    "x": 0,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03a2 · Reservar · error al cargar"
   },
   "C03h-reservar-pocos-lugares.dc.html": {
    "x": 470,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1066,
    "title": "C03h · Reservar · siete días sin «Otra» y filas con pocos lugares"
   },
   "C03i-reservar-una-sola-sucursal.dc.html": {
    "x": 940,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1066,
    "title": "C03i · Reservar · estudio con una sola sucursal"
   },
   "C03j-reservar-leyenda-de-congelamiento.dc.html": {
    "x": 1410,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03j · Reservar · días en pausa en la tira, con su leyenda"
   },
   "C03k-reservar-otra-fecha-elegida.dc.html": {
    "x": 1880,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1066,
    "title": "C03k · Reservar · día elegido en «Elige otra fecha»"
   },
   "C03l-reservar-filtro-vacio-hoy.dc.html": {
    "x": 2350,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03l · Reservar · filtro sin clases hoy"
   },
   "C03m-reservar-filtro-vacio-sin-otro-dia.dc.html": {
    "x": 2820,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03m · Reservar · filtro sin clases y ningún otro día lo tiene"
   },
   "C03n-reservar-hoy-sin-clases.dc.html": {
    "x": 3290,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03n · Reservar · hoy sin clases"
   },
   "C03o-reservar-ultimo-dia-sin-clases.dc.html": {
    "x": 3760,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03o · Reservar · último día del plazo sin clases"
   },
   "C03p-reservar-congelado-sin-dia-de-vuelta.dc.html": {
    "x": 4230,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C03p · Reservar · día en pausa sin día de vuelta en el plazo"
   },
   "C03q-reservar-sin-aviso-semanal.dc.html": {
    "x": 4700,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1066,
    "title": "C03q · Reservar · sin aviso de la semana"
   },
   "C04a2-detalle-error.dc.html": {
    "x": 5170,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04a2 · Detalle · error al cargar"
   },
   "C04l-detalle-ultimo-lugar.dc.html": {
    "x": 5640,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04l · Detalle · un lugar libre"
   },
   "C04m-detalle-instructor.dc.html": {
    "x": 6110,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04m · Detalle · instructor hombre"
   },
   "C04o-detalle-sin-descripcion.dc.html": {
    "x": 6580,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04o · Detalle · tipo de clase sin descripción"
   },
   "C04t-detalle-ultima-clase-del-plan.dc.html": {
    "x": 7520,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04t · Detalle · última clase del plan"
   },
   "C04u-detalle-clase-de-invitada.dc.html": {
    "x": 7990,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04u · Detalle · clase gratis de invitada"
   },
   "C04y-detalle-reservando.dc.html": {
    "x": 9870,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04y · Detalle · reservando"
   },
   "C04b2-detalle-uniendose-a-la-lista.dc.html": {
    "x": 10340,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04b2 · Detalle · uniéndose a la lista de espera"
   },
   "C04k2-detalle-plan-aun-no-empieza.dc.html": {
    "x": 10810,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k2 · Detalle · el plan aún no empieza (con fecha)"
   },
   "C04k3-detalle-plan-aun-no-empieza-sin-fecha.dc.html": {
    "x": 11280,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k3 · Detalle · el plan aún no empieza (sin fecha)"
   },
   "C04k4-detalle-rechazo-plan-congelado.dc.html": {
    "x": 11750,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k4 · Detalle · rechazo por plan en pausa (con fecha)"
   },
   "C04k5-detalle-invitada-ultimo-lugar.dc.html": {
    "x": 12220,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k5 · Detalle · una invitada no toma el último lugar"
   },
   "C04k6-detalle-pase-de-invitada-usado.dc.html": {
    "x": 12690,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k6 · Detalle · la clase de invitada ya se usó"
   },
   "C04k7-detalle-ya-tienes-reserva-en-esta-clase.dc.html": {
    "x": 13160,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k7 · Detalle · ya tenía una reserva en esta clase"
   },
   "C04k8-detalle-ya-no-quedan-clases.dc.html": {
    "x": 13630,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04k8 · Detalle · ya no quedan clases en el plan"
   },
   "C04b3-detalle-llena-se-libero-un-lugar.dc.html": {
    "x": 14100,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04b3 · Detalle · clase llena, se liberó un lugar antes de unirse"
   },
   "C04b4-detalle-llena-error-al-unirse.dc.html": {
    "x": 14570,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04b4 · Detalle · clase llena, falló al unirse a la lista"
   },
   "C04p2-detalle-reservada-plazo-manana.dc.html": {
    "x": 15040,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04p2 · Detalle · ya reservada, el plazo vence mañana"
   },
   "C04p4-detalle-reservada-hoja-de-cancelacion.dc.html": {
    "x": 15980,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04p4 · Detalle · ya reservada, hoja «¿Cancelar esta reserva?»"
   },
   "C04p5-detalle-reservada-cancelando.dc.html": {
    "x": 16450,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04p5 · Detalle · ya reservada, cancelando"
   },
   "C04p7-detalle-reservada-error-al-cancelar.dc.html": {
    "x": 17390,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04p7 · Detalle · ya reservada, falló la cancelación"
   },
   "C04f2-detalle-pago-rechazado-preparando.dc.html": {
    "x": 17860,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04f2 · Detalle · pago rechazado, preparando un nuevo pago"
   },
   "C04f3-detalle-pago-rechazado-error.dc.html": {
    "x": 18330,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C04f3 · Detalle · pago rechazado, no se pudo iniciar el nuevo pago"
   },
   "C05a2-mis-reservas-error.dc.html": {
    "x": 18800,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05a2 · Mis reservas · error al cargar"
   },
   "C05k-mis-reservas-plazo-desconocido.dc.html": {
    "x": 19270,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05k · Mis reservas · plazo de cancelación aún desconocido, sin acción · «Próxima · mañana»"
   },
   "C05l-mis-reservas-solo-lista-de-espera.dc.html": {
    "x": 19740,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05l · Mis reservas · solo un lugar en lista de espera"
   },
   "C05l2-mis-reservas-con-lista-de-espera.dc.html": {
    "x": 20210,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C05l2 · Mis reservas · una reserva y un lugar en lista de espera"
   },
   "C05m-mis-reservas-ultimo-lugar.dc.html": {
    "x": 20680,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05m · Mis reservas · próxima clase con «1 lugar» · «Próxima · mar 1»"
   },
   "C05m2-mis-reservas-clase-llena.dc.html": {
    "x": 21150,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05m2 · Mis reservas · próxima clase llena («Llena»)"
   },
   "C05o-mis-reservas-error-al-cancelar.dc.html": {
    "x": 21620,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1007,
    "title": "C05o · Mis reservas · no se pudo cancelar"
   },
   "C05o2-mis-reservas-error-al-salir-de-la-lista.dc.html": {
    "x": 22090,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05o2 · Mis reservas · no se pudo salir de la lista de espera"
   },
   "C05c2-cancelar-reserva-en-curso.dc.html": {
    "x": 22560,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05c2 · Hoja «¿Cancelar esta reserva?» · cancelando: se ve igual que C05c mientras la solicitud está en curso"
   },
   "C05g2-mis-reservas-aviso-clase-cambiada.dc.html": {
    "x": 23030,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1037,
    "title": "C05g2 · Mis reservas · aviso «Clase cambiada»"
   },
   "C05g3-mis-reservas-aviso-reserva-cancelada.dc.html": {
    "x": 23500,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1057,
    "title": "C05g3 · Mis reservas · aviso «Reserva cancelada», con las clases que quedan"
   },
   "C05g4-mis-reservas-aviso-saliste-de-la-lista.dc.html": {
    "x": 23970,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05g4 · Mis reservas · aviso «Saliste de la lista de espera»"
   },
   "C05g5-mis-reservas-aviso-confirmada-sin-plan-conocido.dc.html": {
    "x": 24440,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1057,
    "title": "C05g5 · Mis reservas · aviso «Reserva confirmada», suscripción desconocida"
   },
   "C05g6-mis-reservas-aviso-cancelada-de-invitada.dc.html": {
    "x": 24910,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05g6 · Mis reservas · aviso «Reserva cancelada» de una clase de invitada"
   },
   "C05g7-mis-reservas-aviso-cancelada-sin-cantidad.dc.html": {
    "x": 25380,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 996,
    "title": "C05g7 · Mis reservas · aviso «Reserva cancelada», cantidad desconocida"
   },
   "C05g8-mis-reservas-aviso-cancelada-queda-una.dc.html": {
    "x": 25850,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1057,
    "title": "C05g8 · Mis reservas · aviso «Reserva cancelada», queda una clase"
   },
   "C05d2-historial-cargando.dc.html": {
    "x": 26320,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05d2 · Historial · cargando"
   },
   "C05d3-historial-error.dc.html": {
    "x": 26790,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05d3 · Historial · error al cargar"
   },
   "C05d4-historial-dos-anos.dc.html": {
    "x": 27260,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 934,
    "title": "C05d4 · Historial que abarca dos años"
   },
   "C05d5-historial-una-clase.dc.html": {
    "x": 27730,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C05d5 · Historial · una sola clase"
   },
   "C05d6-historial-con-una-falta.dc.html": {
    "x": 34310,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 1149,
    "title": "C05d6 · Historial · con una falta"
   },
   "C05d7-historial-mes-solo-faltas.dc.html": {
    "x": 34780,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 882,
    "title": "C05d7 · Historial · un mes solo con faltas"
   },
   "C06c-reprogramar-cargando.dc.html": {
    "x": 28200,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C06c · Reprogramar · cargando las otras clases"
   },
   "C06d-reprogramar-error.dc.html": {
    "x": 28670,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C06d · Reprogramar · error al cargar"
   },
   "C06e-reprogramar-confirmando.dc.html": {
    "x": 29140,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 903,
    "title": "C06e · Reprogramar · confirmando el cambio"
   },
   "C06f-reprogramar-fuera-del-plazo.dc.html": {
    "x": 29610,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 959,
    "title": "C06f · Reprogramar · rechazo: fuera de la ventana de cancelación"
   },
   "C06g-reprogramar-clase-no-disponible.dc.html": {
    "x": 30080,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 959,
    "title": "C06g · Reprogramar · rechazo: la clase no está disponible"
   },
   "C06h-reprogramar-clase-llena.dc.html": {
    "x": 30550,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 951,
    "title": "C06h · Reprogramar · rechazo: la clase se llenó"
   },
   "C06i-reprogramar-otra-reserva-a-esa-hora.dc.html": {
    "x": 31020,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 951,
    "title": "C06i · Reprogramar · rechazo: otra reserva a esa hora"
   },
   "C06j-reprogramar-error-generico.dc.html": {
    "x": 31490,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 959,
    "title": "C06j · Reprogramar · no se pudo reprogramar"
   },
   "C06k-reprogramar-otro-dia.dc.html": {
    "x": 31960,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
-   "h": 844,
+   "h": 904,
    "title": "C06k · Reprogramar · la reserva no es de hoy"
   },
   "C26b-cambio-de-correo-confirmando.dc.html": {
    "x": 32430,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C26b · Enlace de cambio de correo · confirmando"
   },
   "C26c-cambio-de-correo-enlace-vencido.dc.html": {
    "x": 32900,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C26c · Enlace de cambio de correo · vencido"
   },
   "C26d-cambio-de-correo-enlace-no-valido.dc.html": {
    "x": 33370,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C26d · Enlace de cambio de correo · no válido"
   },
   "C26e-cambio-de-correo-no-disponible.dc.html": {
    "x": 33840,
-   "y": 18828,
+   "y": 21671,
    "w": 390,
    "h": 844,
    "title": "C26e · Enlace de cambio de correo · correo no disponible"
   },
   "C04k4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html": {
    "x": 1410,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C04k4b · Detalle · rechazo por plan en pausa (sin fecha)"
   },
   "C04p2b-detalle-reservada-plazo-hoy.dc.html": {
    "x": 1880,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C04p2b · Detalle · ya reservada, el plazo vence hoy"
   },
   "C08b2-elige-tu-plan-queda-un-lugar.dc.html": {
    "x": 2350,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 844,
+   "h": 851,
    "title": "C08b2 · Elige tu plan · queda un solo lugar con descuento"
   },
   "C08r2-elige-tu-plan-renovar-sin-descuento.dc.html": {
    "x": 2820,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 844,
+   "h": 975,
    "title": "C08r2 · Elige tu plan · renovar sin descuento"
   },
   "C08x2-elige-tu-plan-sin-planes.dc.html": {
    "x": 3290,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C08x2 · Elige tu plan · sin planes"
   },
   "C08x3-elige-tu-plan-error.dc.html": {
    "x": 3760,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 844,
+   "h": 878,
    "title": "C08x3 · Elige tu plan · error al cargar"
   },
   "C09a-detalle-del-plan-cargando.dc.html": {
    "x": 4230,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09a · Detalle del plan · cargando"
   },
   "C09a2-detalle-del-plan-error.dc.html": {
    "x": 4700,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09a2 · Detalle del plan · error al cargar"
   },
   "C09s-detalle-del-plan-sin-descuento.dc.html": {
    "x": 5170,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09s · Detalle del plan · plan sin descuento"
   },
   "C09p-detalle-del-plan-preventa.dc.html": {
    "x": 5640,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09p · Detalle del plan · preventa, con el día de apertura al final de las fechas"
   },
   "C09g2-detalle-del-plan-clase-reservada-inicio-valido.dc.html": {
    "x": 6110,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09g2 · Detalle del plan · clase de invitada reservada, inicio válido"
   },
   "C09g3-detalle-del-plan-error-al-iniciar-el-pago.dc.html": {
    "x": 6580,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09g3 · Detalle del plan · no se pudo iniciar el pago"
   },
   "C09e-detalle-del-plan-plan-actual-activo.dc.html": {
    "x": 7050,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09e · Detalle del plan · compra rechazada: el plan actual sigue activo"
   },
   "C09e2-detalle-del-plan-no-disponible.dc.html": {
    "x": 7520,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09e2 · Detalle del plan · compra rechazada: el plan ya no se vende"
   },
   "C09e3-detalle-del-plan-fecha-no-disponible.dc.html": {
    "x": 7990,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09e3 · Detalle del plan · compra rechazada: fecha de inicio fuera de rango"
   },
   "C09e4-detalle-del-plan-ya-hay-plan-siguiente.dc.html": {
    "x": 8460,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C09e4 · Detalle del plan · compra rechazada: ya hay un próximo plan"
   },
   "C10l-pago-cargando.dc.html": {
    "x": 8930,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10l · Pago · cargando"
   },
   "C10l2-pago-sin-pago-pendiente.dc.html": {
    "x": 9400,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10l2 · Pago · sin pago abierto o error al cargar"
   },
   "C10d-pago-empieza-otro-dia.dc.html": {
    "x": 9870,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10d · Pago · el plan empieza otro día"
   },
   "C10q-pago-qr-cargando.dc.html": {
    "x": 10340,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10q · Pago · el QR todavía carga"
   },
   "C10q2-pago-qr-error.dc.html": {
    "x": 10810,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10q2 · Pago · no se pudo cargar el QR"
   },
   "C10q3-pago-qr-guardado.dc.html": {
    "x": 11280,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 844,
+   "h": 857,
    "title": "C10q3 · Pago · QR guardado: el botón es «Elegir comprobante»"
   },
   "C10e2-pago-fallo-la-subida.dc.html": {
    "x": 11750,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 866,
+   "h": 885,
    "title": "C10e2 · Pago · falló la subida del comprobante"
   },
   "C10e3-pago-tipo-de-archivo.dc.html": {
    "x": 12220,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 846,
+   "h": 885,
    "title": "C10e3 · Pago · subida rechazada: tipo de archivo"
   },
   "C10e4-pago-imagen-ilegible.dc.html": {
    "x": 12690,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 866,
+   "h": 885,
    "title": "C10e4 · Pago · subida rechazada: imagen ilegible"
   },
   "C10e5-pago-fallo-el-envio.dc.html": {
    "x": 13160,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 866,
+   "h": 885,
    "title": "C10e5 · Pago · falló el envío del comprobante"
   },
   "C10e6-pago-no-se-guardaron-los-datos.dc.html": {
    "x": 13630,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
-   "h": 866,
+   "h": 885,
    "title": "C10e6 · Pago · «Guardar para próximos pagos» no se pudo guardar"
   },
   "C10u2-pago-preparando-foto.dc.html": {
    "x": 14100,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10u2 · Pago · preparando la foto del comprobante"
   },
   "C10w2-pago-factura-apagada-con-datos.dc.html": {
    "x": 14570,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10w2 · Pago · factura apagada con los datos a la vista"
   },
   "C10z2-pago-datos-de-factura-nit-no-valido.dc.html": {
    "x": 15040,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10z2 · Pago · hoja «Datos de facturación», NIT o CI no válido"
   },
   "C10a2-pago-qr-ampliado-guardado.dc.html": {
    "x": 15510,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10a2 · Pago · QR ampliado y guardado"
   },
   "C10a3-pago-qr-ampliado-no-se-guardo.dc.html": {
    "x": 15980,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C10a3 · Pago · QR ampliado, no se pudo guardar"
   },
   "C11a-estado-del-pago-cargando.dc.html": {
    "x": 16450,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C11a · Estado del pago · cargando"
   },
   "C11a2-estado-del-pago-no-encontrado.dc.html": {
    "x": 16920,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C11a2 · Estado del pago · pago no encontrado o error al cargar"
   },
   "C11b2-pago-confirmado-sin-vencimiento.dc.html": {
    "x": 17390,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C11b2 · Estado del pago · confirmado, sin la fila «Vence»"
   },
   "C11c2-pago-rechazado-sin-motivo.dc.html": {
    "x": 17860,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C11c2 · Estado del pago · rechazado sin motivo"
   },
   "C11c3-pago-rechazado-preparando.dc.html": {
    "x": 18330,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C11c3 · Estado del pago · rechazado, preparando el nuevo pago"
   },
   "C11c4-pago-rechazado-error.dc.html": {
    "x": 18800,
-   "y": 20372,
+   "y": 23520,
    "w": 390,
    "h": 844,
    "title": "C11c4 · Estado del pago · rechazado, no se pudo iniciar el nuevo pago"
   },
   "C12l-mi-plan-cargando.dc.html": {
    "x": 0,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12l · Mi plan · cargando"
   },
   "C12l2-mi-plan-error.dc.html": {
    "x": 470,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12l2 · Mi plan · error al cargar"
   },
   "C12r-mi-plan-renovacion-con-descuento.dc.html": {
    "x": 940,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 892,
+   "h": 927,
    "title": "C12r · Mi plan · renovar manteniendo el descuento"
   },
   "C12m-mi-plan-plan-de-menos-de-90-dias.dc.html": {
    "x": 1410,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 872,
    "title": "C12m · Mi plan · plan de menos de 90 días, sin «Pausar plan»"
   },
   "C12b2-mi-plan-vencido-sin-precio.dc.html": {
    "x": 1880,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 891,
+   "h": 912,
    "title": "C12b2 · Mi plan · vencido, no pudimos leer el precio más bajo"
   },
   "C12k2-mi-plan-invitada-usada.dc.html": {
    "x": 2350,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12k2 · Mi plan · clase de invitada usada, sin plan"
   },
   "C12k3-mi-plan-invitada-usada-con-plan.dc.html": {
    "x": 2820,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 861,
    "title": "C12k3 · Mi plan · clase de invitada usada y un plan ya pagado"
   },
   "C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html": {
    "x": 3760,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 954,
+   "h": 1048,
    "title": "C12c3 · Mi plan · pausa en revisión, fila cerrada"
   },
   "C12g-mi-plan-solicitud-retirada.dc.html": {
    "x": 4230,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 1050,
    "title": "C12g · Mi plan · aviso «Retiramos tu solicitud»"
   },
   "C12g2-mi-plan-retiro-ya-decidido.dc.html": {
    "x": 4700,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 936,
+   "h": 1046,
    "title": "C12g2 · Mi plan · no se pudo retirar: la administración ya decidió"
   },
   "C12g3-mi-plan-retiro-ya-no-en-revision.dc.html": {
    "x": 5170,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 998,
+   "h": 1108,
    "title": "C12g3 · Mi plan · no se pudo retirar: ya no está en revisión"
   },
   "C12g4-mi-plan-retiro-fallido.dc.html": {
    "x": 5640,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 998,
+   "h": 1116,
    "title": "C12g4 · Mi plan · no se pudo retirar la solicitud"
   },
   "C12d2-mi-plan-congelado-un-dia.dc.html": {
    "x": 6110,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 1020,
+   "h": 986,
    "title": "C12d2 · Mi plan · pausa aprobada de un solo día"
   },
   "C12i1-congelar-plan-toca-el-primer-dia.dc.html": {
    "x": 6580,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12i1 · Pausar plan · calendario abierto, nada elegido"
   },
   "C12i5-congelar-plan-toca-el-ultimo-dia.dc.html": {
    "x": 7050,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12i5 · Pausar plan · primer día elegido, falta el último"
   },
   "C12i6-congelar-plan-un-solo-dia.dc.html": {
    "x": 7520,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 904,
    "title": "C12i6 · Pausar plan · un solo día elegido (hasta el final)"
   },
   "C12i7-congelar-plan-falta-un-dato.dc.html": {
    "x": 7990,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12i7 · Pausar plan · falta 1 dato (Fechas; con «Motivo» es igual)"
   },
   "C12i3-congelar-plan-dia-que-ya-paso.dc.html": {
    "x": 8460,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12i3 · Pausar plan · día que ya pasó"
   },
   "C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html": {
    "x": 8930,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 868,
    "title": "C12i8 · Pausar plan · día después del fin del plan"
   },
   "C12i9-congelar-plan-mas-de-15-dias.dc.html": {
    "x": 9400,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12i9 · Pausar plan · último día más allá de 15 días"
   },
   "C12o-congelar-plan-cargando.dc.html": {
    "x": 10340,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12o · Pausar plan · cargando"
   },
   "C12o2-congelar-plan-error.dc.html": {
    "x": 10810,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12o2 · Pausar plan · error al cargar"
   },
   "C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html": {
    "x": 11280,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C12j2 · Pausar plan · bloqueado: plan de menos de 90 días"
   },
   "C12q-congelar-plan-rechazo-sin-explicacion.dc.html": {
    "x": 12690,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 956,
    "title": "C12q · Pausar plan · solicitud rechazada sin explicación"
   },
   "C12q2-congelar-plan-no-se-puede-congelar.dc.html": {
    "x": 13160,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 948,
    "title": "C12q2 · Pausar plan · solicitud rechazada: el plan no se puede pausar"
   },
   "C12q3-congelar-plan-fechas-no-validas.dc.html": {
    "x": 13630,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 948,
    "title": "C12q3 · Pausar plan · solicitud rechazada: fechas no válidas"
   },
   "C12q4-congelar-plan-no-se-pudo-enviar.dc.html": {
    "x": 14100,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 956,
    "title": "C12q4 · Pausar plan · no se pudo enviar la solicitud"
   },
   "C17a-mis-facturas-cargando.dc.html": {
    "x": 14570,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17a · Mis facturas · cargando"
   },
   "C17a2-mis-facturas-error.dc.html": {
    "x": 15040,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17a2 · Mis facturas · error al cargar"
   },
   "C17f-mis-facturas-sin-datos-guardados.dc.html": {
    "x": 15510,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17f · Mis facturas · tarjeta de datos sin nada guardado"
   },
   "C17g-mis-facturas-datos-sin-factura-en-cada-pago.dc.html": {
    "x": 15980,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17g · Mis facturas · datos guardados, sin factura en cada pago"
   },
   "C17h-mis-facturas-no-se-guardaron-los-datos.dc.html": {
    "x": 16450,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17h · Mis facturas · no se pudieron guardar los datos"
   },
   "C17e2-mis-facturas-hoja-vacia.dc.html": {
    "x": 16920,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17e2 · Mis facturas · hoja «Datos de facturación» vacía"
   },
   "C17e3-mis-facturas-hoja-falta-el-nit.dc.html": {
    "x": 17390,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17e3 · Mis facturas · hoja con factura en cada pago y sin NIT o CI (igual con «Revisa el NIT o CI.» y «Completa el nombre o razón social.»)"
   },
   "C17c2-factura-cargando.dc.html": {
    "x": 17860,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17c2 · Factura · cargando"
   },
   "C17c3-factura-error.dc.html": {
    "x": 18330,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17c3 · Factura · error al cargar o no encontrada"
   },
   "C17c4-factura-foto.dc.html": {
    "x": 18800,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17c4 · Factura subida como foto"
   },
   "C17c5-factura-pdf-de-una-pagina.dc.html": {
    "x": 19270,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17c5 · Factura · PDF de una página"
   },
   "C17c6-factura-vista-previa-no-cargo.dc.html": {
    "x": 19740,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17c6 · Factura · no se pudo cargar la vista previa del PDF"
   },
   "C17v-factura-visor-del-pdf.dc.html": {
    "x": 20210,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 1238,
    "title": "C17v · Factura · visor del PDF · fondo claro"
   },
   "C17c7-factura-pago-anulado.dc.html": {
    "x": 20680,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 863,
    "title": "C17c7 · Factura de un pago anulado"
   },
   "C17c8-factura-guardada-en-descargas.dc.html": {
    "x": 21150,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 883,
    "title": "C17c8 · Factura · aviso «Guardada en Descargas» (Android)"
   },
   "C17c9-factura-guardada.dc.html": {
    "x": 21620,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 883,
    "title": "C17c9 · Factura · aviso «Factura guardada»"
   },
   "C17j-factura-descarga-fallida.dc.html": {
    "x": 22090,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
-   "h": 844,
+   "h": 871,
    "title": "C17j · Factura · no se pudo descargar"
   },
   "C13a2-evaluacion-error-al-cargar.dc.html": {
    "x": 0,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13a2 · Evaluación · no se pudieron cargar tus evaluaciones"
   },
   "C13a3-evaluacion-error-en-horarios.dc.html": {
    "x": 470,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13a3 · Evaluación · no se pudieron cargar los horarios"
   },
   "C13o-evaluacion-cuesta-con-tu-plan.dc.html": {
    "x": 940,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13o · Evaluación · el plan no incluye la evaluación"
   },
   "C13o2-evaluacion-gratis-desde-otra-fecha.dc.html": {
    "x": 1410,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13o2 · Evaluación · gratis desde el próximo plan, precio bajo cada hora"
   },
   "C13m-evaluacion-horarios-mezclados.dc.html": {
    "x": 1880,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13m · Evaluación · sucursales, nutricionistas y precios mezclados"
   },
   "C13m2-evaluacion-un-horario.dc.html": {
    "x": 2350,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13m2 · Evaluación · horarios mezclados, un horario ese día"
   },
   "C13n2-evaluacion-anteriores-etiquetas.dc.html": {
    "x": 2820,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 1051,
    "title": "C13n2 · Evaluación · «Anteriores» con No asistió, Pago en revisión y Pago rechazado"
   },
   "C13f2-evaluacion-pagada-sin-botones.dc.html": {
    "x": 3290,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13f2 · Evaluación · pagada, dentro de las últimas 3 horas"
   },
   "C13f3-evaluacion-pagada-solo-cancelar.dc.html": {
    "x": 3760,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13f3 · Evaluación · pagada, se puede cancelar pero no cambiar de fecha"
   },
   "C13e2-evaluacion-no-se-pudo-cancelar.dc.html": {
    "x": 4230,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13e2 · Evaluación · falló la cancelación"
   },
   "C13e3-evaluacion-no-se-adjunto-el-comprobante.dc.html": {
    "x": 4700,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 883,
    "title": "C13e3 · Evaluación · falló la subida del comprobante"
   },
   "C13t-evaluacion-aviso-confirmada.dc.html": {
    "x": 5170,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 887,
    "title": "C13t · Evaluación · aviso «Evaluación confirmada»"
   },
   "C13t2-evaluacion-aviso-comprobante-enviado.dc.html": {
    "x": 5640,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13t2 · Evaluación · aviso «Comprobante enviado»"
   },
   "C13t3-evaluacion-aviso-reprogramada.dc.html": {
    "x": 6110,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 889,
    "title": "C13t3 · Evaluación · aviso «Evaluación reprogramada»"
   },
   "C13k-evaluacion-otra-sin-plan.dc.html": {
    "x": 6580,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13k · Evaluación · «¿Otra evaluación?» sin plan que la cubra"
   },
   "C13k2-evaluacion-otra-ver-mas-dias.dc.html": {
    "x": 7050,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 993,
    "title": "C13k2 · Evaluación · «¿Otra evaluación?» con «Ver más días» abierto"
   },
   "C13k3-evaluacion-otra-error-en-horarios.dc.html": {
    "x": 7520,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 882,
    "title": "C13k3 · Evaluación · «¿Otra evaluación?» no pudo cargar los horarios"
   },
   "C13k4-evaluacion-otra-mes-usado.dc.html": {
    "x": 7990,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C13k4 · Evaluación · otra: sin horarios"
   },
   "C13k5-evaluacion-otra-horarios-distintos.dc.html": {
    "x": 8460,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 870,
    "title": "C13k5 · Evaluación · «¿Otra evaluación?» con tres horarios distintos"
   },
   "C13v2-evaluacion-mover-horario-ocupado.dc.html": {
    "x": 8930,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 1019,
    "title": "C13v2 · Evaluación · mover: horario ocupado"
   },
   "C13v3-evaluacion-mover-horario-cerrado.dc.html": {
    "x": 9400,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 996,
    "title": "C13v3 · Evaluación · mover: horario cerrado"
   },
   "C13v4-evaluacion-mover-ya-pagada.dc.html": {
    "x": 9870,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 1027,
    "title": "C13v4 · Evaluación · mover: ya pagada"
   },
   "C13v5-evaluacion-mover-error.dc.html": {
    "x": 10340,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 1027,
    "title": "C13v5 · Evaluación · mover: falló"
   },
   "C13g2-evaluacion-turno-liberado-elige.dc.html": {
    "x": 10810,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 994,
    "title": "C13g2 · Evaluación · turno liberado, elige el nuevo horario"
   },
   "C14c2-confirma-tu-cita-horario-ocupado.dc.html": {
    "x": 11280,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14c2 · Confirma tu cita · pagada, ese horario ya no está disponible · al final de la página"
   },
   "C14u-confirma-tu-cita-subiendo.dc.html": {
    "x": 11750,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 1014,
    "title": "C14u · Confirma tu cita · subiendo el comprobante"
   },
   "C14q-confirma-tu-cita-qr-error.dc.html": {
    "x": 12220,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14q · Confirma tu cita · no se pudo cargar el QR · al final de la página"
   },
   "C14e1-confirma-tu-cita-mes-reservado.dc.html": {
    "x": 12690,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14e1 · Confirma tu cita · gratis: ya tiene una ese mes"
   },
   "C14e2-confirma-tu-cita-horario-cerrado.dc.html": {
    "x": 13160,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14e2 · Confirma tu cita · gratis: el horario cerró"
   },
   "C14e3-confirma-tu-cita-sin-plan.dc.html": {
    "x": 13630,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14e3 · Confirma tu cita · gratis: sin plan activo"
   },
   "C14e4-confirma-tu-cita-error.dc.html": {
    "x": 14100,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14e4 · Confirma tu cita · gratis: falló la reserva"
   },
   "C14f1-confirma-tu-cita-pago-pendiente.dc.html": {
    "x": 14570,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14f1 · Confirma tu cita · pagada: ya tiene un pago pendiente · al final de la página"
   },
   "C14f2-confirma-tu-cita-fallo-la-subida.dc.html": {
    "x": 15040,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14f2 · Confirma tu cita · pagada: falló la subida · al final de la página"
   },
   "C14f3-confirma-tu-cita-reservada-sin-comprobante.dc.html": {
    "x": 15510,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C14f3 · Confirma tu cita · pagada: reservada, sin comprobante · al final de la página"
   },
   "C15s-evaluaciones-varias-abajo.dc.html": {
    "x": 15980,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 1389,
    "title": "C15s · Evaluación · varias citas, «¿Otra evaluación?» y «Anteriores»"
   },
   "C15c2-evaluacion-hoja-comprobante-subiendo.dc.html": {
    "x": 16450,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C15c2 · Hoja «Sube tu comprobante» · subiendo"
   },
   "C16l-invita-cargando.dc.html": {
    "x": 16920,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C16l · Invita a una amiga · cargando"
   },
   "C16l2-invita-error-al-cargar.dc.html": {
    "x": 17390,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 873,
    "title": "C16l2 · Invita a una amiga · no se pudieron cargar tus invitaciones"
   },
   "C16f2-codigo-cambiado-hace-poco.dc.html": {
    "x": 18330,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
-   "h": 844,
+   "h": 871,
    "title": "C16f2 · Invita a una amiga · código cambiado hace menos de 30 días"
   },
   "C16c2-codigo-no-permitido.dc.html": {
    "x": 18800,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C16c2 · Hoja «Editar tu código» · no permitido"
   },
   "C16c3-codigo-actual.dc.html": {
    "x": 19270,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C16c3 · Hoja «Editar tu código» · es tu código actual (al abrirla)"
   },
   "C16c4-codigo-formato.dc.html": {
    "x": 19740,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C16c4 · Hoja «Editar tu código» · demasiado corto"
   },
   "C16c5-codigo-muy-pronto.dc.html": {
    "x": 20210,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C16c5 · Hoja «Editar tu código» · el servidor lo rechazó: cambiado hace poco"
   },
   "C16c6-codigo-error-al-guardar.dc.html": {
    "x": 20680,
-   "y": 23460,
+   "y": 26935,
    "w": 390,
    "h": 844,
    "title": "C16c6 · Hoja «Editar tu código» · error al guardar"
   },
   "C18a2-perfil-error.dc.html": {
    "x": 0,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C18a2 · Perfil · no pudimos cargar tu perfil"
   },
   "C18p1-perfil-plan-por-vencer.dc.html": {
    "x": 470,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1363,
    "title": "C18p1 · Perfil · «Plan actual» por vencer"
   },
   "C18p2-perfil-plan-vencido.dc.html": {
    "x": 940,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1363,
    "title": "C18p2 · Perfil · «Plan actual» vencido"
   },
   "C18p3-perfil-sin-plan-sin-telefono.dc.html": {
    "x": 1410,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1299,
    "title": "C18p3 · Perfil · sin plan, nada sin leer, sin teléfono y sin biometría"
   },
   "C18h1-perfil-face-id-apagado.dc.html": {
    "x": 1880,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1385,
    "title": "C18h1 · Perfil · «Entrar con Face ID» apagado"
   },
   "C18h2-perfil-face-id-encendido.dc.html": {
    "x": 2350,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1385,
    "title": "C18h2 · Perfil · «Entrar con Face ID» encendido"
   },
   "C18h3-perfil-huella-apagada.dc.html": {
    "x": 2820,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1401,
    "title": "C18h3 · Perfil · «Entrar con huella» apagado (Android)"
   },
   "C18h4-perfil-huella-encendida.dc.html": {
    "x": 3290,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1401,
    "title": "C18h4 · Perfil · «Entrar con huella» encendido (Android)"
   },
   "C18h5-perfil-face-id-desactivado.dc.html": {
    "x": 3760,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C18h5 · Perfil · aviso «Face ID está desactivado»"
   },
   "C18h6-perfil-face-id-no-disponible.dc.html": {
    "x": 4230,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C18h6 · Perfil · aviso «Face ID no está disponible»"
   },
   "C18h7-perfil-huella-no-disponible.dc.html": {
    "x": 4700,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C18h7 · Perfil · aviso «Tu huella no está disponible» (Android)"
   },
   "C22a-editar-perfil-cargando.dc.html": {
    "x": 5170,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22a · Editar perfil · cargando"
   },
   "C22a2-editar-perfil-error.dc.html": {
    "x": 5640,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22a2 · Editar perfil · no pudimos cargar tu perfil"
   },
   "C22b2-editar-perfil-correo-no-valido.dc.html": {
    "x": 6110,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22b2 · Editar perfil · correo no válido"
   },
   "C22b3-editar-perfil-celular-no-valido.dc.html": {
    "x": 6580,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22b3 · Editar perfil · el celular no es de Bolivia"
   },
   "C22f-editar-perfil-no-pudimos-quitar-la-foto.dc.html": {
    "x": 7050,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22f · Editar perfil · no pudimos quitar la foto"
   },
   "C22g-editar-perfil-no-pudimos-guardar.dc.html": {
    "x": 7520,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22g · Editar perfil · no pudimos guardar los cambios"
   },
   "C22p-editar-perfil-correo-pendiente.dc.html": {
    "x": 7990,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 936,
    "title": "C22p · Editar perfil · cambio de correo pendiente"
   },
   "C22p2-editar-perfil-correo-reenviado.dc.html": {
    "x": 8460,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 963,
    "title": "C22p2 · Editar perfil · correo pendiente, enlace reenviado"
   },
   "C22p3-editar-perfil-no-pudimos-reenviar.dc.html": {
    "x": 8930,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 986,
    "title": "C22p3 · Editar perfil · correo pendiente, no pudimos reenviar"
   },
   "C22p4-editar-perfil-no-pudimos-cancelar-el-cambio.dc.html": {
    "x": 9400,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 986,
    "title": "C22p4 · Editar perfil · correo pendiente, no pudimos cancelar el cambio"
   },
   "C22k-editar-perfil-elige-el-pais.dc.html": {
    "x": 9870,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C22k · Editar perfil · hoja «Elige el país»"
   },
   "C23a-cambiar-contrasena-actual-incorrecta.dc.html": {
    "x": 10340,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C23a · Cambiar contraseña · la contraseña actual no es correcta"
   },
   "C23b-cambiar-contrasena-no-coinciden.dc.html": {
    "x": 10810,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C23b · Cambiar contraseña · las contraseñas no coinciden"
   },
   "C23c-cambiar-contrasena-no-pudimos-guardar.dc.html": {
    "x": 11280,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C23c · Cambiar contraseña · no pudimos cambiar la contraseña"
   },
   "C23d-cambiar-contrasena-nueva-corta.dc.html": {
    "x": 11750,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C23d · Cambiar contraseña · la nueva tiene menos de 8 caracteres"
   },
   "C24a-cerrar-cuenta-cargando.dc.html": {
    "x": 12220,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C24a · Cerrar mi cuenta · cargando"
   },
   "C24a2-cerrar-cuenta-error.dc.html": {
    "x": 12690,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C24a2 · Cerrar mi cuenta · no pudimos cargar tu cuenta"
   },
   "C24n-cerrar-cuenta-nada-que-perder.dc.html": {
    "x": 13160,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 851,
    "title": "C24n · Cerrar mi cuenta · sin plan, reservas ni evaluaciones"
   },
   "C24p-cerrar-cuenta-plan-siguiente-pagado.dc.html": {
    "x": 13630,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1112,
    "title": "C24p · Cerrar mi cuenta · con el próximo plan ya pagado"
   },
   "C24c-cerrar-cuenta-lista-para-cerrar.dc.html": {
    "x": 14100,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1068,
    "title": "C24c · Cerrar mi cuenta · promociones marcadas y contraseña escrita"
   },
   "C24d-cerrar-cuenta-contrasena-incorrecta.dc.html": {
    "x": 14570,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1095,
    "title": "C24d · Cerrar mi cuenta · la contraseña no es correcta"
   },
   "C24e-cerrar-cuenta-no-pudimos-cerrar.dc.html": {
    "x": 15040,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
-   "h": 844,
+   "h": 1120,
    "title": "C24e · Cerrar mi cuenta · no pudimos cerrar tu cuenta"
   },
   "C25a-enviar-comentarios-vacio.dc.html": {
    "x": 15510,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C25a · Envíanos tu opinión · al llegar, sin tipo ni comentario"
   },
   "C25f-enviar-comentarios-muy-corto.dc.html": {
    "x": 15980,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C25f · Envíanos tu opinión · comentario demasiado corto"
   },
   "C25g-enviar-comentarios-no-pudimos-enviar.dc.html": {
    "x": 16450,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C25g · Envíanos tu opinión · no pudimos enviar tu comentario"
   },
   "C25h-enviar-comentarios-viendo-como-otra-persona.dc.html": {
    "x": 16920,
-   "y": 25004,
+   "y": 29024,
    "w": 390,
    "h": 844,
    "title": "C25h · Envíanos tu opinión · viendo la app como otra persona"
   },
   "C16h2-invita-inactivo-con-invitadas.dc.html": {
    "x": 0,
-   "y": 26548,
+   "y": 31125,
    "w": 390,
-   "h": 844,
+   "h": 870,
    "title": "C16h2 · Invita a una amiga · sin plan pagado, con amigas ya invitadas"
   },
   "C02v-promocion-pantalla-completa.dc.html": {
    "x": 1410,
-   "y": 15740,
+   "y": 18195,
    "w": 390,
    "h": 844,
    "title": "C02v · La promoción en pantalla completa"
   },
   "C02v2-promocion-con-zoom.dc.html": {
    "x": 1880,
-   "y": 15740,
+   "y": 18195,
    "w": 390,
    "h": 844,
    "title": "C02v2 · La promoción con zoom"
   },
   "C17c10-factura-foto-cargando.dc.html": {
    "x": 22560,
-   "y": 21916,
+   "y": 25173,
    "w": 390,
    "h": 844,
    "title": "C17c10 · Factura subida como foto · cargando"
   },
   "C19j-notificaciones-pago-observado.dc.html": {
    "x": 0,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
    "h": 844,
    "title": "C19j · Notificaciones · no pudimos confirmar tu pago"
   },
   "C02n-inicio-plan-en-pausa.dc.html": {
    "x": 470,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
    "h": 844,
    "title": "C02n · Inicio · pago por regularizar"
   },
   "C12s-mi-plan-en-pausa.dc.html": {
    "x": 940,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
-   "h": 844,
+   "h": 866,
    "title": "C12s · Mi plan · pago por regularizar, los días siguen corriendo"
   },
   "C10r-regulariza-tu-pago.dc.html": {
    "x": 1410,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
    "h": 844,
    "title": "C10r · Regulariza tu pago · al entrar"
   },
   "C02n2-inicio-regularizacion-en-revision.dc.html": {
    "x": 1880,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
    "h": 844,
    "title": "C02n2 · Inicio · pago regularizado, en revisión"
   },
   "C04p-detalle-plan-en-pausa.dc.html": {
    "x": 2350,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
    "h": 844,
    "title": "C04p · Detalle · pago por regularizar, no puede reservar"
   },
   "C19k-notificaciones-compra-anulada.dc.html": {
    "x": 2820,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
    "h": 844,
    "title": "C19k · Notificaciones · anulamos tu compra (sin el motivo)"
   },
   "C12t-mi-plan-anulada.dc.html": {
    "x": 3290,
-   "y": 27548,
+   "y": 32151,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C12t · Mi plan · compra anulada"
   },
   "C27-bienvenida.dc.html": {
    "x": 0,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C27 · Bienvenida: una sola pantalla, la primera vez que entra"
   },
   "C28-como-funciona-el-estudio.dc.html": {
    "x": 470,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 1530,
+   "h": 1310,
    "title": "C28 · Cómo funciona el estudio · todas las reglas juntas"
   },
   "C29-el-estudio-una-sucursal.dc.html": {
    "x": 940,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 1010,
+   "h": 856,
    "title": "C29 · El estudio · con una sucursal se ve como una"
   },
   "C29b-el-estudio-varias-sucursales.dc.html": {
    "x": 1410,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C29b · El estudio · dos o más sucursales, una tarjeta por sucursal"
   },
   "C18u-perfil-el-estudio.dc.html": {
    "x": 1880,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 844,
+   "h": 1340,
    "title": "C18u · Perfil · «El estudio» como primera fila de Ayuda"
   },
   "C02o-inicio-plan-semana.dc.html": {
    "x": 2350,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C02o · Inicio · el plan por su nombre, «¡Llevas 2 clases esta semana! 💪»"
   },
   "C02o2-inicio-sin-clases-semana.dc.html": {
    "x": 2820,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C02o2 · Inicio · 0 clases esta semana, «Te quedan 35 clases»"
   },
   "C02o3-inicio-bienvenida.dc.html": {
    "x": 3290,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C02o3 · Inicio · aún no reservó, «¡Bienvenida! Reserva tu primera clase»"
   },
   "C02o4-inicio-primera-clase.dc.html": {
    "x": 3760,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C02o4 · Inicio · primera clase reservada, «¡Tu primera clase es el jueves! ✨»"
   },
   "C02q-inicio-plan-por-terminar.dc.html": {
    "x": 4230,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C02q · Inicio · faltan 5 días o menos, «Tu plan termina en 3 días»"
   },
   "C08c-elige-tu-plan-estilo-a.dc.html": {
    "x": 4700,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 844,
+   "h": 851,
    "title": "C08c · Elige tu plan · clienta nueva, abre en Mensual"
   },
   "C08c2-elige-tu-plan-trimestral.dc.html": {
    "x": 5170,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C08c2 · Elige tu plan · al renovar abre en su duración (Trimestral)"
   },
   "C04z-detalle-reservada-sin-gratis.dc.html": {
    "x": 5640,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C04z · Detalle · reservada, sin «gratis»: vuelve a tu plan o se descuenta"
   },
   "C04z2-detalle-cancelacion-tardia.dc.html": {
    "x": 6110,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C04z2 · Detalle · cancelar tarde, se permite y se descuenta"
   },
   "C04z3-detalle-primera-reserva.dc.html": {
    "x": 6580,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 844,
+   "h": 942,
    "title": "C04z3 · Detalle · primera reserva, «Tu primera clase»"
   },
   "C12u-mi-plan-recomendacion.dc.html": {
    "x": 7050,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 915,
+   "h": 986,
    "title": "C12u · Mi plan · «Recomendado: 4 clases por semana» en Detalles"
   },
   "C03r-reservar-sin-limite.dc.html": {
    "x": 7520,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 844,
+   "h": 1066,
    "title": "C03r · Reservar · sin límite semanal"
   },
   "C05c3-cancelar-reserva-invitada.dc.html": {
    "x": 5640,
-   "y": 3388,
+   "y": 3766,
    "w": 390,
    "h": 844,
    "title": "C05c3 · Hoja «¿Cancelar esta reserva?» · invitada"
   },
   "C04z4-detalle-cancelacion-tardia-invitada.dc.html": {
    "x": 7990,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C04z4 · Detalle · cancelar tarde, la invitada pierde su clase"
   },
   "C28b-como-funciona-el-estudio-invitada.dc.html": {
    "x": 8460,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
-   "h": 1530,
+   "h": 1172,
    "title": "C28b · Cómo funciona el estudio · invitada con su clase"
   },
   "C27b-bienvenida-invitada.dc.html": {
    "x": 8930,
-   "y": 28548,
+   "y": 33173,
    "w": 390,
    "h": 844,
    "title": "C27b · Bienvenida · invitada con su clase"
   },
   "C08m-elige-tu-plan.dc.html": {
    "x": 0,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C08m · Muy pronto · Elige tu plan sin planes"
   },
   "C08m3-elige-tu-plan-agrega-tu-celular.dc.html": {
    "x": 470,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C08m3 · Muy pronto · Elige tu plan · hoja «Agrega tu celular» tras «Avísame»"
   },
   "C08m4-elige-tu-plan-permiso-notificaciones.dc.html": {
    "x": 940,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C08m4 · Muy pronto · Elige tu plan · permiso de notificaciones tras «Avísame»"
   },
   "C08m2-elige-tu-plan-te-avisaremos.dc.html": {
    "x": 1410,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C08m2 · Muy pronto · Elige tu plan · después de «Avísame»"
   },
   "C02m-inicio.dc.html": {
    "x": 1880,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
-   "h": 844,
+   "h": 915,
    "title": "C02m · Muy pronto · Inicio sin planes"
   },
   "C02m2-inicio-te-avisaremos.dc.html": {
    "x": 2350,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
-   "h": 844,
+   "h": 915,
    "title": "C02m2 · Muy pronto · Inicio · después de «Avísame»"
   },
   "C12v-mi-plan.dc.html": {
    "x": 2820,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C12v · Muy pronto · Mi plan sin planes"
   },
   "C03s-reservar.dc.html": {
    "x": 3290,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C03s · Reservar sin fecha de apertura"
   },
   "C19p-notificaciones-empezo-la-preventa.dc.html": {
    "x": 3760,
-   "y": 30818,
+   "y": 35443,
    "w": 390,
    "h": 844,
    "title": "C19p · Muy pronto · Notificaciones · «¡Empezó la preventa!»"
   },
   "C01r-iniciar-sesion-contrasena-del-telefono.dc.html": {
    "x": 0,
-   "y": 32322,
+   "y": 37018,
    "w": 390,
    "h": 844,
    "title": "C01r · Iniciar sesión · el teléfono ofrece la contraseña guardada y guarda la nueva · teléfono"
   },
   "C01b11-registrate-guardar-contrasena.dc.html": {
    "x": 470,
-   "y": 32322,
+   "y": 37018,
    "w": 390,
    "h": 1180,
    "title": "C01b11 · Crea tu cuenta · el teléfono ofrece guardar la contraseña · teléfono"
   },
   "C21s-crear-contrasena-nueva-guardar.dc.html": {
    "x": 940,
-   "y": 32322,
+   "y": 37018,
    "w": 390,
    "h": 844,
    "title": "C21s · Crea una contraseña nueva · el teléfono ofrece guardarla · teléfono"
   },
   "C16i2-tus-invitadas-vacia.dc.html": {
    "x": 0,
-   "y": 33982,
+   "y": 38678,
    "w": 390,
    "h": 844,
    "title": "C16i2 · Tus invitadas · vacía"
   },
   "C16u-clase-del-mes-regalada.dc.html": {
    "x": 940,
-   "y": 33982,
+   "y": 38678,
    "w": 390,
-   "h": 844,
+   "h": 892,
    "title": "C16u · Invita a una amiga · ya regaló la clase gratis del mes"
   },
   "C16u2-clases-del-mes-regaladas.dc.html": {
    "x": 1410,
-   "y": 33982,
+   "y": 38678,
    "w": 390,
-   "h": 844,
+   "h": 892,
    "title": "C16u2 · Invita a una amiga · ya regaló las 3 clases gratis del mes"
   },
   "C16n-codigo-largo.dc.html": {
    "x": 1880,
-   "y": 33982,
+   "y": 38678,
    "w": 390,
    "h": 844,
    "title": "C16n · Invita a una amiga · código de 20 letras"
   },
   "C16z-invita-320.dc.html": {
    "x": 2350,
-   "y": 33982,
+   "y": 38678,
    "w": 320,
-   "h": 568,
+   "h": 666,
    "title": "C16z · Invita a una amiga · celular de 320 puntos"
   },
   "C16z2-invita-letra-grande.dc.html": {
    "x": 2750,
-   "y": 33982,
+   "y": 38678,
    "w": 390,
-   "h": 844,
+   "h": 867,
    "title": "C16z2 · Invita a una amiga · letra grande (1,5)"
   },
   "C08n-un-solo-plan.dc.html": {
    "x": 0,
-   "y": 35306,
+   "y": 40050,
    "w": 390,
    "h": 844,
    "title": "C08n · Elige tu plan · un solo plan"
   },
   "C08n2-cinco-planes.dc.html": {
    "x": 470,
-   "y": 35306,
+   "y": 40050,
    "w": 390,
-   "h": 844,
+   "h": 1011,
    "title": "C08n2 · Elige tu plan · cinco planes"
   },
   "C08n3-cinco-planes-abajo.dc.html": {
    "x": 940,
-   "y": 35306,
+   "y": 40050,
    "w": 390,
    "h": 844,
    "title": "C08n3 · Elige tu plan · cinco planes, al deslizar"
   },
   "C08n4-dos-etiquetas-seguidas.dc.html": {
    "x": 1410,
-   "y": 35306,
+   "y": 40050,
    "w": 390,
    "h": 844,
    "title": "C08n4 · Elige tu plan · dos etiquetas seguidas"
   },
   "C08z-elige-tu-plan-320.dc.html": {
    "x": 1880,
-   "y": 35306,
+   "y": 40050,
    "w": 320,
-   "h": 568,
+   "h": 764,
    "title": "C08z · Elige tu plan · celular de 320 puntos"
   },
   "C08z2-elige-tu-plan-letra-grande.dc.html": {
    "x": 2280,
-   "y": 35306,
+   "y": 40050,
    "w": 390,
-   "h": 844,
+   "h": 1046,
    "title": "C08z2 · Elige tu plan · letra grande (1,5)"
   },
   "C08z3-elige-tu-plan-letra-grande-abajo.dc.html": {
    "x": 2750,
-   "y": 35306,
+   "y": 40050,
    "w": 390,
    "h": 844,
    "title": "C08z3 · Elige tu plan · letra grande (1,5), al deslizar"
   },
   "C08z4-muy-pronto-320.dc.html": {
    "x": 3220,
-   "y": 35306,
+   "y": 40050,
    "w": 320,
-   "h": 568,
+   "h": 648,
    "title": "C08z4 · Muy pronto abrimos · celular de 320 puntos"
   },
   "C02f4-inicio-clase-de-invitada-sin-reservas-aun.dc.html": {
    "x": 0,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C02f4 · Inicio · clase de invitada, aún sin reservas"
   },
   "C02f5-inicio-clase-de-invitada-sin-nombre.dc.html": {
    "x": 470,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C02f5 · Inicio · clase de invitada, sin el nombre de su amiga"
   },
   "C02f6-inicio-clase-de-invitada-nombre-largo.dc.html": {
    "x": 940,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C02f6 · Inicio · clase de invitada, nombre largo"
   },
   "C02f7-inicio-clase-de-invitada-con-promociones.dc.html": {
    "x": 1410,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 940,
    "title": "C02f7 · Inicio · clase de invitada, con promociones"
   },
   "C02f8-inicio-clase-de-invitada-360.dc.html": {
    "x": 1880,
-   "y": 36630,
+   "y": 41576,
    "w": 360,
-   "h": 800,
+   "h": 804,
    "title": "C02f8 · Inicio · clase de invitada, celular de 360 puntos"
   },
   "C02f9-inicio-clase-de-invitada-375.dc.html": {
    "x": 2320,
-   "y": 36630,
+   "y": 41576,
    "w": 375,
-   "h": 667,
+   "h": 812,
    "title": "C02f9 · Inicio · clase de invitada, celular bajo de 375 × 667"
   },
   "C02f10-inicio-clase-de-invitada-320.dc.html": {
    "x": 2775,
-   "y": 36630,
+   "y": 41576,
    "w": 320,
-   "h": 568,
+   "h": 647,
    "title": "C02f10 · Inicio · clase de invitada, celular de 320 puntos"
   },
   "C02f11-inicio-clase-de-invitada-letra-grande.dc.html": {
    "x": 3175,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C02f11 · Inicio · clase de invitada, letra grande (1,5)"
   },
   "C02x-inicio-sin-plan-con-promociones.dc.html": {
    "x": 3645,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 1045,
    "title": "C02x · Inicio · sin plan, con promociones"
   },
   "C02x2-inicio-falta-el-comprobante.dc.html": {
    "x": 4115,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 924,
    "title": "C02x2 · Inicio · falta enviar el comprobante"
   },
   "C02x3-inicio-plan-por-empezar.dc.html": {
    "x": 4585,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 863,
    "title": "C02x3 · Inicio · plan por empezar"
   },
   "C02x4-inicio-plan-por-empezar-ya-reserva.dc.html": {
    "x": 5055,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 882,
    "title": "C02x4 · Inicio · plan por empezar, ya puede reservar"
   },
   "C02x5-inicio-plan-por-empezar-sin-fecha.dc.html": {
    "x": 5525,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 863,
    "title": "C02x5 · Inicio · plan por empezar, aún sin reservas"
   },
   "C02y-inicio-sin-plan-360.dc.html": {
    "x": 5995,
-   "y": 36630,
+   "y": 41576,
    "w": 360,
-   "h": 800,
+   "h": 886,
    "title": "C02y · Inicio · sin plan, celular de 360 puntos"
   },
   "C02y2-inicio-sin-plan-375.dc.html": {
    "x": 6435,
-   "y": 36630,
+   "y": 41576,
    "w": 375,
-   "h": 667,
+   "h": 901,
    "title": "C02y2 · Inicio · sin plan, celular bajo de 375 × 667"
   },
   "C02y3-inicio-sin-plan-320.dc.html": {
    "x": 6890,
-   "y": 36630,
+   "y": 41576,
    "w": 320,
-   "h": 568,
+   "h": 757,
    "title": "C02y3 · Inicio · sin plan, celular de 320 puntos"
   },
   "C02y4-inicio-pago-rechazado-375.dc.html": {
    "x": 7290,
-   "y": 36630,
+   "y": 41576,
    "w": 375,
-   "h": 667,
+   "h": 889,
    "title": "C02y4 · Inicio · pago rechazado, celular bajo de 375 × 667"
   },
   "C02y5-inicio-sin-plan-letra-grande.dc.html": {
    "x": 7745,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 886,
    "title": "C02y5 · Inicio · sin plan, letra grande (1,5)"
   },
   "C02y6-inicio-pago-rechazado-letra-grande.dc.html": {
    "x": 8215,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
-   "h": 844,
+   "h": 889,
    "title": "C02y6 · Inicio · pago rechazado, letra grande (1,5)"
   },
   "C02y7-inicio-pago-rechazado-letra-grande-abajo.dc.html": {
    "x": 8685,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C02y7 · Inicio · pago rechazado, letra grande (1,5), al deslizar"
   },
   "C11b3-pago-confirmado-plan-por-empezar.dc.html": {
    "x": 9155,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C11b3 · Pago confirmado · plan por empezar"
   },
   "C11b4-pago-confirmado-aun-sin-reservas.dc.html": {
    "x": 9625,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C11b4 · Pago confirmado · aún sin reservas"
   },
   "C11b5-pago-confirmado-ya-puede-reservar.dc.html": {
    "x": 10095,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C11b5 · Pago confirmado · plan por empezar, ya puede reservar"
   },
   "C11y-pago-confirmado-360.dc.html": {
    "x": 10565,
-   "y": 36630,
+   "y": 41576,
    "w": 360,
-   "h": 800,
+   "h": 780,
    "title": "C11y · Pago confirmado · celular de 360 puntos"
   },
   "C11y2-pago-confirmado-375.dc.html": {
    "x": 11005,
-   "y": 36630,
+   "y": 41576,
    "w": 375,
-   "h": 667,
+   "h": 812,
    "title": "C11y2 · Pago confirmado · celular bajo de 375 × 667"
   },
   "C11y3-pago-confirmado-320.dc.html": {
    "x": 11460,
-   "y": 36630,
+   "y": 41576,
    "w": 320,
-   "h": 568,
+   "h": 640,
    "title": "C11y3 · Pago confirmado · celular de 320 puntos"
   },
   "C11y4-pago-confirmado-letra-grande.dc.html": {
    "x": 11860,
-   "y": 36630,
+   "y": 41576,
    "w": 390,
    "h": 844,
    "title": "C11y4 · Pago confirmado · letra grande (1,5)"
   },
   "C12c4-mi-plan-pausa-en-revision-con-proximo-plan.dc.html": {
    "x": 0,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 1096,
+   "h": 1053,
    "title": "C12c4 · Mi plan · pausa en revisión, con el próximo plan ya pagado"
   },
   "C12d3-mi-plan-pausa-aprobada-con-proximo-plan.dc.html": {
    "x": 470,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 1066,
+   "h": 1012,
    "title": "C12d3 · Mi plan · pausa aprobada, con el próximo plan ya pagado"
   },
   "C12h3-mi-plan-se-puede-pausar-con-proximo-plan.dc.html": {
    "x": 940,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 916,
+   "h": 991,
    "title": "C12h3 · Mi plan · con el próximo plan ya pagado, también se puede pausar"
   },
   "C12k4-mi-plan-clase-de-invitada-reservada.dc.html": {
    "x": 1410,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 844,
+   "h": 874,
    "title": "C12k4 · Mi plan · clase gratis de invitada, ya reservada"
   },
   "C12p-mi-plan-por-terminar.dc.html": {
    "x": 1880,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 965,
+   "h": 877,
    "title": "C12p · Mi plan · por vencer, con 5 días o menos"
   },
   "C12p2-mi-plan-sin-clases.dc.html": {
    "x": 2350,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 899,
+   "h": 844,
    "title": "C12p2 · Mi plan · sin clases"
   },
   "C12p3-mi-plan-clases-de-regalo.dc.html": {
    "x": 2820,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 894,
+   "h": 899,
    "title": "C12p3 · Mi plan · con clases de regalo"
   },
   "C12s2-mi-plan-pago-en-revision.dc.html": {
    "x": 3290,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
    "h": 844,
    "title": "C12s2 · Mi plan · pago por regularizar, comprobante en revisión"
   },
   "C12w-mi-plan-por-empezar.dc.html": {
    "x": 3760,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
    "h": 844,
    "title": "C12w · Mi plan · por empezar, ya puede reservar"
   },
   "C12w2-mi-plan-por-empezar-sin-reservas-aun.dc.html": {
    "x": 4230,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 862,
+   "h": 844,
    "title": "C12w2 · Mi plan · por empezar, aún no puede reservar"
   },
   "C12x-mi-plan-clase-suelta.dc.html": {
    "x": 4700,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 844,
+   "h": 872,
    "title": "C12x · Mi plan · clase suelta"
   },
   "C12x2-mi-plan-de-cortesia.dc.html": {
    "x": 5170,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 844,
+   "h": 872,
    "title": "C12x2 · Mi plan · plan de cortesía"
   },
   "C12y-mi-plan-320.dc.html": {
    "x": 5640,
-   "y": 38154,
+   "y": 43301,
    "w": 320,
-   "h": 875,
+   "h": 779,
    "title": "C12y · Mi plan · celular de 320 puntos"
   },
   "C12y2-mi-plan-por-terminar-320.dc.html": {
    "x": 6040,
-   "y": 38154,
+   "y": 43301,
    "w": 320,
-   "h": 887,
+   "h": 784,
    "title": "C12y2 · Mi plan · por vencer, celular de 320 puntos"
   },
   "C12y3-mi-plan-letra-grande.dc.html": {
    "x": 6440,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 1151,
+   "h": 908,
    "title": "C12y3 · Mi plan · letra grande"
   },
   "C12y4-mi-plan-por-terminar-letra-grande.dc.html": {
    "x": 6910,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 1163,
+   "h": 926,
    "title": "C12y4 · Mi plan · por vencer, letra grande"
   },
   "C12z-mi-plan-en-pausa.dc.html": {
    "x": 7380,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 957,
+   "h": 1007,
    "title": "C12z · Mi plan · en pausa, con la fila abierta"
   },
   "C12z2-mi-plan-en-pausa-fila-cerrada.dc.html": {
    "x": 7850,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 872,
+   "h": 919,
    "title": "C12z2 · Mi plan · en pausa, con la fila cerrada"
   },
   "C12l3-mi-plan-sin-conexion.dc.html": {
    "x": 8320,
-   "y": 38154,
+   "y": 43301,
    "w": 390,
-   "h": 976,
+   "h": 910,
    "title": "C12l3 · Mi plan · sin conexión, con lo último guardado"
   },
   "C12l4-mi-plan-sin-conexion-nada-guardado.dc.html": {
    "x": 0,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C12l4 · Mi plan · sin conexión y nada guardado"
   },
   "C10f-pago-enviando.dc.html": {
    "x": 470,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10f · Pago · enviando el comprobante"
   },
   "C10g-pago-comprobante-sin-guardar-el-qr.dc.html": {
    "x": 940,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10g · Pago · comprobante listo sin guardar el QR"
   },
   "C10h-pago-otro-comprobante.dc.html": {
    "x": 1410,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10h · Pago · otro comprobante, tras un rechazo"
   },
   "C10j-pago-320.dc.html": {
    "x": 1880,
-   "y": 39517,
+   "y": 44664,
    "w": 320,
-   "h": 754,
+   "h": 815,
    "title": "C10j · Pago · celular de 320 puntos"
   },
   "C10j2-pago-comprobante-320.dc.html": {
    "x": 2280,
-   "y": 39517,
+   "y": 44664,
    "w": 320,
-   "h": 814,
+   "h": 879,
    "title": "C10j2 · Pago · comprobante listo, celular de 320 puntos"
   },
   "C10j3-pago-letra-grande.dc.html": {
    "x": 2680,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
-   "h": 859,
+   "h": 968,
    "title": "C10j3 · Pago · letra grande"
   },
   "C10j4-pago-comprobante-letra-grande.dc.html": {
    "x": 3150,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
-   "h": 937,
+   "h": 1053,
    "title": "C10j4 · Pago · comprobante listo y con factura, letra grande"
   },
   "C10j5-pago-qr-guardado-320.dc.html": {
    "x": 3620,
-   "y": 39517,
+   "y": 44664,
    "w": 320,
-   "h": 779,
+   "h": 841,
    "title": "C10j5 · Pago · QR guardado, celular de 320 puntos"
   },
   "C10j6-pago-qr-guardado-letra-grande.dc.html": {
    "x": 4020,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
-   "h": 889,
+   "h": 1000,
    "title": "C10j6 · Pago · QR guardado, letra grande"
   },
   "C10r2-regulariza-qr-guardado.dc.html": {
    "x": 4490,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10r2 · Regulariza tu pago · QR guardado"
   },
   "C10r3-regulariza-comprobante-listo.dc.html": {
    "x": 4960,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10r3 · Regulariza tu pago · comprobante listo"
   },
   "C10r4-regulariza-comprobante-rechazado.dc.html": {
    "x": 5430,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10r4 · Regulariza tu pago · comprobante rechazado"
   },
   "C10r5-regulariza-fallo-el-envio.dc.html": {
    "x": 5900,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10r5 · Regulariza tu pago · falló el envío"
   },
   "C10r6-regulariza-en-revision.dc.html": {
    "x": 6370,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10r6 · Regulariza tu pago · en revisión"
   },
   "C10r7-regulariza-320.dc.html": {
    "x": 6840,
-   "y": 39517,
+   "y": 44664,
    "w": 320,
-   "h": 707,
+   "h": 697,
    "title": "C10r7 · Regulariza tu pago · celular de 320 puntos"
   },
   "C10r8-regulariza-rechazado-320.dc.html": {
    "x": 7240,
-   "y": 39517,
+   "y": 44664,
    "w": 320,
-   "h": 818,
+   "h": 789,
    "title": "C10r8 · Regulariza tu pago · rechazado con otra foto, celular de 320 puntos"
   },
   "C10r9-regulariza-letra-grande.dc.html": {
    "x": 7640,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
    "h": 844,
    "title": "C10r9 · Regulariza tu pago · letra grande"
   },
   "C10r10-regulariza-rechazado-letra-grande.dc.html": {
    "x": 8110,
-   "y": 39517,
+   "y": 44664,
    "w": 390,
-   "h": 932,
+   "h": 973,
    "title": "C10r10 · Regulariza tu pago · rechazado con otra foto, letra grande"
   },
   "C10r11-regulariza-en-revision-320.dc.html": {
    "x": 8580,
-   "y": 39517,
+   "y": 44664,
    "w": 320,
    "h": 640,
    "title": "C10r11 · Regulariza tu pago · en revisión, celular de 320 puntos"
   },
   "C10r12-regulariza-en-revision-letra-grande.dc.html": {
    "x": 0,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C10r12 · Regulariza tu pago · en revisión, letra grande"
   },
   "C01c8-revisa-tu-correo-320.dc.html": {
    "x": 470,
-   "y": 40654,
+   "y": 45917,
    "w": 320,
    "h": 640,
    "title": "C01c8 · Revisa tu correo · celular de 320 puntos"
   },
   "C01c9-revisa-tu-correo-reenviado-320.dc.html": {
    "x": 870,
-   "y": 40654,
+   "y": 45917,
    "w": 320,
    "h": 640,
    "title": "C01c9 · Revisa tu correo · después de reenviar, celular de 320 puntos"
   },
   "C01c10-revisa-tu-correo-letra-grande.dc.html": {
    "x": 1270,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C01c10 · Revisa tu correo · letra grande"
   },
   "C01c11-revisa-tu-correo-reenviado-letra-grande.dc.html": {
    "x": 1740,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C01c11 · Revisa tu correo · después de reenviar, letra grande"
   },
   "C01o2-revisa-tu-correo-opciones-320.dc.html": {
    "x": 2210,
-   "y": 40654,
+   "y": 45917,
    "w": 320,
    "h": 640,
    "title": "C01o2 · Revisa tu correo · hoja «¿No te llegó?», celular de 320 puntos"
   },
   "C01o3-revisa-tu-correo-opciones-letra-grande.dc.html": {
    "x": 2610,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C01o3 · Revisa tu correo · hoja «¿No te llegó?», letra grande"
   },
   "C02w-inicio-en-pausa.dc.html": {
    "x": 3080,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C02w · Inicio · en pausa, sin días para reservar"
   },
   "C02w2-inicio-en-pausa-ya-hay-dias-libres.dc.html": {
    "x": 3550,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C02w2 · Inicio · la pausa termina pronto y ya hay días libres"
   },
   "C02w3-inicio-pausa-por-empezar.dc.html": {
    "x": 4020,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C02w3 · Inicio · la pausa todavía no empieza"
   },
   "C02w4-inicio-pausa-por-empezar-con-clase.dc.html": {
    "x": 4490,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
-   "h": 844,
+   "h": 884,
    "title": "C02w4 · Inicio · con una clase reservada antes de la pausa"
   },
   "C02w5-inicio-en-pausa-con-clase-a-la-vuelta.dc.html": {
    "x": 4960,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
-   "h": 844,
+   "h": 884,
    "title": "C02w5 · Inicio · con una clase reservada para la vuelta"
   },
   "C02w6-inicio-en-pausa-320.dc.html": {
    "x": 5430,
-   "y": 40654,
+   "y": 45917,
    "w": 320,
-   "h": 640,
+   "h": 730,
    "title": "C02w6 · Inicio · en pausa, celular de 320 puntos"
   },
   "C02w7-inicio-en-pausa-ya-hay-dias-libres-320.dc.html": {
    "x": 5830,
-   "y": 40654,
+   "y": 45917,
    "w": 320,
-   "h": 684,
+   "h": 794,
    "title": "C02w7 · Inicio · en pausa con días libres, celular de 320 puntos"
   },
   "C02w8-inicio-pausa-por-empezar-con-clase-320.dc.html": {
    "x": 6230,
-   "y": 40654,
+   "y": 45917,
    "w": 320,
-   "h": 833,
+   "h": 955,
    "title": "C02w8 · Inicio · con una clase antes de la pausa, celular de 320 puntos"
   },
   "C02w9-inicio-en-pausa-letra-grande.dc.html": {
    "x": 6630,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C02w9 · Inicio · en pausa, letra grande"
   },
   "C02w10-inicio-en-pausa-ya-hay-dias-libres-letra-grande.dc.html": {
    "x": 7100,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
    "h": 844,
    "title": "C02w10 · Inicio · en pausa con días libres, letra grande"
   },
   "C02w11-inicio-pausa-por-empezar-con-clase-letra-grande.dc.html": {
    "x": 7570,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
-   "h": 943,
+   "h": 1014,
    "title": "C02w11 · Inicio · con una clase antes de la pausa, letra grande"
   },
   "C01b12-registrate-codigo-se-abre.dc.html": {
    "x": 8040,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
-   "h": 1090,
+   "h": 1093,
    "title": "C01b12 · Regístrate · al marcar «Recomendación de una amiga» se abre el código"
   },
   "C01b13-registrate-codigo-cambia-de-respuesta.dc.html": {
    "x": 8510,
-   "y": 40654,
+   "y": 45917,
    "w": 390,
-   "h": 1116,
+   "h": 1119,
    "title": "C01b13 · Regístrate · cambia de respuesta y el código válido sigue"
   },
   "C01b14-registrate-320.dc.html": {
    "x": 0,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
-   "h": 972,
+   "h": 960,
    "title": "C01b14 · Regístrate · celular de 320 puntos"
   },
   "C01b15-registrate-codigo-320.dc.html": {
    "x": 400,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
-   "h": 1128,
+   "h": 1108,
    "title": "C01b15 · Regístrate · código válido, celular de 320 puntos"
   },
   "C01b16-registrate-codigo-no-existe-320.dc.html": {
    "x": 800,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
-   "h": 1146,
+   "h": 1130,
    "title": "C01b16 · Regístrate · el código no existe, celular de 320 puntos"
   },
   "C01b17-registrate-letra-grande.dc.html": {
    "x": 1200,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 1057,
+   "h": 1074,
    "title": "C01b17 · Regístrate · letra grande"
   },
   "C01b18-registrate-codigo-letra-grande.dc.html": {
    "x": 1670,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 1224,
+   "h": 1234,
    "title": "C01b18 · Regístrate · código válido, letra grande"
   },
   "C01b19-registrate-codigo-no-existe-letra-grande.dc.html": {
    "x": 2140,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 1248,
+   "h": 1263,
    "title": "C01b19 · Regístrate · el código no existe, letra grande"
   },
   "C27c-bienvenida-nombre-largo.dc.html": {
    "x": 2610,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
    "h": 844,
    "title": "C27c · Bienvenida · con un nombre largo"
   },
   "C27d-bienvenida-sin-plazo-para-cancelar.dc.html": {
    "x": 3080,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
    "h": 844,
    "title": "C27d · Bienvenida · no cargó el plazo para cancelar: dos pasos"
   },
   "C27e-bienvenida-320.dc.html": {
    "x": 3550,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
    "h": 640,
    "title": "C27e · Bienvenida · celular de 320 puntos"
   },
   "C27e2-bienvenida-invitada-320.dc.html": {
    "x": 3950,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
    "h": 640,
    "title": "C27e2 · Bienvenida · invitada, celular de 320 puntos"
   },
   "C27f-bienvenida-letra-grande.dc.html": {
    "x": 4350,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 1084,
+   "h": 985,
    "title": "C27f · Bienvenida · letra grande"
   },
   "C27f2-bienvenida-invitada-letra-grande.dc.html": {
    "x": 4820,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 1084,
+   "h": 985,
    "title": "C27f2 · Bienvenida · invitada, letra grande"
   },
   "C12b3-mi-plan-vencido-sin-aviso.dc.html": {
    "x": 5290,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C12b3 · Mi plan · vencido, sin el aviso del 15 %"
   },
   "C12b4-mi-plan-vencido-clase-suelta.dc.html": {
    "x": 5760,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C12b4 · Mi plan · vencido, el último plan fue una clase suelta"
   },
   "C12b5-mi-plan-vencido-clase-de-invitada.dc.html": {
    "x": 6230,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C12b5 · Mi plan · vencido, el último plan fue la clase de invitada"
   },
   "C12b8-mi-plan-vencido-de-cortesia.dc.html": {
    "x": 6700,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 844,
+   "h": 860,
    "title": "C12b8 · Mi plan · vencido, el último plan fue de cortesía"
   },
   "C12b6-mi-plan-vencido-320.dc.html": {
    "x": 7170,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
-   "h": 794,
+   "h": 818,
    "title": "C12b6 · Mi plan · vencido, celular de 320 puntos"
   },
   "C12b7-mi-plan-vencido-letra-grande.dc.html": {
    "x": 7570,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
-   "h": 972,
+   "h": 1024,
    "title": "C12b7 · Mi plan · vencido, letra grande"
   },
   "C11d-pago-en-revision-320.dc.html": {
    "x": 8040,
-   "y": 41970,
+   "y": 47236,
    "w": 320,
-   "h": 568,
+   "h": 640,
    "title": "C11d · Tu pago está en revisión · celular de 320 puntos"
   },
   "C11d2-pago-en-revision-letra-grande.dc.html": {
    "x": 8440,
-   "y": 41970,
+   "y": 47236,
    "w": 390,
    "h": 844,
    "title": "C11d2 · Tu pago está en revisión · letra grande"
   },
   "C19va-aviso-de-clase-iphone-cerrado.dc.html": {
    "x": 0,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19va · Aviso de clase · 3 horas antes · iPhone, cerrado"
   },
   "C19vb-aviso-de-clase-iphone-abierto.dc.html": {
    "x": 470,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19vb · Aviso de clase · 3 horas antes · iPhone, abierto"
   },
   "C19vc-aviso-de-clase-android-cerrado.dc.html": {
    "x": 940,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19vc · Aviso de clase · 3 horas antes · Android, cerrado"
   },
   "C19vd-aviso-de-clase-android-abierto.dc.html": {
    "x": 1432,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19vd · Aviso de clase · 3 horas antes · Android, abierto"
   },
   "C19v2a-aviso-primera-clase-iphone-cerrado.dc.html": {
    "x": 1924,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v2a · Aviso de clase · su primera clase, el día antes · iPhone, cerrado"
   },
   "C19v2b-aviso-primera-clase-iphone-abierto.dc.html": {
    "x": 2394,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v2b · Aviso de clase · su primera clase, el día antes · iPhone, abierto"
   },
   "C19v2c-aviso-primera-clase-android-cerrado.dc.html": {
    "x": 2864,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v2c · Aviso de clase · su primera clase, el día antes · Android, cerrado"
   },
   "C19v2d-aviso-primera-clase-android-abierto.dc.html": {
    "x": 3356,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v2d · Aviso de clase · su primera clase, el día antes · Android, abierto"
   },
   "C19v3a-aviso-ya-no-a-tiempo-iphone-cerrado.dc.html": {
    "x": 3848,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v3a · Aviso de clase · cuando ya pasó la hora de cancelar · iPhone, cerrado"
   },
   "C19v3b-aviso-ya-no-a-tiempo-iphone-abierto.dc.html": {
    "x": 4318,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v3b · Aviso de clase · cuando ya pasó la hora de cancelar · iPhone, abierto"
   },
   "C19v3c-aviso-ya-no-a-tiempo-android-cerrado.dc.html": {
    "x": 4788,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v3c · Aviso de clase · cuando ya pasó la hora de cancelar · Android, cerrado"
   },
   "C19v3d-aviso-ya-no-a-tiempo-android-abierto.dc.html": {
    "x": 5280,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v3d · Aviso de clase · cuando ya pasó la hora de cancelar · Android, abierto"
   },
   "C19v4a-aviso-nombre-largo-iphone-cerrado.dc.html": {
    "x": 5772,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v4a · Aviso de clase · clase con nombre largo · iPhone, cerrado"
   },
   "C19v4b-aviso-nombre-largo-iphone-abierto.dc.html": {
    "x": 6242,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v4b · Aviso de clase · clase con nombre largo · iPhone, abierto"
   },
   "C19v4c-aviso-nombre-largo-android-cerrado.dc.html": {
    "x": 6712,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v4c · Aviso de clase · clase con nombre largo · Android, cerrado"
   },
   "C19v4d-aviso-nombre-largo-android-abierto.dc.html": {
    "x": 7204,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v4d · Aviso de clase · clase con nombre largo · Android, abierto"
   },
   "C19v5-aviso-el-dia-antes.dc.html": {
    "x": 7696,
-   "y": 43418,
+   "y": 48699,
    "w": 390,
    "h": 844,
    "title": "C19v5 · Aviso · el día antes"
   },
   "C19v5b-aviso-el-dia-antes-android.dc.html": {
    "x": 8166,
-   "y": 43418,
+   "y": 48699,
    "w": 412,
    "h": 844,
    "title": "C19v5b · Aviso · el día antes · Android"
   },
   "C19v6-aviso-clase-temprano.dc.html": {
    "x": 0,
-   "y": 44462,
+   "y": 49743,
    "w": 390,
    "h": 844,
    "title": "C19v6 · Aviso · clase antes de las 10:00: llega la noche antes"
   },
   "C19v6b-aviso-clase-temprano-android.dc.html": {
    "x": 470,
-   "y": 44462,
+   "y": 49743,
    "w": 412,
    "h": 844,
    "title": "C19v6b · Aviso · clase antes de las 10:00: llega la noche antes · Android"
   },
   "C19v7-aviso-invitada-ya-no-a-tiempo.dc.html": {
    "x": 962,
-   "y": 44462,
+   "y": 49743,
    "w": 390,
    "h": 844,
    "title": "C19v7 · Aviso · invitada, cuando ya pasó la hora de cancelar"
   },
   "C19v7b-aviso-invitada-ya-no-a-tiempo-android.dc.html": {
    "x": 1432,
-   "y": 44462,
+   "y": 49743,
    "w": 412,
    "h": 844,
    "title": "C19v7b · Aviso · invitada, cuando ya pasó la hora de cancelar · Android"
   },
   "C19v8-aviso-evaluacion.dc.html": {
    "x": 1924,
-   "y": 44462,
+   "y": 49743,
    "w": 390,
    "h": 844,
    "title": "C19v8 · Aviso · evaluación nutricional, sin detalle"
   },
   "C19v8b-aviso-evaluacion-android.dc.html": {
    "x": 2394,
-   "y": 44462,
+   "y": 49743,
    "w": 412,
    "h": 844,
    "title": "C19v8b · Aviso · evaluación nutricional, sin detalle · Android"
   },
   "C19v9-aviso-de-clase-320.dc.html": {
    "x": 2886,
-   "y": 44462,
+   "y": 49743,
    "w": 320,
    "h": 640,
    "title": "C19v9 · Aviso de clase · iPhone, celular de 320 puntos"
   },
   "C19v9b-aviso-de-clase-android-320.dc.html": {
    "x": 3286,
-   "y": 44462,
+   "y": 49743,
    "w": 320,
    "h": 640,
    "title": "C19v9b · Aviso de clase · Android, celular de 320 puntos, cerrado"
   },
   "C19v9c-aviso-de-clase-android-abierto-320.dc.html": {
    "x": 3686,
-   "y": 44462,
+   "y": 49743,
    "w": 320,
    "h": 640,
    "title": "C19v9c · Aviso de clase · Android, celular de 320 puntos, abierto"
   },
   "C19v10-aviso-de-clase-letra-grande.dc.html": {
    "x": 4086,
-   "y": 44462,
+   "y": 49743,
    "w": 390,
    "h": 844,
    "title": "C19v10 · Aviso de clase · iPhone, letra grande"
   },
   "C19v10b-aviso-de-clase-android-letra-grande.dc.html": {
    "x": 4556,
-   "y": 44462,
+   "y": 49743,
    "w": 412,
    "h": 844,
    "title": "C19v10b · Aviso de clase · Android, letra grande, cerrado"
   },
   "C19v10c-aviso-de-clase-android-abierto-letra-grande.dc.html": {
    "x": 5048,
-   "y": 44462,
+   "y": 49743,
    "w": 412,
    "h": 844,
    "title": "C19v10c · Aviso de clase · Android, letra grande, abierto"
   },
   "C19l-notificaciones-no-se-marcaron.dc.html": {
    "x": 5540,
-   "y": 44462,
+   "y": 49743,
    "w": 390,
    "h": 844,
    "title": "C19l · Notificaciones · no se pudieron marcar como leídas"
   },
   "C19s-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html": {
    "x": 6010,
-   "y": 44462,
+   "y": 49743,
    "w": 390,
    "h": 844,
    "title": "C19s · Notificaciones · pausa aprobada, se canceló una reserva"
   },
   "C12b9-mi-plan-vencido-320-sin-aviso.dc.html": {
    "x": 0,
-   "y": 45986,
+   "y": 51267,
    "w": 320,
-   "h": 745,
+   "h": 766,
    "title": "C12b9 · Mi plan · vencido, celular de 320 puntos, sin el aviso del 15 %"
   },
   "C12b10-mi-plan-vencido-letra-grande-compra-anulada.dc.html": {
    "x": 400,
-   "y": 45986,
+   "y": 51267,
    "w": 390,
-   "h": 880,
+   "h": 933,
    "title": "C12b10 · Mi plan · vencido, letra grande, compra anulada"
   },
   "C01q2-entra-con-face-id-320.dc.html": {
    "x": 16350,
-   "y": 11108,
+   "y": 13266,
    "w": 320,
-   "h": 568,
+   "h": 640,
    "title": "C01q2 · Antes de entrar por primera vez · «Entra con Face ID» · teléfono de 320"
   },
   "C01q3-entra-con-face-id-letra-grande.dc.html": {
    "x": 16750,
-   "y": 11108,
+   "y": 13266,
    "w": 390,
    "h": 844,
    "title": "C01q3 · Antes de entrar por primera vez · «Entra con Face ID» · letra grande"
   },
   "C09k-detalle-del-plan-compra-abierta-otro-dia.dc.html": {
    "x": 0,
-   "y": 47066,
+   "y": 52400,
    "w": 390,
    "h": 844,
    "title": "C09k · Detalle del plan · compra abierta con otro día de inicio"
   },
   "C19v11-aviso-te-reservamos.dc.html": {
    "x": 470,
-   "y": 47066,
+   "y": 52400,
    "w": 390,
    "h": 844,
    "title": "C19v11 · Aviso · el equipo reservó por ella"
   },
   "C19v11b-aviso-te-reservamos-android.dc.html": {
    "x": 940,
-   "y": 47066,
+   "y": 52400,
    "w": 412,
    "h": 844,
    "title": "C19v11b · Aviso · el equipo reservó por ella · Android"
   },
   "C19v12-aviso-cancelamos-tu-reserva.dc.html": {
    "x": 1432,
-   "y": 47066,
+   "y": 52400,
    "w": 390,
    "h": 844,
    "title": "C19v12 · Aviso · el equipo canceló su reserva"
   },
   "C19v12b-aviso-cancelamos-tu-reserva-android.dc.html": {
    "x": 1902,
-   "y": 47066,
+   "y": 52400,
    "w": 412,
    "h": 844,
    "title": "C19v12b · Aviso · el equipo canceló su reserva · Android"
   },
   "C14d-confirma-tu-cita-con-factura.dc.html": {
    "x": 0,
-   "y": 48110,
+   "y": 53444,
    "w": 390,
-   "h": 844,
+   "h": 1014,
    "title": "C14d · Confirma tu cita · pagada, comprobante listo y con factura"
   },
   "C04k9-detalle-plan-termina-antes.dc.html": {
    "x": 470,
-   "y": 48110,
+   "y": 53444,
    "w": 390,
    "h": 844,
    "title": "C04k9 · Detalle · el plan termina antes de la clase"
   },
   "C19v13-aviso-cita-cancelada.dc.html": {
    "x": 0,
-   "y": 49154,
+   "y": 54658,
    "w": 390,
    "h": 844,
    "title": "C19v13 · Aviso · su cita se canceló, sin detalle"
   },
   "C19v13b-aviso-cita-cancelada-android.dc.html": {
    "x": 470,
-   "y": 49154,
+   "y": 54658,
    "w": 412,
    "h": 844,
    "title": "C19v13b · Aviso · su cita se canceló, sin detalle · Android"
   },
   "C19t-notificaciones-evaluacion-cancelada.dc.html": {
    "x": 962,
-   "y": 49154,
+   "y": 54658,
    "w": 390,
-   "h": 844,
+   "h": 858,
    "title": "C19t · Notificaciones · la evaluación se canceló: nadie revisó el pago a tiempo"
   },
   "C01b20-registrate-espera-un-minuto.dc.html": {
    "x": 1432,
-   "y": 49154,
+   "y": 54658,
    "w": 390,
-   "h": 1045,
+   "h": 1055,
    "title": "C01b20 · Crea tu cuenta · otra vez en menos de un minuto"
   },
   "C19u-notificaciones-evaluacion-sin-otro-comprobante.dc.html": {
    "x": 0,
-   "y": 50399,
+   "y": 55913,
    "w": 390,
-   "h": 844,
+   "h": 858,
    "title": "C19u · Notificaciones · la evaluación se canceló: rechazamos su comprobante y no envió otro"
   },
   "C19w-notificaciones-evaluacion-sin-comprobante.dc.html": {
    "x": 470,
-   "y": 50399,
+   "y": 55913,
+   "w": 390,
+   "h": 858,
+   "title": "C19w · Notificaciones · la evaluación se canceló: nunca envió su comprobante"
+  },
+  "C01b4~2-crea-tu-cuenta-otra-vez-en-menos-de-un-minuto-tablet-android.dc.html": {
+   "x": 0,
+   "y": 57171,
+   "w": 390,
+   "h": 1055,
+   "title": "01Tb4 · Crea tu cuenta · otra vez en menos de un minuto · tablet Android"
+  },
+  "C01b~2-crea-tu-cuenta-registro.dc.html": {
+   "x": 470,
+   "y": 57171,
+   "w": 390,
+   "h": 971,
+   "title": "01Tb · Crea tu cuenta (registro)"
+  },
+  "C02r-inicio-en-pausa-sin-dias-para-reservar.dc.html": {
+   "x": 940,
+   "y": 57171,
    "w": 390,
    "h": 844,
-   "title": "C19w · Notificaciones · la evaluación se canceló: nunca envió su comprobante"
+   "title": "02Tr · Inicio · en pausa, sin días para reservar"
+  },
+  "C02r2-inicio-la-pausa-termina-pronto-y-ya-hay-dias-libres.dc.html": {
+   "x": 1410,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "02Tr2 · Inicio · la pausa termina pronto y ya hay días libres"
+  },
+  "C02r3-inicio-con-una-clase-reservada-antes-de-la-pausa.dc.html": {
+   "x": 1880,
+   "y": 57171,
+   "w": 390,
+   "h": 884,
+   "title": "02Tr3 · Inicio · con una clase reservada antes de la pausa"
+  },
+  "C02z2-abrir-sin-servidor.dc.html": {
+   "x": 2350,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "C02z2-abrir-sin-servidor"
+  },
+  "C03w-reservar-en-pausa.dc.html": {
+   "x": 2820,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "C03w-reservar-en-pausa"
+  },
+  "C04w-detalle-en-pausa.dc.html": {
+   "x": 3290,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "C04w-detalle-en-pausa"
+  },
+  "C05q-mis-reservas-sin-conexion.dc.html": {
+   "x": 3760,
+   "y": 57171,
+   "w": 390,
+   "h": 991,
+   "title": "C05q-mis-reservas-sin-conexion"
+  },
+  "C07-historial-ver-todo-el-historial.dc.html": {
+   "x": 4230,
+   "y": 57171,
+   "w": 390,
+   "h": 1151,
+   "title": "07T · Historial · «Ver todo el historial»"
+  },
+  "C07e-mis-reservas-historial-vacio.dc.html": {
+   "x": 4700,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "07Te · Mis reservas · Historial vacío"
+  },
+  "C08n~2-elige-tu-plan-cinco-planes.dc.html": {
+   "x": 5170,
+   "y": 57171,
+   "w": 390,
+   "h": 1011,
+   "title": "08Tn · Elige tu plan · cinco planes"
+  },
+  "C08v-elige-tu-plan-tableta-android.dc.html": {
+   "x": 5640,
+   "y": 57171,
+   "w": 390,
+   "h": 851,
+   "title": "08Tv · Elige tu plan · tableta Android"
+  },
+  "C12i10-pausar-plan-con-proximo-plan.dc.html": {
+   "x": 6110,
+   "y": 57171,
+   "w": 390,
+   "h": 988,
+   "title": "C12i10-pausar-plan-con-proximo-plan"
+  },
+  "C14~2-confirma-tu-cita-gratis.dc.html": {
+   "x": 6580,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "14T · Confirma tu cita · gratis"
+  },
+  "C15n-evaluacion-nutricional-anteriores-con-no-asistio-tablet.dc.html": {
+   "x": 7050,
+   "y": 57171,
+   "w": 390,
+   "h": 1051,
+   "title": "15Tn · Evaluación nutricional · «Anteriores» con No asistió · tablet Android"
+  },
+  "C16v-invita-a-una-amiga-horizontal.dc.html": {
+   "x": 7520,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "16Tv · Invita a una amiga · horizontal"
+  },
+  "C17n-mis-facturas-ninguna-factura-elegida.dc.html": {
+   "x": 7990,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "17Tn · Mis facturas · ninguna factura elegida"
+  },
+  "C18w-perfil-en-pausa.dc.html": {
+   "x": 8460,
+   "y": 57171,
+   "w": 390,
+   "h": 1363,
+   "title": "C18w-perfil-en-pausa"
+  },
+  "C19q-notificaciones-pausa.dc.html": {
+   "x": 8930,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "C19q-notificaciones-pausa"
+  },
+  "C19r-notificaciones-pausa-terminada.dc.html": {
+   "x": 9400,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "C19r-notificaciones-pausa-terminada"
+  },
+  "X-C-001-iniciar-sesion-no-pudimos-entrar-revisa-tu-conexion.dc.html": {
+   "x": 9870,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "Iniciar sesión · «No pudimos entrar. Revisa tu conexión.»"
+  },
+  "X-C-002-enlace-de-contrasena-activar-o-restablecer-no-pudimos.dc.html": {
+   "x": 10340,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "Enlace de contraseña (activar o restablecer) · «No pudimos verificar tu enlace», con Reintentar"
+  },
+  "X-C-003-activar-cuenta-enlace-ya-utilizado.dc.html": {
+   "x": 10810,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "Activar cuenta · «Enlace ya utilizado»"
+  },
+  "X-C-004-enlace-de-cambio-de-correo-no-pudimos-verificar-tu-enlace.dc.html": {
+   "x": 11280,
+   "y": 57171,
+   "w": 390,
+   "h": 844,
+   "title": "Enlace de cambio de correo · «No pudimos verificar tu enlace», con Reintentar"
+  },
+  "X-C-005-conectando-con-el-estudio-despues-de-reintentar.dc.html": {
+   "x": 0,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Arranque · «Conectando con el estudio» después de Reintentar"
+  },
+  "X-C-006-plan-vencido-clienta-que-vuelve-tarjetas-no-la-portada-de.dc.html": {
+   "x": 470,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Inicio · plan vencido, clienta que vuelve (tarjetas, no la portada de quien nunca compró)"
+  },
+  "X-C-007-se-quedo-sin-clases-boton-renovar-mi-plan-y-reservar-una.dc.html": {
+   "x": 940,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Inicio · se quedó sin clases, botón «Renovar mi plan» y «Reservar una clase» debajo"
+  },
+  "X-C-008-tarjeta-no-pudimos-cargar-tus-reservas.dc.html": {
+   "x": 1410,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Inicio · tarjeta «No pudimos cargar tus reservas»"
+  },
+  "X-C-010-falta-enviar-el-comprobante-con-tu-foto-ya-esta-lista.dc.html": {
+   "x": 1880,
+   "y": 58694,
+   "w": 390,
+   "h": 950,
+   "title": "Inicio · falta enviar el comprobante, con «Tu foto ya está lista.»"
+  },
+  "X-C-011-hoja-elegir-otro-plan-con-foto-sin-enviar-suma-enviar.dc.html": {
+   "x": 2350,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Hoja «¿Elegir otro plan?» (con foto sin enviar suma «Enviar comprobante»)"
+  },
+  "X-C-012-hoja-tienes-otra-compra-abierta.dc.html": {
+   "x": 2820,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Hoja «Tienes otra compra abierta»"
+  },
+  "X-C-013-hoja-ya-enviaste-tu-comprobante.dc.html": {
+   "x": 3290,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Hoja «Ya enviaste tu comprobante»"
+  },
+  "X-C-014-hojas-de-compra-abierta-no-se-pudo-cerrar-la-compra-o.dc.html": {
+   "x": 3760,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Hojas de compra abierta · no se pudo cerrar la compra o cambiar el día"
+  },
+  "X-C-015-hoja-el-precio-cambio-antes-y-ahora.dc.html": {
+   "x": 4230,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Hoja «El precio cambió» (antes y ahora)"
+  },
+  "X-C-016-detalle-del-plan-para-mantener-tu-15-de-descuento-elige-el.dc.html": {
+   "x": 4700,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Detalle del plan · «Para mantener tu 15 % de descuento, elige el … o antes.»"
+  },
+  "X-C-017-elige-tu-plan-aviso-compra-cerrada.dc.html": {
+   "x": 5170,
+   "y": 58694,
+   "w": 390,
+   "h": 915,
+   "title": "Elige tu plan · aviso «Compra cerrada.»"
+  },
+  "X-C-018-se-termino-el-plazo-para-enviar-tu-comprobante-con-whatsapp.dc.html": {
+   "x": 5640,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Pago · «Se terminó el plazo para enviar tu comprobante», con WhatsApp"
+  },
+  "X-C-019-regulariza-tu-pago-cargando.dc.html": {
+   "x": 6110,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Regulariza tu pago · cargando"
+  },
+  "X-C-020-regulariza-tu-pago-no-tienes-un-pago-por-regularizar-o.dc.html": {
+   "x": 6580,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Regulariza tu pago · «No tienes un pago por regularizar» o error al cargar"
+  },
+  "X-C-021-muy-pronto-aviso-no-pudimos-guardar-tu-aviso.dc.html": {
+   "x": 7050,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Muy pronto · aviso «No pudimos guardar tu aviso»"
+  },
+  "X-C-022-abrimos-el-fecha-sin-plan-ver-los-planes-con-plan-te.dc.html": {
+   "x": 7520,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Reservar · «Abrimos el <fecha>» (sin plan: «Ver los planes»; con plan: te avisaremos)"
+  },
+  "X-C-023-no-pudimos-cargar-tu-plan-en-lugar-del-boton-de-reservar.dc.html": {
+   "x": 7990,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Detalle · «No pudimos cargar tu plan» en lugar del botón de reservar"
+  },
+  "X-C-024-no-se-pudo-salir-de-la-lista-de-espera.dc.html": {
+   "x": 8460,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Detalle · no se pudo salir de la lista de espera"
+  },
+  "X-C-025-hoja-de-cancelar-tarde-con-ver-otras-clases-de-hoy.dc.html": {
+   "x": 8930,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Detalle · hoja de cancelar tarde con «Ver otras clases de hoy»"
+  },
+  "X-C-026-mi-plan-no-pudimos-cargar-tus-reservas-clase-de-invitada.dc.html": {
+   "x": 9400,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Mi plan · «No pudimos cargar tus reservas» (clase de invitada)"
+  },
+  "X-C-027-hoja-editar-tu-codigo-no-se-pudo-comprobar-el-codigo-con.dc.html": {
+   "x": 9870,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Hoja «Editar tu código» · no se pudo comprobar el código, con Reintentar"
+  },
+  "X-C-028-tus-invitadas-cargando.dc.html": {
+   "x": 10340,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Tus invitadas · cargando"
+  },
+  "X-C-029-tus-invitadas-no-se-pudieron-cargar.dc.html": {
+   "x": 10810,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Tus invitadas · no se pudieron cargar"
+  },
+  "X-C-030-factura-subida-como-foto-no-pudimos-mostrar-la-factura.dc.html": {
+   "x": 11280,
+   "y": 58694,
+   "w": 390,
+   "h": 844,
+   "title": "Factura subida como foto · «No pudimos mostrar la factura»"
+  },
+  "X-C-031-visor-del-pdf-una-pagina-todavia-carga-o-no-cargo.dc.html": {
+   "x": 0,
+   "y": 59804,
+   "w": 390,
+   "h": 927,
+   "title": "Factura · visor del PDF, una página todavía carga o no cargó"
+  },
+  "X-C-032-plan-por-empezar-proximo-plan.dc.html": {
+   "x": 470,
+   "y": 59804,
+   "w": 390,
+   "h": 1363,
+   "title": "Perfil · plan por empezar («Próximo plan»)"
+  },
+  "X-C-033-pago-por-regularizar-en-la-tarjeta-del-plan.dc.html": {
+   "x": 940,
+   "y": 59804,
+   "w": 390,
+   "h": 1363,
+   "title": "Perfil · «Pago por regularizar» en la tarjeta del plan"
+  },
+  "X-C-034-compra-anulada-en-la-tarjeta-del-plan.dc.html": {
+   "x": 1410,
+   "y": 59804,
+   "w": 390,
+   "h": 1363,
+   "title": "Perfil · compra anulada en la tarjeta del plan"
+  },
+  "X-C-035-editar-perfil-resumen-de-tres-datos-por-revisar.dc.html": {
+   "x": 1880,
+   "y": 59804,
+   "w": 390,
+   "h": 844,
+   "title": "Editar perfil · resumen de tres datos por revisar"
+  },
+  "X-C-036-el-estudio-cargando.dc.html": {
+   "x": 2350,
+   "y": 59804,
+   "w": 390,
+   "h": 844,
+   "title": "El estudio · cargando"
+  },
+  "X-C-037-el-estudio-no-se-pudo-cargar.dc.html": {
+   "x": 2820,
+   "y": 59804,
+   "w": 390,
+   "h": 844,
+   "title": "El estudio · no se pudo cargar"
   }
  },
  "order": [
@@ -5441,7 +5840,64 @@
   "C19t-notificaciones-evaluacion-cancelada.dc.html",
   "C01b20-registrate-espera-un-minuto.dc.html",
   "C19u-notificaciones-evaluacion-sin-otro-comprobante.dc.html",
-  "C19w-notificaciones-evaluacion-sin-comprobante.dc.html"
+  "C19w-notificaciones-evaluacion-sin-comprobante.dc.html",
+  "C01b4~2-crea-tu-cuenta-otra-vez-en-menos-de-un-minuto-tablet-android.dc.html",
+  "C01b~2-crea-tu-cuenta-registro.dc.html",
+  "C02r-inicio-en-pausa-sin-dias-para-reservar.dc.html",
+  "C02r2-inicio-la-pausa-termina-pronto-y-ya-hay-dias-libres.dc.html",
+  "C02r3-inicio-con-una-clase-reservada-antes-de-la-pausa.dc.html",
+  "C02z2-abrir-sin-servidor.dc.html",
+  "C03w-reservar-en-pausa.dc.html",
+  "C04w-detalle-en-pausa.dc.html",
+  "C05q-mis-reservas-sin-conexion.dc.html",
+  "C07-historial-ver-todo-el-historial.dc.html",
+  "C07e-mis-reservas-historial-vacio.dc.html",
+  "C08n~2-elige-tu-plan-cinco-planes.dc.html",
+  "C08v-elige-tu-plan-tableta-android.dc.html",
+  "C12i10-pausar-plan-con-proximo-plan.dc.html",
+  "C14~2-confirma-tu-cita-gratis.dc.html",
+  "C15n-evaluacion-nutricional-anteriores-con-no-asistio-tablet.dc.html",
+  "C16v-invita-a-una-amiga-horizontal.dc.html",
+  "C17n-mis-facturas-ninguna-factura-elegida.dc.html",
+  "C18w-perfil-en-pausa.dc.html",
+  "C19q-notificaciones-pausa.dc.html",
+  "C19r-notificaciones-pausa-terminada.dc.html",
+  "X-C-001-iniciar-sesion-no-pudimos-entrar-revisa-tu-conexion.dc.html",
+  "X-C-002-enlace-de-contrasena-activar-o-restablecer-no-pudimos.dc.html",
+  "X-C-003-activar-cuenta-enlace-ya-utilizado.dc.html",
+  "X-C-004-enlace-de-cambio-de-correo-no-pudimos-verificar-tu-enlace.dc.html",
+  "X-C-005-conectando-con-el-estudio-despues-de-reintentar.dc.html",
+  "X-C-006-plan-vencido-clienta-que-vuelve-tarjetas-no-la-portada-de.dc.html",
+  "X-C-007-se-quedo-sin-clases-boton-renovar-mi-plan-y-reservar-una.dc.html",
+  "X-C-008-tarjeta-no-pudimos-cargar-tus-reservas.dc.html",
+  "X-C-010-falta-enviar-el-comprobante-con-tu-foto-ya-esta-lista.dc.html",
+  "X-C-011-hoja-elegir-otro-plan-con-foto-sin-enviar-suma-enviar.dc.html",
+  "X-C-012-hoja-tienes-otra-compra-abierta.dc.html",
+  "X-C-013-hoja-ya-enviaste-tu-comprobante.dc.html",
+  "X-C-014-hojas-de-compra-abierta-no-se-pudo-cerrar-la-compra-o.dc.html",
+  "X-C-015-hoja-el-precio-cambio-antes-y-ahora.dc.html",
+  "X-C-016-detalle-del-plan-para-mantener-tu-15-de-descuento-elige-el.dc.html",
+  "X-C-017-elige-tu-plan-aviso-compra-cerrada.dc.html",
+  "X-C-018-se-termino-el-plazo-para-enviar-tu-comprobante-con-whatsapp.dc.html",
+  "X-C-019-regulariza-tu-pago-cargando.dc.html",
+  "X-C-020-regulariza-tu-pago-no-tienes-un-pago-por-regularizar-o.dc.html",
+  "X-C-021-muy-pronto-aviso-no-pudimos-guardar-tu-aviso.dc.html",
+  "X-C-022-abrimos-el-fecha-sin-plan-ver-los-planes-con-plan-te.dc.html",
+  "X-C-023-no-pudimos-cargar-tu-plan-en-lugar-del-boton-de-reservar.dc.html",
+  "X-C-024-no-se-pudo-salir-de-la-lista-de-espera.dc.html",
+  "X-C-025-hoja-de-cancelar-tarde-con-ver-otras-clases-de-hoy.dc.html",
+  "X-C-026-mi-plan-no-pudimos-cargar-tus-reservas-clase-de-invitada.dc.html",
+  "X-C-027-hoja-editar-tu-codigo-no-se-pudo-comprobar-el-codigo-con.dc.html",
+  "X-C-028-tus-invitadas-cargando.dc.html",
+  "X-C-029-tus-invitadas-no-se-pudieron-cargar.dc.html",
+  "X-C-030-factura-subida-como-foto-no-pudimos-mostrar-la-factura.dc.html",
+  "X-C-031-visor-del-pdf-una-pagina-todavia-carga-o-no-cargo.dc.html",
+  "X-C-032-plan-por-empezar-proximo-plan.dc.html",
+  "X-C-033-pago-por-regularizar-en-la-tarjeta-del-plan.dc.html",
+  "X-C-034-compra-anulada-en-la-tarjeta-del-plan.dc.html",
+  "X-C-035-editar-perfil-resumen-de-tres-datos-por-revisar.dc.html",
+  "X-C-036-el-estudio-cargando.dc.html",
+  "X-C-037-el-estudio-no-se-pudo-cargar.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -5467,133 +5923,133 @@
   },
   "s-C04k": {
    "x": 8930,
-   "y": 2748,
+   "y": 2904,
    "w": 390,
    "text": "Otros mensajes en el mismo lugar: «Ya usaste tus clases de esta semana.» · «Tu plan está en pausa hasta el 22 nov.» · «Esa clase todavía no abre para reservar.» · «La clase ya no tiene lugares.» · «No pudimos completar la reserva. Inténtalo de nuevo.»",
    "size": "s"
   },
   "n-mis-reservas": {
    "x": 0,
-   "y": 3108,
+   "y": 3264,
    "text": "Mis reservas",
    "kind": "title1",
    "maxW": 5640
   },
   "n-planes-y-pagos": {
    "x": 0,
-   "y": 4652,
+   "y": 5030,
    "text": "Planes y pagos",
    "kind": "title1",
    "maxW": 15510
   },
   "n-evaluaciones": {
    "x": 0,
-   "y": 6196,
+   "y": 6879,
    "text": "Evaluaciones",
    "kind": "title1",
    "maxW": 8930
   },
   "n-perfil": {
    "x": 0,
-   "y": 7740,
+   "y": 8520,
    "text": "Perfil",
    "kind": "title1",
    "maxW": 8930
   },
   "n-acceso": {
    "x": 0,
-   "y": 9284,
+   "y": 10734,
    "text": "Acceso",
    "kind": "title1",
    "maxW": 10810
   },
   "s-C01k": {
    "x": 5640,
-   "y": 10468,
+   "y": 12478,
    "w": 390,
    "text": "Mientras verifica: «Verificando correo» / «Estamos verificando tu enlace.» Enlace vencido: «Enlace no válido» / «Este enlace venció o ya fue utilizado.» + «Ir a iniciar sesión».",
    "size": "s"
   },
   "s-C26": {
    "x": 10340,
-   "y": 10468,
+   "y": 12478,
    "w": 390,
    "text": "Otros resultados del enlace, misma pantalla: «Confirmando tu correo» / «Estamos confirmando tu enlace.» · «Enlace vencido» / «Este enlace venció o ya fue utilizado. Pide el cambio de nuevo desde Editar perfil.» · «Enlace no válido» / «Este enlace no es válido.» · «Correo no disponible» / «Ese correo ya está en uso. Pide el cambio con otro correo desde Editar perfil.»",
    "size": "s"
   },
   "n-mejoras-recorrido": {
    "x": 0,
-   "y": 10828,
+   "y": 12838,
    "text": "Mejoras del recorrido (follow-up 291, 26/11)",
    "kind": "title1",
    "maxW": 14570
   },
   "n-mejoras-1-3-1": {
    "x": 0,
-   "y": 12372,
+   "y": 14530,
    "text": "Mejoras 1.3.1 (follow-up 294, 28/11)",
    "kind": "title1",
    "maxW": 3210
   },
   "n-inicio-de-sesion-vigente": {
    "x": 0,
-   "y": 13916,
+   "y": 16371,
    "text": "Inicio de sesión vigente (follow-up 288, 21/11)",
    "kind": "title1",
    "maxW": 1800
   },
   "n-rediseno-nuevos": {
    "x": 0,
-   "y": 26268,
+   "y": 30288,
    "text": "Rediseño · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   },
   "n-muy-pronto-338b": {
    "x": 0,
-   "y": 30478,
+   "y": 35103,
    "text": "Muy pronto · sin planes visibles (338b)",
    "kind": "title1",
    "maxW": 6000
   },
   "n-contrasenas-340": {
    "x": 0,
-   "y": 32062,
+   "y": 36687,
    "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
    "kind": "title1",
    "maxW": 3000
   },
   "n-invita-dos-amigas": {
    "x": 0,
-   "y": 33702,
+   "y": 38398,
    "text": "Invita a una amiga · tableros nuevos (seguimiento 356)",
    "kind": "title1",
    "maxW": 3000
   },
   "n-elige-tu-plan-capas": {
    "x": 0,
-   "y": 35026,
+   "y": 39722,
    "text": "Elige tu plan · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   },
   "n-inicio-y-pago": {
    "x": 0,
-   "y": 36350,
+   "y": 41094,
    "text": "Inicio sin plan y Pago confirmado · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   },
   "n-clientas-361": {
    "x": 0,
-   "y": 37874,
+   "y": 42820,
    "text": "Clientas 1.7.0 · tableros nuevos (seguimiento 361)",
    "kind": "title1",
    "maxW": 6000
   },
   "s365": {
    "x": 0,
-   "y": 45706,
+   "y": 50987,
    "text": "Correcciones 1.7.0",
    "kind": "title1",
    "maxW": 6000
