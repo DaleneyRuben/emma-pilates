@@ -4,7 +4,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { illustrationAspect, illustrations } from "./illustrations";
-import { useIsTablet } from "./tablet-layout";
+import { useIsTablet, useWideScreen } from "./tablet-layout";
 import { brand } from "./tokens";
 
 /** Perfil's plank at its full size, and how far it stands from the top edge. */
@@ -14,6 +14,8 @@ const plankTop = 12;
 const underTitle = 64;
 /** Her name's line: under it, a long line of data reaches the plank (STB-023). */
 const nameLine = 25;
+/** On the Client's tablet, «Tu plan» under the title: the first row starts after it. */
+const firstRowTop = 46;
 
 export type GroundDecoration = "none" | "plank" | "rama";
 
@@ -57,10 +59,13 @@ export function Ground({
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   // CLI-039, STB-023: on a phone, smaller where it would reach the words beside
   // it: her name on a narrow one, the line under her name on the others.
-  const plankRoom = insetTop + underTitle + (narrow ? 0 : nameLine);
-  const plankScale = tablet
-    ? scale
-    : Math.min(scale, plankRoom / (plankTop + plankWidth / illustrationAspect.plank));
+  // On the Client's tablet, smaller where it would reach the first row's arrow.
+  const wide = useWideScreen();
+  const plankRoom = insetTop + underTitle + (wide ? firstRowTop : narrow ? 0 : nameLine);
+  const plankScale =
+    tablet && !wide
+      ? scale
+      : Math.min(scale, plankRoom / (plankTop + plankWidth / illustrationAspect.plank));
   const { right, top, width } = branch ?? {
     right: cornerBranch.right * scale,
     top: cornerBranch.top * scale,
