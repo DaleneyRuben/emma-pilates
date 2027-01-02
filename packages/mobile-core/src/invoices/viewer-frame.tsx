@@ -127,6 +127,9 @@ export function ViewerFrame({
               <View style={styles.topRow}>
                 <Text
                   accessibilityRole="header"
+                  // STB-011: on a 320 pt phone the count is read whole, smaller.
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}
                   numberOfLines={1}
                   style={styles.title}
                   variant="titulo-pagina"
