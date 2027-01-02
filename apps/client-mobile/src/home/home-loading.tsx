@@ -82,6 +82,7 @@ export function HomeLoading() {
           }
           ratio={[1.15, 1]}
           right={<ShortcutBones stacked />}
+          testID="home-loading-foot"
         />
       ) : (
         <ShortcutBones />

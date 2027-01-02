@@ -121,9 +121,11 @@ export function SessionDetailScreen({
     ? { edges: [] as const, style: [styles.screen, styles.panelScreen] }
     : { style: [styles.screen, !wide && styles.screenPhone], testID: "session-detail-screen" };
 
-  // Until the class is known the header says «Clase»; then C4 A's block names
-  // it, so the header is only the arrow (FIX-089: never the screen before).
-  const header = inPanel ? null : session.data?.status === 200 ? (
+  // C4 A's block names the class, so the header is only the arrow, while it
+  // loads too: a title there moved the card when the class came (C04a). Only a
+  // class that could not be read needs «Clase» (FIX-089).
+  const loading = session.isPending && !loadFailed;
+  const header = inPanel ? null : loading || session.data?.status === 200 ? (
     <ScreenHeader
       backLabel={backLabel}
       fullBleed
@@ -142,11 +144,13 @@ export function SessionDetailScreen({
     />
   );
 
-  if (session.isPending && !loadFailed) {
+  if (loading) {
     return (
       <Screen {...screenProps}>
         {header}
-        <SessionDetailLoading />
+        <View style={styles.content} testID="session-detail-loading">
+          <SessionDetailLoading />
+        </View>
       </Screen>
     );
   }
