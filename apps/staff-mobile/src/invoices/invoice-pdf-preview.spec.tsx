@@ -118,6 +118,8 @@ describe("A chosen PDF invoice before sending it", () => {
 
     expect(await screen.findByText("Subiendo factura")).toBeOnTheScreen();
     expect(screen.getByText("40 %")).toBeOnTheScreen();
+    // STB-038: with no room for «Subiendo» whole, the buttons go under it.
+    expect(screen.getByTestId("invoice-picked")).toHaveStyle({ flexWrap: "wrap" });
     expect(mockUploadImage).toHaveBeenCalledWith(
       pdf,
       "invoice",
