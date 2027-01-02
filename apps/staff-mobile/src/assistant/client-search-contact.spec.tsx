@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
-import { assistantRoutes, openClientSearch } from "./assistant-fixtures";
+import { jsonResponse } from "../test-support";
+import { assistantRoutes, lucia, openClientSearch } from "./assistant-fixtures";
 
 jest.setTimeout(20_000);
 
@@ -33,5 +35,24 @@ describe("Assistant search result contact", () => {
       expect(contact).toHaveStyle({ fontSize: 14 });
     }
     expect(screen.queryByText("🇧🇴 +591 70011001 · lucia@example.com")).toBeNull();
+  });
+
+  // STA-026: beside «Pendiente» the phone took two lines and the email was cut.
+  it("puts the tag under her data with large letters on a narrow phone", async () => {
+    const window = Dimensions.get("window");
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      "/api/v1/assistant/clients?query=luc": () =>
+        jsonResponse([{ ...lucia, accountStatus: "pending" }]),
+    });
+    await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
+    const row = await screen.findByTestId(`client-result-${lucia.id}`);
+    const foot = `client-result-${lucia.id}-foot`;
+    expect(within(row).getByText("Pendiente")).toBeOnTheScreen();
+    expect(screen.queryByTestId(foot)).toBeNull();
+
+    await act(() => Dimensions.set({ window: { ...window, fontScale: 1.3, width: 320 } }));
+    expect(within(screen.getByTestId(foot)).getByText("Pendiente")).toBeOnTheScreen();
+    await act(() => Dimensions.set({ window }));
   });
 });

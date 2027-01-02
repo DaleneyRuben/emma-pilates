@@ -62,7 +62,9 @@ describe("Staff Perfil layout", () => {
     const identity = screen.getByTestId("profile-identity");
     expect(identity).not.toHaveStyle({ backgroundColor: colors.emphasis });
     const card = within(identity);
-    expect(card.getByText("daniela@example.com")).toBeOnTheScreen();
+    // STA-026: the email whole on its one line.
+    expect(card.getByText("daniela@example.com")).toHaveProp("numberOfLines", 1);
+    expect(card.getByText("daniela@example.com")).toHaveProp("adjustsFontSizeToFit", true);
     expect(card.getByRole("button", { name: "Cambiar foto" })).toBeOnTheScreen();
     expect(card.queryByText("Tu nombre y tu correo los actualiza administración.")).toBeNull();
     expect(card.queryByRole("button", { name: "Editar" })).toBeNull();

@@ -31,6 +31,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
+import { EmailLine } from "../ui/email-line";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { appLine, commentSentAt, senderRole, typeWords } from "./comment-words";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
@@ -188,7 +189,7 @@ export function CommentScreen({
             <Text variant="titulo-fila">{row.senderName}</Text>
             <Text variant="secundario">{senderRole(row)}</Text>
             {/* STA-026: the email whole on its own line. */}
-            <Text variant="secundario">{row.senderEmail}</Text>
+            <EmailLine email={row.senderEmail} />
           </View>
           <View style={styles.type} testID="comment-type">
             <Text tone="onDark" variant="pastilla">

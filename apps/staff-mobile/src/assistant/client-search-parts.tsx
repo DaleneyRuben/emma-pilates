@@ -147,12 +147,17 @@ export function ClientSearchShortcuts({
   );
 }
 
+/** Large letters on a narrow phone. */
+function useCramped() {
+  const { fontScale, width } = useWindowDimensions();
+  return width / fontScale < 300;
+}
+
 export function ClientSearchField({ search }: { search: ClientSearch }) {
   const { setText, text } = search;
   const [focused, setFocused] = useState(false);
   // STA-031: with large letters the whole example is cut on a narrow phone.
-  const { fontScale, width } = useWindowDimensions();
-  const cramped = width / fontScale < 300;
+  const cramped = useCramped();
   // The white field with the card shadow and a soft 400 rule at rest; typing or
   // focus rings it in 600 (E-S03). Its example stands upright (audit E12, kit `field`).
   return (
@@ -207,6 +212,7 @@ export function ClientSearchResults({
   wrapperReachesFoot?: boolean;
 }) {
   const fetcher = useStaffFetcher();
+  const cramped = useCramped();
   const Scroll = wrapperReachesFoot ? FootColumnScrollView : FootScrollView;
   const { refreshControl, results } = search;
   if (results.isPending) {
@@ -263,13 +269,17 @@ export function ClientSearchResults({
                 : client.planStartsOn
                   ? planToStartLabel
                   : undefined;
+          const pill =
+            tag === undefined ? undefined : (
+              <ExceptionPill style={cramped ? undefined : styles.tag}>{tag}</ExceptionPill>
+            );
           return (
             <PersonRow
               accessibilityLabel={[`Ver clienta ${client.name}`, contact, email, tag]
                 .filter(Boolean)
                 .join(", ")}
               detail={contact}
-              detailSecond={email}
+              email={email}
               face={
                 <ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={40} />
               }
@@ -278,11 +288,8 @@ export function ClientSearchResults({
               onPress={() => onOpen(client.id)}
               selected={client.id === selectedId}
               testID={`client-result-${client.id}`}
-              trailing={
-                tag === undefined ? undefined : (
-                  <ExceptionPill style={styles.tag}>{tag}</ExceptionPill>
-                )
-              }
+              // Under her data when beside it they would not read whole (STA-026).
+              {...(pill === undefined ? {} : cramped ? { foot: pill } : { trailing: pill })}
             />
           );
         })}
