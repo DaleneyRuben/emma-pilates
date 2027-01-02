@@ -115,7 +115,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginVertical: -spacing.smLg,
     minHeight: 44,
-    paddingHorizontal: spacing.smd,
+    // None at the left: under the title, both start at the same place (STA-036).
+    paddingRight: spacing.smd,
   },
   pill: {
     alignItems: "center",

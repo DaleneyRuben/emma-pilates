@@ -225,7 +225,8 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
                 .filter(Boolean)
                 .join(", ")}
               amount={formatMoney(payment.amountDueCentavos)}
-              // §4 and S10 (E-D02a): one line, «hace 34 min».
+              // §4 and S10 (E-D02a): «hace 34 min», whole on a narrow phone too (CRU-007).
+              detailLines={3}
               detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now, { short: true })}`}
               face={
                 <ClientFace

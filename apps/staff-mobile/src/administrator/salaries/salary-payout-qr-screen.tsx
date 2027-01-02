@@ -162,7 +162,13 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                 )}
               </View>
               {keep.saved ? (
-                <BrandToast brief inline testID="salary-qr-saved" title="Guardado en Fotos" />
+                <BrandToast
+                  brief
+                  inline
+                  style={styles.saved}
+                  testID="salary-qr-saved"
+                  title="Guardado en Fotos"
+                />
               ) : null}
               {keep.failure === null ? null : <NoticeRow danger message={keep.failure} />}
               <View style={styles.actions}>
@@ -233,6 +239,8 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
 }
 
 const styles = StyleSheet.create({
+  // The full strip of the other notices, in a card that centres its parts (CRU-023).
+  saved: { alignSelf: "stretch" },
   action: { flex: 1 },
   actions: { alignSelf: "stretch", flexDirection: "row", gap: spacing.sm },
   // E-D36: the QR and its two buttons, with no lines (344u).

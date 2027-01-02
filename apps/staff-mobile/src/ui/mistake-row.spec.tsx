@@ -16,7 +16,8 @@ describe("MistakeRow", () => {
     expect(screen.getByText("Avisar a administración")).toHaveStyle({ fontSize: 16 });
     expect(screen.getByTestId("chevron", { includeHiddenElements: true })).toBeOnTheScreen();
     const row = screen.getByRole("button", { name: "¿Te equivocaste? Avisar a administración" });
-    expect(row).toHaveStyle({ minHeight: 44 });
+    // CRU-025: on a narrow phone «Avisar a administración» goes under it, whole.
+    expect(row).toHaveStyle({ flexWrap: "wrap", minHeight: 44 });
     await fireEvent.press(row);
     expect(onPress).toHaveBeenCalled();
   });

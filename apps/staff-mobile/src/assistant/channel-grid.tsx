@@ -74,9 +74,10 @@ export function ChannelGrid({
         ))}
       </View>
       {error === undefined ? null : (
-        <InlineError field style={styles.error}>
-          {error}
-        </InlineError>
+        // The margin around it, not on its words: the icon stays level with them (STA-029).
+        <View style={styles.error}>
+          <InlineError field>{error}</InlineError>
+        </View>
       )}
     </View>
   );

@@ -20,8 +20,6 @@ export const acquisitionChannelOptions = [
 
 export type AcquisitionChannelChoice = (typeof acquisitionChannelOptions)[number]["value"];
 
-export const acquisitionChannelRequired = "Elige cómo nos conociste.";
-
 /**
  * A wrapping row of palette B chips that behaves as a radio group (follow-ups
  * 140 and 141, C6 B): JavaScript only, so it reaches installed builds through

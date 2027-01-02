@@ -1,5 +1,4 @@
 import {
-  acquisitionChannelRequired,
   type AcquisitionChannelChoice,
   formatCountdown,
   FormField,
@@ -92,7 +91,7 @@ export function NewClientScreen() {
   // FIX-037: «Celular» is required, with its country (follow-up 236).
   const phoneMistake = phoneProblem(phone.country, phone.digits, "theirs");
   const phoneError = submitted && phoneMistake !== null ? phoneMistake : undefined;
-  const channelError = submitted && channel === null ? acquisitionChannelRequired : undefined;
+  const channelError = submitted && channel === null ? "Elige cómo nos conoció." : undefined;
 
   const workspace = useAssistantWorkspace();
   const openClient = (clientId: string, reopened = false) => {
