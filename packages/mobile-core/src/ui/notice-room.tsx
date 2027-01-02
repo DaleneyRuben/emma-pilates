@@ -99,10 +99,10 @@ export function useEndOverNotice(
 
   useEffect(() => {
     const atEnd = offset.current + viewport.current >= content.current - room;
+    // Where all of it fits now, as once the keyboard leaves, there is no top to stay at.
+    const atTop = backAtTop.current && content.current > viewport.current + 1;
     covered.current =
-      enabled && room > 0 && viewport.current > 0 && atEnd && !backAtTop.current
-        ? content.current
-        : null;
+      enabled && room > 0 && viewport.current > 0 && atEnd && !atTop ? content.current : null;
   }, [enabled, room]);
 
   return {
