@@ -91,7 +91,8 @@ describe("Evaluaciones in Horario (E-H14/H15)", () => {
     expect(paid.getByText("Pagada")).toBeOnTheScreen();
     const included = within(screen.getByTestId("evaluation-row-evaluation-sofia"));
     expect(included.getByText("16:00 · Sofía Guzmán")).toBeOnTheScreen();
-    expect(included.getByText("Seguimiento · Gabriela Rojas")).toBeOnTheScreen();
+    // STA-025: her name is never cut.
+    expect(included.getByText("Seguimiento · Gabriela Rojas")).not.toHaveProp("numberOfLines");
     expect(included.getByText("Incluida")).toBeOnTheScreen();
     const listCall = fetcher.mock.calls
       .map(([path]) => String(path))

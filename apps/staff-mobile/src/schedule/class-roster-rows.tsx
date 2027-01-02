@@ -242,12 +242,10 @@ function Person({
       {face}
       <View style={styles.body}>
         {/* R11: a name that opens her file is in the links' rose. */}
-        <Text numberOfLines={1} tone={onPress === undefined ? "ink" : "link"} variant="titulo-fila">
+        <Text tone={onPress === undefined ? "ink" : "link"} variant="titulo-fila">
           {name}
         </Text>
-        <Text numberOfLines={1} variant="secundario">
-          {detail}
-        </Text>
+        <Text variant="secundario">{detail}</Text>
       </View>
     </>
   );
