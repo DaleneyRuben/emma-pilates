@@ -11,7 +11,7 @@ import { FormField } from "../ui/form-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
 import { ScreenTopBar } from "../ui/screen-top-bar";
-import { TabletColumn } from "../ui/tablet-layout";
+import { useIsTablet } from "../ui/tablet-layout";
 import { NoticeRow } from "../ui/notice-row";
 import { spacing, surfaces } from "../ui/tokens";
 
@@ -46,6 +46,7 @@ export function ChangePasswordScreen({
   const [currentPasswordError, setCurrentPasswordError] = useState<string | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const identity = useOptionalMobileIdentity();
+  const tablet = useIsTablet();
   const {
     control,
     formState: { errors, isSubmitting },
@@ -96,8 +97,8 @@ export function ChangePasswordScreen({
         title="Cambiar contraseña"
       />
       <FormScrollView contentContainerStyle={styles.form} keyboardVerticalOffset={spacing.xxl}>
-        {/* 23T: a centred 480 pt column on a Client tablet page. */}
-        <TabletColumn width={480}>
+        {/* 23T, E-F09: on a tablet of either app, the title's centred 480 pt column. */}
+        <View style={tablet && styles.column} testID="change-password-column">
           <View style={styles.card}>
             <Controller
               control={control}
@@ -159,7 +160,7 @@ export function ChangePasswordScreen({
               onPress={() => void save()}
             />
           </View>
-        </TabletColumn>
+        </View>
       </FormScrollView>
     </Screen>
   );
@@ -168,6 +169,7 @@ export function ChangePasswordScreen({
 const styles = StyleSheet.create({
   // The fields together, as wide as the button (C23, 344u).
   card: { ...surfaces.controls, gap: spacing.mdLg },
+  column: { alignSelf: "center", maxWidth: 480, width: "100%" },
   // C23: 26 over the button.
   end: { marginTop: 26 },
   form: { paddingBottom: spacing.lg },
