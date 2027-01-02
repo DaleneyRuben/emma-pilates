@@ -33,8 +33,9 @@ export function StatementGate({
 }) {
   const navigation = useNavigation();
   const statement = useSamePeriodStatement(pay.loaded?.statements, statementId);
-  // It starts where the statement's own centred column does (R01, STA-034).
-  const header = <BackBar back={back} column onBack={() => navigation.goBack()} />;
+  // Alone in the middle it starts where the centred column does (R01, STA-034);
+  // while it loads, at the left, where a statement with its concepts beside it does.
+  const header = <BackBar back={back} column={!pay.pending} onBack={() => navigation.goBack()} />;
   if (pay.pending) {
     return (
       <Screen style={styles.screen}>

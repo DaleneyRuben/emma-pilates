@@ -58,6 +58,22 @@ describe("StatementGate", () => {
     jest.restoreAllMocks();
   });
 
+  it("keeps the way back at the left while it loads, as the statement then does", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 820, scale: 2, width: 1180 });
+    const pay = { loaded: null, pending: true, retry: jest.fn() };
+    const screen = await render(
+      <StatementGate back="Mis pagos" pay={pay as unknown as Pay} statementId="statement-1">
+        {() => <></>}
+      </StatementGate>,
+    );
+
+    expect(screen.getByText("Mis pagos")).toBeOnTheScreen();
+    expect(screen.queryByTestId("back-bar-block-content")).toBeNull();
+    jest.restoreAllMocks();
+  });
+
   // E-M06i: «No pudimos cargar tu pago.» in red, with «Reintentar».
   it("says her pay could not load", async () => {
     const retry = jest.fn();
