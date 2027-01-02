@@ -45,7 +45,7 @@ export function PayoutQrScreen() {
   useRefetchOnFocus([getGetOwnPayoutQrQueryKey()]);
   const [notice, setNotice] = useState<string | undefined>();
   const toast = useTransientNotice(notice, noticeMilliseconds, () => setNotice(undefined));
-  const flow = useSavePayoutQr(() => setNotice("Guardamos tu QR."));
+  const flow = useSavePayoutQr(() => setNotice("Guardamos tu QR"));
   const header = (
     <BackBar column back={backLabel} onBack={() => navigation.goBack()} title="Mi QR de cobro" />
   );
