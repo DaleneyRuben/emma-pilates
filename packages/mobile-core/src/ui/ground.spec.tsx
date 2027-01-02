@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react-native";
-import { Animated, StyleSheet } from "react-native";
+import { Animated, Dimensions, StyleSheet } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { Ground } from "./ground";
 
@@ -21,5 +22,28 @@ describe("the ground's plank", () => {
     expect(await plankStyle(new Animated.Value(30))).toMatchObject({
       transform: [{ translateY: -30 }],
     });
+  });
+
+  // STB-023: on an Android phone its legs touched «Instructora · Centro, Equipetrol, Urubó».
+  it.each([
+    { inset: 24, phone: "a phone with a low status bar", room: 113, size: "smaller" },
+    { inset: 59, phone: "an iPhone", room: 148, size: "whole" },
+  ])("ends over the line under her name on $phone, $size", async ({ inset, room, size }) => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 914, scale: 2.625, width: 411 });
+    const screen = await render(
+      <SafeAreaInsetsContext.Provider value={{ bottom: 0, left: 0, right: 0, top: inset }}>
+        <Ground decoration="plank" />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const { height, top, width } = StyleSheet.flatten(
+      screen.getByTestId("ground-decoration-plank", { includeHiddenElements: true }).props.style,
+    );
+
+    expect(top + height).toBeLessThanOrEqual(room + 0.01);
+    if (size === "whole") expect(width).toBe(128);
+    else expect(width).toBeLessThan(128);
+    jest.restoreAllMocks();
   });
 });

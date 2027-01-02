@@ -12,6 +12,8 @@ const plankWidth = 128;
 const plankTop = 12;
 /** Under the top safe area, where Perfil's title ends and her name starts. */
 const underTitle = 64;
+/** Her name's line: under it, a long line of data reaches the plank (STB-023). */
+const nameLine = 25;
 
 export type GroundDecoration = "none" | "plank" | "rama";
 
@@ -53,10 +55,12 @@ export function Ground({
   const narrow = useWindowDimensions().width < 360;
   const scale = tablet ? 1.3 : 1;
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
-  // CLI-039: on a narrow phone, smaller where it would reach the name under the title.
-  const plankScale = narrow
-    ? Math.min(scale, (insetTop + underTitle) / (plankTop + plankWidth / illustrationAspect.plank))
-    : scale;
+  // CLI-039, STB-023: on a phone, smaller where it would reach the words beside
+  // it: her name on a narrow one, the line under her name on the others.
+  const plankRoom = insetTop + underTitle + (narrow ? 0 : nameLine);
+  const plankScale = tablet
+    ? scale
+    : Math.min(scale, plankRoom / (plankTop + plankWidth / illustrationAspect.plank));
   const { right, top, width } = branch ?? {
     right: cornerBranch.right * scale,
     top: cornerBranch.top * scale,
