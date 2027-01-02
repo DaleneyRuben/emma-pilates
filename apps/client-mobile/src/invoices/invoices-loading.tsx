@@ -8,6 +8,7 @@ import {
   LoadingState,
   spacing,
   SplitPanels,
+  tabletPageMargin,
   useWideScreen,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
@@ -17,7 +18,14 @@ export function MyInvoicesLoading() {
   const wide = useWideScreen();
   const list = <InvoiceListBones />;
   return wide ? (
-    <SplitPanels detail={null} list={<View style={styles.panel}>{list}</View>} />
+    <SplitPanels
+      detail={null}
+      list={
+        <View style={styles.panel} testID="invoices-loading-panel">
+          {list}
+        </View>
+      }
+    />
   ) : (
     list
   );
@@ -61,6 +69,6 @@ export function InvoiceLoading() {
 const styles = StyleSheet.create({
   data: { paddingVertical: spacing.mdLg },
   facts: { gap: spacing.xlSm, paddingVertical: spacing.lg },
-  panel: { padding: spacing.xl },
+  panel: { padding: spacing.xl, paddingLeft: tabletPageMargin },
   preview: { alignItems: "center", paddingVertical: spacing.md },
 });

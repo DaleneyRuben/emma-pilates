@@ -18,6 +18,7 @@ import {
   spacing,
   SplitPanels,
   surfaces,
+  tabletPageMargin,
   Text,
   usePullToRefresh,
   useWideScreen,
@@ -179,6 +180,7 @@ export function MyInvoicesScreen() {
             <FootScrollView
               contentContainerStyle={styles.panelList}
               refreshControl={refreshControl}
+              testID="invoices-list"
             >
               {rows}
             </FootScrollView>
@@ -209,7 +211,8 @@ const styles = StyleSheet.create({
     width: 40,
   },
   discSelected: { backgroundColor: colors.card },
-  panelList: { gap: spacing.mdLg, padding: spacing.xl },
+  // R01: the list starts where the title does, as on Reservar.
+  panelList: { gap: spacing.mdLg, padding: spacing.xl, paddingLeft: tabletPageMargin },
   noteCard: { ...surfaces.card, paddingVertical: spacing.md },
   pressed: { backgroundColor: colors.rowHover },
   row: {

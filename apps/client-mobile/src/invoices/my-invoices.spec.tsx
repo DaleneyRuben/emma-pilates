@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import { openProfile, openProfileOnTablet, readRoutes } from "../profile/profile-test-support";
 import { clientNotificationDestination } from "../notifications/notification-destinations";
@@ -307,6 +308,10 @@ describe("Mis facturas", () => {
 
     const list = await screen.findByTestId("split-panels-list");
     expect(list).toHaveStyle({ width: 392 });
+    // R01: the list starts where the title does.
+    expect(
+      StyleSheet.flatten(screen.getByTestId("invoices-list").props.contentContainerStyle),
+    ).toMatchObject({ paddingLeft: 32 });
     const detail = screen.getByTestId("split-panels-detail");
     expect(within(detail).getByText("Elige una factura")).toBeOnTheScreen();
     // Board 17Tn: the document glyph on a rosa 50 disc, a Work Sans 16/600 title.

@@ -69,5 +69,7 @@ describe("loading shapes on a tablet", () => {
 
     const list = within(screen.getByTestId("split-panels-list"));
     expect(list.getAllByTestId("skeleton-row")).toHaveLength(3);
+    // R01: where the title starts.
+    expect(screen.getByTestId("invoices-loading-panel")).toHaveStyle({ paddingLeft: 32 });
   });
 });
