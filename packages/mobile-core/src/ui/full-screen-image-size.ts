@@ -6,10 +6,6 @@ export const columnWidth = 480;
 export const photoWidth = 320;
 export const photoTop = 22;
 export const noteTop = 8;
-export const leadTop = 12;
-export const titleTop = 14;
-/** Around the centred QR, inside its white card. */
-export const qrPadding = 20;
 /** Shorter than this the page scrolls, as a phone's does. */
 const leastHeight = 240;
 /** What stands over and under the picture besides its note: the page's own

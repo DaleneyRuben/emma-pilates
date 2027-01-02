@@ -9,14 +9,11 @@ import {
   centredAround,
   columnWidth,
   framedAround,
-  leadTop,
   noteTop,
   photoTop,
   photoWidth,
-  qrPadding,
   sizeInRoom,
   tallWidth,
-  titleTop,
   widthOverNote,
 } from "./full-screen-image-size";
 import { Glyph } from "./glyph";
@@ -40,8 +37,8 @@ import { ZoomableView } from "./zoomable-view";
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
  * `centred` (follow-up 361) is the client's payment: «Cerrar» as the back
  * control, and the title, `lead` and the note in the middle over the image, on
- * the app's own ground. On a tablet the light view's picture takes all the
- * room the page has for it (STB-011).
+ * the app's own ground. On a tablet a receipt or an invoice takes all
+ * the room the page has for it (STB-011); a QR keeps its size.
  */
 export function FullScreenImage({
   aspectRatio = 1,
@@ -81,28 +78,24 @@ export function FullScreenImage({
   const [page, setPage] = useState({ height: 0, width: 0 });
   const [noteHeight, setNoteHeight] = useState(0);
   const [titleHeight, setTitleHeight] = useState(0);
-  const [leadHeight, setLeadHeight] = useState(0);
   // The picture's own proportions, for the frame that has no caller's.
   const [natural, setNatural] = useState<number | null>(null);
   const tablet = useIsTablet();
   const noted = note !== undefined;
-  const cardPadding = framed && centred && !noted ? 2 * qrPadding : 0;
+  // A QR's view is framed and takes its proportions from its caller: it has no small print to read.
+  const qr = framed && onRatio === undefined;
   const roomy =
-    !tablet || !light || (noted && noteHeight === 0)
+    !tablet || !light || qr || (noted && noteHeight === 0)
       ? null
       : sizeInRoom({
           height:
             page.height -
-            cardPadding -
             (noted ? noteHeight : 0) -
             (centred
-              ? titleHeight +
-                photoTop +
-                spacing.lg +
-                (noted ? noteTop : leadTop + titleTop + leadHeight)
+              ? titleHeight + centredAround
               : (framed ? 4 : 2) * spacing.lg + 2 + (noted ? spacing.lg : 0)),
           ratio: framed ? aspectRatio : natural,
-          width: page.width - 2 * (centred ? spacing.xl : spacing.lg) - 2 - cardPadding,
+          width: page.width - 2 * (centred ? spacing.xl : spacing.lg) - 2,
         });
   const fitted =
     roomy !== null
@@ -160,7 +153,7 @@ export function FullScreenImage({
           centred
             ? [styles.centredCard, note === undefined ? styles.qrCard : styles.photoCard]
             : styles.imageCard,
-          roomy !== null && { maxWidth: "100%", width: roomy.width + cardPadding },
+          roomy !== null && { maxWidth: "100%", width: roomy.width },
         ]}
         testID="full-screen-image-card"
       >
@@ -295,15 +288,7 @@ export function FullScreenImage({
                   {title}
                 </Text>
               ) : null}
-              {lead === undefined ? null : (
-                <View
-                  onLayout={({ nativeEvent }) => setLeadHeight(nativeEvent.layout.height)}
-                  style={styles.lead}
-                  testID="full-screen-image-lead"
-                >
-                  {lead}
-                </View>
-              )}
+              {lead === undefined ? null : <View style={styles.lead}>{lead}</View>}
               {centred ? noteLine : null}
               {framedImage}
               {centred ? null : noteLine}
@@ -403,12 +388,12 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   lightViewer: { backgroundColor: colors.card },
-  lead: { marginTop: leadTop },
+  lead: { marginTop: 12 },
   // The QR at 280 in its white card; her photo has no frame of its own.
-  qrCard: { borderRadius: 24, maxWidth: 320, padding: qrPadding, width: "100%" },
+  qrCard: { borderRadius: 24, maxWidth: 320, padding: 20, width: "100%" },
   photoCard: { borderRadius: spacing.mdLg, maxWidth: photoWidth, width: "100%" },
   noteOver: { marginTop: noteTop },
-  titleOverLead: { marginTop: titleTop },
+  titleOverLead: { marginTop: 14 },
   note: { alignSelf: "center", maxWidth: 300, textAlign: "center" },
   title: { flex: 1 },
   topRow: {

@@ -82,7 +82,13 @@ describe("FullScreenImage on a tablet", () => {
   it("gives her receipt the room under its title and note (C10v)", async () => {
     const screen = await open(
       { height: 960, width: 820 },
-      { aspectRatio: 0.708, centred: true, framed: true, note: "Revisa el monto." },
+      {
+        aspectRatio: 0.708,
+        centred: true,
+        framed: true,
+        note: "Revisa el monto.",
+        onRatio: jest.fn(),
+      },
     );
     await fireEvent(screen.getByText("Comprobante"), "layout", laidOut(38, 772));
     await fireEvent(screen.getByText("Revisa el monto."), "layout", laidOut(48, 300));
@@ -91,17 +97,28 @@ describe("FullScreenImage on a tablet", () => {
     expect(Math.floor(Number(image.width))).toBe(586);
   });
 
-  it("gives the payment's QR the room under its amount (C10a)", async () => {
-    const screen = await open(
-      { height: 600, width: 1180 },
-      { centred: true, framed: true, lead: <Text variant="cifra">Bs 663</Text> },
-    );
-    await fireEvent(screen.getByText("Comprobante"), "layout", laidOut(26, 1132));
-    await fireEvent(screen.getByTestId("full-screen-image-lead"), "layout", laidOut(62, 200));
+  // A QR keeps its size (2027-01-01): it has no small print to read.
+  it.each([
+    { found: "upright", page: upright },
+    { found: "sideways", page: sideways },
+  ])("keeps both QRs at their size ($found)", async ({ page }) => {
+    const staff = await open(page, { framed: true, note: "Subido el sáb 21 nov" });
+    await fireEvent(staff.getByText("Subido el sáb 21 nov"), "layout", laidOut(24, 300));
+    expect(staff.getByTestId("full-screen-image-card")).toHaveStyle({ maxWidth: 480 });
+    expect(staff.getByLabelText("Imagen")).toHaveStyle({ width: "100%" });
+    await staff.unmount();
 
-    const image = StyleSheet.flatten(screen.getByLabelText("Imagen").props.style);
-    expect(image.width).toBe(408);
-    // The card keeps its 20 around it.
-    expect(screen.getByTestId("full-screen-image-card")).toHaveStyle({ padding: 20, width: 448 });
+    const client = await open(page, {
+      centred: true,
+      framed: true,
+      lead: <Text variant="cifra">Bs 663</Text>,
+    });
+    await fireEvent(client.getByText("Comprobante"), "layout", laidOut(26, 1132));
+    // 320 with 20 at each side: 280.
+    expect(client.getByTestId("full-screen-image-card")).toHaveStyle({
+      maxWidth: 320,
+      padding: 20,
+    });
+    expect(client.getByLabelText("Imagen")).toHaveStyle({ width: "100%" });
   });
 });
