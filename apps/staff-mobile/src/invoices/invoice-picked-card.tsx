@@ -113,10 +113,14 @@ export function PickedInvoiceCard({
   );
 }
 
-/** The icon and the longest word, «Subiendo», whole: with less, the buttons go under the file (STB-038). */
+/**
+ * The icon and the longest word, «Subiendo», whole: with less, the buttons go
+ * under the file (STB-038). A least width, since the row wraps by it and not
+ * by a `flexBasis`, which it only shrinks.
+ */
 function useFileRoom() {
   const { fontScale } = useWindowDimensions();
-  return { flexBasis: 40 + spacing.md + longestWord * Math.min(fontScale, maxTextScale) };
+  return { minWidth: 40 + spacing.md + longestWord * Math.min(fontScale, maxTextScale) };
 }
 
 function PickedPdf({
@@ -148,7 +152,11 @@ function PickedPdf({
   if (upload.status === "uploading") {
     const percent = Math.round(upload.progress * 100);
     return (
-      <View accessibilityState={{ busy: true }} style={[styles.file, room]}>
+      <View
+        accessibilityState={{ busy: true }}
+        style={[styles.file, room]}
+        testID="invoice-picked-file"
+      >
         {icon}
         <View style={styles.uploading}>
           <Text variant="titulo-fila">Subiendo factura</Text>
@@ -244,6 +252,7 @@ const styles = StyleSheet.create({
   },
   file: {
     alignItems: "center",
+    flexBasis: 0,
     flexDirection: "row",
     flexGrow: 1,
     flexShrink: 1,

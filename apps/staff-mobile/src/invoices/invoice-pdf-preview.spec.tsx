@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -114,12 +115,19 @@ describe("A chosen PDF invoice before sending it", () => {
       },
     );
     const attached = jest.fn();
+    const window = Dimensions.get("window");
     const screen = await openWithPdf(attached);
 
     expect(await screen.findByText("Subiendo factura")).toBeOnTheScreen();
     expect(screen.getByText("40 %")).toBeOnTheScreen();
     // STB-038: with no room for «Subiendo» whole, the buttons go under it.
     expect(screen.getByTestId("invoice-picked")).toHaveStyle({ flexWrap: "wrap" });
+    expect(screen.getByTestId("invoice-picked-file")).toHaveStyle({ flexBasis: 0 });
+    await act(() => Dimensions.set({ window: { ...window, fontScale: 1.3, width: 320 } }));
+    const file = StyleSheet.flatten(screen.getByTestId("invoice-picked-file").props.style);
+    // With the 144 of the buttons and the 12 between, more than the 288 there are.
+    expect(file.minWidth).toBeGreaterThan(288 - 144 - 12);
+    await act(() => Dimensions.set({ window }));
     expect(mockUploadImage).toHaveBeenCalledWith(
       pdf,
       "invoice",
