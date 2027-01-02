@@ -75,7 +75,7 @@ describe.each([
     expect(screen.getByRole("image", brand)).toHaveStyle({ width: 132 });
     expect(screen.getByTestId(rama)).toBeOnTheScreen();
     // iPhone test of 1.7.0: the title ends before the branch.
-    expect(title.parent).toHaveStyle({ paddingRight: 84 });
+    expect(title.parent).toHaveStyle({ paddingRight: 43 });
   });
 });
 
@@ -126,7 +126,9 @@ describe("the team's capsule on Recuperar contraseña", () => {
       await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@emma.bo");
       await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
 
-      expect(await screen.findByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+      expect(await screen.findByTestId("form-alert")).toHaveStyle({
+        backgroundColor: "transparent",
+      });
     },
   );
 

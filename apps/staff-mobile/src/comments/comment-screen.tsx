@@ -7,9 +7,10 @@ import {
   type TriageFeedbackDtoStatus,
 } from "@pilates/api-contracts";
 import {
+  NoticeRow,
+  BrandToast,
   colors,
   FormField,
-  InlineError,
   LoadingState,
   PersonAvatar,
   PrimaryButton,
@@ -21,6 +22,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -29,9 +31,12 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
+import { EmailLine } from "../ui/email-line";
 import { ClippedFormScrollView } from "../ui/foot-column";
-import { appLine, commentSentAt, senderLine, typeWords } from "./comment-words";
+import { appLine, commentSentAt, senderRole, typeWords } from "./comment-words";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+
+const noticeMilliseconds = 3000;
 
 const statuses: readonly { key: TriageFeedbackDtoStatus; label: string }[] = [
   { key: "new", label: "Nuevo" },
@@ -47,6 +52,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   const [status, setStatus] = useState<TriageFeedbackDtoStatus>(comment.status);
   const [note, setNote] = useState(comment.changeNote ?? "");
   const [saved, setSaved] = useState(false);
+  const notice = useTransientNotice(saved || undefined, noticeMilliseconds, () => setSaved(false));
   // What the server said last. A field nobody touched here follows it, or
   // «Guardar» would write back what someone else already changed.
   const [known, setKnown] = useState({ status: comment.status, note: comment.changeNote ?? "" });
@@ -89,34 +95,41 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   );
 
   return (
-    <ClippedFormScrollView revealAboveKeyboard={actions} testID="comment-form">
-      {children}
-      <View style={styles.status} testID="comment-status">
-        <Text variant="etiqueta">Estado</Text>
-        <SegmentedTabs
-          onSelect={(next) => {
-            setSaved(false);
-            setStatus(next);
-          }}
-          options={statuses}
-          selected={status}
-        />
-        <FormField
-          hint="Nota interna: la clienta o el equipo no la ven."
-          label="Qué cambiamos"
-          maxLength={500}
-          multiline
-          onChangeText={(text) => {
-            setSaved(false);
-            setNote(text);
-          }}
-          value={note}
-        />
-        {failed ? <InlineError>No pudimos guardar. Inténtalo de nuevo.</InlineError> : null}
-        {saved ? <Text variant="secundario">Guardado.</Text> : null}
-      </View>
-      {footer}
-    </ClippedFormScrollView>
+    <>
+      <ClippedFormScrollView revealAboveKeyboard={actions} testID="comment-form">
+        {children}
+        <View style={styles.status} testID="comment-status">
+          <Text variant="compacto-600">Estado</Text>
+          <SegmentedTabs
+            onSelect={(next) => {
+              setSaved(false);
+              setStatus(next);
+            }}
+            options={statuses}
+            selected={status}
+          />
+          <FormField
+            hint="Nota interna: la clienta o el equipo no la ven."
+            label="Qué cambiamos"
+            maxLength={500}
+            multiline
+            onChangeText={(text) => {
+              setSaved(false);
+              setNote(text);
+            }}
+            style={styles.note}
+            value={note}
+          />
+          {failed ? (
+            <NoticeRow bordered danger message="No pudimos guardar. Inténtalo de nuevo." />
+          ) : null}
+        </View>
+        {footer}
+      </ClippedFormScrollView>
+      {notice === null ? null : (
+        <BrandToast onClose={() => setSaved(false)} title="Comentario guardado" />
+      )}
+    </>
   );
 }
 
@@ -174,7 +187,9 @@ export function CommentScreen({
           <PersonAvatar name={row.senderName} photoUri={null} size={40} />
           <View style={styles.senderText}>
             <Text variant="titulo-fila">{row.senderName}</Text>
-            <Text variant="secundario">{senderLine(row)}</Text>
+            <Text variant="secundario">{senderRole(row)}</Text>
+            {/* STA-026: the email whole on its own line. */}
+            <EmailLine email={row.senderEmail} />
           </View>
           <View style={styles.type} testID="comment-type">
             <Text tone="onDark" variant="pastilla">
@@ -211,6 +226,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   facts: { ...surfaces.card, overflow: "hidden" },
+  // E-F19: a note of several lines.
+  note: { minHeight: 112 },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },

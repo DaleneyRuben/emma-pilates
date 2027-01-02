@@ -41,6 +41,8 @@ export function StatTile({
       aria-label={label}
       className={cn(
         "flex min-w-0 flex-col gap-1 rounded-tarjeta p-4",
+        // Three across a narrow phone; the larger capitals have the full row.
+        !bigLabel && "max-[374.98px]:px-2",
         tones[tone],
       )}
     >
@@ -77,7 +79,10 @@ export function StatTile({
   );
 }
 
-/** Lays the tiles side by side from md up, stacked at phone width. */
+/**
+ * Lays the tiles side by side from md up, stacked at phone width. Names,
+ * figures and lines stand in the same three rows, whatever name wraps.
+ */
 export function StatTiles({
   children,
   className,
@@ -88,7 +93,7 @@ export function StatTiles({
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:gap-4",
+        "grid grid-cols-2 gap-3 md:*:row-span-3 md:*:grid md:*:grid-rows-subgrid md:*:gap-y-1 md:auto-cols-fr md:grid-flow-col md:grid-cols-none md:gap-x-4 md:gap-y-1",
         className,
       )}
     >

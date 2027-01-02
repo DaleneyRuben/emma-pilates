@@ -21,7 +21,7 @@ import { releaseSlot } from './evaluation-slot-release';
 
 type Transaction = Prisma.TransactionClient;
 
-const paidDetail = 'Esta evaluación ya está pagada. Puedes reprogramarla.';
+const paidDetail = 'Esta evaluación ya está pagada. Puedes cambiarla.';
 
 // A booked Evaluation occupies its slot unless the studio released that
 // slot and left the sale to be rescheduled.
@@ -106,7 +106,7 @@ export const movePaidEvaluation = async (
   ) {
     throw new EvaluationRuleError(
       'evaluation_reschedule_closed',
-      'La evaluación ya no se puede reprogramar.',
+      'La evaluación ya no se puede cambiar.',
     );
   }
   if (!(await input.lockSlot(transaction, input.slotId))) {

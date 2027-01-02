@@ -11,7 +11,7 @@ import {
   FormMessage,
 } from "../../components/form/form";
 import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
+import { GrowingInput } from "../../components/ui/growing-input";
 import { backOfficeProblem } from "../back-office-problems";
 import { useCategoryChange } from "./expense-queries";
 
@@ -62,15 +62,12 @@ export function CategoryAdder({
             <FormLabel>Nombre de la categoría</FormLabel>
             <div className="flex items-center gap-2.5">
               <FormControl>
-                <Input
+                <GrowingInput
                   autoFocus={autoFocus}
                   placeholder="Ej.: Limpieza"
                   {...field}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    void add();
-                  }}
+                  onText={field.onChange}
+                  onEnter={() => void add()}
                 />
               </FormControl>
               <Button

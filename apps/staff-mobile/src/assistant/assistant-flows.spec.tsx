@@ -112,9 +112,9 @@ describe("Assistant Client flows", () => {
     expect(screen.getByRole("tab", { name: "Próximas" })).toHaveProp("accessibilityState", {
       selected: true,
     });
-    // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» on each booking.
+    // Staff usability 3.2 (E-R07): «Cambiar clase» and «Cancelar» on each booking.
     await waitFor(() => {
-      expect(screen.getAllByRole("button", { name: "Cambiar de clase" })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: "Cambiar clase" })).toHaveLength(2);
     });
     expect(screen.getByText("En lista de espera")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Salir de la lista" })).toBeDisabled();
@@ -124,7 +124,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar la reserva" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
     await waitFor(() => {
       expect(cancelled).toHaveBeenCalledTimes(1);
     });
@@ -208,7 +208,7 @@ describe("Assistant Client flows", () => {
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
     await fireEvent.press(await screen.findByTestId("booking-reschedule-booking-soon"));
     await waitFor(() => {
-      expect(screen.getByRole("header", { name: "Cambiar de clase" })).toBeOnTheScreen();
+      expect(screen.getByRole("header", { name: "Cambiar clase" })).toBeOnTheScreen();
     });
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
@@ -226,7 +226,7 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });
-    expect(screen.queryByRole("header", { name: "Cambiar de clase" })).toBeNull();
+    expect(screen.queryByRole("header", { name: "Cambiar clase" })).toBeNull();
   });
 
   it("records a cash Payment for the Plan's full price, never Credit, and returns to the overview (PAY-005)", async () => {
@@ -317,9 +317,9 @@ describe("Assistant Client flows", () => {
       },
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
-    // v2: a centred state, «8 clases» once.
+    // v2: a centred state, «Paquete de 8 clases» once.
     expect(screen.getByText("El plan de Lucía ya está activo.")).toBeOnTheScreen();
-    expect(screen.getAllByText("8 clases")).toHaveLength(1);
+    expect(screen.getAllByText("Paquete de 8 clases")).toHaveLength(1);
     expect(screen.getByText("Cobrado en efectivo")).toBeOnTheScreen();
     expect(screen.getByText("jue 22 oct")).toBeOnTheScreen();
 

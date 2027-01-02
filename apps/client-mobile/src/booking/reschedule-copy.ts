@@ -1,7 +1,7 @@
 import { formatListDate } from "@pilates/api-contracts";
 
 /**
- * Reprogramar's list title and empty state (E7, CP-B-64): they name the
+ * Cambiar clase's list title and empty state (E7, CP-B-64): they name the
  * booking's own day, «hoy» or «sáb 28 nov» (round 2, C06k), never «hoy» for
  * another.
  */

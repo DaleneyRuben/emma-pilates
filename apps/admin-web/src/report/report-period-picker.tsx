@@ -65,7 +65,7 @@ function RangeFields({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[200px_200px]">
+      <div className="fila-de-campos md:[--campo:200px]">
         <DateField
           label="Desde"
           value={draft.from}
@@ -125,7 +125,7 @@ export function ReportPeriodPicker({
   };
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+      <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:items-center">
         <FilterChips<Chip>
           label="Período"
           value={chosen}

@@ -5,6 +5,7 @@ import {
   colors,
   dayChipLabel,
   formatBolivianos,
+  maxTextScale,
   PersonAvatar,
   radii,
   spacing,
@@ -12,9 +13,22 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
+
+/** «Equipetrol», the longest name of a branch, in `pastilla` at the normal text size. */
+const longestName = 60;
+/** What a third of the card loses to paddings, outlines and the card's own margins. */
+const aroundThirds = 58;
+const aroundName = 23;
+
+/** CLI-063: whether three turnos in a row leave room for a name without parting it. */
+function useNamesFitThirds(): boolean {
+  const { fontScale, width } = useWindowDimensions();
+  const room = (width - aroundThirds) / 3 - aroundName;
+  return room >= longestName * Math.min(fontScale, maxTextScale);
+}
 
 export type OpenDay = { date: string; slots: EvaluationSlotDto[] };
 
@@ -93,6 +107,8 @@ export function EvaluationSlotPicker({
   // Walkthrough finding 100: with free and paid slots open, each says which.
   const mixedPrices =
     openSlots.some((slot) => slot.included) && openSlots.some((slot) => !slot.included);
+  const named = branches.size > 1 || nutritionists.size > 1;
+  const column = useNamesFitThirds() || !named ? styles.third : styles.half;
   const priceLabel = (slot: EvaluationSlotDto) =>
     slot.included ? "Gratis" : formatBolivianos(slot.priceCentavos);
   const slotLabel = (slot: EvaluationSlotDto) =>
@@ -105,7 +121,9 @@ export function EvaluationSlotPicker({
 
   return (
     <View style={plain ? styles.plain : styles.card} testID="evaluation-slot-card">
-      <Text variant="etiqueta">Días disponibles</Text>
+      <Text accessibilityRole="header" variant="titulo-seccion">
+        Días disponibles
+      </Text>
       <CardStrip
         contentContainerStyle={styles.days}
         inset={spacing.lg}
@@ -145,20 +163,27 @@ export function EvaluationSlotPicker({
           </View>
           <View style={styles.grid}>
             {selected.slots.map((slot) => (
-              <Pressable
-                accessibilityLabel={`Turno ${slotLabel(slot)}`}
-                accessibilityRole="button"
-                key={slot.id}
-                onPress={() => onPick(slot)}
-                style={styles.slot}
-              >
-                <Text variant="cifra">{clockTime(slot.startsAt)}</Text>
-                {branches.size > 1 ? <Text variant="pastilla">{slot.branchName}</Text> : null}
-                {nutritionists.size > 1 ? (
-                  <Text variant="pastilla">{slot.nutritionistName}</Text>
-                ) : null}
-                {mixedPrices ? <Text variant="pastilla">{priceLabel(slot)}</Text> : null}
-              </Pressable>
+              <View key={slot.id} style={column}>
+                <Pressable
+                  accessibilityLabel={`Horario ${slotLabel(slot)}`}
+                  accessibilityRole="button"
+                  onPress={() => onPick(slot)}
+                  style={styles.slot}
+                >
+                  <Text variant="cifra">{clockTime(slot.startsAt)}</Text>
+                  {branches.size > 1 ? (
+                    <Text style={styles.centred} variant="pastilla">
+                      {slot.branchName}
+                    </Text>
+                  ) : null}
+                  {nutritionists.size > 1 ? (
+                    <Text style={styles.centred} variant="pastilla">
+                      {slot.nutritionistName}
+                    </Text>
+                  ) : null}
+                  {mixedPrices ? <Text variant="pastilla">{priceLabel(slot)}</Text> : null}
+                </Pressable>
+              </View>
             ))}
           </View>
         </>
@@ -177,6 +202,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
+  centred: { textAlign: "center" },
   plain: { gap: spacing.smLg },
   // C13's day chips: 48 × 60, white with a 400 outline, the chosen one 600.
   day: {
@@ -195,7 +221,10 @@ const styles = StyleSheet.create({
   },
   dayTitle: { flexShrink: 1 },
   days: { gap: spacing.sm },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  // Thirds with their gap inside them: a gap beside percentages sent the third down.
+  grid: { flexDirection: "row", flexWrap: "wrap", margin: -spacing.xs },
+  half: { padding: spacing.xs, width: "50%" },
+  third: { padding: spacing.xs, width: "33.33%" },
   nutritionist: {
     ...surfaces.card,
     alignItems: "center",
@@ -211,12 +240,12 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     borderRadius: radii.inset,
     borderWidth: 1.5,
+    // CLI-063: as tall as the tallest of its row.
+    flexGrow: 1,
     justifyContent: "center",
     minHeight: 56,
+    paddingHorizontal: spacing.smd,
     paddingVertical: spacing.xs,
-    // Three fill the row.
-    flexBasis: "30%",
-    flexGrow: 1,
-    maxWidth: "32%",
+    width: "100%",
   },
 });

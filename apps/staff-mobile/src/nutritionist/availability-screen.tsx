@@ -155,6 +155,7 @@ export function AvailabilityScreen() {
   if (sorted.length === 0) {
     // N06: the drawing and title, «Nuevo horario» and the outline «Pedir días libres».
     // Days off already asked for still list under it.
+    const daysOffListed = (daysOff.items ?? []).length > 0;
     const empty = (
       <FootScrollView
         contentContainerStyle={[bodyScroll.content, styles.emptyContent]}
@@ -177,20 +178,23 @@ export function AvailabilityScreen() {
                   testID="availability-new-block"
                 />
               )}
-              <OutlinedButton
-                label="Pedir días libres"
-                onPress={requestDaysOff}
-                testID="availability-request-days-off"
-              />
+              {/* STB-043: the days already asked for bring their own link under it. */}
+              {daysOffListed ? null : (
+                <OutlinedButton
+                  label="Pedir días libres"
+                  onPress={requestDaysOff}
+                  testID="availability-request-days-off"
+                />
+              )}
             </View>
           </StateScreen>
         </View>
-        {(daysOff.items ?? []).length > 0 ? daysOffSection : null}
+        {daysOffListed ? daysOffSection : null}
       </FootScrollView>
     );
     if (tablet) {
       return (
-        <Screen style={styles.screen}>
+        <Screen decoration="none" style={styles.screen}>
           <ListDetail
             detail={detail}
             list={
@@ -256,7 +260,7 @@ export function AvailabilityScreen() {
     return (
       // Audit SF-09 (N05T, N07T): the shared 377 pt list with its hairline,
       // the page's header heading the list column.
-      <Screen style={styles.screen}>
+      <Screen decoration="none" style={styles.screen}>
         <ListDetail
           detail={detail}
           list={

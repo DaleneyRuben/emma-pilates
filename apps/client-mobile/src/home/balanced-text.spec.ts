@@ -23,6 +23,13 @@ describe("balancedText", () => {
 
   it("holds a longer second half where the box has the room", () => {
     const cut = balancedText("Renueva antes del jue 4 mar y mantienes tu 15 % de descuento.", 34);
-    expect(cut.slice(0, cut.lastIndexOf(" "))).toBe("Renueva antes del jue 4 mar y");
+    expect(cut.slice(0, cut.lastIndexOf(" ")).replaceAll("\u00a0", " ")).toBe(
+      "Renueva antes del jue 4 mar y",
+    );
+  });
+
+  // UI audit: the cut may not part a date or a figure.
+  it("cuts beside a date, never inside it", () => {
+    expect(balancedText("Empieza el lun 4 ene")).toBe("Empieza el lun\u00a04\u00a0ene");
   });
 });

@@ -142,14 +142,14 @@ export const isWholeMonthPeriod = (
   periodStart.endsWith("-01") &&
   periodEnd === `${addMonths(periodStart.slice(0, 7), 1)}-01`;
 
-/** How a statement names its own period: a month, a day, or both ends. */
+/** How a statement names its own period: «diciembre de 2026», a day, or both ends. */
 export function formatPayPeriod(
   periodStart: string,
   periodEnd: string,
 ): string {
   const last = addDays(periodEnd, -1);
   if (isWholeMonthPeriod(periodStart, periodEnd)) {
-    return capitalized(formatMonth(periodStart.slice(0, 7)));
+    return formatMonth(periodStart.slice(0, 7));
   }
   if (last === periodStart) return formatListDate(periodStart);
   return `Del ${formatListDate(periodStart)} al ${formatListDate(last)}`;

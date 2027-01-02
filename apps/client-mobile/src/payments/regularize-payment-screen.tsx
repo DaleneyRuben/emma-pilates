@@ -5,9 +5,11 @@ import {
   useGetCurrentClientSubscription,
 } from "@pilates/api-contracts";
 import {
+  NoticeRow,
   QueryFailure,
   Screen,
   ScreenTopBar,
+  TabletColumn,
   spacing,
   usePushNotifications,
 } from "@pilates/mobile-core";
@@ -82,26 +84,27 @@ export function RegularizePaymentScreen() {
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
+      // The notice alone is a centred column.
+      tabletWidth={!view.isError && pause === undefined ? 480 : undefined}
       title="Regulariza tu pago"
     />
   );
 
   if (view.isPending) {
-    return (
-      <Screen style={styles.screen}>
-        {header}
-        <PaymentLoading />
-      </Screen>
-    );
+    return <PaymentLoading onBack={() => navigation.goBack()} title="Regulariza tu pago" />;
   }
   if (view.isError || pause === undefined) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <QueryFailure
-          label="No tienes un pago por regularizar."
-          onRetry={() => void view.refetch()}
-        />
+        {view.isError ? (
+          <QueryFailure label="No pudimos cargar tu pago." onRetry={() => void view.refetch()} />
+        ) : (
+          // Nothing went wrong: her payment is up to date.
+          <TabletColumn width={480}>
+            <NoticeRow icon="info" message="No tienes un pago por regularizar." />
+          </TabletColumn>
+        )}
       </Screen>
     );
   }

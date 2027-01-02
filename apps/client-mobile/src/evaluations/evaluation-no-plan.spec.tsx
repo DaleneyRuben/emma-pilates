@@ -41,7 +41,7 @@ const expectNoPlanState = async (screen: Awaited<ReturnType<typeof render>>) => 
   ).toBeOnTheScreen();
   expect(notice.getByRole("button", { name: "Ver planes" })).toBeOnTheScreen();
   expect(screen.getByText("Reserva tu evaluación")).toBeOnTheScreen();
-  expect(await screen.findByRole("button", { name: /^Turno 09:00/ })).toBeOnTheScreen();
+  expect(await screen.findByRole("button", { name: /^Horario 09:00/ })).toBeOnTheScreen();
   expect(screen.queryByText("Necesitas un plan activo para reservar.")).toBeNull();
 };
 
@@ -108,7 +108,7 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
       noPlanRoutes({ "POST /api/v1/evaluations": () => (booked(), jsonResponse({}, 201)) }),
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: /^Turno 09:00/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Horario 09:00/ }));
 
     const sheet = within(await screen.findByTestId("evaluation-no-plan-sheet"));
     expect(sheet.getByText("Necesitas un plan activo")).toBeOnTheScreen();
@@ -118,9 +118,9 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
     await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     await waitFor(() => expect(screen.queryByTestId("evaluation-no-plan-sheet")).toBeNull());
     expect(booked).not.toHaveBeenCalled();
-    expect(screen.queryByText("Confirma tu cita")).toBeNull();
+    expect(screen.queryByText("Confirma tu evaluación")).toBeNull();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Turno 09:00/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Horario 09:00/ }));
     await fireEvent.press(
       within(await screen.findByTestId("evaluation-no-plan-sheet")).getByRole("button", {
         name: "Ver planes",
@@ -140,7 +140,7 @@ describe("Evaluación nutricional without a Plan that covers one", () => {
     );
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    expect(await screen.findByRole("button", { name: /^Turno 09:00/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: /^Horario 09:00/ })).toBeOnTheScreen();
     expect(screen.queryByText(/Necesitas un plan activo/)).toBeNull();
   });
 });

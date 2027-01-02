@@ -1,5 +1,4 @@
 import {
-  formatTitleDate,
   getGetTodayCashCloseQueryKey,
   getListSessionAvailabilityQueryKey,
   getListStaffInvoicesQueryKey,
@@ -19,6 +18,7 @@ import { Keyboard, StyleSheet, View } from "react-native";
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { BranchField } from "../ui/branch-field";
 import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
+import { useRoleDayEyebrow } from "../ui/role-day-eyebrow";
 import { RootHeader } from "../ui/root-header";
 import { CenteredCard } from "./assistant-layout";
 import { useAssistantWorkspace } from "./assistant-workspace";
@@ -64,7 +64,7 @@ export function TodayScreen() {
   useRefetchOnFocus(refreshKeys);
   const refreshControl = usePullToRefresh([...refreshKeys, ...cashBranchesQueryKeys()]);
   const branch = branches.branch;
-  const eyebrow = `${roleLabel} · ${formatTitleDate(useBoliviaDay())}`;
+  const eyebrow = useRoleDayEyebrow(roleLabel, useBoliviaDay());
   // E-S01a: with several Branches the field under the title names the one picked.
   const title = branch === null || branches.options.length > 1 ? "Hoy" : `Hoy en ${branch.name}`;
 
@@ -84,7 +84,6 @@ export function TodayScreen() {
   if (search.searching) {
     day = (
       <ClientSearchResults
-        newClientLink={<NewClientLink onPress={newClient} />}
         onNewClient={newClient}
         onOpen={open}
         search={search}
@@ -102,7 +101,7 @@ export function TodayScreen() {
         refreshControl={refreshControl}
         style={styles.scroll}
       >
-        <NewClientLink onPress={newClient} small />
+        <NewClientLink onPress={newClient} />
         <TodayAgenda
           branchId={branch.id}
           key={branch.id}
@@ -128,7 +127,6 @@ export function TodayScreen() {
         <View style={[styles.top, tablet && styles.spaced]}>
           {branch !== null && branches.options.length > 1 ? (
             <BranchField
-              block={{ style: styles.branchCard, testID: "today-branch-card" }}
               onSelect={branches.select}
               options={branches.options}
               selectedId={branch.id}
@@ -144,7 +142,6 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  branchCard: { paddingVertical: spacing.xs },
   header: { marginBottom: spacing.md },
   day: {
     gap: spacing.sm,

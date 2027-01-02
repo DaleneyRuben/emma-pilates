@@ -45,6 +45,8 @@ describe("Mi agenda while it loads", () => {
     const loading = await screen.findByTestId("agenda-loading");
     expect(loading.children[0]).toBe(within(loading).getByTestId("skeleton-main-card"));
     expect(within(loading).getByTestId("skeleton-main-card")).toHaveStyle({ height: 150 });
+    // STA-046: without the screen's height the rows were not drawn on a phone.
+    expect(loading).toHaveStyle({ flex: 1 });
     const progress = within(loading).getByRole("progressbar", { name: "Cargando agenda" });
     expect(within(progress).getByTestId("skeleton-title")).toBeOnTheScreen();
     expect(within(progress).getAllByTestId("skeleton-row")).toHaveLength(3);

@@ -3,7 +3,7 @@ import { Chevron, colors, FormSheet, SheetHeading, spacing, Text } from "@pilate
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { PlainRowGroup } from "../ui/plain-rows";
-import { minutesLabel, startTime } from "../ui/session-time";
+import { startTime } from "../ui/session-time";
 import { attendanceDeadlineLabel } from "./pending-attendance";
 
 /**
@@ -52,11 +52,10 @@ export function PendingAttendanceSheet({
       <PlainRowGroup testID="pending-attendance-list">
         {classes.map((item) => {
           const time = startTime(item.startsAt, item.endsAt);
-          const length = minutesLabel(item.startsAt, item.endsAt);
           const detail = `${formatListDate(item.startsAt)} · ${item.branchName}`;
           return (
             <Pressable
-              accessibilityLabel={`${item.classTypeName}, ${detail}, ${time}, ${length}`}
+              accessibilityLabel={`${item.classTypeName}, ${detail}, ${time}`}
               accessibilityRole="button"
               key={item.sessionId}
               onPress={() => onOpen(item.sessionId)}
@@ -65,7 +64,6 @@ export function PendingAttendanceSheet({
             >
               <View style={styles.time}>
                 <Text variant="hora-lista">{time}</Text>
-                <Text variant="secundario">{length}</Text>
               </View>
               <View style={styles.body}>
                 <Text variant="titulo-fila">{item.classTypeName}</Text>
@@ -103,7 +101,7 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: spacing.md,
   },
-  time: { gap: spacing.xxs, width: 56 },
+  time: { width: 56 },
   title: { paddingRight: 0 },
   titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
 });

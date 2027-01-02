@@ -9,10 +9,9 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { type RefreshControlProps, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { balancedText } from "../home/balanced-text";
 import { useBackLabel } from "../ui/back-label";
 
-/** «MI PLAN · ACTIVO», the Plan's name and its day, in the middle (follow-up 361). */
+/** «MI PLAN · ACTIVO», the Plan's name and its day, on the left in every state (rule R20). */
 export function MiPlanHead({
   eyebrow = false,
   lines = [],
@@ -27,27 +26,28 @@ export function MiPlanHead({
   return (
     <View style={styles.head} testID="subscription-hero">
       {eyebrow ? (
-        <Text style={styles.centred} tone="onRose" variant="etiqueta">
+        <Text tone="onRose" variant="etiqueta">
           {state === null ? "Mi plan" : `Mi plan · ${state}`}
         </Text>
       ) : null}
       {title === undefined ? null : (
-        <Text
-          accessibilityLabel={title}
-          accessibilityRole="header"
-          style={styles.centred}
-          variant="titulo-pagina"
-        >
-          {balancedText(title)}
+        <Text accessibilityRole="header" variant="titulo-pagina">
+          {title}
         </Text>
       )}
       {lines.map((line) => (
-        <Text accessibilityLabel={line} key={line} style={styles.centred} variant="cuerpo">
-          {balancedText(line)}
+        <Text key={line} variant="cuerpo">
+          {line}
         </Text>
       ))}
     </View>
   );
+}
+
+/** Mi plan's width on an upright tablet, in the middle; on its side it takes the whole page. */
+export function useMiPlanWidth(): 520 | undefined {
+  const { height, width } = useWindowDimensions();
+  return useWideScreen() && width <= height ? 520 : undefined;
 }
 
 /** What the back control and the screen leave under themselves. */
@@ -74,10 +74,11 @@ export function MiPlanPage({
   /** How far the page starts under the back control, where its sheet says so. */
   top?: number;
 }) {
-  const { height, width } = useWindowDimensions();
   const wide = useWideScreen();
+  const tabletWidth = useMiPlanWidth();
   const backLabel = useBackLabel();
-  const lying = wide && width > height;
+  // One thing alone, as an error, takes the page and not half of it.
+  const lying = wide && tabletWidth === undefined && more !== undefined;
   const placed =
     top === undefined
       ? undefined
@@ -88,7 +89,12 @@ export function MiPlanPage({
         };
   return (
     <Screen style={styles.screen}>
-      <ScreenTopBar backLabel={backLabel} onBack={onBack} />
+      <ScreenTopBar
+        backLabel={backLabel}
+        onBack={onBack}
+        // R01, R20: the way back and the title share one left edge in every state.
+        tabletWidth={tabletWidth}
+      />
       <FootScrollView
         testID="mi-plan-scroll"
         contentContainerStyle={[styles.content, lying && top === undefined && styles.contentLying]}
@@ -107,7 +113,7 @@ export function MiPlanPage({
         ) : (
           <View
             key="column"
-            style={[wide ? styles.single : styles.stack, placed]}
+            style={[wide ? styles.single : styles.stack, wide && { maxWidth: tabletWidth }, placed]}
             testID="mi-plan-column"
           >
             {main}
@@ -121,18 +127,16 @@ export function MiPlanPage({
 }
 
 const styles = StyleSheet.create({
-  centred: { textAlign: "center" },
   column: { flex: 1, gap: spacing.md, minWidth: 0 },
-  columns: { alignItems: "center", flexDirection: "row", gap: 72, paddingHorizontal: 40 },
+  columns: { alignItems: "center", flexDirection: "row", gap: 72 },
   content: { paddingBottom: spacing.xl },
   contentLying: { flexGrow: 1, justifyContent: "center" },
-  head: { alignItems: "center", gap: 5 },
+  head: { gap: 5 },
   screen: { gap: spacing.xs },
   single: {
     alignSelf: "center",
     gap: spacing.md,
     marginTop: spacing.xxl,
-    maxWidth: 520,
     width: "100%",
   },
   stack: { gap: spacing.smLg },

@@ -1,5 +1,6 @@
 import {
   boliviaCivilDate,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   SheetHeading,
@@ -15,6 +16,7 @@ import { formatCivilDate } from "../home/home-format";
 export function StartDayQuestion({
   busy,
   chosen,
+  failed,
   kept,
   onChange,
   onKeep,
@@ -22,6 +24,8 @@ export function StartDayQuestion({
   busy: boolean;
   /** The day she has just chosen. */
   chosen: string;
+  /** Closing the open purchase failed: it says so over the buttons (rule R07). */
+  failed: boolean;
   /** The day of the open purchase. */
   kept: string;
   onChange: () => void;
@@ -33,6 +37,9 @@ export function StartDayQuestion({
     <>
       <SheetHeading>¿Qué día empieza tu plan?</SheetHeading>
       <Text variant="cuerpo">{`Ya tienes esta compra abierta y empieza ${starting(kept)}.`}</Text>
+      {failed ? (
+        <NoticeRow danger message="No pudimos cambiar el día. Inténtalo de nuevo." />
+      ) : null}
       <PrimaryButton busy={busy} label={`Empezar ${starting(chosen)}`} onPress={onChange} />
       <OutlinedButton disabled={busy} label={`Dejarlo para ${starting(kept)}`} onPress={onKeep} />
     </>

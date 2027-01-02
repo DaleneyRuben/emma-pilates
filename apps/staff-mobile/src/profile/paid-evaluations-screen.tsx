@@ -1,10 +1,12 @@
 import {
   EmphasisCard,
+  illustrations,
   LoadingState,
   QueryFailure,
   Screen,
   ScreenHeader,
   spacing,
+  StateScreen,
   Text,
   useIsTablet,
   WideScreens,
@@ -49,7 +51,7 @@ export function PaidEvaluationsScreen({ route }: { route: { params: PaidPeriod }
 
   return (
     <WideScreens>
-      <Screen decoration={tablet ? "rama" : "none"} style={styles.screen}>
+      <Screen style={styles.screen}>
         <FootColumn style={styles.body}>
           <ScreenHeader
             backLabel={backLabel}
@@ -69,23 +71,31 @@ export function PaidEvaluationsScreen({ route }: { route: { params: PaidPeriod }
               style={bodyScroll.scroll}
               testID="paid-evaluations"
             >
-              <EmphasisCard eyebrow="Total pagado" testID="paid-evaluations-total">
-                <Text tone="onRose" variant="cifra-grande">
-                  {formatMoney(total)}
-                </Text>
-                {entries.length === 0 ? null : (
-                  <Text tone="onRose" variant="titulo-fila">
-                    {evaluationCount(entries.length, total, amounts)}
-                  </Text>
-                )}
-              </EmphasisCard>
-              {entries.length === 0 ? null : (
-                <PayRows
-                  entries={entries}
-                  onOpen={({ statementId }) => {
-                    if (statementId !== null) navigation.navigate("PayStatement", { statementId });
-                  }}
+              {entries.length === 0 ? (
+                <StateScreen
+                  icon="leaf"
+                  illustration={illustrations.empty}
+                  layout="inList"
+                  title="Todavía no hay evaluaciones pagadas."
                 />
+              ) : (
+                <>
+                  <EmphasisCard eyebrow="Total pagado" testID="paid-evaluations-total">
+                    <Text tone="onRose" variant="cifra-grande">
+                      {formatMoney(total)}
+                    </Text>
+                    <Text tone="onRose" variant="titulo-fila">
+                      {evaluationCount(entries.length, total, amounts)}
+                    </Text>
+                  </EmphasisCard>
+                  <PayRows
+                    entries={entries}
+                    onOpen={({ statementId }) => {
+                      if (statementId !== null)
+                        navigation.navigate("PayStatement", { statementId });
+                    }}
+                  />
+                </>
               )}
             </FootColumnScrollView>
           )}

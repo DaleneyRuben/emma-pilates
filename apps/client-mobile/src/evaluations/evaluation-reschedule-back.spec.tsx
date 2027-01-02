@@ -56,7 +56,7 @@ describe("the Android back button while moving an Evaluation", () => {
       "/api/v1/evaluations?scope=upcoming": () => jsonResponse(page([paid])),
     });
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar evaluación" }));
     expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
 
     let handled = false;
@@ -66,7 +66,7 @@ describe("the Android back button while moving an Evaluation", () => {
 
     expect(handled).toBe(true);
     expect(screen.queryByText("Elige el nuevo horario")).toBeNull();
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar evaluación" })).toBeOnTheScreen();
   });
 
   it("still leaves the screen when nothing is moving", async () => {

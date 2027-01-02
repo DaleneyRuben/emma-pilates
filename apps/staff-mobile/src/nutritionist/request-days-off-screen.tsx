@@ -143,7 +143,7 @@ export function RequestDaysOffScreen({
         testID="days-off-form"
       >
         <View style={styles.card} testID="days-off-days">
-          <CardLabel>Días</CardLabel>
+          <CardLabel title>Días</CardLabel>
           <View style={styles.days}>
             <DayBox label="Desde" onPress={() => setPicking("from")} value={startsOn} />
             <DayBox label="Hasta" onPress={() => setPicking("until")} value={endsOn} />
@@ -152,13 +152,12 @@ export function RequestDaysOffScreen({
         <View style={styles.card}>
           <CardLabel>Motivo</CardLabel>
           <TextInput
+            {...reasonText}
             accessibilityLabel="Motivo"
-            maxFontSizeMultiplier={reasonText.maxFontSizeMultiplier}
             maxLength={reasonLength}
             onBlur={() => setWriting(false)}
             onChangeText={setReason}
             onFocus={() => setWriting(true)}
-            placeholderTextColor={reasonText.placeholderTextColor}
             style={[styles.reason, reasonText.style]}
             testID="days-off-reason"
             value={reason}

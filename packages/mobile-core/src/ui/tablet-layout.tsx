@@ -11,6 +11,12 @@ export function useIsTablet(): boolean {
   return width >= tabletMinimumWidth;
 }
 
+/**
+ * «Reintentar» and an empty screen's button on a tablet: 400 at most, centred
+ * (rule R02). A phone keeps them as wide as the screen.
+ */
+export const tabletButtonWidth = 400;
+
 /** The tablet's side margin: 32 pt in the redesign (tokens.json «margen-tablet»). */
 export const tabletPageMargin = spacing.xxl;
 

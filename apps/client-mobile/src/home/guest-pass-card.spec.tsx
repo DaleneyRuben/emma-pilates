@@ -26,7 +26,7 @@ const draw = (view: Parameters<typeof GuestPassCard>[0]["view"]) =>
   );
 
 // Audit CB-13 (C02f–C02f3): the guest card keeps the empty 44 pt foot row 4 pt
-// under its line, and C02f3 draws a smaller drawing further right.
+// under its line.
 describe("GuestPassCard", () => {
   it.each([
     ["C02f", { status: "active", subscription: pass(null), nextSubscription: null }],
@@ -41,16 +41,9 @@ describe("GuestPassCard", () => {
       marginTop: 4,
       minHeight: 44,
     });
-    expect(
-      screen.getByTestId("home-guest-main-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({
-      bottom: 10,
-      right: -46,
-      width: 180,
-    });
   });
 
-  it("draws the smaller figure when the bought plan is about to start (C02f3)", async () => {
+  it("keeps it too when the bought plan is about to start (C02f3)", async () => {
     const screen = await draw({
       status: "expiring_soon",
       subscription: pass("2026-11-16T20:00:00.000Z"),
@@ -58,12 +51,5 @@ describe("GuestPassCard", () => {
     } as Parameters<typeof GuestPassCard>[0]["view"]);
 
     expect(screen.getByTestId("home-guest-main-footer")).toHaveStyle({ marginTop: 4 });
-    expect(
-      screen.getByTestId("home-guest-main-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({
-      bottom: 6,
-      right: -70,
-      width: 160,
-    });
   });
 });

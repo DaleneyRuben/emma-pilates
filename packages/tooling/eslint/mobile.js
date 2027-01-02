@@ -12,8 +12,9 @@ const restrictedImportPatterns = [
     group: [
       "@pilates/api-contracts/*",
       "@pilates/mobile-core/*",
-      // Test-only entry for Jest setup files.
+      // Test-only entries: for Jest setup files, and for the forms' specs.
       "!@pilates/mobile-core/testing",
+      "!@pilates/mobile-core/measure-test-support",
     ],
     message:
       "Import a workspace package by its name and public exports, never a deep path.",

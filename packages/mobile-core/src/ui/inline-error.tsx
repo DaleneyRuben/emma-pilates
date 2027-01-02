@@ -1,8 +1,9 @@
-import { StyleSheet, View, type StyleProp } from "react-native";
+import { StyleSheet, useWindowDimensions, View, type StyleProp } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { Text, type TextLayoutStyle } from "./text";
 import { colors, spacing } from "./tokens";
+import { maxTextScale, textVariants } from "./type-scale";
 
 /**
  * An error (redesign, rules 25 and 27, kit `inlineError`): the alert icon and
@@ -15,7 +16,6 @@ export function InlineError({
   field = false,
   centered = false,
   icon = "alert",
-  row = false,
   style,
   testID,
 }: {
@@ -24,38 +24,42 @@ export function InlineError({
   children: string;
   field?: boolean;
   icon?: GlyphName;
-  /** In a list's own row (C12g2–C12g4): an 18 pt icon, 8 from a 14 pt sentence. */
-  row?: boolean;
   style?: StyleProp<TextLayoutStyle>;
   testID?: string;
 }) {
+  const { fontScale } = useWindowDimensions();
+  const variant = field ? "secundario" : "cuerpo";
+  const line = textVariants[variant].lineHeight * Math.min(fontScale, maxTextScale);
   const sentence = (
     <Text
       accessibilityRole="alert"
       style={[styles.sentence, style]}
       testID={testID}
       tone="destructivo"
-      variant={field ? "secundario" : row ? "compacto" : "cuerpo"}
+      variant={variant}
     >
       {children}
     </Text>
   );
   return (
-    <View style={[styles.row, centered && styles.centered, row && styles.inRow]}>
-      <Glyph
-        color={colors.destructivo}
-        name={icon}
-        size={row ? 18 : 16}
-        strokeWidth={1.7}
-        testID={`inline-error-icon-${icon}`}
-      />
+    <View style={[styles.row, centered && styles.centered]}>
+      {/* Centred on the first line, whatever the phone's text size. */}
+      <View style={[styles.icon, { height: line }]} testID="inline-error-icon-box">
+        <Glyph
+          color={colors.destructivo}
+          name={icon}
+          size={16}
+          strokeWidth={1.7}
+          testID={`inline-error-icon-${icon}`}
+        />
+      </View>
       {sentence}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  inRow: { gap: spacing.sm },
+  icon: { justifyContent: "center" },
   centered: { justifyContent: "center" },
   row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smd },
   sentence: { flexShrink: 1 },

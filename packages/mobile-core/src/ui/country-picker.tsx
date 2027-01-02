@@ -96,6 +96,7 @@ function CountryList({
         {...handlers}
         data={countryItems(query, selected)}
         showsVerticalScrollIndicator={false}
+        style={styles.list}
         testID="country-list"
         initialNumToRender={20}
         keyExtractor={(item) => item.key}
@@ -183,6 +184,9 @@ function CountryRow({
 
 const styles = StyleSheet.create({
   content: { gap: spacing.xs },
+  // The flags line up with the title; the chosen fill runs past them, so the
+  // list is that much wider: a scroll view cuts what leaves it.
+  list: { marginHorizontal: -spacing.md },
   name: { flex: 1 },
   // Board C01b9: rows of 48 pt with a cell's corners, inset 8 pt from the sheet.
   row: {
@@ -190,8 +194,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.cell,
     flexDirection: "row",
     gap: spacing.md,
-    // The flags line up with the title; the chosen fill runs past them.
-    marginHorizontal: -spacing.md,
     minHeight: 48,
     paddingHorizontal: spacing.md,
   },
@@ -199,6 +201,7 @@ const styles = StyleSheet.create({
   rowSelected: { backgroundColor: colors.primary },
   section: {
     paddingBottom: spacing.xxs,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.smLg,
   },
   searchInput: { flex: 1, minHeight: 50 },

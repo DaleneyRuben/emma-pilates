@@ -262,7 +262,7 @@ export function AvailabilityBlockFormScreen({
           </View>
         )}
         <View style={styles.card}>
-          <CardLabel>Horario</CardLabel>
+          <CardLabel title>Horario</CardLabel>
           <View style={styles.times}>
             {timeField("start", startsAtLocal)}
             {timeField("end", endsAtLocal)}
@@ -306,7 +306,7 @@ export function AvailabilityBlockFormScreen({
         </View>
         {message !== null ? (
           <View accessibilityLabel={message} accessibilityRole="alert">
-            <NoticeRow bordered message={message} />
+            <NoticeRow bordered danger message={message} />
           </View>
         ) : null}
         {/* Redesign (rule 27): the actions end the form; E-N08 «Quitar horario» in outline Destructivo. */}

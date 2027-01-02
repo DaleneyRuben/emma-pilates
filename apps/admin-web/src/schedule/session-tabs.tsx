@@ -4,6 +4,7 @@ import {
   segmentCurrentClass,
   segmentedBarClass,
 } from "../components/ui/segmented";
+import { useChosenInView } from "../components/ui/use-chosen-in-view";
 import { cn } from "../lib/cn";
 
 export type SessionTab = "reservas" | "editar" | "serie";
@@ -25,6 +26,10 @@ export function SessionTabs({
   onChange: (tab: SessionTab) => void;
   idBase: string;
 }) {
+  const { fadeClass, ...bar } = useChosenInView(
+    value,
+    tabs.map((tab) => tab.label).join(),
+  );
   const move = (event: KeyboardEvent, index: number) => {
     const step =
       event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -38,9 +43,10 @@ export function SessionTabs({
 
   return (
     <div
+      {...bar}
       role="tablist"
       aria-label="Clase"
-      className={cn(segmentedBarClass, "gap-0")}
+      className={cn(segmentedBarClass, "gap-0", fadeClass)}
     >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;
@@ -57,7 +63,7 @@ export function SessionTabs({
             onKeyDown={(event) => move(event, index)}
             className={cn(
               segmentClass,
-              "px-1",
+              "px-2",
               selected && segmentCurrentClass,
             )}
           >

@@ -1,9 +1,19 @@
-import { Image, StyleSheet, View } from "react-native";
+import { useContext } from "react";
+import { Animated, Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { illustrationAspect, illustrations } from "./illustrations";
 import { useIsTablet } from "./tablet-layout";
 import { brand } from "./tokens";
+
+/** Perfil's plank at its full size, and how far it stands from the top edge. */
+const plankWidth = 128;
+const plankTop = 12;
+/** Under the top safe area, where Perfil's title ends and her name starts. */
+const underTitle = 64;
+/** Her name's line: under it, a long line of data reaches the plank (STB-023). */
+const nameLine = 25;
 
 export type GroundDecoration = "none" | "plank" | "rama";
 
@@ -12,10 +22,16 @@ export type GroundBranch = { right: number; top: number; width: number };
 
 /**
  * A phone's title and text beside the branch end before it (iPhone test of
- * 1.7.0): it covers the 92 points at the right edge, 16 of them the page's
+ * 1.7.0): it covers the 51 points at the right edge, 16 of them the page's
  * margin, and 8 stay free.
  */
-export const clearOfBranch = { paddingRight: 84 } as const;
+export const clearOfBranch = { paddingRight: 43 } as const;
+
+/**
+ * The branch at a phone's top right, 1.3 times larger on a tablet. It ends
+ * beside the title, before the list (rule R04, owner 2027-01-01).
+ */
+const cornerBranch: GroundBranch = { right: -11, top: 26, width: 62 };
 
 /**
  * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
@@ -28,16 +44,27 @@ export const clearOfBranch = { paddingRight: 84 } as const;
 export function Ground({
   branch,
   decoration = "rama",
+  scrollY,
 }: {
   branch?: GroundBranch;
   decoration?: GroundDecoration;
+  /** The screen's scroll, for a plank that moves up with the list (CLI-039). */
+  scrollY?: Animated.Value;
 }) {
   const tablet = useIsTablet();
+  const narrow = useWindowDimensions().width < 360;
   const scale = tablet ? 1.3 : 1;
+  const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  // CLI-039, STB-023: on a phone, smaller where it would reach the words beside
+  // it: her name on a narrow one, the line under her name on the others.
+  const plankRoom = insetTop + underTitle + (narrow ? 0 : nameLine);
+  const plankScale = tablet
+    ? scale
+    : Math.min(scale, plankRoom / (plankTop + plankWidth / illustrationAspect.plank));
   const { right, top, width } = branch ?? {
-    right: -20 * scale,
-    top: 30 * scale,
-    width: 112 * scale,
+    right: cornerBranch.right * scale,
+    top: cornerBranch.top * scale,
+    width: cornerBranch.width * scale,
   };
 
   return (
@@ -76,16 +103,20 @@ export function Ground({
         />
       ) : null}
       {decoration === "plank" ? (
-        <Image
+        <Animated.Image
           source={illustrations.plank}
           style={[
             styles.decoration,
             styles.faint,
             {
-              height: (128 * scale) / illustrationAspect.plank,
-              right: -34 * scale,
-              top: 12 * scale,
-              width: 128 * scale,
+              height: (plankWidth * plankScale) / illustrationAspect.plank,
+              right: -34 * plankScale,
+              top: plankTop * plankScale,
+              // Never `transform: undefined`: Animated hands it on as null, and React Native throws.
+              ...(scrollY === undefined
+                ? null
+                : { transform: [{ translateY: Animated.multiply(scrollY, -1) }] }),
+              width: plankWidth * plankScale,
             },
           ]}
           testID="ground-decoration-plank"

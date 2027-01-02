@@ -29,7 +29,7 @@ export function LoadingState({
         accessibilityLabel={label}
         accessibilityRole="progressbar"
         accessible
-        style={[styles.area, styles.own]}
+        style={styles.own}
       >
         {children}
       </View>
@@ -57,5 +57,6 @@ export function LoadingState({
 
 const styles = StyleSheet.create({
   area: { alignSelf: "stretch", flex: 1, gap: spacing.md },
-  own: { gap: spacing.smLg },
+  // In a column as tall as its content a share of the height is none.
+  own: { alignSelf: "stretch", flexGrow: 1, gap: spacing.smLg },
 });

@@ -202,11 +202,9 @@ export function LoginScreen({
                 {rejected === null ? null : unconfirmed ? (
                   <UnconfirmedEmailStrip onResend={onResendConfirmation} />
                 ) : (
-                  <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
+                  <FormAlert>El correo o la contraseña no son correctos.</FormAlert>
                 )}
-                {unanswered ? (
-                  <FormAlert surface="sheet">No pudimos entrar. Revisa tu conexión.</FormAlert>
-                ) : null}
+                {unanswered ? <FormAlert>No pudimos entrar. Revisa tu conexión.</FormAlert> : null}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
                     message={waitMessage}

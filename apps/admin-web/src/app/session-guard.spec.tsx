@@ -34,7 +34,7 @@ describe("admin session guard", () => {
     server.use(...signedInHandlers(), ...emptyPageHandlers());
     renderAdmin("/horario/nutricion");
 
-    expect(await heading("Nutrición")).toBeInTheDocument();
+    expect(await heading("Evaluaciones")).toBeInTheDocument();
     expect(
       screen.getByRole("navigation", { name: "Secciones" }),
     ).toBeInTheDocument();

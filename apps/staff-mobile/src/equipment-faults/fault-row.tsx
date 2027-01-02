@@ -33,7 +33,12 @@ export function FaultRow({
       testID={`fault-${issue.id}`}
     >
       <View style={styles.head}>
-        <Text style={styles.title} tone={tone} variant="titulo-fila">
+        {/* R11: a fault that opens says it in the links' rose. */}
+        <Text
+          style={styles.title}
+          tone={onPress === undefined || selected ? tone : "link"}
+          variant="titulo-fila"
+        >
           {title}
         </Text>
         <Text tone={tone} variant="secundario">

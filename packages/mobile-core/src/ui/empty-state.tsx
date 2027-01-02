@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import type { GlyphName } from "./glyph";
 import { StateScreen } from "./state-screen";
+import { tabletButtonWidth } from "./tablet-layout";
 import { spacing } from "./tokens";
 
 type IconName = GlyphName;
@@ -47,6 +48,7 @@ export function EmptyState(props: EmptyStateProps) {
   const testID = props.variant === "plain" ? undefined : props.testID;
   return (
     <StateScreen
+      flush={action !== undefined}
       icon={icon}
       illustration={illustration}
       layout={layouts[variant]}
@@ -65,5 +67,10 @@ export function EmptyState(props: EmptyStateProps) {
 }
 
 const styles = StyleSheet.create({
-  action: { marginTop: spacing.sm, minWidth: 220 },
+  action: {
+    alignSelf: "center",
+    marginTop: spacing.sm,
+    maxWidth: tabletButtonWidth,
+    width: "100%",
+  },
 });

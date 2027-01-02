@@ -211,7 +211,7 @@ describe("Mis reservas without a connection", () => {
     const hero = within(await screen.findByTestId("bookings-next-class"));
 
     state.reachable = false;
-    await fireEvent.press(hero.getByRole("button", { name: "Reprogramar" }));
+    await fireEvent.press(hero.getByRole("button", { name: "Cambiar clase" }));
     expect(await screen.findByText("No pudimos cargar las clases del día.")).toBeOnTheScreen();
 
     const before = branchReads;

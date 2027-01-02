@@ -84,7 +84,7 @@ export function ContactListScreen() {
     count === undefined ? label : `${label} · ${count}`;
   const scroll = (children: ReactNode) => (
     <FootScrollView
-      contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
+      contentContainerStyle={[bodyScroll.content, tablet && styles.tabletList]}
       refreshControl={refreshControl}
       style={bodyScroll.scroll}
     >
@@ -93,11 +93,12 @@ export function ContactListScreen() {
   );
 
   return (
-    // E-K01, E-K01T: an inner screen whose board keeps the branch.
-    <Screen decoration="rama" style={styles.screen}>
-      <BackBar onBack={() => navigation.goBack()} title="Para contactar" />
+    <Screen style={styles.screen}>
+      <BackBar tabletWidth={560} onBack={() => navigation.goBack()} title="Para contactar" />
       <View style={tablet && styles.tablet} testID="contact-list-column">
         <FilterChips
+          // STA-040: on a narrow phone the third list shows at the edge.
+          edgeToEdge={!tablet}
           label="Qué lista ver"
           onSelect={(id) => setView(id as ContactView)}
           options={[
@@ -198,4 +199,6 @@ const styles = StyleSheet.create({
   balance: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  // STA-037: the 560 column is the chips' one, with no side padding of its own.
+  tabletList: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Alert, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { biometricCopy } from "../auth/biometric-copy";
 import { useMobileIdentity } from "../auth/identity-provider";
 import { reportRecoveredError } from "../monitoring/error-reporting";
+import { AlertCard } from "../ui/alert-card";
 import { Glyph } from "../ui/glyph";
 import { SwitchTrack } from "../ui/switch-row";
 import { Text } from "../ui/text";
@@ -25,32 +26,26 @@ type BiometricSwitchRowProps = {
 export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowProps) {
   const { biometrics } = useMobileIdentity();
   const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<"blocked" | "unavailable" | null>(null);
 
   if (!biometrics.available) return null;
 
   const copy = biometricCopy();
   const label = copy.switchLabel;
   // Only Settings gives the permission back: iOS never asks the app twice.
-  const sendToSettings = () =>
-    Alert.alert(copy.blocked.title, copy.blocked.message, [
-      { style: "cancel", text: "Ahora no" },
-      {
-        onPress: () =>
-          void (
-            Platform.OS === "ios"
-              ? Linking.openSettings()
-              : Linking.sendIntent("android.settings.SECURITY_SETTINGS")
-          ).catch(reportRecoveredError),
-        text: copy.blocked.action,
-      },
-    ]);
+  const openSettings = () => {
+    setAlert(null);
+    void (
+      Platform.OS === "ios"
+        ? Linking.openSettings()
+        : Linking.sendIntent("android.settings.SECURITY_SETTINGS")
+    ).catch(reportRecoveredError);
+  };
   const toggle = async (on: boolean) => {
     if (on && biometrics.blockedBySystem) {
-      if (copy.unavailable !== null && !biometrics.permissionRefused) {
-        Alert.alert(copy.unavailable.title, copy.unavailable.message, [{ text: "Entendido" }]);
-      } else {
-        sendToSettings();
-      }
+      setAlert(
+        copy.unavailable !== null && !biometrics.permissionRefused ? "unavailable" : "blocked",
+      );
       return;
     }
     setBusy(true);
@@ -87,9 +82,33 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
       >
         <SwitchTrack on={biometrics.enabled} />
       </Pressable>
+      {/* E-F01i, C18h7: the brand's card, not the system's alert. */}
+      <AlertCard
+        actionLabel={copy.blocked.action}
+        dismissLabel="Ahora no"
+        message={copy.blocked.message}
+        onAction={openSettings}
+        onDismiss={() => setAlert(null)}
+        title={copy.blocked.title}
+        visible={alert === "blocked"}
+      />
+      {copy.unavailable === null ? null : (
+        <AlertCard
+          actionLabel="Entendido"
+          message={copy.unavailable.message}
+          onAction={() => setAlert(null)}
+          onDismiss={() => setAlert(null)}
+          title={copy.unavailable.title}
+          visible={alert === "unavailable"}
+        />
+      )}
     </View>
   );
 }
+
+/** The line over it starts with its words, as over every row of Perfil. */
+BiometricSwitchRow.rowLine = ({ appearance = "disc" }: BiometricSwitchRowProps) =>
+  (appearance === "disc" ? 40 : 24) + spacing.smLg;
 
 const styles = StyleSheet.create({
   disc: {

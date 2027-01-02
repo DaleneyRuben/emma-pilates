@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { NoticeLayer } from "./notice-layer";
+import { useTakeNoticeRoom } from "./notice-room";
 import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
@@ -45,6 +46,7 @@ export function UndoToast({
   variant?: "action" | "brief";
 }) {
   const bottom = useNoticeBottom();
+  const takeRoom = useTakeNoticeRoom();
   const expire = useEffectEvent(onExpire);
   const withAction = variant === "action";
   const lasts = durationMs ?? (withAction ? actionToastMilliseconds : 5000);
@@ -60,6 +62,7 @@ export function UndoToast({
       <View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
+        onLayout={takeRoom}
         style={[styles.toast, withAction && styles.withAction, { bottom }]}
         testID="undo-toast"
       >
@@ -69,20 +72,22 @@ export function UndoToast({
           size={big ? 20 : 18}
           strokeWidth={withAction ? 1.8 : 1.7}
         />
-        <Text style={styles.title} tone="onDark" variant={big ? "titulo-fila" : "compacto-600"}>
-          {title}
-        </Text>
-        <Pressable
-          accessibilityLabel={actionLabel}
-          accessibilityRole="button"
-          hitSlop={pill ? undefined : spacing.sm}
-          onPress={onAction}
-          style={pill ? styles.pill : withAction ? styles.link : undefined}
-        >
-          <Text tone={pill ? "ink" : "onDark"} variant={pill ? "boton-chico" : "enlace"}>
-            {actionLabel}
+        <View style={styles.words}>
+          <Text style={styles.title} tone="onDark" variant={big ? "titulo-fila" : "compacto-600"}>
+            {title}
           </Text>
-        </Pressable>
+          <Pressable
+            accessibilityLabel={actionLabel}
+            accessibilityRole="button"
+            hitSlop={pill ? undefined : spacing.sm}
+            onPress={onAction}
+            style={pill ? styles.pill : withAction ? styles.link : undefined}
+          >
+            <Text tone={pill ? "ink" : "onDark"} variant={pill ? "boton-chico" : "enlace"}>
+              {actionLabel}
+            </Text>
+          </Pressable>
+        </View>
         {withAction ? (
           <Pressable
             accessibilityLabel="Cerrar aviso"
@@ -110,7 +115,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginVertical: -spacing.smLg,
     minHeight: 44,
-    paddingHorizontal: spacing.smd,
+    // None at the left: under the title, both start at the same place (STA-036).
+    paddingRight: spacing.smd,
   },
   pill: {
     alignItems: "center",
@@ -121,7 +127,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.smLg,
   },
-  title: { flex: 1 },
+  // Under this width the title gives the action its own line. The minimum
+  // is what parts them: a basis alone shrinks beside the action.
+  title: { flexBasis: 140, flexGrow: 1, flexShrink: 1, minWidth: 140 },
   toast: {
     ...shadows.hero,
     alignItems: "center",
@@ -134,6 +142,14 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     position: "absolute",
     right: spacing.lg,
+  },
+  words: {
+    alignItems: "center",
+    columnGap: spacing.smLg,
+    flex: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    rowGap: spacing.lg,
   },
   withAction: { ...shadows.floating, paddingRight: spacing.xs },
 });

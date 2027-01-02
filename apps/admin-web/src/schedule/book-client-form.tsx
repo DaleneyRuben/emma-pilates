@@ -202,7 +202,7 @@ export function BookClientForm({
               <NeutralNotice icon="info">{failure.text}</NeutralNotice>
               <Button
                 variant="outline"
-                className="md:self-start"
+                className="min-[700px]:self-start"
                 onClick={onChooseAnotherClass}
               >
                 Elegir otra clase
@@ -214,7 +214,7 @@ export function BookClientForm({
               {failure === null ? null : (
                 <InlineError>{failure.text}</InlineError>
               )}
-              <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+              <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:items-center">
                 <Button
                   busy={book.isPending}
                   onClick={() => void confirm(picked)}

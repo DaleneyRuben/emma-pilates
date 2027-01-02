@@ -293,7 +293,7 @@ describe("Nutritionist agenda and availability", () => {
     const sheet = within(screen.getByTestId("block-change-sheet"));
     expect(sheet.getByText("¿Aplicar el cambio?")).toBeOnTheScreen();
     expect(sheet.getByText("Las 2 evaluaciones ya reservadas se mantienen.")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Aplicar cambio" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, aplicar cambio" }));
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Nuevo horario" })).toBeOnTheScreen();
@@ -342,7 +342,7 @@ describe("Nutritionist agenda and availability", () => {
 
     const sheet = within(screen.getByTestId("block-change-sheet"));
     expect(sheet.getByText("¿Quitar este horario?")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Quitar horario" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, quitar horario" }));
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Nuevo horario" })).toBeOnTheScreen();

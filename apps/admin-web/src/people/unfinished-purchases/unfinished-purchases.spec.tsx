@@ -99,7 +99,7 @@ describe("«Compras sin terminar» in Para contactar", () => {
     expect(screen.getByText("3 compras")).toBeVisible();
     expect(
       screen.getByRole("heading", {
-        name: "Subieron la foto y falta enviarla · 1",
+        name: "Falta enviar la foto · 1",
       }),
     ).toBeVisible();
     expect(
@@ -110,7 +110,7 @@ describe("«Compras sin terminar» in Para contactar", () => {
     expect(within(withPhoto).getByText("12 clases")).toBeVisible();
     expect(within(withPhoto).getByText("Bs 697")).toBeVisible();
     expect(
-      within(withPhoto).getByRole("link", { name: "Abrir WhatsApp" }),
+      within(withPhoto).getByRole("link", { name: "WhatsApp" }),
     ).toHaveAttribute(
       "href",
       expect.stringContaining("https://wa.me/59170000021?text="),

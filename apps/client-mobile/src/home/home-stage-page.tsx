@@ -188,7 +188,6 @@ export function HomeStagePage({
   closed,
   first,
   inviteHost,
-  offline,
   packagesFromPriceCentavos,
   profile,
   promotions,
@@ -202,8 +201,6 @@ export function HomeStagePage({
   first: boolean;
   /** C02j: whose code gave no free class this time. */
   inviteHost: string | undefined;
-  /** Null while there is connection. */
-  offline: ReactNode;
   packagesFromPriceCentavos: number | null | undefined;
   profile: ClientProfileDto;
   /** Null when there is none to show. */
@@ -238,7 +235,7 @@ export function HomeStagePage({
           tabletWidth={layout.side === undefined ? 720 : 1080}
           titleVariant={layout.hello}
         />
-        {offline === null && inviteHost === undefined ? null : (
+        {inviteHost === undefined ? null : (
           <View
             style={[
               styles.notices,
@@ -246,10 +243,7 @@ export function HomeStagePage({
             ]}
           >
             <View style={[styles.noticeStack, wide && styles.wideStack]}>
-              {offline}
-              {inviteHost === undefined ? null : (
-                <InactiveInviteNotice hostFirstName={inviteHost} />
-              )}
+              <InactiveInviteNotice hostFirstName={inviteHost} />
             </View>
           </View>
         )}
@@ -277,5 +271,6 @@ const styles = StyleSheet.create({
   noticeStack: { gap: spacing.md },
   screen: { paddingBottom: 0 },
   wideNotices: { alignSelf: "center", width: "100%" },
-  wideStack: { maxWidth: 460 },
+  // In the middle, over the drawing.
+  wideStack: { alignSelf: "center", maxWidth: 460, width: "100%" },
 });

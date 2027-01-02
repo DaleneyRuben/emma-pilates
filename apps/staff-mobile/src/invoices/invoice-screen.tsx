@@ -26,7 +26,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 
-import { ReviewColumn } from "../administrator/review-pieces";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -40,6 +39,7 @@ import { InvoiceSourceSheet, type InvoiceSource } from "./invoice-source-sheet";
 import type { PickedImage } from "../uploads/image-upload";
 import { loadDocumentUpload } from "../uploads/load-document-upload";
 import { loadImageUpload } from "../uploads/load-image-upload";
+import { ReviewColumn } from "../ui/review-column";
 
 const conflicts: Record<string, string> = {
   payment_voided: "Este pago fue anulado y ya no recibe factura.",
@@ -52,10 +52,6 @@ const rejected = "Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB."
 const pickerFailure = "No pudimos abrir tus archivos. Inténtalo de nuevo.";
 // FIX-049: a build made before expo-document-picker has no file picker.
 const pdfNeedsUpdate = "Para subir un PDF, actualiza la app. Mientras tanto puedes subir una foto.";
-
-// Audit 2-109: these say how the payment stands, not that something failed, so
-// only their icon is red (E-D19e, E-D22b, E-D22b2, E-D22b3).
-const plainRefusals = new Set<string>([pdfNeedsUpdate, ...Object.values(conflicts)]);
 
 const isConflict = (code: string | null): boolean => code !== null && conflicts[code] !== undefined;
 
@@ -95,7 +91,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   // E-D29: a chosen PDF goes up at once so its pages show before it is sent.
   const pdfUpload = usePickedPdfUpload(fetcher);
 
-  const header = <BackBar onBack={() => navigation.goBack()} title="Factura del pago" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Factura del pago" />;
   if (invoice.isPending) {
     return (
       <Screen style={styles.screen}>
@@ -224,7 +220,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow bordered danger={!plainRefusals.has(shownFailure)} message={shownFailure} />
+        <NoticeRow bordered danger message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the
@@ -336,7 +332,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
         footer={<OutlinedButton label="Cambiar" onPress={changeFromViewer} />}
         label="Factura elegida"
         onClose={() => setViewing(false)}
-        title="Tu factura"
+        title="Factura"
         tone="light"
         uri={picked !== null && picked.mediaType !== "application/pdf" ? picked.uri : null}
         visible={viewing}

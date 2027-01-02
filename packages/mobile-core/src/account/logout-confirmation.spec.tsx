@@ -36,7 +36,7 @@ describe("LogoutConfirmationSheet", () => {
       borderColor: "#A04640",
     });
     const sheet = within(screen.getByTestId("logout-sheet"));
-    expect(sheet.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
+    expect(sheet.getByText("Sí, cerrar sesión")).toHaveStyle({ color: "#A04640" });
   });
 
   it("keeps «Cerrar sesión» busy while the logout runs", async () => {

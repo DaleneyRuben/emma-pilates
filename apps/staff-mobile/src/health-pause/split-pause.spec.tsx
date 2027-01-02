@@ -117,7 +117,7 @@ describe("a health pause two plans share", () => {
     expect(sheet.getByText("El plan vence el dom 29 nov")).toBeOnTheScreen();
     expect(sheet.getByText("El plan vence el mar 29 dic")).toBeOnTheScreen();
     expect(sheet.getByText("Con la pausa completa, el mar 19 ene")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
     await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
     expect(bodiesTo(fetcher, "POST", `${own}/end`)).toEqual([{ version: 1 }]);
   });

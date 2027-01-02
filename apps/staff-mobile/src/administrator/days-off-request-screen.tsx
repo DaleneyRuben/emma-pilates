@@ -30,6 +30,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
 import { PersonRow } from "../ui/person-row";
+import { ReviewColumn } from "../ui/review-column";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import {
   affectedEvaluationsParams,
@@ -38,14 +39,7 @@ import {
   daysOffStateLabel,
 } from "./days-off-format";
 import { DaysOffRejectStep } from "./days-off-reject-step";
-import {
-  DataCard,
-  FailureNotice,
-  firstNameOf,
-  PersonHero,
-  ReviewColumn,
-  RowTag,
-} from "./review-pieces";
+import { DataCard, FailureNotice, firstNameOf, PersonHero, RowTag } from "./review-pieces";
 
 type Decision = "approve" | "reject";
 
@@ -85,7 +79,7 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
   };
   const frame = (title: string, body: ReactNode) => (
     <Screen style={styles.screen} testID="days-off-request">
-      <BackBar back={rejecting ? "Días libres" : undefined} onBack={back} title={title} />
+      <BackBar column back={rejecting ? "Días libres" : undefined} onBack={back} title={title} />
       <ReviewColumn>{body}</ReviewColumn>
       {done === null ? null : <BrandToast onClose={() => navigation.goBack()} title={done} />}
     </Screen>
@@ -220,9 +214,7 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
 /** «Si apruebas» only while evaluations would move; «Estado» once decided. */
 function dataRows(dayOff: DayOffDto, withEvaluations: boolean) {
   return [
-    ...(withEvaluations
-      ? [{ label: "Si apruebas", value: "avisamos a cada clienta para que elija otro horario" }]
-      : []),
+    ...(withEvaluations ? [{ label: "Si apruebas", value: "avisamos a cada clienta" }] : []),
     { label: "Motivo", value: dayOff.reason },
     ...(dayOff.state === "pending" ? [] : [{ label: "Estado", value: daysOffStateLabel(dayOff) }]),
     ...(dayOff.state === "rejected" && dayOff.rejectionReason

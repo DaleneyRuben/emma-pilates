@@ -4,6 +4,7 @@ import { StyleSheet } from "react-native";
 import { textVariants } from "@pilates/mobile-core";
 
 import { expectClosedCard } from "../block-test-support";
+import { measureCard, normalType, restoreType } from "../ui/measure-card-test-support";
 import { NextEvaluationCard } from "./next-evaluation-card";
 import { boliviaInstant, civilDateIn, upcomingEvaluation } from "./evaluation-test-support";
 
@@ -55,7 +56,7 @@ describe("NextEvaluationCard appointment", () => {
     const screen = await draw(included);
 
     const block = within(screen.getByTestId("next-evaluation"));
-    expect(block.getByText("Tu cita · en 4 días")).toHaveStyle({
+    expect(block.getByText("Tu evaluación · en 4 días")).toHaveStyle({
       ...textVariants.etiqueta,
       color: "#6A4643",
     });
@@ -88,17 +89,16 @@ describe("NextEvaluationCard appointment", () => {
 // Audit CF-11 (C15, 15T): the hero carries the cacao side figure top right;
 // the later appointment's white card has none.
 describe("NextEvaluationCard figure", () => {
-  it("draws the side figure on the hero only", async () => {
-    const hero = await draw(included);
+  afterEach(restoreType);
 
-    expect(hero.getByTestId("next-evaluation-figure", hidden)).toHaveStyle({
-      opacity: 0.9,
-      position: "absolute",
-      right: -22,
-      tintColor: "#6A4643",
-      top: 8,
-      width: 116,
-    });
+  it("draws the side figure on the hero only", async () => {
+    await normalType();
+    const hero = await draw(included);
+    await measureCard("next-evaluation", "Tu evaluación · en 4 días");
+
+    const figure = hero.getByTestId("next-evaluation-figure", hidden);
+    expect(figure).toHaveStyle({ position: "absolute" });
+    expect(figure.children[0]).toHaveStyle({ tintColor: "#6A4643" });
     expect(hero.getByTestId("next-evaluation")).toHaveStyle({ overflow: "hidden" });
     await hero.unmount();
 
@@ -124,7 +124,7 @@ describe("NextEvaluationCard hero frame", () => {
 });
 
 // 344p #3 (C13c, C13e): «Sube tu comprobante» is the solid primary under the
-// card; «Cambiar fecha · Cancelar cita» are centred Rosa profundo links.
+// card; «Cambiar evaluación · Cancelar evaluación» are centred Rosa profundo links.
 describe("NextEvaluationCard hero actions", () => {
   const unpaid = upcomingEvaluation("evaluation-2", boliviaInstant(civilDateIn(4), "09:45"), {
     included: false,
@@ -141,12 +141,14 @@ describe("NextEvaluationCard hero actions", () => {
     const cancel = screen.getByRole("button", { name: "Cancelar evaluación" });
     expect(cancel).toHaveStyle({ minHeight: 44 });
     expect(StyleSheet.flatten(cancel.props.style).backgroundColor).toBeUndefined();
-    expect(within(cancel).getByText("Cancelar cita")).toHaveStyle({
+    expect(within(cancel).getByText("Cancelar evaluación")).toHaveStyle({
       ...textVariants.enlace,
       color: "#93615D",
     });
     expect(
-      within(screen.getByRole("button", { name: "Cambiar fecha" })).getByText("Cambiar fecha"),
+      within(screen.getByRole("button", { name: "Cambiar evaluación" })).getByText(
+        "Cambiar evaluación",
+      ),
     ).toHaveStyle({ color: "#93615D" });
     expect(screen.getByTestId("evaluation-action-row")).toHaveStyle({ justifyContent: "center" });
 
@@ -162,9 +164,13 @@ describe("NextEvaluationCard hero actions", () => {
     expect(card.getByRole("button", { name: "Subir comprobante" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    expect(card.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({ borderWidth: 1.5 });
+    expect(card.getByRole("button", { name: "Cambiar evaluación" })).toHaveStyle({
+      borderWidth: 1.5,
+    });
     expect(
-      within(card.getByRole("button", { name: "Cancelar evaluación" })).getByText("Cancelar cita"),
+      within(card.getByRole("button", { name: "Cancelar evaluación" })).getByText(
+        "Cancelar evaluación",
+      ),
     ).toHaveStyle({ color: "#93615D" });
   });
 });
@@ -182,7 +188,7 @@ describe("NextEvaluationCard later appointment", () => {
       reschedulable: true,
     });
 
-  it("offers Cambiar fecha and rules the initials disc", async () => {
+  it("offers Cambiar evaluación and rules the initials disc", async () => {
     const screen = await draw(
       upcomingEvaluation("evaluation-3", boliviaInstant(civilDateIn(12), "09:00"), {
         included: false,
@@ -198,7 +204,7 @@ describe("NextEvaluationCard later appointment", () => {
     const card = screen.getByTestId("next-evaluation");
     expectClosedCard(card);
     expect(card).toHaveStyle({ gap: 6, paddingVertical: 14 });
-    expect(within(card).getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
+    expect(within(card).getByRole("button", { name: "Cambiar evaluación" })).toHaveStyle({
       backgroundColor: "#FFFDFA",
       borderColor: "#4A4A4A",
       minHeight: 44,
@@ -240,7 +246,7 @@ describe("NextEvaluationCard later appointment", () => {
     );
 
     await fireEvent.press(screen.getByRole("button", { name: "Subir comprobante" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar evaluación" }));
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
     expect(actions.onAttachReceipt).toHaveBeenCalledTimes(1);
     expect(actions.onMove).toHaveBeenCalledTimes(1);

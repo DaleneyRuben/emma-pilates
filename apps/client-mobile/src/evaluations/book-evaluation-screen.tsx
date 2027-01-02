@@ -10,14 +10,14 @@ import {
 import {
   useWideScreen,
   FadeScrollView,
-  figureOnRose,
   footerEdges,
   FooterPanel,
   formatBolivianos,
   IconRow,
   IconRowGroup,
-  illustrationAspect,
+  CardDrawing,
   illustrations,
+  useCardWords,
   NoticeRow,
   PrimaryButton,
   Screen,
@@ -34,7 +34,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
@@ -85,6 +85,7 @@ export function BookEvaluationScreen({
   const { slot } = route.params;
   const navigation = useNavigation<BookNavigation>();
   const wide = useWideScreen();
+  const { card, onCard, onText, onWords, words } = useCardWords();
   const fetcher = useClientFetcher();
   const cancelWindow = useEvaluationWindow(fetcher);
   const { offerPermission: offerPushPermission } = usePushNotifications();
@@ -185,33 +186,47 @@ export function BookEvaluationScreen({
         backLabel="Evaluación nutricional"
         fullBleed
         onBack={() => navigation.goBack()}
-        title="Confirma tu cita"
+        tabletWidth={520}
+        title="Confirma tu evaluación"
       />
-      <FadeScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 14T: the appointment in a centred 520 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={520}>
-          {/* Redesign C14: the slot as the main card, the hour first, the white plank on the right. */}
-          <View style={[styles.hero, wide && styles.heroWide]} testID="evaluation-hero">
-            <Image
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              resizeMode="contain"
+          {/* Redesign C14: the slot as the main card, the hour first, the white plank where the words leave room (rule R06). */}
+          <View
+            onLayout={onCard}
+            style={[styles.hero, wide && styles.heroWide]}
+            testID="evaluation-hero"
+          >
+            <CardDrawing
+              card={card}
+              foot={spacing.smLg}
               source={illustrations.plankWhite}
-              style={[styles.figure, wide && styles.figureWide]}
+              testID="evaluation-hero-figure"
+              top={spacing.smLg}
+              words={words}
             />
-            <Text tone="onRose" variant="etiqueta">
-              {capitalized(evaluationDate(slot.startsAt))}
-            </Text>
-            <Text style={styles.hour} tone="onRose" variant="hora-grande">
-              {clockTime(slot.startsAt)}
-            </Text>
-            <Text
-              style={[styles.heroLine, wide && styles.heroLineWide]}
-              tone="onRose"
-              variant="compacto"
-            >
-              {`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
-            </Text>
+            <View onLayout={onWords} style={styles.heroWords} testID="evaluation-hero-words">
+              <Text onTextLayout={onText("day")} tone="onRose" variant="etiqueta">
+                {capitalized(evaluationDate(slot.startsAt))}
+              </Text>
+              <Text
+                onTextLayout={onText("hour")}
+                style={styles.hour}
+                tone="onRose"
+                variant="hora-grande"
+              >
+                {clockTime(slot.startsAt)}
+              </Text>
+              <Text
+                onTextLayout={onText("detail")}
+                style={[styles.heroLine, wide && styles.heroLineWide]}
+                tone="onRose"
+                variant="compacto"
+              >
+                {`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
+              </Text>
+            </View>
           </View>
           <IconRowGroup style={styles.facts}>
             <IconRow
@@ -253,12 +268,13 @@ export function BookEvaluationScreen({
               {booking === null ? <PaymentInvoice invoice={invoice} /> : null}
             </>
           )}
-          {shownMessage !== null ? <NoticeRow danger message={shownMessage} /> : null}
         </TabletColumn>
       </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
       <FooterPanel look="ruled" testID="evaluation-footer">
-        <TabletColumn gap={spacing.smd} width={520}>
+        <TabletColumn gap={spacing.md} width={520}>
+          {/* R07: over its button, in sight however far she has scrolled. */}
+          {shownMessage !== null ? <NoticeRow danger message={shownMessage} /> : null}
           <PrimaryButton
             busy={submitting}
             disabled={!slot.included && (receipt === null || uploading || invoice.loading)}
@@ -274,27 +290,20 @@ export function BookEvaluationScreen({
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
   facts: { paddingVertical: spacing.xs },
-  figure: {
-    height: 112 / illustrationAspect.plank,
-    ...figureOnRose,
-    position: "absolute",
-    right: -14,
-    top: spacing.smLg,
-    width: 112,
-  },
   group: { ...surfaces.card, overflow: "hidden" },
   hero: {
     ...surfaces.emphasis,
-    gap: spacing.xxs,
     overflow: "hidden",
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.mdLg,
   },
   heroLine: { maxWidth: 210 },
   // 14T.
-  figureWide: { height: 124 / illustrationAspect.plank, width: 124 },
   heroLineWide: { maxWidth: 320 },
+  heroWords: { gap: spacing.xxs },
   heroWide: { paddingHorizontal: 22, paddingVertical: spacing.lg },
   hour: { marginTop: spacing.xxs },
   screen: { gap: spacing.md, paddingBottom: 0 },
+  // Down to the footer's line: the screen's gap would cut the content short of it.
+  scroll: { marginBottom: -spacing.md },
 });

@@ -193,6 +193,31 @@ function BranchSchedule({
       </NeutralNotice>
     ) : null;
 
+  const closeDaysButton = mayCloseDays ? (
+    <Button
+      variant="secondary"
+      className="border border-primario text-primario max-[699.98px]:w-full"
+      onClick={() => {
+        close();
+        setNotice(null);
+        setClosingDays(true);
+      }}
+    >
+      <CalendarX size={16} aria-hidden="true" />
+      Cerrar días
+    </Button>
+  ) : null;
+  const newClassButton = (
+    <Button
+      variant={panel.mode === "create" ? "secondary" : "primary"}
+      className={yieldingClass}
+      onClick={() => create()}
+    >
+      <Plus size={16} aria-hidden="true" />
+      Nueva clase
+    </Button>
+  );
+
   return (
     <EquipmentFlagsContext.Provider value={flagged}>
       <article className="group/semana flex flex-col gap-3 md:gap-5">
@@ -206,28 +231,9 @@ function BranchSchedule({
           actions={
             isForbidden(sessions.error) ? undefined : (
               <>
-                {mayCloseDays ? (
-                  <Button
-                    variant="secondary"
-                    className="border border-primario text-primario"
-                    onClick={() => {
-                      close();
-                      setNotice(null);
-                      setClosingDays(true);
-                    }}
-                  >
-                    <CalendarX size={16} aria-hidden="true" />
-                    Cerrar días
-                  </Button>
-                ) : null}
-                <Button
-                  variant={panel.mode === "create" ? "secondary" : "primary"}
-                  className={yieldingClass}
-                  onClick={() => create()}
-                >
-                  <Plus size={16} aria-hidden="true" />
-                  Nueva clase
-                </Button>
+                {/* On the phone, one under the other: the one used most first. */}
+                {narrow ? newClassButton : closeDaysButton}
+                {narrow ? closeDaysButton : newClassButton}
               </>
             )
           }
@@ -267,15 +273,7 @@ function BranchSchedule({
               </>
             }
             emptyWeek={
-              <EmptyState
-                title="No hay clases programadas esta semana."
-                action={
-                  <Button onClick={() => create()}>
-                    <Plus size={16} aria-hidden="true" />
-                    Nueva clase
-                  </Button>
-                }
-              />
+              <EmptyState title="No hay clases programadas esta semana." />
             }
           />
         ) : (

@@ -304,6 +304,11 @@ export function PromotionViewer({
                           label={item.headline}
                           onError={() => onImageMissing(item.id)}
                           onZoomChange={setZoomed}
+                          room={
+                            zoomed && current && body.height > 0
+                              ? { height: body.height, width }
+                              : null
+                          }
                           uri={resolve(source.url)}
                           width={image.width}
                         />

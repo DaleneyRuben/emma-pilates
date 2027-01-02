@@ -31,7 +31,7 @@ export function ReviewObserveSheet({
   return (
     <ConfirmationSheet
       busy={busy}
-      confirmDisabledReason={trimmed === "" ? "Escribe el motivo." : undefined}
+      confirmDisabledReason={trimmed === "" ? "Escribe el motivo" : undefined}
       confirmLabel="El dinero no llegó"
       confirmTestID="observe-confirm"
       onConfirm={() => onObserve(trimmed)}

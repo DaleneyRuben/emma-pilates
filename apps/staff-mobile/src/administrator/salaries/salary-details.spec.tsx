@@ -85,6 +85,7 @@ describe("a salary's details", () => {
     expect(list().getByRole("button", { name: /Sueldos/ })).toBeOnTheScreen();
     expect(list().getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" })).toHaveStyle({
       backgroundColor: "#93615D",
+      borderRadius: 16,
       // 344u: filled, the row keeps 16 pt inside.
       paddingHorizontal: 16,
     });

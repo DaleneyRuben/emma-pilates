@@ -60,12 +60,12 @@ function PurchaseActions({
   const mark = useMarkPurchaseContacted();
   const href = purchaseWhatsAppHref(purchase);
   return (
-    <span className="flex flex-wrap items-center gap-2 md:min-w-[392px] md:justify-end">
+    <span className="flex flex-wrap items-center gap-2 min-[1180px]:w-[25.5rem] md:justify-end">
       {href === null ? null : (
         <Button asChild variant="neutral" size="sm">
           <a href={href} target="_blank" rel="noreferrer">
             <MessageSquare size={16} aria-hidden="true" />
-            Abrir WhatsApp
+            WhatsApp
           </a>
         </Button>
       )}
@@ -173,18 +173,15 @@ function PurchaseNotice({
       return <InlineError>{words}</InlineError>;
     case "not-undone":
       return (
-        <InlineError>
-          <span className="flex items-center gap-2.5">
-            <span className="min-w-0 flex-1">{words}</span>
-            <TextLink
-              danger
-              className="-my-3 shrink-0 px-1.5"
-              onClick={() => onUndo(notice.name, notice.purchaseIntentId)}
-            >
-              Reintentar
-            </TextLink>
-          </span>
-        </InlineError>
+        <div className="flex flex-col items-start gap-2.5">
+          <InlineError className="self-stretch">{words}</InlineError>
+          <Button
+            size="sm"
+            onClick={() => onUndo(notice.name, notice.purchaseIntentId)}
+          >
+            Reintentar
+          </Button>
+        </div>
       );
     case "marked":
       return (
@@ -291,7 +288,7 @@ function PurchaseGroups({
         envían su comprobante o pasan 3 días.
       </NeutralNotice>
       <PurchaseGroup
-        title="Subieron la foto y falta enviarla"
+        title="Falta enviar la foto"
         purchases={items.filter((item) => item.hasReceipt)}
         {...events}
       />

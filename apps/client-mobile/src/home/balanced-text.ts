@@ -1,3 +1,5 @@
+import { wholeFigures } from "@pilates/mobile-core";
+
 /** The longest second line that still fits the narrowest phone with large type. */
 const longestTail = 26;
 
@@ -7,7 +9,9 @@ const longestTail = 26;
  * half is tied with no-break spaces, so say the plain text to screen readers.
  * `tail` is the longest second half its own box holds in one line.
  */
-export function balancedText(text: string, tail = longestTail): string {
+export function balancedText(words: string, tail = longestTail): string {
+  // The cut never falls inside a figure or a date.
+  const text = wholeFigures(words);
   const middle = text.length / 2;
   const spaces = [...text.matchAll(/ /g)].map(({ index }) => index);
   const [cut] = [...spaces].sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));

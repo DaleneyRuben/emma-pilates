@@ -56,7 +56,8 @@ function Field({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    // A longer name beside it leaves the boxes level.
+    <div className="flex flex-col justify-end gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
@@ -195,7 +196,7 @@ export function SimulatorPage() {
       />
       <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby={assumptionsId} className={cardClass}>
-          <h2 id={assumptionsId} className="tipo-etiqueta text-texto">
+          <h2 id={assumptionsId} className="tipo-titulo-seccion text-texto">
             Tus supuestos
           </h2>
           <div className="grid gap-3.5 md:grid-cols-2">

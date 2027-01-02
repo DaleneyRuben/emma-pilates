@@ -239,11 +239,13 @@ function PdfInvoiceViewer({
           >
             {page === undefined &&
             (rest[index - 1]?.isError === true || rest[index - 1]?.fetchStatus === "paused") ? (
-              <QueryFailure
-                label="No pudimos mostrar la factura."
-                onRetry={() => void rest[index - 1]?.refetch()}
-                variant="card"
-              />
+              <View style={styles.failedPage}>
+                <QueryFailure
+                  label="No pudimos mostrar la factura."
+                  onRetry={() => void rest[index - 1]?.refetch()}
+                  variant="card"
+                />
+              </View>
             ) : page === undefined ? (
               <View style={styles.pendingPage}>
                 <ActivityIndicator color={colors.primary} />
@@ -332,6 +334,8 @@ const styles = StyleSheet.create({
   },
   pagelessNote: { maxWidth: 300, textAlign: "center" },
   // Follow-up 341a: a white card with the Rosa arcilla rule and the card shadow.
+  // The sentence and its button stand off the page's edges.
+  failedPage: { padding: spacing.lg },
   pageFrame: {
     ...shadows.card,
     backgroundColor: colors.card,

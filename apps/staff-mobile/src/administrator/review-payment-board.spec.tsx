@@ -48,7 +48,7 @@ const review = (id: string, clientName: string) => ({
 // Board E-D04 (decision 5.5): no state on the hero, the facts as rows with
 // their icon on a disc, the breakdown folded under «Ver desglose», and
 // «Confirmar pago» / «Rechazar» in the pinned «pie de acción».
-describe("Confirmar pago as the board draws it", () => {
+describe("Revisar pago as the board draws it", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -77,7 +77,7 @@ describe("Confirmar pago as the board draws it", () => {
     );
     await openToConfirm(screen);
     await fireEvent.press(
-      await screen.findByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }),
+      await screen.findByRole("button", { name: /^Revisar pago de Carla Mendoza/ }),
     );
 
     await waitFor(() => expect(screen.getByTestId("review-facts")).toBeOnTheScreen());

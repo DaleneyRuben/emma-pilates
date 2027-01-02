@@ -141,18 +141,15 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
+        // The ended purchase is a centred column.
+        tabletWidth={current === null && over ? 480 : undefined}
         title="Pago por transferencia"
       />
     </>
   );
 
   if (current === null && (intent.isPending || alreadySent || (over && payment.isLoading))) {
-    return (
-      <Screen style={styles.screen}>
-        {header}
-        <PaymentLoading />
-      </Screen>
-    );
+    return <PaymentLoading onBack={() => navigation.goBack()} />;
   }
   if (current === null && over) {
     return (

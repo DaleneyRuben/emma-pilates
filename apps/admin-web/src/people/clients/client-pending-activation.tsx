@@ -140,7 +140,6 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
             No pudimos comprobar su enlace de activación.
           </InlineError>
           <Button
-            variant="neutral"
             size="sm"
             busy={invitation.isFetching}
             onClick={() => void invitation.refetch()}

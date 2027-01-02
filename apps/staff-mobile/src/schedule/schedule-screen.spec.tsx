@@ -13,6 +13,7 @@ import {
   until,
 } from "../assistant/assistant-fixtures";
 import { roster, rosterPath } from "./class-roster-fixtures";
+import { measureCard } from "../card-drawing-test-support";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -60,9 +61,11 @@ describe("Horario (v2 HOR boards)", () => {
     expect(hero.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(hero.getByTestId("schedule-session-session-1")).toBeOnTheScreen();
     // Audit E31 (E-H01, rule 13): «Próxima» draws the class on its right.
+    const restore = await measureCard(hero.getByText(/ · Reformer Pilates$/));
     expect(
       hero.getByTestId("schedule-session-session-1-figure", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    await restore();
     expect(screen.queryByText("6 lugares libres")).toBeNull();
     // E-H01: no «Clases · Evaluaciones» for the Assistant.
     expect(screen.queryByRole("tab", { name: "Evaluaciones" })).toBeNull();
@@ -171,10 +174,10 @@ describe("Horario (v2 HOR boards)", () => {
     await fireEvent.press(screen.getByTestId("tab-schedule"));
 
     const emma = await screen.findByTestId("schedule-session-session-2");
-    expect(within(emma).getByText("Emma Vargas · 50 min")).toBeOnTheScreen();
+    expect(within(emma).getByText("Emma Vargas")).toBeOnTheScreen();
     expect(within(emma).queryByLabelText("Foto de Emma Vargas")).toBeNull();
     const andrea = screen.getByTestId("schedule-session-session-3");
-    expect(within(andrea).getByText("Andrea Suárez · 50 min")).toBeOnTheScreen();
+    expect(within(andrea).getByText("Andrea Suárez")).toBeOnTheScreen();
     expect(within(andrea).queryByText("AS")).toBeNull();
   });
 
@@ -272,7 +275,7 @@ describe("Horario (v2 HOR boards)", () => {
     expect(screen.getByText("1 cancelada por pocas reservas")).toBeOnTheScreen();
   });
 
-  it("reads the length and the waitlist to a screen reader", async () => {
+  it("reads the waitlist to a screen reader", async () => {
     const screen = await render(
       <App
         runtime={createStaffRuntime(
@@ -289,7 +292,7 @@ describe("Horario (v2 HOR boards)", () => {
 
     expect(await screen.findByTestId("schedule-session-session-1")).toHaveProp(
       "accessibilityLabel",
-      expect.stringMatching(/, 50 min, 2 en espera, Próxima/),
+      expect.stringMatching(/, 2 en espera, Próxima/),
     );
   });
 

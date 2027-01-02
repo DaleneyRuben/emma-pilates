@@ -128,7 +128,7 @@ describe("Client copy from the Studio Settings", () => {
     });
   });
 
-  it("offers Reprogramar and Cancelar reserva for a booking inside a longer window", async () => {
+  it("offers Cambiar clase and Cancelar reserva for a booking inside a longer window", async () => {
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
       "/api/v1/clients/current/subscription": () => jsonResponse(active),
@@ -149,7 +149,7 @@ describe("Client copy from the Studio Settings", () => {
     await waitFor(() => {
       expect(screen.getByText(/ · faltan menos de 30 h$/)).toBeOnTheScreen();
     });
-    expect(screen.getByRole("button", { name: "Reprogramar" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar clase" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
   });
 });

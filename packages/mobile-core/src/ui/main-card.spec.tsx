@@ -51,14 +51,6 @@ describe("MainCard", () => {
     expect(onLink).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the drawing out of the screen reader and under the text", async () => {
-    const screen = await render(card());
-
-    const figure = screen.getByTestId("hero-figure", { includeHiddenElements: true });
-    expect(figure).toHaveStyle({ position: "absolute", width: 200 });
-    expect(figure).toHaveProp("accessibilityElementsHidden", true);
-  });
-
   // Round 4 (E-I14): a white tag above the title, and a line with no icon.
   it("draws a white tag above the title and a line without an icon", async () => {
     const screen = await render(

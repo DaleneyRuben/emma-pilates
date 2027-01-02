@@ -20,6 +20,7 @@ import {
 } from "./salary-format";
 import { useStaffPay } from "./use-staff-pay";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
+import { ReviewColumn, useColumnWidth } from "../../ui/review-column";
 
 /**
  * E-D35: «Evaluaciones · 13 hechas · 1 faltó» (or the Trainer's classes, the
@@ -28,6 +29,7 @@ import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
  */
 export function SalaryLinesScreen({ route }: { route: { params: { statementId: string } } }) {
   const navigation = useNavigation();
+  const columnWidth = useColumnWidth();
   const backLabel = usePreviousScreenLabel();
   const pay = useStaffPay();
   const row =
@@ -41,6 +43,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
         eyebrow={row?.statement.staffMemberName}
         eyebrowBare
         onBack={() => navigation.goBack()}
+        tabletWidth={columnWidth}
         title={(row === undefined ? null : salaryLinesRow(row))?.label ?? "Detalle"}
       />
       {row === undefined ? (
@@ -50,22 +53,24 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
           <QueryFailure label="No pudimos cargar el sueldo." onRetry={() => void pay.refetch()} />
         )
       ) : (
-        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <RowCard inset={"fact"} testID="salary-lines">
-            {shownSalaryLines(row).map((line, index) => (
-              // Lines have no identity of their own; their order is the statement's.
-              <View key={index} style={styles.row}>
-                <Text style={styles.detail} variant="cuerpo">
-                  {salaryLineDetail(line)}
-                </Text>
-                <Text variant="titulo-fila">{formatMoney(line.amountCentavos)}</Text>
-              </View>
-            ))}
-          </RowCard>
-          {salaryLinesNote(row) === null ? null : (
-            <SoftNote icon="info" message={salaryLinesNote(row) ?? ""} />
-          )}
-        </FootScrollView>
+        <ReviewColumn>
+          <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+            <RowCard inset={"fact"} testID="salary-lines">
+              {shownSalaryLines(row).map((line, index) => (
+                // Lines have no identity of their own; their order is the statement's.
+                <View key={index} style={styles.row}>
+                  <Text style={styles.detail} variant="cuerpo">
+                    {salaryLineDetail(line)}
+                  </Text>
+                  <Text variant="titulo-fila">{formatMoney(line.amountCentavos)}</Text>
+                </View>
+              ))}
+            </RowCard>
+            {salaryLinesNote(row) === null ? null : (
+              <SoftNote icon="info" message={salaryLinesNote(row) ?? ""} />
+            )}
+          </FootScrollView>
+        </ReviewColumn>
       )}
     </Screen>
   );

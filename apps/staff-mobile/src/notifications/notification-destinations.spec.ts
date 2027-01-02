@@ -20,7 +20,7 @@ describe("staffNotificationDestination", () => {
     ]);
   });
 
-  // Decision 5.1 (E-D39): a payment's notice opens Confirmar pago in its queue.
+  // Decision 5.1 (E-D39): a payment's notice opens Revisar pago in its queue.
   it("opens the submitted payment for the Administrator, in the queue", () => {
     expect(staffNotificationDestination("administrator", "payment", paymentId)).toEqual([
       "PaymentsTab",
@@ -191,7 +191,7 @@ describe("staffNotificationDestination", () => {
       },
     );
 
-    it("opens the reported sale, not Confirmar pago, for «Venta con error» (E-D43)", () => {
+    it("opens the reported sale, not Revisar pago, for «Venta con error» (E-D43)", () => {
       expect(
         staffNotificationDestination(
           "administrator",

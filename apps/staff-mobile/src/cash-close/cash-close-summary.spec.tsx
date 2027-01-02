@@ -21,7 +21,8 @@ describe("CashCloseSummary", () => {
   it("draws «Faltan Bs 10» on the 600 main card", async () => {
     const screen = await render(<CashCloseSummary close={close} root />);
 
-    expect(screen.getByLabelText("Faltan Bs 10")).toHaveStyle({
+    // The card; the figure inside it says the same words.
+    expect(screen.getAllByLabelText("Faltan Bs 10")[0]).toHaveStyle({
       backgroundColor: colors.emphasis,
       borderRadius: radii.hero,
     });

@@ -77,12 +77,17 @@ export function useReferralCode(
     },
     setFocused,
     setRefused,
-    setTyped,
+    /** Another code is another answer: the last refusal was about the one before. */
+    setTyped(next: string) {
+      setTyped(next);
+      setRefused(false);
+    },
     /** The copied code (C01b8) marks its own answer. */
     use(code: string, answer: AcquisitionChannelChoice) {
       setChannel(answer);
       setOpen(true);
       setTyped(code);
+      setRefused(false);
     },
   };
 }

@@ -1,12 +1,12 @@
 import type { AdminFeedbackDto } from "@pilates/api-contracts";
 
-import { senderLine } from "./comment-words";
+import { senderRole } from "./comment-words";
 
 const line = (role: string, senderGender: string | null) =>
-  senderLine({ role, senderGender, senderEmail: "diego@example.com" } as AdminFeedbackDto);
+  senderRole({ role, senderGender } as AdminFeedbackDto);
 
 // Walkthrough finding 118: a Role reads in the person's gender everywhere.
-describe("senderLine", () => {
+describe("senderRole", () => {
   it.each([
     ["coordinator", "male", "Coordinador"],
     ["coordinator", "female", "Coordinadora"],
@@ -17,6 +17,6 @@ describe("senderLine", () => {
     ["trainer", null, "Instructora"],
     ["client", null, "Clienta"],
   ])("names a %s whose profile says %s", (role, gender, label) => {
-    expect(line(role, gender)).toBe(`${label} · diego@example.com`);
+    expect(line(role, gender)).toBe(label);
   });
 });

@@ -11,10 +11,14 @@ const at = (civilDate: string, time: string) => `${civilDate}T${time}:00.000-04:
 
 describe("evaluation appointment format", () => {
   it("counts the days to her appointment, with hoy and mañana", () => {
-    expect(appointmentLead(at("2026-11-19", "18:00"), "2026-11-19")).toBe("Tu cita · hoy");
-    expect(appointmentLead(at("2026-11-20", "07:00"), "2026-11-19")).toBe("Tu cita · mañana");
-    expect(appointmentLead(at("2026-11-23", "09:45"), "2026-11-19")).toBe("Tu cita · en 4 días");
-    expect(appointmentLead(at("2026-12-02", "09:45"), "2026-11-19")).toBe("Tu cita · en 13 días");
+    expect(appointmentLead(at("2026-11-19", "18:00"), "2026-11-19")).toBe("Tu evaluación · hoy");
+    expect(appointmentLead(at("2026-11-20", "07:00"), "2026-11-19")).toBe("Tu evaluación · mañana");
+    expect(appointmentLead(at("2026-11-23", "09:45"), "2026-11-19")).toBe(
+      "Tu evaluación · en 4 días",
+    );
+    expect(appointmentLead(at("2026-12-02", "09:45"), "2026-11-19")).toBe(
+      "Tu evaluación · en 13 días",
+    );
   });
 
   it("writes the short day with a capital weekday", () => {

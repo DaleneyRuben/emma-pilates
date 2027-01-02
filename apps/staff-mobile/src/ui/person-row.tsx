@@ -14,6 +14,8 @@ import {
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { EmailLine } from "./email-line";
+
 /**
  * A person in a Lino list group: initials on Palo de rosa (or the `face` given, such as a
  * Client's `ClientFace`, finding n.º 30), the name over one quiet line, an
@@ -25,18 +27,18 @@ export function PersonRow({
   amount,
   detail,
   detailIcon,
-  detailLines = 1,
+  detailLines = 2,
   detailSecond,
   detailSecondIcon,
   detailSecondLines = 1,
   detailSecondStrong = false,
   detailStrong = false,
+  email,
   face,
   foot,
   name,
   onPress,
   selected = false,
-  squareSelected = false,
   testID,
   trailing,
 }: {
@@ -45,9 +47,9 @@ export function PersonRow({
   detail?: string;
   /** A line icon before the quiet line, such as Sueldos' «Pagado el 25 nov» check. */
   detailIcon?: GlyphName;
-  /** How many lines the quiet line may take: Facturas' NIT and plan need two (E-D16). */
+  /** How many lines the quiet line may take (STA-031): Facturas' NIT and plan need three with large letters. */
   detailLines?: number;
-  /** A second quiet line, such as the search results' email under the phone (audit SG-16). */
+  /** A second quiet line. */
   detailSecond?: string;
   /** Follow-up 329: a glyph before the second line, as «Revisados»' ✓ or ✕. */
   detailSecondIcon?: GlyphName;
@@ -57,14 +59,14 @@ export function PersonRow({
   detailSecondStrong?: boolean;
   /** The quiet line in `compacto-600` (audit SD-02), for a standing that needs her (E-D31's «QR con problema»). */
   detailStrong?: boolean;
+  /** Her email under the quiet line, whole on its own (audit SG-16, STA-026). */
+  email?: string;
   face?: ReactNode;
   /** A long tag under the text, 2 pt under its last line (tester BUG8, E-D02d). */
   foot?: ReactNode;
   name: string;
   onPress?: () => void;
   selected?: boolean;
-  /** Sueldos' open row is square, its words 12 inside (E-D31T, E-D32T). */
-  squareSelected?: boolean;
   testID?: string;
   trailing?: ReactNode;
 }) {
@@ -124,6 +126,7 @@ export function PersonRow({
             </Text>
           </View>
         )}
+        {email === undefined ? null : <EmailLine email={email} tone={tone} />}
         {foot === undefined ? null : (
           <View style={styles.foot} testID={testID === undefined ? undefined : `${testID}-foot`}>
             {foot}
@@ -155,7 +158,7 @@ export function PersonRow({
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        selected && [chipStyles.boxSelected, styles.selected, squareSelected && styles.square],
+        selected && [chipStyles.boxSelected, styles.selected],
         pressed && styles.pressed,
       ]}
       testID={testID}
@@ -214,5 +217,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   selected: { borderRadius: radii.chosenRow, paddingHorizontal: spacing.lg },
-  square: { borderRadius: 0, paddingHorizontal: spacing.md },
 });

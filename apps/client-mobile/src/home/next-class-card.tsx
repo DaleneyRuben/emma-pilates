@@ -31,17 +31,15 @@ export function NextClassCard({
   compact = false,
   onPress,
   quiet = false,
-  wide = false,
 }: {
   booking: UpcomingBookingDto;
   compact?: boolean;
   onPress: () => void;
   quiet?: boolean;
-  /** 02T on an iPad: the larger drawing. */
-  wide?: boolean;
 }) {
   const today = useBoliviaDay();
   const day = classDayWord(booking.startsAt, today);
+  const away = daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today);
   const lead = "Tu próxima clase";
   const eyebrow = `${lead} · ${day}`;
   // 19A: at 320 pt and with large type the day takes its own line, without the dot.
@@ -54,21 +52,11 @@ export function NextClassCard({
       <MainCard
         compact={compact}
         eyebrow={eyebrow}
-        figure={
-          compact
-            ? { right: -30, source: classFigureWhite(booking.classTypeName), width: 170 }
-            : wide
-              ? {
-                  bottom: 56,
-                  right: -40,
-                  source: classFigureWhite(booking.classTypeName),
-                  width: 230,
-                }
-              : { source: classFigureWhite(booking.classTypeName), width: 200 }
-        }
+        figure={{ source: classFigureWhite(booking.classTypeName) }}
         lines={[{ icon: "pin", text: place }]}
         link={{ label: "Ver mi reserva", onPress, testID: "home-next-class-link" }}
-        pill={daysUntilLabel(boliviaCivilDate(new Date(booking.startsAt)), today)}
+        // «Hoy» and «Mañana» are already over the hour.
+        pill={away.toLowerCase() === day ? undefined : away}
         testID="home-next-class"
         title={title}
         titleIsHour

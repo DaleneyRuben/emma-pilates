@@ -69,12 +69,14 @@ describe("the Assistant's booking toast after a cancellation", () => {
     // E-R08: outside the window the class goes back to her plan; the X closes it.
     const sheet = within(await screen.findByTestId("assistant-cancel-booking-sheet"));
     expect(sheet.getByText("¿Cancelar esta reserva de Lucía Fernández?")).toBeOnTheScreen();
-    expect(sheet.getByText("La clase vuelve a su plan.")).toBeOnTheScreen();
+    // R13: which class and what happens, each on its row.
+    expect(sheet.getAllByTestId("sheet-fact")).toHaveLength(2);
+    expect(sheet.getByText("La clase vuelve a su plan")).toBeOnTheScreen();
     expect(
       sheet.getByText(`Reformer Pilates · ${formatTitleDate(startsAt)}, 10:00`),
     ).toBeOnTheScreen();
     expect(sheet.queryByText(/le avisamos/)).toBeNull();
-    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar la reserva" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar reserva" }));
 
     await waitFor(() => expect(screen.getByText("No tiene reservas próximas")).toBeOnTheScreen());
     expect(screen.queryByText("Reserva confirmada")).toBeNull();

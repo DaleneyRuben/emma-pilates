@@ -80,7 +80,7 @@ export function HomePage() {
       ) : (
         <>
           {selectedBranch === undefined ? (
-            <div className="grid md:max-w-[420px]">{summary}</div>
+            <div className="grid">{summary}</div>
           ) : (
             <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-5">
               <TodayHero

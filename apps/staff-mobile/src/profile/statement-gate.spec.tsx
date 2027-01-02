@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 
 import { StatementGate } from "./statement-gate";
 import type { useOwnPay } from "./use-own-pay";
@@ -16,12 +17,13 @@ describe("StatementGate", () => {
   it("draws the side figure when the statement is no longer there", async () => {
     const pay = { loaded: { payments: [], statements: [] }, pending: false, retry: jest.fn() };
     const screen = await render(
-      <StatementGate header={null} pay={pay as unknown as Pay} statementId="statement-gone">
+      <StatementGate back="Mis pagos" pay={pay as unknown as Pay} statementId="statement-gone">
         {() => <></>}
       </StatementGate>,
     );
 
     expect(screen.getByText("Este pago ya no está")).toBeOnTheScreen();
+    expect(screen.getByText("Mis pagos")).toBeOnTheScreen();
     expect(screen.queryByText(/^Puede que administración/)).toBeNull();
     expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({
@@ -33,12 +35,31 @@ describe("StatementGate", () => {
     ).toBeNull();
   });
 
+  // STA-034 (rule R01): alone on a tablet, the way back starts with the column.
+  it("starts «Mis pagos» where the centred column starts", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 820, scale: 2, width: 1180 });
+    const pay = { loaded: { payments: [], statements: [] }, pending: false, retry: jest.fn() };
+    const screen = await render(
+      <StatementGate back="Mis pagos" pay={pay as unknown as Pay} statementId="statement-gone">
+        {() => <></>}
+      </StatementGate>,
+    );
+
+    expect(screen.getByTestId("back-bar-block-content")).toHaveStyle({
+      alignSelf: "center",
+      maxWidth: 560,
+    });
+    jest.restoreAllMocks();
+  });
+
   // E-M06i: «No pudimos cargar tu pago.» in red, with «Reintentar».
   it("says her pay could not load", async () => {
     const retry = jest.fn();
     const pay = { loaded: null, pending: false, retry };
     const screen = await render(
-      <StatementGate header={null} pay={pay as unknown as Pay} statementId="statement-1">
+      <StatementGate back="Mis pagos" pay={pay as unknown as Pay} statementId="statement-1">
         {() => <></>}
       </StatementGate>,
     );

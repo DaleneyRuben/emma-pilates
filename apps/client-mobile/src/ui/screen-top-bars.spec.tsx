@@ -7,7 +7,6 @@ import { SessionDetailScreen } from "../booking/session-detail-screen";
 import { ClientFetcherContext } from "../client-fetcher";
 import { BookEvaluationScreen } from "../evaluations/book-evaluation-screen";
 import { EvaluationAvailabilityScreen } from "../evaluations/evaluation-availability-screen";
-import { PaymentScreen } from "../payments/payment-screen";
 import { PaymentStatusScreen } from "../payments/payment-status-screen";
 import { PlanDetailScreen } from "../plans/plan-detail-screen";
 import { CloseAccountScreen } from "../profile/close-account-screen";
@@ -54,15 +53,13 @@ const slot = {
   startsAt: "2026-10-05T13:00:00.000Z",
 };
 
-// 12 «Mi plan» draws its own header (follow-up 361). EncabezadoA (FIX-089): each screen's own name, never the parent's, in the
+// 10 «Pago» and 12 «Mi plan» draw their own header (follow-up 361). EncabezadoA (FIX-089): each screen's own name, never the parent's, in the
 // shared 30 pt Lora title under the back arrow.
 const screens: [string, ComponentType<never>, object, string][] = [
-  ["04", SessionDetailScreen as ComponentType<never>, { sessionId: "session-1" }, "Clase"],
-  ["06", RescheduleScreen as ComponentType<never>, { booking }, "Reprogramar clase"],
+  ["06", RescheduleScreen as ComponentType<never>, { booking }, "Cambiar clase"],
   ["09", PlanDetailScreen as ComponentType<never>, { planId: "plan-1" }, "Detalle del plan"],
-  ["10", PaymentScreen as ComponentType<never>, {}, "Pago por transferencia"],
   ["13", EvaluationAvailabilityScreen as ComponentType<never>, {}, "Evaluación nutricional"],
-  ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu cita"],
+  ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu evaluación"],
   ["22", EditProfileScreen as ComponentType<never>, {}, "Editar perfil"],
   ["24", CloseAccountScreen as ComponentType<never>, {}, "Cerrar mi cuenta"],
 ];
@@ -92,6 +89,26 @@ describe("The Client screens' top bar", () => {
       fontSize: textVariants["titulo-pagina"].fontSize,
     });
     expect(screen.getAllByLabelText(title)).toHaveLength(1);
+  });
+
+  // C04a (UI audit): «Clase» stood there only while it loaded, and the card moved up as it left.
+  it("04 keeps only the way back while the class loads, and says so aloud", async () => {
+    mockNavigationState = { index: 1, routes: [{ name: "Browse" }, { name: "SessionDetail" }] };
+    const screen = await render(
+      <MobileQueryProvider>
+        <ClientFetcherContext.Provider value={pending}>
+          <SessionDetailScreen route={{ params: { sessionId: "session-1" } }} />
+        </ClientFetcherContext.Provider>
+      </MobileQueryProvider>,
+    );
+
+    const bar = screen.getByTestId("screen-top-bar");
+    expect(within(bar).getByLabelText("Volver a Reservar")).toBeOnTheScreen();
+    expect(within(bar).queryByTestId("screen-top-bar-title-row")).toBeNull();
+    expect(screen.queryByText("Clase")).toBeNull();
+    expect(screen.getByRole("progressbar", { name: "Cargando clase" })).toBeOnTheScreen();
+    // The same room over the card as the loaded class.
+    expect(screen.getByTestId("session-detail-loading")).toHaveStyle({ paddingTop: 2 });
   });
 
   it("11 draws the shared bar, not a lone back link, when the payment is missing", async () => {

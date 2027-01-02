@@ -5,6 +5,7 @@ import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { measureCard } from "../card-drawing-test-support";
 import { preClassMarksKey } from "./pre-class-marks";
 
 jest.setTimeout(20_000);
@@ -18,11 +19,11 @@ const bookings = [
 ];
 
 // A class `offset` minutes from now that lasts an hour.
-async function openRoster(offset: number, roster: unknown[] = bookings) {
+async function openRoster(offset: number, roster: unknown[] | null = bookings) {
   const startsAt = new Date(Date.now() + offset * minute).toISOString();
   const endsAt = new Date(Date.now() + (offset + 60) * minute).toISOString();
   const session = {
-    bookedCount: roster.length,
+    bookedCount: (roster ?? bookings).length,
     branchName: "Achumani",
     capacity: 8,
     classTypeName: "Mat Pilates",
@@ -33,7 +34,7 @@ async function openRoster(offset: number, roster: unknown[] = bookings) {
   const fetcher = routeFetcher({
     "/api/v1/trainer/sessions": () => jsonResponse([session]),
     "/api/v1/trainer/sessions/session-1/roster": () =>
-      jsonResponse({ ...session, bookings: roster }),
+      roster === null ? jsonResponse({}, 500) : jsonResponse({ ...session, bookings: roster }),
     "POST /api/v1/sessions/session-1/attendance": () => new Response(null, { status: 201 }),
     "/api/v1/staff-members/current": () =>
       jsonResponse({
@@ -50,7 +51,7 @@ async function openRoster(offset: number, roster: unknown[] = bookings) {
   await fireEvent.press(
     await screen.findByRole(/^(button|link)$/, { name: /^(Próxima[^:]*: )?Mat Pilates,/ }),
   );
-  await screen.findByTestId("roster-block");
+  await screen.findByTestId(roster === null ? "roster-failure" : "roster-block");
   return { endsAt, fetcher, screen, startsAt };
 }
 
@@ -76,9 +77,13 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
     // Audit E32 (E-I05, rule 13): the class's cacao drawing on the main card.
+    const restore = await measureCard(
+      block.getByText(`${formatListDate(startsAt)} · Achumani · 3/8 reservas`),
+    );
     expect(
       screen.getByTestId("roster-block-hero-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({ tintColor: "#6A4643" });
+    ).toBeOnTheScreen();
+    await restore();
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();
@@ -185,6 +190,22 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
     expect(within(sheet).getByTestId("roster-footer")).toBeOnTheScreen();
     // Redesign E-I01T: the panel's list is titled by what it holds.
     expect(panel.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
+  // STB-035 (device round): the header reached over the week for the screen's edge.
+  it("titles a list that did not load inside the panel", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const { screen } = await openRoster(20, null);
+
+    const failure = within(
+      within(await screen.findByTestId("agenda-roster-panel")).getByTestId("roster-failure"),
+    );
+    expect(failure.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
+    expect(failure.queryByTestId("back-bar-block")).toBeNull();
+    expect(failure.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 

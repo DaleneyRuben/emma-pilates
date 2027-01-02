@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Gesture, type GestureType } from "react-native-gesture-handler";
-import { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import {
+  runOnJS,
+  runOnUI,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { clampShift, clampZoom, minZoom, zoomAround } from "./zoom-math";
 
@@ -20,6 +26,8 @@ type ZoomOptions = {
   testID: string;
   /** The content is narrower than the view by this on each side (the PDF column's gutter). */
   gutter?: number;
+  /** The content's own height, where the view is taller than it. */
+  contentHeight?: number;
   /** A gesture inside the view that runs beside the pinch (the pages' own scroll). */
   simultaneousWith?: GestureType;
   /** Told when the zoom leaves 1× or comes back to it. */
@@ -41,6 +49,7 @@ type ZoomOptions = {
  * Reanimated only: no native change.
  */
 export function useZoom({
+  contentHeight = 0,
   gutter = 0,
   onMove,
   onOverflowY,
@@ -64,9 +73,11 @@ export function useZoom({
   const pinchingNow = useSharedValue(false);
   // Final round 2, 11.5: the content stops at its own edges, not the gutter's.
   const side = useSharedValue(gutter);
+  const tall = useSharedValue(contentHeight);
   useEffect(() => {
     side.value = gutter;
-  }, [gutter, side]);
+    tall.value = contentHeight;
+  }, [contentHeight, gutter, side, tall]);
 
   const setZoomed = (next: boolean) => {
     setZoomedState(next);
@@ -76,6 +87,11 @@ export function useZoom({
   const contentWidth = () => {
     "worklet";
     return Math.max(0, size.value.width - 2 * side.value);
+  };
+
+  const shownHeight = () => {
+    "worklet";
+    return tall.value > 0 ? Math.min(tall.value, size.value.height) : size.value.height;
   };
 
   const state = (): ZoomState => {
@@ -121,6 +137,7 @@ export function useZoom({
       zoomAround(from.y, from.scale, from.focalY, target) + fy - from.focalY,
       target,
       size.value.height,
+      shownHeight(),
     );
     scale.value = target;
   };
@@ -173,7 +190,7 @@ export function useZoom({
         contentWidth(),
       );
       const wanted = y.value + step;
-      y.value = clampShift(wanted, scale.value, size.value.height);
+      y.value = clampShift(wanted, scale.value, size.value.height, shownHeight());
       // 1.A: past the edge the drag goes on at the zoom's pace.
       if (onOverflowY && y.value !== wanted) onOverflowY((y.value - wanted) / scale.value, state());
       moved();
@@ -206,9 +223,19 @@ export function useZoom({
     transform: [{ translateX: x.value }, { translateY: y.value }, { scale: scale.value }],
   }));
 
+  // The view may grow with the zoom (a promotion): the shift keeps to its new edges.
+  const keepToEdges = (height: number, width: number) => {
+    "worklet";
+    // Under this it is at rest or on its way back to 1×, which must not be cut short.
+    if (scale.value < snapBelow) return;
+    x.set(clampShift(x.get(), scale.value, width, contentWidth()));
+    y.set(clampShift(y.get(), scale.value, height, shownHeight()));
+  };
+
   const onLayout = (event: LayoutChangeEvent) => {
     const { height, width } = event.nativeEvent.layout;
-    size.value = { height, width };
+    size.set({ height, width });
+    runOnUI(keepToEdges)(height, width);
   };
 
   return {

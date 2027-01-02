@@ -195,7 +195,7 @@ export function SeriesForm({
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="fila-de-campos fila-uno-y-dos [--campos:3]">
           <FormField
             control={form.control}
             name="weekday"
@@ -261,7 +261,11 @@ export function SeriesForm({
           render={({ field }) => <EffectiveUntilItem {...field} />}
         />
         {failure === null ? null : <InlineError>{failure}</InlineError>}
-        <Button type="submit" className="md:self-start" busy={change.isPending}>
+        <Button
+          type="submit"
+          className="min-[700px]:self-start"
+          busy={change.isPending}
+        >
           Guardar
         </Button>
       </form>

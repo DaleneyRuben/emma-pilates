@@ -50,7 +50,7 @@ describe("Cancelling a class past the deadline from Mis reservas", () => {
 
     const sheet = within(await screen.findByTestId("session-late-cancel-sheet"));
     expect(sheet.getByText("Faltan menos de 2 h 30: se descuenta de tu plan.")).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar y descontar la clase" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }));
     await waitFor(() => expect(cancelled).toHaveBeenCalledTimes(1));
   });
 

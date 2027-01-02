@@ -57,9 +57,7 @@ describe("Staff Mis pagos receipts", () => {
     await fireEvent.press(summary.getByRole("button", { name: "Ver comprobante" }));
 
     await waitFor(() => expect(asked).toContain("readable"));
-    expect(
-      await screen.findByText("Pago del dom 1 nov", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(await screen.findByText("Comprobante", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId("full-screen-image")).toBeTruthy();
   });
 
@@ -82,9 +80,7 @@ describe("Staff Mis pagos receipts", () => {
     await fireEvent.press(strip);
 
     await waitFor(() => expect(asked).toContain("readable"));
-    expect(
-      await screen.findByText("Pago del dom 1 nov", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(await screen.findByText("Comprobante", { includeHiddenElements: true })).toBeTruthy();
   });
 
   it("says so when the receipt cannot be shown, and tries again on a tap", async () => {
@@ -104,12 +100,13 @@ describe("Staff Mis pagos receipts", () => {
     });
     await fireEvent.press(strip);
 
-    expect(await screen.findByText("No pudimos mostrar el comprobante.")).toBeOnTheScreen();
+    // R07: the one error notice, with no card around it.
+    expect(
+      within(await screen.findByTestId("receipt-failure")).getByRole("alert"),
+    ).toHaveTextContent("No pudimos mostrar el comprobante.");
     await fireEvent.press(strip);
     await waitFor(() => expect(readable).toBe(2));
-    expect(
-      await screen.findByText("Pago del dom 1 nov", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(await screen.findByText("Comprobante", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText("No pudimos mostrar el comprobante.")).toBeNull();
   });
 
@@ -125,8 +122,6 @@ describe("Staff Mis pagos receipts", () => {
     await fireEvent.press(row);
 
     await waitFor(() => expect(asked).toContain("hand"));
-    expect(
-      await screen.findByText("Pago del jue 15 oct", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(await screen.findByText("Comprobante", { includeHiddenElements: true })).toBeTruthy();
   });
 });

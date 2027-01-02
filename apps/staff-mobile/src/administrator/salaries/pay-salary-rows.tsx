@@ -1,4 +1,4 @@
-import { Chevron, colors, Glyph, type GlyphName, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, type GlyphName, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
@@ -93,7 +93,7 @@ export function ValueLinkRow({
   const tone = selected ? "onDark" : "ink";
   const content = (
     <>
-      <Text style={styles.body} tone={tone} variant="titulo-fila">
+      <Text style={styles.label} tone={tone} variant="titulo-fila">
         {label}
       </Text>
       <View style={styles.value}>
@@ -105,7 +105,7 @@ export function ValueLinkRow({
             strokeWidth={1.7}
           />
         )}
-        <Text tone={tone} variant="compacto">
+        <Text style={styles.valueText} tone={tone} variant="compacto">
           {value}
         </Text>
       </View>
@@ -142,6 +142,8 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: spacing.sm,
   },
+  // STA-031: «Clases» never breaks inside the word; its value goes on below.
+  label: { flexShrink: 0, maxWidth: "60%" },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
@@ -150,6 +152,17 @@ const styles = StyleSheet.create({
     minHeight: 52,
   },
   // Filled, the row keeps its words 16 pt inside.
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
-  value: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
+  value: {
+    alignItems: "center",
+    flex: 1,
+    flexDirection: "row",
+    gap: spacing.smd,
+    justifyContent: "flex-end",
+  },
+  valueText: { flexShrink: 1, textAlign: "right" },
 });

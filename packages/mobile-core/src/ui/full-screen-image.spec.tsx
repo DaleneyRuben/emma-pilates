@@ -248,7 +248,7 @@ describe("FullScreenImage", () => {
   });
 
   // Follow-up 361 (13C): the payment's QR, big, with how much to pay.
-  it("centres the title and its lead over the image, and an outcome under it", async () => {
+  it("centres the title and its lead over the image", async () => {
     const onClose = jest.fn();
     const screen = await render(
       <FullScreenImage
@@ -259,7 +259,6 @@ describe("FullScreenImage", () => {
         onClose={onClose}
         title="QR del estudio"
         tone="light"
-        under={<Text variant="cuerpo">QR guardado en tus fotos.</Text>}
         uri="data:image/png;base64,AA=="
         visible
       />,
@@ -271,7 +270,10 @@ describe("FullScreenImage", () => {
       textAlign: "center",
     });
     expect(page.getByText("Bs 1.862")).toBeOnTheScreen();
-    expect(page.getByText("QR guardado en tus fotos.")).toBeOnTheScreen();
+    // Rule R04: no branch on an inner screen.
+    expect(
+      screen.queryByTestId("ground-decoration-rama", { includeHiddenElements: true }),
+    ).toBeNull();
     expect(screen.getByTestId("full-screen-image-card")).toHaveStyle({
       maxWidth: 320,
       padding: 20,

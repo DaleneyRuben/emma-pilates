@@ -11,11 +11,11 @@ export type PayPeriodNames = {
   heading: string;
   /** A back link to it: «Pago de octubre», «Pago del 1 al 17 nov». */
   label: string;
-  /** Its row in «Historial»: «Octubre 2026», «1 – 17 nov». */
+  /** Its row in «Historial»: «Octubre 2026», «1–17 nov». */
   short: string;
   /** The Mis pagos card: «Tu pago de octubre», «Pago del dom 1 nov – mar 17 nov». */
   hero: string;
-  /** In a sentence: «Octubre», «1 – 17 nov». */
+  /** In a sentence: «Octubre», «1–17 nov». */
   name: string;
   /** Its classes by day (E-M12a): «Clases de octubre», «Clases del 1 al 17 nov». */
   classes: string;
@@ -68,7 +68,8 @@ export function payPeriodHeading(statement: {
   const sameMonth = first.slice(0, 7) === last.slice(0, 7);
   const from = sameMonth ? String(start.getUTCDate()) : dayMonth(first);
   const to = dayMonth(last);
-  const short = `${from} – ${to}`;
+  // CRU-011: two days of one month join as the lists write them, «1–15 dic».
+  const short = sameMonth ? `${from}–${to}` : `${from} – ${to}`;
   return {
     heading: `${whole(first)} – ${whole(last)}`,
     label: `Pago del ${from} al ${to}`,

@@ -76,7 +76,7 @@ export function HealthPauseBlock({
           La nota solo la ven administración y coordinación.
         </p>
       )}
-      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+      <div className="flex flex-col gap-2 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:items-center min-[700px]:gap-2.5">
         {/* 354: the API moves one Plan's days, never those of two. */}
         {pause.shared ? null : (
           <Button variant="secondary" onClick={() => setAsking("change")}>

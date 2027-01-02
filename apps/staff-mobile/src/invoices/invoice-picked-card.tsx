@@ -2,6 +2,7 @@ import { getGetStaffInvoiceUploadPageUrl } from "@pilates/api-contracts";
 import {
   colors,
   Glyph,
+  maxTextScale,
   PdfInvoice,
   radii,
   spacing,
@@ -10,7 +11,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import type { PickedImage } from "../uploads/image-upload";
@@ -28,6 +29,9 @@ export function pdfPageCount(bytes: Uint8Array): number {
   for (let at = 0; at < bytes.length; at += 1) text += String.fromCharCode(bytes[at]!);
   return Math.max(1, text.match(pagePattern)?.length ?? 0);
 }
+
+/** «Subiendo» in `titulo-fila` at the normal text size. */
+const longestWord = 72;
 
 const kilobytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
 const pages = (count: number) => (count === 1 ? "1 página" : `${count} páginas`);
@@ -62,12 +66,13 @@ export function PickedInvoiceCard({
   upload?: PickedUpload;
 }) {
   const pdf = picked.mediaType === "application/pdf";
+  const room = useFileRoom();
   return (
     <View style={styles.card} testID="invoice-picked">
       {pdf ? (
         <PickedPdf footer={pdfFooter} picked={picked} sendFailed={sendFailed} upload={upload} />
       ) : (
-        <View style={styles.file}>
+        <View style={[styles.file, room]}>
           <Pressable
             accessibilityLabel="Ver factura en grande"
             accessibilityRole="button"
@@ -81,29 +86,41 @@ export function PickedInvoiceCard({
           </View>
         </View>
       )}
-      <Pressable
-        accessibilityLabel="Cambiar"
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        disabled={busy}
-        onPress={onChange}
-        style={({ pressed }) => [styles.change, pressed && styles.pressed]}
-      >
-        <Text variant="boton-chico">Cambiar</Text>
-      </Pressable>
-      <Pressable
-        accessibilityLabel="Quitar archivo"
-        accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
-        disabled={busy}
-        hitSlop={spacing.xs}
-        onPress={onRemove}
-        style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
-      >
-        <Glyph color={colors.text} name="cross" size={16} strokeWidth={1.6} />
-      </Pressable>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityLabel="Cambiar"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          onPress={onChange}
+          style={({ pressed }) => [styles.change, pressed && styles.pressed, busy && styles.off]}
+        >
+          <Text variant="boton-chico">Cambiar</Text>
+        </Pressable>
+        <Pressable
+          accessibilityLabel="Quitar archivo"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          hitSlop={spacing.xs}
+          onPress={onRemove}
+          style={({ pressed }) => [styles.remove, pressed && styles.pressed, busy && styles.off]}
+        >
+          <Glyph color={colors.text} name="cross" size={16} strokeWidth={1.6} />
+        </Pressable>
+      </View>
     </View>
   );
+}
+
+/**
+ * The icon and the longest word, «Subiendo», whole: with less, the buttons go
+ * under the file (STB-038). A least width, since the row wraps by it and not
+ * by a `flexBasis`, which it only shrinks.
+ */
+function useFileRoom() {
+  const { fontScale } = useWindowDimensions();
+  return { minWidth: 40 + spacing.md + longestWord * Math.min(fontScale, maxTextScale) };
 }
 
 function PickedPdf({
@@ -118,6 +135,7 @@ function PickedPdf({
   upload: PickedUpload;
 }) {
   const fetcher = useStaffFetcher();
+  const room = useFileRoom();
   // E-D27: the thumbnail and its «Ver · N páginas» tag open the same viewer.
   const [viewing, setViewing] = useState(false);
   const fileName = picked.fileName ?? "factura.pdf";
@@ -134,12 +152,14 @@ function PickedPdf({
   if (upload.status === "uploading") {
     const percent = Math.round(upload.progress * 100);
     return (
-      <View accessibilityState={{ busy: true }} style={styles.file}>
+      <View
+        accessibilityState={{ busy: true }}
+        style={[styles.file, room]}
+        testID="invoice-picked-file"
+      >
         {icon}
         <View style={styles.uploading}>
-          <Text numberOfLines={1} variant="titulo-fila">
-            Subiendo factura
-          </Text>
+          <Text variant="titulo-fila">Subiendo factura</Text>
           <View style={styles.progress}>
             <View
               accessible
@@ -165,7 +185,7 @@ function PickedPdf({
   // own unattached upload is served.
   if (upload.status === "ready" && !sendFailed) {
     return (
-      <View style={styles.file}>
+      <View style={[styles.file, room]}>
         <PdfInvoice
           cacheKey={["staff-invoice-upload-pages", upload.assetId]}
           compact="small"
@@ -177,7 +197,6 @@ function PickedPdf({
           onOpenChange={setViewing}
           open={viewing}
           pageUrl={(page) => getGetStaffInvoiceUploadPageUrl(upload.assetId, page)}
-          title={fileName}
         />
         <View style={styles.readyText}>
           <Pressable
@@ -196,7 +215,7 @@ function PickedPdf({
   }
   // E-D27b: when it did not go up, the red aviso below says so.
   return (
-    <View style={styles.file}>
+    <View style={[styles.file, room]}>
       {icon}
       <View style={styles.text}>
         {name}
@@ -211,12 +230,14 @@ function PickedPdf({
 }
 
 const styles = StyleSheet.create({
+  actions: { alignItems: "center", flexDirection: "row", gap: spacing.md, marginLeft: "auto" },
   tag: { alignSelf: "flex-start" },
   card: {
     ...surfaces.card,
     // Right under «Datos de la factura».
     alignItems: "center",
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.md,
     paddingVertical: spacing.md,
   },
@@ -229,7 +250,14 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.md,
   },
-  file: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.md },
+  file: {
+    alignItems: "center",
+    flexBasis: 0,
+    flexDirection: "row",
+    flexGrow: 1,
+    flexShrink: 1,
+    gap: spacing.md,
+  },
   fill: { backgroundColor: colors.primary, height: "100%" },
   icon: {
     alignItems: "center",
@@ -239,6 +267,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
+  // They cannot be pressed while it goes up (STB-041).
+  off: { opacity: 0.45 },
   pressed: { opacity: 0.7 },
   remove: {
     alignItems: "center",

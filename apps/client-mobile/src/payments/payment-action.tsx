@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { paymentStep } from "./payment-layout";
 import { PaymentNote } from "./payment-note";
 import type { usePaymentQr } from "./payment-qr";
+import { qrSaveFailure } from "./qr-save-outcome";
 
 /**
  * The payment's one solid button (follow-up 361): it saves the QR, then
@@ -31,9 +32,10 @@ export function PaymentAction({
   uploading: boolean;
 }) {
   const step = paymentStep({ hasPhoto, saved: qr.saved, uploading });
+  const shown = error ?? (step === "save" && qr.failedAt === "card" ? qrSaveFailure : null);
   return (
     <View style={styles.action} testID="payment-footer">
-      {error === null ? null : <PaymentNote danger message={error} style={styles.error} />}
+      {shown === null ? null : <PaymentNote danger message={shown} style={styles.error} />}
       {step === "save" ? (
         <PrimaryButton
           busy={qr.saving}

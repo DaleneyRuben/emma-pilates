@@ -44,7 +44,7 @@ describe("SegmentedTabs", () => {
       backgroundColor: "#93615D",
       borderRadius: 999,
       flex: 1,
-      height: 44,
+      minHeight: 44,
     });
     const other = screen.getByRole("tab", { name: "Historial" });
     expect(other).toHaveProp("accessibilityState", { selected: false });
@@ -86,5 +86,28 @@ describe("SegmentedTabs", () => {
     await fireEvent.press(off);
     expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByText("Historial")).toHaveStyle({ color: "#4A4A4A" });
+  });
+
+  // UI audit, STB-031: «Resueltos · 64» filled its third of a narrow phone.
+  it("gives each segment the width its words ask, with air beside them", async () => {
+    const screen = await render(
+      <SegmentedTabs
+        fit
+        onSelect={jest.fn()}
+        options={[
+          { key: "new", label: "Nuevos" },
+          { key: "done", label: "Resueltos · 64" },
+        ]}
+        selected="done"
+      />,
+    );
+
+    const widest = screen.getByRole("tab", { name: "Resueltos · 64" });
+    expect(widest).toHaveStyle({ flexGrow: 1, flexShrink: 1, paddingHorizontal: 4 });
+    // Beside `flex` on a phone every segment came out as wide as the next.
+    expect(StyleSheet.flatten(widest.props.style)).not.toHaveProperty("flex");
+    // «Revisado / s»: the name stays on its one line with large letters.
+    expect(screen.getByText("Resueltos · 64")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByText("Resueltos · 64")).toHaveProp("adjustsFontSizeToFit", true);
   });
 });

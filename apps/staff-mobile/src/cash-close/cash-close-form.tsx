@@ -283,12 +283,12 @@ export function CashCloseForm({
       </View>
       {failure === null ? null : (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow bordered message={failure} />
+          <NoticeRow bordered danger message={failure} />
         </View>
       )}
       <ConfirmationSheet
         busy={submitting}
-        confirmLabel="Cerrar caja"
+        confirmLabel="Sí, cerrar caja"
         confirmTestID="cash-close-confirm"
         note={
           countedCentavos === null
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   amount: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.button,
     borderWidth: 1.5,
     flexDirection: "row",
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   // E-S05T.
   amountTablet: { height: 76 },
-  amountFocused: { borderColor: colors.fieldBorder, borderWidth: 2 },
+  amountFocused: { borderWidth: 2 },
   // A question and its field: no lines, as wide as the button (344u).
   card: { ...surfaces.controls, gap: spacing.md },
   input: { flex: 1, padding: 0 },

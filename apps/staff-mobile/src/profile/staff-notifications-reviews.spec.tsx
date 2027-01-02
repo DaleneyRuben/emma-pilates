@@ -158,13 +158,12 @@ describe("Staff Notificaciones for the Administrator", () => {
     const { screen } = await openNotifications();
 
     expect(screen.getByText("Ana Pérez · Trimestral 36 clases · Bs 1.862")).toBeOnTheScreen();
-    expect(screen.getByText("Comprobante por confirmar")).toBeOnTheScreen();
+    expect(screen.getByText("Comprobante por revisar")).toBeOnTheScreen();
     expect(screen.getByText("Ya revisados")).toBeOnTheScreen();
+    expect(screen.getByText("Pago confirmado por Gabriela")).toBeOnTheScreen();
+    expect(screen.getByText("Hace 15 minutos")).toBeOnTheScreen();
     expect(
-      screen.getByText("Pago de Sofía Paredes confirmado por Gabriela · hace 15 minutos"),
-    ).toBeOnTheScreen();
-    expect(
-      screen.queryByRole("button", { name: /Pago de Sofía Paredes confirmado/ }),
+      screen.queryByRole("button", { name: /Pago confirmado por Gabriela/ }),
     ).not.toBeOnTheScreen();
     expect(screen.queryByText(/comprobantes recibidos/)).not.toBeOnTheScreen();
     // Board E-F07 (audit E24): a pending review leads with its kind's icon on a disc.
@@ -189,21 +188,21 @@ describe("Staff Notificaciones for the Administrator", () => {
         },
       },
     ]);
-    expect(screen.getByText(/^Comprobante por confirmar · vence (hoy|mañana) a las/)).toBeTruthy();
+    expect(screen.getByText(/^Vence (hoy|mañana) a las/)).toBeTruthy();
 
     jest.spyOn(Date, "now").mockReturnValue(start + 61_000);
     await act(async () => {
       for (const [tick, delay] of every.mock.calls) if (delay === 30_000) (tick as () => void)();
     });
 
-    expect(screen.getByText("Comprobante por confirmar")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Vence/)).toBeNull();
   });
 
   it("opens the payment review from a pending one", async () => {
     const { screen } = await openNotifications();
 
     await fireEvent.press(
-      screen.getByRole("button", { name: /^Ana Pérez · Trimestral 36 clases · Bs 1.862/ }),
+      screen.getByRole("button", { name: /^Comprobante por revisar. Ana Pérez/ }),
     );
 
     await waitFor(() => expect(screen.queryByText("Por revisar")).not.toBeOnTheScreen());
@@ -256,6 +255,6 @@ describe("Staff Notificaciones for the Administrator", () => {
       ),
     );
 
-    expect(await screen.findByText("Clienta · lucia@example.com")).toBeOnTheScreen();
+    expect(await screen.findByText("lucia@example.com")).toBeOnTheScreen();
   });
 });

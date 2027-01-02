@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
 import { phonePlaceholder, type PhoneCountry } from "../account/phone-number";
 import { Chevron } from "./chevron";
 import { CountryPicker } from "./country-picker";
 import { fieldTextProps } from "./field-text";
+import { useMarkedField } from "./first-error";
 import { InlineError } from "./inline-error";
 import { useRevealFocusedField } from "./keyboard-sheet";
 import { Text } from "./text";
@@ -42,9 +43,11 @@ export function PhoneField({
   const fieldText = fieldTextProps(digits);
   // Inside a sheet, the field scrolls into view above the keyboard (item 4).
   const reveal = useRevealFocusedField();
+  const input = useRef<TextInput>(null);
+  const block = useMarkedField(error, input);
 
   return (
-    <View style={styles.field}>
+    <View collapsable={false} ref={block} style={styles.field}>
       <Text variant="compacto-600">{label}</Text>
       <View
         style={[
@@ -76,8 +79,12 @@ export function PhoneField({
             setFocused(true);
             reveal();
           }}
+          ref={input}
           placeholder={phonePlaceholder(country)}
           placeholderTextColor={fieldText.placeholderTextColor}
+          cursorColor={fieldText.cursorColor}
+          selectionColor={fieldText.selectionColor}
+          selectionHandleColor={fieldText.selectionHandleColor}
           style={[fieldText.style, styles.input]}
           testID={testID}
           textContentType="telephoneNumber"

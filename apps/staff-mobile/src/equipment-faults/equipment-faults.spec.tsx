@@ -155,7 +155,7 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.queryByTestId("fault-resolve-failure")).toBeNull();
   });
 
-  it("draws a failed resolve as the ruled kit aviso with ink words (E-D38b)", async () => {
+  it("draws a failed resolve as the one error notice, in Destructivo (E-D38b, R07)", async () => {
     const api = faultsApi({ "branch-centro": { open: [reformerFault], resolved: [] } });
     const routes = withFaults(
       routeFetcher({
@@ -178,14 +178,12 @@ describe("Fallas de equipos for the Coordinator", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
 
     const notice = await screen.findByTestId("fault-resolve-failure");
-    expect(notice).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#DABDB8",
-      borderWidth: 1,
-    });
+    // R07: no box.
+    expect(notice).toHaveStyle({ backgroundColor: "transparent" });
+    expect(notice).not.toHaveStyle({ borderWidth: 1 });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
+    ).toHaveStyle({ color: "#A04640", fontSize: 16 });
   });
 
   it("asks about a counted type in its own words", async () => {

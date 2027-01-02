@@ -7,6 +7,7 @@ import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
+import { tabletButtonWidth } from "./tablet-layout";
 import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type Action = { label: string; onPress: () => void; testID?: string };
@@ -26,8 +27,8 @@ export type StateScreenProps = {
    * disc, in place of the glyph. The board of each screen names the figure.
    */
   illustration?: number;
-  /** 148 draws it whole, 104 and 112 in that proportion, for the boards' smaller figures. */
-  figureSize?: 104 | 112 | 148;
+  /** 148 draws it whole, the others in that proportion, for the boards' smaller figures; 72 for a low phone. */
+  figureSize?: 72 | 104 | 112 | 148;
   /**
    * `centred` (the default) fills the space under the header and keeps the
    * block at its top; `middle` fills it too and holds the block in its
@@ -123,7 +124,10 @@ export function StateScreen({
         </View>
       )}
       {icon === undefined || illustration !== undefined ? null : (
-        <View style={discStyle(layout, discSize)} testID={`${testIDPrefix}-disc`}>
+        <View
+          style={[discStyle(layout, discSize), iconTone === "destructivo" && styles.failureDisc]}
+          testID={`${testIDPrefix}-disc`}
+        >
           <Glyph
             color={iconTone === "destructivo" ? colors.destructivo : colors.text}
             name={icon}
@@ -179,7 +183,7 @@ function discStyle(layout: StateScreenProps["layout"], size: 56 | 64) {
   return [styles.discBox, look, { borderRadius: size / 2, height: size, width: size }];
 }
 
-function figureStyle(size: 104 | 112 | 148) {
+function figureStyle(size: 72 | 104 | 112 | 148) {
   const width = (240 * size) / 148;
   return { height: width / illustrationAspect.empty, width };
 }
@@ -188,7 +192,13 @@ function figureStyle(size: 104 | 112 | 148) {
 // its glyph on a white disc (or an empty state's drawing), a title,
 // one sentence in `cuerpo` and the next step under it.
 const styles = StyleSheet.create({
-  actions: { alignSelf: "stretch", gap: spacing.xs, marginTop: spacing.sm },
+  actions: {
+    alignSelf: "center",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    maxWidth: tabletButtonWidth,
+    width: "100%",
+  },
   block: {
     alignItems: "center",
     gap: spacing.smLg,
@@ -201,6 +211,13 @@ const styles = StyleSheet.create({
   controls: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
   centredText: { textAlign: "center" },
   disc: { ...shadows.card, backgroundColor: colors.card },
+  // CLI-041: every failure's glyph stands on the same rose disc.
+  failureDisc: {
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    boxShadow: "none",
+  },
   discBox: { alignItems: "center", justifyContent: "center" },
   // C05b: 16 from the drawing to the title, 10 of them the block's gap.
   drawing: { marginBottom: spacing.smd },

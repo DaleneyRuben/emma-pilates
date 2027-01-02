@@ -103,9 +103,9 @@ describe("Pagos pendientes on a tablet", () => {
     await fireEvent.press(detail().getByRole("button", { name: "Rechazar" }));
     expect(detail().getByRole("header", { name: "Rechazar pago de Carla" })).toBeOnTheScreen();
     await fireEvent.press(detail().getByRole("button", { name: "Volver" }));
-    expect(detail().getByRole("header", { name: "Confirmar pago de Carla" })).toBeOnTheScreen();
+    expect(detail().getByRole("header", { name: "Revisar pago de Carla" })).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Andrea Roca/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Revisar pago de Andrea Roca/ }));
     await waitFor(() =>
       expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
     );
@@ -146,8 +146,8 @@ describe("Pagos pendientes on a tablet", () => {
       expect(detail().getByText("Carla Mendoza · Paquete de 8 clases")).toBeOnTheScreen(),
     );
 
-    expect(detail().getByText("1 de 2 por confirmar")).toBeOnTheScreen();
-    expect(detail().getByRole("header", { name: "Confirmar pago de Carla" })).toBeOnTheScreen();
+    expect(detail().getByText("1 de 2 por revisar")).toBeOnTheScreen();
+    expect(detail().getByRole("header", { name: "Revisar pago de Carla" })).toBeOnTheScreen();
 
     await fireEvent.press(detail().getByRole("button", { name: "Rechazar" }));
     await fireEvent.press(detail().getByRole("radio", { name: "Otro motivo" }));
@@ -160,7 +160,7 @@ describe("Pagos pendientes on a tablet", () => {
     // Under the panel's title, never over its actions (iPad, 2026-12-23).
     expect(detail().getByText("Rechazaste el pago de Carla")).toBeOnTheScreen();
     expect(detail().getByTestId("review-decided-notice")).toHaveStyle({ position: "relative" });
-    expect(detail().getByText("2 de 2 por confirmar")).toBeOnTheScreen();
+    expect(detail().getByText("2 de 2 por revisar")).toBeOnTheScreen();
     expect(screen.getByTestId("pending-payment-payment-2")).toHaveStyle({
       backgroundColor: "#93615D",
     });

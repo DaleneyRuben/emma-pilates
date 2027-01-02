@@ -81,7 +81,11 @@ export function SessionBookingsTab({
       {past || closed ? null : waitlistClosed ? (
         <NeutralNotice icon="info">{waitlistClosedLine}</NeutralNotice>
       ) : (
-        <Button variant="secondary" className="md:self-start" onClick={onBook}>
+        <Button
+          variant="secondary"
+          className="min-[700px]:self-start"
+          onClick={onBook}
+        >
           <Plus aria-hidden="true" />
           {full ? "Agregar a la lista de espera" : "Reservar a una clienta"}
         </Button>

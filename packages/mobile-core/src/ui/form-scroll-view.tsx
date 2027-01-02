@@ -19,11 +19,14 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { MarkedFieldsContext, useRevealFirstError } from "./first-error";
 import { useFootFade } from "./foot-fade";
 import { useRevealAboveKeyboard } from "./keyboard-reveal";
+import { scrollToTop, useEndOverNotice } from "./notice-room";
 import { useRevealOpened } from "./reveal-opened";
 import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
+import { spacing } from "./tokens";
 
 /** Scrolls to the end of what the form draws, short of the room under it. */
 function scrollToFormEnd(
@@ -63,8 +66,10 @@ export function FormScrollView({
   footScroll = true,
   keyboardDismissMode,
   keyboardVerticalOffset,
+  noticeRoom = true,
   revealAboveKeyboard,
   revealEndWithKeyboard = false,
+  revealErrorOn = 0,
   revealOpened,
   revealTopOn = null,
   scrollRef,
@@ -84,9 +89,16 @@ export function FormScrollView({
   /** «on-drag» lets a long form put the keyboard away (tester BUG2, Reportar una falla). */
   keyboardDismissMode?: "interactive" | "none" | "on-drag";
   keyboardVerticalOffset?: number;
+  /** Off for a form that gives a notice no room at its end: its actions stand pinned under it. */
+  noticeRoom?: boolean;
   /** What must show whole above the open keyboard: the sign-in's button (owner, 2026-12-22). */
   revealAboveKeyboard?: RefObject<View | null>;
   revealEndWithKeyboard?: boolean;
+  /**
+   * Counts the saves with a field missing or refused: on each one the form
+   * goes to its first field in red (`useRevealFirstError`).
+   */
+  revealErrorOn?: number;
   /** A block that just opened: the form scrolls down just enough to show it (12A). */
   revealOpened?: RefObject<View | null>;
   /**
@@ -133,19 +145,32 @@ export function FormScrollView({
       scrollToFormEnd(scroller.current, sizes.current, taskRoom.current);
   };
 
+  const errors = useRevealFirstError(scroller, revealErrorOn, {
+    bottom: spacing.lg + (footer === undefined ? (frame?.taskBottom ?? 0) : 0),
+    // The errors grow the content before the last field loses the focus.
+    onLeave: () => {
+      reveal.current = false;
+    },
+    // Clear of the fixed title, or of the status bar a band scrolls under.
+    top: spacing.xxl + (band ? bleed.refreshOffset : 0),
+  });
   const above = useRevealAboveKeyboard(scroller, revealAboveKeyboard);
   const keepsAbove = revealAboveKeyboard !== undefined;
   const { fade, handlers } = useScrollFade(
     {
       // A line that appears under the last field, such as «Código de
       // Lucía», grows the content after the keyboard is up.
-      onLayout: keepsAbove
-        ? above.onLayout
-        : (event: LayoutChangeEvent) => {
-            sizes.current.viewport = event.nativeEvent.layout.height;
-            revealEnd();
-          },
-      onScroll: keepsAbove ? above.onScroll : onScroll,
+      onLayout: (event: LayoutChangeEvent) => {
+        errors.onLayout(event);
+        if (keepsAbove) return above.onLayout(event);
+        sizes.current.viewport = event.nativeEvent.layout.height;
+        revealEnd();
+      },
+      onScroll: (event) => {
+        errors.onScroll(event);
+        if (keepsAbove) above.onScroll(event);
+        else onScroll(event);
+      },
       scrollEventThrottle: 16,
     },
     fades && !band,
@@ -164,8 +189,10 @@ export function FormScrollView({
     { enabled: footFade },
   );
 
+  const overNotice = useEndOverNotice(scroller, end.handlers, noticeRoom && footer === undefined);
+
   useEffect(() => {
-    if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
+    if (revealTopOn !== null) scrollToTop(scroller.current, { animated: true });
   }, [revealTopOn, scroller]);
   // The flag may turn on while the keyboard is already up, as when «Crea tu
   // cuenta» moves from a field to its last one, the referral code (C01b3).
@@ -206,14 +233,14 @@ export function FormScrollView({
         }
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
-        {...end.handlers}
+        {...overNotice}
         onFocus={keepsAbove ? above.onFocus : undefined}
         ref={scroller}
         showsVerticalScrollIndicator={false}
         testID={testID === undefined ? undefined : `${testID}-scroll`}
         style={band ? bleed.style : undefined}
       >
-        {children}
+        <MarkedFieldsContext value={errors.fields}>{children}</MarkedFieldsContext>
       </ScrollView>
       {fade}
       {end.fade}

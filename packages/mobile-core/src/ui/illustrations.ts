@@ -80,6 +80,7 @@ export const illustrationAspect = {
   plank: 640 / 597,
   rama: 360 / 642,
   reformer: 252 / 204,
+  reformerLine: 760 / 261,
   ringClock: 330 / 272,
   /** The whole side stretch, figure and reformer, tight (item 5b). */
   side: 600 / 417,

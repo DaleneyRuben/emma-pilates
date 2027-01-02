@@ -2,13 +2,16 @@ import {
   cloneElement,
   createContext,
   type ReactNode,
+  type Ref,
   type RefObject,
   useContext,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from "react";
 import {
+  type Animated,
   Platform,
   ScrollView,
   type ScrollViewProps,
@@ -37,6 +40,7 @@ import {
   type NoticeStore,
   OuterNoticesContext,
 } from "./notice-layer";
+import { NoticeRoom, useEndOverNotice, useNoticeRoom } from "./notice-room";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
@@ -88,6 +92,8 @@ export type ScreenFrame = {
    * panel owns the foot.
    */
   taskBottom: number;
+  /** How many times the screen changed its width (a turned tablet). */
+  turns?: number;
 };
 
 export const ScreenFrameContext = createContext<ScreenFrame | null>(null);
@@ -127,9 +133,20 @@ export type ScreenProps = SafeAreaViewProps & {
   branch?: GroundBranch;
   /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
+  /** The list's scroll, for a drawing that moves up with it (CLI-039). */
+  scrollY?: Animated.Value;
 };
 
-export function Screen({ branch, children, decoration, edges, style, ...props }: ScreenProps) {
+export function Screen({
+  branch,
+  children,
+  decoration,
+  edges,
+  onLayout,
+  scrollY,
+  style,
+  ...props
+}: ScreenProps) {
   const insideTabBar = useContext(InsideTabBarContext);
   const tabRoot = useContext(TabRootContext);
   // A screen inside another one (the iPad's client file beside the search)
@@ -174,9 +191,11 @@ export function Screen({ branch, children, decoration, edges, style, ...props }:
       : parent.taskBottom > 0
         ? parent.taskBottom + padding
         : 0;
+  const lastWidth = useRef(0);
+  const [turns, setTurns] = useState(0);
   const frame = useMemo<ScreenFrame>(
-    () => ({ bottom, left, ref, taskBottom, top }),
-    [bottom, left, taskBottom, top],
+    () => ({ bottom, left, ref, taskBottom, top, turns }),
+    [bottom, left, taskBottom, top, turns],
   );
 
   return (
@@ -184,6 +203,12 @@ export function Screen({ branch, children, decoration, edges, style, ...props }:
       <SafeAreaView
         {...props}
         edges={chosen}
+        onLayout={(event) => {
+          onLayout?.(event);
+          const { width } = event.nativeEvent.layout;
+          if (lastWidth.current > 0 && lastWidth.current !== width) setTurns((count) => count + 1);
+          lastWidth.current = width;
+        }}
         ref={ref}
         style={[
           styles.screen,
@@ -198,14 +223,20 @@ export function Screen({ branch, children, decoration, edges, style, ...props }:
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
         {parent === null ? (
-          <Ground branch={branch} decoration={decoration ?? (tabRoot ? "rama" : "none")} />
+          <Ground
+            branch={branch}
+            decoration={decoration ?? (tabRoot ? "rama" : "none")}
+            scrollY={scrollY}
+          />
         ) : null}
-        <NoticesContext.Provider value={notices}>
-          <OuterNoticesContext.Provider value={nested ? notices : null}>
-            {children}
-          </OuterNoticesContext.Provider>
-        </NoticesContext.Provider>
-        {nested ? null : <LiftedNotices store={ownNotices} />}
+        <NoticeRoom>
+          <NoticesContext.Provider value={notices}>
+            <OuterNoticesContext.Provider value={nested ? notices : null}>
+              {children}
+            </OuterNoticesContext.Provider>
+          </NoticesContext.Provider>
+          {nested ? null : <LiftedNotices store={ownNotices} />}
+        </NoticeRoom>
       </SafeAreaView>
     </ScreenFrameContext.Provider>
   );
@@ -303,12 +334,14 @@ export function useFootScroll({
   style?: StyleProp<ViewStyle>;
 } = {}): FootScroll {
   const frame = useContext(ScreenFrameContext);
+  // While a notice stands over the foot, the last row scrolls clear of it too.
+  const notice = useNoticeRoom();
   const bottom = frame === null ? 0 : frame.bottom + frame.taskBottom;
-  if (bottom === 0) return { contentContainerStyle, style };
+  if (bottom + notice === 0) return { contentContainerStyle, style };
   return {
     contentContainerStyle: [
       contentContainerStyle,
-      { paddingBottom: bottomPaddingOf(contentContainerStyle) + bottom },
+      { paddingBottom: bottomPaddingOf(contentContainerStyle) + bottom + notice },
     ],
     style: [style, { marginBottom: -bottom }],
   };
@@ -321,22 +354,32 @@ export function useFootScroll({
 export function BandScrollView({
   contentContainerStyle,
   onScroll,
+  ref,
   refreshControl,
   style,
   ...props
-}: ScrollViewProps) {
+}: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const [scrolled, setScrolled] = useState(false);
   const bleed = useBandScroll();
   const foot = useFootScroll({
     contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
     style: [bleed.style, style],
   });
+  const scroller = useRef<ScrollView>(null);
+  useImperativeHandle(ref, () => scroller.current as ScrollView, []);
+  const end = useEndOverNotice(scroller, {
+    ...props,
+    onScroll: (event) => {
+      setScrolled(event.nativeEvent.contentOffset.y > 0);
+      onScroll?.(event);
+    },
+  });
   return (
     <>
       <ScrollView
-        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         {...props}
+        {...end}
         contentContainerStyle={foot.contentContainerStyle}
         refreshControl={
           // The pull spinner starts under the status bar, not behind it.
@@ -344,10 +387,7 @@ export function BandScrollView({
             ? refreshControl
             : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
         }
-        onScroll={(event) => {
-          setScrolled(event.nativeEvent.contentOffset.y > 0);
-          onScroll?.(event);
-        }}
+        ref={scroller}
         style={foot.style}
       />
       <StatusVeil onScreen visible={scrolled} />
@@ -358,11 +398,11 @@ export function BandScrollView({
 /**
  * Where a brief notice stands over the screen's foot: 16 pt above the floating
  * tab bar on a tab screen (C05g, C05g3, E-D01d), whose fade then steps under
- * it; 16 pt elsewhere. Call it from the notice while it shows.
+ * it; elsewhere 16 pt above the phone's own bottom bar. Call it from the notice while it shows.
  */
 export function useNoticeBottom(): number {
   const insideTabBar = useContext(InsideTabBarContext);
   const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   useNoticeOverTabBar(insideTabBar);
-  return insideTabBar ? floatingTabBarTop(insetBottom) + tabBarNoticeGap : spacing.lg;
+  return insideTabBar ? floatingTabBarTop(insetBottom) + tabBarNoticeGap : insetBottom + spacing.lg;
 }

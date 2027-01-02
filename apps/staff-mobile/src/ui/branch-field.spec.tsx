@@ -8,30 +8,11 @@ const branches = [
   { id: "achumani", name: "Achumani" },
 ];
 
-// E-D12, E-H11: the Branch line spans its card, the chevron at its right edge.
 describe("BranchField", () => {
-  it("spans its card with the chevron at the end", async () => {
+  // R14 (E-R01): one white capsule as wide as its words, wherever it stands.
+  it("draws a capsule, and its choices when tapped", async () => {
     const screen = await render(
       <BranchField
-        onSelect={() => undefined}
-        options={branches}
-        selectedId="centro"
-        selectedName="Centro"
-      />,
-    );
-
-    const line = StyleSheet.flatten(screen.getByTestId("branch-field").props.style);
-    expect(line.alignSelf).toBe("stretch");
-    expect(screen.getByText(/^Sucursal/)).toHaveStyle({ flex: 1 });
-    // Audit 2-78: 44 pt to tap, as every board draws it.
-    expect(screen.getByTestId("branch-field")).toHaveStyle({ minHeight: 44 });
-  });
-
-  // Audit 2-133 (E-R01): a white capsule as wide as its words.
-  it("draws a capsule on the ground, and its choices when tapped", async () => {
-    const screen = await render(
-      <BranchField
-        capsule
         onSelect={() => undefined}
         options={branches}
         selectedId="centro"
@@ -45,8 +26,27 @@ describe("BranchField", () => {
       minHeight: 44,
       paddingHorizontal: 14,
     });
+    expect(capsule).toHaveTextContent("Sucursal Centro");
     await fireEvent.press(capsule);
     expect(screen.getByTestId("branch-field-options")).toBeOnTheScreen();
+  });
+
+  // R14, «Administración: Horario»: in a card the pin lines up with the days.
+  it.each([
+    [undefined, undefined],
+    [12, -12],
+  ])("starts with the days under it (card inset %s)", async (cardInset, marginLeft) => {
+    const screen = await render(
+      <BranchField
+        cardInset={cardInset}
+        onSelect={() => undefined}
+        options={branches}
+        selectedId="centro"
+        selectedName="Centro"
+      />,
+    );
+    const holder = screen.getByTestId("branch-field").parent;
+    expect(StyleSheet.flatten(holder?.props.style)?.marginLeft).toBe(marginLeft);
   });
 
   // E-D12c, E-D37a: open, the chips take the line's place; a choice closes them.

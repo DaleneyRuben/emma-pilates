@@ -115,7 +115,7 @@ const attendancePending = (
   const who =
     member.status === "pending"
       ? `Primero ${name} tiene que activar su cuenta.`
-      : `La guarda ${name}, o tú en la app de Staff: Perfil, «Ver la app como…».`;
+      : `La guarda ${name}, o tú en la app Emma Pilates Staff: Perfil, «Ver la app como…».`;
   return `Falta guardar la asistencia de ${missingClass(pending)}. ${who}`;
 };
 

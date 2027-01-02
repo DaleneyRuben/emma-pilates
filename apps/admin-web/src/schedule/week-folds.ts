@@ -3,7 +3,7 @@ import { sessionSpan } from "./week-slots";
 
 type Session = AdministratorSessionAvailabilityDto;
 
-/** RW-horario: a folded stretch is one 44 px strip. */
+/** RW-horario: a folded stretch is one 44 px strip, at the usual letter. */
 export const foldHeight = 44;
 
 // RW-horario-vacia: a week with no class at all keeps the morning and the
@@ -53,14 +53,18 @@ export const hasFolds = (
 /**
  * The time axis over the segments: a fold is one short strip. `top` places a minute of an open hour.
  */
-export function weekAxis(segments: readonly Segment[], hourHeight: number) {
+export function weekAxis(
+  segments: readonly Segment[],
+  hourHeight: number,
+  strip = foldHeight,
+) {
   const starts: number[] = [];
   let height = 0;
   for (const segment of segments) {
     starts.push(height);
     height +=
       segment.kind === "fold"
-        ? foldHeight
+        ? strip
         : (segment.to - segment.from) * hourHeight;
   }
   const top = (minutes: number) => {

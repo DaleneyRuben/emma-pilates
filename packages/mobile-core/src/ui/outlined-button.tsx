@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 52,
     paddingHorizontal: 18,
+    paddingVertical: spacing.sm,
   },
   bare: { backgroundColor: "transparent" },
   compact: { minHeight: 44, paddingHorizontal: 16 },

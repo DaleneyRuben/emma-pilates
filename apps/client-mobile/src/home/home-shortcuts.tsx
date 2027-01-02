@@ -71,7 +71,11 @@ export function ShortcutTiles({
   return (
     // 02T: in the tablet's right column the tiles stand one under the other, and
     // so on a phone where a word would break (tester 5-18).
-    <View style={[styles.tiles, stacked && styles.stacked]} testID="shortcut-tiles">
+    <View
+      key={stacked ? "stacked" : "beside"}
+      style={[styles.tiles, stacked && styles.stacked]}
+      testID="shortcut-tiles"
+    >
       {children}
     </View>
   );
@@ -185,7 +189,8 @@ export function ShortcutTile({
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
-        stacked && styles.tileStacked,
+        // Never both: on an iPad a stacked tile kept the other's basis and lost its padding.
+        !stacked && styles.tileBeside,
         pressed && styles.pressed,
       ]}
     >
@@ -265,13 +270,13 @@ const styles = StyleSheet.create({
   tile: {
     ...surfaces.medio,
     alignItems: "center",
-    flex: 1,
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 44,
+    // The disc and its padding, whatever the column does.
+    minHeight: 64,
     padding: spacing.md,
   },
-  tileStacked: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
+  tileBeside: { flex: 1 },
   tileBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
   tiles: { flexDirection: "row", gap: spacing.smLg },
 });

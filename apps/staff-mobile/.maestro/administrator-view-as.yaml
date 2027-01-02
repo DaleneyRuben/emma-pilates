@@ -24,7 +24,7 @@ env:
 - extendedWaitUntil:
     visible: "¿Ver la app como Emma Vargas?"
     timeout: 10000
-- tapOn: "Ver como Emma"
+- tapOn: "Sí, ver como Emma"
 - extendedWaitUntil:
     visible: "Viendo como Emma Vargas"
     timeout: 20000

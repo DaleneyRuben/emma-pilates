@@ -13,6 +13,10 @@ describe("ProfileFooter", () => {
     { label: "Cerrar mi cuenta", onPress: jest.fn(), testID: "profile-close-account" },
   ];
 
+  const window = (size: { fontScale: number; width: number }) =>
+    jest.spyOn(Dimensions, "get").mockReturnValue({ height: 844, scale: 2, ...size });
+  afterEach(() => jest.restoreAllMocks());
+
   it("names the studio and the version on the first line, in secundario", async () => {
     const screen = await render(<ProfileFooter links={links} version="1.3.0" />);
 
@@ -31,6 +35,7 @@ describe("ProfileFooter", () => {
   });
 
   it("draws the links on one line, underlined in bold, split by a dot", async () => {
+    window({ fontScale: 1, width: 390 });
     const screen = await render(<ProfileFooter links={links} version="1.3.0" />);
 
     // The taller links overlap the 2 pt gap, so the lines still sit 2 pt apart.
@@ -45,15 +50,16 @@ describe("ProfileFooter", () => {
     expect(screen.getByText(" · ")).toHaveStyle(textVariants.secundario);
   });
 
-  it("sets the links apart with no dot on a tablet (18T)", async () => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+  // UI audit, CLI-011: with large type the links wrap, and the dot ended the first line.
+  it.each([
+    ["on a tablet (18T)", { fontScale: 1, width: 1024 }],
+    ["with large type", { fontScale: 1.3, width: 390 }],
+  ])("sets the links apart with no dot %s", async (_where, size) => {
+    window(size);
     const screen = await render(<ProfileFooter links={links} version="1.3.0" />);
 
     expect(screen.queryByText(" · ")).toBeNull();
     expect(screen.getByTestId("profile-footer-links")).toHaveStyle({ columnGap: 14 });
-    jest.restoreAllMocks();
   });
 
   it("draws a single link with no dot", async () => {

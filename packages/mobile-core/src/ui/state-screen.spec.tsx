@@ -78,7 +78,10 @@ describe("StateScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ver mis pagos" }));
     expect(book).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Detalles")).toBeOnTheScreen();
-    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
+    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({
+      maxWidth: 400,
+      width: "100%",
+    });
   });
 
   it("stands in a list as the same block, without filling the screen", async () => {
@@ -201,6 +204,7 @@ describe("StateScreen", () => {
     [148, 168, 240],
     [112, 127.14, 181.62],
     [104, 118.05, 168.65],
+    [72, 81.73, 116.76],
   ] as const)("draws an empty state's drawing with no disc at %i", async (size, height, width) => {
     const screen = await render(
       <StateScreen figureSize={size} icon="calendar" illustration={1} title="Sin pedidos" />,

@@ -9,7 +9,7 @@ import { baseRoutes, intent, openPlanDetail, pngHeader } from "./purchase-test-s
 jest.setTimeout(30_000);
 
 const qrBytes = pngHeader(400, 200);
-const saved = "QR guardado en tus fotos.";
+const saved = "QR guardado en tus fotos";
 // E10 (redesign-coverage): the studio is always «Emma Pilates Studio».
 const refused =
   "No pudimos guardar el QR. Permite que Emma Pilates Studio agregue fotos en Ajustes.";
@@ -74,6 +74,8 @@ describe("Client payment QR saving", () => {
     await waitFor(() => {
       expect(screen.getByText(refused)).toBeOnTheScreen();
     });
+    // Rule R07: over the button she pressed, not over the QR.
+    expect(within(screen.getByTestId("payment-footer")).getByText(refused)).toBeOnTheScreen();
     // Round 2 (C10a3, C10e): an error, so red.
     expect(screen.getByText(refused)).toHaveStyle({ color: "#A04640" });
     expect(MediaLibrary.saveToLibraryAsync).not.toHaveBeenCalled();
@@ -110,7 +112,8 @@ describe("Client payment QR saving", () => {
     });
     finish();
     await waitFor(() => {
-      expect(view.getByText(saved)).toBeOnTheScreen();
+      // UI audit, CLI-058: over the button, in the same words as the payment's own notice.
+      expect(within(view.getByTestId("qr-saved-notice")).getByText(saved)).toBeOnTheScreen();
     });
     expect(view.getByRole("button", { name: "Guardar QR" })).not.toBeBusy();
     // Closed, the payment goes on from the receipt.

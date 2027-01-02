@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 
 import type { AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
@@ -13,20 +12,15 @@ const api = {
   requestPasswordRecovery: jest.fn().mockResolvedValue({ status: "accepted" }),
 } as unknown as AuthenticationApi;
 
-const background = (node: { props: { style?: StyleProp<ViewStyle> } }) =>
-  StyleSheet.flatten(node.props.style)?.backgroundColor;
-
-// Redesign C01b, C01c, C20b (kit `enlace`): the links under the actions stand
-// plain on the ground, with no white capsule behind them.
+// C01b, C20b: one way back, the header's.
 describe("the access pages' links", () => {
-  it("draws «Inicia sesión» alone as a plain 44 pt row (C01b)", async () => {
+  // UI audit, CLI-047: the header's way back was there twice.
+  it("leaves «Crea tu cuenta» with the header's way back alone", async () => {
     const screen = await render(<AuthenticationFlow allowClientRegistration api={api} />);
     await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
 
-    const row = screen.getByTestId("registration-login-link");
-    expect(screen.queryByText("¿Ya tienes una cuenta?")).toBeNull();
-    expect(background(row)).toBeUndefined();
-    expect(StyleSheet.flatten(row.props.style)).toMatchObject({ minHeight: 44 });
+    expect(screen.queryByText("Inicia sesión")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Volver a Iniciar sesión" })).toHaveLength(1);
   });
 
   it("draws no body link after C20b's send, only the header's way back", async () => {

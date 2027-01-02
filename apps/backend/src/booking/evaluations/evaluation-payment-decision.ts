@@ -191,7 +191,7 @@ const rejectEvaluationTransfer = async (
     message: receiptRejectionMessage(
       input.reason,
       keepsSlot
-        ? 'Sube uno nuevo para mantener tu cita.'
+        ? 'Sube uno nuevo para mantener tu evaluación.'
         : 'Puedes reservar la evaluación de nuevo.',
     ),
   });

@@ -33,6 +33,7 @@ import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PlainRow } from "../ui/plain-rows";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { ReviewColumn } from "../ui/review-column";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
 import type { PaymentsNotice } from "./pending-payments-screen";
@@ -40,7 +41,6 @@ import { PaymentBreakdown } from "./payment-breakdown";
 import type { QueueDecision } from "./payment-queue";
 import { PaymentReceiptCard, usePaymentReceipt } from "./payment-receipt-card";
 import { decisionRows } from "./review-decision-rows";
-import { ReviewColumn } from "./review-pieces";
 import { ReviewObserveSheet } from "./review-observe-sheet";
 import { ReviewRejectStep } from "./review-reject-step";
 
@@ -61,10 +61,10 @@ const decidedCodes = new Set([
 const decidedMeanwhile = (code: string | null) => code !== null && decidedCodes.has(code);
 
 /** The title while the payment loads, and the queue's word for it. */
-export const reviewLoadingTitle = "Confirmar pago";
+export const reviewLoadingTitle = "Revisar pago";
 
 /**
- * One payment of Confirmar pago (E-D04, D06*): the header with its place in
+ * One payment of Revisar pago (E-D04, D06*): the header with its place in
  * the queue, the amount, the receipt right under it, the folded breakdown,
  * the facts, and «Confirmar pago» / «Rechazar» in the pinned «pie de acción»
  * (decision 5.5); «Rechazar» turns it into E-D05. A decided payment is
@@ -108,7 +108,7 @@ export function PaymentReview({
         ? `Pago de ${name}`
         : rejecting
           ? `Rechazar pago de ${name}`
-          : `Confirmar pago de ${name}`;
+          : `Revisar pago de ${name}`;
   const header = (
     <>
       {/* Beside the list, «Rechazar» still goes back to the review; the review itself does not. */}
@@ -262,11 +262,7 @@ export function PaymentReview({
       <ReviewColumn>
         <ClippedFormScrollView foot={pinned ? "pinned" : "clip"} footFade={pinned}>
           <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
-          <PaymentReceiptCard
-            clientName={payment.clientName}
-            hasReceipt={payment.receipt != null}
-            receipt={receipt}
-          />
+          <PaymentReceiptCard hasReceipt={payment.receipt != null} receipt={receipt} />
           {/* E-D04e: a failed receipt has no closing line to share (344u). */}
           <PaymentBreakdown payment={payment} />
           <FactRows payment={payment} />
@@ -361,7 +357,7 @@ function PaymentFacts({
           {pending ? "Monto a verificar" : "Monto pagado"}
         </Text>
         {tag === null ? null : (
-          <StatePill testID="review-state" tone={inPanel ? "soft" : "onRose"}>
+          <StatePill testID="review-state" tone={inPanel ? "soft" : "onRose"} wrap>
             {tag}
           </StatePill>
         )}

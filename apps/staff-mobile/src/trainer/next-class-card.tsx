@@ -3,13 +3,13 @@ import { classFigureWhite, formatTimeRange, MainCard } from "@pilates/mobile-cor
 import { View } from "react-native";
 
 import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
-import { minutesLabel, startTime } from "../ui/session-time";
+import { startTime } from "../ui/session-time";
 import { nextClassEyebrow } from "./next-class";
 
 /**
  * Redesign E-I01 (owner decisions 8 and 6): today's next class leads Mi
- * agenda as the main card: the moment, the hour and class, the branch and
- * length, the places with the person icon, the class drawing and
+ * agenda as the main card: the moment, the hour and class, the branch,
+ * the places with the person icon, the class drawing and
  * «Ver la lista». No pill and no initials: who is coming is the list it opens.
  */
 export function TrainerNextClass({
@@ -30,15 +30,12 @@ export function TrainerNextClass({
         compact
         eyebrow={eyebrow}
         figure={{
-          bottom: 50,
-          right: 0,
           source: classFigureWhite(session.classTypeName),
-          width: 118,
         }}
         lines={[
           {
             icon: "pin",
-            text: `${session.branchName} · ${minutesLabel(session.startsAt, session.endsAt)}`,
+            text: session.branchName,
           },
           { icon: "person", text: places },
         ]}

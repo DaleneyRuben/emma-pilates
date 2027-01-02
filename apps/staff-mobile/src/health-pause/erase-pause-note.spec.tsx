@@ -71,7 +71,7 @@ describe("the note of a health pause that is over", () => {
     expect(sheet.getByText("¿Borrar esta nota?")).toBeOnTheScreen();
     expect(sheet.getByText("Las fechas de la pausa no cambian.")).toBeOnTheScreen();
     expect(erasures(fetcher)).toBe(0);
-    await fireEvent.press(sheet.getByRole("button", { name: "Borrar nota" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, borrar nota" }));
 
     expect(await screen.findByText("Nota borrada")).toBeOnTheScreen();
     expect(erasures(fetcher)).toBe(1);
@@ -88,10 +88,10 @@ describe("the note of a health pause that is over", () => {
     const { screen } = await openPause("administrator", { status: 500 });
     await fireEvent.press(screen.getByRole("button", { name: "Borrar nota" }));
     const sheet = within(await screen.findByTestId("erase-pause-note"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Borrar nota" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, borrar nota" }));
 
     expect(await sheet.findByText("No pudimos borrar la nota.")).toBeOnTheScreen();
-    expect(sheet.getByRole("button", { name: "Borrar nota" })).toBeEnabled();
+    expect(sheet.getByRole("button", { name: "Sí, borrar nota" })).toBeEnabled();
     expect(screen.getByText(noteText)).toBeOnTheScreen();
     expect(screen.queryByText("Nota borrada")).toBeNull();
   });
@@ -100,7 +100,7 @@ describe("the note of a health pause that is over", () => {
     const { screen } = await openPause("administrator", { readsAfter: false });
     await fireEvent.press(screen.getByRole("button", { name: "Borrar nota" }));
     const sheet = within(await screen.findByTestId("erase-pause-note"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Borrar nota" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, borrar nota" }));
     expect(await screen.findByText("Nota borrada")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Pausas" }));
@@ -118,7 +118,7 @@ describe("the note of a health pause that is over", () => {
     const { screen } = await openPause("administrator");
     await fireEvent.press(screen.getByRole("button", { name: "Borrar nota" }));
     const sheet = within(await screen.findByTestId("erase-pause-note"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Borrar nota" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, borrar nota" }));
 
     expect(await screen.findByText("Nota borrada")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();

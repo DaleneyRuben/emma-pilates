@@ -46,6 +46,17 @@ describe("RowLines", () => {
     expect(await lines([<Fact key="a" />, <Fact key="b" />, <Either key="c" />])).toEqual([]);
   });
 
+  // UI audit, STA-002: one different row drew a line between every label and value.
+  it("knows a fact inside its spoken label, and parts only the row that differs", async () => {
+    const spoken = (
+      <View accessibilityLabel="Ventas anuladas, Bs 952" accessible key="b">
+        <Fact />
+      </View>
+    );
+    expect(await lines([<Fact key="a" />, spoken, <Fact key="c" />])).toEqual([]);
+    expect(await lines([<Fact key="a" />, <Fact key="b" />, <Disc key="c" />])).toEqual([50]);
+  });
+
   it("parts a fact from a row that opens something", async () => {
     expect(await lines([<Fact key="a" />, <Either action key="b" />, <Disc key="c" />])).toEqual([
       0, 50,

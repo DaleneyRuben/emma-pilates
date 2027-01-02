@@ -23,6 +23,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
+import { EmailLine } from "../ui/email-line";
 import { loadImageUpload } from "../uploads/load-image-upload";
 
 type PickedImage = { uri: string; bytes: Uint8Array<ArrayBuffer> };
@@ -146,7 +147,7 @@ export function StaffPhotoSummary({
         <View style={styles.body}>
           <Text variant="titulo-seccion">{member.name}</Text>
           <Text variant="compacto-600">{roleLine}</Text>
-          <Text variant="secundario">{member.email}</Text>
+          <EmailLine email={member.email} />
           {member.phone ? <Text variant="secundario">{phoneWithFlag(member.phone)}</Text> : null}
         </View>
       </View>

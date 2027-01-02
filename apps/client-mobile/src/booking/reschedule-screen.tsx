@@ -23,7 +23,6 @@ import {
   spacing,
   StatePill,
   StateScreen,
-  TabletColumn,
   TabletColumns,
   Text,
   useLoadFailed,
@@ -128,10 +127,10 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
       }
       setFailure(
         bookingRejectionMessage(problemCode(response.data)) ??
-          "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
+          "No pudimos cambiar la clase. Inténtalo de nuevo.",
       );
     } catch (error) {
-      setFailure(actionFailure("No pudimos reprogramar la reserva.", error));
+      setFailure(actionFailure("No pudimos cambiar la clase.", error));
     } finally {
       setSubmitting(false);
     }
@@ -156,7 +155,7 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
-        title="Reprogramar clase"
+        title="Cambiar clase"
       />
       <FootScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
@@ -228,30 +227,26 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
                   </RescheduleOptions>
                 </View>
               )}
+              {/* C06f–C06j: the refusal's aviso strip between the options and the button. */}
+              {failure !== null ? (
+                <NoticeRow danger message={failure} testID="reschedule-failure" />
+              ) : null}
+              {!failed && options.length > 0 ? (
+                // Round 2 (C06, C06n): only the button ends the list, disabled
+                // until a class is picked; on a tablet it is as wide as its column.
+                <View style={styles.end} testID="reschedule-footer">
+                  <PrimaryButton
+                    busy={submitting}
+                    disabled={selectedId === null}
+                    label="Confirmar cambio"
+                    onPress={() => void confirm()}
+                    testID="reschedule-confirm"
+                  />
+                </View>
+              ) : null}
             </>
           }
         />
-        {/* Audit CD-10 (06T): on a tablet the note and the button sit under both
-            columns, in their own centred column; on a phone they end the list. */}
-        <TabletColumn gap={spacing.md} testID="reschedule-footer-column" width={480}>
-          {/* C06f–C06j: the refusal's aviso strip between the options and the footer. */}
-          {failure !== null ? (
-            <NoticeRow danger message={failure} testID="reschedule-failure" />
-          ) : null}
-          {!failed && options.length > 0 ? (
-            // Round 2 (C06, C06n): only the button ends the list, disabled
-            // until a class is picked, with no line above or under it.
-            <View style={styles.end} testID="reschedule-footer">
-              <PrimaryButton
-                busy={submitting}
-                disabled={selectedId === null}
-                label="Confirmar cambio"
-                onPress={() => void confirm()}
-                testID="reschedule-confirm"
-              />
-            </View>
-          ) : null}
-        </TabletColumn>
       </FootScrollView>
     </Screen>
   );

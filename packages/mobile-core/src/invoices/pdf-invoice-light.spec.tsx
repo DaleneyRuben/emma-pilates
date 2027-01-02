@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { PrimaryButton } from "../ui/primary-button";
 import { colors } from "../ui/tokens";
+import { textVariants } from "../ui/type-scale";
 import { PdfInvoice } from "./pdf-invoice";
 
 /** A PNG header for an A4 page 1400 × 1980 (only the IHDR size is read). */
@@ -62,6 +63,17 @@ const styleOf = (element: { props: { style?: unknown } }) =>
 describe("the light invoice viewer", () => {
   afterEach(() => jest.restoreAllMocks());
 
+  // STB-011: «Factura · 1 …» beside «Cerrar» on a 320 pt phone.
+  it("shrinks the title to keep the count whole on a narrow phone", async () => {
+    const screen = await openViewer(320, 693);
+
+    expect(screen.getByText("Factura · 1 de 2").props).toMatchObject({
+      adjustsFontSizeToFit: true,
+      minimumFontScale: 0.5,
+      numberOfLines: 1,
+    });
+  });
+
   it("draws the pages as cards on the screens' light ground", async () => {
     const screen = await openViewer(390, 844);
 
@@ -75,9 +87,11 @@ describe("the light invoice viewer", () => {
       borderWidth: 1,
     });
     expect(styleOf(screen.getByText("Factura · 1 de 2"))).toMatchObject({ color: colors.text });
-    expect(
-      screen.getByTestId("pdf-invoice-close-icon", { includeHiddenElements: true }),
-    ).toHaveProp("stroke", colors.text);
+    // R17: the same title and «Cerrar» as a picture in full screen.
+    expect(screen.getByRole("header", { name: "Factura · 1 de 2" })).toHaveStyle(
+      textVariants["titulo-pagina"],
+    );
+    expect(screen.getByText("Cerrar")).toBeOnTheScreen();
   });
 
   it("keeps the phone's pages 16 pt from each edge", async () => {

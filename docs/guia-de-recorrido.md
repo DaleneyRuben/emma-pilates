@@ -406,7 +406,7 @@ primera pestaña de cada rol, arriba a la derecha, está la campana de
    foto aparece también **Quitar foto**.
 3. Cierra sesión. Camila entra y llega a **Hoy**: arriba «Asistente · » y
    la fecha, el título **Hoy en Centro** y el campo «Nombre, teléfono o
-   correo». Debajo, el botón **Crear clienta nueva**, la próxima clase de
+   correo». Debajo, el botón **Nueva clienta**, la próxima clase de
    hoy en la sede (o «Hoy no quedan clases en esta sucursal.» si todavía no
    publicaste nada) y la tarjeta **Pendientes**, con **Facturas por subir**
    («Nada pendiente») y **Cerrar caja** («Al final del día»). Si hay más
@@ -416,7 +416,7 @@ primera pestaña de cada rol, arriba a la derecha, está la campana de
    nutrición; vacía dice «No tienes evaluaciones», con **Ver mi
    disponibilidad**.
 4. Ana también puede entrar a la app del equipo. Llega a **Pagos**: **Pagos
-   pendientes** vacío dice «Todo al día» y «No hay pagos por confirmar», y
+   pendientes** vacío dice «Todo al día» y «No hay pagos por revisar», y
    debajo **Accesos**: **Facturas por subir**, **Cancelar una clase**,
    **Pausas** y **Cerrar caja**. Su perfil dice «Tus datos se
    editan en la web de administración.», **Sucursales** «Todas las
@@ -495,8 +495,8 @@ Abre la app de clientas. La primera pantalla es el acceso, con **Regístrate**.
    confirmar contraseña, y el **Celular**, que es obligatorio: con **🇧🇴
    +591** ya elegido, escribe `70712345`. Todo está en una sola pantalla,
    con ejemplos «Ej.: …» debajo de los campos. Si dejas algo vacío,
-   **Crear cuenta** no crea nada: arriba aparece «Revisa N datos antes de
-   seguir» y cada campo dice su error corto («! Escribe tu número» para el
+   **Crear cuenta** no crea nada: el formulario va al primer campo
+   en rojo y cada campo dice su error corto («! Escribe tu número» para el
    celular). En **¿Cómo nos conociste?** toca la opción **Una instructora**. En el código de referido escribe
    el código de Daniela. **Crear cuenta**.
 2. La pantalla pasa a **Revisa tu correo**: el ícono del sobre, «Te
@@ -664,7 +664,7 @@ En la app de clientas, como Lucía, con el plan ya vigente.
    pulsa **Volver**. La reserva sigue. Si cancelas de verdad fuera de las
    2 h 30, la clase vuelve al plan y aparece el aviso «Reserva cancelada ·
    La clase volvió a tu plan · Te quedan N clases». Dentro de las 2 h 30 también
-   puede cancelar, pero la clase se descuenta. O usa **Reprogramar**, que
+   puede cancelar, pero la clase se descuenta. O usa **Cambiar clase**, que
    solo ofrece otro horario del mismo día.
 6. Si la clase está llena, el botón es **Unirme a la lista de espera**.
    Dentro de las 2 h 30 esa lista ya cerró y el botón no aparece.
@@ -700,7 +700,7 @@ En un iPad la búsqueda queda a la izquierda y la
 ficha se abre a la derecha, sin perder la lista.
 
 1. Con una sola letra todavía no busca; desde la segunda aparecen los
-   resultados y, debajo, el botón **Crear clienta nueva**. Escribe `Lucía`. Cada resultado muestra la foto (o las
+   resultados y, debajo, el botón **Nueva clienta**. Escribe `Lucía`. Cada resultado muestra la foto (o las
    iniciales), el nombre, el teléfono y el correo; una cuenta sin activar
    lleva la marca **Pendiente**. Si nadie coincide, dice «No encontramos a
    nadie», con **Nueva clienta**. Toca la fila de Lucía (el lector de
@@ -712,7 +712,7 @@ ficha se abre a la derecha, sin perder la lista.
    lado; y las filas **Reservas** (al lado, la próxima, por ejemplo
    «Próxima: lun 9 nov · 09:00») e **Historial de clases**. La flecha de
    arriba vuelve a la búsqueda.
-3. Vuelve a la búsqueda y pulsa **Crear clienta nueva** (o, con el campo
+3. Vuelve a la búsqueda y pulsa **Nueva clienta** (o, con el campo
    vacío, **Nueva clienta**). Crea a una clienta que
    llega al estudio sin la app: **Nombre**, **Correo electrónico**,
    **Celular** (obligatorio, con su país, como en el paso 3) y **¿Cómo nos
@@ -773,11 +773,11 @@ ficha se abre a la derecha, sin perder la lista.
    **Reservas de Lucía**, con las pestañas **Próximas** · **Historial**.
    Después de **Reservar para Lucía**, la app llega ahí con el aviso
    «Reserva confirmada». Cada reserva próxima tiene un solo botón:
-   **Cancelar reserva** fuera de las 2 h 30, **Reprogramar** dentro, o
+   **Cancelar reserva** fuera de las 2 h 30, **Cambiar clase** dentro, o
    **Salir de la lista** si está en espera. Cancelar abre la hoja
    «¿Cancelar esta reserva de Lucía Fernández?», con **Sí,
-   cancelar la reserva** y **No, volver**; al cancelar aparece «Reserva
-   cancelada · La clase volvió a su plan». **Reprogramar** solo ofrece otra
+   cancelar reserva** y **No, volver**; al cancelar aparece «Reserva
+   cancelada · La clase volvió a su plan». **Cambiar clase** solo ofrece otra
    clase del mismo día. **Historial** lista lo ya pasado, en filas, sin
    tarjetas.
 
@@ -827,8 +827,8 @@ Entra a la app del equipo como Ana. Su barra es **Pagos** · **Clientas** ·
 **Horario** · **Perfil**.
 
 1. **Pagos** abre **Pagos pendientes**. Con nada en revisión dice «Todo al
-   día · No hay pagos por confirmar»; con pagos, un bloque rosa «Por
-   confirmar · N» con el total. Debajo, en **Accesos**, están **Facturas por
+   día · No hay pagos por revisar»; con pagos, un bloque rosa «Por
+   revisar · N» con el total. Debajo, en **Accesos**, están **Facturas por
    subir**, **Cancelar una clase**, **Pausas** (con «N por revisar»
    si hay) y **Cerrar caja** (la misma caja de Camila, con **Volver** en
    lugar de **Ir a Clientas**).
@@ -1008,7 +1008,7 @@ En la app de Lucía:
    evaluación**: la app vuelve a la misma pantalla con la cita arriba y el
    aviso «Evaluación confirmada» (o «Comprobante enviado» si es pagada).
 2. Con el plan de 30 días, la consulta se paga: Bs 70, por QR en la app.
-   **Confirma tu cita** muestra **1 · Paga con el QR del estudio** (el QR,
+   **Confirma tu evaluación** muestra **1 · Paga con el QR del estudio** (el QR,
    con **Ampliar** y **Guardar QR**) y **2 · Sube tu comprobante**, que Ana
    confirma. Si el comprobante se sube después, desde la tarjeta de la
    próxima evaluación, se abre una hoja con los mismos dos pasos. No hay cobro
@@ -1017,32 +1017,33 @@ En la app de Lucía:
    paga. El encabezado de **Evaluación nutricional** lo dice: «Cuesta Bs
    70 con tu plan.», «Tu primera evaluación del trimestre es gratis.» o «Ya
    usaste la gratis de este trimestre · Bs 70.».
-3. Reserva un turno. Queda arriba, en un bloque rosa: «Tu cita · en N
+3. Reserva un turno. Queda arriba, en un bloque rosa: «Tu evaluación · en N
    días» (o «hoy», «mañana»), la fecha con la hora, las iniciales y el
    nombre de Gabriela con la sede y la duración, y lo que paga con «llega 10
    min antes». Una consulta gratis dice «Gratis · primera del trimestre» y
    tiene **Cancelar**. Una pagada dice «Bs 70 · Pago en revisión» mientras
-   Ana no confirma la transferencia, y tiene **Cambiar fecha** y
+   Ana no confirma la transferencia, y tiene **Cambiar evaluación** y
    **Cancelar**. Ya confirmada dice «Bs 70 · Pagada» y solo tiene **Cambiar
-   fecha**: el pago se mantiene. Debajo del bloque, una línea explica hasta
+   evaluación**: el pago se mantiene. Debajo del bloque, una línea explica hasta
    cuándo puede cambiarla. Con la cita reservada, los turnos siguientes
-   quedan en **¿Otra evaluación?**, con **Ver más días**. **Cambiar fecha**
+   quedan en **¿Otra evaluación?**, con **Ver más días**. **Cambiar evaluación**
    se hace en la misma pantalla: los turnos pasan a
-   **Elige el nuevo horario**, con «Cambias tu cita del …» y **Volver**; al
-   elegir uno, «¿Mover tu evaluación?» lo confirma. Cancelar abre la hoja de
+   **Elige el nuevo horario**, con «Cambias tu evaluación del …» y **Volver**; al
+   elegir uno, «¿Cambiar tu evaluación?» lo confirma. Cancelar abre la hoja de
    confirmación. Desde 2 h 30 antes ya no se puede cancelar ni
-   reprogramar, y no asistir consume la consulta igual.
+   cambiar, y no asistir consume la consulta igual.
 4. Gabriela ve la reserva en su **Agenda**, con el nombre de Lucía.
    **Cancelar evaluación** abre «¿Cancelar esta evaluación?», con «Le
    avisamos y el horario queda libre», y al confirmar aparece «Evaluación
    cancelada». La tarjeta sale de la Agenda. Si la consulta ya estaba pagada,
-   la hoja agrega «El pago de Lucía sigue vigente; ella elige otro turno.»: el
-   pago sigue, y Lucía recibe «Elige otro turno»; el aviso abre
+   la hoja pregunta «¿Liberar este horario?» y dice «Le avisamos y elige otro
+   horario»: el
+   pago sigue, y Lucía recibe «Elige otro horario»; el aviso abre
    **Evaluación nutricional**, donde la tarjeta dice «El estudio liberó tu
-   turno» y «Tu pago de Bs 70 sigue vigente: elige otro turno y no pagas de
-   nuevo.», con **Elegir turno**.
+   horario» y «Tu pago de Bs 70 sigue vigente: elige otro turno y no pagas de
+   nuevo.», con **Elegir horario**.
 
-En la web, **Horario › Nutrición** lista las mismas reservas. Es una
+En la web, **Horario › Evaluaciones** lista las mismas reservas. Es una
 lectura. Si la semana a la vista no tiene ninguna, el subtítulo nombra la
 próxima («ninguna en la semana · próxima: lun 16/11 · 09:00»). El costo de Bs 50 por consulta entra al resultado del mes como costo
 de la nutricionista, no como un gasto que tengas que tipear.
@@ -1084,7 +1085,7 @@ Con Lucía todavía en la app, recorre lo que no es comprar ni reservar.
    Cuenta cerrada**.
 
 **Cerrar sesión** abre la hoja **¿Cerrar sesión?**. **Cancelar** se queda.
-**Cerrar sesión** vuelve al acceso.
+**Sí, cerrar sesión** vuelve al acceso.
 
 ## Paso 14. Promociones, campañas y comentarios
 
@@ -1276,7 +1277,7 @@ la app como…**. La lista **El equipo** tiene a todas las personas activas
 menos las de administración («Nunca aparece otra persona de
 administración.»), cada una con su rol y sus sedes. Elige a Camila. La hoja
 «¿Ver la app como Camila Rojas?» dice «Durante 30 minutos verás sus clases»
-y «Lo que hagas queda registrado a tu nombre». Pulsa **Ver como Camila**. La
+y «Lo que hagas queda registrado a tu nombre». Pulsa **Sí, ver como Camila**. La
 app cambia a la barra de Camila y una franja arriba dice «Viendo como Camila
 Rojas · Asistente · Quedan N min», con **Salir**. Las pantallas empiezan
 justo debajo de la franja, sin un espacio en blanco en medio.
@@ -1400,7 +1401,7 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 | --- | --- | --- |
 | Inicio | Por resolver, el día, el dinero y las recomendaciones | 1, 7, 11, 15 |
 | Horario › Clases | Publicar, mover y cancelar clases; quién reservó; reservar a una clienta | 5 |
-| Horario › Nutrición | Lectura de las consultas | 12 |
+| Horario › Evaluaciones | Lectura de las consultas | 12 |
 | Clientas › Todas | Ficha con pestañas, filtro Fundadora, «Invitada por», cortesía, acceso de prueba | 10, 11 |
 | Clientas › Cuenta cerrada | Las cuentas cerradas que pidieron promociones, «Dejar de enviar», «Exportar CSV» | 14 |
 | Clientas › Para contactar | Seguimiento de los primeros 90 días | 16 |

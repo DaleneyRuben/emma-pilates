@@ -1,6 +1,7 @@
-import type { Ref } from "react";
+import { type Ref, useImperativeHandle, useRef } from "react";
 import { ScrollView, type ScrollViewProps } from "react-native";
 
+import { useEndOverNotice } from "./notice-room";
 import { useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
 
@@ -14,18 +15,23 @@ import { useScrollFade } from "./scroll-fade";
 export function FootScrollView({
   contentContainerStyle,
   fade: fades = true,
+  ref,
   style,
   ...props
 }: ScrollViewProps & { fade?: boolean; ref?: Ref<ScrollView> }) {
   const foot = useFootScroll({ contentContainerStyle, style });
+  const scroller = useRef<ScrollView>(null);
+  useImperativeHandle(ref, () => scroller.current as ScrollView, []);
   const { fade, handlers } = useScrollFade(props, fades);
+  const end = useEndOverNotice(scroller, { ...props, ...handlers });
   return (
     <>
       <ScrollView
         showsVerticalScrollIndicator={false}
         {...props}
-        {...handlers}
+        {...end}
         contentContainerStyle={foot.contentContainerStyle}
+        ref={scroller}
         style={foot.style}
       />
       {fade}

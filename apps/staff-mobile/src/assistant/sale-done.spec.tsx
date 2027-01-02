@@ -74,6 +74,10 @@ async function sellEightClasses(screen: Screen, method: "cash" | "qr") {
     await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen());
+    // R16: the Plan's whole name, and no line between the facts.
+    const facts = within(screen.getByTestId("payment-done-rows"));
+    expect(facts.getByText("Paquete de 8 clases")).toHaveStyle({ fontSize: 16 });
+    expect(facts.queryByTestId("row-card-hairline")).toBeNull();
     return;
   }
   await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
@@ -337,7 +341,7 @@ describe("the Administrator's QR sale result (E-D42)", () => {
     clearMobileQueryCache();
   });
 
-  it("reads «Comprobante guardado» and opens Confirmar pago from «Confirmar ahora»", async () => {
+  it("reads «Comprobante guardado» and opens Revisar pago from «Confirmar ahora»", async () => {
     const routes = saleRoutes({ "/api/v1/staff-members/current": () => jsonResponse(paola) });
     const screen = await render(
       <App runtime={createStaffRuntime(routeFetcher(routes), "administrator")} />,
@@ -356,11 +360,11 @@ describe("the Administrator's QR sale result (E-D42)", () => {
     await waitFor(() => expect(screen.getByText("Comprobante guardado")).toBeOnTheScreen());
     expect(screen.getByText("Confirma el pago para que Lucía pueda reservar.")).toBeOnTheScreen();
     expect(screen.getByText("Estado")).toBeOnTheScreen();
-    expect(screen.getByText("Por confirmar")).toBeOnTheScreen();
+    expect(screen.getByText("Por revisar")).toBeOnTheScreen();
     expect(screen.queryByText(/¿Te equivocaste\?/)).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar ahora" }));
     await waitFor(() => expect(screen.queryByText("Comprobante guardado")).toBeNull());
-    expect(await screen.findByText(/^Confirmar pago/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Revisar pago/)).toBeOnTheScreen();
   });
 });

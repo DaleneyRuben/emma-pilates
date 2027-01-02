@@ -1,5 +1,5 @@
 # From the Administrator's home, opens the payment ${PAYMENT_ID} of the
-# «Por confirmar» queue (E-D01) and waits for its review,
+# «Por revisar» queue (E-D01) and waits for its review,
 # whose title is the first name alone.
 appId: ${APP_ID}
 ---
@@ -20,5 +20,5 @@ appId: ${APP_ID}
 - tapOn:
     id: "pending-payment-${PAYMENT_ID}"
 - extendedWaitUntil:
-    visible: "Confirmar pago de [^ ]+"
+    visible: "Revisar pago de [^ ]+"
     timeout: 20000

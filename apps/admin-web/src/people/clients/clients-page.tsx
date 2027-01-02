@@ -17,6 +17,7 @@ import { SearchFilter } from "../../components/table/search-filter";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { useIsNarrowViewport } from "../../shell/use-media-query";
 import { useAdminRole } from "../../session/admin-role";
 import type { ClientFilter, ClientSearch } from "../people-search";
 import { clientCard } from "./client-card";
@@ -45,11 +46,14 @@ const fundadoras = (count: number) =>
 const exclientas = (count: number) =>
   `${countFormat.format(count)} ${count === 1 ? "exclienta" : "exclientas"}`;
 
-// What the directory adds up to; what is none is said once or left out.
-const directoryLine = (page: AdminClientPageDto): string =>
-  [
-    clientas(page.studioClientCount),
-    ...(page.studioClientCount === 0
+// Only what the figures under it leave out: on the phone they have no room
+// for the active plans.
+const directoryLine = (
+  page: AdminClientPageDto,
+  narrow: boolean,
+): string | undefined => {
+  const parts = [
+    ...(!narrow || page.studioClientCount === 0
       ? []
       : [
           page.activePlanClientCount === 0
@@ -59,7 +63,9 @@ const directoryLine = (page: AdminClientPageDto): string =>
     ...(page.founderClientCount === 0
       ? []
       : [fundadoras(page.founderClientCount)]),
-  ].join(" · ");
+  ];
+  return parts.length === 0 ? undefined : parts.join(" · ");
+};
 
 // The old Fundadoras page's subtitle, under the Fundadora chip for the
 // Administrator only (ADR-0102, ADR-0108).
@@ -185,6 +191,7 @@ export function ClientsPage({
     enabled: closed,
   });
   const studio = query.data?.studioClientCount;
+  const narrow = useIsNarrowViewport();
   const role = useAdminRole();
   const [notice, setNotice] = useState<string | null>(null);
   const exportClients = useClientsExport(search);
@@ -260,7 +267,8 @@ export function ClientsPage({
   );
   const shared = {
     title: "Clientas",
-    subtitle: query.data === undefined ? undefined : directoryLine(query.data),
+    subtitle:
+      query.data === undefined ? undefined : directoryLine(query.data, narrow),
     actions: exportButton,
     filter,
     search,
@@ -280,7 +288,9 @@ export function ClientsPage({
           <EmptyClosedAccounts searching={search.q !== undefined} />
         }
         rangeLabel={({ shown: count }) =>
-          `Mostrando ${countFormat.format(count)} de ${exclientas(closedQuery.data?.totalItems ?? 0)}`
+          count === 0
+            ? undefined
+            : `Mostrando ${countFormat.format(count)} de ${exclientas(closedQuery.data?.totalItems ?? 0)}`
         }
         query={closedQuery}
         columns={() => closedAccountColumns(setNotice)}
@@ -301,7 +311,7 @@ export function ClientsPage({
       }
       panelTitles={{ create: "Detalle de clienta", edit: (row) => row.name }}
       rangeLabel={({ shown: count }) =>
-        studio === 0
+        studio === 0 || count === 0
           ? undefined
           : `Mostrando ${countFormat.format(count)} de ${clientas(studio ?? 0)}`
       }

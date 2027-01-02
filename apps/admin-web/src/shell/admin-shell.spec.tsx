@@ -258,7 +258,7 @@ describe("admin shell", () => {
         "page",
       );
       const section = (name: string) => screen.getByRole("region", { name });
-      expect(linksOf(section("Horario"))).toEqual(["Nutrición"]);
+      expect(linksOf(section("Horario"))).toEqual(["Evaluaciones"]);
       expect(linksOf(section("Clientas"))).toEqual([
         "Para contactar",
         "Pausas",
@@ -282,7 +282,7 @@ describe("admin shell", () => {
       await heading("Horario");
       expect(
         linksOf(screen.getByRole("navigation", { name: "Páginas de Horario" })),
-      ).toEqual(["Clases", "Nutrición"]);
+      ).toEqual(["Clases", "Evaluaciones"]);
     });
 
     it("draws no switch on Clientas, whose other pages are in «Más»", async () => {

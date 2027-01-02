@@ -35,7 +35,7 @@ export function EquipmentFlagNote({ flag }: { flag: EquipmentFlag }) {
   return (
     <InlineError still>
       {`Faltan equipos: ${flag.workingCount} ${typeEquipment(flag)} funcionando para ${flag.capacity} lugares. Baja su capacidad o revisa `}
-      <TextLink asChild inline danger className="tipo-compacto-500">
+      <TextLink asChild inline danger className="tipo-titulo-fila">
         <Link to="/estudio/equipos">Equipos</Link>
       </TextLink>
       .

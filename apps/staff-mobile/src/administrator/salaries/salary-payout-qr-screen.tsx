@@ -4,6 +4,7 @@ import {
   useGetStaffMemberPayoutQr,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   colors,
   ConfirmationSheet,
   FootScrollView,
@@ -30,6 +31,7 @@ import { firstName } from "./salary-format";
 import { useSalaryQrShare } from "./salary-qr-share";
 import { staffPayQueryKey } from "./use-staff-pay";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
+import { ReviewColumn, useColumnWidth } from "../../ui/review-column";
 
 export type SalaryPayoutQrParams = { staffMemberId: string; name: string };
 
@@ -44,6 +46,7 @@ const failed = "No pudimos avisar el problema. Inténtalo de nuevo.";
 export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQrParams } }) {
   const { name, staffMemberId } = route.params;
   const navigation = useNavigation();
+  const columnWidth = useColumnWidth();
   const backLabel = usePreviousScreenLabel();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
@@ -95,6 +98,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
       eyebrow="QR de cobro"
       eyebrowBare
       onBack={() => navigation.goBack()}
+      tabletWidth={columnWidth}
       title={name}
     />
   );
@@ -119,90 +123,92 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
   return (
     <Screen style={styles.screen}>
       {header}
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        {qr === null ? (
-          <SoftNote message={`${firstName(name)} todavía no subió su QR de cobro.`} />
-        ) : problem !== null ? (
-          <SoftNote
-            message={
-              problem.reason == null || problem.reason === ""
-                ? "Avisaste que tiene un problema."
-                : `Avisaste que tiene un problema: «${problem.reason}»`
-            }
-          />
-        ) : image.data === undefined && image.isError ? (
-          <View style={styles.card} testID="salary-qr-block">
-            <QueryFailure
-              label="No pudimos cargar el QR."
-              onRetry={() => void image.refetch()}
-              variant="inCard"
+      <ReviewColumn>
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          {qr === null ? (
+            <SoftNote message={`${firstName(name)} todavía no subió su QR de cobro.`} />
+          ) : problem !== null ? (
+            <SoftNote
+              message={
+                problem.reason == null || problem.reason === ""
+                  ? "Avisaste que tiene un problema."
+                  : `Avisaste que tiene un problema: «${problem.reason}»`
+              }
             />
-          </View>
-        ) : (
-          <View style={styles.card} testID="salary-qr-block">
-            <View style={styles.qrBox}>
-              {image.data === undefined ? (
-                <View style={[styles.placeholder, { width: box, height: box }]}>
-                  <ActivityIndicator color={colors.primary} />
+          ) : image.data === undefined && image.isError ? (
+            <View style={styles.card} testID="salary-qr-block">
+              <View style={styles.failure} testID="salary-qr-failure">
+                <QueryFailure
+                  label="No pudimos cargar el QR."
+                  onRetry={() => void image.refetch()}
+                  variant="inCard"
+                />
+              </View>
+            </View>
+          ) : (
+            <View style={styles.card} testID="salary-qr-block">
+              <View style={styles.qrBox}>
+                {image.data === undefined ? (
+                  <View style={[styles.placeholder, { width: box, height: box }]}>
+                    <ActivityIndicator color={colors.primary} />
+                  </View>
+                ) : (
+                  <Image
+                    accessibilityLabel={`QR de cobro de ${name}`}
+                    resizeMode="contain"
+                    source={{ uri: image.data.uri }}
+                    style={size}
+                  />
+                )}
+              </View>
+              {keep.saved ? (
+                <BrandToast
+                  brief
+                  inline
+                  style={styles.saved}
+                  testID="salary-qr-saved"
+                  title="Guardado en Fotos"
+                />
+              ) : null}
+              {keep.failure === null ? null : <NoticeRow danger message={keep.failure} />}
+              <View style={styles.actions}>
+                <View style={styles.action}>
+                  <OutlinedButton
+                    disabled={image.data === undefined}
+                    icon="download"
+                    label="Guardar en fotos"
+                    onPress={keep.save}
+                    size="medium"
+                    testID="salary-qr-save"
+                    tight
+                  />
                 </View>
-              ) : (
-                <Image
-                  accessibilityLabel={`QR de cobro de ${name}`}
-                  resizeMode="contain"
-                  source={{ uri: image.data.uri }}
-                  style={size}
-                />
-              )}
+                <View style={styles.action}>
+                  <OutlinedButton
+                    disabled={image.data === undefined}
+                    icon="share"
+                    label="Compartir"
+                    onPress={keep.share}
+                    size="medium"
+                    testID="salary-qr-share"
+                    tight
+                  />
+                </View>
+              </View>
             </View>
-            {keep.saved ? (
-              <NoticeRow
-                bordered
-                compact
-                icon="check"
-                message="Guardado en Fotos."
-                soft
-                strong
-                testID="salary-qr-saved"
+          )}
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          {qr === null || problem !== null ? null : (
+            <View style={bodyScroll.end}>
+              <OutlinedButton
+                label="Avisar un problema"
+                onPress={() => setAsking(true)}
+                testID="salary-qr-problem"
               />
-            ) : null}
-            {keep.failure === null ? null : <NoticeRow danger message={keep.failure} />}
-            <View style={styles.actions}>
-              <View style={styles.action}>
-                <OutlinedButton
-                  disabled={image.data === undefined}
-                  icon="download"
-                  label="Guardar en fotos"
-                  onPress={keep.save}
-                  size="medium"
-                  testID="salary-qr-save"
-                  tight
-                />
-              </View>
-              <View style={styles.action}>
-                <OutlinedButton
-                  disabled={image.data === undefined}
-                  icon="share"
-                  label="Compartir"
-                  onPress={keep.share}
-                  size="medium"
-                  testID="salary-qr-share"
-                  tight
-                />
-              </View>
             </View>
-          </View>
-        )}
-        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        {qr === null || problem !== null ? null : (
-          <View style={bodyScroll.end}>
-            <OutlinedButton
-              label="Avisar un problema"
-              onPress={() => setAsking(true)}
-              testID="salary-qr-problem"
-            />
-          </View>
-        )}
-      </FootScrollView>
+          )}
+        </FootScrollView>
+      </ReviewColumn>
       <ConfirmationSheet
         busy={busy}
         confirmLabel={`Avisar a ${firstName(name)}`}
@@ -233,6 +239,8 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
 }
 
 const styles = StyleSheet.create({
+  // The full strip of the other notices, in a card that centres its parts (CRU-023).
+  saved: { alignSelf: "stretch" },
   action: { flex: 1 },
   actions: { alignSelf: "stretch", flexDirection: "row", gap: spacing.sm },
   // E-D36: the QR and its two buttons, with no lines (344u).
@@ -241,6 +249,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
+  // «Reintentar» as wide as «Avisar un problema» under it.
+  failure: { alignSelf: "stretch" },
   placeholder: { alignItems: "center", justifyContent: "center" },
   // FIX-072: the QR on white with a 1 pt 200 ring, so it scans.
   qrBox: {

@@ -15,13 +15,10 @@ import {
 } from "@pilates/api-contracts";
 import {
   failedToConnect,
-  useConnectionLost,
   useIsOnline,
-  useOwnOfflineNotice,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
-import { useIsFocused } from "@react-navigation/native";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
@@ -34,7 +31,7 @@ export const serverFailed = (query: { data: unknown; error: unknown; isError: bo
 /**
  * How Inicio stays current: every query it reads refetches on focus and on
  * pull, the profile and Plan again when the connection returns, and the last
- * answer stays on screen, with its own offline notice, when a refetch fails.
+ * answer stays on screen, under the offline strip, when a refetch fails.
  */
 export function useHomeRefresh(
   profile: UseQueryResult<getCurrentClientProfileResponse, unknown>,
@@ -82,12 +79,6 @@ export function useHomeRefresh(
     loadedProfile !== undefined &&
     loadedSubscription !== undefined;
   useRetryCachedHome(showingCachedHome, queryKeys);
-  // C02i3: Inicio says it under the greeting, so the top banner steps aside;
-  // only when the connection is really lost (a 502 page is not «Sin conexión»).
-  const connectionLost = useConnectionLost();
-  const offlineNotice = showingCachedHome && connectionLost;
-  const focused = useIsFocused();
-  useOwnOfflineNotice(focused && offlineNotice);
 
-  return { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl };
+  return { loadedProfile, loadedSubscription, refetchHome, refreshControl };
 }

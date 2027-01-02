@@ -15,7 +15,7 @@ export function StartupErrorPage() {
         No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de
         nuevo.
       </AuthMessage>
-      <Button variant="outline" onClick={() => void router.invalidate()}>
+      <Button onClick={() => void router.invalidate()}>
         <RefreshCw aria-hidden="true" />
         Reintentar
       </Button>

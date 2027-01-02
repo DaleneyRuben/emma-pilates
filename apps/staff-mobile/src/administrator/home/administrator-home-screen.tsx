@@ -297,7 +297,12 @@ function BoxGrid({ children, tablet }: { children: ReactElement[]; tablet: boole
           style={[styles.row, tablet && styles.gridTablet]}
           testID="administrator-home-row"
         >
-          {row}
+          {/* STB-006: the box's own sides never count in its share of the row. */}
+          {row.map((box) => (
+            <View key={box.key} style={styles.cell} testID="administrator-home-cell">
+              {box}
+            </View>
+          ))}
         </View>
       ))}
     </View>
@@ -305,6 +310,7 @@ function BoxGrid({ children, tablet }: { children: ReactElement[]; tablet: boole
 }
 
 const styles = StyleSheet.create({
+  cell: { flex: 1, minWidth: 0 },
   // The board's button is as wide as a phone's.
   failureTablet: { alignSelf: "center", maxWidth: 358, width: "100%" },
   grid: { gap: spacing.sm },

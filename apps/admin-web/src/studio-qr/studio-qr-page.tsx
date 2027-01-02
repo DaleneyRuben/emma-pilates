@@ -78,10 +78,10 @@ export function StudioQrPage() {
       ) : (
         <section
           aria-labelledby={titleId}
-          className="flex max-w-[1000px] flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-4 md:flex-row md:items-center md:p-6"
+          className="flex max-w-[1000px] flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-4 min-[700px]:flex-row min-[700px]:items-center min-[700px]:p-6"
         >
           <QrImage />
-          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2.5 md:items-start">
+          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2.5 min-[700px]:items-start">
             <h2 id={titleId} className="tipo-titulo-seccion text-texto">
               QR de transferencia
             </h2>

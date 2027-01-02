@@ -121,8 +121,13 @@ function Layer({
       style={[styles.layer, { paddingHorizontal: margin }, own[place]]}
       testID={`payment-layer-${place}`}
     >
+      {/* 2 pt past the rose layer, or its edge shows as a thin line. */}
       {place === "last" && !panel ? (
-        <LayerFade radius={paymentLayerRadius} solid={paymentLayerRadius} testID="payment-fade" />
+        <LayerFade
+          radius={paymentLayerRadius}
+          solid={paymentLayerRadius + 2}
+          testID="payment-fade"
+        />
       ) : null}
       {/* It runs on to the screen's foot, under what the scroll leaves free. */}
       {place === "review" ? <View pointerEvents="none" style={styles.foot} /> : null}
@@ -191,9 +196,8 @@ export function PaymentPage({
   );
   return (
     <Screen
-      branch={layout.branch}
-      // Held sideways, the layers stand where the branch would.
-      decoration={beside ? undefined : "rama"}
+      // R04: the branch stays on the main screens.
+      decoration="none"
       edges={[]}
       style={styles.screen}
     >

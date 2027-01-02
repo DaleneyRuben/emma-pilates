@@ -38,9 +38,9 @@ describe("the pay names of a period", () => {
   it("names part of a month by its days", () => {
     expect(payPeriodHeading(firstHalf)).toMatchObject({
       label: "Pago del 1 al 17 nov",
-      short: "1 – 17 nov",
+      short: "1–17 nov",
       hero: "Pago del dom 1 nov – mar 17 nov",
-      name: "1 – 17 nov",
+      name: "1–17 nov",
       classes: "Clases del 1 al 17 nov",
     });
   });

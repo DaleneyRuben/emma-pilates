@@ -65,7 +65,8 @@ export function RecoveryRequestScreen({
     return (
       <ResultScreen
         disc={{ icon: "check", tone: "success" }}
-        note={`Si hay una cuenta con ${sentTo}, te enviamos un enlace.`}
+        // STA-026: the address on a line of its own, never broken before «.com».
+        note={`Si hay una cuenta con\n${sentTo},\nte enviamos un enlace.`}
         smallNote="Vence en 30 minutos. Si no llega, revisa spam."
         title="Revisa tu correo"
         topBar={topBar}
@@ -94,9 +95,7 @@ export function RecoveryRequestScreen({
         testID="recovery-email"
         value={email}
       />
-      {failure === null ? null : (
-        <FormAlert surface={onSheet ? "sheet" : "ground"}>{failure}</FormAlert>
-      )}
+      {failure === null ? null : <FormAlert>{failure}</FormAlert>}
       <View style={styles.beforeSubmit} />
       <PrimaryButton
         busy={submitting}

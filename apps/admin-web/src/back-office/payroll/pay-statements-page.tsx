@@ -93,7 +93,7 @@ export function PayStatementsPage({
           month ? undefined : (
             <Button
               variant="secondary"
-              className="max-md:w-full"
+              className="max-[699.98px]:w-full"
               busy={draft.isPending}
               disabled={period === null}
               onClick={() =>
@@ -131,20 +131,18 @@ export function PayStatementsPage({
         />
       ) : statements === undefined ? (
         <LoadingNotice rows={3}>Cargando los pagos…</LoadingNotice>
+      ) : statements.length === 0 && approvedCount === 0 ? (
+        <EmptyState title={`${shown.label}: sin pagos calculados.`} />
       ) : statements.length === 0 ? (
-        // RW-sueldos-periodo-vacio: where the cards would be, in their column.
+        // Where the cards would be, in their column.
         <div className="grid grid-cols-1 items-start md:grid-cols-2 md:gap-5">
-          {approvedCount === 0 ? (
-            <EmptyState title={`${shown.label}: sin pagos calculados.`} />
-          ) : (
-            <NeutralNotice icon="check" still>
-              {`${shown.label}: todos los sueldos están aprobados. Están en `}
-              <TextLink asChild inline>
-                <Link to="/dinero/sueldos/pagados">Pagados</Link>
-              </TextLink>
-              .
-            </NeutralNotice>
-          )}
+          <NeutralNotice icon="check" still>
+            {`${shown.label}: todos los sueldos están aprobados. Están en `}
+            <TextLink asChild inline>
+              <Link to="/dinero/sueldos/pagados">Pagados</Link>
+            </TextLink>
+            .
+          </NeutralNotice>
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-5">

@@ -104,6 +104,13 @@ describe("NoticeRow", () => {
     expect(screen.getByTestId("glyph-tag", hidden)).toBeTruthy();
   });
 
+  // UI audit, CLI-075: a share of the column's height left the sentence none.
+  it("gives the sentence its own height under a title", async () => {
+    const screen = await render(<NoticeRow message="Actívalas en Ajustes." title="Apagadas" />);
+
+    expect(screen.getByText("Actívalas en Ajustes.")).not.toHaveStyle({ flex: 1 });
+  });
+
   it("fills rosa 50 on a white card when soft (C10q3)", async () => {
     const screen = await render(<NoticeRow icon="check" message="Listo." soft testID="notice" />);
 
@@ -130,6 +137,28 @@ describe("NoticeRow centred", () => {
     });
     expect(screen.getByText("Te avisaremos cuando puedas reservar.")).toHaveStyle({
       flexShrink: 1,
+    });
+  });
+
+  // Rule R07, option C (owner, 2027-01-01): no box, whatever else is asked for.
+  it.each([
+    {},
+    { bordered: true },
+    { bordered: true, compact: true, soft: true },
+    { strong: true },
+  ])("draws a failure with no box, on a rose disc and in red (%p)", async (asked) => {
+    const screen = await render(
+      <NoticeRow {...asked} danger message="La clase ya no tiene lugares." testID="failure" />,
+    );
+
+    expect(screen.getByTestId("failure")).toHaveStyle({
+      backgroundColor: "transparent",
+      paddingHorizontal: 0,
+    });
+    expect(screen.getByRole("alert")).toHaveStyle({ color: "#A04640", fontSize: 16 });
+    expect(screen.getByTestId("glyph-alert", { includeHiddenElements: true }).parent).toHaveStyle({
+      backgroundColor: "#EFE1DD",
+      width: 36,
     });
   });
 });

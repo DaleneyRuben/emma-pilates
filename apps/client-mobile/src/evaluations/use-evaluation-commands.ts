@@ -139,7 +139,7 @@ export function useEvaluationCommands(
       fail(rescheduleFailure(response.data, cancelWindow));
       return null;
     } catch {
-      fail("No pudimos reprogramar la evaluación. Inténtalo de nuevo.");
+      fail("No pudimos cambiar la evaluación. Inténtalo de nuevo.");
       return null;
     } finally {
       setMovingBusy(false);

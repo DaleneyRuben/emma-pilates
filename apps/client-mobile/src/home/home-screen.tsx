@@ -30,7 +30,6 @@ import { HomeBlocks } from "./home-blocks";
 import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
 import type { HomeNavigation } from "./home-navigation";
-import { HomeOfflineNotice } from "./home-offline-notice";
 import { HomeOpenPurchase } from "./home-open-purchase";
 import { firstBookingDay } from "./home-booking-day";
 import { LoadingHome } from "./home-loading";
@@ -57,7 +56,7 @@ import { PhonePrompt } from "./phone-prompt";
 import { HomeStandingNotice } from "./home-standing-notice";
 import { ComingSoonShortcuts } from "../presale/presale-request";
 import { bookingList } from "../booking/booking-list";
-import { HomeFullWidth } from "./home-width";
+import { HomeFullWidth, narrowTabletWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
 import { serverFailed, useHomeRefresh } from "./use-home-refresh";
@@ -81,8 +80,10 @@ export function HomeScreen() {
   const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
   const { fontScale, width: windowWidth } = useWindowDimensions();
-  const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
-    useHomeRefresh(profile, subscription);
+  const { loadedProfile, loadedSubscription, refetchHome, refreshControl } = useHomeRefresh(
+    profile,
+    subscription,
+  );
   const packagesFromPriceCentavos = usePackagesFromPrice(loadedSubscription?.data);
   const passClass = useGuestClassState(
     loadedSubscription?.data,
@@ -183,7 +184,7 @@ export function HomeScreen() {
   // Audit 5-03: offline the first read is paused, so nothing is on its way.
   const promotionsShown = promotions.isLoading || promotionCount > 0;
   // 02T: on a tablet the next class sits beside the Plan and the button, then
-  // the promotion, then «Tus próximas clases» beside the shortcuts.
+  // the promotion, then «Después» beside the shortcuts.
   const pairedOnTablet =
     wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
   // Board 02T Android (800 pt, audit row 31): one 720 column where only the
@@ -220,7 +221,6 @@ export function HomeScreen() {
           // C02p: beside the promotions strip the phone's card is the compact one;
           // 02T Android draws it always.
           compact={wide ? !iPadPairs : promotionCount > 0}
-          wide={iPadPairs}
           onPress={() => navigation.navigate("Bookings")}
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
@@ -330,7 +330,7 @@ export function HomeScreen() {
                 ? evaluationTile.hint
                 : pause === undefined && standing.kind === "none"
                   ? undefined
-                  : "Agenda tu cita",
+                  : "Reserva tu evaluación",
           }}
           locked={pause !== undefined || !nothingBought}
           lockedNote={
@@ -344,15 +344,12 @@ export function HomeScreen() {
     </ShortcutSection>
   );
 
-  const offline = offlineNotice ? <HomeOfflineNotice /> : null;
-
   if (stage !== null) {
     return (
       <HomeStagePage
         closed={closed}
         first={view.previousPlan === undefined}
         inviteHost={stage.kind === "buy" ? view.inactiveInvite?.hostFirstName : undefined}
-        offline={offline}
         packagesFromPriceCentavos={packagesFromPriceCentavos}
         profile={loadedProfile.data}
         promotions={promotionsShown ? promotionsBlock : null}
@@ -383,7 +380,6 @@ export function HomeScreen() {
           phoneGap={promotionsShown ? spacing.smLg : spacing.md}
           width={iPadPairs ? "full" : 720}
         >
-          {offline}
           <HomeFullWidth.Provider value={iPadPairs}>
             <HomeStandingNotice
               closed={closed}
@@ -425,6 +421,7 @@ export function HomeScreen() {
               listed ? (
                 <HomeUpcomingList
                   bookings={booked}
+                  nextSessionId={nextClass?.sessionId}
                   onOpen={() => navigation.navigate("Bookings")}
                 />
               ) : null
@@ -436,9 +433,6 @@ export function HomeScreen() {
     </Screen>
   );
 }
-
-/** Under this width a tablet's Inicio is the 02T Android board's single column. */
-const narrowTabletWidth = 820;
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.

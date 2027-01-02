@@ -8,9 +8,10 @@ import {
   StateScreen,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { StyleSheet } from "react-native";
 
+import { BackBar } from "../ui/back-bar";
 import type { useOwnPay } from "./use-own-pay";
 import { useSamePeriodStatement } from "./use-same-period-statement";
 
@@ -19,18 +20,20 @@ import { useSamePeriodStatement } from "./use-same-period-statement";
  * pagos» lists; this draws their loading, failure and gone states.
  */
 export function StatementGate({
+  back,
   children,
-  header,
   pay,
   statementId,
 }: {
+  /** The screen it returns to. */
+  back: string;
   children: (statement: PayStatementDto, payments: OwnSalaryPaymentDto[]) => ReactElement;
-  header: ReactNode;
   pay: ReturnType<typeof useOwnPay>;
   statementId: string;
 }) {
   const navigation = useNavigation();
   const statement = useSamePeriodStatement(pay.loaded?.statements, statementId);
+  const header = <BackBar back={back} onBack={() => navigation.goBack()} />;
   if (pay.pending) {
     return (
       <Screen style={styles.screen}>
@@ -50,7 +53,8 @@ export function StatementGate({
   if (statement === undefined) {
     return (
       <Screen style={styles.screen}>
-        {header}
+        {/* Alone in the middle, it starts where the centred column does (R01, STA-034). */}
+        <BackBar back={back} column onBack={() => navigation.goBack()} />
         <StateScreen
           icon="card"
           illustration={illustrations.empty}

@@ -164,7 +164,7 @@ export function OccurrenceForm({
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="fila-de-campos">
           <FormField
             control={form.control}
             name="date"
@@ -217,7 +217,11 @@ export function OccurrenceForm({
           />
         </div>
         {failure === null ? null : <InlineError>{failure}</InlineError>}
-        <Button type="submit" className="md:self-start" busy={change.isPending}>
+        <Button
+          type="submit"
+          className="min-[700px]:self-start"
+          busy={change.isPending}
+        >
           Guardar
         </Button>
       </form>

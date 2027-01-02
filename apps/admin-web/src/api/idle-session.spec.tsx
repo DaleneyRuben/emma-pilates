@@ -60,7 +60,7 @@ describe("an open page nobody uses", () => {
   const open = async () => {
     const view = renderAdmin("/horario/nutricion");
     await view.user.click(
-      await screen.findByRole("heading", { level: 1, name: "Nutrición" }),
+      await screen.findByRole("heading", { level: 1, name: "Evaluaciones" }),
     );
     await settle();
     return view;

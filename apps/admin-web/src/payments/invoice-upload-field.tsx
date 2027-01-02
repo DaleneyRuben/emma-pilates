@@ -156,7 +156,7 @@ export function InvoiceUploadField({
         <>
           <InlineError>{failureMessage(upload.error)}</InlineError>
           {chosen === null ? null : (
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2.5 *:flex-auto">
               <Button
                 variant="secondary"
                 onClick={() => {

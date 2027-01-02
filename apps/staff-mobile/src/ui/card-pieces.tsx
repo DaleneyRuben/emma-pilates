@@ -22,8 +22,9 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
  */
 
 /**
- * The `etiqueta` at the top of a white card («EMPIEZA», «MOTIVO»), a count at
- * its end; `title` over a group of rows, which never takes capitals (371).
+ * The words over one question or one fact («Motivo», «¿Cómo nos conoció?»), as
+ * every field's label, a count at their end; `title` over a group of fields or
+ * rows («Datos»). Never in capitals (rule R03, owner 2027-01-01).
  */
 export function CardLabel({
   children,
@@ -39,7 +40,7 @@ export function CardLabel({
       <Text
         accessibilityRole="header"
         style={styles.label}
-        variant={title ? "titulo-seccion" : "etiqueta"}
+        variant={title ? "titulo-seccion" : "compacto-600"}
       >
         {children}
       </Text>

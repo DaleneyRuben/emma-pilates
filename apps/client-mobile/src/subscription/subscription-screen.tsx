@@ -9,13 +9,13 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
+  FootScrollView,
   illustrations,
   QueryFailure,
   Screen,
   ScreenTopBar,
   StateScreen,
   spacing,
-  TabletColumn,
   usePullToRefresh,
   useLoadFailed,
   useRefetchOnFocus,
@@ -37,9 +37,9 @@ import { currentPlan, packagesFromPrice, planRecommendation } from "../plans/pla
 import { EndedPlan } from "./ended-plan";
 import { freezeCardState } from "./freeze-card-state";
 import { miPlanCase } from "./mi-plan-case";
-import { MiPlanHead, MiPlanPage } from "./mi-plan-page";
+import { MiPlanHead, MiPlanPage, useMiPlanWidth } from "./mi-plan-page";
 import { planInForce } from "./plan-in-force";
-import { SubscriptionLoading } from "./subscription-loading";
+import { SubscriptionLoading, SubscriptionRowsLoading } from "./subscription-loading";
 
 type SubscriptionNavigation = {
   goBack: () => void;
@@ -93,6 +93,7 @@ export function SubscriptionScreen() {
   // E14: the reason a withdrawal did not go through, kept after the card goes away.
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
 
+  const miPlanWidth = useMiPlanWidth();
   const back = () => navigation.goBack();
   const backLabel = useBackLabel();
   const withoutPlan = view.data?.status === 200 && view.data.data.status === "none";
@@ -101,8 +102,8 @@ export function SubscriptionScreen() {
       backLabel={backLabel}
       fullBleed
       onBack={back}
-      // 12Tv: with its one column, the header too.
-      tabletWidth={comingSoon && withoutPlan ? 720 : undefined}
+      // Rule R20: her title starts where it does with a Plan.
+      tabletWidth={miPlanWidth}
       title="Mi plan"
     />
   );
@@ -112,7 +113,9 @@ export function SubscriptionScreen() {
     guestClass === "loading" ||
     (withoutPlan && nothingOnSale && purchaseRead.isLoading)
   ) {
-    return <MiPlanPage main={<SubscriptionLoading />} onBack={back} />;
+    return (
+      <MiPlanPage main={<SubscriptionLoading />} more={<SubscriptionRowsLoading />} onBack={back} />
+    );
   }
 
   if (loadFailed || view.data?.status !== 200) {
@@ -139,7 +142,7 @@ export function SubscriptionScreen() {
         {/* C12a/12Ta (344s): on the ground, its button as wide as the cards. */}
         {/* Follow-up 338b (C12v, 12Tv): no Plan is on sale yet. */}
         {comingSoon ? (
-          <TabletColumn width={720}>
+          <FootScrollView testID="subscription-none-scroll">
             <StateScreen
               flush
               illustration={illustrations.empty}
@@ -151,20 +154,22 @@ export function SubscriptionScreen() {
               testID="subscription-none"
               title="Los planes llegan muy pronto."
             />
-          </TabletColumn>
+          </FootScrollView>
         ) : (
-          <StateScreen
-            flush
-            icon="card"
-            illustration={illustrations.empty}
-            layout="ground"
-            primaryAction={{
-              label: "Comprar un plan",
-              onPress: () => navigation.navigate("Plans"),
-            }}
-            testID="subscription-none"
-            title="Aún no tienes un plan."
-          />
+          <FootScrollView testID="subscription-none-scroll">
+            <StateScreen
+              flush
+              icon="card"
+              illustration={illustrations.empty}
+              layout="ground"
+              primaryAction={{
+                label: "Comprar un plan",
+                onPress: () => navigation.navigate("Plans"),
+              }}
+              testID="subscription-none"
+              title="Aún no tienes un plan."
+            />
+          </FootScrollView>
         )}
       </Screen>
     );
@@ -211,7 +216,7 @@ export function SubscriptionScreen() {
             ) : null}
             {freezeNotice === null ||
             (freeze != null && freezeCardState(freeze, today) !== null) ? null : (
-              <BrandToast onClose={() => setFreezeNotice(null)} title={freezeNotice} />
+              <BrandToast failed onClose={() => setFreezeNotice(null)} title={freezeNotice} />
             )}
           </>
         }

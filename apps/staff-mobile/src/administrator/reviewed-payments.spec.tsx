@@ -227,7 +227,7 @@ describe("Pagos · Revisados (follow-up 329)", () => {
   });
 
   // AFT-042: one state per payment. Once her new receipt arrived, Revisados
-  // stops saying it waits and reads «Nuevo comprobante», as Por confirmar does.
+  // stops saying it waits and reads «Nuevo comprobante», as Por revisar does.
   it("tags an observed sale whose new receipt arrived «Nuevo comprobante»", async () => {
     const screen = await openReviewed({
       "/api/v1/administrator/payments/decided": {

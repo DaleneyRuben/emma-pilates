@@ -166,7 +166,9 @@ describe("Comentarios in the Staff app", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: /^Ana Pérez/ }));
 
-    expect(await screen.findByText("Clienta · ana@example.com")).toBeOnTheScreen();
+    expect(await screen.findByText("Clienta")).toBeOnTheScreen();
+    // STA-026: the email whole on its own line.
+    expect(screen.getByText("ana@example.com")).toBeOnTheScreen();
     expect(screen.getByText("App de clientas · 1.1.0 · iOS 26.2")).toBeOnTheScreen();
     // Audit SE-22 (E-F19): each fact stacks its label over its value, left-aligned.
     expect(screen.getByTestId("comment-fact-sent")).toHaveStyle({
@@ -178,6 +180,9 @@ describe("Comentarios in the Staff app", () => {
     expect(screen.queryByTestId("comment-fact-hairline")).toBeNull();
     // E-F19: no «Ej.:» placeholder in «Qué cambiamos».
     expect(screen.getByLabelText("Qué cambiamos")).not.toHaveProp("placeholder");
+    // E-F19, E-F18T: a tall note of several lines.
+    expect(screen.getByLabelText("Qué cambiamos")).toHaveProp("multiline", true);
+    expect(screen.getByLabelText("Qué cambiamos")).toHaveStyle({ minHeight: 112 });
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),
@@ -190,10 +195,10 @@ describe("Comentarios in the Staff app", () => {
         { status: "reviewed", changeNote: "Arreglamos la lista en la 1.1.1." },
       ]),
     );
-    // Audit 2-184: reading the comment again does not take «Guardado.» away.
-    expect(await screen.findByText("Guardado.")).toBeOnTheScreen();
+    // Audit 2-184: reading the comment again does not take the notice away.
+    expect(await screen.findByText("Comentario guardado")).toBeOnTheScreen();
     await act(async () => await new Promise((resolve) => setTimeout(resolve, 100)));
-    expect(screen.getByText("Guardado.")).toBeOnTheScreen();
+    expect(screen.getByText("Comentario guardado")).toBeOnTheScreen();
   });
 
   it("follows what somebody else saved while nothing was edited here", async () => {
@@ -241,7 +246,7 @@ describe("Comentarios in the Staff app", () => {
     expect(footer.queryByText("Qué cambiamos")).toBeNull();
   });
 
-  // Review: a refused save is not «Guardado.».
+  // Review: a refused save is not «Comentario guardado».
   it("does not say saved when the server refuses the triage", async () => {
     const { screen, triaged } = await openComments(400);
 
@@ -251,7 +256,7 @@ describe("Comentarios in the Staff app", () => {
 
     await waitFor(() => expect(triaged).toHaveLength(1));
     expect(await screen.findByText(/No pudimos guardar/)).toBeOnTheScreen();
-    expect(screen.queryByText("Guardado.")).toBeNull();
+    expect(screen.queryByText("Comentario guardado")).toBeNull();
   });
 
   // Review: past the first 50 the list offers the rest.

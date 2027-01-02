@@ -12,9 +12,12 @@ const transformValue = (screen: Awaited<ReturnType<typeof render>>, key: string)
       .transform as unknown as readonly Record<string, number>[]
   ).find((part) => key in part)?.[key];
 
-async function renderZoom(onZoomChange = jest.fn()) {
+async function renderZoom(
+  onZoomChange = jest.fn(),
+  content: { contentHeight?: number; gutter?: number } = {},
+) {
   const screen = await render(
-    <ZoomableView onZoomChange={onZoomChange} testID="photo-zoom">
+    <ZoomableView {...content} onZoomChange={onZoomChange} testID="photo-zoom">
       <View testID="photo" />
     </ZoomableView>,
   );
@@ -27,6 +30,11 @@ async function renderZoom(onZoomChange = jest.fn()) {
   });
   return { onZoomChange, screen };
 }
+
+const growTo = (screen: Awaited<ReturnType<typeof render>>, height: number) =>
+  fireEvent(screen.getByTestId("photo-zoom"), "layout", {
+    nativeEvent: { layout: { height, width: 300, x: 0, y: 0 } },
+  });
 
 const pinch = (scale: number, focalX = 150, focalY = 200) =>
   act(() =>
@@ -130,6 +138,28 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
     await drag(-900, -900);
     expect(transformValue(screen, "translateX")).toBe(-150);
     expect(transformValue(screen, "translateY")).toBe(-200);
+  });
+
+  // UI audit, CLI-068: the promotion grows into the viewer's whole body, and
+  // its picture, shorter than that, still stops at its own edges.
+  it("pans content shorter than its view only as far as the content's edges", async () => {
+    const { screen } = await renderZoom(jest.fn(), { contentHeight: 300, gutter: 25 });
+    await doubleTap();
+
+    // At 2× the 250 × 300 picture hides 100 pt past each side of a 300 × 400 view.
+    await drag(500, 500);
+    expect(transformValue(screen, "translateX")).toBe(100);
+    expect(transformValue(screen, "translateY")).toBe(100);
+  });
+
+  // UI audit: an enlarged promotion's view grows, and the picture jumped at the first drag.
+  it("keeps to its new edges when the view grows under the zoom", async () => {
+    const { screen } = await renderZoom(jest.fn(), { contentHeight: 400 });
+    await doubleTap(150, 10);
+    expect(transformValue(screen, "translateY")).toBeGreaterThan(100);
+
+    await growTo(screen, 800);
+    await waitFor(() => expect(transformValue(screen, "translateY")).toBeCloseTo(0));
   });
 
   // At rest one finger belongs to what is under the image: the promotion

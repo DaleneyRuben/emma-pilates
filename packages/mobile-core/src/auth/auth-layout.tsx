@@ -32,6 +32,7 @@ export function AuthenticationScreen({
   eyebrow,
   form = false,
   revealEndWithKeyboard = false,
+  revealErrorOn = 0,
   revealOpened,
   revealTopOn = null,
   teamAccess = false,
@@ -46,6 +47,8 @@ export function AuthenticationScreen({
   form?: boolean;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
+  /** Counts the sends with a field in red: the form goes to the first one. */
+  revealErrorOn?: number;
   /** A block that just opened and must show (12A). */
   revealOpened?: RefObject<View | null>;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
@@ -59,7 +62,7 @@ export function AuthenticationScreen({
   // Rule A (follow-ups 317, 318): a page with no way back and no form draws
   // the branch; a form or a page with «‹» leaves it out, on every size.
   const ground = topBar === undefined && !form ? "rama" : "none";
-  const reveal = { revealEndWithKeyboard, revealOpened, revealTopOn };
+  const reveal = { revealEndWithKeyboard, revealErrorOn, revealOpened, revealTopOn };
   if (useIsTablet()) {
     return (
       <TabletAuthScreen

@@ -1,6 +1,7 @@
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import { Chip } from "../ui/chip";
+import { useMarkedField } from "../ui/first-error";
 import { InlineError } from "../ui/inline-error";
 import { Text } from "../ui/text";
 import { spacing } from "../ui/tokens";
@@ -19,8 +20,6 @@ export const acquisitionChannelOptions = [
 
 export type AcquisitionChannelChoice = (typeof acquisitionChannelOptions)[number]["value"];
 
-export const acquisitionChannelRequired = "Elige cómo nos conociste.";
-
 /**
  * A wrapping row of palette B chips that behaves as a radio group (follow-ups
  * 140 and 141, C6 B): JavaScript only, so it reaches installed builds through
@@ -37,8 +36,9 @@ export function AcquisitionChannelField({
   onChange: (value: AcquisitionChannelChoice) => void;
   value: AcquisitionChannelChoice | null;
 }) {
+  const block = useMarkedField(error);
   return (
-    <View style={styles.field}>
+    <View collapsable={false} ref={block} style={styles.field}>
       <Text variant="compacto-600">{label}</Text>
       <View accessibilityLabel={label} accessibilityRole="radiogroup" style={styles.options}>
         {acquisitionChannelOptions.map((option) => (

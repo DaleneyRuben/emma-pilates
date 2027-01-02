@@ -51,7 +51,7 @@ export function FirstClassPath() {
   const layout = { margin: width < 360 ? 16 : 24, tablet: false };
   return (
     <Screen>
-      <ScreenHeader testID="browse-header" title="Reservar" />
+      <ScreenHeader tabletWidth={520} testID="browse-header" title="Reservar" />
       <FootScrollView style={styles.toEdges} testID="first-class-path">
         <TabletColumn width={520}>
           <Text accessibilityRole="header" style={styles.title} variant="titulo-seccion">

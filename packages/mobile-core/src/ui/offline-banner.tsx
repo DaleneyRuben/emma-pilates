@@ -95,15 +95,6 @@ function createHolders() {
   };
 }
 
-// C02i3: a screen that says «Sin conexión» itself (Inicio's aviso strip)
-// owns the notice while it is focused, and the top banner steps aside.
-const owners = createHolders();
-
-/** While `active`, the calling screen shows its own offline notice and the banner hides. */
-export function useOwnOfflineNotice(active: boolean) {
-  useEffect(() => (active ? owners.hold() : undefined), [active]);
-}
-
 const covers = createHolders();
 
 /** The dark clock of a pale page over the whole screen, the strip included. */
@@ -121,9 +112,8 @@ export function StripClock() {
 /** The one «Sin conexión» banner, above every screen of both apps: white `cuerpo` on 600. */
 export function OfflineBanner() {
   const connectionLost = useConnectionLost();
-  const owned = useSyncExternalStore(owners.subscribe, owners.held);
 
-  if (!connectionLost || owned) return null;
+  if (!connectionLost) return null;
 
   // Walkthrough n.º 71: the banner sits above the screens, so it keeps the
   // clock and the island clear itself; the screens below then measure no

@@ -92,7 +92,7 @@ describe("AW38 Comentarios (REL-012)", () => {
     );
     renderAdmin("/comentarios");
 
-    const unread = await screen.findByRole("region", { name: "Sin leer" });
+    const unread = await screen.findByRole("region", { name: "Nuevos" });
     expect(within(unread).getByText("19")).toBeVisible();
     expect(
       within(screen.getByRole("region", { name: "Revisados" })).getByText("1"),
@@ -150,7 +150,7 @@ describe("AW38 Comentarios (REL-012)", () => {
     await user.click(
       within(screen.getByRole("group", { name: "Estado" })).getByRole(
         "button",
-        { name: "Nuevo" },
+        { name: "Nuevos" },
       ),
     );
     await user.click(

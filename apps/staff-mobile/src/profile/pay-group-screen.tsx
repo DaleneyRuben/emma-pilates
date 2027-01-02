@@ -3,9 +3,11 @@ import type { PayStatementDto } from "@pilates/api-contracts";
 import {
   ClassList,
   ClassRow,
+  illustrations,
   Screen,
   ScreenHeader,
   spacing,
+  StateScreen,
   surfaces,
   Text,
   useInDetailPanel,
@@ -13,7 +15,6 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
-import { BackBar } from "../ui/back-bar";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import {
@@ -92,7 +93,7 @@ function groupView(statement: PayStatementDto, key: PayGroupKey) {
   const group = payGroups(statement.lines).find((candidate) => candidate.key === key);
   return {
     eyebrow: names.heading,
-    title: group === undefined ? "Sin líneas" : groupTitle(group),
+    title: group === undefined ? undefined : groupTitle(group),
     subtitle: group === undefined ? undefined : groupSummary(group),
     lines: group?.lines ?? [],
   };
@@ -108,10 +109,9 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
   const previous = usePreviousScreenLabel();
   const tablet = useIsTablet() && !inPanel;
   const pay = useOwnPay();
-  const back = <BackBar back="Tu pago" onBack={() => navigation.goBack()} />;
 
   return (
-    <StatementGate header={back} pay={pay} statementId={route.params.statementId}>
+    <StatementGate back="Tu pago" pay={pay} statementId={route.params.statementId}>
       {(statement) => {
         const view = groupView(statement, route.params.group);
         const { days, undated } = linesByDay(view.lines);
@@ -124,6 +124,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 backLabel={previous === undefined ? undefined : payPeriodHeading(statement).label}
                 onBack={() => navigation.goBack()}
                 subtitle={view.subtitle}
+                tabletWidth={tablet ? 560 : undefined}
                 title={view.title}
               />
               <FootColumnScrollView
@@ -135,10 +136,18 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 refreshControl={pay.refreshControl}
                 style={bodyScroll.scroll}
               >
+                {view.lines.length === 0 ? (
+                  <StateScreen
+                    icon="money"
+                    illustration={illustrations.empty}
+                    layout="inList"
+                    title="No hay clases en este pago."
+                  />
+                ) : null}
                 {days.map((day) => (
                   <View key={day.title}>
                     <View style={styles.dayStrip} testID="pay-day-strip">
-                      <CardLabel end={`${day.lines.length} · ${formatMoney(day.centavos)}`}>
+                      <CardLabel end={`${day.lines.length} · ${formatMoney(day.centavos)}`} title>
                         {day.title}
                       </CardLabel>
                     </View>
@@ -173,5 +182,5 @@ const styles = StyleSheet.create({
   },
   rowBody: { flex: 1, gap: 2 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

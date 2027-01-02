@@ -9,7 +9,7 @@ import {
   ConfirmationSheet,
   formatCancellationWindow,
   formatStartTime,
-  InlineError,
+  NoticeRow,
   PrimaryButton,
   useMountedAt,
 } from "@pilates/mobile-core";
@@ -23,7 +23,7 @@ import { actionFailure } from "./action-failure";
 import { alreadyCancelled, bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { type MovingBooking, useSameDayAlternatives } from "./same-day-alternatives";
 
-/** Idea 14: her class as Reprogramar moves it, and what the server lets move. */
+/** Idea 14: her class as Cambiar clase moves it, and what the server lets move. */
 export type MoveOffer = {
   booking: MovingBooking;
   /** Whether the Subscription that holds the class lets it move (never a Guest Pass). */
@@ -216,6 +216,12 @@ function BookedFooter({
     <>
       {/* C04p (round 2): only the outline Destructivo action; the facts
           already say until when the class returns to the plan (M12). */}
+      {failure === null ? null : (
+        // C04p6, C04p7: over the action, as every failure (rule R07).
+        <View onLayout={onFailureShown} testID="session-cancel-failure">
+          <NoticeRow danger message={failure} />
+        </View>
+      )}
       <PrimaryButton
         busy={busy}
         label="Cancelar reserva"
@@ -223,14 +229,6 @@ function BookedFooter({
         testID="session-cancel"
         tone="error"
       />
-      {failure === null ? null : (
-        // C04p6, C04p7: a 13 pt sentence under the footer's action.
-        <View onLayout={onFailureShown} testID="session-cancel-failure">
-          <InlineError centered field>
-            {failure}
-          </InlineError>
-        </View>
-      )}
       <ConfirmationSheet
         confirmLabel="Sí, cancelar reserva"
         confirmTestID="session-cancel-confirm"
@@ -257,7 +255,9 @@ function BookedFooter({
                 testID: "session-late-cancel-move",
               }
         }
-        confirmLabel={guest ? "Cancelar y perder mi clase" : "Cancelar y descontar la clase"}
+        confirmLabel={
+          guest ? "Sí, cancelar y perder mi clase" : "Sí, cancelar y descontar la clase"
+        }
         confirmTestID="session-late-cancel-confirm"
         note={lateNote()}
         smallNote

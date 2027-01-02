@@ -2,7 +2,6 @@ import type { NotificationDto } from "@pilates/api-contracts";
 import {
   Chevron,
   colors,
-  formatNotificationTime,
   Glyph,
   type GlyphName,
   radii,
@@ -66,11 +65,11 @@ function PendingRow({
   );
 }
 
-function DecidedRow({ detail, title }: { detail: string; title: string }) {
+function DecidedRow({ detail, time, title }: { detail: string; time: string; title: string }) {
   return (
     <View
       {...useRemoveAction()}
-      accessibilityLabel={`${title}. ${detail}`}
+      accessibilityLabel={`${title}. ${detail}. ${time}`}
       accessible
       style={styles.row}
     >
@@ -80,6 +79,7 @@ function DecidedRow({ detail, title }: { detail: string; title: string }) {
       <View style={styles.body}>
         <Text variant="cuerpo">{title}</Text>
         <Text variant="secundario">{detail}</Text>
+        <Text variant="secundario">{time}</Text>
       </View>
     </View>
   );
@@ -113,7 +113,6 @@ export function ReviewSections({
           <RowLines inset={rowIndent} testID="row-hairline">
             {pending.map((item) => {
               const line = reviewLine(item, now);
-              const time = formatNotificationTime(item.createdAt, now);
               return (
                 <SwipeToRemove
                   key={item.id}
@@ -125,7 +124,7 @@ export function ReviewSections({
                     icon={notificationIcon(item.type)}
                     onPress={() => onOpen(item)}
                     read={Boolean(item.readAt)}
-                    time={time}
+                    time={line.time}
                     title={line.title}
                   />
                 </SwipeToRemove>
@@ -148,7 +147,7 @@ export function ReviewSections({
                   onRemove={() => onRemove(item)}
                   testID={`notification-swipe-${item.id}`}
                 >
-                  <DecidedRow detail={line.detail} title={line.title} />
+                  <DecidedRow detail={line.detail} time={line.time} title={line.title} />
                 </SwipeToRemove>
               );
             })}

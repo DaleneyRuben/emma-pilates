@@ -101,9 +101,8 @@ function EvaluationRow({
     >
       <View style={styles.body}>
         <Text variant="titulo-fila">{title}</Text>
-        <Text ellipsizeMode="tail" numberOfLines={1} variant="secundario">
-          {detail}
-        </Text>
+        {/* STA-025: her nutritionist's whole name, on a line of its own if it must. */}
+        <Text variant="secundario">{detail}</Text>
       </View>
       {tag === null ? null : <RowTag label={tag} />}
       <Chevron direction="right" flush size={16} tone="quiet" />

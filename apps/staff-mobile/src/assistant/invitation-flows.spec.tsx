@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { measureInOrder } from "@pilates/mobile-core/measure-test-support";
 
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, invitation, newClient, openClientSearch } from "./assistant-fixtures";
@@ -156,6 +157,7 @@ describe("Assistant invitations (S05, S06)", () => {
   });
 
   it("says nothing changed when the email belongs to another account", async () => {
+    const announce = measureInOrder();
     const screen = await openClientSearch({
       ...assistantRoutes(),
       "POST /api/v1/assistant/client-invitations": () =>
@@ -169,8 +171,12 @@ describe("Assistant invitations (S05, S06)", () => {
         name: "Este correo ya pertenece a otra cuenta.",
       }),
     ).toBeOnTheScreen();
-    // Audit E5 (E38): the field says it; the summary does not count it as missing.
-    expect(screen.queryByTestId("form-error-summary")).toBeNull();
+    // Owner, 2027-01-01: a refused address is a field in red like a missing one.
+    await waitFor(() =>
+      expect(announce).toHaveBeenCalledWith("Este correo ya pertenece a otra cuenta.", {
+        queue: true,
+      }),
+    );
   });
 
   it("tells the Assistant when the same email reopened a pending invitation", async () => {
@@ -226,7 +232,11 @@ describe("Assistant invitations (S05, S06)", () => {
     // E-C13a: only the blocked menu keeps its two detail lines.
     expect(screen.getByText("Ya tiene pagos o reservas")).toBeOnTheScreen();
     expect(screen.getByText("Anula los enlaces al correo anterior")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /^Cancelar invitación/ })).toBeDisabled();
+    const off = screen.getByRole("button", { name: /^Cancelar invitación/ });
+    expect(off).toBeDisabled();
+    // STA-020: it keeps the edge of the row over it, with no box of its own.
+    expect(off).not.toHaveStyle({ paddingHorizontal: 12 });
+    expect(off).toHaveStyle({ opacity: 0.45 });
     // Audit CD-17: the boards' 40×4 rosa 300 grabber, as on every sheet.
     expect(within(screen.getByTestId("invitation-menu")).getByTestId("sheet-grabber")).toHaveStyle({
       backgroundColor: "#D8C9BB",

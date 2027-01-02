@@ -67,12 +67,7 @@ export function PlanToStartCard({
     <View style={styles.capped} testID="home-plan-to-start">
       <MainCard
         eyebrow={`Tu plan · ${plan.planName}`}
-        figure={{
-          bottom: 6,
-          right: wide ? 0 : -70,
-          source: illustrations.cobraWhite,
-          width: 160,
-        }}
+        figure={{ source: illustrations.cobraWhite }}
         lines={[{ text: bookingOpensLine(opensOn, open, first) }]}
         textWidth={wide ? 460 : 300}
         title={startsOnLine(plan.startsOn)}

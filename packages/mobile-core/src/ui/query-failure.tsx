@@ -3,7 +3,8 @@ import { StyleSheet, View } from "react-native";
 import { Glyph } from "./glyph";
 import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
-import { colors, shadows, spacing, surfaces } from "./tokens";
+import { tabletButtonWidth } from "./tablet-layout";
+import { colors, spacing, surfaces } from "./tokens";
 
 type QueryFailureProps = {
   label: string;
@@ -19,7 +20,7 @@ type QueryFailureProps = {
 
 /**
  * A screen's load failure (redesign, kit `states.cjs` error, rule 25): on the
- * ground at the top of the space under the header, the alert on a white disc,
+ * ground at the top of the space under the header, the alert on a rose disc,
  * what happened in `cuerpo`, centred, the glyph and the words in Destructivo
  * (design principles §7b), and «Reintentar» as the solid button
  * every screen board draws (the kit sample's outline loses to them).
@@ -39,7 +40,7 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
       }
       testID="query-failure"
     >
-      <View style={screen ? styles.disc : styles.softDisc} testID="query-failure-disc">
+      <View style={[styles.softDisc, screen && styles.disc]} testID="query-failure-disc">
         <Glyph color={colors.destructivo} name="alert" size={screen ? 30 : 26} strokeWidth={1.7} />
       </View>
       <Text accessibilityRole="alert" style={styles.label} tone="destructivo" variant="cuerpo">
@@ -54,26 +55,25 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
 }
 
 const styles = StyleSheet.create({
-  action: { alignSelf: "stretch", marginTop: spacing.sm },
-  area: { flex: 1 },
+  action: {
+    alignSelf: "center",
+    marginTop: spacing.sm,
+    maxWidth: tabletButtonWidth,
+    width: "100%",
+  },
+  // From its content's own height: `flex: 1` starts at 0, and in a tablet's
+  // column Android then left the sentence without room.
+  area: { flexGrow: 1 },
   block: {
     alignItems: "center",
     gap: spacing.smLg,
     paddingVertical: spacing.xl,
   },
-  disc: {
-    ...shadows.card,
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 32,
-    height: 64,
-    justifyContent: "center",
-    width: 64,
-  },
+  disc: { borderRadius: 32, height: 64, width: 64 },
   card: surfaces.controls,
   inCard: { paddingBottom: 2, paddingTop: 6 },
   label: { textAlign: "center" },
-  sectionAction: { alignSelf: "stretch" },
+  sectionAction: { alignSelf: "center", maxWidth: tabletButtonWidth, width: "100%" },
   sectionBlock: { alignItems: "center", gap: spacing.md },
   softDisc: {
     alignItems: "center",

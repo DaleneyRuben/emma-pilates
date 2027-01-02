@@ -13,7 +13,6 @@ import {
   noOpeningDate,
   ClientFace,
   FootScrollView,
-  isCompletePhone,
   LoadingState,
   NoticeRow,
   planToStart,
@@ -21,6 +20,7 @@ import {
   QueryFailure,
   Screen,
   ScreenHeader,
+  scrollToTop,
   spacing,
   Text,
   OutlinedButton,
@@ -50,7 +50,7 @@ import { ClientPlanCard } from "./client-plan-card";
 import { noPlanSaleLine } from "./plan-sale-line";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
-import { describeContact } from "./assistant-format";
+import { contactLines } from "./assistant-format";
 import { ClientSalesCard } from "./client-sales-card";
 
 /** Whose behalf the Assistant acts on, carried from her file to each step. */
@@ -129,7 +129,7 @@ export function ClientOverviewScreen({
   // E-C20: «En pausa» stands at the top of the file, which kept its place below.
   const scroller = useRef<ScrollView>(null);
   useEffect(() => {
-    if (pauseSavedAt !== undefined) scroller.current?.scrollTo({ animated: false, y: 0 });
+    if (pauseSavedAt !== undefined) scrollToTop(scroller.current, { animated: false });
   }, [pauseSavedAt]);
 
   // Beside the search on a tablet there is nowhere to go back to.
@@ -228,20 +228,16 @@ export function ClientOverviewScreen({
               {client.name}
             </Text>
             <View style={styles.contactBox} testID="client-contact">
-              <Text variant="compacto">
-                {isCompletePhone(client.phone) ? (
-                  describeContact(client.phone, client.email)
-                ) : (
-                  // Walkthrough finding 95: as the admin web's file (finding 74);
-                  // audit E2 (E35): with no phone stored it says so.
-                  <>
-                    <Text variant="compacto">
-                      {(client.phone ?? "").trim() === "" ? "Sin teléfono" : "Celular incompleto"}
-                    </Text>
-                    {` · ${client.email}`}
-                  </>
-                )}
-              </Text>
+              {/* Audit E2 (E35): with no phone stored it says so. STA-026: the
+                  email goes whole on its own line. */}
+              {(client.phone ?? "").trim() === "" ? (
+                <Text variant="compacto">Sin teléfono</Text>
+              ) : null}
+              {contactLines(client.phone, client.email).map((line) => (
+                <Text key={line} variant="compacto">
+                  {line}
+                </Text>
+              ))}
             </View>
           </View>
         </View>
@@ -310,13 +306,16 @@ export function ClientOverviewScreen({
         {inReview === null ? null : (
           // E-C10a: a QR payment waiting for administration, under her plan
           // when she has one; the API would refuse a second payment.
-          <StateCard
-            display
-            icon="document"
-            note={`${inReview.planName} · lo confirma administración`}
-            testID="client-payment-in-review"
-            title="Pago por confirmar"
-          />
+          // R22: the same row as «En pausa».
+          <RowCard testID="client-payment-in-review">
+            <PlainRow
+              accessibilityLabel={`Pago por revisar. ${inReview.planName} · lo confirma administración`}
+              detail={`${inReview.planName} · lo confirma administración`}
+              detailWhole
+              icon="document"
+              label="Pago por revisar"
+            />
+          </RowCard>
         )}
         {coordinator ? (
           <>

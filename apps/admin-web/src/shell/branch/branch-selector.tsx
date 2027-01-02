@@ -181,15 +181,19 @@ function BranchTrigger({
       className={cn(
         pillClass,
         "min-w-0 shrink",
-        compact && "gap-1.5 px-3 tipo-boton-chico",
+        // It gives way before the studio's name does.
+        compact &&
+          "min-w-11 shrink-999 justify-center gap-1.5 px-3 tipo-boton-chico",
         className,
       )}
       {...props}
     >
       <MapPin size={16} aria-hidden="true" className="shrink-0" />
-      <span className="truncate">
-        {compact ? (branch?.name ?? name) : name}
-      </span>
+      {compact && branch === undefined ? null : (
+        <span className={cn("truncate", compact && "max-[374.98px]:hidden")}>
+          {compact ? branch?.name : name}
+        </span>
+      )}
       {compact ? null : (
         <ChevronDown
           size={16}
@@ -201,7 +205,10 @@ function BranchTrigger({
   );
 }
 
-/** `compact`: the phone's small pill, the Branch's name alone. */
+/**
+ * `compact`: the phone's small pill, the Branch's name alone; the glyph alone
+ * without a Branch or where the name has no room.
+ */
 export function BranchSelector({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const labelId = useId();
@@ -247,7 +254,7 @@ export function BranchSelector({ compact = false }: { compact?: boolean }) {
       >
         <BranchRows
           title={
-            <p id={labelId} className="px-2 pt-2.5 pb-1.5 tipo-etiqueta">
+            <p id={labelId} className="px-2 pt-2.5 pb-1.5 tipo-titulo-seccion">
               Sucursal
             </p>
           }

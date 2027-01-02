@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { onlineManager } from "@tanstack/react-query";
+import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
@@ -278,6 +279,21 @@ describe("Client Browse Sessions", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     });
+  });
+
+  // CLI-051 (device round): «El viernes no hay Reformer Pilates» takes two lines at 320 pt.
+  it.each([
+    { drawn: 72, height: 569, width: 320 },
+    { drawn: 104, height: 640, width: 360 },
+    { drawn: 148, height: 844, width: 390 },
+  ])("draws the empty day at $drawn on a $width × $height phone", async ({ drawn, ...phone }) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ ...phone, fontScale: 1, scale: 2 });
+    const screen = await openBrowse({ ...baseRoutes(), [dayUrl(today)]: () => jsonResponse([]) });
+
+    expect(
+      await screen.findByTestId("state-screen-figure", { includeHiddenElements: true }),
+    ).toHaveStyle({ width: expect.closeTo((240 * drawn) / 148, 1) });
+    jest.restoreAllMocks();
   });
 
   // Owner, 2026-12-26: Reservar follows the opening date, never the Plans.

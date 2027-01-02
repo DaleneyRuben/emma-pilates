@@ -151,7 +151,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     ).toBeOnTheScreen();
     expect(sheet.queryByText("Lo que hagas queda registrado a tu nombre")).toBeNull();
     expect(sheet.queryByText("Sales cuando quieras desde la franja de arriba.")).toBeNull();
-    expect(sheet.getByRole("button", { name: "Ver como Diego" })).toBeOnTheScreen();
+    expect(sheet.getByRole("button", { name: "Sí, ver como Diego" })).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByTestId("view-as-sheet")).toBeNull();
     expect(calls).toEqual([]);

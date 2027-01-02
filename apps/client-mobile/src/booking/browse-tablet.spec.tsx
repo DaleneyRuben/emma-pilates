@@ -88,7 +88,7 @@ describe("Reservar on a tablet", () => {
     // The days left the band; the Branch rides there as a pill, under the title.
     const band = within(screen.getByTestId("browse-header"));
     expect(band.queryByTestId("browse-day-strip")).toBeNull();
-    expect(band.getByText("Sucursal: Centro")).toBeOnTheScreen();
+    expect(band.getByText("Sucursal Centro")).toBeOnTheScreen();
     const title = screen.getByRole("header", { name: "Reservar" });
     expect(within(rowAround(title)).queryByTestId("browse-band-pills")).toBeNull();
 

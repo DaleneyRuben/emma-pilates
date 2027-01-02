@@ -1,12 +1,9 @@
-import { formatListDate } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto } from "@pilates/api-contracts";
 import {
   colors,
   FullScreenImage,
-  InlineError,
+  NoticeRow,
   loadPrivateImageWithRatio,
-  spacing,
-  surfaces,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -59,16 +56,14 @@ export function useReceiptViewer() {
   };
   const error = failed ? (
     // Right under the block of the payment.
-    <View style={styles.error}>
-      <InlineError row>No pudimos mostrar el comprobante.</InlineError>
-    </View>
+    <NoticeRow danger message="No pudimos mostrar el comprobante." testID="receipt-failure" />
   ) : null;
   const viewer = (
     <FullScreenImage
-      aspectRatio={full.data?.aspectRatio ?? 1}
       label="Comprobante del pago"
       onClose={() => setOpen(null)}
-      title={open === null ? undefined : `Pago del ${formatListDate(open.paidOn)}`}
+      title="Comprobante"
+      tone="light"
       uri={full.data?.uri ?? null}
       visible={open !== null && !failed}
     />
@@ -77,7 +72,6 @@ export function useReceiptViewer() {
 }
 
 const styles = StyleSheet.create({
-  error: { ...surfaces.card, paddingVertical: spacing.md },
   image: { borderColor: colors.hairline, borderWidth: 1 },
   pending: { backgroundColor: colors.neutralTint },
 });

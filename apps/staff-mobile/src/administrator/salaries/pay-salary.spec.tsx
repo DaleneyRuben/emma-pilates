@@ -95,12 +95,9 @@ describe("Pagar un sueldo", () => {
     expect(screen.queryByTestId("screen-header-eyebrow-capsule")).toBeNull();
     // E-D32: «Vas a pagar», the amount, what it pays, and her QR at the side.
     const block = within(screen.getByTestId("pay-salary-block"));
-    expect(block.getAllByText(/./).map((text) => text.props.children)).toEqual([
-      "Vas a pagar",
-      "Bs 450",
-      "9 evaluaciones × Bs 50",
-      "Ver QR",
-    ]);
+    expect(
+      block.getAllByText(/./).map((text) => String(text.props.children).replaceAll("\u00a0", " ")),
+    ).toEqual(["Vas a pagar", "Bs 450", "9 evaluaciones × Bs 50", "Ver QR"]);
     expect(screen.getByRole("button", { name: "Cambiar monto" })).toBeOnTheScreen();
     expect(screen.queryByText("Bs 450,00")).toBeNull();
     expect(screen.getByText(/^Hoy, \S+ \d+ \S+$/)).toBeOnTheScreen();

@@ -105,7 +105,9 @@ export function ContactSheetHeader({
       style={styles.header}
     >
       <View style={styles.headerText}>
-        <Text variant="titulo-seccion">{name}</Text>
+        <Text style={styles.headerName} variant="titulo-seccion">
+          {name}
+        </Text>
         <Text variant="cuerpo">{detail}</Text>
       </View>
       <Chevron flush tone="quiet" />
@@ -126,13 +128,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 52,
   },
+  // STA-019: the chevron ends with the sheet's content, on the line under the X.
   header: {
-    alignItems: "center",
+    alignItems: "flex-end",
     flexDirection: "row",
     gap: spacing.sm,
     minHeight: 44,
-    paddingRight: 40,
   },
+  // Clear of the X.
+  headerName: { paddingRight: spacing.lg },
   headerText: { flex: 1, gap: spacing.xs },
   pressed: { opacity: 0.7 },
   wide: { flex: 1 },

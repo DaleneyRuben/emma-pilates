@@ -1,6 +1,6 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 
-import { groupNotifications, notificationIcon, singleNoticeLabel } from "./notification-groups";
+import { groupNotifications, notificationIcon } from "./notification-groups";
 
 const notice = (
   id: string,
@@ -112,100 +112,5 @@ describe("notificationIcon", () => {
     expect(notificationIcon("day_off_rejected")).toBe("sun");
     expect(notificationIcon("sale_mistake_reported")).toBe("money");
     expect(notificationIcon("studio_closed")).toBe("calendar");
-  });
-});
-
-describe("singleNoticeLabel", () => {
-  // V07-04: «Revísalo antes de esa hora.» says no hour without its title.
-  it("leads a payment about to lapse with its hour when the server says no more", () => {
-    const title = "Un pago vence hoy a las 16:00";
-    expect(singleNoticeLabel(one("payment_expiring", title, "Revísalo antes de esa hora."))).toBe(
-      `${title}. Revísalo antes de esa hora.`,
-    );
-  });
-
-  const one = (type: string, title: string, message: string) => ({
-    ...notice("x", type, "2026-11-18T15:00:00.000Z", null, title),
-    message,
-  });
-
-  it("reads a lone notice by its message", () => {
-    expect(singleNoticeLabel(one("salary_paid", "Sueldo", "Te pagamos Bs 2.340."))).toBe(
-      "Te pagamos Bs 2.340.",
-    );
-  });
-
-  // E-F06d: «Días libres aprobados · 14 al 16 dic».
-  it("titles a decided day off with its days", () => {
-    expect(
-      singleNoticeLabel(
-        one(
-          "day_off_approved",
-          "Días libres aprobados",
-          "Tus días libres del lun 14 dic al mié 16 dic están aprobados. Avisamos a tus clientas.",
-        ),
-      ),
-    ).toBe("Días libres aprobados · 14 al 16 dic");
-    const approved = (days: string) =>
-      singleNoticeLabel(
-        one(
-          "day_off_approved",
-          "Días libres aprobados",
-          `Tus días libres ${days} están aprobados. Avisamos a tus clientas.`,
-        ),
-      );
-    expect(approved("del lun 30 nov al mié 2 dic")).toBe("Días libres aprobados · 30 nov al 2 dic");
-    expect(approved("el sáb 19 dic")).toBe("Días libres aprobados · 19 dic");
-  });
-
-  // Its message carries the reason, which the days alone would hide.
-  it("keeps a refused day off whole", () => {
-    const message =
-      "No se aprobaron tus días libres del lun 30 nov al mié 2 dic. Motivo: hay muchas citas.";
-    expect(singleNoticeLabel(one("day_off_rejected", "Días libres rechazados", message))).toBe(
-      message,
-    );
-  });
-
-  // Audit 2-169: the server writes a payment's sentence as the title, with no message.
-  it("reads a notice with no message by its title", () => {
-    const title = "Te pagamos Bs 845 por la quincena 16–30 nov.";
-    expect(singleNoticeLabel(one("salary_paid", title, ""))).toBe(title);
-  });
-
-  // E-F06p: the title names the class, the message what to do.
-  it("joins a pay notice's title and message, as the board does", () => {
-    const title = "Falta la asistencia de Reformer (mar 15 dic)";
-    const message = "Guárdala para revisar tu quincena.";
-    expect(singleNoticeLabel(one("salary_attendance_missing", title, message))).toBe(
-      "Falta la asistencia de Reformer (mar 15 dic). Guárdala para revisar tu quincena.",
-    );
-    expect(
-      singleNoticeLabel(
-        one("salary_paid", "Te pagamos Bs 50 por una evaluación.", "Mariana Peña, mié 16 dic."),
-      ),
-    ).toBe("Te pagamos Bs 50 por una evaluación. Mariana Peña, mié 16 dic.");
-  });
-
-  // E-I15a (owner: the first row is «Falta tomar asistencia»).
-  it("leads the attendance reminder with its title", () => {
-    expect(
-      singleNoticeLabel(
-        one(
-          "attendance_reminder",
-          "Falta tomar asistencia",
-          "Mat Pilates de hoy, 08:00 · Achumani.",
-        ),
-      ),
-    ).toBe("Falta tomar asistencia · Mat Pilates de hoy, 08:00 · Achumani");
-    expect(
-      singleNoticeLabel(
-        one(
-          "attendance_reminder",
-          "Falta tomar asistencia",
-          "Falta tomar asistencia de Mat Pilates del vie 27 nov, 08:00.",
-        ),
-      ),
-    ).toBe("Falta tomar asistencia de Mat Pilates del vie 27 nov, 08:00.");
   });
 });

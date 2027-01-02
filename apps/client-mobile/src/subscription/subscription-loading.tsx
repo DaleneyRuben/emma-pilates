@@ -7,13 +7,14 @@ import {
   radii,
   spacing,
   surfaces,
+  TabletColumn,
   Text,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { RingFrame } from "./mi-plan-ring";
 
-/** C12l (follow-up 361): the name and its line, the ring, the button and two rows. */
+/** C12l (follow-up 361): the name and its line, the ring and the button. */
 export function SubscriptionLoading() {
   return (
     <LoadingState label="Cargando plan">
@@ -31,12 +32,18 @@ export function SubscriptionLoading() {
         </View>
       </RingFrame>
       <BoneButton />
-      <BoneCard style={styles.rows}>
-        {[0, 1].map((index) => (
-          <Bone height={40} key={index} testID="subscription-loading-row" width="100%" />
-        ))}
-      </BoneCard>
     </LoadingState>
+  );
+}
+
+/** The rows under the button, or beside the ring on a lying tablet. */
+export function SubscriptionRowsLoading() {
+  return (
+    <BoneCard style={styles.rows}>
+      {[0, 1].map((index) => (
+        <Bone height={40} key={index} testID="subscription-loading-row" width="100%" />
+      ))}
+    </BoneCard>
   );
 }
 
@@ -47,28 +54,31 @@ const weekdays = [0, 1, 2, 3, 4, 5, 6];
 export function FreezePlanLoading() {
   return (
     <LoadingState label="Cargando plan">
-      <Bone height={58} radius={radii.cell} testID="freeze-loading-notice" width="100%" />
-      <BoneCard style={styles.calendar}>
-        <View style={styles.month}>
-          <Bone height={22} testID="freeze-loading-month" width={170} />
-        </View>
-        <View style={styles.weeks}>
-          {weeks.map((week) => (
-            <View key={week} style={styles.week}>
-              {weekdays.map((day) => (
-                <View key={day} style={styles.day}>
-                  <Bone height={16} radius={6} testID="freeze-loading-day" width={22} />
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-      </BoneCard>
-      <BoneCard style={styles.field}>
-        <BoneField labelWidth={70} />
-        <Bone height={12} radius={6} width="86%" />
-      </BoneCard>
-      <BoneButton />
+      {/* The form's own centred column on a tablet. */}
+      <TabletColumn gap={spacing.smLg} width={560}>
+        <Bone height={58} radius={radii.cell} testID="freeze-loading-notice" width="100%" />
+        <BoneCard style={styles.calendar}>
+          <View style={styles.month}>
+            <Bone height={22} testID="freeze-loading-month" width={170} />
+          </View>
+          <View style={styles.weeks}>
+            {weeks.map((week) => (
+              <View key={week} style={styles.week}>
+                {weekdays.map((day) => (
+                  <View key={day} style={styles.day}>
+                    <Bone height={16} radius={6} testID="freeze-loading-day" width={22} />
+                  </View>
+                ))}
+              </View>
+            ))}
+          </View>
+        </BoneCard>
+        <BoneCard style={styles.field}>
+          <BoneField labelWidth={70} />
+          <Bone height={12} radius={6} width="86%" />
+        </BoneCard>
+        <BoneButton />
+      </TabletColumn>
     </LoadingState>
   );
 }
@@ -85,7 +95,7 @@ const styles = StyleSheet.create({
   month: { alignItems: "center", paddingBottom: spacing.smd, paddingTop: spacing.md },
   week: { flexDirection: "row" },
   weeks: { gap: spacing.lg, paddingVertical: spacing.sm },
-  head: { alignItems: "center", gap: 7 },
+  head: { gap: 7 },
   ringWords: { marginTop: spacing.md },
   rows: { gap: spacing.xl, paddingVertical: spacing.md },
 });

@@ -1,14 +1,24 @@
 import { NavigationContext } from "@react-navigation/native";
 import { useContext, useEffect, useEffectEvent } from "react";
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from "react-native";
 
 import { Glyph } from "./glyph";
 import { NoticeLayer } from "./notice-layer";
+import { useTakeNoticeRoom } from "./notice-room";
 import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, shadows, spacing } from "./tokens";
 
 export type BrandToastProps = {
+  /** What could not be done: the alert in place of the check. */
+  failed?: boolean;
   /** In its place among the content, such as under a title (E-D39), instead of over the foot. */
   inline?: boolean;
   /** One line under the title, such as «Te quedan 9 clases en tu plan». */
@@ -44,9 +54,10 @@ export function BrandToast({ inline = false, style, ...props }: BrandToastProps)
 
 function FloatingToast({ style, ...props }: ToastCardProps) {
   const bottom = useNoticeBottom();
+  const takeRoom = useTakeNoticeRoom();
   return (
     <NoticeLayer>
-      <ToastCard {...props} style={[{ bottom }, style]} />
+      <ToastCard {...props} onLayout={takeRoom} style={[{ bottom }, style]} />
     </NoticeLayer>
   );
 }
@@ -55,13 +66,16 @@ type ToastCardProps = Omit<BrandToastProps, "brief" | "inline" | "large" | "onCl
   brief?: boolean;
   large?: boolean;
   onClose?: () => void;
+  onLayout?: ViewProps["onLayout"];
 };
 
 function ToastCard({
   brief = false,
+  failed = false,
   large = false,
   note,
   onClose,
+  onLayout,
   style,
   testID,
   title,
@@ -71,12 +85,13 @@ function ToastCard({
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
+      onLayout={onLayout}
       style={[styles.toast, brief && styles.brief, style]}
       testID={testID}
     >
       <Glyph
         color={colors.white}
-        name="check"
+        name={failed ? "alert" : "check"}
         size={small ? 18 : 20}
         strokeWidth={brief ? 1.7 : 1.8}
       />

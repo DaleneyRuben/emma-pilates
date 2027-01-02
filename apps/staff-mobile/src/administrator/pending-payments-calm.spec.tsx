@@ -48,7 +48,7 @@ describe("Pagos pendientes, one line a day (FIX-083, Ronda 2 pick A)", () => {
     const card = screen.getByTestId("administrator-home-all-clear");
     expect(card).toHaveProp("accessible", true);
     expect(screen.queryByText("Todo al día")).toBeNull();
-    expect(within(card).getByText("No hay pagos por confirmar")).toBeOnTheScreen();
+    expect(within(card).getByText("No hay pagos por revisar")).toBeOnTheScreen();
     expect(screen.queryByText("Ver el horario")).toBeNull();
     expect(screen.queryByTestId("state-screen-disc")).toBeNull();
   });

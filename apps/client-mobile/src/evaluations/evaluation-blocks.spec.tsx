@@ -89,7 +89,7 @@ describe("Evaluación's days and times", () => {
   });
 });
 
-// Rule 1: «Elegir turno» is as wide as the cards; once she is choosing, the
+// Rule 1: «Elegir horario» is as wide as the cards; once she is choosing, the
 // line about her payment has no button (C13g, C13g2).
 describe("Evaluación's released appointment", () => {
   it("draws the button's block without lines", async () => {
@@ -124,10 +124,10 @@ describe("Evaluación's blocks on the ground", () => {
     expectOpenBlock(row?.parent);
   });
 
-  it("gives «Cambias tu cita…» 12 above and below", async () => {
+  it("gives «Cambias tu evaluación…» 12 above and below", async () => {
     const screen = await render(<MovingBand evaluation={evaluation()} />);
 
-    const band = screen.getByText(/^Cambias tu cita del /).parent;
+    const band = screen.getByText(/^Cambias tu evaluación del /).parent;
     expectOpenBlock(band);
     expect(band).toHaveStyle({ paddingVertical: 12 });
   });

@@ -29,9 +29,9 @@ const playUrl = `https://play.google.com/store/apps/details?id=${packageName}`;
 // the middle square, which is all WhatsApp shows. Chats keep an image by its
 // address: raise the number when the file changes.
 const previewImage = 'https://app.emmapilatesstudio.com/compartir.png?v=2';
-// The title is in Oranienbaum, the code in Crimson Pro, the rest in Fira Sans.
+// The title and the code are in Oranienbaum, the rest in Fira Sans.
 const fontsUrl =
-  'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap';
+  'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap';
 
 const escapeHtml = (value: string): string =>
   value
@@ -134,7 +134,7 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
   const code =
     input.invite === null
       ? ''
-      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span id="invite-code" style="font-family:'Crimson Pro',Georgia,serif;font-size:${codeSize(input.invite.code)}px;font-weight:600;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
+      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span id="invite-code" style="font-family:Oranienbaum,Georgia,serif;font-size:${codeSize(input.invite.code)}px;font-weight:400;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
   const buttons = iphone
     ? button(
         'solid',

@@ -121,7 +121,9 @@ describe("The late-cancel sheet with other classes that day", () => {
     await act(async () => new Promise((done) => setTimeout(done, 100)));
     expect(await sheet.findByText(todaysNote)).toBeOnTheScreen();
     expect(sheet.queryByRole("button", { name: "Ver otras clases de hoy" })).toBeNull();
-    expect(sheet.getByRole("button", { name: "Cancelar y descontar la clase" })).toBeOnTheScreen();
+    expect(
+      sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }),
+    ).toBeOnTheScreen();
   }
 
   it("offers the other classes first and keeps the late cancel under them", async () => {
@@ -148,13 +150,13 @@ describe("The late-cancel sheet with other classes that day", () => {
     expect(sheet.queryByText(todaysNote)).toBeNull();
     expect(
       sheet.getAllByRole("button").map((button) => button.props.accessibilityLabel as string),
-    ).toEqual(["Ver otras clases de hoy", "Cancelar y descontar la clase", "Cerrar"]);
+    ).toEqual(["Ver otras clases de hoy", "Sí, cancelar y descontar la clase", "Cerrar"]);
 
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar y descontar la clase" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }));
     await waitFor(() => expect(cancelled).toHaveBeenCalledTimes(1));
   });
 
-  it("opens Reprogramar clase, comes back to the class, and leaves the sheet closed", async () => {
+  it("opens Cambiar clase, comes back to the class, and leaves the sheet closed", async () => {
     const { screen, sheet } = await openLateSheet({
       alternatives: () => jsonResponse([other("session-alt", 3 * hour)]),
     });

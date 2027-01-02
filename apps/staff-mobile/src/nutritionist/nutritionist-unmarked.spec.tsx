@@ -80,10 +80,14 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
   it("opens a past evaluation, marks «Asistió» and comes back with «Asistencia guardada»", async () => {
     const fetcher = setUp();
     const screen = await openApp(fetcher);
+    const rama = () =>
+      screen.queryByTestId("ground-decoration-rama", { includeHiddenElements: true });
 
     await fireEvent.press(await screen.findByTestId("unmarked-eval-valeria"));
     const card = within(await screen.findByTestId("unmarked-evaluation"));
     expect(screen.getByText("Evaluación")).toBeOnTheScreen();
+    // R04: the branch is Agenda's, not the evaluation's.
+    expect(rama()).toBeNull();
     expect(screen.getByRole("button", { name: /Agenda/ })).toBeOnTheScreen();
     // E-N13a: cacao words on the rose card, with no tag behind them.
     expect(card.getByText("Sin marcar")).toHaveStyle({ color: "#6A4643" });

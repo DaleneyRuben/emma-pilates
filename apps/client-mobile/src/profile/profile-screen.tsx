@@ -35,7 +35,7 @@ import {
 import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Animated, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
@@ -89,6 +89,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
     getGetUnreadNotificationCountQueryKey(),
   ];
   useRefetchOnFocus(queryKeys);
+  const [scrollY] = useState(() => new Animated.Value(0));
   // ADR-0035: with no answer from the server, what was saved stays; without
   // the error's «Reintentar» it asks again until the server answers.
   const loadFailed = useLoadFailed(profile);
@@ -179,9 +180,14 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   return (
     // Redesign C18: Perfil carries the plank drawing top right.
-    <Screen decoration="plank" style={titleGap}>
+    <Screen decoration="plank" scrollY={scrollY} style={titleGap}>
       {header}
-      <FootScrollView contentContainerStyle={styles.content}>
+      <FootScrollView
+        contentContainerStyle={styles.content}
+        // CLI-039: the plank goes up with the list.
+        onScroll={({ nativeEvent }) => scrollY.setValue(nativeEvent.contentOffset.y)}
+        testID="profile-scroll"
+      >
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit
             in a 300 pt column beside the lists. */}
         {/* Audit CH-16 (18T): the columns 24 apart, each a 12 pt stack. */}

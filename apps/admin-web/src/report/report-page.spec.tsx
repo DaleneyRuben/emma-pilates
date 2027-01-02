@@ -241,10 +241,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     );
     renderAdmin(path);
 
-    expect(
-      await screen.findByText("No entró ni salió dinero en estas fechas."),
-    ).toBeVisible();
-    expect(tile("Entró")).toHaveTextContent("Sin pagos en estas fechas.");
+    expect(await screen.findByText("Sin pagos en estas fechas.")).toBeVisible();
     expect(tile("Salió")).toHaveTextContent("Sin gastos en estas fechas.");
     expect(tile("Quedó").textContent).toMatch(/^QuedóBs\s0$/);
     expect(screen.queryByRole("figure", { name: "Mes por mes" })).toBeNull();

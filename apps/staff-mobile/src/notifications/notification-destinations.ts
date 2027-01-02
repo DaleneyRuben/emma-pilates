@@ -81,14 +81,14 @@ export function staffNotificationDestination(
       // E-D01: the payments to confirm open over her home.
       return ["PaymentsTab", { screen: "PendingPayments", initial: false }];
     }
-    // E-D43: the sale someone reported as wrong, not Confirmar pago.
+    // E-D43: the sale someone reported as wrong, not Revisar pago.
     if (type === "sale_mistake_reported") {
       return [
         "PaymentsTab",
         { screen: "SaleMistake", params: { paymentId: destinationId }, initial: false },
       ];
     }
-    // Decision 5.1 (E-D39): Confirmar pago goes on to the next one to confirm.
+    // Decision 5.1 (E-D39): Revisar pago goes on to the next one to confirm.
     return [
       "PaymentsTab",
       {

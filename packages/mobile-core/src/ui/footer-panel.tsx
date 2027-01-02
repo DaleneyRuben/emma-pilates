@@ -17,7 +17,7 @@ export function FooterPanel({
   testID,
 }: {
   children: ReactNode;
-  /** `rounded` as Cerrar mi cuenta draws it (C24), `ruled` as Confirma tu cita (C14, 14T). */
+  /** `rounded` as Cerrar mi cuenta draws it (C24), `ruled` as Confirma tu evaluación (C14, 14T). */
   look?: "plain" | "rounded" | "ruled";
   testID?: string;
 }) {

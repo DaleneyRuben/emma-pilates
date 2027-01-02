@@ -1,15 +1,16 @@
 import { type ClassHistoryEntryDto, formatDateTime } from "@pilates/api-contracts";
 import type { ReactElement } from "react";
-import { Image, type RefreshControlProps, StyleSheet, View } from "react-native";
+import { type RefreshControlProps, StyleSheet, View } from "react-native";
 
 import { formatSessionDate, formatStartTime } from "../time/session-format";
+import { CardDrawing, useCardWords } from "../ui/card-drawing";
 import { FootScrollView } from "../ui/foot-scroll";
 import { ClassThumb } from "../ui/redesign-pieces";
-import { illustrationAspect, illustrations } from "../ui/illustrations";
+import { illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
-import { brand, figureOnRose, spacing, surfaces } from "../ui/tokens";
+import { brand, spacing, surfaces } from "../ui/tokens";
 import { absentLabel, AbsentPill } from "./absent-pill";
 import { RowLines } from "../ui/row-lines";
 import {
@@ -26,6 +27,8 @@ type ClassHistoryListProps = {
   entries: ClassHistoryEntryDto[];
   /** «Has asistido a» on the Client's own history (07), «Ha asistido a» on S22. */
   lead: string;
+  /** The staff read a Client's history: «su plan», «No asistió». */
+  toStaff?: boolean;
   /** The pull-to-refresh control of the screen that owns the list (UX-004). */
   refreshControl?: ReactElement<RefreshControlProps>;
 };
@@ -33,10 +36,12 @@ type ClassHistoryListProps = {
 function HistoryRow({
   card = false,
   entry,
+  toStaff,
 }: {
   /** 07T: a tablet draws each class as its own card. */
   card?: boolean;
   entry: ClassHistoryEntryDto;
+  toStaff: boolean;
 }) {
   // Audit CD-02 (C05d, 07T, E-R10): «mié 25 nov · 09:00», the class, «trainer · branch».
   const when = formatDateTime(entry.startsAt);
@@ -45,7 +50,7 @@ function HistoryRow({
   const absent = isAbsence(entry);
   return (
     <View
-      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}${absent ? `, ${absentLabel}` : ""}`}
+      accessibilityLabel={`${formatSessionDate(entry.startsAt)}, ${formatStartTime(entry.startsAt)}, ${entry.classTypeName}, ${detail}${absent ? `, ${absentLabel(toStaff)}` : ""}`}
       accessible
       style={[styles.row, card && styles.card]}
       testID="class-history-row"
@@ -56,7 +61,7 @@ function HistoryRow({
         <Text variant="compacto-600">{entry.classTypeName}</Text>
         <Text variant="secundario">{detail}</Text>
       </View>
-      {absent ? <AbsentPill /> : null}
+      {absent ? <AbsentPill toStaff={toStaff} /> : null}
     </View>
   );
 }
@@ -71,32 +76,45 @@ export function ClassHistoryList({
   lead,
   monthCards = true,
   refreshControl,
+  toStaff = false,
 }: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
+  const { card, onCard, onText, onWords, words } = useCardWords();
   return (
     <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
-      {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra on the hero's right. */}
-      <View style={[styles.summary, wide && styles.wideSummary]} testID="class-history-summary">
-        <Image
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          resizeMode="contain"
+      {/* Audit CD-04 (C05d, 07T, E-R10): the white cobra beside the words, where it fits (rule R06). */}
+      <View
+        onLayout={onCard}
+        style={[styles.summary, wide && styles.wideSummary]}
+        testID="class-history-summary"
+      >
+        <CardDrawing
+          card={card}
+          foot={spacing.smLg}
           source={illustrations.cobraWhite}
-          style={[styles.figure, wide && styles.wideFigure]}
           testID="class-history-figure"
+          top={spacing.smLg}
+          words={words}
         />
-        <Text tone="onRose" variant="compacto">
-          {lead}
-        </Text>
-        <Text style={wide ? styles.wideCount : styles.count} tone="onRose" variant="titulo-seccion">
-          {summarizeClassHistory(entries)}
-        </Text>
+        <View onLayout={onWords} style={styles.summaryWords} testID="class-history-words">
+          <Text onTextLayout={onText("lead")} tone="onRose" variant="compacto">
+            {lead}
+          </Text>
+          <Text
+            onTextLayout={onText("count")}
+            style={wide ? styles.wideCount : styles.count}
+            tone="onRose"
+            variant="titulo-seccion"
+          >
+            {summarizeClassHistory(entries)}
+          </Text>
+        </View>
       </View>
       {entries.some(isAbsence) ? (
         <Text style={styles.absenceNote} variant="secundario">
-          Las faltas también descuentan una clase de tu plan.
+          {`Las faltas también descuentan una clase de ${toStaff ? "su" : "tu"} plan.`}
         </Text>
       ) : null}
       {groupClassHistoryByMonth(entries).map((group) => {
@@ -110,7 +128,7 @@ export function ClassHistoryList({
               </View>
               <TabletGrid gap={spacing.md} testID="class-history-grid">
                 {group.entries.map((entry) => (
-                  <HistoryRow card entry={entry} key={entry.bookingId} />
+                  <HistoryRow card entry={entry} key={entry.bookingId} toStaff={toStaff} />
                 ))}
               </TabletGrid>
             </View>
@@ -123,7 +141,7 @@ export function ClassHistoryList({
             <View style={styles.group} testID="class-history-card">
               <RowLines inset={48 + spacing.smLg} testID="class-history-line">
                 {group.entries.map((entry) => (
-                  <HistoryRow entry={entry} key={entry.bookingId} />
+                  <HistoryRow entry={entry} key={entry.bookingId} toStaff={toStaff} />
                 ))}
               </RowLines>
             </View>
@@ -151,20 +169,11 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: spacing.smLg,
   },
-  figure: {
-    height: 150 / illustrationAspect.cobra,
-    ...figureOnRose,
-    position: "absolute",
-    right: -34,
-    top: 2,
-    width: 150,
-  },
   // C05d, 07T: the count wraps before the drawing.
   count: { maxWidth: 210 },
   wideCount: { maxWidth: 420 },
   summary: {
     ...surfaces.emphasis,
-    gap: spacing.xs,
     justifyContent: "center",
     minHeight: 92,
     overflow: "hidden",
@@ -172,7 +181,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lgXl,
   },
-  wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
+  summaryWords: { gap: spacing.xs },
   wideGroup: { gap: spacing.md },
   // 07T: the month's title and count over the class cards (audit CD-21).
   wideHeader: {

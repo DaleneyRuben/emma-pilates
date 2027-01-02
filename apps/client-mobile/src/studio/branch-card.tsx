@@ -8,7 +8,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { openLink, whatsappUrl } from "./studio-links";
 
@@ -28,13 +28,16 @@ export function BranchCard({
   branch: BranchDirectoryDto;
   compact?: boolean;
 }) {
+  const { fontScale, width } = useWindowDimensions();
+  // «WhatsApp» would break in half a card.
+  const narrow = width / fontScale < 280;
   const directions =
     branch.mapsUrl === null ? null : (
       <PrimaryButton
         icon="pin"
         label="Cómo llegar"
         onPress={() => openLink(branch.mapsUrl as string)}
-        tight={compact && "narrow"}
+        tight={compact && !narrow && "narrow"}
       />
     );
   const chats = branch.whatsappNumbers.map((number) => (
@@ -59,7 +62,7 @@ export function BranchCard({
           <Text variant="compacto">{branch.address}</Text>
         </View>
       </View>
-      {compact && chats.length <= 1 ? (
+      {compact && chats.length <= 1 && !narrow ? (
         <View style={styles.pair}>
           {directions === null ? null : <View style={styles.half}>{directions}</View>}
           {chats.length === 0 ? null : <View style={styles.half}>{chats}</View>}

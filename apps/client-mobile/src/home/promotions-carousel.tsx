@@ -56,6 +56,8 @@ export function PromotionsCarousel({
   const wide = useWideScreen();
   const side = wide ? tabletPageMargin : spacing.lg;
   const window = useWindowDimensions();
+  // Large type needs more lines for the same words.
+  const lines = window.fontScale > 1.15 ? 4 : 2;
   const [column, setColumn] = useState(window.width - side * 2);
   // Follow-up 320: the card spans the row it sits in, on a tablet too.
   const cardWidth = column;
@@ -142,10 +144,10 @@ export function PromotionsCarousel({
               />
               <View style={styles.copy}>
                 <Text variant="etiqueta">{eyebrow}</Text>
-                <Text numberOfLines={2} variant="titulo-seccion">
+                <Text numberOfLines={lines} variant="titulo-seccion">
                   {promotion.headline}
                 </Text>
-                <Text numberOfLines={2} variant="secundario">
+                <Text numberOfLines={lines} variant="secundario">
                   {promotion.description}
                 </Text>
               </View>

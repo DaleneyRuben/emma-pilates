@@ -25,6 +25,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
+import { ReviewColumn } from "../ui/review-column";
 import { bodyScroll } from "../ui/card-pieces";
 import { faultOf, faultTitle, resolveNote } from "./fault-copy";
 import { useFaultPage } from "./use-open-fault-count";
@@ -103,52 +104,56 @@ export function EquipmentFaultScreen({
   return (
     <Screen style={styles.screen}>
       <BackBar
+        column
         back="Fallas de equipos"
         onBack={() => navigation.goBack()}
         subtitle={inPanel ? "Falla abierta" : `Falla abierta · ${branchName}`}
         title={title}
       />
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        {issue.outOfService ? (
-          <View style={[styles.card, styles.warning]} testID="fault-out-of-service">
-            <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
-            {/* Redesign E-H07: the aviso is its title alone. */}
-            <View style={styles.cardText}>
-              <Text variant="titulo-fila">Fuera de servicio</Text>
+      <ReviewColumn>
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          {issue.outOfService ? (
+            <View style={[styles.card, styles.warning]} testID="fault-out-of-service">
+              <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
+              {/* Redesign E-H07: the aviso is its title alone. */}
+              <View style={styles.cardText}>
+                <Text variant="titulo-fila">Fuera de servicio</Text>
+              </View>
             </View>
+          ) : null}
+          <View style={[styles.card, styles.column]} testID="fault-description">
+            <Text variant="secundario">Lo que escribió</Text>
+            <Text variant="cuerpo">{issue.description}</Text>
           </View>
-        ) : null}
-        <View style={[styles.card, styles.column]} testID="fault-description">
-          <Text variant="secundario">Lo que escribió</Text>
-          <Text variant="cuerpo">{issue.description}</Text>
-        </View>
-        <View style={styles.facts}>
-          <Fact label="Reportó" value={issue.reportedByName} />
-          <Fact
-            label="Cuándo"
-            value={`${formatListDate(issue.reportedAt)}, ${formatStartTime(issue.reportedAt)}`}
-          />
-          {/* Redesign E-H07, E-D38: the Branch is in the subtitle, not a fact. */}
-        </View>
-        {failed ? (
-          // E-D38b: the ruled kit aviso, a Destructivo glyph and ink words.
-          <View accessibilityRole="alert">
-            <NoticeRow
-              bordered
-              message="No pudimos marcar resuelta la falla. Inténtalo de nuevo."
-              testID="fault-resolve-failure"
+          <View style={styles.facts}>
+            <Fact label="Reportó" value={issue.reportedByName} />
+            <Fact
+              label="Cuándo"
+              value={`${formatListDate(issue.reportedAt)}, ${formatStartTime(issue.reportedAt)}`}
+            />
+            {/* Redesign E-H07, E-D38: the Branch is in the subtitle, not a fact. */}
+          </View>
+          {failed ? (
+            // E-D38b: the one error notice, all in Destructivo (R07).
+            <View accessibilityRole="alert">
+              <NoticeRow
+                bordered
+                danger
+                message="No pudimos marcar resuelta la falla. Inténtalo de nuevo."
+                testID="fault-resolve-failure"
+              />
+            </View>
+          ) : null}
+          {/* Redesign (rule 27): the actions end the content, no footer panel. */}
+          <View style={bodyScroll.end} testID="fault-actions">
+            <PrimaryButton
+              label="Marcar resuelta"
+              onPress={() => setAsking(true)}
+              testID="fault-resolve"
             />
           </View>
-        ) : null}
-        {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        <View style={bodyScroll.end} testID="fault-actions">
-          <PrimaryButton
-            label="Marcar resuelta"
-            onPress={() => setAsking(true)}
-            testID="fault-resolve"
-          />
-        </View>
-      </FootScrollView>
+        </FootScrollView>
+      </ReviewColumn>
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Sí, marcar resuelta"

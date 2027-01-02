@@ -120,7 +120,7 @@ describe("Client Session detail with her own Booking", () => {
     expect(sheet.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Sí, cancelar reserva" })).toBeNull();
 
-    await fireEvent.press(sheet.getByRole("button", { name: "Cancelar y descontar la clase" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, cancelar y descontar la clase" }));
 
     await waitFor(() => expect(cancelled).toHaveBeenCalledTimes(1));
     await waitFor(() =>

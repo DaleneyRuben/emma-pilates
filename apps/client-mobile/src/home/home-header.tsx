@@ -18,7 +18,8 @@ import { ClientAvatar } from "../profile/client-avatar";
 import { useClientPhoto } from "../profile/use-client-photo";
 import { firstName } from "./home-format";
 
-function todayLabel(now: Date): string {
+/** «Jueves 31 de diciembre» */
+export function todayLabel(now: Date): string {
   const label = formatSessionDate(now.toISOString());
   return label.charAt(0).toUpperCase() + label.slice(1);
 }

@@ -93,7 +93,7 @@ export function SeriesRow({
     <PanelBlock
       title={`Serie semanal · cada ${weekday} ${schedule.startsAtLocal.slice(0, 5)}${pause === null ? "" : " · en pausa"}`}
     >
-      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap">
+      <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:flex-wrap">
         {pause === null ? (
           <Button variant="secondary" onClick={() => setPausing(true)}>
             Pausar la serie

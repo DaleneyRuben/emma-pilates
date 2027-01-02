@@ -21,13 +21,18 @@ import { useZoom } from "./use-zoom";
  */
 export function ZoomableView({
   children,
+  contentHeight,
   gestureID,
+  gutter,
   onZoomChange,
   scroll,
   style,
   testID,
 }: {
   children: ReactNode;
+  /** The content's own height, and its room at each side, where the view is larger than it. */
+  contentHeight?: number;
+  gutter?: number;
   /** Names the gestures under test, `${gestureID}-pinch` and so on; the testID by default. */
   gestureID?: string;
   onZoomChange?: (zoomed: boolean) => void;
@@ -43,6 +48,8 @@ export function ZoomableView({
   const id = gestureID ?? testID;
   const scrolling = Gesture.Native().withTestId(`${id}-scroll`);
   const zoom = useZoom({
+    contentHeight,
+    gutter,
     onZoomChange,
     simultaneousWith: scroll === undefined ? undefined : scrolling,
     testID: id,

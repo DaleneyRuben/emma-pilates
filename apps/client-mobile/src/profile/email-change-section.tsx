@@ -4,7 +4,7 @@ import {
   resendCurrentAccountEmailChange,
   useGetCurrentAccountEmailChange,
 } from "@pilates/api-contracts";
-import { colors, InlineError, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
+import { colors, NoticeRow, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -59,6 +59,8 @@ export function EmailChangeSection() {
       <Text variant="titulo-fila">Revisa tu correo nuevo</Text>
       {/* Round 2 (C22p): the link and when it expires, nothing more. */}
       <Text variant="cuerpo">{`Te enviamos un enlace a ${pending.email}. Vence en 24 horas.`}</Text>
+      {/* C22p3: over the actions, as every failure (rule R07). */}
+      {notice?.failed === true ? <NoticeRow danger message={notice.text} /> : null}
       <View style={styles.actions}>
         <TextButton
           disabled={busy}
@@ -73,13 +75,8 @@ export function EmailChangeSection() {
           style={styles.link}
         />
       </View>
-      {/* E21, C22p3: a failure is a request error in cuerpo with its icon; a success
-          stays a quiet line. */}
-      {notice === null ? null : notice.failed ? (
-        <InlineError>{notice.text}</InlineError>
-      ) : (
-        <Text variant="secundario">{notice.text}</Text>
-      )}
+      {/* E21: a success is a quiet line under them. */}
+      {notice === null || notice.failed ? null : <Text variant="secundario">{notice.text}</Text>}
     </View>
   );
 }
@@ -88,7 +85,12 @@ export function EmailChangeSection() {
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", gap: spacing.xlSm, marginTop: -spacing.xs },
+  actions: {
+    columnGap: spacing.xlSm,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginTop: -spacing.xs,
+  },
   // C22b: the pending change on the Marfil inset inside the fields' card.
   card: {
     backgroundColor: colors.background,

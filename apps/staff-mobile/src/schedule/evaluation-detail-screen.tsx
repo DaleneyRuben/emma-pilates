@@ -18,7 +18,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { createAdministratorApi } from "../administrator/administrator-api";
-import { DataCard, ReviewColumn } from "../administrator/review-pieces";
+import { DataCard } from "../administrator/review-pieces";
 import type { EvaluationDetailParams } from "../navigation/staff-route-params";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -32,6 +32,7 @@ import {
   useDayEvaluations,
 } from "./admin-evaluations";
 import { useMinuteClock } from "../ui/use-minute-clock";
+import { ReviewColumn } from "../ui/review-column";
 import { EndEvaluationSheet } from "./end-evaluation-sheet";
 
 /**
@@ -62,7 +63,7 @@ export function EvaluationDetailScreen({ route }: { route: { params: EvaluationD
   }
   return (
     <Screen style={styles.screen} testID="evaluation-detail">
-      <BackBar onBack={() => navigation.goBack()} title="Evaluación" />
+      <BackBar column onBack={() => navigation.goBack()} title="Evaluación" />
       {body}
     </Screen>
   );

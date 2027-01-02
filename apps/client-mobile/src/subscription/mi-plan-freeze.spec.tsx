@@ -107,7 +107,7 @@ describe("Mi plan with a Freeze", () => {
     ).toBeOnTheScreen();
     // The sheet closes from its X; only the top bar says «Volver a Inicio».
     expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(1);
-    const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
+    const confirm = screen.getAllByRole("button", { name: "Sí, retirar solicitud" });
     // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
     expect(confirm[confirm.length - 1]).toHaveStyle({
       backgroundColor: "#FFFDFA",
@@ -244,13 +244,50 @@ describe("Mi plan with a Freeze", () => {
     await openFreezeRow(screen);
 
     const card = within(screen.getByTestId("freeze-card"));
-    const texts = card.getAllByText(/./).map((node) => node.props.children);
+    const texts = card
+      .getAllByText(/./)
+      .map((node) => String(node.props.children).replaceAll("\u00a0", " "));
     const at = texts.indexOf(end);
     // Under the plan's new end and before the note.
     expect(texts.slice(at + 2, at + 4)).toEqual([
       `${words} ${dayMonth(nextPlanStartsOnAfter)}`,
       `Antes, el ${dayMonth(nextPlanStartsOn)}`,
     ]);
+  });
+
+  // UI audit, CLI-016: the day was said twice, in the next plan's row and in the pause's.
+  it("says the moved day once, in the next plan's own row, when it has one", async () => {
+    const before = addCivilDays(termEndsOn, 1);
+    const after = addCivilDays(termEndsOn, 8);
+    const screen = await openMiPlan({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(
+          view({
+            canRequestFreeze: false,
+            freeze: {
+              id: "freeze-1",
+              state: "approved",
+              startsOn: addCivilDays(today, 2),
+              endsOn: addCivilDays(today, 8),
+              nextPlanStartsOn: before,
+              nextPlanStartsOnAfter: after,
+            },
+            nextSubscription: {
+              planName: "Mensual 12 clases",
+              classAllowance: 12,
+              remainingClassAllowance: 12,
+              startsOn: after,
+              endsOn: addCivilDays(after, 29),
+            },
+          }),
+        ),
+    });
+    await openFreezeRow(screen);
+
+    expect(screen.getAllByText(/^Tu próximo plan empieza el/)).toHaveLength(1);
+    expect(
+      screen.getByText(`Mensual 12 clases · ya está pagado. Antes, el ${dayMonth(before)}.`),
+    ).toBeOnTheScreen();
   });
 
   it.each(["approved", "refused"])(
@@ -336,7 +373,7 @@ describe("Mi plan with a Freeze", () => {
 
     await openFreezeRow(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
-    const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
+    const confirm = await screen.findAllByRole("button", { name: "Sí, retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
@@ -371,7 +408,7 @@ describe("Mi plan with a Freeze", () => {
 
     await openFreezeRow(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Retirar solicitud" }));
-    const confirm = await screen.findAllByRole("button", { name: "Retirar solicitud" });
+    const confirm = await screen.findAllByRole("button", { name: "Sí, retirar solicitud" });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {

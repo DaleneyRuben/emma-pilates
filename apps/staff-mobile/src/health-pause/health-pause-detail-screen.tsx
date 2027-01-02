@@ -121,7 +121,7 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
       {preview === null ? null : (
         <ConfirmationSheet
           busy={busy}
-          confirmLabel={copy.action}
+          confirmLabel={`Sí, ${copy.action.toLowerCase()}`}
           onConfirm={() => void end()}
           onDismiss={() => {
             setPreview(null);

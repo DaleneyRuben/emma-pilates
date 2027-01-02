@@ -47,8 +47,8 @@ describe.each([
     );
     expect(content).toMatchObject({ alignSelf: "center", maxWidth: 560, width: "100%" });
     expect(screen.queryByTestId("list-detail")).toBeNull();
-    // Every tablet board draws the branch; the phone's do not.
-    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
+    // R04: an inner screen, with no branch.
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
 });
 

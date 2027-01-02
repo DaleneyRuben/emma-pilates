@@ -54,7 +54,9 @@ export function SidePanel({
           hideClose={narrow}
           className={cn(
             "overflow-y-auto",
-            receipt && !narrow && "w-[720px] pl-[378px]",
+            receipt &&
+              !narrow &&
+              "w-[720px] pl-[378px] has-data-no-receipt:w-[480px] has-data-no-receipt:pl-0",
           )}
           {...(stays ? { onEscapeKeyDown: keep, onInteractOutside: keep } : {})}
           onOpenAutoFocus={(event) => {
@@ -112,7 +114,7 @@ export function SidePanelFooter({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-2.5 md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
+        "flex flex-col gap-2 min-[700px]:flex-row min-[700px]:flex-wrap min-[700px]:gap-2.5 min-[700px]:items-center min-[700px]:[&>:not(button,a)]:basis-full min-[700px]:[&>a]:w-auto min-[700px]:[&>button]:w-auto",
         // A form in the column has no gap of its own.
         inColumn ? "[form>&]:mt-3.5" : "md:px-6 md:pb-6",
       )}

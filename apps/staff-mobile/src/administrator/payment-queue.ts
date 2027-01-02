@@ -1,7 +1,7 @@
 import { firstName } from "../notifications/review-notices";
 
 /**
- * Decision 5.1 (E-D04, E-D39, E-D39a): «Confirmar pago» walks the pending
+ * Decision 5.1 (E-D04, E-D39, E-D39a): «Revisar pago» walks the pending
  * payments in Pagos' order. The order is the one first seen; a payment that
  * arrives later joins at the end, and a decided one keeps its place so the
  * count reads «3 de 3», not «2 de 2».
@@ -11,10 +11,10 @@ export function mergeQueue(order: readonly string[], ids: readonly string[]): re
   return added.length === 0 ? order : [...order, ...added];
 }
 
-/** «2 de 3 por confirmar»; nothing for a payment outside the queue. */
+/** «2 de 3 por revisar»; nothing for a payment outside the queue. */
 export function queueEyebrow(order: readonly string[], id: string): string | undefined {
   const index = order.indexOf(id);
-  return index === -1 ? undefined : `${index + 1} de ${order.length} por confirmar`;
+  return index === -1 ? undefined : `${index + 1} de ${order.length} por revisar`;
 }
 
 /**

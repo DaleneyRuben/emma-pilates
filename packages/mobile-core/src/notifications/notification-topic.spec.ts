@@ -20,7 +20,6 @@ const drawnByCategory = [
   "payment_observed",
   "payment_regularization_rejected",
   "payment_regularized",
-  "presale_started",
   "purchase_voided",
   "salaries_due",
   "salary_attendance_missing",
@@ -63,6 +62,8 @@ describe("notificationTopicIcon", () => {
     ["lifecycle_week_1", "reminder", "message"],
     ["google_review", "reminder", "star"],
     ["booking_opened", "announcement", "calendar"],
+    // C19p: the presale has begun.
+    ["presale_started", "announcement", "gift"],
     ["purchase_unfinished", "reminder", "upload"],
     ["founder_discount_ending", "reminder", "tag"],
     ["lifecycle_day_2", "reminder", "message"],

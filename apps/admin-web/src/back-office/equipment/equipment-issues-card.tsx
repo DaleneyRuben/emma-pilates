@@ -43,15 +43,15 @@ function OpenIssue({
         <Wrench size={20} aria-hidden="true" />
       </IconDisc>
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <div className="flex items-start gap-2.5">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
-            <p className="tipo-titulo-fila">{issueTitle(issue)}</p>
-            <p className="tipo-compacto">{issue.description}</p>
-            <p className="tipo-secundario tabular">{reportLine(issue)}</p>
+        <div className="flex flex-col gap-0.5 break-words">
+          <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1">
+            <p className="min-w-0 tipo-titulo-fila">{issueTitle(issue)}</p>
+            {issue.outOfService ? (
+              <StatusPill tone="error">Fuera de servicio</StatusPill>
+            ) : null}
           </div>
-          {issue.outOfService ? (
-            <StatusPill tone="error">Fuera de servicio</StatusPill>
-          ) : null}
+          <p className="tipo-compacto">{issue.description}</p>
+          <p className="tipo-secundario tabular">{reportLine(issue)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {issue.quantity === null ? null : (
@@ -154,18 +154,21 @@ export function EquipmentIssuesCard({
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5">
-        <h2 id={titleId} className="flex-1 tipo-titulo-seccion text-texto">
+      <div className="flex flex-col gap-2.5 min-[700px]:flex-row min-[700px]:items-center">
+        <h2
+          id={titleId}
+          className="min-[700px]:flex-1 tipo-titulo-seccion text-texto"
+        >
           Fallas{" "}
           <span className="whitespace-nowrap">
             {status === "resolved"
               ? "resueltas"
-              : issues.data === undefined
+              : issues.data === undefined || issues.data.length === 0
                 ? "abiertas"
                 : `abiertas · ${issues.data.length}`}
           </span>
         </h2>
-        <div className="w-[240px] max-w-[62%] shrink-0">
+        <div className="min-[700px]:w-[240px] min-[700px]:shrink-0">
           <SegmentedChoice
             legend="Qué fallas mostrar"
             name="issue-status"
@@ -185,11 +188,7 @@ export function EquipmentIssuesCard({
       ) : issues.isError ? (
         <div className="flex flex-col items-start gap-2.5">
           <InlineError>No pudimos cargar las fallas.</InlineError>
-          <Button
-            variant="neutral"
-            size="sm"
-            onClick={() => void issues.refetch()}
-          >
+          <Button size="sm" onClick={() => void issues.refetch()}>
             <RefreshCw size={16} aria-hidden="true" />
             Reintentar
           </Button>

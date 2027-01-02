@@ -2,7 +2,6 @@ import {
   colors,
   FormSheet,
   Glyph,
-  radii,
   SheetHeading,
   spacing,
   Text,
@@ -18,8 +17,8 @@ type Option = {
   tone?: "error";
 };
 
-// An option that is off stays in full ink (follow-up 285, rule 5): its detail
-// line says why, in words, and it sits on the 50 inset instead of fading.
+// An option that is off fades in its place, in line with the one over it
+// (STA-020), as a sheet's row that waits (follow-up 361); its detail line says why.
 function MenuRow({ detail, disabled = false, label, onPress, tone }: Option) {
   const error = tone === "error";
   return (
@@ -29,7 +28,7 @@ function MenuRow({ detail, disabled = false, label, onPress, tone }: Option) {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, disabled && styles.disabled, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, disabled && styles.off, pressed && styles.pressed]}
     >
       <View style={styles.disc}>
         <Glyph color={colors.text} name={error ? "cross" : "message"} size={20} strokeWidth={1.7} />
@@ -87,13 +86,9 @@ export function InvitationMenu({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
-  disabled: {
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radii.inset,
-    paddingHorizontal: spacing.md,
-  },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", width: 24 },
+  off: { opacity: 0.45 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

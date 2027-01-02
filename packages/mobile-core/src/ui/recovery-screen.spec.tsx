@@ -9,7 +9,7 @@ const hidden = { includeHiddenElements: true };
 // the screen, the alert on a 64 pt white disc, the Lora title, the sentence,
 // and «Reintentar» as the solid button across the block.
 describe("RecoveryScreen", () => {
-  it("centres the block and draws the alert on a white disc", async () => {
+  it("centres the block and draws the alert on the rose disc", async () => {
     const screen = await render(<RecoveryScreen onRetry={() => undefined} />);
 
     expect(screen.getByTestId("recovery-screen")).toHaveStyle({
@@ -17,7 +17,7 @@ describe("RecoveryScreen", () => {
       justifyContent: "center",
     });
     expect(screen.getByTestId("recovery-screen-disc", hidden)).toHaveStyle({
-      backgroundColor: "#FFFDFA",
+      backgroundColor: "#EFE1DD",
       height: 64,
       width: 64,
     });
@@ -31,8 +31,9 @@ describe("RecoveryScreen", () => {
     const screen = await render(<RecoveryScreen onRetry={onRetry} />);
 
     expect(screen.getByTestId("recovery-screen-actions")).toHaveStyle({
-      alignSelf: "stretch",
+      alignSelf: "center",
       marginTop: 8,
+      width: "100%",
     });
     const retry = screen.getByRole("button", { name: "Reintentar" });
     expect(retry).toHaveStyle({ backgroundColor: "#93615D" });

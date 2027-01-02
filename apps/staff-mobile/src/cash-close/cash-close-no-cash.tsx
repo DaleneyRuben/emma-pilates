@@ -81,12 +81,12 @@ export function CashCloseNoCash({
       </View>
       {failure === null ? null : (
         <View accessibilityLabel={failure} accessibilityRole="alert">
-          <NoticeRow bordered message={failure} />
+          <NoticeRow bordered danger message={failure} />
         </View>
       )}
       <ConfirmationSheet
         busy={submitting}
-        confirmLabel="Cerrar caja"
+        confirmLabel="Sí, cerrar caja"
         confirmTestID="cash-close-confirm"
         note={`Cerrarás la caja de ${branch.name} en Bs 0,00. No se puede deshacer.`}
         onConfirm={() =>

@@ -79,7 +79,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     expect(resend).toHaveStyle({ backgroundColor: colors.card, borderStyle: "dashed" });
   });
 
-  it("draws «Verificación limitada» on S06 as the card's clock notice with a 44 pt outline button", async () => {
+  it("draws «Verificación limitada» on S06 as the card's clock notice with an outline button", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),
       ...overviewRoutes,
@@ -99,12 +99,12 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     const send = await screen.findByRole("button", {
       name: "Enviar enlace de verificación",
     });
-    // Audit SB-11 (E-C12a): inside the card the offer is a 44 pt outline.
+    // Audit SB-11 (E-C12a): inside the card the offer is an outline, as tall as «Reenviar enlace» (STA-021).
     expect(send).toHaveStyle({
       backgroundColor: colors.card,
       borderColor: "#4A4A4A",
       borderWidth: 1.5,
-      minHeight: 44,
+      minHeight: 52,
     });
     await fireEvent.press(send);
 

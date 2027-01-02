@@ -29,11 +29,11 @@ describe("Client payment QR that cannot load", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     expect(await screen.findByText("No pudimos cargar el QR del estudio.")).toBeOnTheScreen();
-    // Follow-up 361 (13C): on the QR's own white card, then an outline
-    // «Reintentar»; until it loads there is no QR to save.
+    // Follow-up 361 (13C): on the QR's own white card, then the solid
+    // «Reintentar» (rule R08); until it loads there is no QR to save.
     expect(screen.getByTestId("qr-failure")).toHaveStyle({ backgroundColor: colors.card });
     expect(screen.getByRole("button", { name: "Guardar QR" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Reintentar" })).not.toHaveStyle({
+    expect(screen.getByRole("button", { name: "Reintentar" })).toHaveStyle({
       backgroundColor: colors.primary,
     });
     expect(screen.queryByText(/Escanéalo/)).toBeNull();

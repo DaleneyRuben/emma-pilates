@@ -27,7 +27,7 @@ env:
     id: "review-confirm"
 # E-D39: deciding one opens the next in place, Sofía's.
 - extendedWaitUntil:
-    visible: "Confirmar pago de Sofía"
+    visible: "Revisar pago de Sofía"
     timeout: 15000
 - runFlow:
     file: subflows/reject-payment.yaml

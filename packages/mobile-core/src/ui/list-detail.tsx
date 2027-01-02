@@ -4,11 +4,12 @@ import {
   type NavigationProp,
   type ParamListBase,
 } from "@react-navigation/native";
-import { type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { DetailPanelContext } from "./detail-panel-context";
 import { ScreenFrameContext } from "./screen";
+import { TitleLineSide, useTitleLineSides } from "./title-line";
 import { colors, spacing } from "./tokens";
 
 /** The list column of the staff tablet boards (`lista-y-detalle`: 377 pt). */
@@ -31,13 +32,15 @@ export function ListDetail({
 }) {
   const frame = useContext(ScreenFrameContext);
   const side = frame?.left ?? 0;
+  const split = useRef<View>(null);
+  const titles = useTitleLineSides(split);
   return (
-    <View style={[styles.split, { marginHorizontal: -side }]} testID={testID}>
+    <View ref={split} style={[styles.split, { marginHorizontal: -side }]} testID={testID}>
       <View style={[styles.list, { paddingHorizontal: side }]} testID={`${testID}-list`}>
-        {list}
+        <TitleLineSide value={titles.list}>{list}</TitleLineSide>
       </View>
       <View style={styles.detail} testID={`${testID}-detail`}>
-        {detail}
+        <TitleLineSide value={titles.detail}>{detail}</TitleLineSide>
       </View>
     </View>
   );

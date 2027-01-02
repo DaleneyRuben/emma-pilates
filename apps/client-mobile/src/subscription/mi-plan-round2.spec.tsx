@@ -1,6 +1,7 @@
 import type { PlanDto } from "@pilates/api-contracts";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { formatCivilDate } from "../home/home-format";
@@ -89,12 +90,15 @@ describe("Mi plan, round 2", () => {
     expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
     expect(screen.queryByText("Elige el paquete que mejor te acomode.")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
-    // Follow-up 344s: the button is as wide as a card.
+    // Follow-up 344s: the button is as wide as a card, 400 at most on a tablet (rule R02).
     expect(screen.getByTestId("subscription-none")).toHaveStyle({
       alignSelf: "stretch",
       paddingHorizontal: 0,
     });
-    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
+    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({
+      maxWidth: 400,
+      width: "100%",
+    });
   });
 
   // Follow-up 338b (C12v, 12Tv): while no Plan is visible there is nothing to
@@ -110,7 +114,7 @@ describe("Mi plan, round 2", () => {
       paddingHorizontal: 0,
     });
     expect(screen.getByRole("button", { name: "Ver lo que viene" }).parent).toHaveStyle({
-      alignSelf: "stretch",
+      maxWidth: 400,
       marginTop: 8,
     });
 
@@ -171,5 +175,55 @@ describe("Mi plan, round 2", () => {
     const details = within(await screen.findByTestId("detail-rows-Detalles"));
     expect(details.getByText("Vence")).toBeOnTheScreen();
     expect(details.getByText(formatCivilDate(addCivilDays(today, 27)))).toBeOnTheScreen();
+  });
+});
+
+// Rule R20 (UI audit, CLI-028, CLI-016): «Mi plan» starts at one left edge, with a
+// Plan, without one and before any is on sale, right under the way back.
+describe("Mi plan's left edge on a tablet", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  const active = {
+    status: "active",
+    subscription: {
+      id: "subscription-1",
+      planName: "Trimestral 36 clases",
+      originalClassAllowance: 36,
+      remainingClassAllowance: 27,
+      startsOn: addCivilDays(today, -6),
+      endsOn: addCivilDays(today, 83),
+    },
+    nextSubscription: null,
+    freeze: null,
+    canRequestFreeze: true,
+  };
+  const none = { status: "none", subscription: null };
+  const states: [string, unknown, PlanDto[] | undefined][] = [
+    ["a Plan", active, undefined],
+    ["no Plan", none, undefined],
+    ["nothing on sale", none, []],
+  ];
+  const useWindow = (width: number, height: number) =>
+    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height, scale: 2, width });
+
+  it.each(states)("is the page's own margin on its side, with %s", async (_name, view, plans) => {
+    useWindow(1194, 834);
+    const screen = await openMiPlan(view, plans);
+
+    expect(screen.queryByTestId("screen-top-bar-content")).toBeNull();
+    const columns = screen.queryByTestId("mi-plan-columns");
+    if (columns !== null) expect(columns).not.toHaveStyle({ paddingHorizontal: 40 });
+    expect(columns !== null).toBe(view === active);
+  });
+
+  it.each(states)("is the centred 520 pt column upright, with %s", async (_name, view, plans) => {
+    useWindow(834, 1194);
+    const screen = await openMiPlan(view, plans);
+
+    expect(screen.getByTestId("screen-top-bar-content")).toHaveStyle({ maxWidth: 520 });
   });
 });

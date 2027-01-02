@@ -14,7 +14,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { PayGroupRows } from "./pay-group-rows";
@@ -59,9 +58,8 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
   const receipts = useReceiptViewer();
   const role = useMobileIdentity().session?.role;
 
-  const header = <BackBar back="Mis pagos" onBack={() => navigation.goBack()} />;
   return (
-    <StatementGate header={header} pay={pay} statementId={route.params.statementId}>
+    <StatementGate back="Mis pagos" pay={pay} statementId={route.params.statementId}>
       {(statement, payments) => {
         const { heading } = payPeriodHeading(statement);
         const status = statementStatus(statement, payments);
@@ -82,6 +80,7 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
               eyebrow="Tu pago"
               backLabel={backLabel}
               onBack={() => navigation.goBack()}
+              tabletWidth={split && chosen === null ? 560 : undefined}
               title={heading}
             />
             <FootColumnScrollView
@@ -146,5 +145,5 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
 const styles = StyleSheet.create({
   body: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  tablet: { alignSelf: "center", maxWidth: 560, paddingHorizontal: 0, width: "100%" },
 });

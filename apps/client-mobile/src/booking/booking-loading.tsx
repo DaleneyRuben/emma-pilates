@@ -1,10 +1,12 @@
 import {
   Bone,
+  BoneFacts,
   BoneList,
   BoneMainCard,
   BoneTitle,
   LoadingState,
   spacing,
+  TabletColumn,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -21,13 +23,15 @@ export function BrowseLoading() {
   );
 }
 
-/** C04a: the class's main card over three rows. */
+/** C04a: the class's main card over its four facts, words alone. */
 export function SessionDetailLoading() {
   return (
-    <LoadingState label="Cargando clase">
-      <BoneMainCard height={176} />
-      <BoneList rows={3} />
-    </LoadingState>
+    <TabletColumn width={520}>
+      <LoadingState label="Cargando clase">
+        <BoneMainCard height={176} />
+        <BoneFacts rows={4} />
+      </LoadingState>
+    </TabletColumn>
   );
 }
 
@@ -51,6 +55,16 @@ export function HistoryLoading() {
       <BoneList rows={2} />
       <BoneTitle width={130} />
       <BoneList rows={2} />
+    </LoadingState>
+  );
+}
+
+/** 05T: «Historial» beside «Próximas» — her last three classes and the way to the rest. */
+export function RecentHistoryLoading() {
+  return (
+    <LoadingState label="Cargando historial">
+      <BoneList rows={3} />
+      <Bone height={16} width={170} />
     </LoadingState>
   );
 }

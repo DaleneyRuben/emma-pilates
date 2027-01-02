@@ -135,6 +135,9 @@ describe("Factura del pago before uploading", () => {
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Cambiar" })).toBeDisabled());
     expect(screen.getByRole("button", { name: "Quitar archivo" })).toBeDisabled();
+    // STB-041: and they look it.
+    expect(screen.getByRole("button", { name: "Cambiar" })).toHaveStyle({ opacity: 0.45 });
+    expect(screen.getByRole("button", { name: "Quitar archivo" })).toHaveStyle({ opacity: 0.45 });
   });
 
   it("shows a chosen photo, opens it big, and changes it from there", async () => {
@@ -152,7 +155,7 @@ describe("Factura del pago before uploading", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver factura en grande" }));
 
-    expect(await screen.findByText("Tu factura")).toBeOnTheScreen();
+    expect(await screen.findByText("Factura")).toBeOnTheScreen();
     // E-D30 (round 2): no note under the image.
     expect(screen.queryByText(/Pellizca/)).toBeNull();
     await fireEvent.press(

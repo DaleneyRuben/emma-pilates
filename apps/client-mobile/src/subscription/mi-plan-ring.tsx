@@ -65,6 +65,8 @@ export function RingFrame({
 /** What she has left, or the day of a guest's class. It never grows, so its words barely do. */
 export function MiPlanRingView({ ring }: { ring: MiPlanRing }) {
   const wide = useWideScreen();
+  // CLI-060: inside the 176 pt ring a second line of words would reach the stroke.
+  const grown = useRingSize() < 208 ? 1 : 1.12;
   const { day, left, of, words } = ring;
   const said = wide ? "titulo-fila" : "titulo-fila";
   const label =
@@ -77,18 +79,18 @@ export function MiPlanRingView({ ring }: { ring: MiPlanRing }) {
     <View accessibilityLabel={label} accessibilityRole="image" accessible testID="mi-plan-ring">
       <RingFrame left={left} of={of}>
         {day === undefined ? null : (
-          <Text maxFontSizeMultiplier={1.12} variant={said}>
+          <Text maxFontSizeMultiplier={grown} variant={said}>
             {day.weekday}
           </Text>
         )}
         <Text maxFontSizeMultiplier={1} variant={wide ? "anillo-tableta" : "anillo"}>
           {day === undefined ? String(left) : day.number}
         </Text>
-        <Text maxFontSizeMultiplier={1.12} variant={said}>
+        <Text maxFontSizeMultiplier={grown} style={styles.words} variant={said}>
           {day === undefined ? words : day.hour}
         </Text>
         {day !== undefined || words === "clase gratis" ? null : (
-          <Text maxFontSizeMultiplier={1.12} variant={wide ? "cuerpo" : "compacto"}>
+          <Text maxFontSizeMultiplier={grown} variant={wide ? "cuerpo" : "compacto"}>
             {`de ${of}`}
           </Text>
         )}
@@ -106,5 +108,7 @@ const styles = StyleSheet.create({
   },
   ring: { alignSelf: "center", marginBottom: 14, marginTop: 12 },
   ringWide: { marginBottom: 20, marginTop: 22 },
+  // Two lines before they reach the stroke.
+  words: { maxWidth: "70%", textAlign: "center" },
   turned: { transform: [{ rotate: "-90deg" }] },
 });

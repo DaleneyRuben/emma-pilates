@@ -30,7 +30,10 @@ describe("HomeBox", () => {
     await fireEvent(screen.getByTestId("box-figure"), "layout", layout(105));
     expect(screen.getByTestId("home-box-disc", hidden)).toBeOnTheScreen();
 
-    await fireEvent(screen.getByTestId("box-figure"), "layout", layout(136));
+    // STB-034: while it fits, the amount keeps the size of every other figure.
+    expect(screen.getByTestId("box-figure")).toHaveProp("adjustsFontSizeToFit", false);
+
+    await fireEvent(screen.getByTestId("box-figure"), "layout", layout(149));
     expect(screen.queryByTestId("home-box-disc", hidden)).toBeNull();
     // Never «Bs 12.48…».
     expect(screen.getByTestId("box-figure")).toHaveProp("adjustsFontSizeToFit", true);

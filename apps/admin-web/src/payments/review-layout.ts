@@ -6,10 +6,10 @@
  * comes after the amount.
  */
 export const reviewCardClass =
-  "flex flex-1 flex-col gap-3.5 min-[700px]:max-md:relative min-[700px]:max-md:min-h-[736px] min-[700px]:max-md:flex-none min-[700px]:max-md:rounded-tarjeta min-[700px]:max-md:border min-[700px]:max-md:border-borde min-[700px]:max-md:bg-superficie min-[700px]:max-md:p-[18px] min-[700px]:max-md:pl-[385px]";
+  "flex flex-1 flex-col gap-3.5 min-[700px]:max-md:relative min-[700px]:max-md:min-h-[536px] min-[700px]:max-md:flex-none min-[700px]:max-md:rounded-tarjeta min-[700px]:max-md:border min-[700px]:max-md:border-borde min-[700px]:max-md:bg-superficie min-[700px]:max-md:p-[18px] min-[700px]:max-md:pl-[276px]";
 
 const standing =
-  "min-[700px]:absolute min-[700px]:top-[18px] min-[700px]:left-[18px] min-[700px]:max-md:h-[700px] min-[700px]:max-md:w-[341px]";
+  "min-[700px]:absolute min-[700px]:top-[18px] min-[700px]:left-[18px] min-[700px]:max-md:h-[500px] min-[700px]:max-md:w-[240px]";
 const inColumn = "md:top-5 md:left-5 md:h-[560px] md:w-[274px]";
 const overPage = "md:bottom-[18px] md:w-[360px]";
 

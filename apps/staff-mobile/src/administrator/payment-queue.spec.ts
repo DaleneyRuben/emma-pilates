@@ -7,8 +7,8 @@ import {
 } from "./payment-queue";
 import { rejectMessage, rejectReasons } from "./reject-reasons";
 
-// Decision 5.1 (E-D04, E-D39, E-D39a): «Confirmar pago» walks the pending
-// payments in Pagos' order, «N de M por confirmar», and opens the next one.
+// Decision 5.1 (E-D04, E-D39, E-D39a): «Revisar pago» walks the pending
+// payments in Pagos' order, «N de M por revisar», and opens the next one.
 describe("the confirm payment queue", () => {
   it("keeps the order it first saw and adds new payments at the end", () => {
     const first = mergeQueue([], ["mariana", "sofia", "fabiola"]);
@@ -25,8 +25,8 @@ describe("the confirm payment queue", () => {
 
   it("counts the payment's place among all of them", () => {
     const order = ["mariana", "sofia", "fabiola"];
-    expect(queueEyebrow(order, "sofia")).toBe("2 de 3 por confirmar");
-    expect(queueEyebrow(order, "fabiola")).toBe("3 de 3 por confirmar");
+    expect(queueEyebrow(order, "sofia")).toBe("2 de 3 por revisar");
+    expect(queueEyebrow(order, "fabiola")).toBe("3 de 3 por revisar");
     expect(queueEyebrow(order, "someone-else")).toBeUndefined();
   });
 

@@ -7,18 +7,15 @@ import {
 } from "@pilates/api-contracts";
 import {
   classCountLabel,
-  colors,
   FormSheet,
-  Glyph,
+  NoticeRow,
   OutlinedButton,
   PrimaryButton,
   SheetHeading,
-  spacing,
   Text,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
@@ -144,11 +141,11 @@ export function ChangePlanSheet({
         <StartDayQuestion
           busy={busy}
           chosen={startDay}
+          failed={failed}
           kept={purchase.startsOn}
           onChange={() => void change.close(purchase, onClosed, true)}
           onKeep={onSend}
         />
-        {failed ? <CloseFailure message="No pudimos cambiar el día. Inténtalo de nuevo." /> : null}
       </FormSheet>
     );
   }
@@ -166,6 +163,9 @@ export function ChangePlanSheet({
           ? `${plan} sigue abierta hasta ${formatDeadline(purchase.expiresAt)}. Si ya pagaste, envía ese comprobante.`
           : `Cerraremos ${plan.charAt(0).toLowerCase()}${plan.slice(1)}. ${warning}`}
       </Text>
+      {failed ? (
+        <NoticeRow danger message="No pudimos cerrar tu compra. Inténtalo de nuevo." />
+      ) : null}
       {other || hasPhoto ? (
         <PrimaryButton
           disabled={busy || waiting}
@@ -179,28 +179,6 @@ export function ChangePlanSheet({
         onPress={() => void change.close(purchase, onClosed, other)}
         tone="error"
       />
-      {failed ? <CloseFailure message="No pudimos cerrar tu compra. Inténtalo de nuevo." /> : null}
     </FormSheet>
   );
 }
-
-function CloseFailure({ message }: { message: string }) {
-  return (
-    <View accessibilityRole="alert" style={styles.failure}>
-      <Glyph color={colors.destructivo} name="alert" size={16} strokeWidth={1.7} />
-      <Text style={styles.failureText} tone="destructivo" variant="secundario">
-        {message}
-      </Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  failure: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.xs,
-    justifyContent: "center",
-  },
-  failureText: { flexShrink: 1 },
-});

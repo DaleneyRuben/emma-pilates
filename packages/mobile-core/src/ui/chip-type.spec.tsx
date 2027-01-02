@@ -20,6 +20,6 @@ describe("chip and branch capsule type", () => {
       <BranchPickerPill name="Achumani" onPress={jest.fn()} open={false} />,
     );
 
-    expect(screen.getByText("Sucursal: Achumani")).toHaveStyle(textVariants["compacto-600"]);
+    expect(screen.getByText("Achumani")).toHaveStyle(textVariants["compacto-600"]);
   });
 });

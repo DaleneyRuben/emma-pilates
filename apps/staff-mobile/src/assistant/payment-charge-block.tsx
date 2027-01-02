@@ -25,7 +25,7 @@ export const quoteDiscount = (quote: PlanQuoteDto): number =>
  * initials in a white circle (or her photo), the Plan, «A cobrar» large, and
  * the list price and the discount on the right. Credit is retired (PAY-005):
  * the amount is the full price. A QR sale waits for administration, so the
- * name line ends with a «Por confirmar» tag (D4, E-P05).
+ * block starts with a «Por confirmar» tag (D4, E-P05).
  */
 export function PaymentChargeBlock({
   clientName,
@@ -45,6 +45,12 @@ export function PaymentChargeBlock({
   const amountOnly = quote.discountStartsBy !== undefined && quote.listPriceCentavos === undefined;
   return (
     <View style={styles.block} testID="payment-charge-block">
+      {/* STA-033: on a line of its own, over her name. */}
+      {pending ? (
+        <StatePill style={styles.tag} testID="payment-pending-tag" tone="onRose">
+          Por confirmar
+        </StatePill>
+      ) : null}
       <View style={styles.who}>
         {clientPhoto === null ? (
           <View style={styles.circle}>
@@ -58,11 +64,6 @@ export function PaymentChargeBlock({
         <Text style={styles.name} tone="onRose" variant="compacto-600">
           {`${clientName} · ${quote.name}`}
         </Text>
-        {pending ? (
-          <StatePill style={styles.tag} testID="payment-pending-tag" tone="onRose">
-            Por confirmar
-          </StatePill>
-        ) : null}
       </View>
       <View style={styles.bottom}>
         <View style={styles.charge}>
@@ -75,12 +76,12 @@ export function PaymentChargeBlock({
         </View>
         <View style={styles.detail}>
           {amountOnly ? null : (
-            <Text style={styles.detailLine} tone="onRose" variant="compacto">
+            <Text tone="onRose" variant="compacto">
               {staffPlanPrice(quote)}
             </Text>
           )}
           {discount > 0 ? (
-            <Text style={styles.detailLine} tone="onRose" variant="compacto">
+            <Text tone="onRose" variant="compacto">
               {`Descuento · −${formatMoney(discount)}`}
             </Text>
           ) : null}
@@ -114,9 +115,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
   },
-  detail: { alignItems: "flex-end", flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.xxs },
-  detailLine: { textAlign: "right" },
+  // STA-041: one left edge for both lines, beside the amount or under it.
+  detail: { flexShrink: 1, gap: spacing.xs, paddingBottom: spacing.xxs },
   name: { flex: 1 },
-  tag: { alignSelf: "center" },
+  tag: { alignSelf: "flex-start", marginBottom: -spacing.sm },
   who: { alignItems: "center", flexDirection: "row", gap: spacing.md },
 });

@@ -84,6 +84,7 @@ export function StaffNotificationsScreen() {
 
   const header = (action?: ReactNode) => (
     <ScreenTopBar
+      tabletWidth={560}
       action={action}
       backLabel={backLabel}
       fullBleed

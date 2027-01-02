@@ -5,9 +5,14 @@ import { Text } from "./text";
 import { TextButton } from "./text-button";
 import { colors, radii, spacing } from "./tokens";
 
+/** The rose disc of a failure's icon. */
+const discSize = 36;
+
 /**
  * An informative line (redesign, rule 18, kit `note`): the alert glyph and the
  * words in `compacto` on a white strip, never the shape or shadow of a button.
+ * A failure (`danger`) has no strip: the red glyph on a rose disc and the
+ * sentence in red beside it, over the button, whatever else is asked for (R07).
  */
 export function NoticeRow({
   action,
@@ -16,7 +21,6 @@ export function NoticeRow({
   compact = false,
   danger = false,
   icon = "alert",
-  inkWords = false,
   message,
   soft = false,
   strong = false,
@@ -37,12 +41,10 @@ export function NoticeRow({
   centred?: boolean;
   /** With `bordered`, the words in `compacto` 14 instead of `cuerpo` (C22d). */
   compact?: boolean;
-  /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
+  /** What failed: with no box, the red glyph on its disc and the words in Destructivo, announced as an alert (R07). */
   danger?: boolean;
   /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
   icon?: GlyphName;
-  /** With `danger`, the words in Plomo beside the red glyph (C22d). */
-  inkWords?: boolean;
   message: string;
   /** On a white card or sheet: the rosa 50 fill instead of white (C01n, C10q3, C22d). */
   soft?: boolean;
@@ -58,20 +60,27 @@ export function NoticeRow({
 }) {
   // 1.7.0: only an alert or a refusal is brick; a clock, a tag or an info is Plomo.
   const redGlyph = danger || icon === "alert";
+  const ruled = bordered && !danger;
   // E-N11, E-K06a: under a ruled strip's title the words drop to 14; alone and strong they are 15/500.
-  const wordsVariant =
-    bordered && !compact && title === undefined
+  const wordsVariant = danger
+    ? title === undefined
+      ? "cuerpo"
+      : "compacto"
+    : bordered && !compact && title === undefined
       ? strong
         ? "titulo-fila"
         : "cuerpo"
       : strong
         ? "compacto-600"
         : "compacto";
+  const alone = action === undefined && title === undefined;
   const words = (
     <Text
       accessibilityRole={danger ? "alert" : undefined}
-      style={centred ? styles.centredMessage : styles.message}
-      tone={danger && !inkWords ? "destructivo" : undefined}
+      // Under a title or over a link it takes its own height: `flex` there is
+      // the column's, and left it none.
+      style={centred ? styles.centredMessage : alone ? styles.message : undefined}
+      tone={danger ? "destructivo" : undefined}
       variant={wordsVariant}
     >
       {message}
@@ -81,28 +90,31 @@ export function NoticeRow({
     <View
       style={[
         styles.row,
-        bordered && styles.bordered,
-        soft && styles.soft,
+        ruled && styles.bordered,
+        soft && !danger && styles.soft,
         top && styles.top,
         centred && styles.centred,
         style,
+        danger && styles.failure,
       ]}
       testID={testID}
     >
-      <Glyph
-        color={redGlyph ? colors.destructivo : colors.text}
-        name={icon}
-        size={bordered && icon === "alert" ? 20 : 18}
-        strokeWidth={1.7}
-      />
-      {action === undefined && title === undefined ? (
+      <View style={danger && styles.disc}>
+        <Glyph
+          color={redGlyph ? colors.destructivo : colors.text}
+          name={icon}
+          size={ruled && icon === "alert" ? 20 : 18}
+          strokeWidth={1.7}
+        />
+      </View>
+      {alone ? (
         words
       ) : (
         <View style={styles.words}>
           {title === undefined ? null : (
             <Text
-              tone={danger && !inkWords ? "destructivo" : undefined}
-              variant={bordered ? "titulo-fila" : "compacto-600"}
+              tone={danger ? "destructivo" : undefined}
+              variant={bordered || danger ? "titulo-fila" : "compacto-600"}
             >
               {title}
             </Text>
@@ -135,6 +147,24 @@ const styles = StyleSheet.create({
   },
   centred: { alignItems: "center", justifyContent: "center", minHeight: 54 },
   centredMessage: { flexShrink: 1 },
+  disc: {
+    alignItems: "center",
+    backgroundColor: colors.secondaryTint,
+    borderRadius: discSize / 2,
+    height: discSize,
+    justifyContent: "center",
+    width: discSize,
+  },
+  // R07: on the ground, with no box of its own.
+  failure: {
+    alignItems: "center",
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    gap: spacing.smLg,
+    justifyContent: "flex-start",
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+  },
   message: { flex: 1 },
   soft: { alignItems: "flex-start", backgroundColor: colors.background },
   top: { alignItems: "flex-start" },

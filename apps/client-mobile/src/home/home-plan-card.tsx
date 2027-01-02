@@ -49,11 +49,7 @@ export function GuestPassCard({
         eyebrow={
           copy.invitedBy === undefined ? copy.eyebrow : `Te invitó ${copy.invitedBy.firstName}`
         }
-        figure={
-          copy.next === "detail"
-            ? { bottom: 6, right: -70, source: illustrations.cobraWhite, width: 160 }
-            : { bottom: 10, right: -46, source: illustrations.cobraWhite, width: 180 }
-        }
+        figure={{ source: illustrations.cobraWhite }}
         lines={[{ icon: copy.next === "detail" ? "info" : "calendar", text: copy.note }]}
         testID="home-guest-main"
         textWidth={copy.next === "detail" ? 300 : 224}
@@ -103,7 +99,7 @@ export function PurchasePlanCard({
         compact
         // With no price to show the row stays, so the drawing is never cut.
         emptyFooter
-        figure={{ bottom: 50, right: -44, source: illustrations.sideWhite, width: 170 }}
+        figure={{ source: illustrations.sideWhite }}
         pill={fromPrice}
         testID="home-purchase-main"
         textWidth={214}

@@ -187,7 +187,16 @@ export function SalaryPaymentPanelForm({
               <FormItem>
                 <FormLabel>Persona</FormLabel>
                 {staff.isError ? (
-                  <InlineError>No pudimos cargar al personal</InlineError>
+                  <>
+                    <InlineError>No pudimos cargar al personal.</InlineError>
+                    <Button
+                      size="sm"
+                      className="self-start"
+                      onClick={() => void staff.refetch()}
+                    >
+                      Reintentar
+                    </Button>
+                  </>
                 ) : null}
                 {staff.isPending ? (
                   <p role="status" className="tipo-secundario text-texto">
@@ -204,11 +213,7 @@ export function SalaryPaymentPanelForm({
                     }
                   >
                     <option value="">
-                      {staff.isPending
-                        ? ""
-                        : staff.isError
-                          ? "No pudimos cargar al personal"
-                          : "Elige a una persona"}
+                      {staff.isPending ? "" : "Elige a una persona"}
                     </option>
                     {(staff.data ?? []).map((member) => (
                       <option key={member.id} value={member.id}>

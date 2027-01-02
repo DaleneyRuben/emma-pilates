@@ -4,8 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { clearMobileQueryCache, MobileQueryProvider } from "../query/provider";
 import { FullScreenImage } from "./full-screen-image";
-import { OfflineBanner, useOwnOfflineNotice } from "./offline-banner";
-import { Text } from "./text";
+import { OfflineBanner } from "./offline-banner";
 
 // The viewer draws nothing until its safe area has a size.
 const metrics = {
@@ -28,11 +27,6 @@ jest.mock("expo-status-bar", () => ({
   },
 }));
 
-function Inicio() {
-  useOwnOfflineNotice(true);
-  return <Text variant="cuerpo">Inicio</Text>;
-}
-
 // Owner, 2026-12-22: the strip is Rosa profundo behind the clock, which was black on it.
 describe("the clock over the offline strip", () => {
   afterEach(async () => {
@@ -52,17 +46,6 @@ describe("the clock over the offline strip", () => {
     expect(new Set(mockStyles)).toEqual(new Set(["light"]));
 
     await act(async () => onlineManager.setOnline(true));
-    expect(mockStyles).toEqual([]);
-  });
-
-  it("stays dark when Inicio says it itself, with no strip behind the clock", async () => {
-    await render(
-      <MobileQueryProvider>
-        <Inicio />
-      </MobileQueryProvider>,
-    );
-
-    await act(async () => onlineManager.setOnline(false));
     expect(mockStyles).toEqual([]);
   });
 

@@ -37,6 +37,7 @@ import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { ReviewColumn } from "../ui/review-column";
 import { ReviewPaymentScreen } from "./review-payment-screen";
 import {
   reviewedItems,
@@ -48,7 +49,7 @@ import {
 type PaymentsTab = "pending" | "reviewed";
 
 const paymentTabs = [
-  { key: "pending", label: "Por confirmar", testID: "payments-tab-pending" },
+  { key: "pending", label: "Por revisar", testID: "payments-tab-pending" },
   { key: "reviewed", label: "Revisados", testID: "payments-tab-reviewed" },
 ] as const;
 
@@ -71,9 +72,9 @@ const briefMilliseconds = 4000;
 
 /**
  * The payments to confirm, opened from the block on the Administrator's home
- * (E-D01). Follow-up 329: «Pagos», with «Por confirmar | Revisados» under the
+ * (E-D01). Follow-up 329: «Pagos», with «Por revisar | Revisados» under the
  * total (decision 5.3); «Revisados» lists the decided ones and who decided
- * each. A row opens Confirmar pago's queue; its end comes back here with
+ * each. A row opens Revisar pago's queue; its end comes back here with
  * `done` (E-D39a): a brief notice, «Todo al día» and «Listo» to Inicio.
  */
 export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: string } } }) {
@@ -105,7 +106,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
       : [getListPendingPaymentsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const header = <BackBar onBack={() => navigation.goBack()} title="Pagos" />;
+  const header = <BackBar column onBack={() => navigation.goBack()} title="Pagos" />;
   // Audit E1 (decision 7, D02T/D04T): on a tablet the chosen payment's review stands beside the list.
   const tablet = useIsTablet();
   const listed = pending.data?.status === 200 ? pending.data.data : [];
@@ -189,11 +190,11 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
       ) : (
         // E-D02a: the pending total is the screen's one 600 hero.
         <View
-          accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)}`}
+          accessibilityLabel={`Por revisar · ${payments.length} · ${formatMoney(total)}`}
           accessible
           testID="pending-payments-total"
         >
-          <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
+          <EmphasisCard eyebrow={`Por revisar · ${payments.length}`}>
             <Text tone="onRose" variant="cifra-grande">
               {formatMoney(total)}
             </Text>
@@ -215,7 +216,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
             <PersonRow
               // A screen reader hears the plan, the time and the amount the row shows.
               accessibilityLabel={[
-                `Confirmar pago de ${payment.clientName}`,
+                `Revisar pago de ${payment.clientName}`,
                 describeSale(payment),
                 formatNotificationTime(payment.submittedAt, now, { short: true }),
                 formatMoney(payment.amountDueCentavos),
@@ -224,7 +225,8 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
                 .filter(Boolean)
                 .join(", ")}
               amount={formatMoney(payment.amountDueCentavos)}
-              // §4 and S10 (E-D02a): one line, «hace 34 min».
+              // §4 and S10 (E-D02a): «hace 34 min», whole on a narrow phone too (CRU-007).
+              detailLines={3}
               detail={`${describeSale(payment)} · ${formatNotificationTime(payment.submittedAt, now, { short: true })}`}
               face={
                 <ClientFace
@@ -289,7 +291,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
   return (
     <Screen style={styles.screen}>
       {header}
-      {list}
+      <ReviewColumn>{list}</ReviewColumn>
       {toastView}
     </Screen>
   );

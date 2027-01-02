@@ -69,8 +69,13 @@ export function Pill({
       onPress={onPress}
       style={[styles.pill, chipStyles.box, fill && styles.fill, selected && chipStyles.boxSelected]}
     >
-      {/* The same `compacto` chosen or not: only the ground and the tone change. */}
-      <Text tone={selected ? "onDark" : "ink"} variant="compacto">
+      {/* The same `pastilla` chosen or not: only the ground and the tone change. */}
+      <Text
+        // Seven days in a narrow phone's row, as the day strip's (STA-044).
+        maxFontSizeMultiplier={fill ? 1.1 : undefined}
+        tone={selected ? "onDark" : "ink"}
+        variant="pastilla"
+      >
         {label}
       </Text>
     </Pressable>
@@ -149,11 +154,14 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     borderRadius: radii.inset,
     borderWidth: 1.5,
+    columnGap: spacing.smLg,
     flexDirection: "row",
-    gap: spacing.smLg,
+    // STB-022: with large letters the day goes under its label.
+    flexWrap: "wrap",
     justifyContent: "space-between",
     minHeight: 44,
     paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.sm,
   },
   lastDayValue: { alignItems: "center", flexDirection: "row", gap: 6 },
   fill: { borderRadius: 12, flex: 1, minHeight: 44, minWidth: 0, paddingHorizontal: 0 },

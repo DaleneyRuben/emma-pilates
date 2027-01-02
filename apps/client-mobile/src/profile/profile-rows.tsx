@@ -11,7 +11,7 @@ import {
   RowLines,
 } from "@pilates/mobile-core";
 import { type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 /**
  * One Perfil row (C18, Rosa Emma): the line glyph on a 40 pt 100 disc, the
@@ -40,6 +40,22 @@ export function ProfileRow({
   pillTone?: StatePillTone;
   value?: string;
 }) {
+  const { fontScale, width } = useWindowDimensions();
+  // On the narrowest phone with large type the value goes under the label, whose word would break.
+  const under = value !== undefined && width / fontScale < 280;
+  const state =
+    value === undefined ? null : pill ? (
+      // Audit row 23: the label centred in the row, not at its first line.
+      <StatePill
+        style={under ? styles.underPill : styles.endPill}
+        testID="profile-row-pill"
+        tone={pillTone}
+      >
+        {value}
+      </StatePill>
+    ) : (
+      <Text variant="pastilla">{value}</Text>
+    );
   return (
     <Pressable
       accessibilityLabel={[label, detail, value].filter(Boolean).join(", ")}
@@ -51,24 +67,18 @@ export function ProfileRow({
         <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       </View>
       {/* Follow-up 293: a row is its label alone, with no line under it. */}
-      {detail === undefined ? (
+      {detail === undefined && !under ? (
         <Text style={styles.label} variant="titulo-fila">
           {label}
         </Text>
       ) : (
         <View style={styles.labels}>
           <Text variant="titulo-fila">{label}</Text>
-          <Text variant="secundario">{detail}</Text>
+          {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
+          {under ? state : null}
         </View>
       )}
-      {value === undefined ? null : pill ? (
-        // Audit row 23: the label centred in the row, not at its first line.
-        <StatePill style={styles.endPill} testID="profile-row-pill" tone={pillTone}>
-          {value}
-        </StatePill>
-      ) : (
-        <Text variant="pastilla">{value}</Text>
-      )}
+      {under ? null : state}
       {chevron ? <Chevron flush size={16} /> : null}
     </Pressable>
   );
@@ -116,4 +126,5 @@ const styles = StyleSheet.create({
     minHeight: 60,
     paddingVertical: spacing.smd,
   },
+  underPill: { alignSelf: "flex-start" },
 });

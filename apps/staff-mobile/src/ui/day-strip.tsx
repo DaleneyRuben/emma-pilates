@@ -9,6 +9,9 @@ import {
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+/** STA-044: a seventh of a narrow phone holds «dom» and «Otra» no larger than this. */
+const tileTextScale = 1.1;
+
 /**
  * The v2 week strip (S02, S07, S13, Horario): seven days share the width, so a
  * chip never clips (walkthrough 18). Today reads «Hoy»; the chosen day is Rosa
@@ -68,7 +71,7 @@ export function DayStrip({
             ]}
             testID={`${testIDPrefix}-${date}`}
           >
-            <Text tone={tone} variant="pastilla">
+            <Text maxFontSizeMultiplier={tileTextScale} tone={tone} variant="pastilla">
               {label}
             </Text>
             <Text tone={tone} variant="numero-dia">
@@ -129,7 +132,11 @@ export function DayStripAction({
       testID={testID}
     >
       {/* E-D12e: chosen, it shows the picked later day's number like a day tile. */}
-      <Text tone={selected ? "onDark" : "ink"} variant={selected ? "numero-dia" : "pastilla"}>
+      <Text
+        maxFontSizeMultiplier={tileTextScale}
+        tone={selected ? "onDark" : "ink"}
+        variant={selected ? "numero-dia" : "pastilla"}
+      >
         {label}
       </Text>
     </Pressable>

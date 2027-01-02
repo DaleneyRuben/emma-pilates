@@ -8,10 +8,9 @@ import {
   type ClientProfileDto,
 } from "@pilates/api-contracts";
 import {
-  FormErrorSummary,
   FormField,
   FormScrollView,
-  InlineError,
+  NoticeRow,
   parseStoredPhone,
   PhoneField,
   phoneProblem,
@@ -59,15 +58,6 @@ const profileSchema = (stored: string | null) =>
 
 type ProfileValues = z.infer<ReturnType<typeof profileSchema>>;
 
-// FormB (FIX-089): the labels the summary names, in the form's order.
-// Round 2 (C22b, OQ-3): the box shows only with three or more wrong fields.
-const summaryFromFields = 3;
-const fieldLabels: Record<keyof ProfileValues, string> = {
-  name: "Nombre",
-  email: "Correo electrónico",
-  phone: "Celular",
-};
-
 function EditProfileForm({
   client,
   defaults,
@@ -82,17 +72,13 @@ function EditProfileForm({
   const [failed, setFailed] = useState(false);
   const {
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, submitCount },
     handleSubmit,
     reset,
   } = useForm<ProfileValues>({
     defaultValues: defaults,
     resolver: zodResolver(profileSchema(client.phone ?? null)),
   });
-
-  const wrong = (Object.keys(fieldLabels) as (keyof ProfileValues)[])
-    .filter((field) => errors[field] !== undefined)
-    .map((field) => fieldLabels[field]);
 
   const send = async (values: ProfileValues) => {
     const response = await updateCurrentClientProfile(
@@ -140,11 +126,14 @@ function EditProfileForm({
   });
 
   return (
-    <FormScrollView contentContainerStyle={styles.form} keyboardVerticalOffset={spacing.xxl}>
+    <FormScrollView
+      contentContainerStyle={styles.form}
+      keyboardVerticalOffset={spacing.xxl}
+      revealErrorOn={submitCount}
+    >
       {/* 22T: a centred 560 pt column on a tablet. */}
       <View testID="edit-profile-form">
         <TabletColumn gap={spacing.md} width={560}>
-          {wrong.length >= summaryFromFields ? <FormErrorSummary fields={wrong} /> : null}
           <ProfilePhotoSection client={client} />
           <View style={styles.card} testID="edit-profile-fields">
             <Controller
@@ -189,10 +178,10 @@ function EditProfileForm({
                 />
               )}
             />
-            {failed ? (
-              <InlineError>No pudimos guardar los cambios. Inténtalo de nuevo.</InlineError>
-            ) : null}
           </View>
+          {failed ? (
+            <NoticeRow danger message="No pudimos guardar los cambios. Inténtalo de nuevo." />
+          ) : null}
           {/* Walkthrough n.º 6: the button ends the form and scrolls with it. */}
           <PrimaryButton busy={isSubmitting} label="Guardar cambios" onPress={() => void save()} />
         </TabletColumn>
@@ -209,6 +198,7 @@ export function EditProfileScreen() {
   const header = (
     <>
       <ScreenTopBar
+        tabletWidth={560}
         backLabel="Perfil"
         fullBleed
         onBack={() => navigation.goBack()}

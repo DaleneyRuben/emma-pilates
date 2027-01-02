@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { FormSheet } from "../ui/form-sheet";
-import { InlineError } from "../ui/inline-error";
+import { NoticeRow } from "../ui/notice-row";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { SheetHeading } from "../ui/sheet-header";
@@ -52,9 +52,13 @@ export function PhonePromptSheet({
       visible={visible}
     >
       <SheetLeadDisc icon="phone" testID="phone-prompt-disc" />
-      <SheetHeading>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetHeading>
+      <SheetHeading centred>{missing ? "Agrega tu celular" : "Revisa tu celular"}</SheetHeading>
       {/* C02h2: «Revisa tu celular» says it in the field's error, no paragraph. */}
-      {missing ? <Text variant="cuerpo">{reason}</Text> : null}
+      {missing ? (
+        <Text style={styles.reason} variant="cuerpo">
+          {reason}
+        </Text>
+      ) : null}
       <PhoneField
         error={error ?? undefined}
         onChange={onChange}
@@ -62,7 +66,7 @@ export function PhonePromptSheet({
         value={value}
       />
       {failed ? (
-        <InlineError field>No pudimos guardar tu celular. Inténtalo de nuevo.</InlineError>
+        <NoticeRow danger message="No pudimos guardar tu celular. Inténtalo de nuevo." />
       ) : null}
       <View style={styles.actions}>
         <PrimaryButton busy={busy} label="Guardar" onPress={onSave} testID="phone-prompt-save" />
@@ -73,4 +77,5 @@ export function PhonePromptSheet({
 
 const styles = StyleSheet.create({
   actions: { marginTop: spacing.smd },
+  reason: { textAlign: "center" },
 });

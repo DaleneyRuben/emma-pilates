@@ -55,7 +55,7 @@ function window(width: number, height: number, fontScale = 1) {
 const rows = (screen: Awaited<ReturnType<typeof open>>["screen"], name: string) =>
   within(screen.getByTestId(`detail-rows-Último plan · ${name}`))
     .getAllByText(/./)
-    .map((text) => text.props.children as string);
+    .map((text) => (text.props.children as string).replaceAll("\u00a0", " "));
 
 describe("Mi plan once the plan ended", () => {
   beforeEach(() => window(390, 844));

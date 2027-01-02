@@ -29,6 +29,7 @@ import { bodyScroll } from "../ui/card-pieces";
 import { EquipmentFaultScreen } from "./equipment-fault-screen";
 import { FaultRow } from "./fault-row";
 import { useIsTablet } from "../ui/use-is-tablet";
+import { ReviewColumn } from "../ui/review-column";
 import { useFaultPage, useOpenFaults } from "./use-open-fault-count";
 
 export type EquipmentFaultsParams = { branchId?: string; resolved?: string };
@@ -67,13 +68,15 @@ export function EquipmentFaultsScreen({
   const refreshControl = usePullToRefresh([...keys, ...cashBranchesQueryKeys()]);
   const dismiss = () => navigation.setParams({ resolved: undefined });
   const notice = useStickyNotice(route?.params?.resolved, dismiss);
-  const header = <BackBar onBack={() => navigation.goBack()} title="Fallas de equipos" />;
   const page = status === "open" ? open : resolved;
   // Audit E1 (decision 7, H06T): on a tablet the chosen open fault stands beside the list.
   const tablet = useIsTablet();
   const openItems = status === "open" ? (open.data?.items ?? []) : [];
   const panel = useListDetail(openItems.map((issue) => issue.id));
   const split = tablet && panel.chosenId !== null;
+  const header = (
+    <BackBar column={!split} onBack={() => navigation.goBack()} title="Fallas de equipos" />
+  );
   const chosenIssue = openItems.find((issue) => issue.id === panel.chosenId);
   // Item 11: each Branch's open count on its choice.
   const perBranch = useOpenFaults()?.perBranch;
@@ -114,7 +117,6 @@ export function EquipmentFaultsScreen({
     >
       {branches.options.length > 1 ? (
         <BranchField
-          block={{ style: styles.branch }}
           onSelect={setPicked}
           options={branchChoices}
           selectedId={branch.id}
@@ -196,14 +198,13 @@ export function EquipmentFaultsScreen({
   return (
     <Screen style={styles.screen} testID="equipment-faults">
       {header}
-      {list}
+      <ReviewColumn>{list}</ReviewColumn>
       {toast}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  branch: { paddingVertical: spacing.xs },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
 });

@@ -13,7 +13,6 @@ import {
   ClientSearchField,
   ClientSearchResults,
   ClientSearchShortcuts,
-  NewClientLink,
   useClientSearch,
 } from "./client-search-parts";
 import { FootColumn } from "../ui/foot-column";
@@ -67,7 +66,6 @@ function ClientSearchBody() {
       </RootHeader>
       {searching ? (
         <ClientSearchResults
-          newClientLink={<NewClientLink onPress={newClient} />}
           onNewClient={newClient}
           onOpen={open}
           search={search}
@@ -88,11 +86,8 @@ function ClientSearchBody() {
     return <Screen style={styles.screen}>{content}</Screen>;
   }
   return (
-    // E-C18T to E-C23T: no branch behind a health pause's steps, whose links it would cross.
-    <Screen
-      decoration={workspace.panel?.view.startsWith("pause") ? "none" : undefined}
-      style={styles.split}
-    >
+    // R04: no branch behind a Client's file or its steps, only beside an empty panel.
+    <Screen decoration={workspace.panel === null ? undefined : "none"} style={styles.split}>
       <FootColumn style={styles.searchPanel} testID="client-search-panel">
         {content}
       </FootColumn>

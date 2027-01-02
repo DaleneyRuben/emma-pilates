@@ -97,7 +97,7 @@ describe("a health pause already given", () => {
     expect(sheet.getByText("La reserva cancelada no se repone")).toBeOnTheScreen();
     expect(sheet.getByText("La clase sigue en su plan")).toBeOnTheScreen();
 
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
     await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
     expect(bodiesTo(fetcher, "POST", `${own}/end`)).toEqual([{ version: 1 }]);
     expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen();
@@ -114,10 +114,10 @@ describe("a health pause already given", () => {
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
     const sheet = within(await screen.findByTestId("health-pause-end"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
 
     expect(await screen.findByText("No pudimos terminar la pausa.")).toBeOnTheScreen();
-    expect(sheet.getByRole("button", { name: "Terminar pausa" })).toBeEnabled();
+    expect(sheet.getByRole("button", { name: "Sí, terminar pausa" })).toBeEnabled();
   });
 
   it("removes one that has not started (E-C21a, E-C23a)", async () => {
@@ -260,7 +260,7 @@ describe("a health pause already given", () => {
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
     const sheet = within(await screen.findByTestId("health-pause-end"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
 
     expect(await screen.findByText(changed)).toBeOnTheScreen();
     expect(screen.queryByTestId("health-pause-end")).toBeNull();

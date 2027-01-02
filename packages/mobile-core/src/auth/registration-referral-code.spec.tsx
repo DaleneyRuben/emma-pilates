@@ -217,11 +217,10 @@ describe("«Crea tu cuenta» with a referral code", () => {
     ).toBeOnTheScreen();
   });
 
-  it("keeps «Crear cuenta» and the way to Login at the end of the form, never pinned", async () => {
+  it("keeps «Crear cuenta» at the end of the form, never pinned", async () => {
     const screen = await openWithCode(createApiMock(), "");
     const end = screen.getByTestId("auth-actions");
 
     expect(within(end).getByRole("button", { name: "Crear cuenta" })).toBeOnTheScreen();
-    expect(within(end).getByRole("button", { name: /Inicia sesión/ })).toBeOnTheScreen();
   });
 });

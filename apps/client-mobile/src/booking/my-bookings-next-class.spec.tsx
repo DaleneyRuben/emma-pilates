@@ -8,6 +8,7 @@ import {
   jsonResponse,
   routeFetcher,
 } from "../test-support";
+import { measureCard, normalType, restoreType } from "../ui/measure-card-test-support";
 
 jest.setTimeout(20_000);
 
@@ -89,6 +90,8 @@ async function openMyBookings(
 // the 600 hero, its action at the hero's foot; the others stay white cards. A waitlist
 // place is a normal state, said in words rather than a pill.
 describe("Client Mis reservas, palette B", () => {
+  afterEach(restoreType);
+
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -129,16 +132,15 @@ describe("Client Mis reservas, palette B", () => {
   // Audit CD-16 (C05, C05i, 05T): every Mis reservas main card shows side_w,
   // whatever the class.
   it("draws the side stretch on the main card whatever the class", async () => {
+    await normalType();
     const screen = await openMyBookings([soon]);
+    await measureCard("bookings-next-class", "Mat Pilates");
 
     const figure = screen.getByTestId("bookings-next-class-figure", {
       includeHiddenElements: true,
     });
     // 344n: the drawing is cacao on the rose card.
-    expect(figure).toHaveStyle({ height: 88, right: -1, top: 15, width: 127 });
-    const image = screen.getByTestId("bookings-next-class-figure-image", {
-      includeHiddenElements: true,
-    });
+    const image = figure.children[0] as typeof figure;
     expect(image).toHaveProp("source", illustrations.sideWhite);
     expect(image).toHaveStyle({ tintColor: "#6A4643" });
     expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
@@ -170,9 +172,5 @@ describe("Client Mis reservas, palette B", () => {
     const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
     expect(places).toHaveStyle({ color: "#6A4643" });
     expect(ancestorBackgrounds(places)[0]).toBe("#DABDB8");
-    // C05m: the drawing starts lower, so it never crosses the label.
-    expect(
-      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
-    ).toHaveStyle({ top: 47 });
   });
 });

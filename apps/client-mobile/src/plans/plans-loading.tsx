@@ -2,12 +2,13 @@ import {
   Bone,
   BoneButton,
   BoneCard,
-  BoneMainCard,
+  BoneFacts,
   BoneTitle,
   brand,
   LoadingState,
   radii,
   spacing,
+  TabletColumns,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -53,29 +54,46 @@ export function PlansLoading({ layout }: { layout: PlanLayout }) {
   );
 }
 
-/** C09a: the plan's card, what it includes, its days, the breakdown and the button. */
+/** C09a, 09T: what the plan includes, then its days, the breakdown and the button. */
 export function PlanDetailLoading() {
   return (
     <LoadingState label="Cargando plan">
-      <BoneMainCard height={112} />
-      <BoneTitle width={120} />
-      <BoneCard style={styles.includes}>
-        {[0, 1, 2, 3].map((index) => (
-          <View key={index} style={styles.include} testID="plan-loading-include">
-            <Bone height={18} radius={9} width={18} />
-            <Bone height={12} width="70%" />
-          </View>
-        ))}
-      </BoneCard>
-      <BoneTitle width={140} />
-      <View style={styles.days}>
-        {[0, 1, 2, 3, 4, 5].map((index) => (
-          <Bone height={64} key={index} radius={radii.cell} testID="plan-loading-day" width={50} />
-        ))}
-      </View>
-      <BoneTitle width={100} />
-      <Bone height={120} radius={radii.card} width="100%" />
-      <BoneButton />
+      <TabletColumns
+        gap={spacing.lg}
+        left={
+          <>
+            <BoneTitle width={120} />
+            <BoneCard style={styles.includes}>
+              {[0, 1, 2, 3].map((index) => (
+                <View key={index} style={styles.include} testID="plan-loading-include">
+                  <Bone height={18} radius={9} width={18} />
+                  <Bone height={12} width="70%" />
+                </View>
+              ))}
+            </BoneCard>
+          </>
+        }
+        right={
+          <>
+            <BoneTitle width={140} />
+            <View style={styles.days}>
+              {[0, 1, 2, 3, 4].map((index) => (
+                <Bone
+                  height={64}
+                  key={index}
+                  radius={radii.cell}
+                  testID="plan-loading-day"
+                  width={50}
+                />
+              ))}
+            </View>
+            <BoneTitle width={100} />
+            <BoneFacts rows={3} />
+            <BoneButton />
+          </>
+        }
+        stackGap={spacing.smLg}
+      />
     </LoadingState>
   );
 }

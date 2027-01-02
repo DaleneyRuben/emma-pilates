@@ -262,7 +262,7 @@ describe("«Compras sin terminar» in the staff app", () => {
         "Subió una foto: puede que ya haya pagado. Mira la cuenta del banco antes de cerrar.",
       ),
     ).toBeOnTheScreen();
-    await fireEvent.press(question.getByRole("button", { name: "Cerrar compra" }));
+    await fireEvent.press(question.getByRole("button", { name: "Sí, cerrar compra" }));
 
     expect(
       await screen.findByText("Cerraste la compra de Gilian Torres. Ya puedes cobrarle."),
@@ -286,7 +286,7 @@ describe("«Compras sin terminar» in the staff app", () => {
     await fireEvent.press(sheet.getByRole("button", { name: "Cerrar compra" }));
     await fireEvent.press(
       within(await screen.findByTestId("close-purchase-sheet")).getByRole("button", {
-        name: "Cerrar compra",
+        name: "Sí, cerrar compra",
       }),
     );
 

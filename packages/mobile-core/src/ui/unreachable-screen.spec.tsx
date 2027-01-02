@@ -24,7 +24,7 @@ describe("UnreachableScreen", () => {
     });
     expect(screen.getByRole("header", { name: "No pudimos conectarnos" })).toHaveStyle({
       ...textVariants["titulo-seccion"],
-      color: "#4A4A4A",
+      color: "#A04640",
     });
     expect(screen.getByText("Revisa tu conexión e inténtalo de nuevo.")).toHaveStyle({
       color: "#A04640",

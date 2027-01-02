@@ -87,9 +87,7 @@ describe("AW21 Campaña", () => {
     expect(within(history).getByText(/^mar 17 nov/)).toBeVisible();
 
     const panel = await openPanel(user);
-    expect(
-      within(panel).getByRole("button", { name: "Clientas activas · 12" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(within(panel).getByText("Clientas activas · 12")).toBeVisible();
     const summary = within(panel).getByRole("region", { name: "Resumen" });
     expect(
       within(summary).getByText("Vas a regalar 12 clases en total"),

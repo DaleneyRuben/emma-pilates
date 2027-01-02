@@ -22,6 +22,11 @@
   }
 }
 
+/* The phone's margins, and a 640 px column where the phone's design is wider. */
+@utility px-columna {
+  padding-inline: max(1rem, calc((100% - 40rem) / 2));
+}
+
 @theme {
   --color-*: initial;
 
@@ -236,6 +241,85 @@
   }
 }
 
+/*
+ * Short fields side by side: names, boxes and, under the whole row, their
+ * errors. On a phone narrower than 375 px each goes on its own line, with
+ * its error right under it. `--campos` sets how many (2), `--campo` how wide.
+ */
+@utility fila-de-campos {
+  display: grid;
+  gap: 14px 10px;
+
+  @media (width >= 375px) {
+    grid-template-columns: repeat(
+      var(--campos, 2),
+      var(--campo, minmax(0, 1fr))
+    );
+    row-gap: 6px;
+
+    & > * {
+      /* Over the column each field is on its own. */
+      display: contents !important;
+    }
+
+    & > * > * {
+      grid-row: 2;
+    }
+
+    & > * > label {
+      grid-row: 1;
+      align-self: end;
+    }
+
+    & > * > :is([data-slot="form-message"], [role="alert"]) {
+      grid-row: auto;
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/*
+ * With `fila-de-campos`, three fields on a phone narrower than 375 px: the
+ * first on its own line, the other two side by side, and each error under
+ * its whole line.
+ */
+@utility fila-uno-y-dos {
+  @media (width < 375px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 6px;
+
+    & > * {
+      display: contents !important;
+    }
+
+    & > :first-child > * {
+      grid-column: 1 / -1;
+    }
+
+    & > :not(:first-child) > * {
+      grid-row: 5;
+    }
+
+    & > :not(:first-child) > label {
+      grid-row: 4;
+      align-self: end;
+    }
+
+    & > * > :is([data-slot="form-message"], [role="alert"]) {
+      grid-row: 6;
+      grid-column: 1 / -1;
+    }
+
+    & > :first-child > :is([data-slot="form-message"], [role="alert"]) {
+      grid-row: 3;
+    }
+
+    & > :last-child > :is([data-slot="form-message"], [role="alert"]) {
+      grid-row: 7;
+    }
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -434,6 +518,11 @@
   line-height: var(--text-etiqueta-cifra--line-height);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+
+  /* On a small phone a whole word still fits its tile. */
+  @media (width < 375px) {
+    letter-spacing: 0.04em;
+  }
 }
 
 /* A name in the phone's tab bar. */

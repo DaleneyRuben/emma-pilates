@@ -63,7 +63,7 @@ describe("Pausas with one for health", () => {
     expect(await screen.findByTestId("health-pause-facts")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Terminar pausa" }));
     const sheet = within(await screen.findByTestId("health-pause-end"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
     await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
     expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();
   });
@@ -133,7 +133,7 @@ describe("Pausas with one for health", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ver la pausa de Andrea Rocha" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
     const sheet = within(await screen.findByTestId("health-pause-end"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
     expect(await screen.findByText("Le avisamos a Andrea.")).toBeOnTheScreen();
 
     await fireEvent.press(
@@ -158,7 +158,7 @@ describe("Pausas with one for health", () => {
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
     const sheet = within(await screen.findByTestId("health-pause-end"));
-    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await fireEvent.press(sheet.getByRole("button", { name: "Sí, terminar pausa" }));
 
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Ver la pausa de Andrea Rocha" })).toBeNull(),

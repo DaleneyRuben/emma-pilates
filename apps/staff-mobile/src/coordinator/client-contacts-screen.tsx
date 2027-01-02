@@ -5,6 +5,7 @@ import {
   type LoggedClientContactDto,
 } from "@pilates/api-contracts";
 import {
+  illustrations,
   FootScrollView,
   Glyph,
   colors,
@@ -13,7 +14,7 @@ import {
   QueryFailure,
   Screen,
   spacing,
-  surfaces,
+  StateScreen,
   Text,
   usePullToRefresh,
   useRefetchOnFocus,
@@ -90,6 +91,7 @@ export function ClientContactsScreen({ route }: { route: { params: ClientContact
   return (
     <Screen style={styles.screen}>
       <BackBar
+        tabletWidth={560}
         back={name === "" ? undefined : name}
         onBack={() => navigation.goBack()}
         title="Contactos"
@@ -108,9 +110,12 @@ export function ClientContactsScreen({ route }: { route: { params: ClientContact
           style={bodyScroll.scroll}
         >
           {items.length === 0 ? (
-            <View style={styles.empty}>
-              <Text variant="cuerpo">Todavía no hay contactos anotados.</Text>
-            </View>
+            <StateScreen
+              icon="chat"
+              illustration={illustrations.empty}
+              layout="inList"
+              title="Todavía no hay contactos anotados."
+            />
           ) : (
             <RowCard label={contactCountLabel(items.length)}>
               {items.map((contact) => (
@@ -141,7 +146,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  empty: { ...surfaces.card, paddingVertical: spacing.lg },
   entry: {
     alignItems: "flex-start",
     flexDirection: "row",

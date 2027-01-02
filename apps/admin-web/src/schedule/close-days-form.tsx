@@ -114,7 +114,7 @@ function WhatWillHappen({
         <InlineError className="w-full">
           No pudimos contar las clases de esos días.
         </InlineError>
-        <Button type="button" variant="neutral" onClick={preview.onRetry}>
+        <Button type="button" onClick={preview.onRetry}>
           Reintentar
         </Button>
       </div>
@@ -235,7 +235,7 @@ export function CloseDaysForm({
         <SidePanelBody>
           <FormErrorSummary />
           <fieldset disabled={locked} className="contents">
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="fila-de-campos">
               <FormField
                 control={form.control}
                 name="from"

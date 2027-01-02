@@ -24,9 +24,9 @@ import type {
 // FIX-091 (W3 B): the two filters as chips; «all» is the catch-all chip.
 const statusOptions = [
   { value: undefined, label: "Todos" },
-  { value: "new", label: "Nuevo" },
-  { value: "reviewed", label: "Revisado" },
-  { value: "resolved", label: "Resuelto" },
+  { value: "new", label: "Nuevos" },
+  { value: "reviewed", label: "Revisados" },
+  { value: "resolved", label: "Resueltos" },
 ] as const;
 
 const appOptions = [

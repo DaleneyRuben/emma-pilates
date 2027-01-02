@@ -72,7 +72,9 @@ describe("saving and sharing a payout QR", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Guardar en fotos" }));
 
-    expect(await screen.findByText("Guardado en Fotos.")).toBeOnTheScreen();
+    expect(await screen.findByText("Guardado en Fotos")).toBeOnTheScreen();
+    // CRU-023: the full strip, as the client app's.
+    expect(screen.getByTestId("salary-qr-saved")).toHaveStyle({ alignSelf: "stretch" });
     // Add access only: the app never reads her photos.
     expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(true, ["photo"]);
     expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(file, "/9j/4A==", {
@@ -111,7 +113,7 @@ describe("saving and sharing a payout QR", () => {
         "No pudimos guardar el QR. Permite que Emma Pilates Staff agregue fotos en Ajustes.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Guardado en Fotos.")).toBeNull();
+    expect(screen.queryByText("Guardado en Fotos")).toBeNull();
     expect(MediaLibrary.saveToLibraryAsync).not.toHaveBeenCalled();
   });
 

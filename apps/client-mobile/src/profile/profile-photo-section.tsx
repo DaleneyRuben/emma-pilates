@@ -5,9 +5,9 @@ import {
   type ClientProfileDto,
 } from "@pilates/api-contracts";
 import {
-  InlineError,
   NoticeRow,
   PhotoUploadRing,
+  PrimaryButton,
   profilePhotoMaxEdge,
   spacing,
   surfaces,
@@ -121,6 +121,12 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       <PhotoUploadRing size={avatarSize} uploading={uploading}>
         <ClientAvatar name={client.name} photoUri={shownUri} size={avatarSize} />
       </PhotoUploadRing>
+      {state.status === "removal-failed" ? (
+        // C22f: left-aligned across the card, over the links (rule R07).
+        <View style={styles.stretch} testID="photo-removal-failed">
+          <NoticeRow danger message={removalFailed} />
+        </View>
+      ) : null}
       <View style={styles.actions}>
         <TextButton
           disabled={busy}
@@ -141,31 +147,21 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       </View>
       {state.status === "upload-failed" ? (
         <>
-          {/* C22d: the soft full-width strip, a Destructivo alert and Plomo words. */}
+          {/* C22d: across the card, as every failure (rule R07). */}
           <View style={styles.stretch}>
             <NoticeRow
-              bordered
-              compact
               danger
-              inkWords
               message={uploadFailed}
-              soft
               style={styles.stretch}
               testID="photo-upload-failed"
             />
           </View>
-          <TextButton
+          <PrimaryButton
             label="Reintentar"
             onPress={() => void upload(state.picked)}
-            style={styles.link}
+            size="compact"
           />
         </>
-      ) : null}
-      {state.status === "removal-failed" ? (
-        // C22f: left-aligned across the card, never centred under the links.
-        <View style={styles.stretch} testID="photo-removal-failed">
-          <InlineError>{removalFailed}</InlineError>
-        </View>
       ) : null}
     </View>
   );

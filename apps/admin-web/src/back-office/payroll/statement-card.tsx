@@ -113,7 +113,10 @@ export function StatementCard({
         </TextLink>
       )}
       {waits || hold !== null ? null : (
-        <Button className="w-full" onClick={() => setConfirming(true)}>
+        <Button
+          className="w-full min-[700px]:max-md:w-auto min-[700px]:max-md:self-start"
+          onClick={() => setConfirming(true)}
+        >
           {`Aprobar ${total}`}
         </Button>
       )}

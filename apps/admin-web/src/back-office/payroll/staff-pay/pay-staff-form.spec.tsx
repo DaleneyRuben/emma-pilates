@@ -106,7 +106,7 @@ describe("Sueldos › Personal › Pagar", () => {
     const { panel, user } = await openPanel("Sofía Mercado");
 
     expect(
-      within(panel).getByText("Nutricionista · Noviembre de 2026"),
+      within(panel).getByText("Nutricionista · noviembre de 2026"),
     ).toBeInTheDocument();
     const owed = within(panel).getByRole("region", {
       name: "Lo que se le debe",
@@ -197,7 +197,7 @@ describe("Sueldos › Personal › Pagar", () => {
     const { panel } = await openPanel("Valeria Suárez");
 
     expect(
-      within(panel).getByText("Asistente · Noviembre de 2026"),
+      within(panel).getByText("Asistente · noviembre de 2026"),
     ).toBeInTheDocument();
     expect(
       within(panel).getByText("Calculado: sueldo mensual. Puedes cambiarlo."),

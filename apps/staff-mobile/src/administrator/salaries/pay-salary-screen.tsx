@@ -36,6 +36,7 @@ import { staffPayQueryKey, useStaffPay } from "./use-staff-pay";
 import { useSalaryDraft } from "./salary-draft";
 import { useSalaryReceipt } from "./use-salary-receipt";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
+import { ReviewColumn, useColumnWidth } from "../../ui/review-column";
 
 /** `side`: on a tablet, the lines or the QR open beside Pagar sueldo (D35T, D36T). */
 type PaySalarySide = "lines" | "qr";
@@ -69,6 +70,7 @@ const qrValue: Record<StaffPayRowDto["payoutQr"], string> = {
  */
 function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffPayRowDto }) {
   const navigation = useNavigation<PaySalaryNavigation>();
+  const columnWidth = useColumnWidth();
   // Audit SD-01 (E-D35T, E-D36T): on a tablet the lines and the QR stand
   // beside Pagar sueldo; from Sueldos' panel it first becomes the list column.
   const tablet = useIsTablet();
@@ -159,90 +161,93 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
       eyebrow={payEyebrow(row)}
       eyebrowBare
       onBack={() => navigation.goBack()}
+      tabletWidth={columnWidth}
       title={name}
     />
   );
   const body = (
-    <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-      <PaySalaryHero amount={amount} onOpenQr={() => openSide("qr")} row={row} />
-      <PaySalaryChanges>
-        <LinkRow label="Cambiar monto" onPress={() => setSheet("amount")} />
-        <ChangeRow
-          label="Fecha del pago"
-          onPress={() => setSheet("date")}
-          value={paidOnLabel(paidOn, today)}
-        />
-      </PaySalaryChanges>
-      <RowCard testID="pay-salary-details">
-        {linesRow === null ? null : (
-          <ValueLinkRow
-            label={linesRow.label}
-            onPress={() => openSide("lines")}
-            selected={split && side === "lines"}
-            value={linesRow.value}
+    <ReviewColumn>
+      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+        <PaySalaryHero amount={amount} onOpenQr={() => openSide("qr")} row={row} />
+        <PaySalaryChanges>
+          <LinkRow label="Cambiar monto" onPress={() => setSheet("amount")} />
+          <ChangeRow
+            label="Fecha del pago"
+            onPress={() => setSheet("date")}
+            value={paidOnLabel(paidOn, today)}
           />
-        )}
-        <ValueLinkRow
-          label="QR de cobro"
-          onPress={row.payoutQr === "none" ? undefined : () => openSide("qr")}
-          selected={split && side === "qr"}
-          value={qrValue[row.payoutQr]}
-        />
-        {receipt.uploading === null ? (
-          <ValueLinkRow
-            icon={receiptAssetId === null ? undefined : "check"}
-            label="Comprobante"
-            onPress={receipt.start}
-            testID="salary-receipt"
-            value={receiptAssetId === null ? "Adjuntar" : "Adjunto"}
-          />
-        ) : "preparing" in receipt.uploading ? (
-          <ReceiptUploadingRow testID="salary-receipt-uploading" title="Preparando foto…" />
-        ) : (
-          <ReceiptUploadingRow
-            localUri={receipt.uploading.localUri}
-            percentBesideBar
-            progress={receipt.uploading.progress}
-            testID="salary-receipt-uploading"
-          />
-        )}
-      </RowCard>
-      {[receipt.failure, failure].map((message) =>
-        message === null ? null : (
-          <View accessibilityRole="alert" key={message}>
-            <NoticeRow danger message={message} />
-          </View>
-        ),
-      )}
-      {/* E-D32 «pie de acción»: the receipt first, then the payment (off while it uploads, E-D32i/j). */}
-      <View style={[bodyScroll.end, styles.end]}>
-        {totalBefore === null ? null : (
-          <View accessibilityLiveRegion="polite" accessibilityRole="alert">
-            <NoticeRow
-              icon="info"
-              message={`El monto cambió: antes era ${formatMoney(totalBefore)}. Si ya lo transferiste, ponlo en «Cambiar monto».`}
-              testID="pay-salary-changed"
+        </PaySalaryChanges>
+        <RowCard testID="pay-salary-details">
+          {linesRow === null ? null : (
+            <ValueLinkRow
+              label={linesRow.label}
+              onPress={() => openSide("lines")}
+              selected={split && side === "lines"}
+              value={linesRow.value}
             />
-          </View>
-        )}
-        {receiptAssetId === null && receipt.uploading === null ? (
-          // Follow-up 339a (E-D32p to E-D32r): it takes her to the receipt, never off.
-          <PrimaryButton
-            label="Adjuntar comprobante"
-            onPress={receipt.start}
-            testID="pay-salary-attach"
+          )}
+          <ValueLinkRow
+            label="QR de cobro"
+            onPress={row.payoutQr === "none" ? undefined : () => openSide("qr")}
+            selected={split && side === "qr"}
+            value={qrValue[row.payoutQr]}
           />
-        ) : (
-          <PrimaryButton
-            busy={submitting}
-            disabled={!ready}
-            label="Marcar como pagado"
-            onPress={() => void pay()}
-            testID="pay-salary-submit"
-          />
+          {receipt.uploading === null ? (
+            <ValueLinkRow
+              icon={receiptAssetId === null ? undefined : "check"}
+              label="Comprobante"
+              onPress={receipt.start}
+              testID="salary-receipt"
+              value={receiptAssetId === null ? "Adjuntar" : "Adjunto"}
+            />
+          ) : "preparing" in receipt.uploading ? (
+            <ReceiptUploadingRow testID="salary-receipt-uploading" title="Preparando foto…" />
+          ) : (
+            <ReceiptUploadingRow
+              localUri={receipt.uploading.localUri}
+              percentBesideBar
+              progress={receipt.uploading.progress}
+              testID="salary-receipt-uploading"
+            />
+          )}
+        </RowCard>
+        {[receipt.failure, failure].map((message) =>
+          message === null ? null : (
+            <View accessibilityRole="alert" key={message}>
+              <NoticeRow danger message={message} />
+            </View>
+          ),
         )}
-      </View>
-    </FootScrollView>
+        {/* E-D32 «pie de acción»: the receipt first, then the payment (off while it uploads, E-D32i/j). */}
+        <View style={[bodyScroll.end, styles.end]}>
+          {totalBefore === null ? null : (
+            <View accessibilityLiveRegion="polite" accessibilityRole="alert">
+              <NoticeRow
+                icon="info"
+                message={`El monto cambió: antes era ${formatMoney(totalBefore)}. Si ya lo transferiste, ponlo en «Cambiar monto».`}
+                testID="pay-salary-changed"
+              />
+            </View>
+          )}
+          {receiptAssetId === null && receipt.uploading === null ? (
+            // Follow-up 339a (E-D32p to E-D32r): it takes her to the receipt, never off.
+            <PrimaryButton
+              label="Adjuntar comprobante"
+              onPress={receipt.start}
+              testID="pay-salary-attach"
+            />
+          ) : (
+            <PrimaryButton
+              busy={submitting}
+              disabled={!ready}
+              label="Marcar como pagado"
+              onPress={() => void pay()}
+              testID="pay-salary-submit"
+            />
+          )}
+        </View>
+      </FootScrollView>
+    </ReviewColumn>
   );
   const sheets = (
     <>
@@ -313,10 +318,16 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
 export function PaySalaryScreen({ route }: { route: { params: PaySalaryParams } }) {
   const navigation = useNavigation<PaySalaryNavigation>();
   const backLabel = usePreviousScreenLabel();
+  const columnWidth = useColumnWidth();
   const pay = useStaffPay();
   const frame = (content: ReactNode) => (
     <Screen style={styles.screen}>
-      <ScreenHeader backLabel={backLabel} onBack={() => navigation.goBack()} title="Pagar sueldo" />
+      <ScreenHeader
+        backLabel={backLabel}
+        onBack={() => navigation.goBack()}
+        tabletWidth={columnWidth}
+        title="Pagar sueldo"
+      />
       {content}
     </Screen>
   );

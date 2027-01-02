@@ -7,7 +7,7 @@ const hidden = { includeHiddenElements: true };
 // The facts of a confirmation sheet, drawn as rows with icon discs and no card
 // (C05c, E-N02 with 40 pt discs; E-D24 with 36 pt discs and cuerpo words).
 describe("SheetFact", () => {
-  it("draws a 40 pt rosa 100 disc, a 20 pt glyph and the line in 14/600", async () => {
+  it("draws a 40 pt rosa 100 disc, a 20 pt glyph and the line in 16/600", async () => {
     const screen = await render(<SheetFact icon="calendar" note="Daniela · Centro" text="Mat" />);
 
     expect(screen.getByTestId("sheet-fact")).toHaveStyle({ gap: 12, minHeight: 44 });
@@ -18,7 +18,7 @@ describe("SheetFact", () => {
       width: 40,
     });
     expect(screen.getByTestId("glyph-calendar", hidden)).toHaveProp("width", 20);
-    expect(screen.getByText("Mat")).toHaveStyle({ fontSize: 14 });
+    expect(screen.getByText("Mat")).toHaveStyle({ fontSize: 16 });
     expect(screen.getByText("Daniela · Centro")).toHaveStyle({ fontSize: 14 });
   });
 

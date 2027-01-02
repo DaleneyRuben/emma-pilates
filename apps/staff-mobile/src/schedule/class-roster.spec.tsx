@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -49,6 +50,7 @@ describe("Clase (E-H12/H13)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
   // Audit 2-125: the server takes an arrival on the day of the class only.
@@ -68,13 +70,17 @@ describe("Clase (E-H12/H13)", () => {
   });
 
   it("opens the class from Horario with who comes and «Llegó» for the Assistant", async () => {
+    // Jest's phone has type at 2, where the drawing leaves (R06).
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
     const { screen } = await openClass("assistant", assistant);
 
     expect(screen.getByRole("button", { name: /Horario/ })).toBeOnTheScreen();
     expect(screen.getByText(/^Reformer Pilates · \d{2}:\d{2}$/)).toBeOnTheScreen();
     const hero = within(screen.getByTestId("class-roster-hero"));
     expect(hero.getByText("Hoy · Centro")).toBeOnTheScreen();
-    expect(hero.getByText("Emma Vargas · 50 min")).toBeOnTheScreen();
+    expect(hero.getByText("Emma Vargas")).toBeOnTheScreen();
     expect(hero.getByText("6/12")).toBeOnTheScreen();
     expect(hero.getByText("reservas")).toBeOnTheScreen();
     expect(
@@ -172,10 +178,10 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
   });
 
-  // E-H12 to E-H12d and their tablet twins draw the branch; E-H13T does not.
-  it("keeps the ground's branch on the front desk's class only", async () => {
+  // R04: the branch stands on the main screens alone.
+  it("draws no branch behind a class", async () => {
     const { screen } = await openClass("assistant", assistant);
-    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
     await cleanup();
     clearMobileQueryCache();
 
@@ -200,6 +206,8 @@ describe("Clase (E-H12/H13)", () => {
         }),
     });
 
+    // R11: the name that opens her file is in the links' rose.
+    expect(screen.getByText("Mariana Peña")).toHaveStyle({ color: "#93615D" });
     await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Mariana Peña" }));
 
     await waitFor(() => expect(screen.queryByTestId("class-roster")).toBeNull());

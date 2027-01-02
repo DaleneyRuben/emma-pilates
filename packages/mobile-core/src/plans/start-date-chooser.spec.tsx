@@ -2,7 +2,7 @@ import { render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { colors } from "../ui/tokens";
-import { StartDateChooser, StartDateStrip } from "./start-date-chooser";
+import { StartDateChooser, StartDateStrip, wholeDayWidth } from "./start-date-chooser";
 import { startDateOptions } from "./start-date-options";
 
 // C09 (Detalle del plan) and S10 (Registrar pago) on v2: «Fecha de inicio» is
@@ -81,5 +81,16 @@ describe("StartDateChooser", () => {
     expect(screen.getByRole("header", { name: "Empieza" })).toBeOnTheScreen();
     expect(screen.queryByText("Fecha de inicio")).toBeNull();
     expect(screen.getByText("el actual vence el lun 8 feb")).toBeOnTheScreen();
+  });
+});
+
+// UI audit, CLI-010: on a tablet the strip ends with a whole day.
+describe("wholeDayWidth", () => {
+  it.each([300, 377, 560, 834])("fills a row of %d with whole days of 50 or more", (row) => {
+    const width = wholeDayWidth(row);
+    const days = (row + 6) / (width + 6);
+
+    expect(days).toBeCloseTo(Math.round(days), 5);
+    expect(width).toBeGreaterThanOrEqual(50);
   });
 });

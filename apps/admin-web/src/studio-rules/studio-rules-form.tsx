@@ -274,7 +274,7 @@ export function StudioRulesForm({
         <Button
           type="submit"
           size="lg"
-          className="self-start max-md:self-stretch"
+          className="self-start max-[699.98px]:self-stretch"
           busy={working}
           disabled={working}
         >

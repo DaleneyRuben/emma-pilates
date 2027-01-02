@@ -365,6 +365,38 @@ describe("NotificationsScreen", () => {
     expect(openSettings).toHaveBeenCalled();
   });
 
+  // CLI-075 (C19b): with an empty list it ran across the whole tablet.
+  it("keeps the notice in the title's column with no notifications on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 834, scale: 2, width: 1194 });
+    const screen = await render(
+      <WideScreens>
+        <MobileQueryProvider>
+          <PushNotificationsContext.Provider
+            value={{
+              permissionStatus: "denied",
+              offerPermission: jest.fn(),
+              openSettings: jest.fn(),
+            }}
+          >
+            <NotificationsScreen
+              fetcher={createFetcher([{ items: [], hasMore: false, nextCursor: null }])}
+              now={now}
+              onBack={jest.fn()}
+            />
+          </PushNotificationsContext.Provider>
+        </MobileQueryProvider>
+      </WideScreens>,
+    );
+
+    await screen.findByText("No tienes notificaciones.");
+    const column = screen.getByTestId("tablet-column");
+    expect(column).toHaveStyle({ maxWidth: 640 });
+    expect(within(column).getByTestId("notifications-denied-notice")).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
   it("shows no settings notice while notifications are allowed or not yet asked", async () => {
     const screen = await renderScreen(createFetcher([{ items, hasMore: false, nextCursor: null }]));
 

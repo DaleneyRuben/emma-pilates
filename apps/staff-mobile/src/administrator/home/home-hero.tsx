@@ -17,7 +17,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
     return (
       <Pressable
         accessibilityLabel={
-          allCalm ? "Todo al día. No hay pagos por confirmar" : "No hay pagos por confirmar"
+          allCalm ? "Todo al día. No hay pagos por revisar" : "No hay pagos por revisar"
         }
         accessibilityRole="button"
         // Follow-up 329: it still opens Pagos, for «Revisados».
@@ -43,12 +43,12 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
                 Todo al día
               </Text>
               <Text tone="onRose" variant="cuerpo">
-                No hay pagos por confirmar
+                No hay pagos por revisar
               </Text>
             </>
           ) : (
             <Text tone="onRose" variant="titulo-seccion">
-              No hay pagos por confirmar
+              No hay pagos por revisar
             </Text>
           )}
         </View>
@@ -59,7 +59,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
   const total = formatMoney(payments.total);
   return (
     <Pressable
-      accessibilityLabel={`Por confirmar · ${payments.count} · ${total}`}
+      accessibilityLabel={`Por revisar · ${payments.count} · ${total}`}
       accessibilityRole="button"
       onPress={payments.onPress}
       style={({ pressed }) => [
@@ -72,7 +72,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
     >
       <View style={[styles.total, tablet && styles.words]}>
         <Text tone="onRose" variant="etiqueta">
-          {`Por confirmar · ${payments.count}`}
+          {`Por revisar · ${payments.count}`}
         </Text>
         <Text tone="onRose" variant="cifra-grande">
           {total}
@@ -80,7 +80,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
       </View>
       <View style={[styles.review, tablet && styles.reviewTablet]}>
         <Text tone="onRose" variant="valor">
-          Confirmar
+          Revisar
         </Text>
         <Chevron size={16} tone="onRose" />
       </View>

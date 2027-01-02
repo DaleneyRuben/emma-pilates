@@ -98,7 +98,8 @@ export function DetailColumn({
       data-presentation="detail-column"
       className={cn(
         "flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none",
-        head.receipt && "relative min-h-[600px] pl-[320px]",
+        head.receipt &&
+          "relative min-h-[600px] pl-[320px] has-data-no-receipt:min-h-0 has-data-no-receipt:pl-5",
       )}
     >
       {head.eyebrow === undefined ? (

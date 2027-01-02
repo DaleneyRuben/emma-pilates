@@ -20,6 +20,7 @@ import {
   ScreenTopBar,
   spacing,
   surfaces,
+  TabletColumn,
   Text,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -104,6 +105,20 @@ function Preview({
   );
 }
 
+/** CLI-001: the title, the rows and «Descargar» share one column on a tablet; a panel is one already. */
+const columnWidth = 520;
+
+function InvoiceColumn({ children }: { children: ReactNode }) {
+  const inPanel = useInInvoicePanel();
+  return inPanel ? (
+    <>{children}</>
+  ) : (
+    <TabletColumn gap={spacing.md} width={columnWidth}>
+      {children}
+    </TabletColumn>
+  );
+}
+
 // FIX-044 (K2/K3 «Abierta»): one invoice, its data, and «Descargar».
 export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: string } } }) {
   const navigation = useNavigation<{ goBack: () => void }>();
@@ -131,6 +146,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
+      tabletWidth={columnWidth}
       title="Factura"
     />
   );
@@ -139,7 +155,9 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     return (
       <Screen {...screenProps}>
         {header}
-        <InvoiceLoading />
+        <InvoiceColumn>
+          <InvoiceLoading />
+        </InvoiceColumn>
       </Screen>
     );
   }
@@ -161,7 +179,9 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
       <Screen {...screenProps}>
         {header}
         <EmptyState icon="hourglass" title="El estudio está preparando tu factura" />
-        <Details invoice={invoice} />
+        <InvoiceColumn>
+          <Details invoice={invoice} />
+        </InvoiceColumn>
       </Screen>
     );
   }
@@ -205,32 +225,34 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     <Screen {...screenProps}>
       <FormScrollView contentContainerStyle={styles.content}>
         {header}
-        <View style={styles.previewCard} testID="invoice-preview-card">
-          {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
+        <InvoiceColumn>
+          <View style={styles.previewCard} testID="invoice-preview-card">
+            {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
               primary button on its light ground. */}
-          <Preview
-            // 1-89: the viewer covers the screen, so it says how the download ended.
-            footer={
-              <View style={styles.actions}>
-                {failedNotice}
-                {saved === null ? null : (
-                  <BrandToast inline onClose={() => setSaved(null)} title={saved} />
-                )}
-                {downloadButton}
-              </View>
-            }
-            invoice={invoice}
-            // Tester item 5: the failure notice belongs to the last try.
-            onOpen={() => setFailed(false)}
-          />
-        </View>
-        <Details invoice={invoice} />
-        {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
+            <Preview
+              // 1-89: the viewer covers the screen, so it says how the download ended.
+              footer={
+                <View style={styles.actions}>
+                  {failedNotice}
+                  {saved === null ? null : (
+                    <BrandToast inline onClose={() => setSaved(null)} title={saved} />
+                  )}
+                  {downloadButton}
+                </View>
+              }
+              invoice={invoice}
+              // Tester item 5: the failure notice belongs to the last try.
+              onOpen={() => setFailed(false)}
+            />
+          </View>
+          <Details invoice={invoice} />
+          {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
             follow the data card in the content, with no panel of their own. */}
-        <View style={styles.actions} testID="invoice-actions">
-          {failedNotice}
-          {downloadButton}
-        </View>
+          <View style={styles.actions} testID="invoice-actions">
+            {failedNotice}
+            {downloadButton}
+          </View>
+        </InvoiceColumn>
       </FormScrollView>
       {saved === null ? null : (
         <BrandToast onClose={() => setSaved(null)} testID="invoice-toast" title={saved} />

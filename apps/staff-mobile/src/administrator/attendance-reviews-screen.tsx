@@ -20,7 +20,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { PlainRow } from "../ui/plain-rows";
-import { ReviewColumn } from "./review-pieces";
+import { ReviewColumn } from "../ui/review-column";
 
 type ReviewsNavigation = {
   goBack: () => void;
@@ -86,7 +86,7 @@ export function AttendanceReviewsScreen() {
 
   return (
     <Screen style={styles.screen}>
-      <BackBar onBack={() => navigation.goBack()} title="Asistencia por revisar" />
+      <BackBar column onBack={() => navigation.goBack()} title="Asistencia por revisar" />
       <ReviewColumn>{body()}</ReviewColumn>
     </Screen>
   );

@@ -98,11 +98,7 @@ export function PaymentStatusScreen() {
   }, [leavesForPlan, navigation]);
 
   if (payment.isPending || (voided && !payment.isError)) {
-    return (
-      <Screen style={styles.screen}>
-        <PaymentStatusLoading />
-      </Screen>
-    );
+    return <PaymentStatusLoading />;
   }
   if (payment.isError || payment.data.status !== 200) {
     return (
@@ -111,6 +107,7 @@ export function PaymentStatusScreen() {
           backLabel={backLabel}
           fullBleed
           onBack={() => navigation.goBack()}
+          tabletWidth={480}
           title="Tu pago"
         />
         <TabletColumn width={480}>

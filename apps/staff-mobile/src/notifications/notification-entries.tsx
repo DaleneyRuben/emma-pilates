@@ -12,7 +12,8 @@ import { StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import { PlainRow, rowIndent } from "../ui/plain-rows";
-import { type NotificationEntry, notificationIcon, singleNoticeLabel } from "./notification-groups";
+import { noticeWords } from "./notice-lines";
+import { type NotificationEntry, notificationIcon } from "./notification-groups";
 import { feedbackLine } from "./review-notices";
 
 // ADR-0067: once permission is denied the app never asks again; the inbox
@@ -37,28 +38,36 @@ function NoticeRow({
   now,
   onOpen,
   onRemove,
+  titled = true,
 }: {
   indent?: boolean;
   notification: NotificationDto;
   now: Date;
   onOpen: (notification: NotificationDto) => void;
   onRemove?: (notification: NotificationDto) => void;
+  /** Left out under a group that already says what happened. */
+  titled?: boolean;
 }) {
   const unread = !notification.readAt;
   // Walkthrough n.º 11 (E-F20): a comment says who wrote it and how it begins.
+  const comment = notification.feedback !== undefined && notification.feedback !== null;
+  const words = comment ? null : noticeWords(notification);
   const line =
-    notification.feedback === undefined || notification.feedback === null
-      ? {
-          title: singleNoticeLabel(notification),
-          detail: formatNotificationTime(notification.createdAt, now),
-        }
-      : feedbackLine(notification, now);
+    words === null
+      ? feedbackLine(notification, now)
+      : {
+          title: titled ? words.title : (words.detail ?? words.title),
+          detail: titled ? words.detail : undefined,
+          time: formatNotificationTime(notification.createdAt, now),
+        };
+  const spoken = comment ? line.title : [line.title, line.detail].filter(Boolean).join(". ");
   const row = (
     <PlainRow
-      accessibilityLabel={unread ? `${line.title}, sin leer` : line.title}
+      accessibilityLabel={unread ? `${spoken}, sin leer` : spoken}
       // E-F06: only a group carries an arrow, down or up.
       chevron="none"
       detail={line.detail}
+      detailWhole
       dot={unread}
       icon={indent ? undefined : notificationIcon(notification.type)}
       indent={indent}
@@ -66,6 +75,7 @@ function NoticeRow({
       notice="message"
       onPress={() => onOpen(notification)}
       testID={`notification-row-${notification.id}`}
+      time={"time" in line ? line.time : undefined}
     />
   );
   // Walkthrough n.º 10 (E-F15): one notice at a time swipes away.
@@ -124,6 +134,8 @@ export function NotificationEntries({
         }
         const open = opened.has(entry.key);
         const newest = entry.items[0];
+        // The group says what happened; its notices say which.
+        const sameTitle = entry.items.every((item) => item.title === newest?.title);
         const unread = entry.unreadCount > 0 ? `, ${entry.unreadCount} sin leer` : "";
         return [
           <PlainRow
@@ -139,6 +151,8 @@ export function NotificationEntries({
                 .filter(Boolean)
                 .join(" · ") || undefined
             }
+            // «Hace 2 horas» whole with large letters (STB-037).
+            detailWhole
             dot={entry.unreadCount > 0}
             icon={notificationIcon(entry.key)}
             key={entry.key}
@@ -156,6 +170,7 @@ export function NotificationEntries({
                   now={now}
                   onOpen={onOpen}
                   onRemove={onRemove}
+                  titled={!sameTitle}
                 />
               ))
             : []),

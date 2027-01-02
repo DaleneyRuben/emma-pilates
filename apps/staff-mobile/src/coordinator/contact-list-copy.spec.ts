@@ -40,6 +40,10 @@ describe("contactRowLine", () => {
     expect(contactRowLine(item({ isNew: false, reasons: ["no_booking_7_days"] }))).toBe(
       "7 días sin reservar",
     );
+    // STA-038: alone it starts the line, so with a capital.
+    expect(
+      contactRowLine(item({ isNew: false, reasons: ["fewer_than_4_classes_in_first_30_days"] })),
+    ).toBe("Pocas clases este mes");
   });
 
   it("says when her plan ends or ended", () => {

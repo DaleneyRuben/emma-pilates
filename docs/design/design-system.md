@@ -69,7 +69,7 @@ All numeric columns, money, dates, and counts use `font-variant-numeric: tabular
 - **Icons** stand alone: no tinted discs behind them.
 - **Header (Encabezado A)**: the back arrow on its own row, then the screen's own Lora 500 30 title. Never the parent screen's name.
 - **Class card (Clase E)**: the next class as a Palo de rosa hero; other classes as rows with the time in a Rubor box and «N de M»; cancelled classes folded at the end, «N canceladas por mínimo · Ver».
-- **Forms (Form B)**: label above (14/600); examples as hint text under the field, «Ej.: …», never in the placeholder; no dots in password placeholders; on save, a Rubor box at the top «Faltan N datos para guardar» with the labels, and each field marked with a 2px Rosa profundo border and a bold message.
+- **Forms (Form B)**: label above (14/600); examples as hint text under the field, «Ej.: …», never in the placeholder; no dots in password placeholders; on save, each field marked with a 2px Rosa profundo border and a bold message. Only on the web, a Rubor box at the top also says «Faltan N datos para guardar» with the labels; in the apps the form goes to the first field marked.
 - **Phone-width web lists (Lista C)**: a Palo de rosa initials circle, the name, one secondary line and a chevron; filter chips on top; a Rubor pill only for the exception.
 - Mobile hit targets never below 44px.
 

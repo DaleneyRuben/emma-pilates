@@ -9,11 +9,12 @@ import {
   boliviaCivilDate,
   bookingClosure,
   BrandToast,
-  dayChipLabel,
+  ClassThumb,
   EmptyState,
   ExceptionPill,
   FootScrollView,
   formatCancellationWindow,
+  formatStartTime,
   formatTimeRange,
   illustrations,
   isInsideCancellationWindow,
@@ -23,7 +24,6 @@ import {
   QueryFailure,
   Screen,
   spacing,
-  surfaces,
   Text,
   TextButton,
   useStickyNotice,
@@ -34,7 +34,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { alreadyGone } from "./already-gone";
 import { createAssistantApi } from "./assistant-api";
@@ -52,21 +52,11 @@ type BookingsNavigation = {
   };
 };
 
-/** The date disc on the left of a v2 booking card (S21). */
-function DateDisc({ startsAt }: { startsAt: string }) {
-  const civil = boliviaCivilDate(new Date(startsAt));
-  const { weekday, day } = dayChipLabel(civil);
-  const today = civil === boliviaCivilDate(new Date());
-  return (
-    <View style={styles.disc}>
-      <Text variant="pastilla">
-        {today ? "Hoy" : weekday.charAt(0).toUpperCase() + weekday.slice(1)}
-      </Text>
-      <Text variant="numero-dia">{day}</Text>
-    </View>
-  );
-}
-
+/**
+ * One booking as the Client's own Mis reservas draws it (R18): the class
+ * drawing, the day and hour first, the class and «trainer · branch», with
+ * reception's two actions under the words.
+ */
 function BookingCard({
   cancellationWindowMinutes,
   closed,
@@ -83,29 +73,32 @@ function BookingCard({
   onLeave: () => void;
   onReschedule: () => void;
 }) {
-  // Staff usability 3.2 (E-R07): «Cambiar de clase» and «Cancelar» always
+  // Staff usability 3.2 (E-R07): «Cambiar clase» and «Cancelar» always
   // show. The window is a Studio Setting (BKM-004): until it is known both
   // stay off rather than guess; outside it the server refuses a change of
-  // class, so «Cambiar de clase» stays off there.
+  // class, so «Cambiar clase» stays off there.
   const windowKnown = cancellationWindowMinutes !== undefined;
   const insideWindow =
     windowKnown && isInsideCancellationWindow(item.startsAt, new Date(), cancellationWindowMinutes);
   const locked = !item.actionable;
-  const line = `${formatTimeRange(item.startsAt, item.endsAt)} · ${item.trainerName} · ${item.branchName}`;
+  const civil = boliviaCivilDate(new Date(item.startsAt));
+  const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
   const id = item.bookingId ?? item.waitlistEntryId ?? item.sessionId;
 
   return (
     <View style={styles.card} testID={`booking-${id}`}>
       <View style={styles.cardBody}>
-        <DateDisc startsAt={item.startsAt} />
+        <ClassThumb classType={item.classTypeName} />
         <View style={styles.cardText}>
-          <Text variant="titulo-fila">{item.classTypeName}</Text>
-          <Text variant="secundario">{line}</Text>
-          {item.kind === "waitlist" ? <ExceptionPill>En lista de espera</ExceptionPill> : null}
+          <Text variant="titulo-seccion">{`${day} · ${formatStartTime(item.startsAt)}`}</Text>
+          <Text variant="compacto-600">{item.classTypeName}</Text>
+          <Text variant="secundario">{`${item.trainerName} · ${item.branchName}`}</Text>
+          {item.kind === "waitlist" ? (
+            <ExceptionPill style={styles.pill}>En lista de espera</ExceptionPill>
+          ) : null}
           {locked ? <Text variant="secundario">Solo en tus sucursales</Text> : null}
         </View>
       </View>
-      {/* 344u (E-R07): no line between a class and its actions; they end with the line. */}
       <View style={styles.actions}>
         {item.kind === "waitlist" ? (
           <TextButton
@@ -125,14 +118,13 @@ function BookingCard({
                 // Tester OBS18: off outside the window, it says from when it opens.
                 disabledReason={
                   windowKnown
-                    ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
+                    ? `Cambiar clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
                     : undefined
                 }
-                label="Cambiar de clase"
+                label="Cambiar clase"
                 onPress={onReschedule}
                 style={styles.secondAction}
                 testID={`booking-reschedule-${id}`}
-                textAlign="right"
               />
             )}
             <TextButton
@@ -148,6 +140,8 @@ function BookingCard({
     </View>
   );
 }
+
+BookingCard.rowLine = 48 + spacing.smLg;
 
 export function ClientBookingsScreen({
   route,
@@ -250,37 +244,48 @@ export function ClientBookingsScreen({
           onRetry={() => void upcoming.refetch()}
         />
       ) : items.length === 0 ? (
-        <EmptyState
-          action={
-            closed ? undefined : (
-              <PrimaryButton
-                label="Reservar una clase"
-                onPress={() => navigation.navigate("BrowseSessions", context)}
-              />
-            )
-          }
-          icon="calendar"
-          illustration={illustrations.empty}
-          title="No tiene reservas próximas"
-          variant="plain"
-        />
+        // STA-035: on a short phone the button scrolls clear of the bar.
+        <FootScrollView
+          contentContainerStyle={styles.list}
+          style={bodyScroll.scroll}
+          testID="bookings-empty"
+        >
+          <EmptyState
+            action={
+              closed ? undefined : (
+                <PrimaryButton
+                  label="Reservar una clase"
+                  onPress={() => navigation.navigate("BrowseSessions", context)}
+                />
+              )
+            }
+            icon="calendar"
+            illustration={illustrations.empty}
+            title="No tiene reservas próximas"
+            variant="plain"
+          />
+        </FootScrollView>
       ) : (
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
-          {items.map((item) => (
-            <BookingCard
-              cancellationWindowMinutes={windowMinutes}
-              closed={closed}
-              item={item}
-              key={item.bookingId ?? item.waitlistEntryId}
-              onCancel={() => {
-                if (windowMinutes === undefined) return;
-                const late = isInsideCancellationWindow(item.startsAt, new Date(), windowMinutes);
-                setCancelling({ item, late, windowMinutes });
-              }}
-              onLeave={() => void leave(item)}
-              onReschedule={() => navigation.navigate("Reschedule", { ...context, booking: item })}
-            />
-          ))}
+          <RowCard testID="client-bookings">
+            {items.map((item) => (
+              <BookingCard
+                cancellationWindowMinutes={windowMinutes}
+                closed={closed}
+                item={item}
+                key={item.bookingId ?? item.waitlistEntryId}
+                onCancel={() => {
+                  if (windowMinutes === undefined) return;
+                  const late = isInsideCancellationWindow(item.startsAt, new Date(), windowMinutes);
+                  setCancelling({ item, late, windowMinutes });
+                }}
+                onLeave={() => void leave(item)}
+                onReschedule={() =>
+                  navigation.navigate("Reschedule", { ...context, booking: item })
+                }
+              />
+            ))}
+          </RowCard>
         </FootScrollView>
       )}
       <CancelBookingSheet
@@ -312,14 +317,18 @@ export function ClientBookingsScreen({
 
 const styles = StyleSheet.create({
   // Tester NEW-F: «Cancelar» keeps its width; only the longer action wraps.
-  action: { flexShrink: 0, paddingLeft: spacing.md, paddingRight: 0 },
-  actions: { flexDirection: "row", justifyContent: "flex-end" },
+  action: { flexShrink: 0, marginLeft: "auto", paddingLeft: spacing.md, paddingRight: 0 },
+  // Under the words, where the soft line starts too.
+  actions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginLeft: 48 + spacing.smLg,
+  },
   // The actions' 44 pt height gives the space under them.
-  card: { ...surfaces.card, gap: spacing.smLg, paddingTop: spacing.mdLg },
-  cardBody: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
-  cardText: { alignItems: "flex-start", flex: 1, gap: spacing.xs },
-  // FIX-089: the date stands alone, starting with the line (344u).
-  disc: { alignItems: "flex-start", width: 44 },
+  card: { paddingTop: spacing.md },
+  cardBody: { alignItems: "center", flexDirection: "row", gap: spacing.smLg },
+  cardText: { alignItems: "flex-start", flex: 1, gap: 1 },
+  pill: { marginTop: spacing.xs },
   list: {
     gap: spacing.smLg,
     paddingBottom: spacing.xxl,

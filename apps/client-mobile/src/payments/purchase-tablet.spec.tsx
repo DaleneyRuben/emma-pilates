@@ -47,8 +47,10 @@ describe("Buying a Plan on a tablet", () => {
     expect(screen.queryByTestId("plan-hero")).toBeNull();
     expect(within(left).getByText("Qué incluye")).toBeOnTheScreen();
     expect(within(screen.getByTestId("tablet-columns-right")).getByText("Total")).toBeOnTheScreen();
-    const footer = screen.getByTestId("plan-detail-footer");
-    expect(within(footer).getByTestId("tablet-column")).toHaveStyle({ maxWidth: 480 });
+    // UI audit, CLI-008: «Pagar» ends the right column, as wide as it.
+    expect(
+      within(screen.getByTestId("tablet-columns-right")).getByTestId("plan-detail-footer"),
+    ).toBeOnTheScreen();
 
     // 08T, back one step: one layer for each Plan, as wide as the screen (follow-up 357).
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Elige tu plan" }));
@@ -102,7 +104,7 @@ describe("Buying a Plan on a tablet", () => {
 
     const planFooter = within(screen.getByTestId("plan-detail-footer"));
     expect(planFooter.queryByText("Pagas por QR y subes tu comprobante")).toBeNull();
-    expect(planFooter.getByTestId("tablet-column-stack")).toHaveStyle({ gap: 6 });
+    expect(planFooter.getAllByRole("button")).toHaveLength(1);
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
     const paymentFooter = within(await screen.findByTestId("payment-footer"));
     expect(paymentFooter.getAllByRole("button")).toHaveLength(1);

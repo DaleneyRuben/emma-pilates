@@ -6,7 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos } from "../../../lib/money";
-import { formatPayPeriod } from "../pay-period-search";
+import { formatPayPeriod, isWholeMonthPeriod } from "../pay-period-search";
 
 const counted = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
@@ -237,9 +237,16 @@ export const roleOf = (
     staff?.find((member) => member.id === row.statement.staffMemberId)?.gender,
   );
 
-const periodLabelOf = (row: StaffPayRowDto): string =>
-  row.statement.periodLabel ??
-  formatPayPeriod(row.statement.periodStart, row.statement.periodEnd);
+/** What goes after the dot: a month is «diciembre», as the page names it. */
+export const periodLabelOf = ({
+  statement,
+}: Pick<StaffPayRowDto, "statement">): string => {
+  const { periodLabel, periodStart, periodEnd } = statement;
+  if (periodLabel === undefined) return formatPayPeriod(periodStart, periodEnd);
+  return isWholeMonthPeriod(periodStart, periodEnd)
+    ? lowerFirst(periodLabel)
+    : periodLabel;
+};
 
 /**
  * RW-sueldos-por-periodo: her Role and the period the row pays,
@@ -252,7 +259,7 @@ export const roleLine = (
 ): string =>
   isEvaluation(row) || row.statement.periodLabel === undefined
     ? roleOf(row, staff)
-    : `${roleOf(row, staff)} · ${row.statement.periodLabel}`;
+    : `${roleOf(row, staff)} · ${periodLabelOf(row)}`;
 
 /** The pay panel's line under her name. */
 export const panelLine = (

@@ -11,6 +11,7 @@ import {
   addMonths,
   boliviaMonth,
   boliviaToday,
+  formatMonth,
   weekStartOf,
 } from "../../lib/bolivia-time";
 import {
@@ -66,8 +67,10 @@ function PeriodStepper({
       <p
         aria-live="polite"
         className={cn(
-          "text-center tipo-titulo-seccion text-texto",
-          shortLabel !== undefined && "max-md:flex-1",
+          "text-center text-texto",
+          shortLabel === undefined
+            ? "tipo-titulo-seccion"
+            : "max-md:flex-1 max-md:tipo-valor md:tipo-titulo-seccion",
         )}
       >
         {shortLabel !== undefined && phone ? shortLabel : label}
@@ -129,7 +132,7 @@ export function PayPeriodPicker({
     shown.kind === "range" ? null : (
       <PeriodStepper
         names={stepNames[shown.kind]}
-        label={shown.label}
+        label={shown.kind === "month" ? formatMonth(search.month) : shown.label}
         shortLabel={
           shown.kind === "week"
             ? `${capitalized(formatListDate(shown.date))} – ${formatListDate(addDays(shown.date, 6))}`
@@ -162,7 +165,7 @@ export function PayPeriodPicker({
       </Button>
       {stepper ?? (
         <div className="flex flex-col gap-1.5 max-md:w-full">
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[180px_180px]">
+          <div className="fila-de-campos md:[--campo:180px]">
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="pay-period-from">Desde</Label>
               <CivilDateInput

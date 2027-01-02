@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { Dimensions, StyleSheet } from "react-native";
 
 import { illustrations } from "../ui/illustrations";
@@ -52,24 +52,35 @@ describe("ClassHistoryList", () => {
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#DABDB8",
       borderRadius: 24,
-      gap: 4,
       minHeight: 92,
       paddingBottom: 20,
       paddingHorizontal: 20,
       paddingTop: 18,
     });
-    const figure = screen.getByTestId("class-history-figure", { includeHiddenElements: true });
-    expect(figure).toHaveProp("source", illustrations.cobraWhite);
-    expect(figure).toHaveStyle({
-      opacity: 0.9,
-      position: "absolute",
-      right: -34,
-      top: 2,
-      width: 150,
-    });
   });
 
-  it("draws the tablet hero wider, with a larger cobra (07T)", async () => {
+  // Rule R06: the white cobra whole beside the words, once both are measured.
+  it("draws the cobra beside the words where it fits", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 844, scale: 2, width: 390 });
+    const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
+    const layout = (height: number, width: number, x: number, y: number) => ({
+      nativeEvent: { layout: { height, width, x, y } },
+    });
+    await fireEvent(screen.getByTestId("class-history-summary"), "layout", layout(110, 342, 0, 0));
+    await fireEvent(screen.getByTestId("class-history-words"), "layout", layout(50, 302, 20, 18));
+    await fireEvent(screen.getByText("Has asistido a"), "textLayout", {
+      nativeEvent: { lines: [{ text: "Has asistido a", width: 150 }] },
+    });
+
+    const figure = screen.getByTestId("class-history-figure", { includeHiddenElements: true });
+    expect(figure).toHaveStyle({ position: "absolute" });
+    expect(figure.children[0]).toHaveProp("source", illustrations.cobraWhite);
+    jest.restoreAllMocks();
+  });
+
+  it("draws the tablet hero wider (07T)", async () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
@@ -80,9 +91,6 @@ describe("ClassHistoryList", () => {
     );
 
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({ paddingHorizontal: 24 });
-    expect(screen.getByTestId("class-history-figure", { includeHiddenElements: true })).toHaveStyle(
-      { right: -10, top: -4, width: 170 },
-    );
     jest.restoreAllMocks();
   });
 
@@ -255,5 +263,19 @@ describe("ClassHistoryList", () => {
       ).toBeOnTheScreen();
       jest.restoreAllMocks();
     });
+  });
+
+  // UI audit, STA-039: the team read the history as if it were the Client's.
+  it("speaks of the Client to the team", async () => {
+    const missed = { ...history[1]!, outcome: "absent" as const };
+    const screen = await render(
+      <ClassHistoryList entries={[history[0]!, missed]} lead="Asistió a" toStaff />,
+    );
+
+    expect(
+      screen.getByText("Las faltas también descuentan una clase de su plan."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("No asistió")).toBeOnTheScreen();
+    expect(screen.queryByText("No asististe")).toBeNull();
   });
 });

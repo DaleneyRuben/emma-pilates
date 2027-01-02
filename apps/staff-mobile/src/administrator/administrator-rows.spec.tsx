@@ -105,11 +105,11 @@ describe("Administrator rows", () => {
       fontSize: 14,
     });
     // Rosa Emma (E-D01): the total leads as the hero, so the row's own amount is read in its row.
-    const row = within(screen.getByRole("button", { name: /^Confirmar pago de Carla Mendoza/ }));
+    const row = within(screen.getByRole("button", { name: /^Revisar pago de Carla Mendoza/ }));
     // A screen reader hears the whole row, not only her name.
     expect(screen.getByTestId("pending-payment-payment-1")).toHaveProp(
       "accessibilityLabel",
-      "Confirmar pago de Carla Mendoza, Paquete de 8 clases, hace 20 min, Bs 560",
+      "Revisar pago de Carla Mendoza, Paquete de 8 clases, hace 20 min, Bs 560",
     );
     // Audit SC-11 (E-D02a): the row's amount in Lora 18.
     expect(row.getByText("Bs 560")).toHaveStyle({

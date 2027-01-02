@@ -117,7 +117,7 @@ export function ClosePurchaseQuestion({
   return (
     <ConfirmationSheet
       busy={closing.busy}
-      confirmLabel="Cerrar compra"
+      confirmLabel="Sí, cerrar compra"
       onConfirm={() => void closing.close(purchase)}
       onDismiss={closing.dismiss}
       testID="close-purchase-sheet"

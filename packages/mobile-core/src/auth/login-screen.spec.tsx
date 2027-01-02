@@ -146,7 +146,7 @@ describe("LoginScreen", () => {
       }),
     ).toBeOnTheScreen();
     // C01e: on the white sheet the alert fills rosa 50.
-    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "transparent" });
   });
 
   it("uses the server retry time and disables Login when throttled", async () => {

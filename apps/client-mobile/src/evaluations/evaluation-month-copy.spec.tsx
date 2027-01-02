@@ -46,7 +46,7 @@ describe("Evaluation month copy (13, 14, 15)", () => {
 
   it("says where to cancel on 14", async () => {
     const screen = await openProfileRow(routeFetcher(baseRoutes()), "Evaluación nutricional");
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:00" }));
 
     // C14: the cancellation limit is one of the terms rows.
     expect(await screen.findByText("Cancela hasta 2 h 30 antes")).toBeOnTheScreen();
@@ -64,7 +64,7 @@ describe("Evaluation month copy (13, 14, 15)", () => {
       ),
       "Evaluación nutricional",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:00" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Confirmar evaluación" }));
 
     expect(
@@ -82,7 +82,7 @@ describe("Evaluation month copy (13, 14, 15)", () => {
       ),
       "Evaluación nutricional",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:45" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:45" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Confirmar evaluación" }));
 
     expect(await screen.findByText("Ese horario ya no está disponible.")).toBeOnTheScreen();
@@ -99,7 +99,7 @@ describe("Evaluation month copy (13, 14, 15)", () => {
       ),
       "Evaluación nutricional",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: "Turno 09:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Horario 09:00" }));
 
     expect(await screen.findByText("Es gratis: no usa clases de tu plan")).toBeOnTheScreen();
     expect(screen.queryByText(/^Cancela hasta/)).toBeNull();
@@ -119,6 +119,6 @@ describe("Evaluation month copy (13, 14, 15)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Cancelar evaluación" }));
     const sheet = within(screen.getByTestId("cancel-evaluation-sheet"));
 
-    expect(sheet.getByText("Podrás reservar otra.")).toBeOnTheScreen();
+    expect(sheet.getByText("Podrás reservar otra")).toBeOnTheScreen();
   });
 });

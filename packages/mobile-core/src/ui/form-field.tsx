@@ -1,8 +1,9 @@
-import { type Ref, useState } from "react";
+import { type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 
 import { fieldTextProps } from "./field-text";
+import { useMarkedField } from "./first-error";
 import { Glyph, type GlyphName } from "./glyph";
 import { InlineError } from "./inline-error";
 import { useRevealFocusedField } from "./keyboard-sheet";
@@ -45,6 +46,9 @@ export function FormField({
   const [shown, setShown] = useState(false);
   // Inside a sheet, the field scrolls into view above the keyboard (item 4).
   const reveal = useRevealFocusedField();
+  const input = useRef<TextInput>(null);
+  useImperativeHandle(ref, () => input.current as TextInput, []);
+  const block = useMarkedField(error, input);
   const isPassword = secureTextEntry === true;
   const disabled = inputProps.editable === false;
   // An uncontrolled field keeps its own text: follow it so the example's
@@ -54,7 +58,7 @@ export function FormField({
   const fieldText = fieldTextProps(inputProps.value ?? typed);
 
   return (
-    <View style={styles.field}>
+    <View collapsable={false} ref={block} style={styles.field}>
       <Text variant="compacto-600">
         {label}
         {optional ? <Text variant="compacto"> (opcional)</Text> : null}
@@ -71,7 +75,7 @@ export function FormField({
             inputProps.onBlur?.(event);
             setFocused(false);
           }}
-          ref={ref}
+          ref={input}
           onChangeText={(text) => {
             setTyped(text);
             inputProps.onChangeText?.(text);
@@ -81,12 +85,16 @@ export function FormField({
           // A password field never shows dots as its placeholder (FIX-089).
           placeholder={isPassword && dotsOnly.test(placeholder ?? "") ? undefined : placeholder}
           placeholderTextColor={fieldText.placeholderTextColor}
+          cursorColor={fieldText.cursorColor}
+          selectionColor={fieldText.selectionColor}
+          selectionHandleColor={fieldText.selectionHandleColor}
           secureTextEntry={isPassword && !shown}
           // The field's text last: a caller's style places the box, never
           // its face, size or colour (follow-up 285).
           style={[
             styles.input,
             isPassword ? styles.passwordInput : null,
+            inputProps.multiline === true ? styles.multiline : null,
             focused ? styles.inputFocused : null,
             error === undefined ? null : styles.inputError,
             style,
@@ -149,6 +157,8 @@ const styles = StyleSheet.create({
     borderColor: colors.destructivo,
     borderWidth: 2,
   },
+  // The same air over and under the words on both systems.
+  multiline: { paddingVertical: spacing.md, textAlignVertical: "top" },
   passwordInput: {
     paddingRight: 52,
   },

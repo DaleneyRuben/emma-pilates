@@ -26,7 +26,12 @@ import {
   planStartsAfter,
 } from "../assistant/bookable-classes";
 import { bookingRefusalOf } from "../assistant/booking-refusals";
-import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
+import {
+  ClientSearchField,
+  SearchHint,
+  SearchingClients,
+  useClientSearch,
+} from "../assistant/client-search-parts";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow, personRowLine } from "../ui/person-row";
@@ -102,7 +107,7 @@ export function AddClientSheets({
       />
       <ConfirmationSheet
         busy={busy}
-        confirmLabel={klass.full ? "Anotar en lista de espera" : `Reservar a ${first}`}
+        confirmLabel={klass.full ? "Sí, anotar en lista de espera" : `Sí, reservar a ${first}`}
         confirmTestID="add-client-confirm-action"
         note={klass.full ? `Queda ${klass.nextPosition}.ª en la lista.` : undefined}
         onConfirm={() => void confirm()}
@@ -150,7 +155,7 @@ function SearchSheet({
         <ClientSearchField search={search} />
       </View>
       {!searching ? null : results.isPending ? (
-        <SearchHint accessibilityLabel="Buscando clientas">Buscando…</SearchHint>
+        <SearchingClients />
       ) : results.isError || results.data.status !== 200 ? (
         <QueryFailure label="No pudimos buscar clientas." onRetry={() => void results.refetch()} />
       ) : results.data.data.length === 0 ? (

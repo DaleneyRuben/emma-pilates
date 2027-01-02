@@ -35,11 +35,13 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   if (image.data === undefined && image.isError) {
     return (
       <View style={styles.card} testID="payout-qr-card">
-        <QueryFailure
-          label="No pudimos cargar tu QR."
-          onRetry={() => void image.refetch()}
-          variant="inCard"
-        />
+        <View style={styles.failure} testID="payout-qr-failure">
+          <QueryFailure
+            label="No pudimos cargar tu QR."
+            onRetry={() => void image.refetch()}
+            variant="inCard"
+          />
+        </View>
       </View>
     );
   }
@@ -103,6 +105,8 @@ const styles = StyleSheet.create({
   },
   // E-M08: the QR at 45 %, so nobody takes it for one that pays.
   dimmed: { opacity: 0.45 },
+  // «Reintentar» as wide as «Cambiar QR» under it.
+  failure: { alignSelf: "stretch" },
   placeholder: { alignItems: "center", justifyContent: "center" },
   state: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   stateText: { flexShrink: 1 },

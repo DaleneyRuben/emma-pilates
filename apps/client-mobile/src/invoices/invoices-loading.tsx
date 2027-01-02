@@ -7,11 +7,23 @@ import {
   BoneTitle,
   LoadingState,
   spacing,
+  SplitPanels,
+  useWideScreen,
 } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-/** C17a: the billing data, the list's title and three rows. */
+/** C17a: the billing data, the list's title and three rows; on a tablet (17T), in the list's panel. */
 export function MyInvoicesLoading() {
+  const wide = useWideScreen();
+  const list = <InvoiceListBones />;
+  return wide ? (
+    <SplitPanels detail={null} list={<View style={styles.panel}>{list}</View>} />
+  ) : (
+    list
+  );
+}
+
+function InvoiceListBones() {
   return (
     <LoadingState label="Cargando facturas">
       <BoneCard style={styles.data}>
@@ -49,5 +61,6 @@ export function InvoiceLoading() {
 const styles = StyleSheet.create({
   data: { paddingVertical: spacing.mdLg },
   facts: { gap: spacing.xlSm, paddingVertical: spacing.lg },
+  panel: { padding: spacing.xl },
   preview: { alignItems: "center", paddingVertical: spacing.md },
 });

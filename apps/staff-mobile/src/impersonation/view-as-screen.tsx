@@ -50,7 +50,12 @@ export function ViewAsScreen() {
     ]),
   );
   const header = (
-    <BackBar back="Perfil" onBack={() => navigation.goBack()} title="Ver la app como…" />
+    <BackBar
+      tabletWidth={560}
+      back="Perfil"
+      onBack={() => navigation.goBack()}
+      title="Ver la app como…"
+    />
   );
 
   if (members.isPending) {
@@ -143,7 +148,7 @@ export function ViewAsScreen() {
       {/* S24's sheet (UX-002): the solid action, since starting is not destructive. */}
       <ConfirmationSheet
         busy={busy}
-        confirmLabel={`Ver como ${firstName}`}
+        confirmLabel={`Sí, ver como ${firstName}`}
         confirmTestID="view-as-confirm"
         onConfirm={() => void start()}
         onDismiss={() => setConfirming(null)}
@@ -168,8 +173,8 @@ const styles = StyleSheet.create({
   // S24: a 560 pt column on the tablet, the full width on a phone.
   content: {
     alignSelf: "center",
-    // 560 pt of text inside the scroller's own padding.
-    maxWidth: 600,
+    maxWidth: 560,
+    paddingHorizontal: 0,
     width: "100%",
   },
   screen: { paddingHorizontal: spacing.lg },
