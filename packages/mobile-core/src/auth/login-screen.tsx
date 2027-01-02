@@ -85,6 +85,7 @@ export function LoginScreen({
   // The address the last refusal was for.
   const [rejected, setRejected] = useState<string | null>(null);
   const [unanswered, setUnanswered] = useState(false);
+  const [sheetHeight, setSheetHeight] = useState(0);
   // Until the launch's own prompt answers, only the logo shows (canvas Main, iOS-1).
   const [autoPrompting, setAutoPrompting] = useState(biometricLock?.autoPrompt === true);
   // A development build mounts effects twice; the phone takes one prompt at a time.
@@ -157,7 +158,16 @@ export function LoginScreen({
           end never shows the ground beneath it (lower than the sheet's top). */}
       <View pointerEvents="none" style={styles.underlay}>
         {/* C01f: while the phone asks for a face, only the logo on the ground. */}
-        {autoPrompting ? null : <View style={styles.underlaySheet} />}
+        {autoPrompting ? null : (
+          <View
+            // Under the sheet's round corners: a short sheet (01Tw) showed them square.
+            style={[
+              styles.underlaySheet,
+              sheetHeight > 0 && { maxHeight: Math.max(0, sheetHeight - radii.band) },
+            ]}
+            testID="login-underlay-sheet"
+          />
+        )}
       </View>
       <FormScrollView
         contentContainerStyle={styles.content}
@@ -187,6 +197,7 @@ export function LoginScreen({
                   (teamAccess && tablet ? 52 : roomy ? spacing.xxxl : spacing.xl) + bottomInset,
               },
             ]}
+            onLayout={({ nativeEvent }) => setSheetHeight(nativeEvent.layout.height)}
             testID="login-sheet"
           >
             {notice === null ? null : (
