@@ -83,6 +83,7 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     grown = content + 68,
     movedTo?: number,
     asked = false,
+    touched = false,
   ) {
     const toEnd = jest
       .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
@@ -105,6 +106,7 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
       });
     await scrollTo(y);
     if (asked) scrollToTop(scroller.current, { animated: false });
+    if (touched) await fireEvent(list(), "touchStart", { nativeEvent: {} });
     await screen.rerender(scrolls[kind](true));
     await fireEvent(screen.getByTestId("undo-toast"), "layout", {
       nativeEvent: { layout: { height: 52, width: 358, x: 16, y: 700 } },
@@ -144,8 +146,16 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     expect(await notify(content, y, content + 68, undefined, true)).not.toHaveBeenCalled();
   });
 
-  it("moves up where all of it fits, asked to go to its top or not", async () => {
-    expect(await notify(600, 0, 668, undefined, true)).toHaveBeenCalledWith({ animated: true });
+  // Measured on a 914 pt Android: 711 of content in 731, until the notice's 64.
+  it("stays at the top it was asked to go to where all of it fitted", async () => {
+    expect(await notify(580, 0, 648, undefined, true)).not.toHaveBeenCalled();
+  });
+
+  // A form that showed its error at the top, and then «Guardar» pressed again.
+  it("moves up once the person touches the page that was asked to go to its top", async () => {
+    expect(await notify(580, 0, 648, undefined, true, true)).toHaveBeenCalledWith({
+      animated: true,
+    });
   });
 
   // «Comentario» (STB-017): «Guardar» ends the page, and the notice would cover it.

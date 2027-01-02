@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import type {
+  GestureResponderEvent,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -48,7 +49,7 @@ export function useTakeNoticeRoom(): (event: LayoutChangeEvent) => void {
   );
 }
 
-/** The scroll views asked to go to their top that have not said they are there yet. */
+/** The scroll views asked to go to their top, until someone touches or moves them. */
 const goingToTop = new WeakSet<ScrollView>();
 
 /**
@@ -72,7 +73,13 @@ export function scrollToTop(scroller: ScrollView | null, { animated }: { animate
  */
 export function useEndOverNotice(
   scrollerRef: RefObject<ScrollView | null>,
-  { onContentSizeChange, onLayout, onScroll, scrollEventThrottle }: ScrollViewProps = {},
+  {
+    onContentSizeChange,
+    onLayout,
+    onScroll,
+    onTouchStart,
+    scrollEventThrottle,
+  }: ScrollViewProps = {},
   enabled = true,
 ) {
   const room = useNoticeRoom();
@@ -84,11 +91,11 @@ export function useEndOverNotice(
   /** The content's height before the notice, while its end waits for the new room. */
   const covered = useRef<number | null>(null);
 
-  /** Asked to go up; where all of it fits there is no top to go to. */
-  const askedToTop = () =>
-    scrollerRef.current !== null &&
-    goingToTop.has(scrollerRef.current) &&
-    content.current > viewport.current + 1;
+  /** It counts where all of it fitted too: the notice's own room is what makes it scroll. */
+  const askedToTop = () => scrollerRef.current !== null && goingToTop.has(scrollerRef.current);
+  const forgetTop = () => {
+    if (scrollerRef.current !== null) goingToTop.delete(scrollerRef.current);
+  };
 
   useEffect(() => {
     const atEnd = offset.current + viewport.current >= content.current - room;
@@ -115,10 +122,7 @@ export function useEndOverNotice(
     },
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { y } = event.nativeEvent.contentOffset;
-      // There already, or moved down since.
-      if ((y <= 0 || y > offset.current) && scrollerRef.current !== null) {
-        goingToTop.delete(scrollerRef.current);
-      }
+      if (y > offset.current) forgetTop();
       // Where all of it fits there is no top to go back to: the iPhone's bounce ends at 0 too.
       if (y > 0) backAtTop.current = false;
       else if (offset.current > 0) backAtTop.current = content.current > viewport.current + 1;
@@ -128,6 +132,11 @@ export function useEndOverNotice(
         covered.current = null;
       }
       onScroll?.(event);
+    },
+    // What comes after a touch, such as «Guardar», is another notice.
+    onTouchStart: (event: GestureResponderEvent) => {
+      forgetTop();
+      onTouchStart?.(event);
     },
     scrollEventThrottle: scrollEventThrottle ?? 16,
   };
