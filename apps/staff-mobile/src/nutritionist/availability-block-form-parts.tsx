@@ -70,7 +70,12 @@ export function Pill({
       style={[styles.pill, chipStyles.box, fill && styles.fill, selected && chipStyles.boxSelected]}
     >
       {/* The same `pastilla` chosen or not: only the ground and the tone change. */}
-      <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
+      <Text
+        // Seven days in a narrow phone's row, as the day strip's (STA-044).
+        maxFontSizeMultiplier={fill ? 1.1 : undefined}
+        tone={selected ? "onDark" : "ink"}
+        variant="pastilla"
+      >
         {label}
       </Text>
     </Pressable>

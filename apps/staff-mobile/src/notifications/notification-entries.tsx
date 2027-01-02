@@ -151,6 +151,8 @@ export function NotificationEntries({
                 .filter(Boolean)
                 .join(" · ") || undefined
             }
+            // «Hace 2 horas» whole with large letters (STB-037).
+            detailWhole
             dot={entry.unreadCount > 0}
             icon={notificationIcon(entry.key)}
             key={entry.key}

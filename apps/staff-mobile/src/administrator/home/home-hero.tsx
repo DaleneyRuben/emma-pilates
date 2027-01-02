@@ -80,7 +80,7 @@ export function HomeHero({ allCalm, payments }: { allCalm: boolean; payments: Pa
       </View>
       <View style={[styles.review, tablet && styles.reviewTablet]}>
         <Text tone="onRose" variant="valor">
-          Confirmar
+          Revisar
         </Text>
         <Chevron size={16} tone="onRose" />
       </View>
