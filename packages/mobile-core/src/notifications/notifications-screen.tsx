@@ -55,12 +55,15 @@ function DeniedNotice() {
 
   return (
     // C19b, C19h: the kit aviso with the bell, «Abrir Ajustes» inside it.
-    <NoticeRow
-      action={{ label: "Abrir Ajustes", onPress: openSettings }}
-      icon="bell"
-      message="Las notificaciones están desactivadas."
-      testID="notifications-denied-notice"
-    />
+    // CLI-075: in the title's column, with the list empty too.
+    <TabletColumn width={640}>
+      <NoticeRow
+        action={{ label: "Abrir Ajustes", onPress: openSettings }}
+        icon="bell"
+        message="Las notificaciones están desactivadas."
+        testID="notifications-denied-notice"
+      />
+    </TabletColumn>
   );
 }
 
