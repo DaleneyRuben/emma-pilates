@@ -48,17 +48,20 @@ export function PlanRing({
           strokeWidth={ringStroke}
           testID="plan-ring-track"
         />
-        <Circle
-          cx={centre}
-          cy={centre}
-          fill="none"
-          r={ringRadius}
-          stroke={onRose ? colors.onEmphasis : colors.primary}
-          strokeDasharray={`${(share * circumference).toFixed(1)} ${circumference.toFixed(1)}`}
-          strokeLinecap="round"
-          strokeWidth={ringStroke}
-          testID="plan-ring-arc"
-        />
+        {/* As on Mi plan: with none left, the round ends of an arc of 0 drew a dot. */}
+        {share === 0 ? null : (
+          <Circle
+            cx={centre}
+            cy={centre}
+            fill="none"
+            r={ringRadius}
+            stroke={onRose ? colors.onEmphasis : colors.primary}
+            strokeDasharray={`${(share * circumference).toFixed(1)} ${circumference.toFixed(1)}`}
+            strokeLinecap="round"
+            strokeWidth={ringStroke}
+            testID="plan-ring-arc"
+          />
+        )}
       </Svg>
       {/* Audit row 38: the ring keeps its size, so its words do too; at the
           largest text size «21 de 24» would touch the stroke. */}
