@@ -84,9 +84,10 @@ export function BrowseEmptyState({
   today: string;
 }) {
   const filtered = classTypeName !== undefined;
-  // CLI-051: a low or narrow phone keeps the sentence and its button in sight.
+  // CLI-051: a low or narrow phone keeps the sentence and its button in sight,
+  // and the lowest (320 × 569) a sentence of two lines.
   const { height, width } = useWindowDimensions();
-  const figureSize = width < 360 || height < 700 ? 104 : 148;
+  const figureSize = height < 600 ? 72 : width < 360 || height < 700 ? 104 : 148;
   const nextWithType = useNextDayWithClassType({
     branchId,
     classTypeId,

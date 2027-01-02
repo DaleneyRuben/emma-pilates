@@ -77,6 +77,20 @@ describe("UndoToast with an action", () => {
     expect(onExpire).toHaveBeenCalledTimes(1);
   });
 
+  // STA-036 (device round, 320 pt): a basis alone let the title shrink to 104.
+  it("keeps the title wide enough for the action to take its own line", async () => {
+    const screen = await render(
+      <UndoToast
+        onAction={jest.fn()}
+        onExpire={jest.fn()}
+        title="Contacto anotado · Va a renovar"
+        variant="action"
+      />,
+    );
+
+    expect(screen.getByText(/^Contacto anotado/)).toHaveStyle({ minWidth: 140 });
+  });
+
   it("keeps «Deshacer» a link and closes from its X", async () => {
     const onExpire = jest.fn();
     const screen = await render(

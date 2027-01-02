@@ -27,8 +27,8 @@ export type StateScreenProps = {
    * disc, in place of the glyph. The board of each screen names the figure.
    */
   illustration?: number;
-  /** 148 draws it whole, 104 and 112 in that proportion, for the boards' smaller figures. */
-  figureSize?: 104 | 112 | 148;
+  /** 148 draws it whole, the others in that proportion, for the boards' smaller figures; 72 for a low phone. */
+  figureSize?: 72 | 104 | 112 | 148;
   /**
    * `centred` (the default) fills the space under the header and keeps the
    * block at its top; `middle` fills it too and holds the block in its
@@ -183,7 +183,7 @@ function discStyle(layout: StateScreenProps["layout"], size: 56 | 64) {
   return [styles.discBox, look, { borderRadius: size / 2, height: size, width: size }];
 }
 
-function figureStyle(size: 104 | 112 | 148) {
+function figureStyle(size: 72 | 104 | 112 | 148) {
   const width = (240 * size) / 148;
   return { height: width / illustrationAspect.empty, width };
 }

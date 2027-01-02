@@ -17,15 +17,17 @@ describe("Mi plan's ring", () => {
   });
 
   it.each([
-    [390, 208],
-    [320, 176],
-  ])("at %i pt wide measures %i", async (width, size) => {
+    [390, 208, 1.12],
+    // CLI-060: on the small ring two lines of words reach the stroke.
+    [320, 176, 1],
+  ])("at %i pt wide measures %i", async (width, size, words) => {
     jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1.3, height: 844, scale: 2, width });
     const screen = await render(<MiPlanRingView ring={ring} />);
 
     expect(screen.getByTestId("plan-ring-track", hidden).props.cx).toBe(size / 2);
     // It never grows, so neither does its count, and its words barely do.
     expect(screen.getByText("35").props.maxFontSizeMultiplier).toBe(1);
-    expect(screen.getByText("clases restantes").props.maxFontSizeMultiplier).toBe(1.12);
+    expect(screen.getByText("clases restantes").props.maxFontSizeMultiplier).toBe(words);
+    expect(screen.getByText("de 36").props.maxFontSizeMultiplier).toBe(words);
   });
 });

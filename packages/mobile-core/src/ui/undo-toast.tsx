@@ -126,8 +126,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.smLg,
   },
-  // Under this width the title gives the action its own line.
-  title: { flexBasis: 140, flexGrow: 1, flexShrink: 1 },
+  // Under this width the title gives the action its own line. The minimum
+  // is what parts them: a basis alone shrinks beside the action.
+  title: { flexBasis: 140, flexGrow: 1, flexShrink: 1, minWidth: 140 },
   toast: {
     ...shadows.hero,
     alignItems: "center",
