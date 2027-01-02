@@ -1,3 +1,4 @@
+import { Facts } from "../ui/facts";
 import { useContext, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { useIsNarrowViewport } from "../../shell/use-media-query";
@@ -81,10 +82,12 @@ export function SidePanel({
           ) : null}
           <SheetHeader className="max-md:mt-1.5 max-md:min-h-0 max-md:p-0 md:pr-20">
             <SheetTitle className="max-md:tipo-titulo-pagina">
-              {title}
+              <Facts>{title}</Facts>
             </SheetTitle>
             {description === undefined ? null : (
-              <SheetDescription>{description}</SheetDescription>
+              <SheetDescription>
+                <Facts>{description}</Facts>
+              </SheetDescription>
             )}
           </SheetHeader>
           {children}

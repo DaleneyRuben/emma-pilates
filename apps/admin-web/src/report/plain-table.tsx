@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { useIsNarrowViewport } from "../shell/use-media-query";
@@ -25,14 +26,7 @@ function JoinedFigures({
     const figure = figures[index] ?? null;
     return figure === null ? [] : [`${column} ${figure}`];
   });
-  return parts.map((part, index) => (
-    <span key={part}>
-      <span className="whitespace-nowrap">
-        {part}
-        {index < parts.length - 1 ? " ·" : ""}
-      </span>{" "}
-    </span>
-  ));
+  return <Facts>{parts.join(" · ")}</Facts>;
 }
 
 /**
@@ -94,7 +88,9 @@ export function PlainTable({
             joined ? (
               <tr key={key} className={rowClass}>
                 <td className="py-[11px]">
-                  <p className="tipo-titulo-fila">{name}</p>
+                  <p className="tipo-titulo-fila">
+                    <Facts>{name}</Facts>
+                  </p>
                   <p className={cn(total && "tipo-compacto-500")}>
                     <JoinedFigures columns={columns} figures={figures} />
                   </p>
@@ -105,7 +101,9 @@ export function PlainTable({
                 key={key}
                 className={cn(rowClass, total && "tipo-titulo-fila")}
               >
-                <td className="py-[11px] pr-4 wrap-break-word">{name}</td>
+                <td className="py-[11px] pr-4 wrap-break-word">
+                  <Facts>{name}</Facts>
+                </td>
                 {figures.map((figure, index) => cell(figure ?? "—", index))}
               </tr>
             ),

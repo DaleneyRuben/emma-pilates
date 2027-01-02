@@ -1,3 +1,4 @@
+import { Facts } from "../ui/facts";
 import { useContext, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { PageTabsContext } from "./page-tabs-context";
@@ -34,7 +35,9 @@ export function PageHeader({
           )}
           <h1 className="tipo-titulo-pagina text-texto">{title}</h1>
           {subtitle === undefined ? null : (
-            <p className="tipo-compacto text-texto">{subtitle}</p>
+            <p className="tipo-compacto text-texto">
+              <Facts>{subtitle}</Facts>
+            </p>
           )}
         </div>
         {actions === undefined ? null : (

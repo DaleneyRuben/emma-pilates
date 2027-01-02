@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -95,7 +96,7 @@ function PendingFreezes({ filter }: { filter: ReactNode }) {
         <>
           {narrow ? (
             <span className="block tipo-titulo-seccion">
-              {`${freeze.clientName} · pausa`}
+              <Facts>{`${freeze.clientName} · pausa`}</Facts>
             </span>
           ) : null}
           Solicitud de la clienta

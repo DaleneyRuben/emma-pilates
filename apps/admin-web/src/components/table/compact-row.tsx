@@ -66,18 +66,20 @@ export function CompactRow<Data>({
       onClick={onClick}
       detail={
         of("detail") === undefined ? undefined : (
-          <span className="[&>span:not(:empty)~span:not(:empty)]:before:content-['_·_'] [&>span>*]:inline [&>span>*>*]:inline [&>span>*>*+*]:before:content-['_·_']">
-            {of("detail")?.map(({ cell }) => {
-              const label = cell.column.columnDef.meta?.cardLabel;
-              return (
-                <span key={cell.id} className="empty:hidden">
-                  {label === undefined ? null : (
-                    <span data-card-label="">{`${label} `}</span>
-                  )}
-                  {render(cell)}
-                </span>
-              );
-            })}
+          <span className="datos [&>span>span:not(:empty)~span:not(:empty)]:before:absolute [&>span>span:not(:empty)~span:not(:empty)]:before:left-0 [&>span>span:not(:empty)~span:not(:empty)]:before:w-(--punto) [&>span>span:not(:empty)~span:not(:empty)]:before:text-center [&>span>span:not(:empty)~span:not(:empty)]:before:content-['·'] [&>span>span>*]:inline [&>span>span>*>*]:inline [&>span>span>*>*+*]:before:content-['_·_']">
+            <span>
+              {of("detail")?.map(({ cell }) => {
+                const label = cell.column.columnDef.meta?.cardLabel;
+                return (
+                  <span key={cell.id} className="empty:hidden">
+                    {label === undefined ? null : (
+                      <span data-card-label="">{`${label} `}</span>
+                    )}
+                    {render(cell)}
+                  </span>
+                );
+              })}
+            </span>
           </span>
         )
       }

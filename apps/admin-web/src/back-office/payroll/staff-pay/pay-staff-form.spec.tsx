@@ -116,8 +116,8 @@ describe("Sueldos › Personal › Pagar", () => {
       within(owed).getByText("9 evaluaciones × Bs 50 (1 faltó)"),
     ).toBeInTheDocument();
     expect(
-      within(owed).getByText("Mariana Paz · faltó").nextSibling,
-    ).toHaveTextContent("jue 5 nov");
+      within(owed).getByText("Mariana Paz · faltó").closest("li"),
+    ).toHaveTextContent("Mariana Paz · faltójue 5 nov");
     expect(within(owed).queryByText(/Inés Gil/)).not.toBeInTheDocument();
     await user.click(
       within(owed).getByRole("button", { name: "Ver las 9 evaluaciones" }),

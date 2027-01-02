@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type { MonthCostsDto, MonthResultDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -100,7 +101,7 @@ function GoalCards({ result }: { result: MonthResultDto }) {
           <p>Registra tus gastos del mes y te decimos cuánto falta cobrar.</p>
         ) : costs === undefined ? undefined : (
           <p>
-            {`Costos ${formatBolivianos(costs.registeredCentavos + costs.expectedCentavos)} · Impuesto ${formatBolivianos(costs.taxCentavos ?? 0)}`}
+            <Facts>{`Costos ${formatBolivianos(costs.registeredCentavos + costs.expectedCentavos)} · Impuesto ${formatBolivianos(costs.taxCentavos ?? 0)}`}</Facts>
           </p>
         )}
       </MoneyCard>

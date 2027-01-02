@@ -1,3 +1,4 @@
+import { Facts } from "../ui/facts";
 import { useId, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
@@ -20,7 +21,7 @@ export function PanelBlock({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 id={titleId} className="tipo-titulo-seccion">
-          {title}
+          <Facts>{title}</Facts>
         </h3>
         {/* 44 px to touch without pushing the title down. */}
         {action === undefined ? null : (
@@ -100,7 +101,7 @@ export function SummaryRow({
           wideLabel ? "min-w-0" : "max-w-[45%] shrink-0",
         )}
       >
-        {label}
+        <Facts>{label}</Facts>
       </dt>
       <dd
         className={cn(
@@ -110,7 +111,7 @@ export function SummaryRow({
           figure && "tabular",
         )}
       >
-        {children}
+        <Facts>{children}</Facts>
       </dd>
     </div>
   );

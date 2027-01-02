@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import { formatListDate } from "@pilates/api-contracts";
 import type { CashCloseHistoryDto, CashDayDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
@@ -60,7 +61,9 @@ function DayNotices({ days }: { days: CashDayDto[] }) {
     <NeutralNotice icon="info" still>
       {explained.map(({ day, reasons }) => (
         <span key={day.businessDate} className="block">
-          {[formatListDate(day.businessDate), ...reasons].join(" · ")}
+          <Facts>
+            {[formatListDate(day.businessDate), ...reasons].join(" · ")}
+          </Facts>
         </span>
       ))}
     </NeutralNotice>
@@ -124,7 +127,7 @@ function BranchCashCloses({
           />
           {query.data.days.length === 0 ? null : (
             <p className="tipo-secundario text-texto tabular">
-              {summary(query.data)}
+              <Facts>{summary(query.data)}</Facts>
             </p>
           )}
         </>

@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import type { ReactNode } from "react";
 import {
@@ -47,7 +48,7 @@ function CancelledRow({
     >
       <X size={16} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0 flex-1 tipo-secundario">
-        {`${boliviaParts(session.startsAt).time} · ${session.classTypeName} · ${causeShortLabel(cause)}`}
+        <Facts>{`${boliviaParts(session.startsAt).time} · ${session.classTypeName} · ${causeShortLabel(cause)}`}</Facts>
       </span>
     </button>
   );

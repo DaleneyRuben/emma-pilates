@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type { AdminPaymentDto } from "@pilates/api-contracts";
 import { useState } from "react";
 import { IconDisc } from "../components/ui/icon-disc";
@@ -44,7 +45,7 @@ export function PaymentSheet({
         <SheetHandle />
         <SheetTitle className="pr-10">{payment.clientName}</SheetTitle>
         <SheetDescription className="tipo-cuerpo">
-          {`${payment.planName} · ${formatBolivianos(payment.amountDueCentavos)}`}
+          <Facts>{`${payment.planName} · ${formatBolivianos(payment.amountDueCentavos)}`}</Facts>
         </SheetDescription>
         <ul className="flex flex-col lineas-suaves [--linea-desde:50px] rounded-tarjeta border border-borde px-4">
           {paymentActions(payment).map(

@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { formatDateTime } from "@pilates/api-contracts";
 import type {
   AdminFeedbackDto,
@@ -78,7 +79,7 @@ export function FeedbackPanel({
     >
       <SidePanelBody>
         <p className="tipo-etiqueta text-texto">
-          {`${typeLabels[feedback.type]} · ${appLabels[feedback.app]}`}
+          <Facts>{`${typeLabels[feedback.type]} · ${appLabels[feedback.app]}`}</Facts>
         </p>
         <blockquote className="rounded-tarjeta border border-borde bg-superficie-hundida p-3.5 tipo-cuerpo whitespace-pre-wrap text-texto">
           {`«${feedback.text}»`}

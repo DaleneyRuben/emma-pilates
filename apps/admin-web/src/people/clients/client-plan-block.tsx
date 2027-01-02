@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import {
   type AdminClientDetailDto,
   formatListDate,
@@ -81,7 +82,7 @@ export function ClientPlanBlock({
       {startsLater || view.nextSubscription == null ? null : (
         <SummaryRows>
           <SummaryRow label="Próximo plan">
-            {`${view.nextSubscription.planName} · empieza el ${formatListDate(view.nextSubscription.startsOn)}`}
+            <Facts>{`${view.nextSubscription.planName} · empieza el ${formatListDate(view.nextSubscription.startsOn)}`}</Facts>
           </SummaryRow>
         </SummaryRows>
       )}
