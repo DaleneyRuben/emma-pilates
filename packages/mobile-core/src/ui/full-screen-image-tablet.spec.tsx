@@ -1,6 +1,9 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
 import { Dimensions, StyleSheet } from "react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FullScreenImage } from "./full-screen-image";
@@ -95,6 +98,49 @@ describe("FullScreenImage on a tablet", () => {
 
     const image = StyleSheet.flatten(screen.getByLabelText("Imagen").props.style);
     expect(Math.floor(Number(image.width))).toBe(586);
+  });
+
+  // A receipt as long as two phones, on a tablet held sideways: 150 wide, it could not be read.
+  it("scrolls a very long receipt at its phone's width", async () => {
+    const screen = await open(sideways, {
+      aspectRatio: 0.25,
+      centred: true,
+      framed: true,
+      note: "Revisa el monto.",
+      onRatio: jest.fn(),
+    });
+    await fireEvent(screen.getByText("Comprobante"), "layout", laidOut(38, 1132));
+    await fireEvent(screen.getByText("Revisa el monto."), "layout", laidOut(48, 300));
+
+    expect(screen.getByLabelText("Imagen")).toHaveStyle({ width: 236 });
+  });
+
+  it("stops a zoomed receipt at its own sides", async () => {
+    const screen = await open(sideways);
+    await fireEvent(screen.getByLabelText("Imagen"), "load", {
+      nativeEvent: { source: { height: 1000, width: 708 } },
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    await fireEvent(
+      screen.getByTestId("full-screen-image-zoom"),
+      "layout",
+      laidOut(sideways.height, sideways.width),
+    );
+    await act(() =>
+      fireGestureHandler(getByGestureTestId("full-screen-image-zoom-double-tap"), [
+        { state: State.BEGAN, x: 100, y: 300 },
+        { state: State.ACTIVE, x: 100, y: 300 },
+        { state: State.END, x: 100, y: 300 },
+      ]),
+    );
+
+    const parts = getAnimatedStyle(screen.getByTestId("full-screen-image-zoom-content"))
+      .transform as unknown as readonly Record<string, number>[];
+    const scale = parts.find((part) => "scale" in part)!.scale!;
+    const x = parts.find((part) => "translateX" in part)!.translateX!;
+    expect(scale).toBeGreaterThan(1);
+    // The picture, 489 wide, reaches both sides of the page.
+    expect(Math.abs(x)).toBeLessThanOrEqual(Math.max(0, (489.3 * scale - 1180) / 2) + 1);
   });
 
   // A QR keeps its size (2027-01-01): it has no small print to read.
