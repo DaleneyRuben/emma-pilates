@@ -21,6 +21,10 @@ describe("wholeFigures", () => {
     ["Revisamos la falla del Reformer 3.", "Revisamos la falla del Reformer_3."],
     ["Calle 12 esquina Sucre", "Calle 12 esquina Sucre"],
     ["Palomar 3", "Palomar 3"],
+    ["¡Tu primera clase es el jue 7 ene! ✨", "¡Tu primera clase es el jue_7_ene!_✨"],
+    ["Reformer · 09:00 – 10:00", "Reformer · 09:00_–_10:00"],
+    ["Envíalo hasta mañana a las 08:00", "Envíalo hasta mañana a_las_08:00"],
+    ["Va a las clases", "Va a las clases"],
   ])("ties the figures of %p", (text, tied) => {
     expect(seen(wholeFigures(text))).toBe(tied);
   });

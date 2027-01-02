@@ -19,8 +19,14 @@ const pairs: readonly RegExp[] = [
   new RegExp(`((?:^|[^a-záéíóúñ])(?:${weekdays})) (?=\\d)`, "gi"),
   // «Reformer 3»: a piece of equipment and its number.
   /(Reformer|Cadillac|Silla) (?=\d)/gi,
-  // «¡Llevas 2 clases esta semana! 💪»: a drawing never stands alone on a line.
-  /(\S) (?=[\ud83c-\ud83e])/g,
+  // «¡Llevas 2 clases esta semana! 💪», «¡Tu primera clase es hoy! ✨»: a drawing never stands alone on a line.
+  /(\S) (?=[\ud83c-\ud83e\u2728])/g,
+  // «09:00 – 10:00»
+  /(\d:\d\d) (?=– \d)/g,
+  /(\d:\d\d[ \u00a0]–) (?=\d)/g,
+  // «a las 08:00»
+  /(\ba las?) (?=\d)/g,
+  /(\ba) (?=las?\u00a0\d)/g,
 ];
 /** «1 de 2», «20 de enero» */
 const ofPair = new RegExp(`(\\d) de (?=\\d|(?:${months})${wordEnd})`, "gi");
