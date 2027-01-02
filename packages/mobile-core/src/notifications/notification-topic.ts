@@ -20,6 +20,8 @@ const byType: Readonly<Record<string, GlyphName>> = {
   plan_pause_ended: "circlePause",
   client_plan_pause: "circlePause",
   guest_pass_reward: "gift",
+  // C19p: «¡Empezó la preventa de Emma Pilates Studio!».
+  presale_started: "gift",
   subscription_expiring: "hourglass",
   classes_ran_out: "hourglass",
   founder_discount_ending: "tag",

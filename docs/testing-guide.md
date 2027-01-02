@@ -12562,7 +12562,7 @@ F. **Comentarios (E-F18, E-F25, E-F26).** As Paola, Perfil › «Comentarios»
 G. **One comment (E-F19).** The detail shows who sent it («Clienta · email»),
    the type, the text, «App de clientas · 1.1.0 · iOS 26.2», «Enviado» with the
    day and time, «Estado» (Nuevo, Revisado, Resuelto) and «Qué cambiamos»,
-   the internal note, a box tall enough for several lines. «Guardar» triages it like the admin web (Test 80): the
+   the internal note. «Guardar» triages it like the admin web (Test 80): the
    web shows the same status and note, and `system.audit_records` holds
    `feedback.triaged`.
 
@@ -13028,19 +13028,19 @@ D. **A phone without biometrics** that never had them shows no switch, as
    before.
 E. **Android without a fingerprint.** On a phone that had one and no longer
    does, the switch stays; tapping it shows «Tu huella no está disponible»
-   on the brand's white card in the middle of the screen, not Android's alert
-   (boards E-F01i and C18h7), with **Abrir ajustes**, which opens the security
-   settings, and **Ahora no**. Android's back button closes it as **Ahora no**.
+   with **Abrir ajustes**, which opens the security settings, and **Ahora no**,
+   on the brand's centred white card (E-F01i, C18h7), not the phone's own
+   alert. Android back and a tap outside close it as **Ahora no**.
 F. **iPhone: «No permitir» (a real iPhone only).** On a fresh install, sign in,
    tap **Usar Face ID** and answer **No permitir** to «¿Permitir que Emma
    Pilates use Face ID?». Perfil still shows **Entrar con Face ID**; tapping
-   it shows, on the same card, «Face ID está desactivado» / «Permite que la app
-   lo use en Ajustes.» with **Ahora no** and **Abrir Ajustes**, which
+   it shows «Face ID está desactivado» / «Para entrar con Face ID, permite que
+   la app lo use en Ajustes.» with **Ahora no** and **Abrir Ajustes**, which
    opens **Ajustes › Emma Pilates**. Turn **Face ID** on there and come back:
    the switch now asks for Face ID and turns on (B).
 G. **iPhone: Face ID locked out or not set up.** With the switch off, set
    **Features › Face ID › Enrolled** off and come back to the app. The switch
-   stays; tapping it shows the card «Face ID no está disponible» / «Revisa Face ID en
+   stays; tapping it shows «Face ID no está disponible» / «Revisa Face ID en
    los ajustes del iPhone e intenta de nuevo.» with **Entendido** only, and
    the switch stays off. Enrol Face ID again.
 
@@ -15169,7 +15169,7 @@ F. **The preventa push (C19p).** Make one Plan visible (Planes › «Mostrar»).
    Within a minute each Client who asked (and still has an open Account) gets
    «¡Empezó la preventa de Emma Pilates Studio!» / «Ya puedes elegir tu plan
    en la app.», with sound and with that text on the lock screen; tapping it
-   opens Elige tu plan. Notificaciones keeps it with
+   opens Elige tu plan. Notificaciones keeps it, with a gift and
    «Ver los planes». Hide and show the Plan again: nobody gets it twice. A
    Client who asks after the Plan is visible gets it within a minute. A closed
    account gets nothing. `booking.presale_interests.notified_at` is set for
