@@ -190,8 +190,11 @@ describe("Pagos · Revisados (follow-up 329)", () => {
     });
 
     const observed = await screen.findByTestId("reviewed-payment-payment-valeria");
+    // E-D02d: the hour goes with who said so, never alone on a line.
     expect(
-      within(observed).getByText(/^El dinero no llegó · Andrea · \d\d:\d\d$/),
+      within(observed).getByText(/^El dinero no llegó · Andrea\u00a0·\u00a0\d\d:\d\d$/, {
+        normalizer: (text) => text,
+      }),
     ).toBeOnTheScreen();
     expect(within(observed).getByText("Esperando nuevo comprobante")).toBeOnTheScreen();
     // Tester BUG8: the long tag sits under the text, so the name keeps its width.

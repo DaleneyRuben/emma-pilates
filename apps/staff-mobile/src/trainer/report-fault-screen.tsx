@@ -169,7 +169,7 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
       }
       setSent(
         byQuantity || piece === null
-          ? `el daño de ${shown.name} (${damaged})`
+          ? `el daño de ${shown.name}\u00a0(${damaged})`
           : `la falla ${ofUnit(piece)}`,
       );
     } catch {

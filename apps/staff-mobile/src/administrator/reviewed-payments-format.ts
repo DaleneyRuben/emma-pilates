@@ -1,6 +1,7 @@
 import { type DecidedPaymentDto, formatListDate } from "@pilates/api-contracts";
 import { boliviaCivilDate, formatStartTime } from "@pilates/mobile-core";
 
+import { tied } from "../ui/tied";
 import { firstName } from "../notifications/review-notices";
 
 export type ReviewedDay = { heading: string; payments: DecidedPaymentDto[] };
@@ -47,9 +48,8 @@ export function decisionLine(payment: DecidedPaymentDto): string {
   if (payment.outcome === "voided") return `Anulado${by(payment.voidedByName)}`;
   if (payment.paused === true && payment.observedAt !== undefined) {
     const first = firstName(payment.observedByName ?? null);
-    return ["El dinero no llegó", first, formatStartTime(payment.observedAt)]
-      .filter((part) => part !== "")
-      .join(" · ");
+    const who = [first, formatStartTime(payment.observedAt)].filter((part) => part !== "");
+    return `El dinero no llegó · ${tied(who.join(" · "))}`;
   }
   const verb = payment.outcome === "rejected" ? "Rechazado" : "Confirmado";
   return `${verb}${by(payment.decidedByName)} · ${formatStartTime(payment.decidedAt)}`;

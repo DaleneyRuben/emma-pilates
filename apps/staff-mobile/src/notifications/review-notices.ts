@@ -5,6 +5,7 @@ import {
 } from "@pilates/api-contracts";
 import { formatCancellationDeadline, formatNotificationTime } from "@pilates/mobile-core";
 
+import { tied } from "../ui/tied";
 import { noticeWords } from "./notice-lines";
 
 /** R10: what happened, the facts under it, then the moment. */
@@ -52,7 +53,7 @@ function shortDays(startsOn: string | null, endsOn: string | null): string | nul
     start.getUTCMonth() === end.getUTCMonth()
       ? `${start.getUTCDate()}`
       : `${start.getUTCDate()} ${month(start)}`;
-  return `${first} al ${end.getUTCDate()} ${month(end)}`;
+  return tied(`${first} al ${end.getUTCDate()} ${month(end)}`);
 }
 
 /**
