@@ -15167,7 +15167,7 @@ F. **The preventa push (C19p).** Make one Plan visible (Planes › «Mostrar»).
    Within a minute each Client who asked (and still has an open Account) gets
    «¡Empezó la preventa de Emma Pilates Studio!» / «Ya puedes elegir tu plan
    en la app.», with sound and with that text on the lock screen; tapping it
-   opens Elige tu plan. Notificaciones keeps it with
+   opens Elige tu plan. Notificaciones keeps it, with a gift and
    «Ver los planes». Hide and show the Plan again: nobody gets it twice. A
    Client who asks after the Plan is visible gets it within a minute. A closed
    account gets nothing. `booking.presale_interests.notified_at` is set for
