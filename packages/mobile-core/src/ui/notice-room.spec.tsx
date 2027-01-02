@@ -185,6 +185,13 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     });
   });
 
+  // Without the keyboard it still scrolls a little: «Guardar» is at its end.
+  it("moves up over the last button she touches back at the top", async () => {
+    expect(await notify(640, 0, 708, undefined, false, true, true)).toHaveBeenCalledWith({
+      animated: true,
+    });
+  });
+
   it("does not follow rows that come in with the notice", async () => {
     expect(await notify(900, 300, 1400)).not.toHaveBeenCalled();
   });
