@@ -87,7 +87,7 @@ export function StaffReferralCodeScreen() {
           />
           <RowCard heading="Cómo funciona" inset="fact" headingRoom={spacing.xxs}>
             {steps.map((step, index) => (
-              <View key={step} style={styles.row}>
+              <View key={step} style={styles.row} testID="referral-step">
                 <Text style={styles.number} variant="cifra">
                   {String(index + 1)}
                 </Text>

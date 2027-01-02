@@ -1,5 +1,5 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { Alert, Linking, Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 
 import { MobileIdentityProvider } from "../auth/identity-provider";
 import type { SessionManager } from "../auth/session-manager";
@@ -137,7 +137,6 @@ describe("BiometricSwitchRow", () => {
   // Owner, TestFlight 1.3.0: iOS refuses Face ID to an app whose permission
   // is off, and only Settings turns it back on.
   it("sends to Settings when iOS no longer lets the app use Face ID", async () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined);
     const manager = managerWith({
       canUseBiometrics: () => false,
@@ -152,18 +151,51 @@ describe("BiometricSwitchRow", () => {
 
     expect(manager.enableBiometrics).not.toHaveBeenCalled();
     expect(toggle).not.toBeChecked();
-    const [title, message, buttons] = alert.mock.calls[0]!;
-    expect(title).toBe("Face ID está desactivado");
-    expect(message).toBe("Permite que la app lo use en Ajustes.");
-    const open = buttons?.find((button) => button.text === "Abrir Ajustes");
-    open?.onPress?.();
+    expect(screen.getByText("Face ID está desactivado")).toBeOnTheScreen();
+    expect(screen.getByText("Permite que la app lo use en Ajustes.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Abrir Ajustes" }));
     expect(openSettings).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Face ID está desactivado")).toBeNull();
+  });
+
+  // Boards E-F01i and C18h7: the brand's card in the middle, not Android's alert.
+  it("says on the brand's card that no fingerprint is saved, and opens the security settings", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const sendIntent = jest.spyOn(Linking, "sendIntent").mockResolvedValue(undefined);
+    const screen = await renderRow(
+      managerWith({
+        canUseBiometrics: () => false,
+        isBiometricRefusedBySystem: jest.fn().mockResolvedValue(true),
+      }),
+    );
+    const press = async () =>
+      fireEvent.press(await screen.findByRole("switch", { name: "Entrar con huella" }));
+    const title = "Tu huella no está disponible";
+
+    await press();
+    expect(screen.getByText(title)).toBeOnTheScreen();
+    expect(
+      screen.getByText("Guarda una en los ajustes de seguridad del celular."),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId("alert-card")).toHaveStyle({ borderRadius: 24, maxWidth: 342 });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Ahora no" }));
+    expect(screen.queryByText(title)).toBeNull();
+    // Android's back button answers «Ahora no» too.
+    await press();
+    await fireEvent(screen.getByTestId("alert-card-modal"), "requestClose");
+    expect(screen.queryByText(title)).toBeNull();
+    expect(sendIntent).not.toHaveBeenCalled();
+
+    await press();
+    await fireEvent.press(screen.getByRole("button", { name: "Abrir ajustes" }));
+    expect(sendIntent).toHaveBeenCalledWith("android.settings.SECURITY_SETTINGS");
+    expect(screen.queryByText(title)).toBeNull();
   });
 
   // Review of PR #399: a Face ID locked out or no longer set up is not the
   // app's permission, so Settings for the app would not help.
   it("says Face ID is unavailable when the app's permission is not the reason", async () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const manager = managerWith({
       canUseBiometrics: () => false,
       wasBiometricSupportSeen: jest.fn().mockResolvedValue(true),
@@ -176,9 +208,12 @@ describe("BiometricSwitchRow", () => {
     });
 
     expect(manager.enableBiometrics).not.toHaveBeenCalled();
-    const [title, message, buttons] = alert.mock.calls[0]!;
-    expect(title).toBe("Face ID no está disponible");
-    expect(message).toBe("Revisa Face ID en los ajustes del iPhone e intenta de nuevo.");
-    expect(buttons?.map((button) => button.text)).toEqual(["Entendido"]);
+    expect(screen.getByText("Face ID no está disponible")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Revisa Face ID en los ajustes del iPhone e intenta de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ahora no" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Entendido" }));
+    expect(screen.queryByText("Face ID no está disponible")).toBeNull();
   });
 });
