@@ -52,7 +52,7 @@ describe("the compact phone card", () => {
     // Inner lines of a cell get their own separator element; a label leads
     // its figure; an empty cell adds nothing.
     expect(detail.textContent).toBe("8 clasesEmpieza el 03/11/2026Dif. Bs 10");
-    expect(detail.querySelectorAll(":scope > span > span")).toHaveLength(3);
+    expect(detail.querySelectorAll(".datos > span > span")).toHaveLength(3);
     expect(detail.querySelector("[data-card-label]")).toHaveTextContent("Dif.");
   });
 

@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { PendingExpenseDto } from "@pilates/api-contracts";
 import { useState } from "react";
@@ -126,7 +127,9 @@ export function ExpensePaymentForm({
         <SidePanelBody>
           <FormErrorSummary />
           <p className="tipo-secundario text-texto">
-            {name} de {monthName(month)} · Sucursal {branch.name}
+            <Facts>
+              {name} de {monthName(month)} · Sucursal {branch.name}
+            </Facts>
           </p>
           <AmountAndDateFields />
           {line === "" ? null : (

@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import type { PayStatementLineDto } from "@pilates/api-contracts";
 import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { formatBolivianos } from "../../lib/money";
@@ -71,7 +72,9 @@ export function StatementLines({
             key={`${concept.key}-${index}`}
             className="flex items-center justify-between gap-3 py-3"
           >
-            <span className="min-w-0 tipo-titulo-fila">{line.detail}</span>
+            <span className="min-w-0 tipo-titulo-fila">
+              <Facts>{line.detail}</Facts>
+            </span>
             <span className="tipo-compacto-500 whitespace-nowrap tabular">
               {formatBolivianos(line.amountCentavos)}
             </span>

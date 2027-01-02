@@ -1,3 +1,4 @@
+import { Facts } from "../ui/facts";
 import { ChevronRight } from "../ui/icons";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
@@ -114,7 +115,7 @@ export function ListRow({
               avatar !== undefined && "[&_[data-photo]]:hidden",
             )}
           >
-            {title}
+            <Facts>{title}</Facts>
           </span>
           {detail === undefined && lines.length === 0 ? null : (
             <span
@@ -122,7 +123,11 @@ export function ListRow({
               className="flex max-w-full flex-col gap-px break-words"
             >
               {detail ??
-                lines.map((line, index) => <span key={index}>{line}</span>)}
+                lines.map((line, index) => (
+                  <span key={index}>
+                    <Facts>{line}</Facts>
+                  </span>
+                ))}
             </span>
           )}
           {phone && tag !== null ? <span className="mt-1">{tag}</span> : null}

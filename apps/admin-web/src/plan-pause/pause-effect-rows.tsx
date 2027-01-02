@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { IconDisc } from "../components/ui/icon-disc";
 import { cn } from "../lib/cn";
 import type { PauseEffect } from "./pause-effects";
@@ -34,7 +35,7 @@ export function PauseEffectRows({
           key={`${index}-${detail}`}
           className="tipo-secundario text-texto tabular"
         >
-          {detail}
+          <Facts>{detail}</Facts>
         </dd>
       ))}
     </div>

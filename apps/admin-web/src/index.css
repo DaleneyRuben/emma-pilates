@@ -279,6 +279,59 @@
 }
 
 /*
+ * Facts joined with « · » (`Facts`, `CompactRow`): each one stays whole and a
+ * line parts between two. The dot goes before its fact, and the one that
+ * starts a line falls outside the left edge, where it is clipped.
+ */
+@utility datos {
+  --punto: 0.8em;
+
+  display: block;
+  overflow-x: clip;
+
+  & > span {
+    display: block;
+    margin-left: calc(-1 * var(--punto));
+  }
+
+  & > span > :not(:empty) {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    padding-left: var(--punto);
+    vertical-align: top;
+  }
+
+  & > span > * > [data-dot] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--punto);
+    text-align: center;
+  }
+}
+
+/* The same on a line set to the right: the dot ends its fact. */
+@utility datos-al-final {
+  & > span {
+    margin-right: calc(-1 * var(--punto));
+    margin-left: 0;
+  }
+
+  & > span > :not(:empty) {
+    padding-right: var(--punto);
+    padding-left: 0;
+  }
+
+  & > span > * > [data-dot] {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: auto;
+  }
+}
+
+/*
  * With `fila-de-campos`, three fields on a phone narrower than 375 px: the
  * first on its own line, the other two side by side, and each error under
  * its whole line.

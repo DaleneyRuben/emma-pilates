@@ -1,3 +1,4 @@
+import { Facts } from "../../../components/ui/facts";
 import type {
   PayStatementLineDto,
   StaffPayRowDto,
@@ -44,7 +45,9 @@ export function OwedBlock({ row }: { row: StaffPayRowDto }) {
         <p className="tipo-cifra-grande whitespace-nowrap tabular">
           {formatBolivianos(row.statement.totalCentavos)}
         </p>
-        <p className="tipo-secundario">{owedSummary(row, { missed: true })}</p>
+        <p className="tipo-secundario">
+          <Facts>{owedSummary(row, { missed: true })}</Facts>
+        </p>
       </div>
       {shown.length === 0 ? null : (
         <ul
@@ -69,7 +72,9 @@ export function OwedBlock({ row }: { row: StaffPayRowDto }) {
                   <Glyph size={20} aria-hidden="true" />
                 </IconDisc>
                 <span className="flex min-w-0 flex-col gap-px">
-                  <span className="tipo-titulo-fila break-words">{who}</span>
+                  <span className="tipo-titulo-fila break-words">
+                    <Facts>{who}</Facts>
+                  </span>
                   <span className="tipo-secundario tabular">{day}</span>
                 </span>
               </li>

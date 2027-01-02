@@ -1,5 +1,6 @@
+import { Facts } from "../../components/ui/facts";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import {
   LoadingNotice,
   QueryFailure,
@@ -33,7 +34,9 @@ export function ClientFileItem({
       {lead}
       <span className="flex min-w-0 flex-1 flex-col gap-px">
         {title}
-        {children}
+        {Children.map(children, (line) => (
+          <Facts>{line}</Facts>
+        ))}
       </span>
       {aside}
     </>

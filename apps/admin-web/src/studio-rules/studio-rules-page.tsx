@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { PageHeader } from "../components/page/page-header";
@@ -37,7 +38,9 @@ function RuleCard({
         <h2 id={titleId} className="tipo-titulo-seccion text-texto">
           {title}
         </h2>
-        <p className="tipo-secundario text-texto">{note}</p>
+        <p className="tipo-secundario text-texto">
+          <Facts>{note}</Facts>
+        </p>
       </div>
       <SummaryRows bare>
         {rules.map((rule) => (
@@ -89,7 +92,7 @@ export function StudioRulesPage() {
                   Puedes cambiar
                 </h2>
                 <p className="tipo-secundario text-texto">
-                  {versionLine(settings.data)}
+                  <Facts>{versionLine(settings.data)}</Facts>
                 </p>
               </div>
               <StudioRulesForm

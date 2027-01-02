@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import { useId, useState } from "react";
 import { IconDisc } from "../../components/ui/icon-disc";
 import { Wrench } from "../../components/ui/icons";
@@ -34,7 +35,7 @@ function TypeCard({
         <div className="flex min-w-0 flex-1 flex-col break-words">
           <p className="tipo-titulo-fila">{type.name}</p>
           <p className="tipo-secundario tabular">
-            {`${trackingLabel[type.tracking]} · ${total} en total · ${working} funcionando`}
+            <Facts>{`${trackingLabel[type.tracking]} · ${total} en total · ${working} funcionando`}</Facts>
           </p>
         </div>
         {/* Open, each unit says its own. */}

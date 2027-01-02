@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { formatDateTime } from "@pilates/api-contracts";
 import type {
   AdministratorSessionAvailabilityDto,
@@ -173,7 +174,9 @@ export function SessionPanel({
                     aria-hidden="true"
                     className="mt-0.5 shrink-0"
                   />
-                  {occupancy}
+                  <span className="min-w-0">
+                    <Facts>{occupancy}</Facts>
+                  </span>
                 </>
               ),
               status: statusTag,

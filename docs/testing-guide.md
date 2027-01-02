@@ -16645,3 +16645,13 @@ JavaScript only. Check on a phone and on an upright and a lying tablet.
 A. **Side margins.** Perfil › **Ver la app como…**: «El equipo» and the people start under the title, and a failure's notice keeps the same margin.
 B. **One column on a tablet (R01).** **Cambiar contraseña**: the fields and the button stand under the title, in the centred column. The way back and the title start where the column does in **Pausa por salud** opened on its own, in a pay of Mis pagos and in a **Comentario** that could not load, and in **Fallas de equipos › Resueltas**. Beside a list they start at the panel's edge. In **Fallas de equipos**, after changing the branch, a tap on an open fault opens it beside the list.
 C. **Nothing alone on a line.** «3 sucursales» in Caja de hoy on a tablet, «Balones (2)» after reporting a fault, the hour in the question that cancels a booking, «5 al 18 ene» in a pause to review, «jue 5 nov · 19:40» under an uploaded invoice and «Paola · 09:00» in «El dinero no llegó» stay whole.
+
+## Test 311: lines joined with « · » on the admin web (owner approved 2027-01-02)
+
+Web only. Check in a browser 360 and 320 points wide, then on a laptop.
+
+A. **Lists.** In Caja, Planes, Comentarios, Referidos, Pagos, Sueldos, Pausas and a client's file, a line that does not fit parts between two facts: «Esperado Bs 1.340 · contado Bs 1.340», then «diferencia Bs 0» under it. No line ends or starts with « · », and «Android 14», «iOS 18.2» and a date stay whole.
+B. **Titles and panels.** The same under the titles of Horario, Equipos and Insumos, in a class's panel, in a file of an invoice, and in the faults of Equipos.
+C. **Values on the right.** In Reglas del estudio, «40 lugares», «15 % de descuento» and «se pierde con más de 7 días sin plan» stand one under the other, ending at the right edge.
+D. **Long facts.** A fact wider than the whole line wraps inside it, and nothing passes the edge of the page.
+E. **Laptop.** A line that fits reads as before, with its dots.

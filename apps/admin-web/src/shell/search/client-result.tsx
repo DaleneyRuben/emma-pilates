@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import { classCountLabel, type AdminClientDto } from "@pilates/api-contracts";
 import { ChevronRight } from "../../components/ui/icons";
 import { ClientPhoto } from "../../components/client-photo";
@@ -33,7 +34,7 @@ export function ClientResult({ client }: { client: AdminClientDto }) {
           {client.name}
         </span>
         <span className="tipo-secundario text-texto tabular min-[375px]:truncate">
-          {clientLine(client)}
+          <Facts>{clientLine(client)}</Facts>
         </span>
       </span>
       <ChevronRight
