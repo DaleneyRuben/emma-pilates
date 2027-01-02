@@ -116,6 +116,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
               setSaved(false);
               setNote(text);
             }}
+            style={styles.note}
             value={note}
           />
           {failed ? (
@@ -224,6 +225,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   facts: { ...surfaces.card, overflow: "hidden" },
+  // E-F19: a note of several lines.
+  note: { minHeight: 112 },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },

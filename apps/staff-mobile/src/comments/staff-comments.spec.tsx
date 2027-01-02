@@ -180,6 +180,9 @@ describe("Comentarios in the Staff app", () => {
     expect(screen.queryByTestId("comment-fact-hairline")).toBeNull();
     // E-F19: no «Ej.:» placeholder in «Qué cambiamos».
     expect(screen.getByLabelText("Qué cambiamos")).not.toHaveProp("placeholder");
+    // E-F19, E-F18T: a tall note of several lines.
+    expect(screen.getByLabelText("Qué cambiamos")).toHaveProp("multiline", true);
+    expect(screen.getByLabelText("Qué cambiamos")).toHaveStyle({ minHeight: 112 });
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
     await fireEvent.changeText(
       screen.getByLabelText("Qué cambiamos"),
