@@ -110,9 +110,7 @@ describe("Assistant new Client acquisition (S05)", () => {
     await openForm(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
-    expect(
-      await screen.findByRole("alert", { name: "Elige cómo nos conociste." }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("alert", { name: "Elige cómo nos conoció." })).toBeOnTheScreen();
     expect(invited).not.toHaveBeenCalled();
   });
 
