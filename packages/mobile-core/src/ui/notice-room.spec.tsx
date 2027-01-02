@@ -120,8 +120,12 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     expect(await notify(640, 40, 708, 0)).not.toHaveBeenCalled();
   });
 
-  it("moves up where the page barely scrolls and nobody moved it", async () => {
-    expect(await notify(640, 0)).toHaveBeenCalledWith({ animated: true });
+  // «Comentario» (STB-017): «Guardar» ends the page, and the notice would cover it.
+  it.each([
+    { found: "nobody moved it", y: 0 },
+    { found: "it was at its end", y: 40 },
+  ])("moves up where the page barely scrolls and $found", async ({ y }) => {
+    expect(await notify(640, y)).toHaveBeenCalledWith({ animated: true });
   });
 
   it("does not follow rows that come in with the notice", async () => {
