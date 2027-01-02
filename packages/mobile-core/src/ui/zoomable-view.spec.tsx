@@ -14,7 +14,7 @@ const transformValue = (screen: Awaited<ReturnType<typeof render>>, key: string)
 
 async function renderZoom(
   onZoomChange = jest.fn(),
-  content: { contentHeight?: number; gutter?: number } = {},
+  content: { contentHeight?: number; contentWidth?: number } = {},
 ) {
   const screen = await render(
     <ZoomableView {...content} onZoomChange={onZoomChange} testID="photo-zoom">
@@ -143,7 +143,7 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
   // UI audit, CLI-068: the promotion grows into the viewer's whole body, and
   // its picture, shorter than that, still stops at its own edges.
   it("pans content shorter than its view only as far as the content's edges", async () => {
-    const { screen } = await renderZoom(jest.fn(), { contentHeight: 300, gutter: 25 });
+    const { screen } = await renderZoom(jest.fn(), { contentHeight: 300, contentWidth: 250 });
     await doubleTap();
 
     // At 2× the 250 × 300 picture hides 100 pt past each side of a 300 × 400 view.
@@ -160,6 +160,18 @@ describe.each(["ios", "android"] as const)("the image zoom on %s", (os) => {
 
     await growTo(screen, 800);
     await waitFor(() => expect(transformValue(screen, "translateY")).toBeCloseTo(0));
+  });
+
+  // A promotion on a tablet held sideways: the view widens once it is zoomed.
+  it("keeps the point she tapped where the view widens under the zoom", async () => {
+    const { screen } = await renderZoom(jest.fn(), { contentWidth: 300 });
+    await doubleTap(10, 200);
+    expect(transformValue(screen, "translateX")).toBe(140);
+
+    await fireEvent(screen.getByTestId("photo-zoom"), "layout", {
+      nativeEvent: { layout: { height: 400, width: 360, x: 0, y: 0 } },
+    });
+    await waitFor(() => expect(transformValue(screen, "translateX")).toBe(120));
   });
 
   // At rest one finger belongs to what is under the image: the promotion

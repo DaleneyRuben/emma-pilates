@@ -35,7 +35,7 @@ export function ZoomableImage({
   return (
     <ZoomableView
       contentHeight={height}
-      gutter={(frame.width - width) / 2}
+      contentWidth={width}
       gestureID={`promotion-viewer-zoom-${id}`}
       onZoomChange={onZoomChange}
       // While the fingers are still down it already shows past its own frame.

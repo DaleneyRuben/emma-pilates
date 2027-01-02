@@ -117,9 +117,7 @@ export function FullScreenImage({
             tall,
           });
   // On a tablet a zoomed picture stops at its own sides, as the PDF's pages do.
-  const shownWidth = roomy?.width ?? (scrolls ? tallWidth : null);
-  const gutter =
-    shownWidth === null || page.width === 0 ? 0 : Math.max(0, (page.width - shownWidth) / 2);
+  const shownWidth = roomy?.width ?? (scrolls ? tallWidth : undefined);
   const image =
     uri === null ? null : (
       <Image
@@ -274,7 +272,7 @@ export function FullScreenImage({
             )}
             {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
             <ZoomableView
-              gutter={gutter}
+              contentWidth={shownWidth}
               scroll={{
                 contentContainerStyle: centred
                   ? styles.centredContent
