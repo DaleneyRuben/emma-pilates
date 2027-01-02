@@ -26,7 +26,6 @@ import { StyleSheet, View } from "react-native";
 import { firstNameOf } from "../coordinator/contact-list-copy";
 import type { HealthPauseDetailParams, PausedClient } from "../navigation/staff-route-params";
 import { useStaffFetcher } from "../staff-fetcher";
-import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { FootColumnScrollView } from "../ui/foot-column";
 import { ValueRow } from "../ui/value-row";
@@ -45,6 +44,7 @@ import {
   EffectLine,
   EffectList,
   pauseActions,
+  PauseBackBar,
   PauseError,
   PauseHero,
   PauseStep,
@@ -169,7 +169,7 @@ export function HealthPauseDetailScreen({
     <PauseStep
       overlay={notice ? <BrandToast onClose={() => setNotice(false)} title="Nota borrada" /> : null}
     >
-      <BackBar
+      <PauseBackBar
         back={
           !besideList && navigation.getState().routes.some(({ name }) => name === "Freezes")
             ? "Pausas"

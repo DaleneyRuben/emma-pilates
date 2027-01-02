@@ -57,7 +57,8 @@ export function useCashToday(): { cash: CashToday | undefined; failed: boolean }
   return { cash, failed: days.some(readFailed) };
 }
 
-const branchCount = (count: number) => (count === 1 ? "1 sucursal" : `${count} sucursales`);
+const branchCount = (count: number) =>
+  count === 1 ? "1\u00a0sucursal" : `${count}\u00a0sucursales`;
 
 /**
  * The box's words (8D): the expected cash until every Branch closes, then

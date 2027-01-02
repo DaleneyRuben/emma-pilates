@@ -60,8 +60,11 @@ describe("Trainer damage report for a quantity type", () => {
     await waitFor(() => expect(screen.getByText("Gracias por avisar")).toBeOnTheScreen());
     // STB-040: the thanks stand on the whole screen, not on a strip of it.
     expect(screen.getByTestId("report-fault-done")).not.toHaveStyle({ maxWidth: 560 });
+    // E-I13a: the count goes with the piece, never alone on a line.
     expect(
-      screen.getByText("Administración ya puede ver el daño de Balones (2)."),
+      screen.getByText("Administración ya puede ver el daño de Balones\u00a0(2).", {
+        normalizer: (text) => text,
+      }),
     ).toBeOnTheScreen();
     expect(postedBody(fetcher)).toEqual([
       { typeId: "type-balones", quantity: 2, description: "Se pincharon dos." },

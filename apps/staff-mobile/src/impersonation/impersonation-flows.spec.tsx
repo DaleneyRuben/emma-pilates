@@ -130,6 +130,13 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     expect(screen.getByText("Instructora · Equipetrol, Centro")).toBeOnTheScreen();
     expect(screen.getByText("Instructor · Equipetrol")).toBeOnTheScreen();
     expect(screen.queryByText("Paola Mendoza")).not.toBeOnTheScreen();
+    // E-D23: the list keeps the screen's side margins, in line with the title.
+    let content = screen.getByTestId("view-as-staff-2").parent;
+    while (content && content.props.contentContainerStyle === undefined) content = content.parent;
+    expect(StyleSheet.flatten(content?.props.contentContainerStyle)).toMatchObject({
+      maxWidth: 592,
+      paddingHorizontal: 16,
+    });
     // Redesign round 2 (E-D23): no intro and no footnote, the list alone.
     expect(screen.queryByText("Nunca aparece otra persona de administración.")).toBeNull();
     expect(screen.queryByText(/^Verás sus clases y su agenda/)).toBeNull();

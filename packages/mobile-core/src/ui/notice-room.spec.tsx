@@ -84,6 +84,7 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     movedTo?: number,
     asked = false,
     touched = false,
+    keyboard = false,
   ) {
     const toEnd = jest
       .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
@@ -104,6 +105,17 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
           layoutMeasurement: { height: 600, width: 358 },
         },
       });
+    if (keyboard) {
+      const room = (height: number) =>
+        fireEvent(list(), "layout", {
+          nativeEvent: { layout: { height, width: 358, x: 0, y: 0 } },
+          persist: () => undefined,
+        });
+      await room(300);
+      await scrollTo(200);
+      await scrollTo(0);
+      await room(600);
+    }
     await scrollTo(y);
     if (asked) scrollToTop(scroller.current, { animated: false });
     if (touched) await fireEvent(list(), "touchStart", { nativeEvent: {} });
@@ -164,6 +176,20 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     { found: "it was at its end", y: 40 },
   ])("moves up where the page barely scrolls and $found", async ({ y }) => {
     expect(await notify(640, y)).toHaveBeenCalledWith({ animated: true });
+  });
+
+  // She went back up with the keyboard open; without it all of the page fits.
+  it("moves up where the page went to its top with the keyboard open", async () => {
+    expect(await notify(580, 0, 648, undefined, false, false, true)).toHaveBeenCalledWith({
+      animated: true,
+    });
+  });
+
+  // Without the keyboard it still scrolls a little: «Guardar» is at its end.
+  it("moves up over the last button she touches back at the top", async () => {
+    expect(await notify(640, 0, 708, undefined, false, true, true)).toHaveBeenCalledWith({
+      animated: true,
+    });
   });
 
   it("does not follow rows that come in with the notice", async () => {

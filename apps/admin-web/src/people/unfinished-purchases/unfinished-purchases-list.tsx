@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import {
   classCountLabel,
   type UnfinishedPurchaseDto,
@@ -133,7 +134,7 @@ function PurchaseGroup({
   return (
     <section className="flex flex-col gap-3.5">
       <h2 className="mt-1.5 tipo-titulo-seccion">
-        {`${title} · ${purchases.length}`}
+        <Facts>{`${title} · ${purchases.length}`}</Facts>
       </h2>
       <DataTable
         columns={purchaseColumns}

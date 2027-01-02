@@ -73,11 +73,12 @@ export function EquipmentFaultsScreen({
   const tablet = useIsTablet();
   const openItems = status === "open" ? (open.data?.items ?? []) : [];
   const panel = useListDetail(openItems.map((issue) => issue.id));
-  const split = tablet && panel.chosenId !== null;
+  const chosenIssue = openItems.find((issue) => issue.id === panel.chosenId);
+  // «Resueltas» has none of them, so it keeps its one column (E-H10).
+  const split = tablet && chosenIssue !== undefined;
   const header = (
     <BackBar column={!split} onBack={() => navigation.goBack()} title="Fallas de equipos" />
   );
-  const chosenIssue = openItems.find((issue) => issue.id === panel.chosenId);
   // Item 11: each Branch's open count on its choice.
   const perBranch = useOpenFaults()?.perBranch;
   const branchChoices = branches.options.map((option) => {
@@ -151,7 +152,8 @@ export function EquipmentFaultsScreen({
                 onPress={
                   status !== "open"
                     ? undefined
-                    : split
+                    : // Also where the chosen one is gone, as after another Branch.
+                      tablet
                       ? () => panel.choose(issue.id)
                       : () =>
                           navigation.navigate("EquipmentFault", {
@@ -170,7 +172,7 @@ export function EquipmentFaultsScreen({
   );
   const toast = notice === null ? null : <BrandToast onClose={dismiss} title={notice} />;
 
-  if (split && chosenIssue !== undefined) {
+  if (split) {
     return (
       <Screen style={styles.screen} testID="equipment-faults">
         <ListDetail

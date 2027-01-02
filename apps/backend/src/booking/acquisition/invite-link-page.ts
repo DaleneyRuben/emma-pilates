@@ -31,7 +31,7 @@ const playUrl = `https://play.google.com/store/apps/details?id=${packageName}`;
 const previewImage = 'https://app.emmapilatesstudio.com/compartir.png?v=2';
 // The title and the code are in Oranienbaum, the rest in Fira Sans.
 const fontsUrl =
-  'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap';
+  'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@600&family=Oranienbaum&display=swap';
 
 const escapeHtml = (value: string): string =>
   value
@@ -57,7 +57,7 @@ const buttonStyles = {
     background: '#93615D',
     ink: '#FFFFFF',
     border: '#93615D',
-    label: 'font-size:19px;font-weight:700;',
+    label: 'font-size:17px;font-weight:600;',
   },
 } as const;
 
@@ -134,7 +134,7 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
   const code =
     input.invite === null
       ? ''
-      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span id="invite-code" style="font-family:Oranienbaum,Georgia,serif;font-size:${codeSize(input.invite.code)}px;font-weight:400;line-height:1.1;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
+      : `<div style="background:#DABDB8;color:#6A4643;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;"><span style="font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;">SU CÓDIGO</span><span id="invite-code" style="font-family:Oranienbaum,Georgia,serif;font-size:${codeSize(input.invite.code)}px;font-weight:400;line-height:1.1;letter-spacing:.04em;white-space:nowrap;">${escapeHtml(input.invite.code)}</span></div>`;
   const buttons = iphone
     ? button(
         'solid',

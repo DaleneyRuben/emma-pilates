@@ -114,10 +114,10 @@ describe("the Administrator's review and feedback notices", () => {
       detail: "Ana Pérez · Trimestral 36 clases · Bs 1.862",
       time: sent,
     });
-    // E-F07: «14 al 20 dic», no weekdays.
+    // E-F07: «14 al 20 dic», no weekdays, its days whole on one line.
     expect(reviewLine(freeze("pending"), now)).toEqual({
       title: "Pausa por revisar",
-      detail: "Lucía Fernández · Trimestral 36 clases · 23 al 29 nov",
+      detail: "Lucía Fernández · Trimestral 36 clases · 23\u00a0al\u00a029\u00a0nov",
       time: sent,
     });
   });
@@ -242,7 +242,7 @@ describe("the Administrator's review and feedback notices", () => {
     const pending = freeze("pending");
     const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };
     expect(reviewLine({ ...pending, review }, now).detail).toBe(
-      "Lucía Fernández · Trimestral 36 clases · 30 nov al 5 dic",
+      "Lucía Fernández · Trimestral 36 clases · 30\u00a0nov\u00a0al\u00a05\u00a0dic",
     );
   });
 

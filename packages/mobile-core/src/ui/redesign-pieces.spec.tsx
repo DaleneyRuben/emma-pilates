@@ -35,6 +35,13 @@ describe("PlanRing", () => {
     expect(screen.getByText("de 10")).toHaveStyle({ color: "#6A4643" });
   });
 
+  it("draws only the track with no classes left (C18p2)", async () => {
+    const screen = await render(<PlanRing left={0} of={8} />);
+
+    expect(screen.getByTestId("plan-ring-track", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId("plan-ring-arc", { includeHiddenElements: true })).toBeNull();
+  });
+
   it("fills the arc in proportion and never past the whole circle", async () => {
     const half = await render(<PlanRing left={5} of={10} />);
     const arc = half.getByTestId("plan-ring-arc", { includeHiddenElements: true });

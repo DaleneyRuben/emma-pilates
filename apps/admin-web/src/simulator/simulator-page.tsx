@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { LoadingCards } from "../components/page/loading-tiles";
@@ -118,7 +119,7 @@ function Result({ input }: { input: SimulatorInput }) {
         {formatSignedBolivianos(month.resultCentavos)}
       </p>
       <p className="-mt-1.5 tipo-secundario tabular">
-        {`${month.classes} clases · ingreso ${formatBolivianos(month.incomeCentavos)}`}
+        <Facts>{`${month.classes} clases · ingreso ${formatBolivianos(month.incomeCentavos)}`}</Facts>
       </p>
       {/* FIX-091 (W12 A): one row each under the result. */}
       <SummaryRows>

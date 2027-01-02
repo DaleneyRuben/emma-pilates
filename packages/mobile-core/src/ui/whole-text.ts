@@ -1,4 +1,6 @@
 const noBreak = "\u00a0";
+/** A line may end after a dash even before a no-break space: this joins them, and draws nothing. */
+const joiner = "\u2060";
 
 const weekdays = "lun|mar|mié|jue|vie|sáb|dom";
 const shortMonths = "ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic";
@@ -19,9 +21,18 @@ const pairs: readonly RegExp[] = [
   new RegExp(`((?:^|[^a-záéíóúñ])(?:${weekdays})) (?=\\d)`, "gi"),
   // «Reformer 3»: a piece of equipment and its number.
   /(Reformer|Cadillac|Silla) (?=\d)/gi,
-  // «¡Llevas 2 clases esta semana! 💪»: a drawing never stands alone on a line.
-  /(\S) (?=[\ud83c-\ud83e])/g,
+  // «¡Llevas 2 clases esta semana! 💪», «¡Tu primera clase es hoy! ✨»: a drawing never stands alone on a line.
+  /(\S) (?=[\ud83c-\ud83e\u2728])/g,
+  // «09:00 – 10:00»
+  /(\d:\d\d) (?=–\u2060?[ \u00a0]\d)/g,
+  // «NIT 4567890»
+  /\b(NIT|CI) (?=\d)/g,
+  // «a las 08:00»
+  /(\ba las?) (?=\d)/g,
+  /(\ba) (?=las?\u00a0\d)/g,
 ];
+/** The end of «09:00 – 10:00» */
+const rangeEnd = /(\d:\d\d[ \u00a0]–)[ \u00a0](?=\d)/g;
 /** «1 de 2», «20 de enero» */
 const ofPair = new RegExp(`(\\d) de (?=\\d|(?:${months})${wordEnd})`, "gi");
 
@@ -32,7 +43,7 @@ const ofPair = new RegExp(`(\\d) de (?=\\d|(?:${months})${wordEnd})`, "gi");
 export function wholeFigures(text: string): string {
   return pairs.reduce(
     (tied, pair) => tied.replace(pair, `$1${noBreak}`),
-    text.replace(ofPair, `$1${noBreak}de${noBreak}`),
+    text.replace(ofPair, `$1${noBreak}de${noBreak}`).replace(rangeEnd, `$1${joiner}${noBreak}`),
   );
 }
 

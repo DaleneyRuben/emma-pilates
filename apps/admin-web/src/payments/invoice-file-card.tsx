@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { formatDateTime } from "@pilates/api-contracts";
 import type {
   StaffInvoiceDto,
@@ -54,7 +55,7 @@ export function InvoiceFileCard({
               {file.fileName}
             </span>
             <span className="tipo-secundario">
-              {`${kindOf(file.mediaType)} · ${sizeOf(file.byteSize)} · subida por ${file.uploadedByName} · ${formatDateTime(file.uploadedAt)}`}
+              <Facts>{`${kindOf(file.mediaType)} · ${sizeOf(file.byteSize)} · subida por ${file.uploadedByName} · ${formatDateTime(file.uploadedAt)}`}</Facts>
             </span>
           </span>
         </div>

@@ -41,7 +41,17 @@ export function HomeLoading() {
   );
   return (
     <LoadingState label="Cargando inicio">
-      {wide ? (
+      {wide && !paired ? (
+        // 02T Android: only the next class and the plan pair up, the button under both.
+        <>
+          <TabletColumns
+            left={<BoneMainCard height={168} />}
+            right={plan}
+            testID="home-loading-pair"
+          />
+          <BoneButton />
+        </>
+      ) : wide ? (
         // 02T: the next class beside the plan and the button.
         <TabletColumns
           gap={spacing.xl}

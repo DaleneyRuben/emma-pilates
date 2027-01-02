@@ -1,3 +1,4 @@
+import { Facts } from "../ui/facts";
 import { Check, Lock } from "../ui/icons";
 import { avisoBreveClass } from "../ui/aviso";
 import { TextLink } from "../ui/text-link";
@@ -20,7 +21,9 @@ export function PageNotice({
   return (
     <p role="status" className={avisoBreveClass}>
       <Glyph size={18} aria-hidden="true" className="shrink-0" />
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="min-w-0 flex-1">
+        <Facts>{children}</Facts>
+      </span>
       {action === undefined ? null : (
         <TextLink
           onClick={action.onClick}

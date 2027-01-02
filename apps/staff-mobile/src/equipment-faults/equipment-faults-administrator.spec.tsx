@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { staffNotificationDestination } from "../notifications/notification-destinations";
@@ -55,6 +56,38 @@ describe("Fallas de equipos for the Administrator", () => {
 
     expect(await screen.findByTestId("equipment-faults")).toBeOnTheScreen();
     expect(await screen.findByTestId("fault-issue-reformer")).toBeOnTheScreen();
+  });
+
+  // The fault beside the list is of the first Branch: a tap still opens the other's there.
+  it("opens another Branch's fault beside the list on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 834, scale: 2, width: 1194 });
+    const fetcher = withFaults(
+      routeFetcher({
+        "/api/v1/staff-members/current": () => jsonResponse(administrator),
+        "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+        "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+        "/api/v1/branches": () => jsonResponse(branches),
+      }),
+      faultsApi({
+        "branch-centro": { open: [reformerFault], resolved: [] },
+        "branch-urubo": { open: [balonesFault], resolved: [] },
+      }),
+    );
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Fallas, 2, Abiertas" }));
+    expect(await screen.findByTestId("list-detail-detail")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sucursal: Centro" }));
+    await fireEvent.press(
+      within(screen.getByTestId("branch-field-options")).getByText("Urubó · 1"),
+    );
+    await fireEvent.press(await screen.findByTestId("fault-issue-balones"));
+
+    const detail = within(await screen.findByTestId("list-detail-detail"));
+    expect(detail.getByText("Uno está pinchado y no se infla.")).toBeOnTheScreen();
+    jest.restoreAllMocks();
   });
 
   it("opens the Branch's faults from the push, for both roles", () => {

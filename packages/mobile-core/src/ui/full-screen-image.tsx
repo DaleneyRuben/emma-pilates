@@ -9,6 +9,7 @@ import {
   centredAround,
   columnWidth,
   framedAround,
+  leastTallWidth,
   noteTop,
   photoTop,
   photoWidth,
@@ -84,7 +85,7 @@ export function FullScreenImage({
   const noted = note !== undefined;
   // A QR's view is framed and takes its proportions from its caller: it has no small print to read.
   const qr = framed && onRatio === undefined;
-  const roomy =
+  const inRoom =
     !tablet || !light || qr || (noted && noteHeight === 0)
       ? null
       : sizeInRoom({
@@ -97,6 +98,9 @@ export function FullScreenImage({
           ratio: framed ? aspectRatio : natural,
           width: page.width - 2 * (centred ? spacing.xl : spacing.lg) - 2,
         });
+  // A very long receipt whole in a page held sideways is too narrow to read: it scrolls.
+  const scrolls = tall && inRoom !== null && inRoom.width < leastTallWidth;
+  const roomy = scrolls ? null : inRoom;
   const fitted =
     roomy !== null
       ? roomy.width
@@ -112,6 +116,8 @@ export function FullScreenImage({
             page,
             tall,
           });
+  // On a tablet a zoomed picture stops at its own sides, as the PDF's pages do.
+  const shownWidth = roomy?.width ?? (scrolls ? tallWidth : undefined);
   const image =
     uri === null ? null : (
       <Image
@@ -266,6 +272,7 @@ export function FullScreenImage({
             )}
             {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
             <ZoomableView
+              contentWidth={shownWidth}
               scroll={{
                 contentContainerStyle: centred
                   ? styles.centredContent

@@ -21,18 +21,37 @@ const fullType = async (page: Page) => {
   expect(fitted).toBe(true);
 };
 
-const nowrapFigures = async (page: Page) => {
+const nowrapFigures = async (page: Page, joined = false) => {
   // 9F: only several months have their table; the fixture's payments fall in
   // the last six.
   await page.getByRole("button", { name: "Últimos 6 meses" }).click();
   const months = page.getByRole("table", { name: "Mes por mes" });
   // FIX-090: whole amounts drop «,00».
-  // On a phone a row's line joins its figures and wraps between them.
-  const amount = months
-    .getByText(/^(Entró )?\D?Bs [\d.]+(,\d{2})?( ·)?$/)
-    .first();
-  await expect(amount).toBeVisible();
-  await expect(amount).toHaveCSS("white-space", "nowrap");
+  if (joined) {
+    // On a phone a row's line joins its figures and parts between them.
+    const line = months.getByText(/^Entró \D?Bs .* · Salió /).first();
+    await expect(line).toBeVisible();
+    const linesOfEach = await line.evaluate((node) => {
+      const texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const counts: number[] = [];
+      while (texts.nextNode()) {
+        const words = texts.currentNode.textContent ?? "";
+        for (const figure of words.matchAll(/Bs\s[\d.]+(,\d{2})?/g)) {
+          const range = document.createRange();
+          range.setStart(texts.currentNode, figure.index);
+          range.setEnd(texts.currentNode, figure.index + figure[0].length);
+          counts.push(range.getClientRects().length);
+        }
+      }
+      return counts;
+    });
+    expect(linesOfEach.length).toBeGreaterThan(1);
+    expect(new Set(linesOfEach)).toEqual(new Set([1]));
+  } else {
+    const amount = months.getByText(/^\D?Bs [\d.]+(,\d{2})?$/).first();
+    await expect(amount).toBeVisible();
+    await expect(amount).toHaveCSS("white-space", "nowrap");
+  }
   // FIX-091 (W5 B): the three figures are Entró, Salió and Quedó.
   for (const name of ["Entró", "Salió", "Quedó"]) {
     await expect(
@@ -110,6 +129,6 @@ test.describe("the drawn widths", () => {
         name: "Dinero",
       }),
     ).toBeVisible();
-    await nowrapFigures(page);
+    await nowrapFigures(page, true);
   });
 });

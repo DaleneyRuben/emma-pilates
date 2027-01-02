@@ -3,7 +3,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { Text } from "./text";
 import { breakAtDots, wholeFigures } from "./whole-text";
 
-const seen = (text: string) => text.replaceAll("\u00a0", "_");
+const seen = (text: string) => text.replaceAll("\u00a0", "_").replaceAll("\u2060", "+");
 
 // UI audit (CLI-033, CLI-038, CLI-043, CLI-044, CLI-053).
 describe("wholeFigures", () => {
@@ -21,6 +21,12 @@ describe("wholeFigures", () => {
     ["Revisamos la falla del Reformer 3.", "Revisamos la falla del Reformer_3."],
     ["Calle 12 esquina Sucre", "Calle 12 esquina Sucre"],
     ["Palomar 3", "Palomar 3"],
+    ["¡Tu primera clase es el jue 7 ene! ✨", "¡Tu primera clase es el jue_7_ene!_✨"],
+    ["Reformer · 09:00 – 10:00", "Reformer · 09:00_–+_10:00"],
+    ["Envíalo hasta mañana a las 08:00", "Envíalo hasta mañana a_las_08:00"],
+    ["Lucía Fernández · NIT 4567890", "Lucía Fernández · NIT_4567890"],
+    ["NIT o CI", "NIT o CI"],
+    ["Va a las clases", "Va a las clases"],
   ])("ties the figures of %p", (text, tied) => {
     expect(seen(wholeFigures(text))).toBe(tied);
   });

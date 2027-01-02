@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type { CSSProperties } from "react";
 import { cn } from "../lib/cn";
 
@@ -84,7 +85,9 @@ export function PromotionImagePreview({
         </div>
       </div>
       <figcaption className="tipo-secundario text-texto tabular">
-        {image.label} · {image.width} × {image.height}
+        <Facts>
+          {image.label} · {image.width} × {image.height}
+        </Facts>
       </figcaption>
       {hints[crop] === null ? null : (
         <p className="tipo-secundario text-texto">{hints[crop]}</p>

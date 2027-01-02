@@ -26,6 +26,8 @@ type ZoomOptions = {
   testID: string;
   /** The content is narrower than the view by this on each side (the PDF column's gutter). */
   gutter?: number;
+  /** The content's own width, where the view is wider than it; it wins over `gutter`. */
+  contentWidth?: number;
   /** The content's own height, where the view is taller than it. */
   contentHeight?: number;
   /** A gesture inside the view that runs beside the pinch (the pages' own scroll). */
@@ -50,6 +52,7 @@ type ZoomOptions = {
  */
 export function useZoom({
   contentHeight = 0,
+  contentWidth: ownWidth = 0,
   gutter = 0,
   onMove,
   onOverflowY,
@@ -74,10 +77,7 @@ export function useZoom({
   // Final round 2, 11.5: the content stops at its own edges, not the gutter's.
   const side = useSharedValue(gutter);
   const tall = useSharedValue(contentHeight);
-  useEffect(() => {
-    side.value = gutter;
-    tall.value = contentHeight;
-  }, [contentHeight, gutter, side, tall]);
+  const wide = useSharedValue(ownWidth);
 
   const setZoomed = (next: boolean) => {
     setZoomedState(next);
@@ -86,7 +86,9 @@ export function useZoom({
 
   const contentWidth = () => {
     "worklet";
-    return Math.max(0, size.value.width - 2 * side.value);
+    return wide.value > 0
+      ? Math.min(wide.value, size.value.width)
+      : Math.max(0, size.value.width - 2 * side.value);
   };
 
   const shownHeight = () => {
@@ -237,6 +239,30 @@ export function useZoom({
     size.set({ height, width });
     runOnUI(keepToEdges)(height, width);
   };
+
+  useEffect(() => {
+    side.value = gutter;
+    tall.value = contentHeight;
+    wide.value = ownWidth;
+    // Turned, a tablet lays the view out before the picture's new width comes.
+    runOnUI(() => {
+      "worklet";
+      if (scale.value < snapBelow) return;
+      const { height, width } = size.value;
+      x.value = clampShift(
+        x.value,
+        scale.value,
+        width,
+        ownWidth > 0 ? Math.min(ownWidth, width) : Math.max(0, width - 2 * gutter),
+      );
+      y.value = clampShift(
+        y.value,
+        scale.value,
+        height,
+        contentHeight > 0 ? Math.min(contentHeight, height) : height,
+      );
+    })();
+  }, [contentHeight, gutter, ownWidth, scale, side, size, tall, wide, x, y]);
 
   return {
     gesture: Gesture.Race(doubleTap, Gesture.Simultaneous(pinch, pan)),

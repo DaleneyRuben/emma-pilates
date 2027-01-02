@@ -30,7 +30,7 @@ describe("SessionCard", () => {
       paddingVertical: 18,
     });
     // Follow-up 285: the time in cifra, the class in titulo-fila.
-    expect(screen.getByText("07:00 – 07:50")).toHaveStyle({
+    expect(screen.getByLabelText("07:00 – 07:50")).toHaveStyle({
       color: "#4A4A4A",
       fontFamily: "FiraSans_600SemiBold",
       fontSize: 20,

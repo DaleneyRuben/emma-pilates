@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import { formatListDate } from "@pilates/api-contracts";
 import type { EquipmentIssueDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
@@ -51,7 +52,9 @@ function OpenIssue({
             ) : null}
           </div>
           <p className="tipo-compacto">{issue.description}</p>
-          <p className="tipo-secundario tabular">{reportLine(issue)}</p>
+          <p className="tipo-secundario tabular">
+            <Facts>{reportLine(issue)}</Facts>
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {issue.quantity === null ? null : (
@@ -85,12 +88,14 @@ function ClosedIssue({ issue }: { issue: EquipmentIssueDto }) {
       </IconDisc>
       <div className="flex min-w-0 flex-1 flex-col gap-px break-words tipo-secundario tabular">
         <p className="tipo-titulo-fila">
-          {`${issueTitle(issue)} · ${issue.description}`}
+          <Facts>{`${issueTitle(issue)} · ${issue.description}`}</Facts>
         </p>
-        <p>{reportLine(issue)}</p>
+        <p>
+          <Facts>{reportLine(issue)}</Facts>
+        </p>
         {issue.resolvedAt === null ? null : (
           <p>
-            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${dayOf(issue.resolvedAt)}`}
+            <Facts>{`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${dayOf(issue.resolvedAt)}`}</Facts>
           </p>
         )}
       </div>

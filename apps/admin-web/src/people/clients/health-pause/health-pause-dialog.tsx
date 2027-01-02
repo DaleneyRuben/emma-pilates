@@ -1,3 +1,4 @@
+import { Facts } from "../../../components/ui/facts";
 import { studioRulesQueryOptions } from "../../../studio-rules/studio-rules-queries";
 import type {
   ClientHealthPausesDto,
@@ -129,7 +130,9 @@ function PauseSteps({
         }}
       >
         <p>
-          {`Del ${formatDayRange(startsOn, endsOn)} · ${formatDayCount(startsOn, endsOn)}. ${canBookFromLine(endsOn, studioRules) ?? ""}`.trim()}
+          <Facts>
+            {`Del ${formatDayRange(startsOn, endsOn)} · ${formatDayCount(startsOn, endsOn)}. ${canBookFromLine(endsOn, studioRules) ?? ""}`.trim()}
+          </Facts>
         </p>
         <h3 className="pt-1.5 tipo-titulo-seccion">Qué va a pasar</h3>
         <SummaryRows boxed>

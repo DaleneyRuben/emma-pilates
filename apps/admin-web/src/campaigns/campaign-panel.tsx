@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type { CampaignPreviewDto } from "@pilates/api-contracts";
 import { useWatch } from "react-hook-form";
 import {
@@ -168,7 +169,7 @@ export function CampaignPanel({
                 with their next one. */}
             <dl>
               <SummaryRow label="Quiénes la reciben" figure>
-                {`Clientas activas · ${countFormat.format(preview.recipientCount)}`}
+                <Facts>{`Clientas activas · ${countFormat.format(preview.recipientCount)}`}</Facts>
               </SummaryRow>
             </dl>
             <Summary preview={preview} total={total} />

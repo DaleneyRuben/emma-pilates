@@ -36,11 +36,15 @@ describe("StatementGate", () => {
   });
 
   // STA-034 (rule R01): alone on a tablet, the way back starts with the column.
-  it("starts «Mis pagos» where the centred column starts", async () => {
+  it.each([
+    ["is gone", { payments: [], statements: [] }],
+    // E-M06i.
+    ["could not load", null],
+  ])("starts «Mis pagos» where the centred column starts when it %s", async (_case, loaded) => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ fontScale: 1, height: 820, scale: 2, width: 1180 });
-    const pay = { loaded: { payments: [], statements: [] }, pending: false, retry: jest.fn() };
+    const pay = { loaded, pending: false, retry: jest.fn() };
     const screen = await render(
       <StatementGate back="Mis pagos" pay={pay as unknown as Pay} statementId="statement-gone">
         {() => <></>}
@@ -51,6 +55,22 @@ describe("StatementGate", () => {
       alignSelf: "center",
       maxWidth: 560,
     });
+    jest.restoreAllMocks();
+  });
+
+  it("keeps the way back at the left while it loads, as the statement then does", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 820, scale: 2, width: 1180 });
+    const pay = { loaded: null, pending: true, retry: jest.fn() };
+    const screen = await render(
+      <StatementGate back="Mis pagos" pay={pay as unknown as Pay} statementId="statement-1">
+        {() => <></>}
+      </StatementGate>,
+    );
+
+    expect(screen.getByText("Mis pagos")).toBeOnTheScreen();
+    expect(screen.queryByTestId("back-bar-block-content")).toBeNull();
     jest.restoreAllMocks();
   });
 

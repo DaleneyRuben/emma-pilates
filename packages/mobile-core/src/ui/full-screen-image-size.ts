@@ -15,6 +15,9 @@ export const centredAround = photoTop + noteTop + spacing.lg;
 /** C10v: 236 wide, so a phone screenshot shows whole over its note. */
 export const tallWidth = 236;
 
+/** As narrow as a tall picture may get; narrower, the page scrolls instead. */
+export const leastTallWidth = tallWidth * 0.75;
+
 /**
  * 5-14: on a tablet held sideways a receipt pushed its note under the button,
  * so it narrows until both fit. Null where it already fits, and where fitting

@@ -1,3 +1,4 @@
+import { Facts } from "../ui/facts";
 import { cn } from "../../lib/cn";
 import { X } from "../ui/icons";
 import {
@@ -75,7 +76,7 @@ export function DetailColumn({
         "break-words outline-none focus-visible:shadow-none",
       )}
     >
-      {title}
+      <Facts>{title}</Facts>
     </h2>
   );
   const closing = (
@@ -113,7 +114,9 @@ export function DetailColumn({
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {name}
             {head.line === undefined ? null : (
-              <p className="tipo-secundario">{head.line}</p>
+              <p className="tipo-secundario">
+                <Facts>{head.line}</Facts>
+              </p>
             )}
           </div>
           {head.status}
@@ -123,7 +126,7 @@ export function DetailColumn({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
             <p id={eyebrowId} className="flex-1 tipo-etiqueta">
-              {head.eyebrow}
+              <Facts>{head.eyebrow}</Facts>
             </p>
             {closing}
           </div>
@@ -133,7 +136,7 @@ export function DetailColumn({
           </div>
           {head.line === undefined ? null : (
             <p className="flex items-start gap-1.5 tipo-secundario">
-              {head.line}
+              <Facts>{head.line}</Facts>
             </p>
           )}
         </div>

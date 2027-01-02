@@ -1,3 +1,4 @@
+import { Facts } from "./facts";
 import { useId, useState } from "react";
 import { cn } from "../../lib/cn";
 import { ChevronDown, FileText } from "./icons";
@@ -45,11 +46,13 @@ export function AccountantDetail({ rows }: { rows: readonly AccountantRow[] }) {
               key={name}
               className="grid grid-cols-[1fr_auto] items-baseline gap-x-3.5 gap-y-0.5 py-3 min-[700px]:grid-cols-[200px_150px_1fr] min-[700px]:gap-x-5"
             >
-              <dt className="tipo-boton-borde">{name}</dt>
+              <dt className="tipo-boton-borde">
+                <Facts>{name}</Facts>
+              </dt>
               <dd className="tabular">{figure}</dd>
               {note === undefined ? null : (
                 <dd className="max-[699px]:col-span-2 max-[699px]:tipo-secundario">
-                  {note}
+                  <Facts>{note}</Facts>
                 </dd>
               )}
             </div>

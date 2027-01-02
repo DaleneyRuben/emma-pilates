@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import type {
   AdministratorRosterBookingDto,
   AdministratorSessionRosterDto,
@@ -50,7 +51,11 @@ function BookedRow({
       />
       <span className="flex min-w-0 flex-1 flex-col gap-px break-words">
         <span className="tipo-titulo-fila">{booking.clientName}</span>
-        {note === null ? null : <span className="tipo-secundario">{note}</span>}
+        {note === null ? null : (
+          <span className="tipo-secundario">
+            <Facts>{note}</Facts>
+          </span>
+        )}
       </span>
       {outcome === undefined ? null : (
         <StatusPill

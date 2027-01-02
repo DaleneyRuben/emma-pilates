@@ -3,6 +3,7 @@ import { Animated, Dimensions, StyleSheet } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { Ground } from "./ground";
+import { WideScreens } from "./tablet-layout";
 
 const plankStyle = async (scrollY?: Animated.Value) => {
   const screen = await render(<Ground decoration="plank" scrollY={scrollY} />);
@@ -44,6 +45,28 @@ describe("the ground's plank", () => {
     expect(top + height).toBeLessThanOrEqual(room + 0.01);
     if (size === "whole") expect(width).toBe(128);
     else expect(width).toBeLessThan(128);
+    jest.restoreAllMocks();
+  });
+
+  // C18 on an iPad: its foot crossed the arrow of «Evaluación nutricional».
+  it("ends over the first row on the Client's tablet, and keeps the team's size", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const team = await plankStyle();
+    expect(team.width).toBeCloseTo(166.4);
+
+    const screen = await render(
+      <WideScreens>
+        <SafeAreaInsetsContext.Provider value={{ bottom: 20, left: 0, right: 0, top: 24 }}>
+          <Ground decoration="plank" />
+        </SafeAreaInsetsContext.Provider>
+      </WideScreens>,
+    );
+    const { height, top } = StyleSheet.flatten(
+      screen.getByTestId("ground-decoration-plank", { includeHiddenElements: true }).props.style,
+    );
+    expect(top + height).toBeCloseTo(134);
     jest.restoreAllMocks();
   });
 });

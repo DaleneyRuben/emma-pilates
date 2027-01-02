@@ -1,6 +1,9 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
 import { Dimensions, StyleSheet } from "react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FullScreenImage } from "./full-screen-image";
@@ -95,6 +98,83 @@ describe("FullScreenImage on a tablet", () => {
 
     const image = StyleSheet.flatten(screen.getByLabelText("Imagen").props.style);
     expect(Math.floor(Number(image.width))).toBe(586);
+  });
+
+  // A receipt as long as two phones, on a tablet held sideways: 150 wide, it could not be read.
+  it("scrolls a very long receipt at its phone's width", async () => {
+    const screen = await open(sideways, {
+      aspectRatio: 0.25,
+      centred: true,
+      framed: true,
+      note: "Revisa el monto.",
+      onRatio: jest.fn(),
+    });
+    await fireEvent(screen.getByText("Comprobante"), "layout", laidOut(38, 1132));
+    await fireEvent(screen.getByText("Revisa el monto."), "layout", laidOut(48, 300));
+
+    expect(screen.getByLabelText("Imagen")).toHaveStyle({ width: 236 });
+  });
+
+  const zoomed = async (page: { height: number; width: number }, x: number) => {
+    const screen = await open(page);
+    await fireEvent(screen.getByLabelText("Imagen"), "load", {
+      nativeEvent: { source: { height: 1000, width: 708 } },
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    const turn = async (to: { height: number; width: number }) => {
+      await fireEvent(
+        screen.getByTestId("full-screen-image-zoom"),
+        "layout",
+        laidOut(to.height, to.width),
+      );
+      // The zoom has kept to the old sides before the picture takes its new size.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      await fireEvent(
+        screen.getByTestId("full-screen-image-scroll"),
+        "layout",
+        laidOut(to.height, to.width),
+      );
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    };
+    await turn(page);
+    await act(() =>
+      fireGestureHandler(getByGestureTestId("full-screen-image-zoom-double-tap"), [
+        { state: State.BEGAN, x, y: 300 },
+        { state: State.ACTIVE, x, y: 300 },
+        { state: State.END, x, y: 300 },
+      ]),
+    );
+    const at = (key: "scale" | "translateX") =>
+      (
+        getAnimatedStyle(screen.getByTestId("full-screen-image-zoom-content"))
+          .transform as unknown as readonly Record<string, number>[]
+      ).find((part) => key in part)![key]!;
+    return { at, screen, turn };
+  };
+  const shownWidth = (screen: Awaited<ReturnType<typeof open>>) =>
+    Number(StyleSheet.flatten(screen.getByTestId("full-screen-image-frame").props.style).width);
+  /** How far it may move: until the picture's own side reaches the page's. */
+  const reach = (screen: Awaited<ReturnType<typeof open>>, scale: number, page: number) =>
+    Math.max(0, (shownWidth(screen) * scale - page) / 2);
+
+  it("stops a zoomed receipt at its own sides", async () => {
+    const { at, screen } = await zoomed(sideways, 100);
+
+    expect(at("scale")).toBeGreaterThan(1);
+    expect(Math.abs(at("translateX"))).toBeLessThanOrEqual(
+      reach(screen, at("scale"), sideways.width) + 2,
+    );
+  });
+
+  it("keeps it there when the tablet turns", async () => {
+    const { at, screen, turn } = await zoomed(upright, 0);
+    expect(Math.abs(at("translateX"))).toBeGreaterThan(100);
+
+    await turn(sideways);
+
+    expect(Math.abs(at("translateX"))).toBeLessThanOrEqual(
+      reach(screen, at("scale"), sideways.width) + 2,
+    );
   });
 
   // A QR keeps its size (2027-01-01): it has no small print to read.

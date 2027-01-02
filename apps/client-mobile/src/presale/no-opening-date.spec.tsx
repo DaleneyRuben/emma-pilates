@@ -116,6 +116,8 @@ describe("while the studio has no opening date", () => {
 
     const page = within(await screen.findByTestId("first-class-path"));
     expect(page.getAllByTestId("first-class-step")).toHaveLength(3);
+    // R01: the words start where the title and the layers do.
+    expect(page.getByText("Tu camino a la primera clase")).toHaveStyle({ paddingHorizontal: 0 });
     expect(screen.queryByTestId("split-panels")).toBeNull();
   });
 

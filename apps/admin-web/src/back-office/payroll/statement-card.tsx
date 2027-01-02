@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import {
   staffRoleLabel,
   type PayStatementDto,
@@ -82,7 +83,9 @@ export function StatementCard({
             {statement.staffMemberName}
           </h2>
           <p className="tipo-secundario">
-            {role === undefined ? periodText : `${role} · ${periodText}`}
+            <Facts>
+              {role === undefined ? periodText : `${role} · ${periodText}`}
+            </Facts>
           </p>
         </div>
         <p className="tipo-titulo-seccion whitespace-nowrap tabular">{total}</p>

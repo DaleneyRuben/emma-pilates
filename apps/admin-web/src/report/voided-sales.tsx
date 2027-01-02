@@ -1,3 +1,4 @@
+import { Facts } from "../components/ui/facts";
 import { formatDateTime } from "@pilates/api-contracts";
 import type { VoidedIncomeDto } from "@pilates/api-contracts";
 import { formatBolivianos } from "../lib/money";
@@ -25,8 +26,10 @@ export function VoidedSales({ sales }: { sales: VoidedSale[] }) {
           >
             <span>{sale.voidReason}</span>
             <span className="text-texto tabular">
-              {formatBolivianos(sale.amountDueCentavos)} ·{" "}
-              {formatDateTime(sale.voidedAt)}
+              <Facts>
+                {formatBolivianos(sale.amountDueCentavos)} ·{" "}
+                {formatDateTime(sale.voidedAt)}
+              </Facts>
             </span>
           </li>
         ))}

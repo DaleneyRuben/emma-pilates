@@ -1,3 +1,4 @@
+import { Facts } from "../../components/ui/facts";
 import {
   firstClassMessage,
   type FirstClassItemDto,
@@ -55,7 +56,7 @@ function FirstClassGroup({
   return (
     <section className="flex flex-col gap-3.5">
       <h2 className="mt-1.5 tipo-titulo-seccion">
-        {`${title} · ${people.length}`}
+        <Facts>{`${title} · ${people.length}`}</Facts>
       </h2>
       <ContactRows
         people={people}

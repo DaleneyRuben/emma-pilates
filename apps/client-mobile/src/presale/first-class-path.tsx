@@ -8,6 +8,7 @@ import {
   TabletColumn,
   Text,
   useRefetchOnFocus,
+  useWideScreen,
 } from "@pilates/mobile-core";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
@@ -44,6 +45,7 @@ const largeTypeScale = 1.2;
  */
 export function FirstClassPath() {
   const { ask, asked, busy, sheets } = usePresaleRequest();
+  const wide = useWideScreen();
   const { fontScale, width } = useWindowDimensions();
   // The tab stays mounted: the date may be set while she is elsewhere.
   useRefetchOnFocus([getGetStudioRulesQueryKey()]);
@@ -54,7 +56,12 @@ export function FirstClassPath() {
       <ScreenHeader tabletWidth={520} testID="browse-header" title="Reservar" />
       <FootScrollView style={styles.toEdges} testID="first-class-path">
         <TabletColumn width={520}>
-          <Text accessibilityRole="header" style={styles.title} variant="titulo-seccion">
+          <Text
+            accessibilityRole="header"
+            // In a tablet's column it starts where the title and the layers do (R01).
+            style={[styles.title, wide && styles.titleInColumn]}
+            variant="titulo-seccion"
+          >
             Tu camino a la primera clase
           </Text>
           <View>
@@ -110,6 +117,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   title: { marginBottom: spacing.lg, marginTop: spacing.lg, paddingHorizontal: spacing.lg },
+  titleInColumn: { paddingHorizontal: 0 },
   toEdges: { marginHorizontal: -spacing.lg },
   words: { flex: 1, gap: 3 },
 });

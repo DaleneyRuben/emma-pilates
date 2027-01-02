@@ -97,10 +97,13 @@ export function useEndOverNotice(
     if (scrollerRef.current !== null) goingToTop.delete(scrollerRef.current);
   };
 
+  /** Where all of it fits now, as once the keyboard leaves, there is no top to stay at. */
+  const staysAtTop = () => backAtTop.current && content.current > viewport.current + 1;
+
   useEffect(() => {
     const atEnd = offset.current + viewport.current >= content.current - room;
     covered.current =
-      enabled && room > 0 && viewport.current > 0 && atEnd && !backAtTop.current
+      enabled && room > 0 && viewport.current > 0 && atEnd && !staysAtTop()
         ? content.current
         : null;
   }, [enabled, room]);
@@ -128,7 +131,7 @@ export function useEndOverNotice(
       else if (offset.current > 0) backAtTop.current = content.current > viewport.current + 1;
       offset.current = y;
       // The screen moved itself away, as to its top after saving: that wins.
-      if (backAtTop.current || y + viewport.current < content.current - room) {
+      if (staysAtTop() || y + viewport.current < content.current - room) {
         covered.current = null;
       }
       onScroll?.(event);
@@ -136,6 +139,7 @@ export function useEndOverNotice(
     // What comes after a touch, such as «Guardar», is another notice.
     onTouchStart: (event: GestureResponderEvent) => {
       forgetTop();
+      backAtTop.current = false;
       onTouchStart?.(event);
     },
     scrollEventThrottle: scrollEventThrottle ?? 16,

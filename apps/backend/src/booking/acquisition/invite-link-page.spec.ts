@@ -155,7 +155,7 @@ describe('the invite link', () => {
     );
 
     expect(html).toContain(
-      'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap',
+      'https://fonts.googleapis.com/css2?family=Fira+Sans:wght@600&family=Oranienbaum&display=swap',
     );
     expect(html).toMatch(/<body[^>]*min-height:100vh[^>]*align-items:center/);
     expect(html).toContain('max-width:552px;padding:40px 16px;');
@@ -164,7 +164,7 @@ describe('the invite link', () => {
       'font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400',
     );
     expect(html).toContain(
-      'id="invite-code" style="font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400;',
+      'id="invite-code" style="font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400;line-height:1.1;letter-spacing:.04em;',
     );
     expect(html).not.toMatch(/box-shadow|Crimson|Lora|Work Sans/);
   });
@@ -194,7 +194,7 @@ describe('the invite link', () => {
     const outline =
       'min-height:52px;padding:0 16px;border-radius:18px;background:#FFFDFA;color:#4A4A4A;border:1.5px solid #4A4A4A;box-sizing:border-box;font-size:16px;font-weight:600;';
     const solid =
-      'min-height:52px;padding:0 16px;border-radius:18px;background:#93615D;color:#FFFFFF;border:1.5px solid #93615D;box-sizing:border-box;font-size:19px;font-weight:700;';
+      'min-height:52px;padding:0 16px;border-radius:18px;background:#93615D;color:#FFFFFF;border:1.5px solid #93615D;box-sizing:border-box;font-size:17px;font-weight:600;';
     const phone = page(
       inviteLinkDestination({ userAgent: iphone, invite: lucia }),
     );

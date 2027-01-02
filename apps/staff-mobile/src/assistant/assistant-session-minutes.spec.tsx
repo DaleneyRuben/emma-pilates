@@ -34,8 +34,9 @@ describe("Assistant Session detail duration", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
 
     expect(
-      await screen.findByText(formatTimeRange(sessionDetail.startsAt, endsAt)),
-    ).toBeOnTheScreen();
+      // Its row, and its words inside.
+      await screen.findAllByLabelText(formatTimeRange(sessionDetail.startsAt, endsAt)),
+    ).not.toHaveLength(0);
     expect(screen.queryByText(/minutos$/)).toBeNull();
   });
 });

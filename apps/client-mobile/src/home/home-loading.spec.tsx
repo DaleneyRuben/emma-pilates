@@ -59,5 +59,26 @@ describe("Inicio while it loads", () => {
     expect(screen.getByTestId("home-loading-upcoming")).toBeOnTheScreen();
     expect(screen.getByTestId("home-loading-tiles")).not.toHaveStyle({ flexDirection: "row" });
     expect(screen.getAllByTestId("home-loading-tile")).toHaveLength(2);
+    expect(
+      within(screen.getAllByTestId("tablet-columns-right")[0]!).getByTestId("skeleton-button"),
+    ).toBeOnTheScreen();
+  });
+
+  // 02T Android: Inicio pairs the class and the plan, and puts the button under both.
+  it("waits with the button under the pair on a tablet under 820 pt", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1280, scale: 2, width: 800 });
+    const screen = await render(
+      <WideScreens>
+        <LoadingHome />
+      </WideScreens>,
+    );
+
+    const pair = within(screen.getByTestId("home-loading-pair"));
+    expect(pair.getByTestId("skeleton-main-card")).toBeOnTheScreen();
+    expect(pair.getByTestId("skeleton-disc-row")).toBeOnTheScreen();
+    expect(pair.queryByTestId("skeleton-button")).toBeNull();
+    expect(screen.getByTestId("skeleton-button")).toBeOnTheScreen();
   });
 });
