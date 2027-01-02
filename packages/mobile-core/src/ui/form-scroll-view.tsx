@@ -66,6 +66,7 @@ export function FormScrollView({
   footScroll = true,
   keyboardDismissMode,
   keyboardVerticalOffset,
+  noticeRoom = true,
   revealAboveKeyboard,
   revealEndWithKeyboard = false,
   revealErrorOn = 0,
@@ -88,6 +89,8 @@ export function FormScrollView({
   /** «on-drag» lets a long form put the keyboard away (tester BUG2, Reportar una falla). */
   keyboardDismissMode?: "interactive" | "none" | "on-drag";
   keyboardVerticalOffset?: number;
+  /** Off for a form that gives a notice no room at its end: its actions stand pinned under it. */
+  noticeRoom?: boolean;
   /** What must show whole above the open keyboard: the sign-in's button (owner, 2026-12-22). */
   revealAboveKeyboard?: RefObject<View | null>;
   revealEndWithKeyboard?: boolean;
@@ -186,7 +189,7 @@ export function FormScrollView({
     { enabled: footFade },
   );
 
-  const overNotice = useEndOverNotice(scroller, end.handlers, footer === undefined);
+  const overNotice = useEndOverNotice(scroller, end.handlers, noticeRoom && footer === undefined);
 
   useEffect(() => {
     if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });

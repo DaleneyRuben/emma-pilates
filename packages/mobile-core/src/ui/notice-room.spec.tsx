@@ -68,7 +68,7 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
   afterEach(() => jest.restoreAllMocks());
 
   /** A notice 52 pt high over a scroll 600 high with `content` in it, moved to `y`. */
-  async function notify(content: number, y: number, grown = content + 68) {
+  async function notify(content: number, y: number, grown = content + 68, movedTo?: number) {
     const toEnd = jest
       .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
       .mockImplementation(() => undefined);
@@ -80,17 +80,20 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
       persist: () => undefined,
     });
     await fireEvent(list(), "contentSizeChange", 358, content);
-    await fireEvent.scroll(list(), {
-      nativeEvent: {
-        contentOffset: { x: 0, y },
-        contentSize: { height: content, width: 358 },
-        layoutMeasurement: { height: 600, width: 358 },
-      },
-    });
+    const scrollTo = (to: number) =>
+      fireEvent.scroll(list(), {
+        nativeEvent: {
+          contentOffset: { x: 0, y: to },
+          contentSize: { height: content, width: 358 },
+          layoutMeasurement: { height: 600, width: 358 },
+        },
+      });
+    await scrollTo(y);
     await screen.rerender(scrolls[kind](true));
     await fireEvent(screen.getByTestId("undo-toast"), "layout", {
       nativeEvent: { layout: { height: 52, width: 358, x: 16, y: 700 } },
     });
+    if (movedTo !== undefined) await scrollTo(movedTo);
     await fireEvent(list(), "contentSizeChange", 358, grown);
     return toEnd;
   }
@@ -107,7 +110,43 @@ describe.each(Object.keys(scrolls) as (keyof typeof scrolls)[])("the end of a %s
     expect(await notify(900, 100)).not.toHaveBeenCalled();
   });
 
+  // The assistant's pause: the page goes to its top in the update that shows the notice.
+  it("leaves the screen at the top it went to as the notice came", async () => {
+    expect(await notify(900, 300, 968, 0)).not.toHaveBeenCalled();
+  });
+
   it("does not follow rows that come in with the notice", async () => {
     expect(await notify(900, 300, 1400)).not.toHaveBeenCalled();
+  });
+});
+
+describe("a form that gives the notice no room", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("does not move when its content grows later", async () => {
+    const toEnd = jest
+      .spyOn(ScrollView.prototype as unknown as { scrollToEnd: () => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    const page = (notice: boolean) => (
+      <Shown notice={notice}>
+        <FormScrollView footScroll={false} noticeRoom={false} testID="list">
+          {null}
+        </FormScrollView>
+      </Shown>
+    );
+    const screen = await render(page(false));
+    const list = () => screen.getByTestId("list-scroll");
+    await fireEvent(list(), "layout", {
+      nativeEvent: { layout: { height: 600, width: 358, x: 0, y: 0 } },
+      persist: () => undefined,
+    });
+    await fireEvent(list(), "contentSizeChange", 358, 600);
+    await screen.rerender(page(true));
+    await fireEvent(screen.getByTestId("undo-toast"), "layout", {
+      nativeEvent: { layout: { height: 52, width: 358, x: 16, y: 700 } },
+    });
+    toEnd.mockClear();
+    await fireEvent(list(), "contentSizeChange", 358, 640);
+    expect(toEnd).not.toHaveBeenCalled();
   });
 });

@@ -337,7 +337,7 @@ export function useFootScroll({
   // While a notice stands over the foot, the last row scrolls clear of it too.
   const notice = useNoticeRoom();
   const bottom = frame === null ? 0 : frame.bottom + frame.taskBottom;
-  if (bottom === 0) return { contentContainerStyle, style };
+  if (bottom + notice === 0) return { contentContainerStyle, style };
   return {
     contentContainerStyle: [
       contentContainerStyle,

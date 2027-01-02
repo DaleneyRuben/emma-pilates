@@ -52,7 +52,7 @@ export function useTakeNoticeRoom(): (event: LayoutChangeEvent) => void {
  * For a scroll view that ends with the notice's room (`useNoticeRoom`): when a
  * notice comes up over its last row or button, it scrolls to its new end, so
  * they stand clear (UI audit, STA-036). Someone reading further up is not
- * moved. Spread the returned handlers on the scroll view, over its own.
+ * moved, nor is a screen that went back to its top as the notice came. Spread the returned handlers on the scroll view, over its own.
  * `enabled` is false where the scroll does not take the room.
  */
 export function useEndOverNotice(
@@ -89,6 +89,8 @@ export function useEndOverNotice(
     },
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       offset.current = event.nativeEvent.contentOffset.y;
+      // The screen moved itself away, as to its top after saving: that wins.
+      if (offset.current + viewport.current < content.current - room) covered.current = null;
       onScroll?.(event);
     },
     scrollEventThrottle: scrollEventThrottle ?? 16,

@@ -88,6 +88,7 @@ export function ClippedFormScrollView({
         }
         footScroll={false}
         keyboardVerticalOffset={keyboardVerticalOffset ?? top}
+        noticeRoom={reaches !== "pinned"}
       />
     </View>
   );
