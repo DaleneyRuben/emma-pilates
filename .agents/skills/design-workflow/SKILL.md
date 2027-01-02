@@ -19,6 +19,8 @@ That includes:
 
 The design session and its source prompts are the source of truth. A manual generated-file edit is overwritten by the next export and makes the repository diverge from that source.
 
+Every pull request that changes a screen updates its boards too, phone and tablet.
+
 ## Change an existing screen
 
 1. Write a focused delta in `docs/design/prompts/followups/NN-slug.md` using the next free number.
