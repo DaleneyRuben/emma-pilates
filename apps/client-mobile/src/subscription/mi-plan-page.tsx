@@ -44,6 +44,12 @@ export function MiPlanHead({
   );
 }
 
+/** Mi plan's width on an upright tablet, in the middle; on its side it takes the whole page. */
+export function useMiPlanWidth(): 520 | undefined {
+  const { height, width } = useWindowDimensions();
+  return useWideScreen() && width <= height ? 520 : undefined;
+}
+
 /** What the back control and the screen leave under themselves. */
 const underHeader = 16;
 
@@ -68,11 +74,11 @@ export function MiPlanPage({
   /** How far the page starts under the back control, where its sheet says so. */
   top?: number;
 }) {
-  const { height, width } = useWindowDimensions();
   const wide = useWideScreen();
+  const tabletWidth = useMiPlanWidth();
   const backLabel = useBackLabel();
-  // One thing alone, as an error, stands in the middle and not in half the page.
-  const lying = wide && width > height && more !== undefined;
+  // One thing alone, as an error, takes the page and not half of it.
+  const lying = wide && tabletWidth === undefined && more !== undefined;
   const placed =
     top === undefined
       ? undefined
@@ -86,8 +92,8 @@ export function MiPlanPage({
       <ScreenTopBar
         backLabel={backLabel}
         onBack={onBack}
-        // R01: the way back starts where the one column does.
-        tabletWidth={lying ? undefined : 520}
+        // R01, R20: the way back and the title share one left edge in every state.
+        tabletWidth={tabletWidth}
       />
       <FootScrollView
         testID="mi-plan-scroll"
@@ -107,7 +113,7 @@ export function MiPlanPage({
         ) : (
           <View
             key="column"
-            style={[wide ? styles.single : styles.stack, placed]}
+            style={[wide ? styles.single : styles.stack, wide && { maxWidth: tabletWidth }, placed]}
             testID="mi-plan-column"
           >
             {main}
@@ -122,7 +128,7 @@ export function MiPlanPage({
 
 const styles = StyleSheet.create({
   column: { flex: 1, gap: spacing.md, minWidth: 0 },
-  columns: { alignItems: "center", flexDirection: "row", gap: 72, paddingHorizontal: 40 },
+  columns: { alignItems: "center", flexDirection: "row", gap: 72 },
   content: { paddingBottom: spacing.xl },
   contentLying: { flexGrow: 1, justifyContent: "center" },
   head: { gap: 5 },
@@ -131,7 +137,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     gap: spacing.md,
     marginTop: spacing.xxl,
-    maxWidth: 520,
     width: "100%",
   },
   stack: { gap: spacing.smLg },

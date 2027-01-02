@@ -16,7 +16,6 @@ import {
   ScreenTopBar,
   StateScreen,
   spacing,
-  TabletColumn,
   usePullToRefresh,
   useLoadFailed,
   useRefetchOnFocus,
@@ -38,7 +37,7 @@ import { currentPlan, packagesFromPrice, planRecommendation } from "../plans/pla
 import { EndedPlan } from "./ended-plan";
 import { freezeCardState } from "./freeze-card-state";
 import { miPlanCase } from "./mi-plan-case";
-import { MiPlanHead, MiPlanPage } from "./mi-plan-page";
+import { MiPlanHead, MiPlanPage, useMiPlanWidth } from "./mi-plan-page";
 import { planInForce } from "./plan-in-force";
 import { SubscriptionLoading, SubscriptionRowsLoading } from "./subscription-loading";
 
@@ -94,6 +93,7 @@ export function SubscriptionScreen() {
   // E14: the reason a withdrawal did not go through, kept after the card goes away.
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
 
+  const miPlanWidth = useMiPlanWidth();
   const back = () => navigation.goBack();
   const backLabel = useBackLabel();
   const withoutPlan = view.data?.status === 200 && view.data.data.status === "none";
@@ -102,8 +102,8 @@ export function SubscriptionScreen() {
       backLabel={backLabel}
       fullBleed
       onBack={back}
-      // 12Tv: with its one column, the header too.
-      tabletWidth={comingSoon && withoutPlan ? 720 : undefined}
+      // Rule R20: her title starts where it does with a Plan.
+      tabletWidth={miPlanWidth}
       title="Mi plan"
     />
   );
@@ -143,19 +143,17 @@ export function SubscriptionScreen() {
         {/* Follow-up 338b (C12v, 12Tv): no Plan is on sale yet. */}
         {comingSoon ? (
           <FootScrollView testID="subscription-none-scroll">
-            <TabletColumn width={720}>
-              <StateScreen
-                flush
-                illustration={illustrations.empty}
-                layout="ground"
-                outlinedAction={{
-                  label: seeWhatsComing,
-                  onPress: () => navigation.navigate("Plans"),
-                }}
-                testID="subscription-none"
-                title="Los planes llegan muy pronto."
-              />
-            </TabletColumn>
+            <StateScreen
+              flush
+              illustration={illustrations.empty}
+              layout="ground"
+              outlinedAction={{
+                label: seeWhatsComing,
+                onPress: () => navigation.navigate("Plans"),
+              }}
+              testID="subscription-none"
+              title="Los planes llegan muy pronto."
+            />
           </FootScrollView>
         ) : (
           <FootScrollView testID="subscription-none-scroll">
