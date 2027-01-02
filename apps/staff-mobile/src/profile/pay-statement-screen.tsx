@@ -14,7 +14,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { PayGroupRows } from "./pay-group-rows";
@@ -59,9 +58,8 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
   const receipts = useReceiptViewer();
   const role = useMobileIdentity().session?.role;
 
-  const header = <BackBar back="Mis pagos" onBack={() => navigation.goBack()} />;
   return (
-    <StatementGate header={header} pay={pay} statementId={route.params.statementId}>
+    <StatementGate back="Mis pagos" pay={pay} statementId={route.params.statementId}>
       {(statement, payments) => {
         const { heading } = payPeriodHeading(statement);
         const status = statementStatus(statement, payments);
