@@ -1,6 +1,7 @@
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { DeviceEventEmitter, ScrollView } from "react-native";
 
+import { textVariants } from "../ui/type-scale";
 import { colors } from "../ui/tokens";
 
 import { FeedbackScreen } from "./feedback-screen";
@@ -59,14 +60,16 @@ describe("FeedbackScreen (REL-012)", () => {
     expect(screen.queryByText("Mínimo 10 caracteres.")).toBeNull();
     await fireEvent.press(sendButton(screen));
 
-    expect(screen.getByText("Elige el tipo de comentario")).toBeOnTheScreen();
+    expect(screen.getByText("Elige el tipo de comentario.")).toBeOnTheScreen();
     // STB-033: both errors look like any field's, and so do their red outlines.
-    for (const error of ["Elige el tipo de comentario", "Escribe al menos 10 caracteres."]) {
+    for (const error of ["Elige el tipo de comentario.", "Escribe al menos 10 caracteres."]) {
       expect(screen.getByText(error)).toHaveStyle({ color: colors.destructivo, fontSize: 14 });
     }
     expect(screen.getByLabelText("Comentario")).toHaveStyle({ borderColor: colors.destructivo });
     expect(screen.getByText("Tipo")).toBeOnTheScreen();
     for (const name of ["Problema", "Sugerencia", "Otro"]) {
+      // STB-016: a chip's own lettering.
+      expect(screen.getByText(name)).toHaveStyle(textVariants.pastilla);
       expect(screen.getByRole("button", { name })).toHaveStyle({
         borderColor: colors.destructivo,
         borderWidth: 2,
@@ -80,7 +83,7 @@ describe("FeedbackScreen (REL-012)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Problema" }));
     await fireEvent.changeText(screen.getByLabelText("Comentario"), comment);
     expect(screen.getByRole("button", { name: "Problema" })).toBeSelected();
-    expect(screen.queryByText("Elige el tipo de comentario")).toBeNull();
+    expect(screen.queryByText("Elige el tipo de comentario.")).toBeNull();
     expect(screen.queryByText("Escribe al menos 10 caracteres.")).toBeNull();
     await fireEvent.press(sendButton(screen));
 

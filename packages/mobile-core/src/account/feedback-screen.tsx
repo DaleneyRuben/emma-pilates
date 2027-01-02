@@ -59,7 +59,7 @@ function TypeChips({
                 selected && styles.chipSelected,
               ]}
             >
-              <Text tone={selected ? "onDark" : "ink"} variant="compacto">
+              <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
                 {label}
               </Text>
             </Pressable>
@@ -136,7 +136,7 @@ export function FeedbackScreen({
         >
           <View style={styles.card}>
             <TypeChips
-              error={typeMissing ? "Elige el tipo de comentario" : undefined}
+              error={typeMissing ? "Elige el tipo de comentario." : undefined}
               value={type}
               onChange={setType}
             />
