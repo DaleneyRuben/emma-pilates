@@ -126,6 +126,8 @@ Use the narrowest meaningful test level:
 
 Never edit files under `design/`. Read and follow [`design-workflow`](../design-workflow/SKILL.md) for any design-related task.
 
+Every pull request that changes a screen updates its boards too, phone and tablet.
+
 ## Surface verification
 
 Automated tests prove behavior; they do not prove that a screen looks and works the way the design and the person using it expect. Before marking any item done, exercise the change on its real surface. Read the [`surface-verification`](../surface-verification/SKILL.md) skill first: it explains how to run these checks fast (database copies, ports, the shared device lock, Maestro, Playwright) and what counts as evidence.
