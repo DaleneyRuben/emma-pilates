@@ -225,7 +225,7 @@ describe("the Administrator's home", () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
     const block = await screen.findByRole("button", { name: "Por revisar · 2 · Bs 1.199" });
-    expect(within(block).getByText("Confirmar")).toBeOnTheScreen();
+    expect(within(block).getByText("Revisar")).toBeOnTheScreen();
     expect(within(block).getByText("Bs 1.199")).toHaveStyle({ fontSize: 38 });
     for (const name of [
       "Sueldos, Bs 5.720, 4 por pagar",
