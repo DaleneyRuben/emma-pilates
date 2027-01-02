@@ -16633,7 +16633,15 @@ L. **Link page.** Open an activation link of the staff on a computer: between th
 JavaScript only; the API changes two styles of its invite page.
 
 A. **Client app, tablet.** «Hola de nuevo» upright: the white sheet shows its two round corners, with no white square behind them. Reservar before the presale: «Tu camino a la primera clase» starts where the title and the cards do. Mis facturas: her data, «Tus facturas» and the rows start where the title does, while they load too. Perfil: the drawing ends over the first row and never touches the arrow of **Evaluación nutricional**. While Inicio loads on a tablet narrower than 820 points, the button waits under the card and the plan, where it then stands.
-B. **Enlarged receipt, tablet sideways.** In Pago choose a receipt as long as three phone screens and open it: it stays as wide as on a phone and scrolls. Zoom a receipt with two fingers and drag it: it stops at its own sides, and the page never stays half empty.
+B. **Enlarged receipt, tablet sideways.** In Pago choose a receipt as long as three phone screens and open it: it stays as wide as on a phone and scrolls. Zoom a receipt with two fingers and drag it: it stops at its own sides, and the page never stays half empty, also after you turn the tablet.
 C. **Client app, phone.** In Perfil a plan with 0 classes left draws an empty ring, with no dot on top, as in Mi plan. «09:00 – 10:00» stays on one line in «Reserva confirmada»; «a las 08:00» stays together in Pago on a narrow phone; the ✨ of «¡Tu primera clase es…!» never stands alone on a line.
 D. **Both apps.** With the keyboard open, scroll down and back to the top, close the keyboard and save: the notice never covers the last button.
 E. **Invite page on an iPhone.** Open an invite link in Safari without the app: **Copiar código y abrir App Store** has the letter of the app's buttons, and the code has a little air between its letters.
+
+## Test 310: small faults seen on the new boards, Staff app
+
+JavaScript only. Check on a phone and on an upright and a lying tablet.
+
+A. **Side margins.** Perfil › **Ver la app como…**: «El equipo» and the people start under the title, and a failure's notice keeps the same margin.
+B. **One column on a tablet (R01).** **Cambiar contraseña**: the fields and the button stand under the title, in the centred column. The way back and the title start where the column does in **Pausa por salud** opened on its own, in a pay of Mis pagos and in a **Comentario** that could not load, and in **Fallas de equipos › Resueltas**. Beside a list they start at the panel's edge.
+C. **Nothing alone on a line.** «3 sucursales» in Caja de hoy on a tablet, «Balones (2)» after reporting a fault, the hour in the question that cancels a booking, «5 al 18 ene» in a pause to review, «jue 5 nov · 19:40» under an uploaded invoice and «Paola · 09:00» in «El dinero no llegó» stay whole.

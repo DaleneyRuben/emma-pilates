@@ -33,6 +33,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { EmailLine } from "../ui/email-line";
 import { ClippedFormScrollView } from "../ui/foot-column";
+import { useColumnWidth } from "../ui/review-column";
 import { appLine, commentSentAt, senderRole, typeWords } from "./comment-words";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 
@@ -148,11 +149,15 @@ export function CommentScreen({
   const { feedbackId } = given?.params ?? (route.params as { feedbackId: string });
   const fetcher = useStaffFetcher();
   const comment = useGetAdminFeedback(feedbackId, { fetcher });
+  const failed = comment.isError || (comment.isSuccess && comment.data.status !== 200);
+  const columnWidth = useColumnWidth();
   const header = (
     <ScreenTopBar
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
+      // E-F19d: alone in the middle, it starts where the centred column does (R01).
+      tabletWidth={failed ? columnWidth : undefined}
       title="Comentario"
     />
   );

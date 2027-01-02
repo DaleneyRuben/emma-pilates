@@ -1,5 +1,7 @@
 import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
+import { Dimensions } from "react-native";
+
 import { MobileIdentityProvider } from "../auth/identity-provider";
 import type { SessionManager } from "../auth/session-manager";
 import { noBiometrics } from "../testing";
@@ -22,6 +24,25 @@ async function fillForm(
 }
 
 describe("ChangePasswordScreen", () => {
+  // E-F09 (rule R01): in the Staff app too, which has no `WideScreens`.
+  it.each([
+    { height: 834, width: 1194 },
+    { height: 1194, width: 834 },
+  ])("stands the fields under the title on a $width pt tablet", async ({ height, width }) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height, scale: 2, width });
+    const screen = await render(
+      <ChangePasswordScreen fetcher={jest.fn()} onBack={jest.fn()} onSaved={jest.fn()} />,
+    );
+
+    const centred = { alignSelf: "center", maxWidth: 480 } as const;
+    const fields = screen.getByTestId("change-password-column");
+    expect(fields).toHaveStyle(centred);
+    expect(within(fields).getByLabelText("Contraseña actual")).toBeOnTheScreen();
+    expect(within(fields).getByRole("button", { name: "Guardar contraseña" })).toBeOnTheScreen();
+    expect(screen.getByTestId(/-content$/)).toHaveStyle(centred);
+    jest.restoreAllMocks();
+  });
+
   // Walkthrough n.º 6 and 15: the button ends the form, always on; a tap
   // marks what is missing instead of a silent disabled button.
   it("marks the missing fields on tap and sends nothing", async () => {

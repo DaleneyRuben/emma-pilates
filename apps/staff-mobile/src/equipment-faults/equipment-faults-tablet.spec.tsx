@@ -61,4 +61,31 @@ describe("Fallas de equipos on a tablet", () => {
     await waitFor(() => expect(screen.queryByTestId("fault-issue-reformer")).toBeNull());
     expect(screen.getByRole("header", { name: "Fallas de equipos" })).toBeOnTheScreen();
   });
+
+  // E-H10 (rule R01): with no fault beside it, «Resueltas» is one centred column.
+  it("starts the title where the column does on «Resueltas»", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1194, height: 834, scale: 2, fontScale: 1 });
+    const fetcher = withFaults(
+      routeFetcher({
+        ...assistantRoutes(),
+        "/api/v1/staff-members/current": () => jsonResponse(coordinator),
+        "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+        [daySessions]: () => jsonResponse([session]),
+      }),
+      faultsApi({ "branch-centro": { open: [reformerFault], resolved: [] } }),
+    );
+    const screen = await render(<App runtime={createStaffRuntime(fetcher, "coordinator")} />);
+    await fireEvent.press(await screen.findByTestId("tab-schedule"));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Fallas de equipos/ }));
+    const faults = () => within(screen.getByTestId("equipment-faults"));
+    expect(await screen.findByText("Falla abierta")).toBeOnTheScreen();
+    expect(faults().queryByTestId("back-bar-block-content")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Resueltas" }));
+
+    expect(await screen.findByText("Sin fallas resueltas")).toBeOnTheScreen();
+    expect(faults().getByTestId("back-bar-block-content")).toHaveStyle({ maxWidth: 560 });
+  });
 });

@@ -20,7 +20,7 @@ function classLine(item: AssistantClientBookingDto): string {
   const today = boliviaCivilDate(new Date(item.startsAt)) === boliviaCivilDate(new Date());
   const day = today ? "Hoy" : formatSessionDate(item.startsAt);
   const start = formatTimeRange(item.startsAt, item.endsAt).split(" – ")[0];
-  return `${item.classTypeName} · ${day}, ${start}`;
+  return `${item.classTypeName} · ${day},\u00a0${start}`;
 }
 
 /**

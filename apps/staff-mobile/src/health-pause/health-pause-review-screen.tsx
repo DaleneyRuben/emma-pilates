@@ -15,11 +15,17 @@ import { View } from "react-native";
 import { firstNameOf } from "../coordinator/contact-list-copy";
 import type { HealthPauseReviewParams } from "../navigation/staff-route-params";
 import { useStaffFetcher } from "../staff-fetcher";
-import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { FootColumnScrollView } from "../ui/foot-column";
 import { effectRows, pauseHeroLines, pauseRefusal } from "./health-pause-copy";
-import { EffectList, pauseActions, PauseError, PauseHero, PauseStep } from "./pause-parts";
+import {
+  EffectList,
+  pauseActions,
+  PauseBackBar,
+  PauseError,
+  PauseHero,
+  PauseStep,
+} from "./pause-parts";
 import { type PauseNavigation, useLeavePause } from "./use-health-pause";
 
 /**
@@ -81,7 +87,7 @@ export function HealthPauseReviewScreen({ route }: { route: { params: HealthPaus
 
   return (
     <PauseStep>
-      <BackBar
+      <PauseBackBar
         back="Pausa por salud"
         onBack={() => navigation.goBack()}
         title={changing ? "Revisa los cambios" : "Revisa la pausa"}

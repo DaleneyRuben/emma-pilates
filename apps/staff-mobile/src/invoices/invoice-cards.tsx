@@ -21,6 +21,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
+import { tied } from "../ui/tied";
 
 // E-D19 «Por emitir»: the double-outlined box that says what to upload. It looks
 // tappable, so it is: it opens the same choice as «Elegir factura»
@@ -98,7 +99,7 @@ export function InvoiceFileCard({
             {file.fileName}
           </Text>
           <Text variant="secundario">
-            {`Subida por ${file.uploadedByName} · ${formatDateTime(file.uploadedAt)}`}
+            {`Subida por ${file.uploadedByName} · ${tied(formatDateTime(file.uploadedAt))}`}
           </Text>
         </View>
       </View>

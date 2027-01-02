@@ -170,12 +170,7 @@ export function ViewAsScreen() {
 }
 
 const styles = StyleSheet.create({
-  // S24: a 560 pt column on the tablet, the full width on a phone.
-  content: {
-    alignSelf: "center",
-    maxWidth: 560,
-    paddingHorizontal: 0,
-    width: "100%",
-  },
+  // S24: a 560 pt column on the tablet, between `bodyScroll.content`'s own margins.
+  content: { alignSelf: "center", maxWidth: 560 + 2 * spacing.lg, width: "100%" },
   screen: { paddingHorizontal: spacing.lg },
 });

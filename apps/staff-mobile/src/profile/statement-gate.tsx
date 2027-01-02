@@ -33,7 +33,8 @@ export function StatementGate({
 }) {
   const navigation = useNavigation();
   const statement = useSamePeriodStatement(pay.loaded?.statements, statementId);
-  const header = <BackBar back={back} onBack={() => navigation.goBack()} />;
+  // It starts where the statement's own centred column does (R01, STA-034).
+  const header = <BackBar back={back} column onBack={() => navigation.goBack()} />;
   if (pay.pending) {
     return (
       <Screen style={styles.screen}>
@@ -53,8 +54,7 @@ export function StatementGate({
   if (statement === undefined) {
     return (
       <Screen style={styles.screen}>
-        {/* Alone in the middle, it starts where the centred column does (R01, STA-034). */}
-        <BackBar back={back} column onBack={() => navigation.goBack()} />
+        {header}
         <StateScreen
           icon="card"
           illustration={illustrations.empty}
