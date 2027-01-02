@@ -5,6 +5,7 @@ import {
   colors,
   dayChipLabel,
   formatBolivianos,
+  maxTextScale,
   PersonAvatar,
   radii,
   spacing,
@@ -12,9 +13,22 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { capitalized, clockTime, evaluationDate } from "./evaluation-format";
+
+/** «Equipetrol», the longest name of a branch, in `pastilla` at the normal text size. */
+const longestName = 60;
+/** What a third of the card loses to paddings, outlines and the card's own margins. */
+const aroundThirds = 58;
+const aroundName = 23;
+
+/** CLI-063: whether three turnos in a row leave room for a name without parting it. */
+function useNamesFitThirds(): boolean {
+  const { fontScale, width } = useWindowDimensions();
+  const room = (width - aroundThirds) / 3 - aroundName;
+  return room >= longestName * Math.min(fontScale, maxTextScale);
+}
 
 export type OpenDay = { date: string; slots: EvaluationSlotDto[] };
 
@@ -93,6 +107,8 @@ export function EvaluationSlotPicker({
   // Walkthrough finding 100: with free and paid slots open, each says which.
   const mixedPrices =
     openSlots.some((slot) => slot.included) && openSlots.some((slot) => !slot.included);
+  const named = branches.size > 1 || nutritionists.size > 1;
+  const column = useNamesFitThirds() || !named ? styles.third : styles.half;
   const priceLabel = (slot: EvaluationSlotDto) =>
     slot.included ? "Gratis" : formatBolivianos(slot.priceCentavos);
   const slotLabel = (slot: EvaluationSlotDto) =>
@@ -147,7 +163,7 @@ export function EvaluationSlotPicker({
           </View>
           <View style={styles.grid}>
             {selected.slots.map((slot) => (
-              <View key={slot.id} style={styles.third}>
+              <View key={slot.id} style={column}>
                 <Pressable
                   accessibilityLabel={`Horario ${slotLabel(slot)}`}
                   accessibilityRole="button"
@@ -207,6 +223,7 @@ const styles = StyleSheet.create({
   days: { gap: spacing.sm },
   // Thirds with their gap inside them: a gap beside percentages sent the third down.
   grid: { flexDirection: "row", flexWrap: "wrap", margin: -spacing.xs },
+  half: { padding: spacing.xs, width: "50%" },
   third: { padding: spacing.xs, width: "33.33%" },
   nutritionist: {
     ...surfaces.card,
