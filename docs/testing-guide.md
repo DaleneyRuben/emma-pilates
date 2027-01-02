@@ -13028,7 +13028,9 @@ D. **A phone without biometrics** that never had them shows no switch, as
    before.
 E. **Android without a fingerprint.** On a phone that had one and no longer
    does, the switch stays; tapping it shows «Tu huella no está disponible»
-   with **Abrir ajustes**, which opens the security settings.
+   with **Abrir ajustes**, which opens the security settings, and **Ahora no**,
+   on the brand's centred white card (E-F01i, C18h7), not the phone's own
+   alert. Android back and a tap outside close it as **Ahora no**.
 F. **iPhone: «No permitir» (a real iPhone only).** On a fresh install, sign in,
    tap **Usar Face ID** and answer **No permitir** to «¿Permitir que Emma
    Pilates use Face ID?». Perfil still shows **Entrar con Face ID**; tapping
