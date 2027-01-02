@@ -38,6 +38,15 @@ describe("EvaluationSlotPicker prices", () => {
     expect(screen.queryByText("Bs 70")).toBeNull();
   });
 
+  // CLI-063: a shorter name left its box shorter than the others of its row.
+  it("draws every slot as tall as its row", async () => {
+    const screen = await render(
+      <EvaluationSlotPicker days={[{ date: firstDay, slots: [paid] }]} onPick={jest.fn()} />,
+    );
+
+    expect(screen.getByRole("button", { name: "Horario 09:00" })).toHaveStyle({ flexGrow: 1 });
+  });
+
   // 344u: the strip stops inside the card and fades there, so the border
   // never cuts a day; under the last one there is no fade.
   it("fades the day strip before the card's edge", async () => {

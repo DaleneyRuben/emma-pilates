@@ -240,6 +240,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     borderRadius: radii.inset,
     borderWidth: 1.5,
+    // CLI-063: as tall as the tallest of its row.
+    flexGrow: 1,
     justifyContent: "center",
     minHeight: 56,
     paddingHorizontal: spacing.smd,
