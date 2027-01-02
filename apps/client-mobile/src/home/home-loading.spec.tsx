@@ -1,8 +1,11 @@
 import { cleanup, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { clearMobileQueryCache, WideScreens } from "@pilates/mobile-core";
+import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { todayLabel } from "./home-header";
+import { LoadingHome } from "./home-loading";
 
 jest.setTimeout(30_000);
 
@@ -12,6 +15,7 @@ describe("Inicio while it loads", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
   it("keeps the title and draws Inicio's own shape", async () => {
@@ -37,5 +41,23 @@ describe("Inicio while it loads", () => {
     expect(within(loading).getByTestId("skeleton-disc-row")).toBeOnTheScreen();
     expect(within(loading).getAllByTestId("home-loading-tile")).toHaveLength(2);
     expect(within(loading).queryByTestId("skeleton-list")).toBeNull();
+  });
+
+  // CLI-004: the tablet's shape had no date, and two equal boxes at its foot.
+  it.each([
+    [1194, 834],
+    [834, 1194],
+  ])("waits as Inicio stands on a tablet (%i × %i)", async (width, height) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height, scale: 2, width });
+    const screen = await render(
+      <WideScreens>
+        <LoadingHome />
+      </WideScreens>,
+    );
+
+    expect(screen.getByText(todayLabel(new Date()))).toBeOnTheScreen();
+    expect(screen.getByTestId("home-loading-upcoming")).toBeOnTheScreen();
+    expect(screen.getByTestId("home-loading-tiles")).not.toHaveStyle({ flexDirection: "row" });
+    expect(screen.getAllByTestId("home-loading-tile")).toHaveLength(2);
   });
 });

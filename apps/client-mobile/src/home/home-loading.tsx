@@ -12,7 +12,10 @@ import {
   TabletColumns,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+
+import { todayLabel } from "./home-header";
+import { narrowTabletWidth } from "./home-width";
 
 /**
  * C02i: Inicio's first load in its own shape: the main card, the button
@@ -20,6 +23,8 @@ import { StyleSheet, View } from "react-native";
  */
 export function HomeLoading() {
   const wide = useWideScreen();
+  // CLI-004: as on Inicio, only the wider tablet sets its list beside the shortcuts.
+  const paired = useWindowDimensions().width >= narrowTabletWidth && wide;
   const plan = (
     <BoneCard style={styles.plan}>
       <BoneDiscRow
@@ -57,23 +62,60 @@ export function HomeLoading() {
           {plan}
         </>
       )}
+      {paired ? (
+        <TabletColumns
+          gap={spacing.xl}
+          left={
+            <View style={styles.section} testID="home-loading-upcoming">
+              <Bone height={18} width={90} />
+              <BoneDiscRow
+                disc={48}
+                gap={spacing.smLg}
+                lines={[
+                  ["44%", 16],
+                  ["32%", 12],
+                  ["40%", 12],
+                ]}
+                style={styles.upcoming}
+              />
+            </View>
+          }
+          ratio={[1.15, 1]}
+          right={<ShortcutBones stacked />}
+        />
+      ) : (
+        <ShortcutBones />
+      )}
+    </LoadingState>
+  );
+}
+
+function ShortcutBones({ stacked = false }: { stacked?: boolean }) {
+  return (
+    <View style={styles.section}>
       <Bone height={18} width={150} />
-      <View style={styles.tiles}>
+      <View style={stacked ? styles.stacked : styles.tiles} testID="home-loading-tiles">
         {[0, 1].map((index) => (
-          <View key={index} style={styles.tile} testID="home-loading-tile">
+          <View key={index} style={!stacked && styles.tile} testID="home-loading-tile">
             <Bone height={66} radius={radii.card} width="100%" />
           </View>
         ))}
       </View>
-    </LoadingState>
+    </View>
   );
 }
 
 /** Owner decision 9 (C02i): the title and the shape of Inicio. */
 export function LoadingHome() {
+  const wide = useWideScreen();
   return (
     <Screen>
-      <ScreenHeader title="Inicio" />
+      {/* CLI-004: on a tablet the title waits under today's date, where Inicio's stands. */}
+      <ScreenHeader
+        eyebrow={wide ? todayLabel(new Date()) : undefined}
+        eyebrowPlain
+        title="Inicio"
+      />
       <HomeLoading />
     </Screen>
   );
@@ -81,6 +123,9 @@ export function LoadingHome() {
 
 const styles = StyleSheet.create({
   plan: { paddingVertical: spacing.mdLg },
+  section: { gap: spacing.md },
+  stacked: { gap: spacing.smLg },
   tile: { flex: 1 },
   tiles: { flexDirection: "row", gap: spacing.smLg },
+  upcoming: { paddingVertical: spacing.md },
 });

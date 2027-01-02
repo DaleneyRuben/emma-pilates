@@ -56,7 +56,7 @@ import { PhonePrompt } from "./phone-prompt";
 import { HomeStandingNotice } from "./home-standing-notice";
 import { ComingSoonShortcuts } from "../presale/presale-request";
 import { bookingList } from "../booking/booking-list";
-import { HomeFullWidth } from "./home-width";
+import { HomeFullWidth, narrowTabletWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
 import { serverFailed, useHomeRefresh } from "./use-home-refresh";
@@ -433,9 +433,6 @@ export function HomeScreen() {
     </Screen>
   );
 }
-
-/** Under this width a tablet's Inicio is the 02T Android board's single column. */
-const narrowTabletWidth = 820;
 
 const styles = StyleSheet.create({
   // On a tablet the blocks line up with the carousel, which starts at the left edge.
